@@ -27,8 +27,9 @@ model User {
   // 역할 및 상태
   role          Role       @default(USER)
   status        Status     @default(ACTIVE)
+  isActive      Boolean    @default(true)
   loginCount    Int        @default(0)
-  planType      PlanType?
+  planType      PlanType?  @default(FREE)
   
   // 타임스탬프
   createdAt     DateTime  @default(now())
@@ -43,6 +44,7 @@ model User {
   payments      Payment[]
   boards        Board[]
   documents     Document[]
+  systemLogs    SystemLog[]
 
   @@map("users")
 }
@@ -144,9 +146,21 @@ model AuditReport {
   mimeType         String?
   fileHash         String?     // SHA256 해시 (중복 방지)
   
+  // 진단 결과 데이터 (API에서 사용)
+  fileName        String?
+  filePath        String?
+  osType          String?
+  totalChecks     Int          @default(0)
+  vulnCount       Int          @default(0)
+  highCount       Int          @default(0)
+  mediumCount     Int          @default(0)
+  lowCount        Int          @default(0)
+  results         Json?
+  
   // 관련 데이터베이스 연결
   user    User       @relation(fields: [userId], references: [id])
   uploads FileUpload[]
+  documents Document[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -184,13 +198,19 @@ model Payment {
   userId       String
   amount       Decimal
   currency     String        @default("KRW")
-  planType     PlanType
+  plan         PlanType      @default(FREE)
+  planType     PlanType      @default(FREE)
+  method       String        @default("PAYPAL")
   status       PaymentStatus @default(PENDING)
   
   // PayPal 정보
   paypalOrderId    String?
   paypalPaymentId  String?
   paypalPayerEmail String?
+  
+  // 계좌이체 정보
+  transactionId    String?
+  approvedAt       DateTime?
   
   // 결제 상세
   metadata   Json?
@@ -225,13 +245,16 @@ model AdminLog {
 
 model Script {
   id          String   @id @default(uuid())
-  title       String
-  targetOs    String
-  content     String
+  name        String
   description String?
-  version     String   @default("1.0.0")
-  createdBy   String
+  category    String   @default("UNIX")
+  osType      String   @default("LINUX")
+  content     String
+  isActive    Boolean  @default(true)
+  vulnerabilityCount Int @default(0)
   createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  createdBy   String?
 
   @@map("scripts")
 }
@@ -241,23 +264,32 @@ model Board {
   userId    String
   title     String
   content   String
+  category  String   @default("NOTICE")
   isNotice  Boolean  @default(false)
+  isPinned  Boolean  @default(false)
+  isPublic  Boolean  @default(true)
+  viewCount Int      @default(0)
   reply     String?
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  user User @relation(fields: [userId], references: [id])
+  author    User     @relation(fields: [userId], references: [id])
 
-@@map("boards")
+  @@map("boards")
 }
 
 model Document {
   id        String   @id @default(uuid())
   userId    String
-  docType   String
+  reportId  String?
+  title     String
+  type      String   @default("GAP_ANALYSIS")
   content   Json
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  user User @relation(fields: [userId], references: [id])
+  user      User        @relation(fields: [userId], references: [id])
+  report    AuditReport? @relation(fields: [reportId], references: [id])
 
   @@map("documents")
 }
@@ -268,6 +300,21 @@ model MaintenanceConfig {
   updatedAt DateTime @updatedAt
 
   @@map("maintenance_config")
+}
+
+model SystemLog {
+  id        String   @id @default(uuid())
+  level     String   @default("INFO")
+  category  String   @default("SYSTEM")
+  message   String
+  userId    String?
+  userName  String?
+  ipAddress String?
+  userAgent String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@map("system_logs")
 }
 
 // ----------------------------------------------------------
