@@ -21,9 +21,10 @@ export async function POST(
       return NextResponse.json({ error: '결제 정보를 찾을 수 없습니다' }, { status: 404 });
     }
 
-    let updateData: { status: { set: 'REJECTED' }; approvedAt?: Date } = { status: { set: 'REJECTED' } };
+    const updateData: any = { status: 'REJECTED' };
     if (actionType === 'approve') {
-      updateData = { status: { set: 'COMPLETED' }, approvedAt: new Date() };
+      updateData.status = 'COMPLETED';
+      updateData.approvedAt = new Date();
       
       await prisma.user.update({
         where: { id: payment.userId },

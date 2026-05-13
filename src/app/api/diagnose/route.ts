@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     if (user.planType === 'FREE') {
       const thisMonth = new Date();
       thisMonth.setDate(1);
-      const count = await prisma.report.count({
+      const count = await prisma.auditReport.count({
         where: { 
           userId: user.id, 
           createdAt: { gte: thisMonth } 
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
       }
     });
 
-    const report = await prisma.report.create({
+    const report = await prisma.auditReport.create({
       data: {
         userId: user.id,
         fileName: file.name,
