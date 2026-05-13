@@ -7,8 +7,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import crypto from 'crypto'
 import { prisma } from '@/lib/prisma'
 import analyzeContent from '@/lib/ai-analyzer'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
+import { auth } from '@/lib/auth'
 
 // ... existing imports and constants ...
 
@@ -27,7 +26,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024
 export async function POST(request: NextRequest) {
   try {
     // 인증 체크 - 세션에서 사용자 정보 가져오기
-    const session = await getServerSession(authOptions)
+    const session = await auth()
 
     if (!session || !session.user) {
       return NextResponse.json(
@@ -36,7 +35,7 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const userId = session.user.id
+    const userId = session.user.id as string
 
 
     const formData = await request.formData()
@@ -77,7 +76,7 @@ export async function POST(request: NextRequest) {
     const content = Buffer.from(fileContent).toString('utf-8')
 
     // SHA256 해시 생성 (중복 분석 방지)
-    const checksum = crypto.createHash('sha256').update(fileContent).digest('hex')
+    const checksum = crypto.createHash('sha256').update(Buffer.from(fileContent)).digest('hex')
 
     // 기존 분석 확인 (동일 파일 중복 방지)
     const existingReport = await prisma.auditReport.findFirst({
@@ -108,7 +107,6 @@ export async function POST(request: NextRequest) {
         originalFilename: file.name,
         mimeType: file.type,
         fileHash: checksum,
-        user: { connect: { id: userId } },
       },
     })
 

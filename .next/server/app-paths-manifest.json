@@ -1,0 +1,17 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/auth/register/route": "app/api/auth/register/route.js",
+  "/api/reports/route": "app/api/reports/route.js",
+  "/api/auth/login/route": "app/api/auth/login/route.js",
+  "/api/payment/route": "app/api/payment/route.js",
+  "/demo/page": "app/demo/page.js",
+  "/login/page": "app/login/page.js",
+  "/page": "app/page.js",
+  "/register/page": "app/register/page.js",
+  "/(admin)/admin/page": "app/(admin)/admin/page.js",
+  "/(dashboard)/documents/page": "app/(dashboard)/documents/page.js",
+  "/(dashboard)/diagnose/page": "app/(dashboard)/diagnose/page.js",
+  "/(dashboard)/dashboard/page": "app/(dashboard)/dashboard/page.js",
+  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
+  "/(dashboard)/billing/page": "app/(dashboard)/billing/page.js"
+}

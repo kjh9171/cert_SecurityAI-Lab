@@ -5,6 +5,8 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import crypto from 'crypto'
+import { prisma } from '@/lib/prisma'
+import { auth } from '@/lib/auth'
 
 // PayPal 설정
 const PAYPAL_BASE_URL = process.env.PAYPAL_MODE === 'live' 
@@ -39,6 +41,12 @@ async function getAccessToken() {
 // 결제 생성
 export async function POST(request: NextRequest) {
   try {
+    const session = await auth()
+    if (!session || !session.user) {
+      return NextResponse.json({ error: '인증이 필요합니다.' }, { status: 401 })
+    }
+
+    const userId = session.user.id as string
     const body = await request.json()
     const { amount, currency = 'KRW', planType, description } = body
 

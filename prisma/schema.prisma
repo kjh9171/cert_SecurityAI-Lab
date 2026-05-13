@@ -247,15 +247,15 @@ model Board {
 
   user User @relation(fields: [userId], references: [id])
 
-  @@map("boards")
-}}
+@@map("boards")
+}
 
 model Document {
   id        String   @id @default(uuid())
   userId    String
   docType   String
   content   Json
-  createdAt DateTime @default(now)
+  createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id])
 

@@ -1,74 +1,79 @@
-import CredentialsProvider from '@auth/nextjs/provider-credentials'
-import bcrypt from 'bcryptjs'
-import { prisma } from '@/lib/prisma'
+import NextAuth from 'next-auth';
+import CredentialsProvider from 'next-auth/providers/credentials';
+import bcrypt from 'bcryptjs';
+import { prisma } from '@/lib/prisma';
 
 export const authOptions = {
   providers: [
-    // 이메일/비밀번호 로그인
     CredentialsProvider({
-      name: 'Credentials',
+      name: 'credentials',
       credentials: {
         email: { label: '이메일', type: 'email' },
         password: { label: '비밀번호', type: 'password' },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) return null
+        if (!credentials?.email || !credentials?.password) return null;
 
         const user = await prisma.user.findUnique({
           where: { email: credentials.email as string },
-        })
+        });
 
-        if (!user || !user.password) return null
+        if (!user || !user.hashedPassword) return null;
 
         const isValid = await bcrypt.compare(
           credentials.password as string,
-          user.password
-        )
+          user.hashedPassword
+        );
 
         if (isValid) {
-          // 마지막 로그인 시간 업데이트
           await prisma.user.update({
             where: { id: user.id },
-            data: { lastLoginAt: new Date() },
-          })
+            data: { updatedAt: new Date() },
+          });
 
           return {
             id: user.id,
             name: user.name,
             email: user.email,
-            image: user.image,
-          }
+            role: user.role,
+            plan: user.planType,
+          };
         }
 
-        return null
+        return null;
       },
     }),
   ],
   
   session: {
-    strategy: 'jwt',
-    maxAge: 30 * 24 * 60 * 60, // 30일
+    strategy: 'jwt' as const,
+    maxAge: 30 * 24 * 60 * 60,
   },
   
   pages: {
-    signIn: '/auth/signin',
-    error: '/auth/error',
+    signIn: '/login',
   },
   
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user }: { token: any; user?: any }) {
       if (user) {
-        token.id = user.id
+        token.id = user.id;
+        token.role = user.role;
+        token.plan = user.plan;
       }
-      return token
+      return token;
     },
-    async session({ session, token }) {
+    async session({ session, token }: { session: any; token: any }) {
       if (token && session.user) {
-        session.user.id = token.sub as string
+        session.user.id = token.sub;
+        session.user.role = token.role;
+        session.user.plan = token.plan;
       }
-      return session
+      return session;
     },
   },
   
   secret: process.env.NEXTAUTH_SECRET || 'fallback-secret-change-me',
-}
+};
+
+export const { handlers, auth, signIn, signOut } = NextAuth(authOptions);

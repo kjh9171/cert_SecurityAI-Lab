@@ -8,9 +8,11 @@ import { Resend } from 'resend'
 const resend = new Resend(process.env.RESEND_API_KEY)
 
 interface EmailOptions {
+  from: string
   to: string[]
   subject: string
   html: string
+  text: string
 }
 
 // 회원가입 완료 이메일 발송
@@ -18,16 +20,17 @@ export async function sendVerificationEmail(to: string, verificationToken: strin
   const verificationLink = `${process.env.NEXT_PUBLIC_APP_URL}/verify?token=${verificationToken}`
 
   const emailOptions: EmailOptions = {
+    from: 'CERTLAB AI Inc. <noreply@certlab.ai>',
     to: [to],
-    subject: 'Audit2MicroSaaS - 이메일 인증 완료',
+    subject: 'CERTLAB AI Inc. - 이메일 인증 완료',
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h1>환영합니다! 🎉</h1>
-        <p>Audit2MicroSaaS 회원가입을 완료해 주셔서 감사합니다.</p>
+        <p>CERTLAB AI Inc. 회원가입을 완료해 주셔서 감사합니다.</p>
         <p>계정을 활성화하려면 아래 버튼을 클릭하여 이메일 인증을 완료해주세요:</p>
         <div style="text-align: center; margin: 30px 0;">
           <a href="${verificationLink}" 
-             style="background-color: #4F46E5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block;">
+             style="background-color: #0F3460; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; display: inline-block;">
             이메일 인증하기
           </a>
         </div>
@@ -39,6 +42,7 @@ export async function sendVerificationEmail(to: string, verificationToken: strin
         </p>
       </div>
     `,
+    text: `CERTLAB AI Inc.에 오신 것을 환영합니다! 다음 링크에서 이메일 인증을 완료해주세요: ${verificationLink}`,
   }
 
   try {
@@ -56,8 +60,9 @@ export async function sendPasswordResetEmail(to: string, resetToken: string): Pr
   const resetLink = `${process.env.NEXT_PUBLIC_APP_URL}/reset-password?token=${resetToken}`
 
   const emailOptions: EmailOptions = {
+    from: 'CERTLAB AI Inc. <noreply@certlab.ai>',
     to: [to],
-    subject: 'Audit2MicroSaaS - 비밀번호 재설정',
+    subject: 'CERTLAB AI Inc. - 비밀번호 재설정',
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h1>비밀번호 재설정 🔄</h1>
@@ -77,6 +82,7 @@ export async function sendPasswordResetEmail(to: string, resetToken: string): Pr
         </p>
       </div>
     `,
+    text: `비밀번호 재설정 링크: ${resetLink}`,
   }
 
   try {
@@ -92,8 +98,9 @@ export async function sendPasswordResetEmail(to: string, resetToken: string): Pr
 // 진단 완료 알림 이메일 발송
 export async function sendReportCompleteEmail(to: string, reportUrl: string): Promise<boolean> {
   const emailOptions: EmailOptions = {
+    from: 'CERTLAB AI Inc. <noreply@certlab.ai>',
     to: [to],
-    subject: 'Audit2MicroSaaS - 보안 진단 보고서가 준비되었습니다',
+    subject: 'CERTLAB AI Inc. - 보안 진단 보고서가 준비되었습니다',
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
         <h1>진단 완료 📊</h1>
@@ -108,10 +115,11 @@ export async function sendReportCompleteEmail(to: string, reportUrl: string): Pr
         <p style="word-break: break-all;">${reportUrl}</p>
         <hr />
         <p style="color: #6B7280; font-size: 14px;">
-          감사합니다! Audit2MicroSaaS 팀 드림.
+          감사합니다! CERTLAB AI Inc. 팀 드림.
         </p>
       </div>
     `,
+    text: `보안 진단 결과가 준비되었습니다. 다음 링크에서 확인하세요: ${reportUrl}`,
   }
 
   try {
