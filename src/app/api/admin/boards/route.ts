@@ -5,11 +5,11 @@ import { prisma } from '@/lib/prisma';
 export async function GET() {
   try {
     const session = await auth();
-    if (!session || session.user.role !== 'ADMIN') {
+    if (!session?.user?.role || session.user.role !== 'ADMIN') {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
-    const posts = await prisma.post.findMany({
+    const posts = await prisma.board.findMany({
       include: { author: true },
       orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
     });
@@ -18,7 +18,7 @@ export async function GET() {
       id: post.id,
       title: post.title,
       content: post.content,
-      authorName: post.author?.name || 'Unknown',
+      authorName: post.author?.name || post.userId,
       authorEmail: post.author?.email || '',
       category: post.category,
       isPinned: post.isPinned,
@@ -26,7 +26,7 @@ export async function GET() {
       viewCount: post.viewCount,
       commentCount: 0,
       createdAt: post.createdAt.toISOString(),
-      updatedAt: post.updatedAt.toISOString(),
+      updatedAt: post.updatedAt?.toISOString() || post.createdAt.toISOString(),
     }));
 
     return NextResponse.json(formattedPosts);

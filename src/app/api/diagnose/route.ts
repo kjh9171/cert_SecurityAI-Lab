@@ -3,7 +3,7 @@ import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { writeFile, mkdir } from 'fs/promises';
 import { join } from 'path';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 
 const UPLOAD_DIR = join(process.cwd(), 'uploads');
 
@@ -56,7 +56,7 @@ export async function POST(request: Request) {
     }
 
     await mkdir(UPLOAD_DIR, { recursive: true });
-    const filename = `${uuidv4()}${ext}`;
+    const filename = `${randomUUID()}${ext}`;
     const filepath = join(UPLOAD_DIR, filename);
     await writeFile(filepath, buffer);
 

@@ -8,7 +8,7 @@ export async function POST(
 ) {
   try {
     const session = await auth();
-    if (!session || session.user.role !== 'ADMIN') {
+    if (!session?.user?.role || session.user.role !== 'ADMIN') {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
@@ -21,9 +21,9 @@ export async function POST(
       return NextResponse.json({ error: '결제 정보를 찾을 수 없습니다' }, { status: 404 });
     }
 
-    let updateData: { status: string; approvedAt?: Date } = { status: 'REJECTED' };
+    let updateData: { status: { set: 'REJECTED' }; approvedAt?: Date } = { status: { set: 'REJECTED' } };
     if (actionType === 'approve') {
-      updateData = { status: 'APPROVED', approvedAt: new Date() };
+      updateData = { status: { set: 'COMPLETED' }, approvedAt: new Date() };
       
       await prisma.user.update({
         where: { id: payment.userId },
