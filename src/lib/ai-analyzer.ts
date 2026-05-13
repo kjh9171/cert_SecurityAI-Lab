@@ -61,7 +61,7 @@ export async function analyzeContent(
         'X-Title': 'Audit2MicroSaaS',
       },
       body: JSON.stringify({
-        model: 'anthropic/claude-3.5-sonnet',
+        model: 'nvidia/nemotron-nano-12b-v2-vl:free',
         max_tokens: 4096,
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
