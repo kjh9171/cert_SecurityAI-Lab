@@ -1,0 +1,282 @@
+// ============================================================
+// Audit2MicroSaaS - 데이터베이스 스키마
+// NeonDB (PostgreSQL) + Prisma ORM
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ----------------------------------------------------------
+// 인증 관련 테이블 (NextAuth v5 호환)
+// ----------------------------------------------------------
+
+model User {
+  id            String    @id @default(uuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  hashedPassword String?  // 비밀번호 로그인용 (bcrypt 해싱)
+  
+  // 역할 및 상태
+  role          Role       @default(USER)
+  status        Status     @default(ACTIVE)
+  loginCount    Int        @default(0)
+  planType      PlanType?
+  
+  // 타임스탬프
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastLoginAt   DateTime?
+
+  // 관계
+  accounts      Account[]
+  sessions      Session[]
+  reports       AuditReport[]
+  uploads       FileUpload[]
+  payments      Payment[]
+  boards        Board[]
+  documents     Document[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String   @id @default(uuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ----------------------------------------------------------
+// 비즈니스 도메인 테이블
+// ----------------------------------------------------------
+
+enum Role {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum Status {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  PENDING_VERIFICATION
+}
+
+enum ReportStatus {
+  PENDING
+  ANALYZING
+  COMPLETED
+  FAILED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+  CANCELLED
+}
+
+enum PlanType {
+  FREE
+  STANDARD
+  PREMIUM
+}
+
+model AuditReport {
+  id            String      @id @default(uuid())
+  userId        String
+  title         String?
+  description   String?
+  summary       String?     // LLM 분석 요약
+  findings      Json?       // 진단 결과 (JSON 구조)
+  riskLevel     RiskLevel?  // 위험도: LOW, MEDIUM, HIGH, CRITICAL
+  score         Int?        // 보안 점수 (0-100)
+  recommendations String[]  // 개선 권고사항
+  
+  // 상태
+  status        ReportStatus @default(PENDING)
+  
+  // 파일 정보
+  originalFilename String?
+  mimeType         String?
+  fileHash         String?     // SHA256 해시 (중복 방지)
+  
+  // 관련 데이터베이스 연결
+  user    User       @relation(fields: [userId], references: [id])
+  uploads FileUpload[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("audit_reports")
+}
+
+model FileUpload {
+  id           String   @id @default(uuid())
+  userId       String
+  reportId     String?
+  
+  // 파일 메타데이터
+  originalName String
+  storedName   String
+  mimeType     String
+  size         Int      // bytes
+  checksum     String   // SHA256
+  
+  // 검증 결과
+  isMalicious  Boolean  @default(false)
+  scanResult   Json?
+  
+  // 관련 데이터베이스 연결
+  user     User        @relation(fields: [userId], references: [id])
+  report   AuditReport? @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  
+  @@map("file_uploads")
+}
+
+model Payment {
+  id           String        @id @default(uuid())
+  userId       String
+  amount       Decimal
+  currency     String        @default("KRW")
+  planType     PlanType
+  status       PaymentStatus @default(PENDING)
+  
+  // PayPal 정보
+  paypalOrderId    String?
+  paypalPaymentId  String?
+  paypalPayerEmail String?
+  
+  // 결제 상세
+  metadata   Json?
+  receiptUrl String?
+  
+  // 관련 데이터베이스 연결
+  user User @relation(fields: [userId], references: [id])
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  @@map("payments")
+}
+
+model AdminLog {
+  id        String   @id @default(uuid())
+  
+  // 로그 정보
+  action    String
+  resource  String
+  details   Json?
+  
+  // 요청자 정보
+  actorId   String?
+  ipAddress String?
+  userAgent String?
+  
+  createdAt DateTime @default(now())
+  
+  @@map("admin_logs")
+}
+
+model Script {
+  id          String   @id @default(uuid())
+  title       String
+  targetOs    String
+  content     String
+  description String?
+  version     String   @default("1.0.0")
+  createdBy   String
+  createdAt   DateTime @default(now())
+
+  @@map("scripts")
+}
+
+model Board {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  content   String
+  isNotice  Boolean  @default(false)
+  reply     String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("boards")
+}}
+
+model Document {
+  id        String   @id @default(uuid())
+  userId    String
+  docType   String
+  content   Json
+  createdAt DateTime @default(now)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("documents")
+}
+
+model MaintenanceConfig {
+  id        String   @id @default(uuid())
+  isEnabled Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+
+  @@map("maintenance_config")
+}
+
+// ----------------------------------------------------------
+// 열거형 정의
+// ----------------------------------------------------------
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
