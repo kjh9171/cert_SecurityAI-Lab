@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import crypto from 'crypto'
 import { prisma } from '@/lib/prisma'
 import { auth } from '@/lib/auth'
+import { sendPaymentNotification } from '@/lib/telegram-notify'
 
 // PayPal 설정
 const PAYPAL_BASE_URL = process.env.PAYPAL_MODE === 'live' 
@@ -102,6 +103,9 @@ export async function POST(request: NextRequest) {
         paypalOrderId: orderData.id,
       },
     })
+
+    // 텔레그램 결제 알림 발송 (비동기)
+    sendPaymentNotification(session.user.email || '', `₩${amount}`, planType, 'pending').catch(err => console.error('텔레그램 알림 실패:', err))
 
     return NextResponse.json({
       success: true,

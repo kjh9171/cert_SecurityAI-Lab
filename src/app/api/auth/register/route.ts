@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
+import { sendNewUserNotification } from '@/lib/telegram-notify'
 import crypto from 'crypto'
 
 export async function POST(request: NextRequest) {
@@ -74,6 +75,9 @@ export async function POST(request: NextRequest) {
         expires: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24시간
       },
     })
+
+    // 텔레그램 새 회원 가입 알림 발송 (비동기)
+    sendNewUserNotification(email, name).catch(err => console.error('텔레그램 알림 실패:', err))
 
     // TODO: 실제 이메일 발송 구현 (Resend API)
     console.log('이메일 검증 링크:', `/auth/verify?token=${verificationToken}`)

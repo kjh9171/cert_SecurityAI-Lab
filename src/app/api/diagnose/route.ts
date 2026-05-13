@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { sendDiagnosisCompleteNotification } from '@/lib/telegram-notify';
 import { writeFile, mkdir } from 'fs/promises';
 import { join } from 'path';
 import { randomUUID } from 'crypto';
@@ -109,6 +110,14 @@ export async function POST(request: Request) {
         results: { vulnerabilities },
       },
     });
+
+    // 텔레그램 알림 발송 (비동기, 실패해도 진단 완료不影响)
+    sendDiagnosisCompleteNotification(user.email, report.id, vulnerabilities.length, {
+      critical: vulnerabilities.filter(v => v.severity === 'CRITICAL').length,
+      high: vulnerabilities.filter(v => v.severity === 'HIGH').length,
+      medium: vulnerabilities.filter(v => v.severity === 'MEDIUM').length,
+      low: vulnerabilities.filter(v => v.severity === 'LOW').length,
+    }).catch(err => console.error('텔레그램 알림 실패:', err));
 
     return NextResponse.json({
       success: true,
