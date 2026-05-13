@@ -1,7 +1,7 @@
 import NextAuth from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
-import { prisma } from '@/lib/prisma';
+import { prisma } from './prisma';
 
 export const authOptions = {
   providers: [
@@ -76,4 +76,5 @@ export const authOptions = {
   secret: process.env.NEXTAUTH_SECRET || 'fallback-secret-change-me',
 };
 
-export const { handlers, auth, signIn, signOut } = NextAuth(authOptions);
+const { handlers, auth, signIn, signOut } = NextAuth(authOptions);
+export { handlers, auth, signIn, signOut };
