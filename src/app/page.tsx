@@ -101,7 +101,7 @@ export default function LandingPage() {
             </div>
             <h1 className="mb-6 text-4xl font-bold tracking-tight text-white md:text-6xl lg:text-7xl">
               보안 전문가 없이도
-              <span className="block text-cyan-400">ISMS-P 인증을の取得</span>
+              <span className="block text-cyan-400">ISMS-P 인증을 취득</span>
             </h1>
             <p className="mb-8 text-lg text-slate-400 md:text-xl">
               KISA 기술적 취약점 가이드 기반 자동화된 서버 진단, AI 기반 분석 보고서, 
