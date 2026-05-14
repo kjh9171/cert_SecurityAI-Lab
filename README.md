@@ -1,6 +1,8 @@
 # CERTLAB AI Inc. - SecuAudit AI Platform
 
 > 중소기업 보안 진단 플랫폼 - KISA 기술적 취약점 가이드 기반 자동화된 서버 진단, AI 기반 분석 보고서, ISMS-P/ISO 27001 컴플라이언스 매핑
+>
+> 📄 **[프로젝트 완료 보고서 →](docs/PROJECT_COMPLETION_REPORT.md)**
 
 ## 🚀 주요 기능
 
