@@ -36,18 +36,34 @@ export async function POST(request: Request) {
     const finalCategory = validAssetTypes.includes(category) ? category : 'SERVER_UNIX';
     const finalOsType = osType || 'LINUX';
 
-    const script = await prisma.script.create({
-      data: {
-        name,
-        description,
-        category: finalCategory,
-        osType: finalOsType,
-        content,
-        isActive: isActive ?? true,
-      },
+    // 스크립트와 첫 번째 버전을 트랜잭션으로 생성
+    const result = await prisma.$transaction(async (tx) => {
+      const script = await tx.script.create({
+        data: {
+          name,
+          description,
+          category: finalCategory,
+          osType: finalOsType,
+          content,
+          isActive: isActive ?? true,
+        },
+      });
+
+      // 첫 번째 버전 생성
+      const version = await tx.scriptVersion.create({
+        data: {
+          scriptId: script.id,
+          version: 1,
+          content,
+          changeNote: '초기 버전',
+          createdBy: session.user.email || 'admin',
+        },
+      });
+
+      return { script, version };
     });
 
-    return NextResponse.json(script);
+    return NextResponse.json(result.script);
   } catch (error) {
     console.error('Failed to create script:', error);
     return NextResponse.json({ error: '스크립트 생성 실패' }, { status: 500 });

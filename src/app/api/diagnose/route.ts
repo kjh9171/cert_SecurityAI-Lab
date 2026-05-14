@@ -59,11 +59,16 @@ export async function POST(request: Request) {
       }
     }
 
-    const formData = await request.formData();
-    const file = formData.get('file') as File | null;
-    const assetType = formData.get('assetType') as string || 'SERVER_UNIX';
-    const osType = formData.get('osType') as string || 'LINUX';
-    const zeroDayEnabled = formData.get('zeroDayEnabled') === 'true';
+     const formData = await request.formData();
+     const file = formData.get('file') as File | null;
+     const assetType = formData.get('assetType') as string || 'SERVER_UNIX';
+     const osType = formData.get('osType') as string || 'LINUX';
+     const zeroDayEnabled = formData.get('zeroDayEnabled') === 'true';
+
+     // Zero-day scanning is only allowed for PREMIUM users
+     if (zeroDayEnabled && user.planType !== 'PREMIUM') {
+       return NextResponse.json({ error: 'Zero-day scanning is only available for PREMIUM plans' }, { status: 403 });
+     }
     
     if (!file) {
       return NextResponse.json({ error: '파일 없음' }, { status: 400 });

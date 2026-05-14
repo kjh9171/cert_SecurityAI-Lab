@@ -19,7 +19,8 @@ import { signOut } from 'next-auth/react';
 const adminMenuItems = [
   { href: '/admin', label: '대시보드', icon: Shield },
   { href: '/admin/users', label: '유저 관리', icon: Users },
-  { href: '/admin/scripts', label: '스크립트 관리', icon: Server },
+  { href: '/admin/controls', label: '통제항목 관리', icon: Server },
+  { href: '/admin/scripts', label: '스크립트 관리', icon: FileText },
   { href: '/admin/payments', label: '결제 관리', icon: CreditCard },
   { href: '/admin/boards', label: '게시판 관리', icon: MessageSquare },
   { href: '/admin/logs', label: '로그 모니터링', icon: FileText },

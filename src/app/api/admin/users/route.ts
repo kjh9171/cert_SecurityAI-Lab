@@ -4,6 +4,50 @@ import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
+export async function POST(request: Request) {
+  try {
+    const session = await auth();
+    if (!session?.user?.role || session.user.role !== 'ADMIN') {
+      return NextResponse.json({ error: '권한 없음' }, { status: 403 });
+    }
+
+    const body = await request.json();
+    const { name, email, password, role } = body;
+
+    if (!email || !password) {
+      return NextResponse.json({ error: '이메일과 비밀번호는 필수입니다' }, { status: 400 });
+    }
+
+    const existing = await prisma.user.findUnique({ where: { email } });
+    if (existing) {
+      return NextResponse.json({ error: '이미 존재하는 이메일입니다' }, { status: 409 });
+    }
+
+    const bcrypt = require('bcryptjs');
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    const user = await prisma.user.create({
+      data: {
+        name: name || email.split('@')[0],
+        email,
+        hashedPassword,
+        role: role || 'USER',
+        emailVerified: new Date(),
+      },
+    });
+
+    return NextResponse.json({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+    }, { status: 201 });
+  } catch (error) {
+    console.error('Failed to create user:', error);
+    return NextResponse.json({ error: '사용자 생성 실패' }, { status: 500 });
+  }
+}
+
 export async function GET() {
   try {
     const session = await auth();

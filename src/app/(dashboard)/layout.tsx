@@ -22,8 +22,8 @@ const menuItems = [
   { href: '/dashboard', label: '대시보드', icon: LayoutDashboard },
   { href: '/diagnose', label: '서버 진단', icon: Server },
   { href: '/gap-analysis', label: '갭 분석', icon: Target },
+  { href: '/operation-statement', label: '운영명세서', icon: Shield },
   { href: '/documents', label: '인증 문서', icon: FileText },
-  { href: '/compliance', label: 'ISMS-P 문서화', icon: Shield },
   { href: '/boards', label: '고객 센터', icon: MessageSquare },
   { href: '/billing', label: '빌링 & 플랜', icon: CreditCard },
 ];

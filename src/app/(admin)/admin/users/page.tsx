@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import {
   Search, MoreVertical, UserCheck, UserX, Key, Loader2, CheckCircle,
-  Mail, Calendar, Shield, Activity, Clock, X, AlertTriangle,
+  Mail, Calendar, Shield, Activity, Clock, X, AlertTriangle, UserPlus,
 } from 'lucide-react';
 
 interface User {
@@ -35,6 +35,14 @@ export default function UsersPage() {
 
   const currentUserId = (session?.user as any)?.id;
   const currentUserRole = (session?.user as any)?.role;
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [addName, setAddName] = useState('');
+  const [addEmail, setAddEmail] = useState('');
+  const [addPassword, setAddPassword] = useState('');
+  const [addRole, setAddRole] = useState('USER');
+  const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState('');
 
   useEffect(() => { fetchUsers(); }, []);
 
@@ -138,6 +146,13 @@ export default function UsersPage() {
           <h1 className="text-2xl font-bold text-white">유저 관리</h1>
           <p className="mt-1 text-slate-400">전체 {users.length}명의 사용자를 관리합니다</p>
         </div>
+        <button
+          onClick={() => setShowAddModal(true)}
+          className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500"
+        >
+          <UserPlus className="h-4 w-4" />
+          사용자 추가
+        </button>
       </div>
 
       {roleError && (
@@ -184,12 +199,15 @@ export default function UsersPage() {
           </thead>
           <tbody className="divide-y divide-slate-800">
             {filteredUsers.map((user) => (
-              <tr key={user.id} className="hover:bg-slate-800/30">
+              <tr key={user.id} className={`hover:bg-slate-800/30 ${user.id === currentUserId ? 'bg-cyan-900/10' : ''}`}>
                 <td className="px-4 py-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-900/30 text-cyan-400 font-medium">{user.name.charAt(0)}</div>
+                    <div className={`flex h-10 w-10 items-center justify-center rounded-full font-medium ${user.id === currentUserId ? 'bg-red-900/30 text-red-400' : 'bg-cyan-900/30 text-cyan-400'}`}>{user.name.charAt(0)}</div>
                     <div>
-                      <p className="font-medium text-white">{user.name}</p>
+                      <p className="font-medium text-white">
+                        {user.name}
+                        {user.id === currentUserId && <span className="ml-2 text-xs text-red-400">(나)</span>}
+                      </p>
                       <p className="text-sm text-slate-500">{user.email}</p>
                     </div>
                   </div>
@@ -205,10 +223,22 @@ export default function UsersPage() {
                   </select>
                 </td>
                 <td className="px-4 py-4">
-                  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                    user.plan === 'PREMIUM' ? 'bg-yellow-900/30 text-yellow-400' :
-                    user.plan === 'STANDARD' ? 'bg-cyan-900/30 text-cyan-400' : 'bg-slate-700 text-slate-300'
-                  }`}>{user.plan}</span>
+                  <select value={user.plan} onChange={async (e) => {
+                    const res = await fetch(`/api/admin/users/${user.id}/toggle-active`, {
+                      method: 'PATCH',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ planType: e.target.value }),
+                    });
+                    if (res.ok) fetchUsers();
+                  }}
+                    className={`rounded-lg border px-2 py-1 text-xs font-medium focus:outline-none focus:border-cyan-500 ${
+                      user.plan === 'PREMIUM' ? 'bg-yellow-900/30 text-yellow-400 border-yellow-800' :
+                      user.plan === 'STANDARD' ? 'bg-cyan-900/30 text-cyan-400 border-cyan-800' : 'bg-slate-700 text-slate-300 border-slate-600'
+                    }`}>
+                    <option value="FREE">FREE</option>
+                    <option value="STANDARD">STANDARD</option>
+                    <option value="PREMIUM">PREMIUM</option>
+                  </select>
                 </td>
                 <td className="px-4 py-4 text-sm text-slate-300">{user.reportsCount}</td>
                 <td className="px-4 py-4">
@@ -293,6 +323,70 @@ export default function UsersPage() {
             <div className="mt-6 flex justify-end">
               <button onClick={() => setSelectedUser(null)}
                 className="rounded-lg bg-cyan-600 px-6 py-2 text-sm font-medium text-white hover:bg-cyan-500">확인</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add User Modal */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p-6">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-lg font-bold text-white">사용자 추가</h2>
+              <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-white"><X className="h-5 w-5" /></button>
+            </div>
+            {addError && <div className="mb-4 rounded-lg bg-red-950/50 border border-red-900 p-3 text-sm text-red-400">{addError}</div>}
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">이름</label>
+                <input type="text" value={addName} onChange={(e) => setAddName(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" placeholder="이름을 입력하세요" />
+              </div>
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">이메일 <span className="text-red-400">*</span></label>
+                <input type="email" value={addEmail} onChange={(e) => setAddEmail(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" placeholder="email@example.com" />
+              </div>
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">임시 비밀번호 <span className="text-red-400">*</span></label>
+                <input type="text" value={addPassword} onChange={(e) => setAddPassword(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" placeholder="초기 비밀번호를 입력하세요" />
+              </div>
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">권한</label>
+                <select value={addRole} onChange={(e) => setAddRole(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white">
+                  <option value="USER">일반 사용자</option>
+                  <option value="ADMIN">관리자</option>
+                </select>
+              </div>
+            </div>
+            <div className="mt-6 flex justify-end gap-3">
+              <button onClick={() => setShowAddModal(false)}
+                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-400 hover:text-white">취소</button>
+              <button onClick={async () => {
+                if (!addEmail || !addPassword) { setAddError('이메일과 비밀번호는 필수입니다.'); return; }
+                setAdding(true); setAddError('');
+                try {
+                  const res = await fetch('/api/admin/users', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: addName, email: addEmail, password: addPassword, role: addRole }),
+                  });
+                  if (res.ok) {
+                    setShowAddModal(false); setAddName(''); setAddEmail(''); setAddPassword(''); setAddRole('USER');
+                    fetchUsers();
+                  } else {
+                    const data = await res.json();
+                    setAddError(data.error || '사용자 생성에 실패했습니다.');
+                  }
+                } catch { setAddError('네트워크 오류가 발생했습니다.'); }
+                finally { setAdding(false); }
+              }} disabled={adding}
+                className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50">
+                {adding ? <><Loader2 className="h-4 w-4 animate-spin" /> 추가 중...</> : <><UserPlus className="h-4 w-4" /> 사용자 추가</>}
+              </button>
             </div>
           </div>
         </div>

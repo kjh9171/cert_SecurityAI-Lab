@@ -298,23 +298,23 @@ export default function BoardsPage() {
                   {new Date(post.createdAt).toLocaleDateString('ko-KR')}
                 </td>
                 <td className="px-4 py-4 text-center">
-                  {post.category === 'QNA' && post.title.includes('[비밀번호 초기화 요청]') ? (
-                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                      post.reply ? 'bg-green-900/30 text-green-400' : 'bg-yellow-900/30 text-yellow-400'
-                    }`}>
-                      {post.reply ? '처리 완료' : '대기 중'}
+                  {post.reply ? (
+                    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-green-900/30 text-green-400">
+                      답변 완료
+                    </span>
+                  ) : post.isPublic ? (
+                    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-green-900/30 text-green-400">
+                      공개
                     </span>
                   ) : (
-                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                      post.isPublic ? 'bg-green-900/30 text-green-400' : 'bg-slate-700 text-slate-400'
-                    }`}>
-                      {post.isPublic ? '공개' : '비공개'}
+                    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-slate-700 text-slate-400">
+                      비공개
                     </span>
                   )}
                 </td>
                 <td className="px-4 py-4 text-right">
                   <div className="flex items-center justify-end gap-1">
-                    {post.category === 'QNA' && post.title.includes('[비밀번호 초기화 요청]') && (
+                    {(post.category === 'QNA' || post.category === 'FAQ' || post.category === 'REVIEW') && (
                       <button
                         onClick={() => {
                           setReplyPost(post);
@@ -444,7 +444,7 @@ export default function BoardsPage() {
                   onChange={(e) => setReplyText(e.target.value)}
                   rows={4}
                   className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
-                  placeholder="초기화된 비밀번호나 안내사항을 입력하세요."
+                  placeholder="문의에 대한 답변을 입력하세요."
                 />
               </div>
               <div>
@@ -462,8 +462,7 @@ export default function BoardsPage() {
                   />
                 </div>
                 <p className="text-xs text-slate-500 mt-1">
-                  사용자에게 전달할 연락처 이메일을 입력하세요 (선택).
-                  유저 관리 페이지에서 비밀번호를 초기화한 후 임시 비밀번호를 답변에 기재해 주세요.
+                  답변 관련 연락처 이메일을 입력하세요 (선택).
                 </p>
               </div>
             </div>

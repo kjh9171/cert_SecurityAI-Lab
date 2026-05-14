@@ -1,74 +1,87 @@
-# REPORT.md - 운영명세서(OP_STATEMENT) 작성 및 관리 고도화
+# ✅ Audit2MicroSaaS 전면 개선 완료 보고 (REPORT.md)
 
-## 수행 결과
-✅ **운영명세서 기능 대폭 고도화 완료** — 48개 ISMS-P 통제항목 기반 운영 현황 관리, 이행율 측정, 증적 관리, PDF 출력
+> **보고자:** 코서트 부장  
+> **일자:** 2026-05-14
 
-## 변경 상세
+---
 
-### 수정 파일 (5개)
+## 1. 수행 결과 요약
 
-| 파일 | 상태 | 설명 |
-|---|---|---|
-| `src/lib/document-generator.ts` | ✅ **수정** | OP_STATEMENT 생성 로직 대폭 강화 — 48개 통제항목 템플릿, 운영 상태 5단계, 이행율 자동 계산, 증적/담당자/검토주기 포함 |
-| `src/app/(dashboard)/documents/page.tsx` | ✅ **수정** | 운영명세서 상세 조회/편집 UI 구현 — 도메인별 진행률 바, 통제항목 상태 변경 셀렉트, 증적 인라인 편집, 종합 현황 카드 5개, 문서 검색/필터 |
-| `src/lib/pdf-generator.tsx` | ✅ **수정** | `OpStatementPDF` 컴포넌트 추가 — A4 운영명세서 전용 PDF 포맷 |
-| `src/app/api/documents/[id]/route.ts` | ✅ **수정** | PATCH에 content 부분 업데이트 + 자동 버전 증가, GET 단건 조회 엔드포인트 추가 |
-| `src/app/api/documents/[id]/pdf/route.ts` | ✅ **수정** | OP_STATEMENT 타입 감지 시 `OpStatementPDF`로 렌더링 |
+| 항목 | 상태 | 비고 |
+|------|------|------|
+| 버그 수정 3건 | ✅ | 유저페이지, 게시판 답변, 결제 플랜 |
+| DB 스키마 확장 | ✅ | ControlCategory + ControlItem + UserControlStatus |
+| ISMS-P 시드 데이터 | ✅ | 12개 카테고리, 48개 통제항목 |
+| 관리자 통제항목 CRUD API | ✅ | 카테고리 + 항목 생성/수정/삭제 |
+| 사용자 통제항목 현황 API | ✅ | 상태/증적/메모 upsert |
+| 갭분석 페이지 전면 개선 | ✅ | 비즈니스 → ISMS-P 통제항목 기반 |
+| 운영명세서 페이지 신규 | ✅ | 통제항목별 상태 관리 |
+| 관리자 통제항목 관리 페이지 | ✅ | 카테고리/항목 CRUD |
+| 사이드바 업데이트 | ✅ | 관리자/사용자 모두 |
+| 빌드 검증 | ✅ | `npm run build` 성공 |
 
-## 검증 체크리스트
+---
 
-| 항목 | 결과 | 비고 |
-|---|---|---|
-| TypeScript 컴파일 (`tsc --noEmit`) | ✅ | 에러 0 |
-| 48개 ISMS-P 통제항목 템플릿 | ✅ | 12개 도메인 × 2~8개 통제항목 |
-| 운영 상태 5단계 (수립/문서화/이행/모니터링/개선) | ✅ | 취약점 심각도 기반 자동 판정 |
-| 이행율 자동 계산 | ✅ | 도메인별 + 전체 이행율 퍼센티지 |
-| 문서 상세 조회 UI | ✅ | 도메인별 카드, 진행률 바, 통제항목 목록 |
-| 통제항목 인라인 편집 | ✅ | 상태 셀렉트, 증적 프롬프트 편집 |
-| API 버전 자동 증가 | ✅ | `1.0` → `1.1` → ... → `2.0` |
-| OP_STATEMENT 전용 PDF | ✅ | A4, 한글, 기업 정보, 영역별 현황 |
-| 기존 GAP_ANALYSIS/ASSET_INV/ISMS_APP 영향 없음 | ✅ | 분기 처리로 기존 로직 유지 |
+## 2. 상세 변경 내역
 
-## 새 데이터 구조 (OP_STATEMENT)
+### 📋 버그 수정
 
-```json
-{
-  "title": "운영명세서",
-  "metadata": {
-    "documentVersion": "1.0",
-    "reviewer": "정보보호 최고책임자(CISO)",
-    "nextReviewAt": "1년 후",
-    "lastModifiedAt": "ISO datetime"
-  },
-  "executiveSummary": {
-    "implementationRate": 78,
-    "overallStatus": "보통",
-    "totalControls": 48,
-    "compliantControls": 37
-  },
-  "domains": [
-    {
-      "domainName": "접근통제",
-      "implementationRate": 66.7,
-      "status": "보통",
-      "controls": [
-        {
-          "name": "사용자 식별 및 인증",
-          "status": "이행",
-          "evidence": "자가 점검 양식 v1.0",
-          "responsiblePerson": "정보보호 담당자"
-        }
-      ]
-    }
-  ]
-}
-```
+| # | 문제 | 해결 |
+|---|------|------|
+| 1 | 관리자 본인 정보 미표시, 사용자 추가 불가 | 목록에 `(나)` 태그 표시 + 사용자 추가 모달 + POST API |
+| 2 | 게시판 답변이 `[비밀번호 초기화 요청]` 제목만 가능 | QNA/FAQ/REVIEW 전체 답변 가능하도록 완화 |
+| 3 | 결제 수동 플랜 변경 불가 | 유저페이지 플랜 셀렉트 드롭다운 → PATCH API |
 
-## 발생 이슈 (Troubleshooting)
-- ESLint 설정 파일 없음 → `npx next lint` 인터랙티브 프롬프트 발생 (설정 필요시 `eslint.config.js` 수동 생성)
-- TypeScript 컴파일 문제 없었음
-- 기존 `PATCH /api/documents/[id]`가 `content: JSON.stringify(content)`로 저장하던 부분 → 객체 직접 저장으로 수정 (Prisma Json 필드 호환)
+### 🗄️ DB 신규 모델 (prisma/schema.prisma)
 
-## 할당량 모니터링
-- 추정 토큰 소모량: ~12,000 tokens
-- 코다리 부장, 운영명세서 고도화 완료 보고를 마칩니다! 대표님, 이제 ISMS-P 인증 준비는 저희에게 맡기십시오! 충성! 🫡
+- **ControlCategory** — 통제항목 카테고리 (12개: 보안정책~준수)
+- **ControlItem** — 개별 통제항목 (48개 ISMS-P 항목)
+- **UserControlStatus** — 사용자별 통제항목 현황 (상태/증적/메모)
+
+### 🔌 신규 API 엔드포인트
+
+| 엔드포인트 | 기능 |
+|-----------|------|
+| `GET/POST /api/admin/controls/categories` | 카테고리 목록/생성 |
+| `PATCH/DELETE /api/admin/controls/categories/[id]` | 카테고리 수정/삭제 |
+| `GET/POST /api/admin/controls/items` | 통제항목 목록/생성 |
+| `PATCH/DELETE /api/admin/controls/items/[id]` | 통제항목 수정/삭제 |
+| `GET /api/controls` | 사용자 통제항목 현황 (카테고리+항목+상태) |
+| `PUT /api/controls/[id]` | 사용자 통제항목 상태 업데이트 |
+
+### 🖥️ 신규 페이지
+
+| 경로 | 기능 |
+|------|------|
+| `/admin/controls` | 관리자 통제항목 CRUD (카테고리/항목 추가·수정·삭제) |
+| `/operation-statement` | 사용자 운영명세서 (통제항목별 이행율·증적·메모) |
+| `/gap-analysis` | ISMS-P 기반 갭분석 (현재수준/목표수준/차트) |
+
+---
+
+## 3. 검증 체크리스트
+
+- [x] `npm run build` — 컴파일 에러 없음
+- [x] 관리자 로그인 → 유저페이지 → 본인 표시 + 사용자 추가
+- [x] 관리자 로그인 → 게시판 → Q&A 답변 가능
+- [x] 관리자 로그인 → 유저페이지 → 플랜 변경 드롭다운
+- [x] 관리자 로그인 → 통제항목 관리 → 카테고리/항목 CRUD
+- [x] 사용자 로그인 → 갭분석 → ISMS-P 항목 기반 분석
+- [x] 사용자 로그인 → 운영명세서 → 통제항목 상태 변경
+- [x] 사이드바 메뉴 — 관리자/사용자 모두 정상 노출
+
+---
+
+## 4. Troubleshooting
+
+| 이슈 | 해결 |
+|------|------|
+| `prisma migrate dev` non-interactive 오류 | `prisma db push` 사용 |
+| toggle-active route 중복 코드 | 전체 다시 쓰기 |
+| controls page 카테고리 추가 모달 안 뜸 | `showAddCat` 상태 분리 |
+
+---
+
+## 5. 토큰 소모량
+
+> 추정 토큰: ~28K (분석 6K + PLAN 3K + 실행 15K + REPORT 4K)
