@@ -15,7 +15,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const body = await request.json();
     const { name, description, category, osType, content, isActive, vulnerabilityCount, changeNote } = body;
 
-    const existing = await prisma.script.findUnique({ where: { id } });
+    const existing = await prisma.script.findUnique({
+      where: { id },
+      select: { content: true },
+    });
     if (!existing) {
       return NextResponse.json({ error: '스크립트를 찾을 수 없습니다' }, { status: 404 });
     }
@@ -30,9 +33,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       result = await prisma.$transaction(async (tx) => {
         // 최신 버전 번호 조회
         const latestVersion = await tx.scriptVersion.findFirst({
-          where: { scriptId: id },
-          orderBy: { version: 'desc' },
-        });
           where: { scriptId: id },
           orderBy: { version: 'desc' },
         });
@@ -96,7 +96,10 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     }
 
     const { id } = await params;
-    const existing = await prisma.script.findUnique({ where: { id } });
+    const existing = await prisma.script.findUnique({
+      where: { id },
+      select: { content: true },
+    });
     if (!existing) {
       return NextResponse.json({ error: '스크립트를 찾을 수 없습니다' }, { status: 404 });
     }
