@@ -10,7 +10,7 @@ import { prisma } from '@/lib/prisma'
 // Vercel Cron Job 트리거
 // export const config = { api: { bodyParser: false } };
 
-export async function handler(req: NextRequest) {
+export async function GET(req: NextRequest) {
   // Vercel Cron 헤더 검증 (선택사항)
   const cronSecret = req.headers.get('x-cron-secret')
   if (cronSecret !== process.env.CRON_SECRET) {
