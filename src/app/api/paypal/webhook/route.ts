@@ -109,55 +109,53 @@ export async function POST(request: Request) {
     console.log(`[Webhook] Received verified event: ${event.event_type}`);
 
     switch (event.event_type) {
-case 'PAYMENT.CAPTURE.COMPLETED': {
-         const captureId = event.resource.id;
-         const paymentId = event.resource.supplementary_data?.reference_id;
+      case 'PAYMENT.CAPTURE.COMPLETED': {
+        const captureId = event.resource.id;
+        const paymentId = event.resource.supplementary_data?.reference_id;
 
-         if (paymentId) {
-           // PayPal 결제 완료 기록 (금액은 이미 캡처됨)
-           // 플랜 업그레이드는 관리자 승인 후 적용
-           await prisma.payment.update({
-             where: { id: paymentId },
-             data: {
-               status: 'PENDING', // 관리자 승인 전까지 PENDING 유지
-               paypalPaymentId: captureId,
-               approvedAt: new Date(),
-               receiptUrl: event.resource.links?.find((l: any) => l.rel === 'self')?.href,
-             },
-           });
+        if (paymentId) {
+          // PayPal 결제 완료 기록 (금액은 이미 캡처됨)
+          // 플랜 업그레이드는 관리자 승인 후 적용
+          await prisma.payment.update({
+            where: { id: paymentId },
+            data: {
+              status: 'PENDING', // 관리자 승인 전까지 PENDING 유지
+              paypalPaymentId: captureId,
+              approvedAt: new Date(),
+              receiptUrl: event.resource.links?.find((l: any) => l.rel === 'self')?.href,
+            },
+          });
 
-           // 관리자 알림 - 텔레그램 + 시스템 로그
-           const payment = await prisma.payment.findUnique({
-             where: { id: paymentId },
-             include: { user: true },
-           });
+          // 관리자 알림 - 텔레그램 + 시스템 로그
+          const payment = await prisma.payment.findUnique({
+            where: { id: paymentId },
+            include: { user: true },
+          });
 
-           if (payment) {
-             await sendPaymentNotification(
-               '',
-               `${payment.user.email}`,
-               payment.planType,
-               'approved'
-             ).catch(err => console.error('텔레그램 알림 실패:', err));
+          if (payment) {
+            await sendPaymentNotification(
+              '',
+              `${payment.user.email}`,
+              payment.planType,
+              'approved'
+            ).catch(err => console.error('텔레그램 알림 실패:', err));
 
-             await prisma.systemLog.create({
-               data: {
-                 level: 'INFO' as const,
-                 category: 'PAYMENT' as const,
-                 message: `${payment.user.email}님의 ${payment.planType} 플랜 결제 완료 - 관리자 승인 대기중`,
-                 userId: payment.userId,
-                 userName: payment.user.name || undefined,
-               },
-             });
-           }
-         }
-         break;
-       }
+            await prisma.systemLog.create({
+              data: {
+                level: 'INFO' as const,
+                category: 'PAYMENT' as const,
+                message: `${payment.user.email}님의 ${payment.planType} 플랜 결제 완료 - 관리자 승인 대기중`,
+                userId: payment.userId,
+                userName: payment.user.name || undefined,
+              },
+            });
+}
+          }
+
+          break;
         }
-        break;
-      }
 
-      case 'PAYMENT.CAPTURE.DENIED': {
+        case 'PAYMENT.CAPTURE.DENIED': {
         const paymentId = event.resource.supplementary_data?.reference_id;
         if (paymentId) {
           await prisma.payment.update({
@@ -216,38 +214,38 @@ case 'PAYMENT.CAPTURE.COMPLETED': {
             where: { id: paymentId },
             include: { user: true },
           });
-if (payment) {
-             // 플랜 업그레이드는 관리자 승인 후 적용
-             // 단, 결제 상태만 COMPLETED로 변경
-             await prisma.payment.update({
-               where: { id: paymentId },
-               data: {
-                 status: 'COMPLETED',
-                 paypalPaymentId: captureId,
-                 approvedAt: new Date(),
-                 receiptUrl: event.resource.links?.find((l: any) => l.rel === 'self')?.href,
-               },
-             });
+          if (payment) {
+            // 플랜 업그레이드는 관리자 승인 후 적용
+            // 단, 결제 상태만 COMPLETED로 변경
+            await prisma.payment.update({
+              where: { id: paymentId },
+              data: {
+                status: 'COMPLETED',
+                paypalPaymentId: captureId,
+                approvedAt: new Date(),
+                receiptUrl: event.resource.links?.find((l: any) => l.rel === 'self')?.href,
+              },
+            });
 
-             // 관리자에게 결제 완료 알림
-             sendPaymentNotification(
-               payment.user.email || '',
-               `₩${payment.amount.toLocaleString()}`,
-               payment.planType,
-               'approved'
-             ).catch(err => console.error('텔레그램 알림 실패:', err));
+            // 관리자에게 결제 완료 알림
+            sendPaymentNotification(
+              payment.user.email || '',
+              `₩${payment.amount.toLocaleString()}`,
+              payment.planType,
+              'approved'
+            ).catch(err => console.error('텔레그램 알림 실패:', err));
 
-             // 관리자 게시판 업데이트용 시스템 로그
-             await prisma.systemLog.create({
-               data: {
-                 level: 'INFO',
-                 category: 'PAYMENT',
-                 message: `${payment.user.email}님의 ${payment.planType} 플랜 결제 완료 (승인 대기중)`,
-                 userId: payment.userId,
-                 userName: payment.user.name || undefined,
-               },
-             });
-           }
+            // 관리자 게시판 업데이트용 시스템 로그
+            await prisma.systemLog.create({
+              data: {
+                level: 'INFO',
+                category: 'PAYMENT',
+                message: `${payment.user.email}님의 ${payment.planType} 플랜 결제 완료 (승인 대기중)`,
+                userId: payment.userId,
+                userName: payment.user.name || undefined,
+              },
+            });
+          }
         }
         break;
       }
