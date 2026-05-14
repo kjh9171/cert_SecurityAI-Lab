@@ -30,9 +30,9 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { name, description, category, osType, content, isActive } = body;
+    const { name, description, category, osType, isActive, content } = body;
 
-    const validAssetTypes = ['SERVER_UNIX', 'SERVER_WINDOWS', 'WORKSTATION', 'NETWORK_DEVICE', 'SECURITY_DEVICE', 'CLOUD_AWS', 'CLOUD_AZURE', 'CLOUD_GCP'];
+    const validAssetTypes = ['SERVER_UNIX', 'SERVER_WINDOWS', 'REMOTELY_MANAGED', 'WORKSTATION', 'NETWORK_DEVICE', 'SECURITY_DEVICE', 'CLOUD_AWS', 'CLOUD_AZURE', 'CLOUD_GCP'];
     const finalCategory = validAssetTypes.includes(category) ? category : 'SERVER_UNIX';
     const finalOsType = osType || 'LINUX';
 
@@ -40,10 +40,18 @@ export async function POST(request: Request) {
       data: {
         name,
         description,
-        category: finalCategory,
-        osType: finalOsType,
-        content,
+        category: finalCategory as any,
+        osType: finalOsType as any,
         isActive: isActive ?? true,
+      },
+    });
+
+    await prisma.scriptVersion.create({
+      data: {
+        scriptId: script.id,
+        version: '1.0.0',
+        content: content || '',
+        isActive: true,
       },
     });
 
