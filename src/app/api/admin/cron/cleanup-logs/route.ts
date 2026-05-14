@@ -50,24 +50,3 @@ export async function GET(req: NextRequest) {
     )
   }
 }
-
-// 수동 호출용 (관리자 API에서 트리거 가능)
-export async function cleanupOldLogs() {
-  try {
-    const ninetyDaysAgo = new Date()
-    ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90)
-
-    const { count } = await prisma.systemLog.deleteMany({
-      where: {
-        createdAt: {
-          lt: ninetyDaysAgo,
-        },
-      },
-    })
-
-    return { success: true, deletedCount: count }
-  } catch (error) {
-    console.error('로그 정리 오류:', error)
-    return { success: false, error: error instanceof Error ? error.message : 'Unknown error' }
-  }
-}
