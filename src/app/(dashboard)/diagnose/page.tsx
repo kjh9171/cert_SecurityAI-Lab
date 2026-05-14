@@ -269,11 +269,6 @@ export default function DiagnosePage() {
   const handleUpload = async () => {
     if (!file || !selectedOsType) return;
 
-    if (isFreeUser) {
-      setError('무료 플랜은 월 1회 진단만 가능합니다. STANDARD 플랜으로 업그레이드하세요.');
-      return;
-    }
-
     setStatus('uploading');
     setProgress(10);
 

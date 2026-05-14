@@ -101,8 +101,21 @@ export const authOptions = {
     async jwt({ token, user, account, profile }: { token: any; user?: any; account?: any; profile?: any }) {
       if (user) {
         token.id = user.id;
-        token.role = user.role;
-        token.plan = user.plan;
+        // DB에서 최신 역할/플랜 조회 (OAuth 포함 모든 로그인 방식 대응)
+        try {
+          const dbUser = await prisma.user.findUnique({
+            where: { id: user.id },
+            select: { role: true, planType: true },
+          });
+          if (dbUser) {
+            token.role = dbUser.role;
+            token.plan = dbUser.planType;
+          }
+        } catch (err) {
+          console.error('JWT callback DB query failed:', err);
+          token.role = user.role || token.role;
+          token.plan = user.plan || token.plan;
+        }
       }
       // OAuth 프로필 정보 저장
       if (account && profile) {
