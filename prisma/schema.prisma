@@ -127,11 +127,12 @@ enum ReportStatus {
 }
 
 enum PaymentStatus {
-  PENDING
-  COMPLETED
-  FAILED
-  REFUNDED
-  CANCELLED
+   PENDING
+   COMPLETED
+   FAILED
+   REFUNDED
+   CANCELLED
+   REJECTED
 }
 
 enum PlanType {
