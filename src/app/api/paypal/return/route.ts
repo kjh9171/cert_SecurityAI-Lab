@@ -42,18 +42,18 @@ export async function GET(request: Request) {
 
     // 관리자 알림 - 텔레그램
     await sendPaymentNotification(
-      payment.userEmail || '',
-      `₩${payment.amount.toLocaleString()}`,
-      payment.planType,
-      'approved'
-    ).catch((err) => console.error('텔레그램 알림 실패:', err));
+payment.paypalPayerEmail || '',
+       `₩${payment.amount.toLocaleString()}`,
+       payment.planType,
+       'approved'
+     ).catch((err) => console.error('텔레그램 알림 실패:', err));
 
-    // 관리자 시스템 로그
-    await prisma.systemLog.create({
-      data: {
-        level: 'INFO' as const,
-        category: 'PAYMENT' as const,
-        message: `${payment.userEmail}님의 ${payment.planType} 플랜 결제 승인 완료 - 관리자 검토 대기`,
+     // 관리자 시스템 로그
+     await prisma.systemLog.create({
+       data: {
+         level: 'INFO' as const,
+         category: 'PAYMENT' as const,
+         message: `${payment.paypalPayerEmail}님의 ${payment.planType} 플랜 결제 승인 완료 - 관리자 검토 대기`,
         userId: payment.userId,
       },
     });
