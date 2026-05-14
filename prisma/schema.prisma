@@ -274,6 +274,7 @@ model Script {
   category           AssetType @default(SERVER_UNIX) // 자산 유형
   osType             OsType    @default(LINUX)
   isActive           Boolean   @default(true)
+  content            String?   // 현재 스크립트 내용
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
   createdBy          String?
@@ -287,9 +288,10 @@ model ScriptVersion {
   id                 String    @id @default(uuid())
   script             Script    @relation(fields: [scriptId], references: [id], onDelete: Cascade)
   scriptId           String
-  version            String    // e.g., "1.0.0"
+  version            Int       // 버전 번호 (1, 2, 3, ...)
   content            String
   vulnerabilityCount Int       @default(0)
+  changeNote         String?   // 버전 변경 설명
   isActive           Boolean   @default(false) // Only one active version per script
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt

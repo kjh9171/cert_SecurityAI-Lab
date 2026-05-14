@@ -25,10 +25,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     // content가 변경되면 새 버전 생성
     let result;
-    if (content && content !== existing.content) {
+    const currentContent = content as string | null;
+    if (currentContent && currentContent !== existing.content) {
       result = await prisma.$transaction(async (tx) => {
         // 최신 버전 번호 조회
         const latestVersion = await tx.scriptVersion.findFirst({
+          where: { scriptId: id },
+          orderBy: { version: 'desc' },
+        });
           where: { scriptId: id },
           orderBy: { version: 'desc' },
         });
@@ -68,10 +72,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         data: {
           ...(name !== undefined && { name }),
           ...(description !== undefined && { description }),
-          ...(finalCategory && { category: finalCategory }),
+          ...(finalCategory && { category }),
           ...(osType !== undefined && { osType }),
           ...(isActive !== undefined && { isActive }),
           ...(vulnerabilityCount !== undefined && { vulnerabilityCount }),
+          ...(content !== undefined && { content }),
         },
       });
     }

@@ -46,14 +46,14 @@ export async function POST(request: Request) {
       },
     });
 
-    await prisma.scriptVersion.create({
-      data: {
-        scriptId: script.id,
-        version: '1.0.0',
-        content: content || '',
-        isActive: true,
-      },
-    });
+     await prisma.scriptVersion.create({
+       data: {
+         scriptId: script.id,
+         version: 1,
+         content: content || '',
+         isActive: true,
+       },
+     });
 
     return NextResponse.json(script);
   } catch (error) {
