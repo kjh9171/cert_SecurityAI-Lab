@@ -11,7 +11,7 @@ const nanum = Nanum_Gothic({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://certlab.ai'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://audit2microsaas.vercel.app'),
   title: {
     default: 'CERTLAB AI Inc. | SecuAudit AI Platform',
     template: '%s | CERTLAB AI Inc.',
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'ko_KR',
-    url: 'https://certlab.ai',
+    url: 'https://audit2microsaas.vercel.app',
     siteName: 'CERTLAB AI Inc.',
     title: 'CERTLAB AI Inc. | SecuAudit AI Platform',
     description: '중소기업 보안 진단 플랫폼 - KISA 기술적 취약점 가이드 기반 자동화된 서버 진단, AI 기반 분석 보고서',

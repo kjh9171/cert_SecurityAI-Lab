@@ -77,7 +77,7 @@ export async function sendPasswordResetEmail(to: string, resetToken: string): Pr
         <p style="word-break: break-all;">${resetLink}</p>
         <hr />
         <p style="color: #6B7280; font-size: 14px;">
-          ⚠️ 이 링크는 1시간 후에만 사용이 가능합니다.<br/>
+          ⚠️ 이 링크는 24시간 후에만 사용이 가능합니다.<br/>
           본인이 비밀번호 재설정을 요청하지 않았다면 무시하셔도 됩니다.
         </p>
       </div>

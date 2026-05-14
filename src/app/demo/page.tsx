@@ -103,9 +103,17 @@ export default function DemoPage() {
             <div>
               <h2 className="text-lg font-semibold text-white">데모 체험</h2>
               <p className="mt-1 text-sm text-slate-400">
-                이 페이지는 샘플 데이터를 보여주는 데모 페이지입니다. 
+                이 페이지는 샘플 데이터를 보여주는 데모 페이지입니다.
                 실제 진단을 원하시면 회원가입 후 서비스를 이용해주세요.
               </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <span className="inline-flex items-center rounded-full bg-yellow-900/50 px-3 py-1 text-xs font-medium text-yellow-400">
+                  AI 분석 보고서 준비 중
+                </span>
+                <span className="inline-flex items-center rounded-full bg-yellow-900/50 px-3 py-1 text-xs font-medium text-yellow-400">
+                  ISMS-P 문서 자동화 준비 중
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -149,7 +157,7 @@ export default function DemoPage() {
         {/* Findings */}
         <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-white">취약점 상세 (647개 점검 중 샘플 6개 표시)</h2>
+            <h2 className="text-lg font-semibold text-white">ISMS-P 114개 통제항목 기준 샘플 6개 표시</h2>
           </div>
           
           <div className="space-y-4">

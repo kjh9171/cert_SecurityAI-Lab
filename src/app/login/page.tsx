@@ -59,7 +59,7 @@ export default function LoginPage() {
             <span className="text-2xl font-bold text-white">CERTLAB AI Inc.</span>
           </Link>
           <h1 className="mt-6 text-2xl font-bold text-white">로그인</h1>
-          <p className="mt-2 text-slate-400">CERTLAB AI 보안 진단 플랫폼</p>
+          <p className="mt-2 text-slate-400">보안 전문가가 아니어도 OK — 지금 시작하세요</p>
         </div>
 
         <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-8">
@@ -130,6 +130,12 @@ export default function LoginPage() {
               )}
             </button>
           </form>
+
+          <div className="mt-4 text-center">
+            <Link href="/forgot-password" className="text-sm text-slate-400 hover:text-cyan-400 hover:underline">
+              비밀번호를 잊으셨나요?
+            </Link>
+          </div>
 
           <div className="mt-6 text-center">
             <span className="text-slate-400">아직 계정이 없으신가요? </span>

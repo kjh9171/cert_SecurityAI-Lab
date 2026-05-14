@@ -154,7 +154,7 @@ export default function PrivacyPolicyPage() {
           <div>
             <h2 className="text-xl font-semibold text-white mb-3">9. 개인정보 보호 담당자</h2>
             <ul className="space-y-1 list-disc pl-6">
-              <li>담당자: 코서트(Kocert) - AI 개발 부장</li>
+              <li>담당자: 코서트(Kocert) - 개인정보 보호 책임자 (CPO)</li>
               <li>연락처: <a href="mailto:privacy@certlab.ai" className="text-cyan-400 hover:underline">privacy@certlab.ai</a></li>
             </ul>
           </div>

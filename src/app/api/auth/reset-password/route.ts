@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 
     // 재설정 토큰 생성
     const resetToken = crypto.randomBytes(32).toString('hex');
-    const resetExpires = new Date(Date.now() + 1 * 60 * 60 * 1000); // 1시간
+    const resetExpires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24시간
 
     // 기존 토큰 삭제 후 새 토큰 저장
     await prisma.passwordResetToken.deleteMany({
@@ -78,7 +78,7 @@ export async function POST(request: Request) {
             <p style="word-break: break-all;">${resetLink}</p>
             <hr />
             <p style="color: #6B7280; font-size: 14px;">
-              ⚠️ 이 링크는 1시간 후에만 사용이 가능합니다.<br/>
+              ⚠️ 이 링크는 24시간 후에만 사용이 가능합니다.<br/>
               본인이 비밀번호 재설정을 요청하지 않았다면 무시하셔도 됩니다.
             </p>
           </div>

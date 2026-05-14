@@ -8,7 +8,7 @@ export default function CookiePolicyPage() {
     { name: '__Secure-next-auth.session-token', purpose: '사용자 인증 세션 관리', type: '필수', duration: '30일' },
     { name: '__Host-next-auth.csrf-token', purpose: 'CSRF 공격 방지', type: '필수', duration: '세션' },
     { name: 'verification_token', purpose: '이메일 인증 확인', type: '필수', duration: '24시간' },
-    { name: 'password_reset_token', purpose: '비밀번호 재설정 인증', type: '필수', duration: '1시간' },
+    { name: 'password_reset_token', purpose: '비밀번호 재설정 인증', type: '필수', duration: '24시간' },
   ];
 
   return (
