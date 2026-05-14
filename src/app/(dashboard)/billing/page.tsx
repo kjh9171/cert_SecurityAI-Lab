@@ -32,14 +32,14 @@ const plans = [
   },
   {
     name: 'STANDARD',
-    price: '₩99,000/월',
+    price: '$69/월 (₩99,000/월)',
     description: '무제한 서버 진단, AI 분석, PDF 보고서',
     features: ['무제한 서버 진단', 'AI 분석 보고서', 'PDF 보고서 생성', '이메일 알림', 'ISMS-P 매핑'],
     recommended: true,
   },
   {
     name: 'PREMIUM',
-    price: '문의',
+    price: '$499/월 (₩690,000/월)',
     description: 'STANDARD 전체 + ISMS-P 문서 자동화',
     features: ['STANDARD 전체 기능', 'ISMS-P 문서 자동화', '갭 분석 보고서', '운영명세서', '전담 컨설턴트'],
   },
