@@ -48,9 +48,9 @@ const ASSET_TYPES: AssetTypeOption[] = [
     icon: <Server className="h-5 w-5" />,
     description: 'Linux, AIX, HP-UX, Solaris 서버',
     osOptions: [
-      { value: 'RHEL', label: 'RHEL (Red Hat Enterprise Linux)', extensions: ['.txt', '.log', '.sh'] },
-      { value: 'UBUNTU', label: 'Ubuntu Server', extensions: ['.txt', '.log', '.sh'] },
-      { value: 'CENTOS', label: 'CentOS', extensions: ['.txt', '.log', '.sh'] },
+{ value: 'RHEL', label: 'RHEL (Red Hat Enterprise Linux)', extensions: ['.txt', '.log', '.sh', '.result'] },
+       { value: 'UBUNTU', label: 'Ubuntu Server', extensions: ['.txt', '.log', '.sh', '.result'] },
+       { value: 'CENTOS', label: 'CentOS', extensions: ['.txt', '.log', '.sh', '.result'] },
       { value: 'AIX', label: 'IBM AIX', extensions: ['.txt', '.log'] },
       { value: 'HP_UX', label: 'HP-UX', extensions: ['.txt', '.log'] },
       { value: 'SOLARIS', label: 'Oracle Solaris', extensions: ['.txt', '.log'] },
@@ -287,7 +287,7 @@ export default function DiagnosePage() {
       setStatus('parsing');
       setProgress(30);
 
-      const res = await fetch('/api/diagnose/upload', {
+      const res = await fetch('/api/diagnose', {
         method: 'POST',
         body: formData,
       });

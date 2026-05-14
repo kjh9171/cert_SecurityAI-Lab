@@ -171,46 +171,91 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// 보고서 결과 조회 API
+// 보고서 목록 조회 + 단건 조회 API
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const reportId = searchParams.get('id')
 
-  if (!reportId) {
-    return NextResponse.json(
-      { error: '보고서 ID가 필요합니다.' },
-      { status: 400 }
-    )
-  }
-
   try {
-    const report = await prisma.auditReport.findUnique({
-      where: { id: reportId },
-      include: { uploads: true },
-    })
-
-    if (!report) {
-      return NextResponse.json(
-        { error: '보고서를 찾을 수 없습니다.' },
-        { status: 404 }
-      )
+    const session = await auth()
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: '인증 필요' }, { status: 401 })
     }
 
-    return NextResponse.json({
-      success: true,
-      report: {
-        id: report.id,
-        title: report.title,
-        summary: report.summary,
-        findings: report.findings,
-        riskLevel: report.riskLevel,
-        score: report.score,
-        recommendations: report.recommendations,
-        status: report.status,
-        createdAt: report.createdAt,
+    // 단건 조회
+    if (reportId) {
+      const report = await prisma.auditReport.findUnique({
+        where: { id: reportId },
+        include: { uploads: true },
+      })
+
+      if (!report) {
+        return NextResponse.json(
+          { error: '보고서를 찾을 수 없습니다.' },
+          { status: 404 }
+        )
+      }
+
+      return NextResponse.json({
+        success: true,
+        report: {
+          id: report.id,
+          title: report.title,
+          summary: report.summary,
+          findings: report.findings,
+          riskLevel: report.riskLevel,
+          score: report.score,
+          recommendations: report.recommendations,
+          results: report.results,
+          status: report.status,
+          createdAt: report.createdAt,
+        },
+      })
+    }
+
+    // 목록 조회 (대시보드용 집계)
+    const userReports = await prisma.auditReport.findMany({
+      where: { userId: session.user.id },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+      select: {
+        id: true,
+        title: true,
+        fileName: true,
+        status: true,
+        riskLevel: true,
+        vulnCount: true,
+        highCount: true,
+        mediumCount: true,
+        lowCount: true,
+        score: true,
+        results: true,
+        createdAt: true,
       },
     })
+
+    const formatted = userReports.map(r => ({
+      id: r.id,
+      title: r.title || r.fileName || '보안 진단',
+      status: r.status,
+      riskLevel: r.riskLevel || 'MEDIUM',
+      vulnCount: r.vulnCount || 0,
+      highCount: r.highCount || 0,
+      score: r.score || 50,
+      createdAt: r.createdAt.toISOString(),
+    }))
+
+    return NextResponse.json({
+      total: userReports.length,
+      critical: userReports.reduce((s, r) => s + r.highCount, 0),
+      medium: userReports.reduce((s, r) => s + r.mediumCount, 0),
+      complianceScore: userReports.length > 0
+        ? Math.round(userReports.reduce((s, r) => s + (r.score || 50), 0) / userReports.length)
+        : 0,
+      reports: formatted,
+    })
   } catch (error) {
+    console.error('보고서 조회 오류:', error)
     return NextResponse.json(
       { error: '보고서 조회 중 오류가 발생했습니다.' },
       { status: 500 }

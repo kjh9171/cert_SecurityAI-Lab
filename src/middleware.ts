@@ -1,7 +1,9 @@
-// ============================================================
+// --------------------------------------------------
 // 인증 미들웨어 - API 엔드포인트 보호
-// 기능: Bearer 토큰 기반 인증, 관리자 권한 검증
-// ============================================================
+// 기능: Bearer 토큰 기반 인증 (보고서/결제 API)
+// 주의: /api/admin/* 은 NextAuth auth()가 처리하므로
+//       여기서 Bearer 토큰 중복 검증하지 않음
+// --------------------------------------------------
 
 import { NextRequest, NextResponse } from 'next/server'
 import jwt from 'jsonwebtoken'
@@ -10,11 +12,6 @@ import jwt from 'jsonwebtoken'
 const AUTHENTICATED_ENDPOINTS = [
   '/api/reports',
   '/api/payment',
-]
-
-// 관리자만 접근 가능한 엔드포인트
-const ADMIN_ONLY_ENDPOINTS = [
-  '/api/admin/*',
 ]
 
 interface DecodedToken {
@@ -28,7 +25,6 @@ interface DecodedToken {
 function verifyToken(token: string): DecodedToken | null {
   try {
     const secret = process.env.NEXTAUTH_SECRET || 'fallback-secret-change-in-production'
-    
     return jwt.verify(token, secret) as DecodedToken
   } catch (error) {
     return null
@@ -52,7 +48,7 @@ export async function middleware(request: NextRequest) {
   if (requiresAuth) {
     // Authorization 헤더에서 Bearer 토큰 추출
     const authHeader = request.headers.get('authorization')
-    
+
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return NextResponse.json(
         { error: '인증이 필요합니다.' },
@@ -89,28 +85,9 @@ export async function middleware(request: NextRequest) {
     })
   }
 
-  // 관리자 권한 체크 (향후 확장용)
-  const requiresAdmin = ADMIN_ONLY_ENDPOINTS.some(
-    endpoint => pathname.startsWith(endpoint.replace('*', ''))
-  )
-
-  if (requiresAdmin) {
-    const authHeader = request.headers.get('authorization')
-    
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json(
-        { error: '관리자 권한이 필요합니다.' },
-        { status: 403 }
-      )
-    }
-
-    // 토큰 검증 및 역할 확인 로직 추가 가능
-  }
-
   return NextResponse.next()
 }
 
-// 미들웨어 적용 패턴
 export const config = {
-  matcher: '/api/:path*',
+  matcher: ['/api/:path*'],
 }

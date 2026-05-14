@@ -11,7 +11,14 @@ import {
   TrendingUp,
   Clock,
   ArrowRight,
-  FileText
+  FileText,
+  X,
+  ExternalLink,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  Cpu,
+  Lock
 } from 'lucide-react';
 
 interface DashboardStats {
@@ -24,8 +31,47 @@ interface DashboardStats {
     title: string;
     status: string;
     riskLevel: string;
+    vulnCount: number;
+    highCount: number;
+    score: number;
     createdAt: string;
   }>;
+}
+
+interface ReportDetail {
+  id: string;
+  title: string;
+  status: string;
+  riskLevel: string;
+  score: number;
+  createdAt: string;
+  results?: {
+    executiveSummary?: {
+      totalVulns: number;
+      critical: number;
+      high: number;
+      medium: number;
+      low: number;
+      complianceScore: number;
+      riskLevel: string;
+    };
+    vulnerabilities?: Array<{
+      id: string;
+      category: string;
+      severity: string;
+      title: string;
+      description: string;
+      remediation?: {
+        priority: string;
+        action: string;
+      };
+    }>;
+    recommendations?: Array<{
+      priority: string;
+      action: string;
+      impact: string;
+    }>;
+  };
 }
 
 export default function DashboardPage() {
@@ -38,29 +84,62 @@ export default function DashboardPage() {
     recentReports: [],
   });
   const [loading, setLoading] = useState(true);
+  const [selectedReport, setSelectedReport] = useState<ReportDetail | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
 
   useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const res = await fetch('/api/reports');
-        if (res.ok) {
-          const data = await res.json();
-          setStats({
-            totalReports: data.total || 0,
-            criticalVulnerabilities: data.critical || 0,
-            mediumVulnerabilities: data.medium || 0,
-            complianceScore: data.complianceScore || 0,
-            recentReports: data.reports || [],
-          });
-        }
-      } catch (err) {
-        console.error('Failed to fetch stats:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchStats();
   }, []);
+
+  const fetchStats = async () => {
+    try {
+      const res = await fetch('/api/reports');
+      if (res.ok) {
+        const data = await res.json();
+        setStats({
+          totalReports: data.total || 0,
+          criticalVulnerabilities: data.critical || 0,
+          mediumVulnerabilities: data.medium || 0,
+          complianceScore: data.complianceScore || 0,
+          recentReports: data.reports || [],
+        });
+      }
+    } catch (err) {
+      console.error('Failed to fetch stats:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const openReport = async (reportId: string) => {
+    setDetailLoading(true);
+    try {
+      const res = await fetch(`/api/reports?id=${reportId}`);
+      if (res.ok) {
+        const data = await res.json();
+        const r = data.report;
+        let results = null;
+        if (typeof r.results === 'string') {
+          try { results = JSON.parse(r.results); } catch { results = r.results; }
+        } else {
+          results = r.results;
+        }
+        setSelectedReport({
+          id: r.id,
+          title: r.title || '보안 진단',
+          status: r.status,
+          riskLevel: r.riskLevel || 'MEDIUM',
+          score: r.score || 0,
+          createdAt: r.createdAt,
+          results,
+        });
+      }
+    } catch (err) {
+      console.error('Failed to fetch report:', err);
+    } finally {
+      setDetailLoading(false);
+    }
+  };
 
   const userPlan = (session?.user as any)?.plan || 'FREE';
   const canUseAI = userPlan === 'STANDARD' || userPlan === 'PREMIUM';
@@ -80,7 +159,6 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Section */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-white">
@@ -97,7 +175,6 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      {/* Stats Cards */}
       <div className="grid gap-6 md:grid-cols-4">
         <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
           <div className="flex items-center justify-between">
@@ -148,7 +225,6 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Quick Actions */}
       <div className="grid gap-6 md:grid-cols-3">
         <Link
           href="/diagnose"
@@ -205,7 +281,6 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      {/* Recent Reports */}
       <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-white">최근 진단 결과</h2>
@@ -229,40 +304,109 @@ export default function DashboardPage() {
         ) : (
           <div className="space-y-3">
             {stats.recentReports.map((report) => (
-              <div
-                key={report.id}
-                className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-800/30 p-4"
-              >
-                <div className="flex items-center gap-4">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${
-                    report.riskLevel === 'CRITICAL' ? 'bg-red-900/30' :
-                    report.riskLevel === 'HIGH' ? 'bg-orange-900/30' :
-                    'bg-green-900/30'
-                  }`}>
-                    {report.riskLevel === 'CRITICAL' ? (
-                      <AlertTriangle className="h-5 w-5 text-red-400" />
-                    ) : report.riskLevel === 'HIGH' ? (
-                      <Shield className="h-5 w-5 text-orange-400" />
-                    ) : (
-                      <CheckCircle className="h-5 w-5 text-green-400" />
-                    )}
-                  </div>
-                  <div>
-                    <p className="font-medium text-white">{report.title || '서버 보안 진단'}</p>
-                    <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
-                      <Clock className="h-3 w-3" />
-                      {new Date(report.createdAt).toLocaleDateString('ko-KR')}
+              <div key={report.id}>
+                <button
+                  onClick={() => openReport(report.id)}
+                  className="w-full flex items-center justify-between rounded-lg border border-slate-800 bg-slate-800/30 p-4 hover:border-cyan-700 transition-colors text-left"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${
+                      report.riskLevel === 'CRITICAL' || report.riskLevel === 'HIGH' ? 'bg-red-900/30' :
+                      'bg-green-900/30'
+                    }`}>
+                      {report.riskLevel === 'CRITICAL' || report.riskLevel === 'HIGH' ? (
+                        <AlertTriangle className="h-5 w-5 text-red-400" />
+                      ) : (
+                        <CheckCircle className="h-5 w-5 text-green-400" />
+                      )}
+                    </div>
+                    <div>
+                      <p className="font-medium text-white">{report.title}</p>
+                      <div className="mt-1 flex items-center gap-3 text-xs text-slate-500">
+                        <Clock className="h-3 w-3" />
+                        {new Date(report.createdAt).toLocaleDateString('ko-KR')}
+                        <span className="text-slate-600">|</span>
+                        취약점 {report.vulnCount}건
+                        <span className="text-slate-600">|</span>
+                        점수 {report.score}점
+                      </div>
                     </div>
                   </div>
-                </div>
-                <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                  report.status === 'COMPLETED' ? 'bg-green-900/30 text-green-400' :
-                  report.status === 'ANALYZING' ? 'bg-yellow-900/30 text-yellow-400' :
-                  'bg-slate-700 text-slate-400'
-                }`}>
-                  {report.status === 'COMPLETED' ? '완료' :
-                   report.status === 'ANALYZING' ? '분석중' : '대기중'}
-                </span>
+                  <div className="flex items-center gap-3">
+                    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                      report.status === 'COMPLETED' ? 'bg-green-900/30 text-green-400' :
+                      'bg-yellow-900/30 text-yellow-400'
+                    }`}>
+                      {report.status === 'COMPLETED' ? '완료' : '분석중'}
+                    </span>
+                    <ExternalLink className="h-4 w-4 text-slate-500" />
+                  </div>
+                </button>
+
+                {selectedReport?.id === report.id && (
+                  <div className="mt-2 rounded-lg border border-cyan-800 bg-cyan-950/20 p-5">
+                    {detailLoading ? (
+                      <div className="flex items-center gap-3 text-slate-400">
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-cyan-400 border-t-transparent" />
+                        상세 조회 중...
+                      </div>
+                    ) : selectedReport.results ? (
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-semibold text-white">진단 상세 결과</h3>
+                          <button onClick={() => setSelectedReport(null)} className="p-1 text-slate-400 hover:text-white">
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+
+                        {selectedReport.results.executiveSummary && (
+                          <div className="grid grid-cols-5 gap-3">
+                            {[
+                              { label: '전체', value: selectedReport.results.executiveSummary.totalVulns, color: 'text-white' },
+                              { label: 'CRITICAL', value: selectedReport.results.executiveSummary.critical, color: 'text-red-400' },
+                              { label: 'HIGH', value: selectedReport.results.executiveSummary.high, color: 'text-orange-400' },
+                              { label: 'MEDIUM', value: selectedReport.results.executiveSummary.medium, color: 'text-yellow-400' },
+                              { label: 'LOW', value: selectedReport.results.executiveSummary.low, color: 'text-slate-400' },
+                            ].map((item) => (
+                              <div key={item.label} className="rounded bg-slate-800/50 p-3 text-center">
+                                <p className="text-xs text-slate-500">{item.label}</p>
+                                <p className={`mt-1 text-lg font-bold ${item.color}`}>{item.value}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        <div className="flex items-center gap-2 text-sm">
+                          <span className="text-slate-500">준수율:</span>
+                          <span className="text-green-400 font-medium">
+                            {selectedReport.results.executiveSummary?.complianceScore || selectedReport.score}%
+                          </span>
+                          <span className="text-slate-600 mx-1">|</span>
+                          <span className="text-slate-500">위험도:</span>
+                          <span className={`font-medium ${
+                            (selectedReport.results.executiveSummary?.riskLevel || selectedReport.riskLevel) === 'CRITICAL' ? 'text-red-400' :
+                            (selectedReport.results.executiveSummary?.riskLevel || selectedReport.riskLevel) === 'HIGH' ? 'text-orange-400' :
+                            'text-yellow-400'
+                          }`}>
+                            {selectedReport.results.executiveSummary?.riskLevel || selectedReport.riskLevel}
+                          </span>
+                        </div>
+
+                        <Link
+                          href="/diagnose"
+                          className="inline-flex items-center gap-2 text-sm text-cyan-400 hover:text-cyan-300"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                          진단 페이지에서 전체 결과 보기
+                        </Link>
+                      </div>
+                    ) : (
+                      <div className="text-sm text-slate-400">
+                        상세 결과 데이터가 없습니다. 진단 페이지에서 새로 분석해보세요.
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>

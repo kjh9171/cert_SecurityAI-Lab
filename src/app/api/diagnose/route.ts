@@ -19,9 +19,9 @@ const UPLOAD_DIR = join(process.cwd(), 'uploads');
 
 // 자산 유형별 허용 확장자
 const ASSET_EXTENSIONS: Record<string, string[]> = {
-  'SERVER_UNIX': ['.txt', '.log', '.sh'],
-  'SERVER_WINDOWS': ['.txt', '.log', '.csv'],
-  'WORKSTATION': ['.txt', '.log', '.csv'],
+'SERVER_UNIX': ['.txt', '.log', '.sh', '.result'],
+   'SERVER_WINDOWS': ['.txt', '.log', '.csv', '.result'],
+   'WORKSTATION': ['.txt', '.log', '.csv', '.result'],
   'NETWORK_DEVICE': ['.txt', '.conf', '.cfg'],
   'SECURITY_DEVICE': ['.txt', '.conf'],
   'CLOUD_AWS': ['.json', '.tf', '.txt'],
