@@ -6,9 +6,32 @@ import { writeFile, mkdir } from 'fs/promises';
 import { join } from 'path';
 import { randomUUID } from 'crypto';
 
+// 파서 import
+import { parseUnixResults } from '@/lib/parser/unix-parser';
+import { parseWindowsResults } from '@/lib/parser/windows-parser';
+import { parseNetworkConfig } from '@/lib/parser/network-parser';
+import { parseSecurityConfig } from '@/lib/parser/security-parser';
+import { parseCloudConfig } from '@/lib/parser/cloud-parser';
+import { scanForZeroDayVulnerabilities, getDefaultZeroDayConfig } from '@/lib/parser/zero-day-scanner';
+import { generateComprehensiveReport, VulnerabilityDetail } from '@/lib/report-generator';
+
 const UPLOAD_DIR = join(process.cwd(), 'uploads');
 
+// 자산 유형별 허용 확장자
+const ASSET_EXTENSIONS: Record<string, string[]> = {
+  'SERVER_UNIX': ['.txt', '.log', '.sh'],
+  'SERVER_WINDOWS': ['.txt', '.log', '.csv'],
+  'WORKSTATION': ['.txt', '.log', '.csv'],
+  'NETWORK_DEVICE': ['.txt', '.conf', '.cfg'],
+  'SECURITY_DEVICE': ['.txt', '.conf'],
+  'CLOUD_AWS': ['.json', '.tf', '.txt'],
+  'CLOUD_AZURE': ['.json', '.tf', '.txt'],
+  'CLOUD_GCP': ['.json', '.tf', '.txt'],
+};
+
 export async function POST(request: Request) {
+  const startTime = Date.now();
+  
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -21,6 +44,7 @@ export async function POST(request: Request) {
 
     if (!user) return NextResponse.json({ error: '사용자 없음' }, { status: 404 });
 
+    // FREE 플랜 월 1회 제한
     if (user.planType === 'FREE') {
       const thisMonth = new Date();
       thisMonth.setDate(1);
@@ -37,17 +61,22 @@ export async function POST(request: Request) {
 
     const formData = await request.formData();
     const file = formData.get('file') as File | null;
+    const assetType = formData.get('assetType') as string || 'SERVER_UNIX';
+    const osType = formData.get('osType') as string || 'LINUX';
+    const zeroDayEnabled = formData.get('zeroDayEnabled') === 'true';
     
     if (!file) {
       return NextResponse.json({ error: '파일 없음' }, { status: 400 });
     }
 
-    const allowedTypes = ['text/plain', 'application/x-sh', 'application/x-shellscript'];
-    const allowedExts = ['.txt', '.log', '.sh'];
+    // 자산 유형별 확장자 검증
+    const allowedExts = ASSET_EXTENSIONS[assetType] || ['.txt', '.log'];
     const ext = '.' + file.name.split('.').pop()?.toLowerCase();
     
     if (!allowedExts.includes(ext)) {
-      return NextResponse.json({ error: '허용되지 않는 파일 형식' }, { status: 400 });
+      return NextResponse.json({ 
+        error: `허용되지 않는 파일 형식입니다. ${assetType} 유형의 허용 확장자: ${allowedExts.join(', ')}` 
+      }, { status: 400 });
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
@@ -56,76 +85,131 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: '파일 크기 초과 (최대 20MB)' }, { status: 400 });
     }
 
+    // 파일 저장
     await mkdir(UPLOAD_DIR, { recursive: true });
     const filename = `${randomUUID()}${ext}`;
     const filepath = join(UPLOAD_DIR, filename);
     await writeFile(filepath, buffer);
 
     const content = buffer.toString('utf-8');
-    const lines = content.split('\n');
+    const scanDuration = `${Date.now() - startTime}ms`;
     
-    const vulnerabilities: Array<{ category: string; severity: string; description: string; recommendation: string; line?: number }> = [];
+    // 자산 유형별 전문 파서 실행
+    let scanResult: any;
+    let zeroDayFindings: VulnerabilityDetail[] = [];
+    let totalChecks = 0;
 
-    const vulnPatterns = [
-      { pattern: /password\s*=\s*['"][^'"]+['"]/i, category: '민감정보 노출', severity: 'CRITICAL', recommendation: '비밀번호를 하드코딩하지 마세요.' },
-      { pattern: /api[_-]?key\s*=\s*['"][^'"]+['"]/i, category: '민감정보 노출', severity: 'CRITICAL', recommendation: 'API 키를 환경변수로 관리하세요.' },
-      { pattern: /chmod\s+777/i, category: '권한 관리', severity: 'HIGH', recommendation: '최소 권한 원칙을 적용하세요.' },
-      { pattern: /chmod\s+755/i, category: '권한 관리', severity: 'MEDIUM', recommendation: '권한 설정을 확인하세요.' },
-      { pattern: /sudo\s+.*\s+nopasswd/i, category: '권한 관리', severity: 'HIGH', recommendation: '비밀번호 없는 sudo를 제거하세요.' },
-      { pattern: /permitrootlogin\s+(yes|without-password)/i, category: '원격접속', severity: 'HIGH', recommendation: 'root 원격접속을 비활성화하세요.' },
-      { pattern: /passwordauthenti/i, category: '인증', severity: 'MEDIUM', recommendation: '키 기반 인증을 사용하세요.' },
-      { pattern: /iptables.*-j\s+accept/i, category: '네트워크', severity: 'MEDIUM', recommendation: '방화벽 규칙을 검토하세요.' },
-      { pattern: /selinux\s*=.*disabled/i, category: '보안 설정', severity: 'MEDIUM', recommendation: 'SELinux를 활성화하세요.' },
-      { pattern: /firewalld\s+--disabled/i, category: '보안 설정', severity: 'MEDIUM', recommendation: '방화벽을 활성화하세요.' },
-    ];
+    switch (assetType) {
+      case 'SERVER_UNIX':
+        scanResult = parseUnixResults(content, osType);
+        totalChecks = scanResult.totalChecks;
+        break;
+        
+      case 'SERVER_WINDOWS':
+      case 'WORKSTATION':
+        scanResult = parseWindowsResults(content, osType);
+        totalChecks = scanResult.totalChecks;
+        break;
+        
+      case 'NETWORK_DEVICE':
+        scanResult = parseNetworkConfig(content, osType);
+        totalChecks = scanResult.totalChecks;
+        break;
+        
+      case 'SECURITY_DEVICE':
+        scanResult = parseSecurityConfig(content, osType);
+        totalChecks = scanResult.totalChecks;
+        break;
+        
+      case 'CLOUD_AWS':
+      case 'CLOUD_AZURE':
+      case 'CLOUD_GCP':
+        scanResult = parseCloudConfig(content, assetType);
+        totalChecks = scanResult.totalChecks;
+        break;
+        
+      default:
+        scanResult = parseUnixResults(content, osType);
+        totalChecks = scanResult.totalChecks;
+    }
 
-    lines.forEach((line, idx) => {
-      for (const vp of vulnPatterns) {
-        if (vp.pattern.test(line)) {
-          vulnerabilities.push({
-            category: vp.category,
-            severity: vp.severity,
-            description: line.substring(0, 100),
-            recommendation: vp.recommendation,
-            line: idx + 1,
-          });
-        }
-      }
-    });
+    // 제로daya 취약점 탐지
+    if (zeroDayEnabled) {
+      const config = getDefaultZeroDayConfig();
+      const { vulnerabilities, iocFindings } = scanForZeroDayVulnerabilities(content, osType, config);
+      
+      // 제로daya 취약점을 VulnerabilityDetail 형식으로 변환
+      zeroDayFindings = [...vulnerabilities, ...iocFindings].map(z => ({
+        id: z.cveId || `ZERODAY-${z.cveId}`,
+        category: '제로데이',
+        subCategory: '취약점',
+        severity: z.severity,
+        title: z.title,
+        description: z.description,
+        impact: z.description,
+        evidence: z.cveId || 'IOC Pattern Match',
+        affectedComponent: osType,
+        remediation: {
+          priority: z.severity === 'CRITICAL' ? 'P1' : 'P2',
+          action: z.remediation,
+          steps: ['즉각적인 보안 이벤트 분석 필요'],
+          estimatedTime: '즉시',
+          references: [z.cveId || 'IOC Detection'],
+        },
+        complianceMapping: {
+          ismsP: [],
+          iso27001: [],
+        },
+        cveId: z.cveId,
+        cvssScore: z.cvssScore,
+        cvssVector: `CVSS:3.1/${z.severity === 'CRITICAL' ? 'AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H' : z.severity === 'HIGH' ? 'AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N' : 'AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L'}`,
+        falsePositiveRisk: 'LOW',
+      }));
+    }
 
+    // 종합 보고서 생성
+    const vulnerabilities = scanResult.findings || [];
+    const comprehensiveReport = generateComprehensiveReport(
+      assetType,
+      osType,
+      vulnerabilities,
+      zeroDayFindings,
+      totalChecks,
+      scanDuration
+    );
+
+    // 결과 DB 저장
     const report = await prisma.auditReport.create({
       data: {
         userId: user.id,
         fileName: file.name,
         filePath: filename,
-        osType: content.includes('AIX') ? 'AIX' : 
-                content.includes('HP-UX') ? 'HP-UX' : 
-                content.includes('Solaris') ? 'SOLARIS' : 'LINUX',
+        assetType: assetType as any,
+        osType: osType as any,
         status: 'COMPLETED',
-        totalChecks: lines.length,
-        vulnCount: vulnerabilities.length,
-        highCount: vulnerabilities.filter(v => v.severity === 'CRITICAL' || v.severity === 'HIGH').length,
-        mediumCount: vulnerabilities.filter(v => v.severity === 'MEDIUM').length,
-        lowCount: vulnerabilities.filter(v => v.severity === 'LOW').length,
-        results: { vulnerabilities },
+        totalChecks: comprehensiveReport.metadata.totalChecks,
+        vulnCount: comprehensiveReport.executiveSummary.totalVulns,
+        highCount: comprehensiveReport.executiveSummary.critical + comprehensiveReport.executiveSummary.high,
+        mediumCount: comprehensiveReport.executiveSummary.medium,
+        lowCount: comprehensiveReport.executiveSummary.low,
+        zeroDayEnabled: zeroDayEnabled,
+        zeroDayVulns: zeroDayFindings.length > 0 ? JSON.parse(JSON.stringify(zeroDayFindings)) : undefined,
+        results: JSON.parse(JSON.stringify(comprehensiveReport)),
       },
     });
 
-    // 텔레그램 알림 발송 (비동기, 실패해도 진단 완료不影响)
-    sendDiagnosisCompleteNotification(user.email, report.id, vulnerabilities.length, {
-      critical: vulnerabilities.filter(v => v.severity === 'CRITICAL').length,
-      high: vulnerabilities.filter(v => v.severity === 'HIGH').length,
-      medium: vulnerabilities.filter(v => v.severity === 'MEDIUM').length,
-      low: vulnerabilities.filter(v => v.severity === 'LOW').length,
+    // 텔레그램 알림
+    sendDiagnosisCompleteNotification(user.email, report.id, comprehensiveReport.executiveSummary.totalVulns, {
+      critical: comprehensiveReport.executiveSummary.critical,
+      high: comprehensiveReport.executiveSummary.high,
+      medium: comprehensiveReport.executiveSummary.medium,
+      low: comprehensiveReport.executiveSummary.low,
     }).catch(err => console.error('텔레그램 알림 실패:', err));
 
     return NextResponse.json({
       success: true,
       reportId: report.id,
-      vulnCount: vulnerabilities.length,
-      highCount: report.highCount,
-      mediumCount: report.mediumCount,
-      lowCount: report.lowCount,
+      report: comprehensiveReport,
     });
   } catch (error) {
     console.error('Diagnosis failed:', error);

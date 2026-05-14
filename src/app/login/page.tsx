@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
-import { Shield, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Shield, Eye, EyeOff, Loader2, CheckCircle, XCircle } from 'lucide-react';
+
+export const dynamic = 'force-dynamic';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -13,6 +15,12 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [registered, setRegistered] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setRegistered(params.get('registered') === 'true');
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,7 +35,11 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        setError('이메일 또는 비밀번호가 올바르지 않습니다.');
+        if (result.error.includes('인증이 완료되지 않았습니다')) {
+          setError('이메일 인증이 필요합니다. 이메일의 인증 링크를 확인해주세요.');
+        } else {
+          setError('이메일 또는 비밀번호가 올바르지 않습니다.');
+        }
       } else {
         router.push('/dashboard');
       }
@@ -55,6 +67,17 @@ export default function LoginPage() {
             {error && (
               <div className="rounded-lg bg-red-950/50 border border-red-900 p-4 text-sm text-red-400">
                 {error}
+                {error.includes('인증') && (
+                  <p className="mt-2 text-xs text-slate-400">
+                    인증 이메일이 도착하지 않으면 <Link href="/forgot-password" className="text-cyan-400 underline">재발송</Link>을 요청하세요.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {registered && (
+              <div className="rounded-lg bg-green-950/50 border border-green-900 p-4 text-sm text-green-400">
+                회원가입이 완료되었습니다. 로그인해주세요.
               </div>
             )}
 

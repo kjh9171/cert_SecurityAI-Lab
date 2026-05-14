@@ -35,7 +35,7 @@ const sampleFindings = [
     ismsControl: 'A.9.2.1',
     isoControl: 'A.9.2.3',
     description: '불필요한 네트워크 서비스가 실행 중입니다.',
-    remediation: '불필요한 서비스 종료 및开机시 자동 실행 제거',
+    remediation: '불필요한 서비스 종료 및 시작 시 자동 실행 제거',
   },
   {
     id: '4',

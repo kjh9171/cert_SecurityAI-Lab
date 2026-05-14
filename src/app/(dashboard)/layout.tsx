@@ -20,6 +20,7 @@ const menuItems = [
   { href: '/dashboard', label: '대시보드', icon: LayoutDashboard },
   { href: '/diagnose', label: '서버 진단', icon: Server },
   { href: '/documents', label: '인증 문서', icon: FileText },
+  { href: '/compliance', label: 'ISMS-P 문서화', icon: Shield },
   { href: '/billing', label: '빌링 & 플랜', icon: CreditCard },
 ];
 

@@ -273,7 +273,7 @@ export default function LandingPage() {
               </ul>
             </div>
             <div>
-              <h4 className="mb-4 font-semibold text-white">支援</h4>
+              <h4 className="mb-4 font-semibold text-white">지원</h4>
               <ul className="space-y-2 text-sm text-slate-400">
                 <li><a href="mailto:support@certlab.ai" className="hover:text-cyan-400">이메일 문의</a></li>
                 <li><Link href="/login" className="hover:text-cyan-400">로그인</Link></li>

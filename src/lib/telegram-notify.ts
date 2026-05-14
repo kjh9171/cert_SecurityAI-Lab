@@ -124,18 +124,22 @@ export async function sendPaymentNotification(
   email: string,
   amount: string,
   plan: string,
-  status: 'pending' | 'approved' | 'rejected'
+  status: 'pending' | 'approved' | 'rejected' | 'refunded' | 'failed'
 ): Promise<boolean> {
-  const statusEmoji = {
+  const statusEmoji: Record<string, string> = {
     pending: '⏳',
     approved: '✅',
     rejected: '❌',
+    refunded: '💸',
+    failed: '⚠️',
   }
 
-  const statusText = {
+  const statusText: Record<string, string> = {
     pending: '대기중',
     approved: '승인됨',
     rejected: '거절됨',
+    refunded: '환불됨',
+    failed: '실패',
   }
 
   const message = `

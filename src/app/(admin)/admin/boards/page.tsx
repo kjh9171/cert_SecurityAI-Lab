@@ -253,7 +253,7 @@ const mockPosts: Post[] = [
   {
     id: '1',
     title: 'CERTLAB AI Inc. 공식 출시 안내',
-    content: '보안 진단 플랫폼 공식 출시를 알려드립니다. 많은是利用 부탁드립니다.',
+    content: '보안 진단 플랫폼 공식 출시를 알려드립니다. 많은 이용 부탁드립니다.',
     authorName: '관리자',
     authorEmail: 'admin@certlab.ai',
     category: 'NOTICE',
@@ -266,8 +266,8 @@ const mockPosts: Post[] = [
   },
   {
     id: '2',
-    title: 'Linux 진단 결과解读 방법',
-    content: 'Linux 서버 보안 진단 결과를解读하는 방법에 대해 안내해드립니다.',
+    title: 'Linux 진단 결과 해석 방법',
+    content: 'Linux 서버 보안 진단 결과를 해석하는 방법에 대해 안내해드립니다.',
     authorName: '관리자',
     authorEmail: 'admin@certlab.ai',
     category: 'FAQ',
@@ -281,7 +281,7 @@ const mockPosts: Post[] = [
   {
     id: '3',
     title: 'STANDARD 플랜 업그레이드 문의',
-    content: 'STANDARD 플랜으로 업그레이드想做는데 과정이 어떻게 되나요?',
+    content: 'STANDARD 플랜으로 업그레이드하고 싶은데 과정이 어떻게 되나요?',
     authorName: '박사용',
     authorEmail: 'user@example.com',
     category: 'QNA',
@@ -294,7 +294,7 @@ const mockPosts: Post[] = [
   },
   {
     id: '4',
-    title: '优质服务 후기 작성합니다',
+    title: '우수 서비스 후기 작성합니다',
     content: '정말 좋은 서비스입니다. 많은 도움이 됐습니다!',
     authorName: '최고객',
     authorEmail: 'customer@example.com',

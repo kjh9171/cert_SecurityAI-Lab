@@ -45,6 +45,7 @@ model User {
   boards        Board[]
   documents     Document[]
   systemLogs    SystemLog[]
+  passwordResetTokens PasswordResetToken[]
 
   @@map("users")
 }
@@ -87,6 +88,18 @@ model VerificationToken {
 
   @@unique([identifier, token])
   @@map("verification_tokens")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    String
+  token     String   @unique
+  expires   DateTime
+  usedAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_tokens")
 }
 
 // ----------------------------------------------------------
@@ -141,6 +154,10 @@ model AuditReport {
   // 상태
   status        ReportStatus @default(PENDING)
   
+  // 자산 유형 (신규)
+  assetType     AssetType?   // 자산 유형
+  osType         OsType?      // OS 유형
+  
   // 파일 정보
   originalFilename String?
   mimeType         String?
@@ -149,8 +166,11 @@ model AuditReport {
   // 진단 결과 데이터 (API에서 사용)
   fileName        String?
   filePath        String?
-  osType          String?
   totalChecks     Int          @default(0)
+  
+  // 제로daya 취약점 (신규)
+  zeroDayEnabled Boolean      @default(false)
+  zeroDayVulns    Json?        // 제로daya 취약점 상세
   vulnCount       Int          @default(0)
   highCount       Int          @default(0)
   mediumCount     Int          @default(0)
@@ -247,8 +267,8 @@ model Script {
   id          String   @id @default(uuid())
   name        String
   description String?
-  category    String   @default("UNIX")
-  osType      String   @default("LINUX")
+  category    AssetType @default(SERVER_UNIX)  // 자산 유형
+  osType      OsType   @default(LINUX)
   content     String
   isActive    Boolean  @default(true)
   vulnerabilityCount Int @default(0)
@@ -328,4 +348,67 @@ enum RiskLevel {
   MEDIUM
   HIGH
   CRITICAL
+}
+
+// 자산 유형 (자산 유형별 진단)
+enum AssetType {
+  SERVER_UNIX       // Unix/Linux/AIX/HP-UX/Solaris 서버
+  SERVER_WINDOWS     // Windows Server 2016/2019/2022
+  WORKSTATION        // Windows 10/11 PC
+  NETWORK_DEVICE     // 스위치/라우터
+  SECURITY_DEVICE    // IPS/IDS/WAF/방화벽
+  CLOUD_AWS          // AWS 클라우드
+  CLOUD_AZURE        // Azure 클라우드
+  CLOUD_GCP          // GCP 클라우드
+}
+
+// OS 유형
+enum OsType {
+  // Unix 계열
+  LINUX              // Linux (일반)
+  RHEL               // Red Hat Enterprise Linux
+  UBUNTU             // Ubuntu
+  CENTOS             // CentOS
+  AIX                // IBM AIX
+  HP_UX              // HP-UX
+  SOLARIS            // Oracle Solaris
+
+  // Windows Server
+  WINDOWS_SERVER_2016
+  WINDOWS_SERVER_2019
+  WINDOWS_SERVER_2022
+
+  // Windows Workstation
+  WINDOWS_10
+  WINDOWS_11
+
+  // 네트워크 장비
+  CISCO_IOS          // Cisco IOS
+  HUAWEI_VRP         // Huawei VRP
+  JUNIPER_JUNOS      // Juniper Junos
+
+  // 보안장비
+  FORTIGATE          // Fortinet FortiGate
+  PALO_ALTO          // Palo Alto Networks
+  CISCO_ASA          // Cisco ASA
+
+  // 클라우드 (공통)
+  AWS_CLOUD          // AWS 공통
+  AZURE_CLOUD        // Azure 공통
+  GCP_CLOUD          // GCP 공통
+}
+
+// 제로데이 탐지 설정
+model ZeroDayConfig {
+  id              String   @id @default(uuid())
+  enabled         Boolean  @default(true)
+  severityThreshold String  @default("HIGH")  // CRITICAL, HIGH, MEDIUM
+  cveUpdateEnabled Boolean @default(true)
+  iocScanEnabled  Boolean  @default(true)
+  scanDepth       String  @default("STANDARD")  // BASIC, STANDARD, DEEP
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("zero_day_configs")
 }

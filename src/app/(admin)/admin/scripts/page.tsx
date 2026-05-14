@@ -346,7 +346,7 @@ const mockScripts: Script[] = [
   {
     id: '1',
     name: 'Linux 사용자 계정 검사',
-    description: 'Linux 시스템의 사용자 계정 및 비밀번호 정책 检查',
+    description: 'Linux 시스템의 사용자 계정 및 비밀번호 정책 검사',
     category: 'UNIX',
     osType: 'LINUX',
     content: '#!/bin/bash\n# Linux 사용자 계정 검사 스크립트',
@@ -357,8 +357,8 @@ const mockScripts: Script[] = [
   },
   {
     id: '2',
-    name: 'AIX 네트워크 설정 检查',
-    description: 'AIX 시스템의 네트워크 설정 및 방화벽 상태 检查',
+    name: 'AIX 네트워크 설정 검사',
+    description: 'AIX 시스템의 네트워크 설정 및 방화벽 상태 검사',
     category: 'UNIX',
     osType: 'AIX',
     content: '#!/bin/sh\n# AIX 네트워크 설정 검사',
@@ -369,8 +369,8 @@ const mockScripts: Script[] = [
   },
   {
     id: '3',
-    name: 'HP-UX 서비스 상태 检查',
-    description: 'HP-UX 실행 중인 서비스 및 프로세스 检查',
+    name: 'HP-UX 서비스 상태 검사',
+    description: 'HP-UX 실행 중인 서비스 및 프로세스 검사',
     category: 'UNIX',
     osType: 'HP-UX',
     content: '#!/bin/sh\n# HP-UX 서비스 검사',
