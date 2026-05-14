@@ -15,20 +15,31 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const body = await request.json();
     const { name, description, category, osType, content, isActive, vulnerabilityCount, changeNote } = body;
 
+    const validAssetTypes = ['SERVER_UNIX', 'SERVER_WINDOWS', 'WORKSTATION', 'NETWORK_DEVICE', 'SECURITY_DEVICE', 'CLOUD_AWS', 'CLOUD_AZURE', 'CLOUD_GCP'];
+    const finalCategory = category && validAssetTypes.includes(category) ? category : undefined;
+
+    // 기존 스크립트 조회
     const existing = await prisma.script.findUnique({
       where: { id },
-      select: { content: true },
+      select: {
+        id: true,
+        category: true,
+        createdAt: true,
+        updatedAt: true,
+        name: true,
+        isActive: true,
+        description: true,
+        osType: true,
+        createdBy: true,
+      },
     });
     if (!existing) {
       return NextResponse.json({ error: '스크립트를 찾을 수 없습니다' }, { status: 404 });
     }
 
-    const validAssetTypes = ['SERVER_UNIX', 'SERVER_WINDOWS', 'WORKSTATION', 'NETWORK_DEVICE', 'SECURITY_DEVICE', 'CLOUD_AWS', 'CLOUD_AZURE', 'CLOUD_GCP'];
-    const finalCategory = category && validAssetTypes.includes(category) ? category : undefined;
-
     // content가 변경되면 새 버전 생성
     let result;
-    const existingContent = existing.content ?? '';
+    const existingContent = body.content;
     if (content && content !== existingContent) {
       result = await prisma.$transaction(async (tx) => {
         // 최신 버전 번호 조회
@@ -98,7 +109,17 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     const { id } = await params;
     const existing = await prisma.script.findUnique({
       where: { id },
-      select: { content: true },
+      select: {
+        id: true,
+        category: true,
+        createdAt: true,
+        updatedAt: true,
+        name: true,
+        isActive: true,
+        description: true,
+        osType: true,
+        createdBy: true,
+      },
     });
     if (!existing) {
       return NextResponse.json({ error: '스크립트를 찾을 수 없습니다' }, { status: 404 });
