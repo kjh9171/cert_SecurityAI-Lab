@@ -282,11 +282,11 @@ export default function LandingPage() {
             </div>
             <div>
               <h4 className="mb-4 font-semibold text-white">법적 정보</h4>
-              <ul className="space-y-2 text-sm text-slate-400">
-                <li><a href="#" className="hover:text-cyan-400">이용약관</a></li>
-                <li><a href="#" className="hover:text-cyan-400">개인정보처리방침</a></li>
-                <li><a href="#" className="hover:text-cyan-400">취급방침</a></li>
-              </ul>
+<ul className="space-y-2 text-sm text-slate-400">
+                 <li><Link href="/privacy-policy" className="hover:text-cyan-400">개인정보처리방침</Link></li>
+                 <li><Link href="/cookie-policy" className="hover:text-cyan-400">쿠키 정책</Link></li>
+                 <li><Link href="/terms-of-service" className="hover:text-cyan-400">이용약관</Link></li>
+               </ul>
             </div>
           </div>
           <div className="mt-8 border-t border-slate-800 pt-8 text-center text-sm text-slate-500">

@@ -1,6 +1,7 @@
 // ============================================================
 // AI 분석 서비스 - OpenRouter API 연동
 // 기능: 코드/설정 파일 보안 분석, 취약점 감지, 권고사항 생성
+// 개인정보 보호: 민감정보 사전 필터링 적용
 // ============================================================
 
 interface AnalysisResult {
@@ -14,6 +15,42 @@ interface AnalysisResult {
     recommendation: string
   }>
   recommendations: string[]
+}
+
+/**
+ * 민감정보 필터링
+ * 개인정보보호법(PIPA) 준수를 위해 LLM 전송 전 비밀번호, API 키,
+ * 프라이빗 키, 이메일, 전화번호 등을 마스킹 처리
+ */
+function sanitizeContent(content: string): string {
+  const patterns: [RegExp, string][] = [
+    // 비밀번호/토큰 패턴
+    [/(password|passwd|pwd|secret|token|api[_-]?key)\s*[:=]\s*["']?[^"'\n,}]+/gi, '$1: [REDACTED]'],
+    // AWS 키
+    [/(AWS_SECRET_ACCESS_KEY|AWS_ACCESS_KEY_ID)\s*[:=]\s*["']?[^"'\n,}]+/gi, '$1: [REDACTED]'],
+    // 프라이빗 키 전체 블록
+    [/(-----BEGIN\s+(RSA |EC )?PRIVATE KEY-----)[\s\S]+?(-----END\s+\1-----)/gi, '[PRIVATE KEY REDACTED]'],
+    // 전화번호 마스킹 (한국 번호)
+    [/010[- ]?\d{4}[- ]?\d{4}/g, '010-****-****'],
+  ];
+
+  let sanitized = content;
+  for (const [pattern, replacement] of patterns) {
+    sanitized = sanitized.replace(pattern, replacement as string);
+  }
+
+  // 이메일 마스킹 (별도 처리로 더 정밀하게)
+  sanitized = sanitized.replace(
+    /([a-zA-Z0-9._%+-]+)@([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g,
+    (match, user, domain) => {
+      if (user.length > 2) {
+        return user[0] + '***@' + domain;
+      }
+      return '***@' + domain;
+    }
+  );
+
+  return sanitized;
 }
 
 const SYSTEM_PROMPT = `당신은 시큐리티 감사 전문가입니다. 다음 규칙을 따라 분석하세요:
@@ -52,6 +89,9 @@ export async function analyzeContent(
   filename?: string
 ): Promise<AnalysisResult> {
   try {
+    // [개인정보 보호] 민감정보 필터링: 비밀번호, API 키, 프라이빗 키 등을 마스킹
+    const sanitizedContent = sanitizeContent(content);
+
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -68,8 +108,8 @@ export async function analyzeContent(
           {
             role: 'user',
             content: filename
-              ? `다음 파일 (${filename})을 보안 관점에서 분석해주세요:\n\n\`\`\`${content.slice(0, 12000)}...[생략]\`\`\``
-              : `다음 내용을 보안 관점에서 분석해주세요:\n\n\`\`\`${content.slice(0, 12000)}...\n\`\`\``,
+              ? `다음 파일 (${filename})을 보안 관점에서 분석해주세요:\n\n\`\`\`${sanitizedContent.slice(0, 12000)}...[생략]\`\`\``
+              : `다음 내용을 보안 관점에서 분석해주세요:\n\n\`\`\`${sanitizedContent.slice(0, 12000)}...\n\`\`\``,
           },
         ],
       }),
@@ -85,16 +125,14 @@ export async function analyzeContent(
     // JSON 파싱 시도 (마크다운 코드 블록 제거)
     let jsonMatch = text.match(/```(?:json)?\s*([\s\S]*?)\s*\`/);
     if (!jsonMatch) {
-      // 마크다운 없이 직접 JSON일 경우
       jsonMatch = [null, text];
     }
 
     const jsonString = (jsonMatch?.[1] || text).trim();
-    
+
     try {
       return JSON.parse(jsonString) as AnalysisResult;
     } catch {
-      // 파싱 실패 시 기본값 반환
       console.error('AI 분석 결과 파싱 실패:', jsonString);
       return getDefaultAnalysisResult(text, content.length);
     }

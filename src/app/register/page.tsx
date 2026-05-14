@@ -14,6 +14,7 @@ export default function RegisterPage() {
     name: '',
     company: '',
   });
+  const [agreed, setAgreed] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -45,33 +46,39 @@ export default function RegisterPage() {
       return;
     }
 
-    setLoading(true);
+// 개인정보 수집·이용 동의 필수
+     if (!agreed) {
+       setError('개인정보 수집·이용에 동의해주세요.');
+       return;
+     }
 
-    try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password,
-          name: formData.name,
-        }),
-      });
+     setLoading(true);
 
-      const data = await res.json();
+     try {
+       const res = await fetch('/api/auth/register', {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json' },
+         body: JSON.stringify({
+           email: formData.email,
+           password: formData.password,
+           name: formData.name,
+         }),
+       });
 
-      if (!res.ok) {
-        setError(data.error || '회원가입 중 오류가 발생했습니다.');
-        return;
-      }
+       const data = await res.json();
 
-      router.push('/login?registered=true');
-    } catch (err) {
-      setError('회원가입 중 오류가 발생했습니다.');
-    } finally {
-      setLoading(false);
-    }
-  };
+       if (!res.ok) {
+         setError(data.error || '회원가입 중 오류가 발생했습니다.');
+         return;
+       }
+
+       router.push('/login?registered=true');
+     } catch (err) {
+       setError('회원가입 중 오류가 발생했습니다.');
+     } finally {
+       setLoading(false);
+     }
+   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4 py-12">
@@ -198,9 +205,42 @@ export default function RegisterPage() {
               )}
             </div>
 
+            {/* 개인정보 수집·이용 동의 */}
+            <div className="flex items-start gap-3 p-4 rounded-lg bg-slate-800/50 border border-slate-700">
+              <input
+                type="checkbox"
+                id="agreePrivacy"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="mt-1 rounded border-slate-600 bg-slate-700 text-cyan-500 focus:ring-cyan-500"
+              />
+              <label htmlFor="agreePrivacy" className="text-sm text-slate-300 leading-relaxed">
+                <span className="text-red-400">*</span>{' '}
+                <a
+                  href="/privacy-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-cyan-400 hover:underline"
+                >
+                  개인정보 처리방침
+                </a>
+                및{' '}
+                <a
+                  href="/cookie-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-cyan-400 hover:underline"
+                >
+                  쿠키 정책
+                </a>
+                에 동의합니다. 수집된 개인정보는 서비스 제공 및 계약 이행 목적으로 이용되며,
+                보유 기간 및 제3자 제공에 관한 세부 내용은 개인정보 처리방침을 확인해주세요.
+              </label>
+            </div>
+
             <button
               type="submit"
-              disabled={loading || !isPasswordValid}
+              disabled={loading || !isPasswordValid || !agreed}
               className="w-full flex items-center justify-center gap-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-cyan-800 disabled:cursor-not-allowed text-white py-3 rounded-lg font-semibold transition-colors"
             >
               {loading ? (
