@@ -11,7 +11,8 @@
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "mcp": "npx dotenvx run -- node node_modules/@paypal/mcp/dist/index.js --tools=all --paypal-environment=production"
   },
   "dependencies": {
     "@auth/core": "^0.41.2",
