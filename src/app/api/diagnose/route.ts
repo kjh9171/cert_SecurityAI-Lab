@@ -138,33 +138,61 @@ export async function POST(request: Request) {
       const config = getDefaultZeroDayConfig();
       const { vulnerabilities, iocFindings } = scanForZeroDayVulnerabilities(content, osType, config);
       
-      // 제로daya 취약점을 VulnerabilityDetail 형식으로 변환
-      zeroDayFindings = [...vulnerabilities, ...iocFindings].map(z => ({
-        id: z.cveId || `ZERODAY-${z.cveId}`,
-        category: '제로데이',
-        subCategory: '취약점',
-        severity: z.severity,
-        title: z.title,
-        description: z.description,
-        impact: z.description,
-        evidence: z.cveId || 'IOC Pattern Match',
-        affectedComponent: osType,
-        remediation: {
-          priority: z.severity === 'CRITICAL' ? 'P1' : 'P2',
-          action: z.remediation,
-          steps: ['즉각적인 보안 이벤트 분석 필요'],
-          estimatedTime: '즉시',
-          references: [z.cveId || 'IOC Detection'],
-        },
-        complianceMapping: {
-          ismsP: [],
-          iso27001: [],
-        },
-        cveId: z.cveId,
-        cvssScore: z.cvssScore,
-        cvssVector: `CVSS:3.1/${z.severity === 'CRITICAL' ? 'AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H' : z.severity === 'HIGH' ? 'AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N' : 'AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L'}`,
-        falsePositiveRisk: 'LOW',
-      }));
+      // 제로데이 취약점을 VulnerabilityDetail 형식으로 변환
+      zeroDayFindings = [...vulnerabilities, ...iocFindings].map(z => {
+        // IOC(패턴 기반) 탐지: 매칭된 로그 라인을 근거로 제시
+        const isIoc = !!z.iocPattern;
+        const cveUrl = z.cveId?.startsWith('CVE-') ? `https://nvd.nist.gov/vuln/detail/${z.cveId}` : undefined;
+        
+        let evidenceText = '';
+        if (isIoc && z.matchedContent) {
+          evidenceText = `[탐지 패턴] ${z.iocPattern}\n[매칭된 로그]\n${z.matchedContent}`;
+        } else if (cveUrl) {
+          evidenceText = `CVE 참조: ${cveUrl}${z.remediationGuide ? '\n[권고] ' + z.remediationGuide : ''}`;
+        } else {
+          evidenceText = z.cveId || '알려진 제로데이 취약점 패턴';
+        }
+
+        return {
+          id: z.cveId || `ZERODAY-${z.cveId}`,
+          category: '제로데이',
+          subCategory: isIoc ? 'IOC 패턴 탐지' : 'CVE 매칭',
+          severity: z.severity,
+          title: z.title,
+          description: z.description,
+          impact: isIoc
+            ? '실제 로그에서 악성 행위 패턴이 탐지되어 즉각적인 분석이 필요합니다.'
+            : '알려진 CVE 취약점으로, 공격에 악용될 경우 심각한 보안 위협이 될 수 있습니다.',
+          evidence: evidenceText,
+          affectedComponent: osType,
+          remediation: {
+            priority: z.severity === 'CRITICAL' ? 'P1' : 'P2',
+            action: z.remediation,
+            steps: isIoc
+              ? [
+                  '탐지된 로그 라인을 즉시 분석하세요.',
+                  '해당 프로세스/사용자의 행위 이력을 추적하세요.',
+                  '동일한 IOC 패턴이 다른 시스템에서도 발견되는지 확인하세요.',
+                  '필요 시 해당 호스트를 네트워크에서 격리하세요.',
+                ]
+              : [
+                  `해당 ${z.affectedProduct} 제품의 보안 패치를 즉시 적용하세요.`,
+                  '패치 적용 전 우회 조치(workaround)가 있다면 먼저 적용하세요.',
+                  '취약점 스캐너로 동일 취약점이 다른 시스템에 있는지 확인하세요.',
+                ],
+            estimatedTime: z.severity === 'CRITICAL' ? '24시간 이내' : '1주일 이내',
+            references: z.cveId ? [cveUrl || z.cveId] : ['내부 분석 필요'],
+          },
+          complianceMapping: {
+            ismsP: [],
+            iso27001: [],
+          },
+          cveId: z.cveId,
+          cvssScore: z.cvssScore,
+          cvssVector: `CVSS:3.1/${z.severity === 'CRITICAL' ? 'AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H' : z.severity === 'HIGH' ? 'AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N' : 'AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L'}`,
+          falsePositiveRisk: 'LOW',
+        };
+      });
     }
 
     // 종합 보고서 생성

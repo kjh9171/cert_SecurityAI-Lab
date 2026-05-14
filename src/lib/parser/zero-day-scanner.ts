@@ -18,7 +18,9 @@ export interface ZeroDayVulnerability {
   publishedDate: string;
   affectedProduct: string;
   remediation: string;
+  remediationGuide?: string;
   iocPattern?: string;
+  matchedContent?: string;
   isZeroDay?: boolean;
 }
 
@@ -241,14 +243,32 @@ export function scanForZeroDayVulnerabilities(
 
   // 2. IOC 패턴 스캐닝
   if (config.iocScanEnabled) {
+    const lines = content.split('\n');
     for (const iocPattern of IOC_PATTERNS) {
-      if (iocPattern.pattern.test(content)) {
-        // 심각도 임계값 체크
+      // 매칭된 라인 찾기
+      const matchedLines = lines.filter(line => iocPattern.pattern.test(line));
+      if (matchedLines.length > 0) {
         const severityLevels = { 'CRITICAL': 3, 'HIGH': 2, 'MEDIUM': 1 };
         const thresholdLevel = severityLevels[config.severityThreshold];
         const iocLevel = severityLevels[iocPattern.severity];
         
         if (iocLevel >= thresholdLevel) {
+          const guideMap: Record<string, string> = {
+            '외부 스크립트 다운로드 징후': 'wget/curl/BitsAdmin 등 외부 다운로드 명령어 사용을 제한하고, 허용된 저장소만 사용하도록 정책을 설정하세요.',
+            '역방향 셸(Reverse Shell) 징후': 'netcat, /dev/tcp 등을 통한 역방향 셸 연결을 차단하고, egress 트래픽 필터링 정책을 적용하세요.',
+            '코드 난독화/역엔지니어링 징후': 'Base64 인코딩된 페이로드 실행을 차단하고, 실행 파일 무결성 검증 정책을 도입하세요.',
+            '권한 상승 시도를 의미하는 파일 접근': '/etc/passwd, /etc/shadow 등 중요 파일 접근 로그를 모니터링하고, 최소 권한 원칙을 적용하세요.',
+            '불필요한 파일 권한 설정': 'SUID/SGID 비트가 설정된 파일을 정기적으로 감사하고, 불필요한 특수 권한을 제거하세요.',
+            '스케줄된 작업 생성/수정': 'cron 작업 등록을 허용된 관리자로 제한하고, 변경 이력을 로깅하세요.',
+            '레지스트리 수정': '중요 레지스트리 키 변경을 모니터링하고, 변경 승인 프로세스를 도입하세요.',
+            'SSH 키 기반 접근 설정': '무단 SSH 키 등록 여부를 정기적으로 감사하고, 키 기반 인증 정책을 수립하세요.',
+            '원시 코드 실행 함수 사용': 'eval, exec, system 등 위험 함수 사용을 제한하고, 입력값 검증을 강화하세요.',
+            'SQL 주입 시도로 의심되는 쿼리': 'Prepared Statement를 사용하고, ORM을 통한 안전한 쿼리 작성을 표준화하세요.',
+            '경로 탐색(Path Traversal) 시도로 의심': '입력값 경로 정규화 및 화이트리스트 기반 필터링을 적용하세요.',
+            'XSS 공격 시도로 의심': '출력 인코딩 및 CSP(Content Security Policy) 헤더를 적용하세요.',
+            '명령 주입 가능한 동적 실행': '셸 명령 실행 시 입력값을 철저히 검증하고, 가능하면 셸 호출을 회피하세요.',
+          };
+          
           iocFindings.push({
             cveId: `IOC-${iocFindings.length + 1}`,
             title: iocPattern.title,
@@ -257,8 +277,10 @@ export function scanForZeroDayVulnerabilities(
             cvssScore: iocPattern.severity === 'CRITICAL' ? 9.0 : iocPattern.severity === 'HIGH' ? 7.5 : 5.0,
             publishedDate: new Date().toISOString().split('T')[0],
             affectedProduct: osType,
-            remediation: '즉각적인 보안 이벤트 분석 필요',
+            remediation: `${iocPattern.title} 패턴이 탐지되었습니다. ${guideMap[iocPattern.title] || '즉시 보안 담당자가 분석이 필요합니다.'}`,
+            remediationGuide: guideMap[iocPattern.title] || '즉시 보안 담당자가 분석이 필요합니다.',
             iocPattern: iocPattern.pattern.source,
+            matchedContent: matchedLines.slice(0, 3).map(l => l.trim()).join('\n'),
             isZeroDay: true,
           });
         }

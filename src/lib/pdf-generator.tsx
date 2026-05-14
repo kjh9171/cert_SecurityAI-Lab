@@ -58,37 +58,6 @@ const styles = StyleSheet.create({
     flex: 1,
     color: '#1F2937',
   },
-  table: {
-    marginTop: 8,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  tableHeader: {
-    flexDirection: 'row',
-    backgroundColor: '#F3F4F6',
-    padding: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-  },
-  tableHeaderCell: {
-    fontSize: 9,
-    fontWeight: 'bold',
-    color: '#374151',
-  },
-  tableRow: {
-    flexDirection: 'row',
-    padding: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-  },
-  tableCell: {
-    fontSize: 9,
-    color: '#1F2937',
-  },
-  col1: { width: 80 },
-  col2: { width: 150 },
-  col3: { width: 70 },
-  col4: { width: 60 },
   summaryBox: {
     backgroundColor: '#F0F9FF',
     padding: 15,
@@ -104,6 +73,86 @@ const styles = StyleSheet.create({
   high: { color: '#EA580C', fontWeight: 'bold' },
   medium: { color: '#D97706', fontWeight: 'bold' },
   low: { color: '#059669', fontWeight: 'bold' },
+  vulnCard: {
+    marginBottom: 10,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 4,
+  },
+  vulnHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+    gap: 6,
+  },
+  severityBadge: {
+    padding: '2 6',
+    borderRadius: 4,
+    fontSize: 8,
+    fontWeight: 'bold',
+  },
+  cveBadge: {
+    padding: '2 6',
+    borderRadius: 4,
+    fontSize: 8,
+    backgroundColor: '#F3E8FF',
+    color: '#9333EA',
+  },
+  vulnTitle: {
+    fontSize: 11,
+    fontWeight: 'bold',
+    color: '#1F2937',
+    marginBottom: 4,
+  },
+  vulnDesc: {
+    fontSize: 9,
+    color: '#4B5563',
+    marginBottom: 6,
+  },
+  evidenceBox: {
+    backgroundColor: '#FEF3C7',
+    padding: 8,
+    borderRadius: 4,
+    marginBottom: 6,
+    fontSize: 8,
+    color: '#92400E',
+  },
+  remedyBox: {
+    backgroundColor: '#F0FDF4',
+    padding: 8,
+    borderRadius: 4,
+    marginBottom: 4,
+  },
+  remedyTitle: {
+    fontSize: 9,
+    fontWeight: 'bold',
+    color: '#059669',
+    marginBottom: 3,
+  },
+  remedyAction: {
+    fontSize: 9,
+    color: '#1F2937',
+    marginBottom: 3,
+  },
+  stepItem: {
+    fontSize: 8,
+    color: '#4B5563',
+    marginLeft: 10,
+    marginBottom: 1,
+  },
+  refText: {
+    fontSize: 8,
+    color: '#6B7280',
+    marginTop: 3,
+  },
+  zeroDayBadge: {
+    padding: '2 6',
+    borderRadius: 4,
+    fontSize: 8,
+    backgroundColor: '#FEF2F2',
+    color: '#DC2626',
+  },
   footer: {
     position: 'absolute',
     bottom: 30,
@@ -117,14 +166,30 @@ const styles = StyleSheet.create({
   },
 })
 
-interface Vulnerability {
-  id: string
-  title: string
-  severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW'
-  description: string
-  recommendation: string
-  ismsControl: string
-  isoControl: string
+interface VulnerabilityItem {
+  id?: string
+  title?: string
+  severity?: string
+  description?: string
+  impact?: string
+  evidence?: string
+  affectedComponent?: string
+  cveId?: string
+  cvssScore?: number
+  category?: string
+  subCategory?: string
+  remediation?: {
+    priority?: string
+    action?: string
+    steps?: string[]
+    estimatedTime?: string
+    references?: string[]
+  }
+  complianceMapping?: {
+    ismsP?: string[]
+    iso27001?: string[]
+  }
+  falsePositiveRisk?: string
 }
 
 interface ReportData {
@@ -139,14 +204,41 @@ interface ReportData {
   highCount: number
   mediumCount: number
   lowCount: number
+  zeroDayCount?: number
   ismsCompliance: number
   isoCompliance: number
-  vulnerabilities: Vulnerability[]
+  vulnerabilities: VulnerabilityItem[]
+  zeroDayVulns?: VulnerabilityItem[]
+  recommendations?: Array<{
+    priority?: string
+    category?: string
+    action?: string
+    impact?: string
+    estimatedEffort?: string
+  }>
+  technicalDetails?: {
+    scanMethod?: string
+    checkPoints?: number
+    executionTime?: string
+    environment?: string
+  }
+  riskLevel?: string
+  complianceScore?: number
   aiAnalysis?: string
 }
 
 interface AuditReportPDFProps {
   data: ReportData
+}
+
+const SeverityBadge = ({ severity }: { severity?: string }) => {
+  const bgColor = severity === 'CRITICAL' ? '#FEE2E2' : severity === 'HIGH' ? '#FFEDD5' : severity === 'MEDIUM' ? '#FEF3C7' : '#F3F4F6'
+  const textColor = severity === 'CRITICAL' ? '#DC2626' : severity === 'HIGH' ? '#EA580C' : severity === 'MEDIUM' ? '#D97706' : '#6B7280'
+  return (
+    <Text style={[styles.severityBadge, { backgroundColor: bgColor, color: textColor }]}>
+      {severity}
+    </Text>
+  )
 }
 
 export function AuditReportPDF({ data }: AuditReportPDFProps) {
@@ -157,16 +249,6 @@ export function AuditReportPDF({ data }: AuditReportPDFProps) {
       month: 'long',
       day: 'numeric',
     })
-  }
-
-  const getSeverityStyle = (severity: string) => {
-    switch (severity) {
-      case 'CRITICAL': return styles.critical
-      case 'HIGH': return styles.high
-      case 'MEDIUM': return styles.medium
-      case 'LOW': return styles.low
-      default: return {}
-    }
   }
 
   return (
@@ -192,11 +274,11 @@ export function AuditReportPDF({ data }: AuditReportPDFProps) {
             <Text style={styles.value}>{data.companyName}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={styles.label}>서버 유형:</Text>
+            <Text style={styles.label}>자산 유형:</Text>
             <Text style={styles.value}>{data.serverType}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={styles.label}>OS 버전:</Text>
+            <Text style={styles.label}>OS:</Text>
             <Text style={styles.value}>{data.osVersion}</Text>
           </View>
           <View style={styles.row}>
@@ -213,62 +295,142 @@ export function AuditReportPDF({ data }: AuditReportPDFProps) {
               <Text style={{ fontWeight: 'bold' }}>{data.totalVulnerabilities}건</Text>
             </View>
             <View style={styles.summaryRow}>
-              <Text>🔴 CRITICAL:</Text>
+              <Text>CRITICAL:</Text>
               <Text style={styles.critical}>{data.criticalCount}건</Text>
             </View>
             <View style={styles.summaryRow}>
-              <Text>🟠 HIGH:</Text>
+              <Text>HIGH:</Text>
               <Text style={styles.high}>{data.highCount}건</Text>
             </View>
             <View style={styles.summaryRow}>
-              <Text>🟡 MEDIUM:</Text>
+              <Text>MEDIUM:</Text>
               <Text style={styles.medium}>{data.mediumCount}건</Text>
             </View>
             <View style={styles.summaryRow}>
-              <Text>🟢 LOW:</Text>
+              <Text>LOW:</Text>
               <Text style={styles.low}>{data.lowCount}건</Text>
             </View>
+            {data.zeroDayCount && data.zeroDayCount > 0 ? (
+              <View style={styles.summaryRow}>
+                <Text>제로데이 취약점:</Text>
+                <Text style={{ color: '#DC2626', fontWeight: 'bold' }}>{data.zeroDayCount}건</Text>
+              </View>
+            ) : null}
             <View style={{ marginTop: 10, borderTop: '1px solid #BFDBFE', paddingTop: 10 }}>
               <View style={styles.summaryRow}>
-                <Text>ISMS-P 준수율:</Text>
-                <Text style={{ fontWeight: 'bold', color: '#0F3460' }}>{data.ismsCompliance}%</Text>
+                <Text>위험도:</Text>
+                <Text style={{ fontWeight: 'bold', color: '#0F3460' }}>{data.riskLevel || 'N/A'}</Text>
               </View>
               <View style={styles.summaryRow}>
-                <Text>ISO 27001 준수율:</Text>
-                <Text style={{ fontWeight: 'bold', color: '#0F3460' }}>{data.isoCompliance}%</Text>
+                <Text>준수율:</Text>
+                <Text style={{ fontWeight: 'bold', color: '#0F3460' }}>{data.complianceScore || data.ismsCompliance}%</Text>
               </View>
             </View>
           </View>
         </View>
 
-        {data.aiAnalysis && (
+        {data.recommendations && data.recommendations.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>AI 분석 결과</Text>
-            <Text style={{ color: '#1F2937', lineHeight: 1.6 }}>{data.aiAnalysis}</Text>
+            <Text style={styles.sectionTitle}>우선 권고사항</Text>
+            {data.recommendations.map((rec, idx) => (
+              <View key={idx} style={[styles.remedyBox, { marginBottom: 6 }]}>
+                <Text style={styles.remedyTitle}>
+                  [{rec.priority || '권고'}]{rec.category ? ` ${rec.category}` : ''}
+                </Text>
+                <Text style={styles.remedyAction}>{rec.action}</Text>
+                {rec.impact && <Text style={styles.refText}>영향: {rec.impact}</Text>}
+                {rec.estimatedEffort && <Text style={styles.refText}>예상 기간: {rec.estimatedEffort}</Text>}
+              </View>
+            ))}
           </View>
         )}
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>취약점 상세</Text>
-          <View style={styles.table}>
-            <View style={styles.tableHeader}>
-              <Text style={[styles.tableHeaderCell, styles.col1]}>심각도</Text>
-              <Text style={[styles.tableHeaderCell, styles.col2]}>취약점명</Text>
-              <Text style={[styles.tableHeaderCell, styles.col3]}>ISMS-P</Text>
-              <Text style={[styles.tableHeaderCell, styles.col4]}>ISO</Text>
+          <Text style={styles.sectionTitle}>취약점 상세 ({data.vulnerabilities.length}건)</Text>
+          {data.vulnerabilities.map((vuln, idx) => (
+            <View key={idx} style={styles.vulnCard}>
+              <View style={styles.vulnHeader}>
+                <SeverityBadge severity={vuln.severity} />
+                {vuln.cveId && <Text style={styles.cveBadge}>{vuln.cveId}</Text>}
+                {vuln.category && <Text style={{ fontSize: 8, color: '#6B7280' }}>[{vuln.category}]</Text>}
+              </View>
+              <Text style={styles.vulnTitle}>{vuln.title}</Text>
+              <Text style={styles.vulnDesc}>{vuln.description}</Text>
+              {vuln.impact && <Text style={styles.refText}>영향: {vuln.impact}</Text>}
+              {vuln.evidence && (
+                <View style={styles.evidenceBox}>
+                  <Text style={{ fontWeight: 'bold', marginBottom: 2 }}>판정 근거</Text>
+                  <Text>{vuln.evidence}</Text>
+                </View>
+              )}
+              {vuln.remediation?.action && (
+                <View style={styles.remedyBox}>
+                  <Text style={styles.remedyTitle}>권고 조치</Text>
+                  <Text style={styles.remedyAction}>{vuln.remediation.action}</Text>
+                  {vuln.remediation.steps && vuln.remediation.steps.length > 0 && (
+                    <View style={{ marginTop: 3 }}>
+                      <Text style={{ fontSize: 8, fontWeight: 'bold', color: '#059669', marginBottom: 2 }}>가이드</Text>
+                      {vuln.remediation.steps.map((step, sIdx) => (
+                        <Text key={sIdx} style={styles.stepItem}>{sIdx + 1}. {step}</Text>
+                      ))}
+                    </View>
+                  )}
+                  {vuln.remediation.estimatedTime && (
+                    <Text style={styles.refText}>예상 시간: {vuln.remediation.estimatedTime}</Text>
+                  )}
+                  {vuln.remediation.references && vuln.remediation.references.length > 0 && (
+                    <Text style={styles.refText}>참고: {vuln.remediation.references.join(', ')}</Text>
+                  )}
+                </View>
+              )}
             </View>
-            {data.vulnerabilities.map((vuln, index) => (
-              <View key={index} style={styles.tableRow}>
-                <Text style={[styles.tableCell, styles.col1, getSeverityStyle(vuln.severity)]}>
-                  {vuln.severity}
-                </Text>
-                <Text style={[styles.tableCell, styles.col2]}>{vuln.title}</Text>
-                <Text style={[styles.tableCell, styles.col3]}>{vuln.ismsControl}</Text>
-                <Text style={[styles.tableCell, styles.col4]}>{vuln.isoControl}</Text>
+          ))}
+        </View>
+
+        {data.zeroDayVulns && data.zeroDayVulns.length > 0 && (
+          <View wrap={false} style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: '#DC2626' }]}>제로데이 취약점 ({data.zeroDayVulns.length}건)</Text>
+            {data.zeroDayVulns.map((vuln, idx) => (
+              <View key={idx} style={[styles.vulnCard, { borderColor: '#FCA5A5' }]}>
+                <View style={styles.vulnHeader}>
+                  <SeverityBadge severity={vuln.severity} />
+                  <Text style={styles.zeroDayBadge}>제로데이</Text>
+                  {vuln.cveId && <Text style={styles.cveBadge}>{vuln.cveId}</Text>}
+                </View>
+                <Text style={styles.vulnTitle}>{vuln.title}</Text>
+                <Text style={styles.vulnDesc}>{vuln.description}</Text>
+                {vuln.impact && <Text style={styles.refText}>영향: {vuln.impact}</Text>}
+                {vuln.evidence && (
+                  <View style={styles.evidenceBox}>
+                    <Text style={{ fontWeight: 'bold', marginBottom: 2 }}>판정 근거</Text>
+                    <Text>{vuln.evidence}</Text>
+                  </View>
+                )}
+                {vuln.remediation?.action && (
+                  <View style={styles.remedyBox}>
+                    <Text style={styles.remedyTitle}>권고 조치</Text>
+                    <Text style={styles.remedyAction}>{vuln.remediation.action}</Text>
+                    {vuln.remediation.steps && vuln.remediation.steps.length > 0 && (
+                      <View style={{ marginTop: 3 }}>
+                        <Text style={{ fontSize: 8, fontWeight: 'bold', color: '#059669', marginBottom: 2 }}>가이드</Text>
+                        {vuln.remediation.steps.map((step, sIdx) => (
+                          <Text key={sIdx} style={styles.stepItem}>{sIdx + 1}. {step}</Text>
+                        ))}
+                      </View>
+                    )}
+                    {vuln.cvssScore && <Text style={styles.refText}>CVSS: {vuln.cvssScore}</Text>}
+                    {vuln.remediation.estimatedTime && (
+                      <Text style={styles.refText}>예상 시간: {vuln.remediation.estimatedTime}</Text>
+                    )}
+                    {vuln.remediation.references && vuln.remediation.references.length > 0 && (
+                      <Text style={styles.refText}>참고: {vuln.remediation.references.join(', ')}</Text>
+                    )}
+                  </View>
+                )}
               </View>
             ))}
           </View>
-        </View>
+        )}
 
         <Text style={styles.footer}>
           본 보고서는 CERTLAB AI Inc. 보안 진단 플랫폼에서 자동으로 생성되었습니다.

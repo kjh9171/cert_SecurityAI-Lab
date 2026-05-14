@@ -1,8 +1,3 @@
-// ============================================================
-// PDF 보고서 다운로드 API
-// 기능: 진단 결과 PDF 생성 및 다운로드
-// ============================================================
-
 import { NextRequest, NextResponse } from 'next/server'
 import { renderToBuffer } from '@react-pdf/renderer'
 import { prisma } from '@/lib/prisma'
@@ -34,6 +29,59 @@ export async function GET(
       return NextResponse.json({ error: '접근 권한이 없습니다.' }, { status: 403 })
     }
 
+    const userName = report.user?.name || report.user?.email || '사용자'
+    const companyName = report.user?.email?.split('@')[1] || '개인'
+    const serverType = report.assetType || report.originalFilename || 'Unknown'
+    const osVersion = report.osType || report.mimeType || 'Unknown'
+
+    // 신규 포맷 (results = ComprehensiveReport)
+    if (report.results) {
+      const results = report.results as any
+      const findings = results.vulnerabilities || []
+      const zeroDayVulns = results.zeroDayVulns || report.zeroDayVulns || []
+      const recommendations = results.recommendations || []
+
+      const criticalCount = findings.filter((f: any) => f.severity === 'CRITICAL').length
+      const highCount = findings.filter((f: any) => f.severity === 'HIGH').length
+      const mediumCount = findings.filter((f: any) => f.severity === 'MEDIUM').length
+      const lowCount = findings.filter((f: any) => f.severity === 'LOW').length
+
+      const reportData = {
+        reportId: report.id,
+        userName,
+        companyName,
+        serverType,
+        osVersion,
+        uploadDate: report.createdAt.toISOString(),
+        totalVulnerabilities: findings.length,
+        criticalCount,
+        highCount,
+        mediumCount,
+        lowCount,
+        zeroDayCount: zeroDayVulns.length,
+        ismsCompliance: results.executiveSummary?.complianceScore || 0,
+        isoCompliance: results.executiveSummary?.complianceScore || 0,
+        complianceScore: results.executiveSummary?.complianceScore,
+        riskLevel: results.executiveSummary?.riskLevel,
+        vulnerabilities: findings,
+        zeroDayVulns,
+        recommendations,
+        technicalDetails: results.technicalDetails,
+        aiAnalysis: results.executiveSummary?.topRisk || undefined,
+      }
+
+      const pdfBuffer = await renderToBuffer(AuditReportPDF({ data: reportData }))
+      const uint8Array = new Uint8Array(pdfBuffer)
+
+      return new NextResponse(uint8Array, {
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': `attachment; filename="CERTLAB_AI_Report_${reportId}.pdf"`,
+        },
+      })
+    }
+
+    // 구 포맷 (findings 기반)
     const findings = report.findings as Array<{
       title: string
       severity: string
@@ -50,11 +98,11 @@ export async function GET(
 
     const reportData = {
       reportId: report.id,
-      userName: report.user?.name || report.user?.email || '사용자',
-      companyName: report.user?.email?.split('@')[1] || '개인',
-      serverType: report.originalFilename?.includes('unix') ? 'Unix/Linux' : 'Unknown',
+      userName,
+      companyName,
+      serverType,
+      osVersion,
       uploadDate: report.createdAt.toISOString(),
-      osVersion: report.mimeType || 'Unknown',
       totalVulnerabilities: findings.length,
       criticalCount,
       highCount,
@@ -67,9 +115,12 @@ export async function GET(
         title: f.title,
         severity: f.severity as 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW',
         description: f.description,
-        recommendation: f.recommendation,
-        ismsControl: f.ismsControl || 'N/A',
-        isoControl: f.isoControl || 'N/A',
+        impact: '',
+        evidence: '',
+        remediation: {
+          action: f.recommendation,
+          steps: [],
+        },
       })),
       aiAnalysis: report.summary || undefined,
     }

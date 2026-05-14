@@ -190,6 +190,7 @@ export default function DiagnosePage() {
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<DiagnosisResult | null>(null);
   const [error, setError] = useState('');
+  const [reportId, setReportId] = useState<string | null>(null);
 
   // 자산/OS 선택 상태
   const [selectedAssetType, setSelectedAssetType] = useState<AssetType>('SERVER_UNIX');
@@ -298,7 +299,7 @@ export default function DiagnosePage() {
 
       // 새로운 종합 보고서 형식 사용
       if (data.report) {
-        // 종합 보고서가 이미 포함됨
+        setReportId(data.reportId);
         setResult(data.report);
       } else if (data.analysisRequired) {
         // 기존 방식 (AI 분석 필요 시)
@@ -362,6 +363,25 @@ export default function DiagnosePage() {
     setProgress(0);
     setResult(null);
     setError('');
+    setReportId(null);
+  };
+
+  const downloadPdf = async () => {
+    const id = reportId || result?.metadata?.reportId;
+    if (!id) return;
+    try {
+      const res = await fetch(`/api/reports/${id}/pdf`);
+      if (!res.ok) throw new Error('PDF 생성 실패');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CERTLAB_AI_Report_${id}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('PDF download failed:', err);
+    }
   };
 
   return (
@@ -458,6 +478,61 @@ export default function DiagnosePage() {
           </div>
         </div>
       </div>
+
+      {/* Generate / Download Audit Script */}
+      {status === 'idle' && (
+        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+                <Download className="h-5 w-5 text-cyan-400" />
+                점검 스크립트 생성
+              </h2>
+              <p className="text-sm text-slate-400 mt-1">
+                {getAssetTypeLabel(selectedAssetType)}({getOsTypeLabel(selectedOsType)})용 점검 스크립트를 다운로드하세요.
+                서버에서 실행 후 결과 파일을 업로드하면 자동 진단합니다.
+              </p>
+            </div>
+            <button
+              onClick={async () => {
+                try {
+                  const res = await fetch(`/api/scripts/generate?assetType=${selectedAssetType}&osType=${selectedOsType}`);
+                  if (!res.ok) throw new Error('스크립트 생성 실패');
+                  const blob = await res.blob();
+                  const disposition = res.headers.get('Content-Disposition');
+                  const filename = disposition?.match(/filename="(.+)"/)?.[1] || 'audit_script.sh';
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = filename;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                } catch (err) {
+                  console.error('Download failed:', err);
+                }
+              }}
+              className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-5 py-2.5 rounded-lg font-medium transition-colors shrink-0"
+            >
+              <Download className="h-4 w-4" />
+              스크립트 다운로드
+            </button>
+          </div>
+          <div className="mt-4 grid md:grid-cols-3 gap-3 text-xs text-slate-500">
+            <div className="flex items-start gap-2 p-3 bg-slate-800/30 rounded-lg">
+              <span className="text-cyan-400 font-bold shrink-0">1</span>
+              <span>스크립트를 다운로드하여 대상 시스템에서 실행</span>
+            </div>
+            <div className="flex items-start gap-2 p-3 bg-slate-800/30 rounded-lg">
+              <span className="text-cyan-400 font-bold shrink-0">2</span>
+              <span>실행 결과로 생성된 결과 파일을 아래에 업로드</span>
+            </div>
+            <div className="flex items-start gap-2 p-3 bg-slate-800/30 rounded-lg">
+              <span className="text-cyan-400 font-bold shrink-0">3</span>
+              <span>AI가 자동 분석하여 취약점 및 권고사항 제공</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* File Upload Area */}
       {status === 'idle' && (
@@ -773,17 +848,17 @@ export default function DiagnosePage() {
             </div>
           </div>
 
-          {/* 제로daya 취약점 */}
+          {/* 제로데이 취약점 */}
           {result.zeroDayVulns && result.zeroDayVulns.length > 0 && (
             <div className="rounded-xl border border-red-900/30 bg-red-950/10 p-6">
               <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <AlertTriangle className="h-5 w-5 text-red-400" />
                 제로데이 취약점 ({result.zeroDayVulns.length}건)
               </h2>
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {result.zeroDayVulns.map((vuln: any, idx: number) => (
                   <div key={idx} className="rounded-lg border border-red-800/50 bg-red-900/20 p-4">
-                    <div className="flex items-center gap-2 mb-2">
+                    <div className="flex items-center gap-2 mb-3">
                       <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
                         vuln.severity === 'CRITICAL' ? 'bg-red-900/50 text-red-400' : 'bg-orange-900/50 text-orange-400'
                       }`}>
@@ -792,11 +867,67 @@ export default function DiagnosePage() {
                       {vuln.cveId && (
                         <span className="text-sm font-mono text-purple-400">{vuln.cveId}</span>
                       )}
+                      <span className="text-xs text-slate-500 ml-auto">{vuln.subCategory}</span>
                     </div>
-                    <h3 className="font-medium text-white">{vuln.title}</h3>
-                    <p className="text-sm text-slate-400 mt-1">{vuln.description}</p>
-                    {vuln.cvssScore && (
-                      <p className="text-xs text-slate-500 mt-2">CVSS: {vuln.cvssScore}</p>
+
+                    <h3 className="font-medium text-white mb-2">{vuln.title}</h3>
+                    <p className="text-sm text-slate-400 mb-3">{vuln.description}</p>
+
+                    {/* 근거 자료 (Evidence) */}
+                    {vuln.evidence && (
+                      <div className="mb-3">
+                        <p className="text-xs font-medium text-amber-400 mb-1">
+                          🔍 판정 근거
+                        </p>
+                        <pre className="text-xs text-slate-300 bg-slate-900/80 p-3 rounded border border-slate-700 whitespace-pre-wrap font-mono">
+                          {vuln.evidence}
+                        </pre>
+                      </div>
+                    )}
+
+                    {/* 권고 및 가이드 (Remediation) */}
+                    {vuln.remediation && (
+                      <div className="bg-slate-900/60 rounded-lg p-3 space-y-2">
+                        <p className="text-xs font-medium text-emerald-400">
+                          📋 권고 조치
+                        </p>
+                        <p className="text-sm text-slate-300">{vuln.remediation.action}</p>
+
+                        {vuln.remediation.steps && vuln.remediation.steps.length > 0 && (
+                          <div>
+                            <p className="text-xs font-medium text-cyan-400 mt-2 mb-1">
+                              가이드
+                            </p>
+                            <ol className="text-xs text-slate-400 space-y-1">
+                              {vuln.remediation.steps.map((step: string, sIdx: number) => (
+                                <li key={sIdx} className="flex gap-2">
+                                  <span className="text-cyan-500 shrink-0">{sIdx + 1}.</span>
+                                  <span>{step}</span>
+                                </li>
+                              ))}
+                            </ol>
+                          </div>
+                        )}
+
+                        <div className="flex gap-3 text-xs text-slate-500 pt-1">
+                          {vuln.remediation.estimatedTime && (
+                            <span>⏱ 예상 시간: {vuln.remediation.estimatedTime}</span>
+                          )}
+                          {vuln.cvssScore && (
+                            <span>📊 CVSS: {vuln.cvssScore}</span>
+                          )}
+                        </div>
+
+                        {vuln.remediation.references && vuln.remediation.references.length > 0 && (
+                          <div className="text-xs text-slate-500 pt-1">
+                            참고: {vuln.remediation.references.map((ref: string, rIdx: number) => (
+                              ref.startsWith('http') 
+                                ? <a key={rIdx} href={ref} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline mr-2">{ref}</a>
+                                : <span key={rIdx} className="mr-2">{ref}</span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                     )}
                   </div>
                 ))}
@@ -814,6 +945,7 @@ export default function DiagnosePage() {
               새로운 진단
             </button>
             <button
+              onClick={downloadPdf}
               className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2 rounded-lg transition-colors"
             >
               <Download className="h-4 w-4" />

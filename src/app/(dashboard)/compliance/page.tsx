@@ -80,8 +80,9 @@ export default function CompliancePage() {
       const res = await fetch('/api/documents');
       if (res.ok) {
         const data = await res.json();
-        setDocuments(data);
-        calculateStats(data);
+        const docs = data.documents || data;
+        setDocuments(docs);
+        calculateStats(docs);
       }
     } catch (err) {
       console.error('Failed to fetch documents:', err);
@@ -125,7 +126,7 @@ export default function CompliancePage() {
   const handleGenerateDocument = async (reportId: string) => {
     setGenerating(reportId);
     try {
-      const res = await fetch('/api/documents/generate', {
+      const res = await fetch('/api/documents', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reportId, documentType: 'GAP_ANALYSIS' }),
