@@ -304,6 +304,7 @@ model ScriptError {
   script             Script    @relation(fields: [scriptId], references: [id], onDelete: Cascade)
   scriptId           String
   errorMessage       String
+  version            String?
   fixed              Boolean   @default(false)
   fixDescription     String?
   fixedAt            DateTime?

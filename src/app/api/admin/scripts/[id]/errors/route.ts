@@ -40,22 +40,21 @@ export async function POST(
 
     const { id } = await params;
     const body = await request.json();
-    const { errorMessage, version, fixed, fixDescription } = body;
+        const { errorMessage, fixed, fixDescription } = body;
 
-    if (!errorMessage) {
-      return NextResponse.json({ error: '에러 메시지는 필수입니다' }, { status: 400 });
-    }
+        if (!errorMessage) {
+          return NextResponse.json({ error: '에러 메시지는 필수입니다' }, { status: 400 });
+        }
 
-    const scriptError = await prisma.scriptError.create({
-      data: {
-        scriptId: id,
-        errorMessage,
-        version: version || null,
-        fixed: fixed || false,
-        fixDescription: fixDescription || null,
-        createdBy: session.user.email || 'admin',
-      },
-    });
+        const scriptError = await prisma.scriptError.create({
+          data: {
+            scriptId: id,
+            errorMessage,
+            fixed: fixed || false,
+            fixDescription: fixDescription || null,
+            createdBy: session.user.email || 'admin',
+          },
+        });
 
     return NextResponse.json(scriptError);
   } catch (error) {
