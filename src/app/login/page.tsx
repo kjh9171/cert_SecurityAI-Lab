@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Shield, Mail, Lock, Eye, EyeOff, Loader2, AlertCircle } from 'lucide-react';
+import { signIn } from 'next-auth/react';
+import { Shield, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -25,16 +26,19 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+      const result = await signIn('credentials', {
+        email,
+        password,
+        redirect: false,
+        callbackUrl: '/dashboard',
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.error || '로그인에 실패했습니다.');
+      if (result?.error) {
+        if (result.error === 'CredentialsSignin') {
+          setError('이메일 또는 비밀번호가 일치하지 않습니다.');
+        } else {
+          setError(result.error);
+        }
         return;
       }
 
