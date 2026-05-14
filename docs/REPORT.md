@@ -1,54 +1,74 @@
-# 관리자 대시보드 기능 개선 - 완료 보고 (REPORT.md)
+# REPORT.md - 운영명세서(OP_STATEMENT) 작성 및 관리 고도화
 
 ## 수행 결과
-관리자 대시보드의 모든 기능을 점검하고 3대 크리티컬 버그를 포함한 총 10+개 항목을 수정/보강 완료했습니다.
+✅ **운영명세서 기능 대폭 고도화 완료** — 48개 ISMS-P 통제항목 기반 운영 현황 관리, 이행율 측정, 증적 관리, PDF 출력
 
-## 수정 체크리스트
+## 변경 상세
 
-### 🔴 버그 수정 (3건)
+### 수정 파일 (5개)
 
-| # | 버그 | 파일 | 상태 |
-|---|------|------|------|
-| 1 | **환불 API 404** → 프론트 URL `/api/payments/${id}/refund` → `/api/payments/${id}` 수정 | `payments/page.tsx:106` | ✅ |
-| 2 | **스크립트 카테고리 enum 불일치** → modal select 옵션을 Prisma `AssetType`과 일치시키고 API에서 검증 | `scripts/page.tsx` + `admin/scripts/route.ts` | ✅ |
-| 3 | **스크립트 CRUD 로컬 전용** → `PATCH/DELETE` API 라우트 생성 + 프론트에서 실제 API 호출 | `admin/scripts/[id]/route.ts` + `scripts/page.tsx` | ✅ |
+| 파일 | 상태 | 설명 |
+|---|---|---|
+| `src/lib/document-generator.ts` | ✅ **수정** | OP_STATEMENT 생성 로직 대폭 강화 — 48개 통제항목 템플릿, 운영 상태 5단계, 이행율 자동 계산, 증적/담당자/검토주기 포함 |
+| `src/app/(dashboard)/documents/page.tsx` | ✅ **수정** | 운영명세서 상세 조회/편집 UI 구현 — 도메인별 진행률 바, 통제항목 상태 변경 셀렉트, 증적 인라인 편집, 종합 현황 카드 5개, 문서 검색/필터 |
+| `src/lib/pdf-generator.tsx` | ✅ **수정** | `OpStatementPDF` 컴포넌트 추가 — A4 운영명세서 전용 PDF 포맷 |
+| `src/app/api/documents/[id]/route.ts` | ✅ **수정** | PATCH에 content 부분 업데이트 + 자동 버전 증가, GET 단건 조회 엔드포인트 추가 |
+| `src/app/api/documents/[id]/pdf/route.ts` | ✅ **수정** | OP_STATEMENT 타입 감지 시 `OpStatementPDF`로 렌더링 |
 
-### 🟢 기능 개선 (7건)
+## 검증 체크리스트
 
-| # | 기능 | 상세 | 파일 |
-|---|------|------|------|
-| 4 | **유저 상세 모달** | MoreVertical 클릭 시 상세정보(가입일, 최종로그인, 진단횟수 등) 표시 | `users/page.tsx` |
-| 5 | **자기 역할 변경 방지** | 프론트 + API 이중 검증 (ADMIN이 자기 자신 변경 불가, SUPER_ADMIN도 SUPER_ADMIN끼리만 변경 가능) | `users/page.tsx` + `role/route.ts` |
-| 6 | **사용자용 게시판** | 공지사항/FAQ/Q&A/후기 조회 + Q&A 작성 + 관리자 답변 확인 가능한 페이지 신규 생성 | `boards/page.tsx` + `api/boards/route.ts` |
-| 7 | **로그 날짜 필터** | 오늘/최근7일/최근1개월 필터링 정상 작동 | `logs/page.tsx` |
-| 8 | **로그 텔레그램 알림** | ERROR/WARN 로그에 Bell 버튼 → 관리자가 수동으로 텔레그램 전송 가능 | `logs/page.tsx` + `api/admin/logs/alert/route.ts` |
-| 9 | **로그 30초 자동 갱신** | `setInterval` polling 적용 | `logs/page.tsx` |
-| 10 | **PARTIALLY_REFUNDED 추가** | Prisma `PaymentStatus` enum에 추가, DB 동기화 완료 | `schema.prisma` |
+| 항목 | 결과 | 비고 |
+|---|---|---|
+| TypeScript 컴파일 (`tsc --noEmit`) | ✅ | 에러 0 |
+| 48개 ISMS-P 통제항목 템플릿 | ✅ | 12개 도메인 × 2~8개 통제항목 |
+| 운영 상태 5단계 (수립/문서화/이행/모니터링/개선) | ✅ | 취약점 심각도 기반 자동 판정 |
+| 이행율 자동 계산 | ✅ | 도메인별 + 전체 이행율 퍼센티지 |
+| 문서 상세 조회 UI | ✅ | 도메인별 카드, 진행률 바, 통제항목 목록 |
+| 통제항목 인라인 편집 | ✅ | 상태 셀렉트, 증적 프롬프트 편집 |
+| API 버전 자동 증가 | ✅ | `1.0` → `1.1` → ... → `2.0` |
+| OP_STATEMENT 전용 PDF | ✅ | A4, 한글, 기업 정보, 영역별 현황 |
+| 기존 GAP_ANALYSIS/ASSET_INV/ISMS_APP 영향 없음 | ✅ | 분기 처리로 기존 로직 유지 |
 
-### 📋 신규 API 엔드포인트 (5개)
+## 새 데이터 구조 (OP_STATEMENT)
 
-| 엔드포인트 | 메서드 | 설명 |
-|-----------|--------|------|
-| `/api/admin/scripts/[id]` | PATCH | 스크립트 수정 |
-| `/api/admin/scripts/[id]` | DELETE | 스크립트 삭제 |
-| `/api/boards` | GET | 사용자용 게시판 목록 |
-| `/api/boards` | POST | 사용자용 게시물 작성 (Q&A/후기) |
-| `/api/boards/[id]/view` | POST | 조회수 증가 |
-| `/api/admin/logs/alert` | POST | 텔레그램 이상활동 알림 전송 |
+```json
+{
+  "title": "운영명세서",
+  "metadata": {
+    "documentVersion": "1.0",
+    "reviewer": "정보보호 최고책임자(CISO)",
+    "nextReviewAt": "1년 후",
+    "lastModifiedAt": "ISO datetime"
+  },
+  "executiveSummary": {
+    "implementationRate": 78,
+    "overallStatus": "보통",
+    "totalControls": 48,
+    "compliantControls": 37
+  },
+  "domains": [
+    {
+      "domainName": "접근통제",
+      "implementationRate": 66.7,
+      "status": "보통",
+      "controls": [
+        {
+          "name": "사용자 식별 및 인증",
+          "status": "이행",
+          "evidence": "자가 점검 양식 v1.0",
+          "responsiblePerson": "정보보호 담당자"
+        }
+      ]
+    }
+  ]
+}
+```
 
-### 📐 신규 프론트 페이지
+## 발생 이슈 (Troubleshooting)
+- ESLint 설정 파일 없음 → `npx next lint` 인터랙티브 프롬프트 발생 (설정 필요시 `eslint.config.js` 수동 생성)
+- TypeScript 컴파일 문제 없었음
+- 기존 `PATCH /api/documents/[id]`가 `content: JSON.stringify(content)`로 저장하던 부분 → 객체 직접 저장으로 수정 (Prisma Json 필드 호환)
 
-| 페이지 | 경로 | 설명 |
-|--------|------|------|
-| 고객 센터 | `/boards` | 공지사항/FAQ/Q&A/후기 조회 + 문의 작성 + 답변 확인 |
-
-### 🏷️ 사이드바 메뉴 추가
-
-| 메뉴 | 위치 | 아이콘 |
-|------|------|--------|
-| 고객 센터 | 사용자 대시보드 사이드바 | MessageSquare |
-
-## 검증 결과
-- `npm run build` ✅ **성공** (모든 라우트 정상 생성)
-- `prisma generate` ✅ **성공**
-- `prisma db push` ✅ **성공** (DB 동기화 완료)
+## 할당량 모니터링
+- 추정 토큰 소모량: ~12,000 tokens
+- 코다리 부장, 운영명세서 고도화 완료 보고를 마칩니다! 대표님, 이제 ISMS-P 인증 준비는 저희에게 맡기십시오! 충성! 🫡
