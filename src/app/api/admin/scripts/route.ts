@@ -4,28 +4,46 @@ import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
+// GET: 스크립트 목록 조회 (버전 정보 포함)
 export async function GET() {
   try {
     const session = await auth();
-    if (!session?.user?.role || session.user.role !== 'ADMIN') {
+    if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
     const scripts = await prisma.script.findMany({
+      include: {
+        versions: true,
+        errors: true,
+      },
       orderBy: { createdAt: 'desc' },
     });
 
-    return NextResponse.json(scripts);
+    const formattedScripts = scripts.map(script => ({
+      id: script.id,
+      name: script.name,
+      description: script.description,
+      category: script.category,
+      osType: script.osType,
+      isActive: script.isActive,
+      versionCount: script.versions.length,
+      errorCount: script.errors.length,
+      createdAt: script.createdAt.toISOString(),
+    }));
+
+    return NextResponse.json(formattedScripts);
   } catch (error) {
     console.error('Failed to fetch scripts:', error);
     return NextResponse.json({ error: '스크립트 조회 실패' }, { status: 500 });
   }
 }
 
+// POST: 스크립트 생성
 export async function POST(request: Request) {
   try {
     const session = await auth();
-    if (!session?.user?.role || session.user.role !== 'ADMIN') {
+    if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 

@@ -1,69 +1,63 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
-export async function PATCH(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export const dynamic = 'force-dynamic';
+
+// PUT: 게시물 정보 수정 (제목, 내용, 카테고리, 공개여부, 고정여부)
+export async function PUT(request: Request) {
   try {
     const session = await auth();
     if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
-    const { id } = await params;
     const body = await request.json();
-    const { title, content, category, isPinned, isPublic, reply, contactEmail } = body;
+    const { id, title, content, category, isPinned, isPublic } = body;
 
-    const post = await prisma.board.findUnique({ where: { id } });
-    if (!post) {
-      return NextResponse.json({ error: '게시물을 찾을 수 없습니다' }, { status: 404 });
+    if (!id) {
+      return NextResponse.json({ error: '게시물 ID가 필요합니다' }, { status: 400 });
     }
 
     const validCategories = ['NOTICE', 'FAQ', 'QNA', 'REVIEW'];
-    const updateCategory: string | undefined = validCategories.includes(category) ? category : undefined;
+    const postCategory = validCategories.includes(category) ? category : 'NOTICE';
 
-    const updated = await prisma.board.update({
+    const post = await prisma.board.update({
       where: { id },
       data: {
-        ...(title && { title }),
-        ...(content && { content }),
-        ...(updateCategory && { category: updateCategory }),
-        ...(isPinned !== undefined && { isPinned }),
-        ...(isPublic !== undefined && { isPublic }),
-        ...(reply !== undefined && { reply }),
-        ...(contactEmail !== undefined && { contactEmail }),
+        title,
+        content,
+        category: postCategory,
+        isPinned,
+        isPublic,
       },
     });
 
-    return NextResponse.json(updated);
+    return NextResponse.json(post);
   } catch (error) {
     console.error('Failed to update board post:', error);
     return NextResponse.json({ error: '게시물 수정 실패' }, { status: 500 });
   }
 }
 
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+// DELETE: 게시물 삭제
+export async function DELETE(request: Request) {
   try {
     const session = await auth();
     if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
-    const { id } = await params;
+    const body = await request.json();
+    const { id } = body;
 
-    const post = await prisma.board.findUnique({ where: { id } });
-    if (!post) {
-      return NextResponse.json({ error: '게시물을 찾을 수 없습니다' }, { status: 404 });
+    if (!id) {
+      return NextResponse.json({ error: '게시물 ID가 필요합니다' }, { status: 400 });
     }
 
     await prisma.board.delete({ where: { id } });
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, message: '게시물이 삭제되었습니다' });
   } catch (error) {
     console.error('Failed to delete board post:', error);
     return NextResponse.json({ error: '게시물 삭제 실패' }, { status: 500 });

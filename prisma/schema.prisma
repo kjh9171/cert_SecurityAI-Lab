@@ -33,7 +33,7 @@ model User {
 
   // 타임스탬프
   createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  updatedAt   DateTime @updatedAt
   lastLoginAt DateTime?
 
   // 관계
@@ -48,6 +48,7 @@ model User {
   passwordResetTokens PasswordResetToken[]
   gapReports          GapReport[]
   controlStatuses     UserControlStatus[]
+  comments            Comment[]
 
   @@map("users")
 }
@@ -331,6 +332,7 @@ model Board {
   contactEmail String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  comments     Comment[]
 
   author User @relation(fields: [userId], references: [id])
 
@@ -510,6 +512,115 @@ enum OsType {
 }
 
 // 제로데이 탐지 설정
+// ----------------------------------------------------------
+// 게시판 답글 시스템
+// ----------------------------------------------------------
+
+model Comment {
+  id          String   @id @default(uuid())
+  postId      String
+  content     String
+  isAnonymous Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  post Board @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@map("comments")
+}
+
+// ----------------------------------------------------------
+// 운영명세서 (TC - Technical Control)
+// ----------------------------------------------------------
+
+model TCItem {
+  id          String        @id @default(uuid())
+  name        String
+  description String?
+  category    String        @default("DEFAULT")
+  order       Int           @default(0)
+  isActive    Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@map("tc_items")
+}
+
+// ----------------------------------------------------------
+// 개인정보처리방침 / 이용약관 (Policy Management)
+// ----------------------------------------------------------
+
+model Policy {
+  id          String   @id @default(uuid())
+  title       String   @unique
+  type        String   @default("TERMS") // TERMS, PRIVACY_POLICY
+  content     String
+  version     Int      @default(1)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("policies")
+}
+
+// ----------------------------------------------------------
+// 스크립트 관리 (Asset Audit Scripts)
+// ----------------------------------------------------------
+
+model Script {
+  id                 String    @id @default(uuid())
+  name               String
+  description        String?
+  category           AssetType @default(SERVER_UNIX) // 자산 유형
+  osType             OsType    @default(LINUX)
+  isActive           Boolean   @default(true)
+  content            String?   // 현재 스크립트 내용
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  createdBy          String?
+  versions           ScriptVersion[]
+  errors             ScriptError[]
+
+  @@map("scripts")
+}
+
+model ScriptVersion {
+  id                 String    @id @default(uuid())
+  script             Script    @relation(fields: [scriptId], references: [id], onDelete: Cascade)
+  scriptId           String
+  version            Int       // 버전 번호 (1, 2, 3, ...)
+  content            String
+  vulnerabilityCount Int       @default(0)
+  changeNote         String?   // 버전 변경 설명
+  isActive           Boolean   @default(false) // Only one active version per script
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime @updatedAt
+  createdBy          String?
+
+  @@unique([scriptId, version])
+  @@map("script_versions")
+}
+
+model ScriptError {
+  id                 String    @id @default(uuid())
+  script             Script    @relation(fields: [scriptId], references: [id], onDelete: Cascade)
+  scriptId           String
+  errorMessage       String
+  version            String?
+  fixed              Boolean   @default(false)
+  fixDescription     String?
+  fixedAt            DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  createdBy          String?
+
+  @@map("script_errors")
+}
+
+// ----------------------------------------------------------
+// 제로데이 탐지 설정
+// ----------------------------------------------------------
+
 model ZeroDayConfig {
   id                String  @id @default(uuid())
   enabled           Boolean @default(true)

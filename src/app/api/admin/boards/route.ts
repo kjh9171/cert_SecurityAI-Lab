@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
+// GET: 게시물 목록 조회 (답글 수량 포함)
 export async function GET() {
   try {
     const session = await auth();
@@ -12,7 +13,10 @@ export async function GET() {
     }
 
     const posts = await prisma.board.findMany({
-      include: { author: { select: { name: true, email: true } } },
+      include: { 
+        author: { select: { name: true, email: true } },
+        comments: true,
+      },
       orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
       take: 100,
     });
@@ -27,7 +31,7 @@ export async function GET() {
       isPinned: p.isPinned,
       isPublic: p.isPublic,
       viewCount: p.viewCount,
-      commentCount: p.reply ? 1 : 0,
+      commentCount: p.comments.length,
       reply: p.reply,
       contactEmail: p.contactEmail,
       createdAt: p.createdAt.toISOString(),
@@ -41,6 +45,7 @@ export async function GET() {
   }
 }
 
+// POST: 게시물 생성
 export async function POST(request: Request) {
   try {
     const session = await auth();

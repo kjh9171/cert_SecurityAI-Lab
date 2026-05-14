@@ -4,15 +4,16 @@ import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
+// POST: 사용자 추가 (관리자만)
 export async function POST(request: Request) {
   try {
     const session = await auth();
-    if (!session?.user?.role || session.user.role !== 'ADMIN') {
+    if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
     const body = await request.json();
-    const { name, email, password, role } = body;
+    const { name, email, password, role, isActive } = body;
 
     if (!email || !password) {
       return NextResponse.json({ error: '이메일과 비밀번호는 필수입니다' }, { status: 400 });
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
         email,
         hashedPassword,
         role: role || 'USER',
+        isActive: isActive ?? true,
         emailVerified: new Date(),
       },
     });
@@ -41,6 +43,7 @@ export async function POST(request: Request) {
       name: user.name,
       email: user.email,
       role: user.role,
+      isActive: user.isActive,
     }, { status: 201 });
   } catch (error) {
     console.error('Failed to create user:', error);
@@ -48,10 +51,11 @@ export async function POST(request: Request) {
   }
 }
 
+// GET: 사용자 목록 조회
 export async function GET() {
   try {
     const session = await auth();
-    if (!session?.user?.role || session.user.role !== 'ADMIN') {
+    if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
