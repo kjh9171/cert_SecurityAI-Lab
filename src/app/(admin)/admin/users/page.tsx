@@ -32,13 +32,10 @@ export default function UsersPage() {
       const res = await fetch('/api/admin/users');
       if (res.ok) {
         const data = await res.json();
-        setUsers(data);
-      } else {
-        setUsers(mockUsers);
+        setUsers(Array.isArray(data) ? data : []);
       }
     } catch (err) {
       console.error('Failed to fetch users:', err);
-      setUsers(mockUsers);
     } finally {
       setLoading(false);
     }
@@ -55,7 +52,7 @@ export default function UsersPage() {
   const handleToggleActive = async (userId: string) => {
     try {
       const res = await fetch(`/api/admin/users/${userId}/toggle-active`, {
-        method: 'POST',
+        method: 'PATCH',
       });
       if (res.ok) {
         setUsers(users.map(u => 
@@ -70,7 +67,7 @@ export default function UsersPage() {
   const handleChangeRole = async (userId: string, newRole: string) => {
     try {
       const res = await fetch(`/api/admin/users/${userId}/role`, {
-        method: 'POST',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ role: newRole }),
       });
@@ -167,14 +164,19 @@ export default function UsersPage() {
                   </div>
                 </td>
                 <td className="px-4 py-4">
-                  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                    user.role === 'SUPER_ADMIN' ? 'bg-purple-900/30 text-purple-400' :
-                    user.role === 'ADMIN' ? 'bg-red-900/30 text-red-400' :
-                    'bg-slate-700 text-slate-300'
-                  }`}>
-                    {user.role === 'SUPER_ADMIN' ? '슈퍼 관리자' :
-                     user.role === 'ADMIN' ? '관리자' : '사용자'}
-                  </span>
+                  <select
+                    value={user.role}
+                    onChange={(e) => handleChangeRole(user.id, e.target.value)}
+                    className={`rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-xs font-medium focus:outline-none focus:border-cyan-500 ${
+                      user.role === 'SUPER_ADMIN' ? 'text-purple-400' :
+                      user.role === 'ADMIN' ? 'text-red-400' :
+                      'text-slate-300'
+                    }`}
+                  >
+                    <option value="USER">사용자</option>
+                    <option value="ADMIN">관리자</option>
+                    <option value="SUPER_ADMIN">슈퍼 관리자</option>
+                  </select>
                 </td>
                 <td className="px-4 py-4">
                   <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
@@ -230,49 +232,3 @@ export default function UsersPage() {
   );
 }
 
-const mockUsers: User[] = [
-  {
-    id: '1',
-    name: '김대표',
-    email: 'ceo@example.com',
-    role: 'SUPER_ADMIN',
-    plan: 'PREMIUM',
-    createdAt: '2025-01-15',
-    lastLoginAt: '2026-05-13',
-    isActive: true,
-    reportsCount: 45,
-  },
-  {
-    id: '2',
-    name: '이관리',
-    email: 'admin@example.com',
-    role: 'ADMIN',
-    plan: 'PREMIUM',
-    createdAt: '2025-02-01',
-    lastLoginAt: '2026-05-12',
-    isActive: true,
-    reportsCount: 23,
-  },
-  {
-    id: '3',
-    name: '박사용',
-    email: 'user@example.com',
-    role: 'USER',
-    plan: 'STANDARD',
-    createdAt: '2025-03-10',
-    lastLoginAt: '2026-05-10',
-    isActive: true,
-    reportsCount: 12,
-  },
-  {
-    id: '4',
-    name: '최고객',
-    email: 'customer@example.com',
-    role: 'USER',
-    plan: 'FREE',
-    createdAt: '2025-04-20',
-    lastLoginAt: null,
-    isActive: false,
-    reportsCount: 1,
-  },
-];

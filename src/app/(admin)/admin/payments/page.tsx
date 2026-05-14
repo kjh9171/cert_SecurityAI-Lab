@@ -35,13 +35,10 @@ export default function PaymentsPage() {
       const res = await fetch('/api/admin/payments');
       if (res.ok) {
         const data = await res.json();
-        setPayments(data);
-      } else {
-        setPayments(mockPayments);
+        setPayments(Array.isArray(data) ? data : []);
       }
     } catch (err) {
       console.error('Failed to fetch payments:', err);
-      setPayments(mockPayments);
     } finally {
       setLoading(false);
     }
@@ -69,7 +66,7 @@ export default function PaymentsPage() {
 
   const handleApprove = async (paymentId: string) => {
     try {
-      const res = await fetch(`/api/admin/payments/${paymentId}/approve`, {
+      const res = await fetch(`/api/admin/payments/${paymentId}?action=approve`, {
         method: 'POST',
       });
       if (res.ok) {
@@ -87,7 +84,7 @@ export default function PaymentsPage() {
 
   const handleReject = async (paymentId: string) => {
     try {
-      const res = await fetch(`/api/admin/payments/${paymentId}/reject`, {
+      const res = await fetch(`/api/admin/payments/${paymentId}?action=reject`, {
         method: 'POST',
       });
       if (res.ok) {

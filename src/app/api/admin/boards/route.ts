@@ -4,11 +4,45 @@ import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
-// POST /api/admin/boards - 게시물 생성
+export async function GET() {
+  try {
+    const session = await auth();
+    if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
+      return NextResponse.json({ error: '권한 없음' }, { status: 403 });
+    }
+
+    const posts = await prisma.board.findMany({
+      include: { author: { select: { name: true, email: true } } },
+      orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
+      take: 100,
+    });
+
+    const formatted = posts.map(p => ({
+      id: p.id,
+      title: p.title,
+      content: p.content,
+      authorName: p.author?.name || 'Unknown',
+      authorEmail: p.author?.email || '',
+      category: p.category,
+      isPinned: p.isPinned,
+      isPublic: p.isPublic,
+      viewCount: p.viewCount,
+      commentCount: p.reply ? 1 : 0,
+      createdAt: p.createdAt.toISOString(),
+      updatedAt: p.updatedAt.toISOString(),
+    }));
+
+    return NextResponse.json(formatted);
+  } catch (error) {
+    console.error('Failed to fetch boards:', error);
+    return NextResponse.json({ error: '게시물 조회 실패' }, { status: 500 });
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const session = await auth();
-    if (!session?.user?.role || session.user.role !== 'ADMIN') {
+    if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
@@ -38,73 +72,5 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('Failed to create board post:', error);
     return NextResponse.json({ error: '게시물 생성 실패' }, { status: 500 });
-  }
-}
-
-// PATCH /api/admin/boards/[id] - 게시물 수정
-export async function PATCH(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await auth();
-    if (!session?.user?.role || session.user.role !== 'ADMIN') {
-      return NextResponse.json({ error: '권한 없음' }, { status: 403 });
-    }
-
-    const { id } = await params;
-    const body = await request.json();
-    const { title, content, category, isPinned, isPublic } = body;
-
-    const post = await prisma.board.findUnique({ where: { id } });
-    if (!post) {
-      return NextResponse.json({ error: '게시물을 찾을 수 없습니다' }, { status: 404 });
-    }
-
-    const validCategories = ['NOTICE', 'FAQ', 'QNA', 'REVIEW'];
-    const updateCategory = validCategories.includes(category!) ? category : undefined;
-
-    const updated = await prisma.board.update({
-      where: { id },
-      data: {
-        ...(title && { title }),
-        ...(content && { content }),
-        ...(updateCategory && { category: updateCategory }),
-        ...(isPinned !== undefined && { isPinned }),
-        ...(isPublic !== undefined && { isPublic }),
-      },
-    });
-
-    return NextResponse.json(updated);
-  } catch (error) {
-    console.error('Failed to update board post:', error);
-    return NextResponse.json({ error: '게시물 수정 실패' }, { status: 500 });
-  }
-}
-
-// DELETE /api/admin/boards/[id] - 게시물 삭제
-export async function DELETE(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await auth();
-    if (!session?.user?.role || session.user.role !== 'ADMIN') {
-      return NextResponse.json({ error: '권한 없음' }, { status: 403 });
-    }
-
-    const { id } = await params;
-
-    const post = await prisma.board.findUnique({ where: { id } });
-    if (!post) {
-      return NextResponse.json({ error: '게시물을 찾을 수 없습니다' }, { status: 404 });
-    }
-
-    await prisma.board.delete({ where: { id } });
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error('Failed to delete board post:', error);
-    return NextResponse.json({ error: '게시물 삭제 실패' }, { status: 500 });
   }
 }

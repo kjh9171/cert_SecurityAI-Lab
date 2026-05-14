@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Search, Plus, Eye, EyeOff, MessageSquare, User, Calendar, Pin } from 'lucide-react';
+import { Search, Plus, Eye, EyeOff, MessageSquare, User, Pin, Loader2 } from 'lucide-react';
 
 interface Post {
   id: string;
@@ -22,7 +22,11 @@ export default function BoardsPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [createTitle, setCreateTitle] = useState('');
+  const [createContent, setCreateContent] = useState('');
+  const [createCategory, setCreateCategory] = useState<'NOTICE' | 'FAQ' | 'QNA' | 'REVIEW'>('NOTICE');
+  const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<'all' | 'NOTICE' | 'FAQ' | 'QNA' | 'REVIEW'>('all');
 
   useEffect(() => {
@@ -34,13 +38,10 @@ export default function BoardsPage() {
       const res = await fetch('/api/admin/boards');
       if (res.ok) {
         const data = await res.json();
-        setPosts(data);
-      } else {
-        setPosts(mockPosts);
+        setPosts(Array.isArray(data) ? data : []);
       }
     } catch (err) {
       console.error('Failed to fetch posts:', err);
-      setPosts(mockPosts);
     } finally {
       setLoading(false);
     }
@@ -54,21 +55,72 @@ export default function BoardsPage() {
     return matchesSearch && matchesCategory;
   });
 
-  const handleTogglePublic = (postId: string) => {
-    setPosts(posts.map(p =>
-      p.id === postId ? { ...p, isPublic: !p.isPublic } : p
-    ));
+  const handleTogglePublic = async (postId: string) => {
+    const post = posts.find(p => p.id === postId);
+    if (!post) return;
+    try {
+      const res = await fetch(`/api/admin/boards/${postId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isPublic: !post.isPublic }),
+      });
+      if (res.ok) {
+        setPosts(posts.map(p => p.id === postId ? { ...p, isPublic: !p.isPublic } : p));
+      }
+    } catch (err) {
+      console.error('Failed to toggle public:', err);
+    }
   };
 
-  const handleTogglePin = (postId: string) => {
-    setPosts(posts.map(p =>
-      p.id === postId ? { ...p, isPinned: !p.isPinned } : p
-    ));
+  const handleTogglePin = async (postId: string) => {
+    const post = posts.find(p => p.id === postId);
+    if (!post) return;
+    try {
+      const res = await fetch(`/api/admin/boards/${postId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isPinned: !post.isPinned }),
+      });
+      if (res.ok) {
+        setPosts(posts.map(p => p.id === postId ? { ...p, isPinned: !p.isPinned } : p));
+      }
+    } catch (err) {
+      console.error('Failed to toggle pin:', err);
+    }
   };
 
-  const handleDelete = (postId: string) => {
+  const handleDelete = async (postId: string) => {
     if (!confirm('이 게시물을 삭제하시겠습니까?')) return;
-    setPosts(posts.filter(p => p.id !== postId));
+    try {
+      const res = await fetch(`/api/admin/boards/${postId}`, { method: 'DELETE' });
+      if (res.ok) {
+        setPosts(posts.filter(p => p.id !== postId));
+      }
+    } catch (err) {
+      console.error('Failed to delete:', err);
+    }
+  };
+
+  const handleCreate = async () => {
+    if (!createTitle || !createContent) return;
+    setSaving(true);
+    try {
+      const res = await fetch('/api/admin/boards', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: createTitle, content: createContent, category: createCategory }),
+      });
+      if (res.ok) {
+        setShowCreateModal(false);
+        setCreateTitle('');
+        setCreateContent('');
+        fetchPosts();
+      }
+    } catch (err) {
+      console.error('Failed to create post:', err);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const getCategoryLabel = (category: string) => {
@@ -115,7 +167,10 @@ export default function BoardsPage() {
           <h1 className="text-2xl font-bold text-white">게시판 관리</h1>
           <p className="mt-1 text-slate-400">게시물 및 댓글을 관리합니다</p>
         </div>
-        <button className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500">
+        <button
+          onClick={() => setShowCreateModal(true)}
+          className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500"
+        >
           <Plus className="h-4 w-4" />
           새 게시물 작성
         </button>
@@ -245,79 +300,65 @@ export default function BoardsPage() {
           </div>
         )}
       </div>
+
+      {showCreateModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 p-6">
+            <h2 className="text-lg font-bold text-white mb-4">새 게시물 작성</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">카테고리</label>
+                <select
+                  value={createCategory}
+                  onChange={(e) => setCreateCategory(e.target.value as any)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
+                >
+                  <option value="NOTICE">공지사항</option>
+                  <option value="FAQ">FAQ</option>
+                  <option value="QNA">Q&A</option>
+                  <option value="REVIEW">후기</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">제목</label>
+                <input
+                  type="text"
+                  value={createTitle}
+                  onChange={(e) => setCreateTitle(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
+                  placeholder="제목을 입력하세요"
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">내용</label>
+                <textarea
+                  value={createContent}
+                  onChange={(e) => setCreateContent(e.target.value)}
+                  rows={6}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
+                  placeholder="내용을 입력하세요"
+                />
+              </div>
+            </div>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                onClick={() => setShowCreateModal(false)}
+                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-400 hover:text-white"
+              >
+                취소
+              </button>
+              <button
+                onClick={handleCreate}
+                disabled={saving || !createTitle || !createContent}
+                className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
+              >
+                {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+                작성 완료
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
-
-const mockPosts: Post[] = [
-  {
-    id: '1',
-    title: 'CERTLAB AI Inc. 공식 출시 안내',
-    content: '보안 진단 플랫폼 공식 출시를 알려드립니다. 많은 이용 부탁드립니다.',
-    authorName: '관리자',
-    authorEmail: 'admin@certlab.ai',
-    category: 'NOTICE',
-    isPinned: true,
-    isPublic: true,
-    viewCount: 1250,
-    commentCount: 15,
-    createdAt: '2026-05-01',
-    updatedAt: '2026-05-01',
-  },
-  {
-    id: '2',
-    title: 'Linux 진단 결과 해석 방법',
-    content: 'Linux 서버 보안 진단 결과를 해석하는 방법에 대해 안내해드립니다.',
-    authorName: '관리자',
-    authorEmail: 'admin@certlab.ai',
-    category: 'FAQ',
-    isPinned: false,
-    isPublic: true,
-    viewCount: 450,
-    commentCount: 8,
-    createdAt: '2026-05-05',
-    updatedAt: '2026-05-05',
-  },
-  {
-    id: '3',
-    title: 'STANDARD 플랜 업그레이드 문의',
-    content: 'STANDARD 플랜으로 업그레이드하고 싶은데 과정이 어떻게 되나요?',
-    authorName: '박사용',
-    authorEmail: 'user@example.com',
-    category: 'QNA',
-    isPinned: false,
-    isPublic: true,
-    viewCount: 32,
-    commentCount: 2,
-    createdAt: '2026-05-10',
-    updatedAt: '2026-05-10',
-  },
-  {
-    id: '4',
-    title: '우수 서비스 후기 작성합니다',
-    content: '정말 좋은 서비스입니다. 많은 도움이 됐습니다!',
-    authorName: '최고객',
-    authorEmail: 'customer@example.com',
-    category: 'REVIEW',
-    isPinned: false,
-    isPublic: true,
-    viewCount: 89,
-    commentCount: 1,
-    createdAt: '2026-05-12',
-    updatedAt: '2026-05-12',
-  },
-  {
-    id: '5',
-    title: '임시 유지보수 안내 (비공개)',
-    content: '서버 유지보수 일정을 안내드립니다.',
-    authorName: '관리자',
-    authorEmail: 'admin@certlab.ai',
-    category: 'NOTICE',
-    isPinned: false,
-    isPublic: false,
-    viewCount: 25,
-    commentCount: 0,
-    createdAt: '2026-05-13',
-    updatedAt: '2026-05-13',
-  },
-];

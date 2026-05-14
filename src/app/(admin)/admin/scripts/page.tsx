@@ -6,9 +6,9 @@ import { Search, Plus, Play, Pause, Edit, Trash2, Code, Terminal, AlertTriangle 
 interface Script {
   id: string;
   name: string;
-  description: string;
-  category: 'UNIX' | 'NETWORK' | 'DATABASE' | 'WEB' | 'SYSTEM';
-  osType: 'LINUX' | 'AIX' | 'HP-UX' | 'SOLARIS' | 'ALL';
+  description: string | null;
+  category: string | null;
+  osType: string | null;
   content: string;
   isActive: boolean;
   vulnerabilityCount: number;
@@ -33,13 +33,10 @@ export default function ScriptsPage() {
       const res = await fetch('/api/admin/scripts');
       if (res.ok) {
         const data = await res.json();
-        setScripts(data);
-      } else {
-        setScripts(mockScripts);
+        setScripts(Array.isArray(data) ? data : []);
       }
     } catch (err) {
       console.error('Failed to fetch scripts:', err);
-      setScripts(mockScripts);
     } finally {
       setLoading(false);
     }
@@ -47,7 +44,7 @@ export default function ScriptsPage() {
 
   const filteredScripts = scripts.filter(script => {
     const matchesSearch = script.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      script.description.toLowerCase().includes(searchTerm.toLowerCase());
+      script.description?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = categoryFilter === 'all' || script.category === categoryFilter;
     return matchesSearch && matchesCategory;
   });
@@ -87,26 +84,36 @@ export default function ScriptsPage() {
     setEditingScript(null);
   };
 
-  const getCategoryColor = (category: string) => {
-    switch (category) {
-      case 'UNIX': return 'bg-cyan-900/30 text-cyan-400';
-      case 'NETWORK': return 'bg-blue-900/30 text-blue-400';
-      case 'DATABASE': return 'bg-purple-900/30 text-purple-400';
-      case 'WEB': return 'bg-yellow-900/30 text-yellow-400';
-      case 'SYSTEM': return 'bg-green-900/30 text-green-400';
-      default: return 'bg-slate-700 text-slate-300';
-    }
+  const getCategoryColor = (category: string | null) => {
+    const map: Record<string, string> = {
+      SERVER_UNIX: 'bg-cyan-900/30 text-cyan-400',
+      SERVER_WINDOWS: 'bg-blue-900/30 text-blue-400',
+      WORKSTATION: 'bg-green-900/30 text-green-400',
+      NETWORK_DEVICE: 'bg-purple-900/30 text-purple-400',
+      SECURITY_DEVICE: 'bg-red-900/30 text-red-400',
+      CLOUD_AWS: 'bg-yellow-900/30 text-yellow-400',
+      CLOUD_AZURE: 'bg-orange-900/30 text-orange-400',
+      CLOUD_GCP: 'bg-indigo-900/30 text-indigo-400',
+    };
+    return map[category || ''] || 'bg-slate-700 text-slate-300';
   };
 
-  const getOsTypeLabel = (osType: string) => {
-    switch (osType) {
-      case 'LINUX': return 'Linux';
-      case 'AIX': return 'AIX';
-      case 'HP-UX': return 'HP-UX';
-      case 'SOLARIS': return 'Solaris';
-      case 'ALL': return '전체';
-      default: return osType;
-    }
+  const getCategoryLabel = (cat: string | null) => {
+    const map: Record<string, string> = {
+      SERVER_UNIX: 'Unix 서버',
+      SERVER_WINDOWS: 'Windows 서버',
+      WORKSTATION: 'PC/워크스테이션',
+      NETWORK_DEVICE: '네트워크 장비',
+      SECURITY_DEVICE: '보안장비',
+      CLOUD_AWS: 'AWS',
+      CLOUD_AZURE: 'Azure',
+      CLOUD_GCP: 'GCP',
+    };
+    return map[cat || ''] || cat || '기타';
+  };
+
+  const getOsTypeLabel = (osType: string | null) => {
+    return osType || '-';
   };
 
   if (loading) {
@@ -156,11 +163,14 @@ export default function ScriptsPage() {
           className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none"
         >
           <option value="all">전체 카테고리</option>
-          <option value="UNIX">UNIX</option>
-          <option value="NETWORK">Network</option>
-          <option value="DATABASE">Database</option>
-          <option value="WEB">Web</option>
-          <option value="SYSTEM">System</option>
+          <option value="SERVER_UNIX">Unix 서버</option>
+          <option value="SERVER_WINDOWS">Windows 서버</option>
+          <option value="WORKSTATION">PC/워크스테이션</option>
+          <option value="NETWORK_DEVICE">네트워크 장비</option>
+          <option value="SECURITY_DEVICE">보안장비</option>
+          <option value="CLOUD_AWS">AWS</option>
+          <option value="CLOUD_AZURE">Azure</option>
+          <option value="CLOUD_GCP">GCP</option>
         </select>
       </div>
 
@@ -255,7 +265,7 @@ export default function ScriptsPage() {
                   <label className="block text-sm text-slate-400 mb-1">스크립트 이름</label>
                   <input
                     type="text"
-                    defaultValue={editingScript?.name}
+                    defaultValue={editingScript?.name || ''}
                     className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none"
                     placeholder="스크립트 이름"
                   />
@@ -277,12 +287,12 @@ export default function ScriptsPage() {
 
               <div>
                 <label className="block text-sm text-slate-400 mb-1">설명</label>
-                <input
-                  type="text"
-                  defaultValue={editingScript?.description}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none"
-                  placeholder="스크립트 설명"
-                />
+                  <input
+                    type="text"
+                    defaultValue={editingScript?.description || ''}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none"
+                    placeholder="스크립트 설명"
+                  />
               </div>
 
               <div>
@@ -302,7 +312,7 @@ export default function ScriptsPage() {
               <div>
                 <label className="block text-sm text-slate-400 mb-1">스크립트 내용</label>
                 <textarea
-                  defaultValue={editingScript?.content}
+                  defaultValue={editingScript?.content || ''}
                   rows={10}
                   className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white font-mono focus:border-cyan-500 focus:outline-none"
                   placeholder="#!/bin/bash&#10;# 보안 진단 스크립트..."
@@ -342,41 +352,3 @@ export default function ScriptsPage() {
   );
 }
 
-const mockScripts: Script[] = [
-  {
-    id: '1',
-    name: 'Linux 사용자 계정 검사',
-    description: 'Linux 시스템의 사용자 계정 및 비밀번호 정책 검사',
-    category: 'UNIX',
-    osType: 'LINUX',
-    content: '#!/bin/bash\n# Linux 사용자 계정 검사 스크립트',
-    isActive: true,
-    vulnerabilityCount: 15,
-    createdAt: '2025-01-10',
-    updatedAt: '2026-03-15',
-  },
-  {
-    id: '2',
-    name: 'AIX 네트워크 설정 검사',
-    description: 'AIX 시스템의 네트워크 설정 및 방화벽 상태 검사',
-    category: 'UNIX',
-    osType: 'AIX',
-    content: '#!/bin/sh\n# AIX 네트워크 설정 검사',
-    isActive: true,
-    vulnerabilityCount: 8,
-    createdAt: '2025-02-20',
-    updatedAt: '2026-04-10',
-  },
-  {
-    id: '3',
-    name: 'HP-UX 서비스 상태 검사',
-    description: 'HP-UX 실행 중인 서비스 및 프로세스 검사',
-    category: 'UNIX',
-    osType: 'HP-UX',
-    content: '#!/bin/sh\n# HP-UX 서비스 검사',
-    isActive: false,
-    vulnerabilityCount: 12,
-    createdAt: '2025-03-05',
-    updatedAt: '2026-02-28',
-  },
-];

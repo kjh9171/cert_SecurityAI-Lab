@@ -19,7 +19,7 @@ export async function GET() {
         role: true,
         planType: true,
         createdAt: true,
-        updatedAt: true,
+        lastLoginAt: true,
         isActive: true,
         _count: { select: { reports: true } },
       },
@@ -33,7 +33,7 @@ export async function GET() {
       role: user.role,
       plan: user.planType,
       createdAt: user.createdAt.toISOString(),
-      lastLoginAt: user.updatedAt.toISOString(),
+      lastLoginAt: user.lastLoginAt?.toISOString() || null,
       isActive: user.isActive,
       reportsCount: user._count.reports,
     }));
