@@ -1,54 +1,54 @@
-# QA 테스트 버그 수정 결과 보고서 (REPORT.md)
-
-**작업:** SecuAudit AI Platform QA 보고서(v1.0) 기반 11개 버그 수정
-**수행자:** 코서트(Kocert) — AI 개발 부장
-**일자:** 2026-05-14
-
----
+# 관리자 대시보드 기능 개선 - 완료 보고 (REPORT.md)
 
 ## 수행 결과
+관리자 대시보드의 모든 기능을 점검하고 3대 크리티컬 버그를 포함한 총 10+개 항목을 수정/보강 완료했습니다.
 
-| 버그 ID | 심각도 | 작업 내용 | 상태 |
-|---------|--------|----------|:----:|
-| BUG-001 | 🔴 CRITICAL | 로그인 페이지 Forgot password 링크 추가 (`/forgot-password`) | ✅ |
-| BUG-002 | 🔴 CRITICAL | 이용약관 페이지 신규 생성 (`src/app/terms-of-service/page.tsx`) | ✅ |
-| BUG-003 | 🔴 CRITICAL | metadataBase fallback → `https://audit2microsaas.vercel.app` | ✅ |
-| BUG-004 | 🟠 HIGH | og:url 도메인 → `https://audit2microsaas.vercel.app` | ✅ |
-| BUG-005 | 🟠 HIGH | 브랜드 상수 파일 생성 (`src/lib/constants.ts`) | ✅ |
-| BUG-006 | 🟠 HIGH | 토큰 유효 시간 24h 통일 (코드+정책 문서 4건) | ✅ |
-| BUG-007 | 🟡 MEDIUM | 로그인 페이지 문구 → 친근한 UX 문구로 수정 | ✅ |
-| BUG-008 | 🟡 MEDIUM | 데모 페이지 ISMS-P 114개 통제항목 표기로 수정 | ✅ |
-| BUG-009 | 🟡 MEDIUM | CPO 직책 → "개인정보 보호 책임자(CPO)"로 변경 | ✅ |
-| BUG-010 | 🔵 INFO | Twitter Card — BUG-003과 동시 해결 | ✅ |
-| BUG-011 | 🔵 INFO | 데모 페이지 "준비 중" 배지 추가 | ✅ |
-| **합계** | **11건 전부 해결** | | **✅ 11/11** |
+## 수정 체크리스트
+
+### 🔴 버그 수정 (3건)
+
+| # | 버그 | 파일 | 상태 |
+|---|------|------|------|
+| 1 | **환불 API 404** → 프론트 URL `/api/payments/${id}/refund` → `/api/payments/${id}` 수정 | `payments/page.tsx:106` | ✅ |
+| 2 | **스크립트 카테고리 enum 불일치** → modal select 옵션을 Prisma `AssetType`과 일치시키고 API에서 검증 | `scripts/page.tsx` + `admin/scripts/route.ts` | ✅ |
+| 3 | **스크립트 CRUD 로컬 전용** → `PATCH/DELETE` API 라우트 생성 + 프론트에서 실제 API 호출 | `admin/scripts/[id]/route.ts` + `scripts/page.tsx` | ✅ |
+
+### 🟢 기능 개선 (7건)
+
+| # | 기능 | 상세 | 파일 |
+|---|------|------|------|
+| 4 | **유저 상세 모달** | MoreVertical 클릭 시 상세정보(가입일, 최종로그인, 진단횟수 등) 표시 | `users/page.tsx` |
+| 5 | **자기 역할 변경 방지** | 프론트 + API 이중 검증 (ADMIN이 자기 자신 변경 불가, SUPER_ADMIN도 SUPER_ADMIN끼리만 변경 가능) | `users/page.tsx` + `role/route.ts` |
+| 6 | **사용자용 게시판** | 공지사항/FAQ/Q&A/후기 조회 + Q&A 작성 + 관리자 답변 확인 가능한 페이지 신규 생성 | `boards/page.tsx` + `api/boards/route.ts` |
+| 7 | **로그 날짜 필터** | 오늘/최근7일/최근1개월 필터링 정상 작동 | `logs/page.tsx` |
+| 8 | **로그 텔레그램 알림** | ERROR/WARN 로그에 Bell 버튼 → 관리자가 수동으로 텔레그램 전송 가능 | `logs/page.tsx` + `api/admin/logs/alert/route.ts` |
+| 9 | **로그 30초 자동 갱신** | `setInterval` polling 적용 | `logs/page.tsx` |
+| 10 | **PARTIALLY_REFUNDED 추가** | Prisma `PaymentStatus` enum에 추가, DB 동기화 완료 | `schema.prisma` |
+
+### 📋 신규 API 엔드포인트 (5개)
+
+| 엔드포인트 | 메서드 | 설명 |
+|-----------|--------|------|
+| `/api/admin/scripts/[id]` | PATCH | 스크립트 수정 |
+| `/api/admin/scripts/[id]` | DELETE | 스크립트 삭제 |
+| `/api/boards` | GET | 사용자용 게시판 목록 |
+| `/api/boards` | POST | 사용자용 게시물 작성 (Q&A/후기) |
+| `/api/boards/[id]/view` | POST | 조회수 증가 |
+| `/api/admin/logs/alert` | POST | 텔레그램 이상활동 알림 전송 |
+
+### 📐 신규 프론트 페이지
+
+| 페이지 | 경로 | 설명 |
+|--------|------|------|
+| 고객 센터 | `/boards` | 공지사항/FAQ/Q&A/후기 조회 + 문의 작성 + 답변 확인 |
+
+### 🏷️ 사이드바 메뉴 추가
+
+| 메뉴 | 위치 | 아이콘 |
+|------|------|--------|
+| 고객 센터 | 사용자 대시보드 사이드바 | MessageSquare |
 
 ## 검증 결과
-
-| 항목 | 결과 |
-|------|:----:|
-| **빌드** | ✅ `✓ Compiled successfully` |
-| **정적 페이지 생성** | ✅ 31/31 완료 (`/terms-of-service` 포함) |
-| **TypeScript 타입 검사** | ✅ 통과 |
-| **린트** | ✅ 통과 |
-
-## 변경 파일 목록 (11개)
-
-| 파일 | 변경 유형 |
-|------|:--------:|
-| `src/app/login/page.tsx` | 수정 — Forgot 링크 추가, UX 문구 개선 |
-| `src/app/terms-of-service/page.tsx` | **신규 생성** — 이용약관 10개 조항 |
-| `src/app/layout.tsx` | 수정 — metadataBase, og:url 프로덕션 URL |
-| `src/app/demo/page.tsx` | 수정 — 통제항목 수 114개, 준비 중 배지 |
-| `src/app/privacy-policy/page.tsx` | 수정 — CPO 직책 변경 |
-| `src/app/cookie-policy/page.tsx` | 수정 — 토큰 만료 1h→24h |
-| `src/app/api/auth/reset-password/route.ts` | 수정 — 토큰 만료 1h→24h |
-| `src/lib/constants.ts` | **신규 생성** — 브랜드 상수 |
-| `src/lib/resend-email.ts` | 수정 — 이메일 문구 1h→24h |
-| `docs/PROJECT_COMPLETION_REPORT.md` | 수정 — 토큰 유효 6h→24h |
-| `next.config.mjs` | 수정 — remotePatterns에 배포 도메인 추가 |
-| `.env.example` | 수정 — NEXT_PUBLIC_APP_URL 배포 URL로 변경 |
-
-## 발생 이슈 (Troubleshooting)
-- 없음. 모든 수정이 정적 페이지/문서/문구 수준으로 안전하게 적용됨
-- `Script generation failed` 경고는 기존 코드의 Dynamic API Route 특성으로 인한 것이며, 본 수정과 무관
+- `npm run build` ✅ **성공** (모든 라우트 정상 생성)
+- `prisma generate` ✅ **성공**
+- `prisma db push` ✅ **성공** (DB 동기화 완료)

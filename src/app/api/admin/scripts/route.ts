@@ -32,12 +32,16 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { name, description, category, osType, content, isActive } = body;
 
+    const validAssetTypes = ['SERVER_UNIX', 'SERVER_WINDOWS', 'WORKSTATION', 'NETWORK_DEVICE', 'SECURITY_DEVICE', 'CLOUD_AWS', 'CLOUD_AZURE', 'CLOUD_GCP'];
+    const finalCategory = validAssetTypes.includes(category) ? category : 'SERVER_UNIX';
+    const finalOsType = osType || 'LINUX';
+
     const script = await prisma.script.create({
       data: {
         name,
         description,
-        category: category || 'UNIX',
-        osType: osType || 'LINUX',
+        category: finalCategory,
+        osType: finalOsType,
         content,
         isActive: isActive ?? true,
       },

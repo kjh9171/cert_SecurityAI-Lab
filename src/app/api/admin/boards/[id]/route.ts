@@ -14,7 +14,7 @@ export async function PATCH(
 
     const { id } = await params;
     const body = await request.json();
-    const { title, content, category, isPinned, isPublic } = body;
+    const { title, content, category, isPinned, isPublic, reply, contactEmail } = body;
 
     const post = await prisma.board.findUnique({ where: { id } });
     if (!post) {
@@ -32,6 +32,8 @@ export async function PATCH(
         ...(updateCategory && { category: updateCategory }),
         ...(isPinned !== undefined && { isPinned }),
         ...(isPublic !== undefined && { isPublic }),
+        ...(reply !== undefined && { reply }),
+        ...(contactEmail !== undefined && { contactEmail }),
       },
     });
 

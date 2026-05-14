@@ -103,7 +103,7 @@ export default function PaymentsPage() {
   const handleRefund = async (paymentId: string) => {
     if (!confirm('이 결제를 환불하시겠습니까?')) return;
     try {
-      const res = await fetch(`/api/payments/${paymentId}/refund`, {
+      const res = await fetch(`/api/payments/${paymentId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason: '관리자 직접 환불' }),

@@ -28,6 +28,8 @@ export async function GET() {
       isPublic: p.isPublic,
       viewCount: p.viewCount,
       commentCount: p.reply ? 1 : 0,
+      reply: p.reply,
+      contactEmail: p.contactEmail,
       createdAt: p.createdAt.toISOString(),
       updatedAt: p.updatedAt.toISOString(),
     }));

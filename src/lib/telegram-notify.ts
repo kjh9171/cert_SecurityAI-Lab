@@ -198,6 +198,25 @@ ${statusEmoji[status]} <b>시스템 알림</b>
 }
 
 // 리포트 요약 전송 (관리자용)
+export async function sendPasswordResetInquiryNotification(
+  email: string,
+  inquiryId: string,
+  inquiryTitle: string
+): Promise<boolean> {
+  const message = `
+🔑 <b>비밀번호 초기화 문의</b>
+
+📧 사용자 이메일: ${email}
+📋 문의 제목: ${inquiryTitle}
+🆔 문의 ID: ${inquiryId}
+⏰ 시간: ${formatDate(new Date())}
+
+👉 관리자 페이지에서 확인 후 초기화를 진행해주세요.
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
 export async function sendDailyReportSummary(
   totalUsers: number,
   newUsersToday: number,
@@ -223,6 +242,27 @@ export async function sendDailyReportSummary(
   return sendTelegramMessage(message)
 }
 
+export async function sendSuspiciousActivityAlert(
+  activityType: string,
+  description: string,
+  userEmail?: string,
+  ipAddress?: string,
+  details?: string
+): Promise<boolean> {
+  const message = `
+🚨 <b>이상 활동 감지</b>
+
+🔍 유형: ${activityType}
+📝 내용: ${description}
+${userEmail ? `👤 사용자: ${userEmail}` : ''}
+${ipAddress ? `🌐 IP: ${ipAddress}` : ''}
+${details ? `📋 상세: ${details}` : ''}
+⏰ 시간: ${formatDate(new Date())}
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
 export default {
   sendNewUserNotification,
   sendDiagnosisCompleteNotification,
@@ -230,4 +270,6 @@ export default {
   sendErrorAlert,
   sendSystemStatus,
   sendDailyReportSummary,
+  sendPasswordResetInquiryNotification,
+  sendSuspiciousActivityAlert,
 }

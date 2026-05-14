@@ -11,7 +11,7 @@ export async function PATCH(
 ) {
   try {
     const session = await auth();
-    if (!session?.user?.role || session.user.role !== 'ADMIN') {
+    if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
@@ -29,6 +29,14 @@ export async function PATCH(
 
     if (!user) {
       return NextResponse.json({ error: '사용자를 찾을 수 없습니다' }, { status: 404 });
+    }
+
+    if (id === session.user.id) {
+      return NextResponse.json({ error: '자기 자신의 역할은 변경할 수 없습니다' }, { status: 403 });
+    }
+
+    if (user.role === 'SUPER_ADMIN' && session.user.role !== 'SUPER_ADMIN') {
+      return NextResponse.json({ error: '슈퍼 관리자의 역할은 변경할 수 없습니다' }, { status: 403 });
     }
 
     const updated = await prisma.user.update({

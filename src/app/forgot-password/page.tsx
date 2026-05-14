@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Shield, Mail, Loader2, CheckCircle } from 'lucide-react';
+import { Shield, Mail, Loader2, CheckCircle, MessageSquare } from 'lucide-react';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -31,13 +31,13 @@ export default function ForgotPasswordPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || '이메일 발송에 실패했습니다.');
+        setError(data.error || '문의 요청에 실패했습니다.');
         return;
       }
 
       setSuccess(true);
     } catch (err) {
-      setError('이메일 발송 중 오류가 발생했습니다.');
+      setError('문의 요청 중 오류가 발생했습니다.');
     } finally {
       setLoading(false);
     }
@@ -51,10 +51,10 @@ export default function ForgotPasswordPage() {
             <div className="mb-4">
               <CheckCircle className="h-16 w-16 text-green-400 mx-auto" />
             </div>
-            <h1 className="text-2xl font-bold text-white mb-2">이메일 발송 완료!</h1>
+            <h1 className="text-2xl font-bold text-white mb-2">문의가 접수되었습니다</h1>
             <p className="text-slate-400 mb-4">
-              {email}로 비밀번호 재설정 링크가 발송되었습니다.<br />
-              이메일 스팸함을 확인해주세요.
+              관리자가 확인 후 비밀번호 초기화를 진행해 드립니다.<br />
+              처리 결과는 등록된 이메일로 안내해 드립니다.
             </p>
             <Link href="/login" className="text-cyan-400 hover:text-cyan-300 font-medium">
               로그인 페이지로 →
@@ -75,7 +75,7 @@ export default function ForgotPasswordPage() {
           </Link>
           <h1 className="mt-6 text-2xl font-bold text-white">비밀번호 찾기</h1>
           <p className="mt-2 text-slate-400">
-            등록된 이메일로 비밀번호 재설정 링크를 보냅니다.
+            관리자에게 비밀번호 초기화를 요청합니다.
           </p>
         </div>
 
@@ -106,6 +106,16 @@ export default function ForgotPasswordPage() {
               </div>
             </div>
 
+            <div className="rounded-lg bg-slate-800/50 p-4 text-sm text-slate-400">
+              <div className="flex items-start gap-2">
+                <MessageSquare className="h-5 w-5 text-cyan-400 mt-0.5 shrink-0" />
+                <span>
+                  비밀번호 초기화를 요청하시면 관리자에게 문의가 전달됩니다.
+                  관리자가 초기화 후 안내해 드릴 때까지 잠시만 기다려 주세요.
+                </span>
+              </div>
+            </div>
+
             <button
               type="submit"
               disabled={loading}
@@ -114,10 +124,10 @@ export default function ForgotPasswordPage() {
               {loading ? (
                 <>
                   <Loader2 className="h-5 w-5 animate-spin" />
-                  발송 중...
+                  요청 중...
                 </>
               ) : (
-                '비밀번호 재설정 이메일 발송'
+                '비밀번호 초기화 문의하기'
               )}
             </button>
           </form>

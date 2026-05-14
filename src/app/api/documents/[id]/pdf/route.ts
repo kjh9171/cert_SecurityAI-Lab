@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { renderToBuffer } from '@react-pdf/renderer';
-import { AuditReportPDF } from '@/lib/pdf-generator';
+import { AuditReportPDF, OpStatementPDF } from '@/lib/pdf-generator';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,9 +38,52 @@ export async function GET(
       ? JSON.parse(document.content)
       : document.content;
 
+    // 운영명세서(OP_STATEMENT) 전용 PDF
+    if (document.type === 'OP_STATEMENT' && content?.domains) {
+      const exec = content.executiveSummary || {};
+      const meta = content.metadata || {};
+
+      const opData = {
+        title: content.title || '운영명세서',
+        companyName: meta.companyName || (document.user?.email || '').split('@')[1] || '개인',
+        documentVersion: meta.documentVersion || '1.0',
+        reviewer: meta.reviewer || '정보보호 최고책임자(CISO)',
+        auditDate: meta.auditDate || document.createdAt.toISOString(),
+        scope: meta.scope || document.type,
+        overallStatus: exec.overallStatus || '보통',
+        implementationRate: exec.implementationRate || 0,
+        totalControls: exec.totalControls || 0,
+        compliantControls: exec.compliantControls || 0,
+        domains: (content.domains || []).map((d: any) => ({
+          domainName: d.domainName || '',
+          implementationRate: d.implementationRate || 0,
+          status: d.status || '보통',
+          totalControls: d.totalControls || 0,
+          controls: (d.controls || []).map((c: any) => ({
+            name: c.name || '',
+            standard: c.standard || '',
+            status: c.status || '수립',
+            evidence: c.evidence || '',
+            responsiblePerson: c.responsiblePerson || '',
+            findings: (c.findings || []).map((f: any) => ({
+              title: f.title || '', severity: f.severity || 'MEDIUM',
+            })),
+          })),
+        })),
+      };
+
+      const pdfBuffer = await renderToBuffer(OpStatementPDF({ data: opData }));
+      const uint8Array = new Uint8Array(pdfBuffer);
+      return new NextResponse(uint8Array, {
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': `attachment; filename="OP_Statement_${document.id}.pdf"`,
+        },
+      });
+    }
+
     const findings = content?.executiveSummary ? [] : [];
 
-    // 보고서 연동용 fallback
     if (content?.executiveSummary) {
       const mappedFindings: any[] = [];
       if (content.gapAnalysis) {

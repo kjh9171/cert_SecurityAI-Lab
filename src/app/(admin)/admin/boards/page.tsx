@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Search, Plus, Eye, EyeOff, MessageSquare, User, Pin, Loader2 } from 'lucide-react';
+import { Search, Plus, Eye, EyeOff, MessageSquare, User, Pin, Loader2, Mail, Key, Reply } from 'lucide-react';
 
 interface Post {
   id: string;
@@ -16,6 +16,8 @@ interface Post {
   commentCount: number;
   createdAt: string;
   updatedAt: string;
+  reply: string | null;
+  contactEmail: string | null;
 }
 
 export default function BoardsPage() {
@@ -27,7 +29,20 @@ export default function BoardsPage() {
   const [createContent, setCreateContent] = useState('');
   const [createCategory, setCreateCategory] = useState<'NOTICE' | 'FAQ' | 'QNA' | 'REVIEW'>('NOTICE');
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<'all' | 'NOTICE' | 'FAQ' | 'QNA' | 'REVIEW'>('all');
+  const [activeTab, setActiveTab] = useState<string>('all');
+  const [replyPost, setReplyPost] = useState<Post | null>(null);
+  const [replyText, setReplyText] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [savingReply, setSavingReply] = useState(false);
+
+  const tabs = [
+    { id: 'all', label: '전체' },
+    { id: 'NOTICE', label: '공지사항' },
+    { id: 'FAQ', label: 'FAQ' },
+    { id: 'QNA', label: 'Q&A' },
+    { id: 'INQUIRY', label: '비밀번호 문의' },
+    { id: 'REVIEW', label: '후기' },
+  ];
 
   useEffect(() => {
     fetchPosts();
@@ -51,7 +66,13 @@ export default function BoardsPage() {
     const matchesSearch = post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       post.content.toLowerCase().includes(searchTerm.toLowerCase()) ||
       post.authorName.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = activeTab === 'all' || post.category === activeTab;
+
+    let matchesCategory = true;
+    if (activeTab === 'INQUIRY') {
+      matchesCategory = post.category === 'QNA' && post.title.includes('[비밀번호 초기화 요청]');
+    } else if (activeTab !== 'all') {
+      matchesCategory = post.category === activeTab;
+    }
     return matchesSearch && matchesCategory;
   });
 
@@ -123,33 +144,52 @@ export default function BoardsPage() {
     }
   };
 
-  const getCategoryLabel = (category: string) => {
+  const handleReplySubmit = async () => {
+    if (!replyPost || !replyText) return;
+    setSavingReply(true);
+    try {
+      const res = await fetch(`/api/admin/boards/${replyPost.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          reply: replyText,
+          contactEmail: contactEmail || null,
+        }),
+      });
+      if (res.ok) {
+        setReplyPost(null);
+        setReplyText('');
+        setContactEmail('');
+        fetchPosts();
+      }
+    } catch (err) {
+      console.error('Failed to save reply:', err);
+    } finally {
+      setSavingReply(false);
+    }
+  };
+
+  const getCategoryLabel = (category: string, title: string) => {
+    if (category === 'QNA' && title.includes('[비밀번호 초기화 요청]')) return '비밀번호 문의';
     switch (category) {
       case 'NOTICE': return '공지사항';
-      case 'FAQ': return '자주 묻는 질문';
-      case 'QNA': return '질문과 답변';
+      case 'FAQ': return 'FAQ';
+      case 'QNA': return 'Q&A';
       case 'REVIEW': return '후기';
       default: return category;
     }
   };
 
-  const getCategoryColor = (category: string) => {
+  const getCategoryColor = (category: string, title: string) => {
+    if (category === 'QNA' && title.includes('[비밀번호 초기화 요청]')) return 'bg-yellow-900/30 text-yellow-400';
     switch (category) {
       case 'NOTICE': return 'bg-red-900/30 text-red-400';
       case 'FAQ': return 'bg-cyan-900/30 text-cyan-400';
       case 'QNA': return 'bg-purple-900/30 text-purple-400';
-      case 'REVIEW': return 'bg-yellow-900/30 text-yellow-400';
+      case 'REVIEW': return 'bg-green-900/30 text-green-400';
       default: return 'bg-slate-700 text-slate-300';
     }
   };
-
-  const tabs = [
-    { id: 'all', label: '전체' },
-    { id: 'NOTICE', label: '공지사항' },
-    { id: 'FAQ', label: 'FAQ' },
-    { id: 'QNA', label: 'Q&A' },
-    { id: 'REVIEW', label: '후기' },
-  ];
 
   if (loading) {
     return (
@@ -165,7 +205,7 @@ export default function BoardsPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-white">게시판 관리</h1>
-          <p className="mt-1 text-slate-400">게시물 및 댓글을 관리합니다</p>
+          <p className="mt-1 text-slate-400">게시물 및 문의사항을 관리합니다</p>
         </div>
         <button
           onClick={() => setShowCreateModal(true)}
@@ -177,12 +217,12 @@ export default function BoardsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b border-slate-800">
+      <div className="flex gap-1 border-b border-slate-800 overflow-x-auto">
         {tabs.map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setActiveTab(tab.id as typeof activeTab)}
-            className={`px-4 py-2 text-sm font-medium transition-colors ${
+            onClick={() => setActiveTab(tab.id)}
+            className={`whitespace-nowrap px-4 py-2 text-sm font-medium transition-colors ${
               activeTab === tab.id
                 ? 'border-b-2 border-cyan-500 text-cyan-400'
                 : 'text-slate-400 hover:text-white'
@@ -214,7 +254,7 @@ export default function BoardsPage() {
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">카테고리</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">작성자</th>
               <th className="px-4 py-3 text-center text-xs font-medium text-slate-400 uppercase">조회</th>
-              <th className="px-4 py-3 text-center text-xs font-medium text-slate-400 uppercase">댓글</th>
+              <th className="px-4 py-3 text-center text-xs font-medium text-slate-400 uppercase">답변</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">작성일</th>
               <th className="px-4 py-3 text-center text-xs font-medium text-slate-400 uppercase">상태</th>
               <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase">작업</th>
@@ -235,8 +275,8 @@ export default function BoardsPage() {
                   </div>
                 </td>
                 <td className="px-4 py-4">
-                  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getCategoryColor(post.category)}`}>
-                    {getCategoryLabel(post.category)}
+                  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getCategoryColor(post.category, post.title)}`}>
+                    {getCategoryLabel(post.category, post.title)}
                   </span>
                 </td>
                 <td className="px-4 py-4">
@@ -251,21 +291,42 @@ export default function BoardsPage() {
                 <td className="px-4 py-4 text-center text-sm text-slate-400">
                   <div className="flex items-center justify-center gap-1">
                     <MessageSquare className="h-3 w-3" />
-                    {post.commentCount}
+                    {post.reply ? 1 : 0}
                   </div>
                 </td>
                 <td className="px-4 py-4 text-sm text-slate-500">
                   {new Date(post.createdAt).toLocaleDateString('ko-KR')}
                 </td>
                 <td className="px-4 py-4 text-center">
-                  <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                    post.isPublic ? 'bg-green-900/30 text-green-400' : 'bg-slate-700 text-slate-400'
-                  }`}>
-                    {post.isPublic ? '공개' : '비공개'}
-                  </span>
+                  {post.category === 'QNA' && post.title.includes('[비밀번호 초기화 요청]') ? (
+                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                      post.reply ? 'bg-green-900/30 text-green-400' : 'bg-yellow-900/30 text-yellow-400'
+                    }`}>
+                      {post.reply ? '처리 완료' : '대기 중'}
+                    </span>
+                  ) : (
+                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                      post.isPublic ? 'bg-green-900/30 text-green-400' : 'bg-slate-700 text-slate-400'
+                    }`}>
+                      {post.isPublic ? '공개' : '비공개'}
+                    </span>
+                  )}
                 </td>
                 <td className="px-4 py-4 text-right">
                   <div className="flex items-center justify-end gap-1">
+                    {post.category === 'QNA' && post.title.includes('[비밀번호 초기화 요청]') && (
+                      <button
+                        onClick={() => {
+                          setReplyPost(post);
+                          setReplyText(post.reply || '');
+                          setContactEmail(post.contactEmail || '');
+                        }}
+                        className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-cyan-400"
+                        title={post.reply ? '답변 수정' : '답변 작성'}
+                      >
+                        <Reply className="h-4 w-4" />
+                      </button>
+                    )}
                     <button
                       onClick={() => handleTogglePin(post.id)}
                       className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-yellow-400"
@@ -301,6 +362,7 @@ export default function BoardsPage() {
         )}
       </div>
 
+      {/* Create Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 p-6">
@@ -354,6 +416,75 @@ export default function BoardsPage() {
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 작성 완료
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Reply Modal */}
+      {replyPost && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 p-6">
+            <h2 className="text-lg font-bold text-white mb-1">문의 답변</h2>
+            <p className="text-sm text-slate-400 mb-4">{replyPost.title}</p>
+
+            <div className="mb-4 rounded-lg bg-slate-800/50 p-3">
+              <p className="text-xs text-slate-500 mb-1">사용자 문의 내용</p>
+              <p className="text-sm text-slate-300 whitespace-pre-wrap">{replyPost.content}</p>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">
+                  답변 내용 <span className="text-red-400">*</span>
+                </label>
+                <textarea
+                  value={replyText}
+                  onChange={(e) => setReplyText(e.target.value)}
+                  rows={4}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
+                  placeholder="초기화된 비밀번호나 안내사항을 입력하세요."
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">
+                  연락처 이메일
+                </label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                  <input
+                    type="email"
+                    value={contactEmail}
+                    onChange={(e) => setContactEmail(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-800 pl-10 pr-3 py-2 text-sm text-white"
+                    placeholder="answer@company.com"
+                  />
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  사용자에게 전달할 연락처 이메일을 입력하세요 (선택).
+                  유저 관리 페이지에서 비밀번호를 초기화한 후 임시 비밀번호를 답변에 기재해 주세요.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                onClick={() => setReplyPost(null)}
+                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-400 hover:text-white"
+              >
+                취소
+              </button>
+              <button
+                onClick={handleReplySubmit}
+                disabled={savingReply || !replyText}
+                className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
+              >
+                {savingReply ? (
+                  <><Loader2 className="h-4 w-4 animate-spin" /> 저장 중...</>
+                ) : (
+                  <><Reply className="h-4 w-4" /> 답변 등록</>
+                )}
               </button>
             </div>
           </div>
