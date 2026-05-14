@@ -12,7 +12,8 @@ import jwt from 'jsonwebtoken'
 const AUTHENTICATED_ENDPOINTS = [
   '/api/reports',
   '/api/payment',
-]
+  '/api/admin',
+];
 
 interface DecodedToken {
   userId: string
@@ -72,6 +73,16 @@ export async function middleware(request: NextRequest) {
         { error: '토큰이 만료되었습니다.' },
         { status: 401 }
       )
+    }
+
+    // 관리자 엔드포인트 권한 체크
+    if (pathname.startsWith('/api/admin')) {
+      if (decoded.role !== 'ADMIN' && decoded.role !== 'SUPER_ADMIN') {
+        return NextResponse.json(
+          { error: '관리자 권한이 필요합니다.' },
+          { status: 403 }
+        )
+      }
     }
 
     // 요청에 사용자 정보 추가 (API 라우트에서 사용 가능)
