@@ -97,7 +97,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     }
 
     // 버전과 에러 로그도 함께 삭제 (cascade)
-    await prisma.script.delete({ where: { id } };
+    await prisma.script.delete({ where: { id } });
 
     return NextResponse.json({ success: true });
   } catch (error) {
