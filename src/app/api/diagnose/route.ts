@@ -15,7 +15,7 @@ import { parseCloudConfig } from '@/lib/parser/cloud-parser';
 import { scanForZeroDayVulnerabilities, getDefaultZeroDayConfig } from '@/lib/parser/zero-day-scanner';
 import { generateComprehensiveReport, VulnerabilityDetail } from '@/lib/report-generator';
 
-const UPLOAD_DIR = join(process.cwd(), 'uploads');
+const UPLOAD_DIR = join('/tmp', 'uploads');
 
 // 자산 유형별 허용 확장자
 const ASSET_EXTENSIONS: Record<string, string[]> = {
