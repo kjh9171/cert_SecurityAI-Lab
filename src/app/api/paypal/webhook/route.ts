@@ -221,7 +221,7 @@ export async function POST(request: Request) {
               where: { id: paymentId },
               data: {
                 status: 'COMPLETED',
-                paypalPaymentId: captureId,
+paypalPaymentId: event.resource.id,
                 approvedAt: new Date(),
                 receiptUrl: event.resource.links?.find((l: any) => l.rel === 'self')?.href,
               },
