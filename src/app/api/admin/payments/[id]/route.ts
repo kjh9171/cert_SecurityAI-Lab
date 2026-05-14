@@ -9,7 +9,7 @@ export async function POST(
 ) {
   try {
     const session = await auth();
-    if (!session?.user?.role || session.user.role !== 'ADMIN') {
+    if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
@@ -23,35 +23,66 @@ export async function POST(
     }
 
     const user = await prisma.user.findUnique({ where: { id: payment.userId } });
-    const updateData: any = { status: 'REJECTED' };
-    const notifyStatus = 'rejected';
 
     if (actionType === 'approve') {
-      updateData.status = 'COMPLETED';
-      updateData.approvedAt = new Date();
-      
-      await prisma.user.update({
-        where: { id: payment.userId },
-        data: { planType: payment.plan },
+      // 플랜 업그레이드 적용 및 결제 완료 처리
+      await prisma.$transaction([
+        prisma.user.update({
+          where: { id: payment.userId },
+          data: { planType: payment.planType as any },
+        }),
+        prisma.payment.update({
+          where: { id },
+          data: {
+            status: 'COMPLETED',
+            approvedAt: new Date(),
+          },
+        }),
+      ]);
+
+      // 사용자에게 승인 알림
+      if (user) {
+        await sendPaymentNotification(
+          user.email || '',
+          `₩${payment.amount.toLocaleString()}`,
+          payment.planType || payment.plan as string,
+          'approved'
+        ).catch(err => console.error('사용자 승인 알림 실패:', err));
+      }
+
+      // 관리자 승인 완료 시스템 로그
+      await prisma.systemLog.create({
+        data: {
+          level: 'INFO' as const,
+          category: 'PAYMENT' as const,
+          message: `${user?.email || '알 수 없는 사용자'}님의 ${payment.planType} 플랜 승인 완료`,
+          userId: payment.userId,
+          userName: user?.name || undefined,
+        },
       });
+    } else {
+      // 거절
+      await prisma.payment.update({
+        where: { id },
+        data: { status: 'REJECTED' },
+      });
+
+      if (user) {
+        await sendPaymentNotification(
+          user.email || '',
+          `₩${payment.amount.toLocaleString()}`,
+          payment.planType || payment.plan as string,
+          'rejected'
+        ).catch(err => console.error('사용자 거절 알림 실패:', err));
+      }
     }
 
-    const updated = await prisma.payment.update({
-      where: { id },
-      data: updateData,
-    });
-
-    // 텔레그램 결제 알림 발송 (비동기)
-    sendPaymentNotification(
-      user?.email || '',
-      `₩${payment.amount}`,
-      payment.planType || payment.plan,
-      actionType === 'approve' ? 'approved' : 'rejected'
-    ).catch(err => console.error('텔레그램 알림 실패:', err));
-
-    return NextResponse.json({ 
-      success: true, 
-      payment: updated 
+    return NextResponse.json({
+      success: true,
+      payment: {
+        id: payment.id,
+        status: actionType === 'approve' ? 'COMPLETED' : 'REJECTED',
+      },
     });
   } catch (error) {
     console.error('Payment action failed:', error);
