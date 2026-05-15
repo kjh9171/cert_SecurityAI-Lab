@@ -79,14 +79,19 @@ export default function BoardsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title: writeTitle, content: writeContent, category: writeCategory }),
       });
+      const data = await res.json();
       if (res.ok) {
         setShowWriteModal(false);
         setWriteTitle('');
         setWriteContent('');
         fetchPosts();
+        alert('문의가 등록되었습니다.');
+      } else {
+        alert(data.error || '등록 실패');
       }
     } catch (err) {
       console.error('Failed to create post:', err);
+      alert('등록 중 오류가 발생했습니다.');
     } finally {
       setSaving(false);
     }
