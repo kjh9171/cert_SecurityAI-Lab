@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
 
     const userId = session.user.id as string
     const body = await request.json()
-    const { amount, currency = 'KRW', planType, description } = body
+    const { amount, currency = 'USD', planType, description } = body
 
     if (!amount || !planType) {
       return NextResponse.json(
