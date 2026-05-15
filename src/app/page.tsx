@@ -294,15 +294,15 @@ export default function LandingPage() {
           <div className="mx-auto max-w-4xl text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-cyan-950/50 border border-cyan-800/50 px-4 py-1.5 text-sm text-cyan-400">
               <Zap className="h-4 w-4" />
-              <span>중소기업·1인 기업을 위한 AI 보안의 새로운 기준</span>
+              <span>Ailly (에일리) 서비스</span>
             </div>
             <h1 className="mb-6 text-4xl font-bold tracking-tight text-white md:text-6xl lg:text-7xl">
               팀원 누구나
               <span className="block text-cyan-400">보안 전문가</span>가 됩니다
             </h1>
             <p className="mb-10 text-lg text-slate-400 md:text-xl max-w-3xl mx-auto leading-relaxed">
+              보안 지식 없이도 완벽한 인증 준비, AI가 알아서 가이드합니다.
               서버 진단부터 ISMS-P 인증 준비까지, AI로 자동화하세요.
-              전문 보안 인력 없이도 강력한 보안 체계를 구축할 수 있습니다.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
