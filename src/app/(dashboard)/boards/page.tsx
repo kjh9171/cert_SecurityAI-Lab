@@ -46,7 +46,7 @@ export default function BoardsPage() {
 
   const fetchPosts = async () => {
     try {
-      const res = await fetch('/api/admin/boards');
+      const res = await fetch('/api/boards');
       if (res.ok) {
         const data = await res.json();
         setPosts(Array.isArray(data) ? data : []);

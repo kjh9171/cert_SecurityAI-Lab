@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
         ],
         application_context: {
           return_url: `${process.env.NEXT_PUBLIC_APP_URL}/api/paypal/return`,
-          cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/payment/cancel`,
+          cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/api/paypal/cancel`,
         },
         payment_source: {
           paypal: {

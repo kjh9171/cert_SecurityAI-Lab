@@ -289,7 +289,8 @@ export default function DiagnosePage() {
       });
 
       if (!res.ok) {
-        throw new Error('파일 처리 중 오류가 발생했습니다.');
+        const errorData = await res.json().catch(() => null);
+        throw new Error(errorData?.error || '파일 처리 중 오류가 발생했습니다.');
       }
 
       const data = await res.json();

@@ -49,6 +49,9 @@ model User {
   gapReports          GapReport[]
   controlStatuses     UserControlStatus[]
   comments             Comment[]
+  operationStatements OperationStatement[]
+  operationEvidences  OperationEvidence[]
+  gapAnalysisItems    GapAnalysisItem[]
 
   @@map("users")
 }
@@ -579,4 +582,88 @@ model ZeroDayConfig {
   updatedAt DateTime @updatedAt
 
   @@map("zero_day_configs")
+}
+
+// ----------------------------------------------------------
+// 운영명세서 (Operation Statement)
+// ----------------------------------------------------------
+
+model OperationStatement {
+  id              String   @id @default(uuid())
+  userId          String
+  year            Int      @default(2026)
+  
+  // 템플릿 필드 (관리자 관리)
+  field           String // 분야: 1.관리체계 수립 및 운영, 2.보호대책 요구사항, 3.개인정보 처리단계별 요구사항
+  item            String // 항목: 1.1 관리체계 기반 마련, 1.2 위험 관리 등
+  detail          String // 상세내용: 1.1.1 경영진의 참여 등
+  description     String // 통제항목 설명
+  
+  // 사용자 입력 필드
+  operationStatus String @default("Y") // 운영여부: Y/N/N/A
+  certType        String @default("ISMS-P") // 인증구분: ISMS, ISMS-P, ISMS&ISMS-P
+  operationDetail String? // 운영현황 (장문 텍스트)
+  nonSelectReason String? // 미선택 사유
+  relatedDocs     String? // 관련문서
+  evidenceRecord  String? // 증적자료 기록
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  evidences  OperationEvidence[]
+
+  @@unique([userId, year, field, item, detail])
+  @@map("operation_statements")
+}
+
+model OperationEvidence {
+  id                String   @id @default(uuid())
+  statementId       String
+  userId            String
+  fileName          String
+  fileKey           String // S3/storage key
+  fileSize          Int
+  mimeType          String
+  year              Int      @default(2026)
+  description       String?
+  createdAt         DateTime @default(now())
+
+  statement OperationStatement @relation(fields: [statementId], references: [id], onDelete: Cascade)
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("operation_evidences")
+}
+
+// ----------------------------------------------------------
+// 갭 분석 (Gap Analysis)
+// ----------------------------------------------------------
+
+model GapAnalysisItem {
+  id              String   @id @default(uuid())
+  userId          String
+  year            Int      @default(2026)
+  
+  // 통제 정보
+  controlArea     String // 통제영역
+  controlItem     String // 통제항목
+  controlPurpose  String // 통제 목적
+  virtualAsset    String? // 가상자산
+  mainCheckItems  String // 주요 확인사항
+  
+  // 평가 필드
+  evaluation      String? // 항목별 평가
+  currentStatus   String? // 현황 및 문제점
+  assessment      String? // 평가: Y/P/N/NA
+  score           Int?    // 점수
+  improvementPlan String? // 개선 방안
+  relatedEvidence String? // 관련 증적
+  interviewTarget String? // 인터뷰 대상
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("gap_analysis_items")
 }

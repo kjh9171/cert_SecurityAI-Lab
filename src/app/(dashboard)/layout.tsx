@@ -17,6 +17,7 @@ import {
   User
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
+import { useEffect, useState } from 'react';
 
 const menuItems = [
   { href: '/dashboard', label: '대시보드', icon: LayoutDashboard },
@@ -36,6 +37,14 @@ export default function DashboardLayout({
   const { data: session, status } = useSession();
   const router = useRouter();
   const pathname = usePathname();
+  const [redirectAttempted, setRedirectAttempted] = useState(false);
+
+  useEffect(() => {
+    if (status === 'unauthenticated' && !redirectAttempted) {
+      setRedirectAttempted(true);
+      router.push('/login');
+    }
+  }, [status, redirectAttempted, router]);
 
   if (status === 'loading') {
     return (
@@ -46,8 +55,14 @@ export default function DashboardLayout({
   }
 
   if (!session) {
-    router.push('/login');
-    return null;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-950">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-500 mx-auto mb-4" />
+          <p className="text-slate-400 text-sm">세션 확인 중...</p>
+        </div>
+      </div>
+    );
   }
 
   const userRole = (session.user as any)?.role || 'USER';

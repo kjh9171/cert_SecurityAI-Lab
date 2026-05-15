@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import {
   CreditCard,
   CheckCircle,
@@ -56,26 +55,32 @@ const PLAN_ORDER: Record<string, number> = {
 
 export default function BillingPage() {
   const { data: session, status } = useSession();
-  const router = useRouter();
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
   const [processingPayment, setProcessingPayment] = useState(false);
   const [transferModalOpen, setTransferModalOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<string>('');
+  const [paymentStatus, setPaymentStatus] = useState<string>('');
 
   const userPlan = (session?.user as any)?.plan || 'FREE';
 
   useEffect(() => {
-    if (session) {
+    if (status === 'authenticated') {
       fetchPayments();
     }
-  }, [session]);
+    if (status !== 'loading') {
+      const params = new URLSearchParams(window.location.search);
+      const s = params.get('status');
+      if (s) {
+        setPaymentStatus(s);
+        window.history.replaceState({}, '', '/billing');
+      }
+    }
+  }, [status]);
 
   const fetchPayments = async () => {
     try {
-      const res = await fetch('/api/payments', {
-        headers: { 'Content-Type': 'application/json' },
-      });
+      const res = await fetch('/api/payments');
       if (res.ok) {
         const data = await res.json();
         setPayments(data.payments || []);
@@ -87,16 +92,9 @@ export default function BillingPage() {
     }
   };
 
-  // 결제 사전검증 + PayPal 결제 진행
   const handlePayPalPayment = async (planType: string) => {
-    // 로그인 확인
-    if (status === 'loading') return;
-    if (!session) {
-      router.push('/login');
-      return;
-    }
+    if (status === 'loading' || !session) return;
 
-    // 플랜 업그레이드 가능 여부 확인
     const currentLevel = PLAN_ORDER[userPlan] ?? 0;
     const requestedLevel = PLAN_ORDER[planType] ?? 0;
 
@@ -115,10 +113,11 @@ export default function BillingPage() {
         body: JSON.stringify({ planType }),
       });
 
+      const data = await res.json();
+
       if (!res.ok) {
-        const data = await res.json();
         if (res.status === 401) {
-          router.push('/login');
+          alert('로그인이 필요합니다. 다시 로그인해주세요.');
         } else if (res.status === 403) {
           alert(data.error || '결제를 진행할 수 없습니다.');
         } else if (res.status === 400) {
@@ -128,8 +127,6 @@ export default function BillingPage() {
         }
         return;
       }
-
-      const data = await res.json();
 
       if (data.approveUrl) {
         window.location.href = data.approveUrl;
@@ -145,13 +142,8 @@ export default function BillingPage() {
     }
   };
 
-  // 계좌이체 결제
   const handleTransferPayment = async () => {
-    if (status === 'loading') return;
-    if (!session) {
-      router.push('/login');
-      return;
-    }
+    if (status === 'loading' || !session) return;
 
     const currentLevel = PLAN_ORDER[userPlan] ?? 0;
     const requestedLevel = PLAN_ORDER['STANDARD'] ?? 1;
@@ -189,6 +181,10 @@ export default function BillingPage() {
       case 'FAILED':
       case 'REJECTED':
         return '실패';
+      case 'CANCELLED':
+        return '취소됨';
+      case 'REFUNDED':
+        return '환불됨';
       default:
         return status;
     }
@@ -207,28 +203,41 @@ export default function BillingPage() {
     );
   }
 
-  if (!session) {
-    return (
-      <div className="text-center py-12">
-        <Shield className="h-16 w-16 text-slate-700 mx-auto mb-4" />
-        <h2 className="text-xl font-semibold text-white mb-2">로그인이 필요합니다</h2>
-        <p className="text-slate-400 mb-6">빌링 & 플랜 기능을 사용하려면 로그인해주세요.</p>
-        <button
-          onClick={() => router.push('/login')}
-          className="bg-cyan-600 hover:bg-cyan-500 text-white px-6 py-3 rounded-lg font-medium transition-colors"
-        >
-          로그인하러 가기
-        </button>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-white">빌링 &amp; 플랜</h1>
         <p className="mt-1 text-slate-400">현재 플랜을 확인하고 업그레이드하세요</p>
       </div>
+
+      {/* Payment Status Messages */}
+      {paymentStatus === 'approved' && (
+        <div className="rounded-xl border border-green-500/50 bg-green-950/20 p-4 flex items-start gap-3">
+          <CheckCircle className="h-5 w-5 text-green-400 mt-0.5 flex-shrink-0" />
+          <div className="text-sm text-green-400">
+            <p className="font-medium">결제가 승인되었습니다!</p>
+            <p className="text-green-500/70">관리자 확인 후 플랜이 적용됩니다.</p>
+          </div>
+        </div>
+      )}
+      {paymentStatus === 'cancelled' && (
+        <div className="rounded-xl border border-yellow-500/50 bg-yellow-950/20 p-4 flex items-start gap-3">
+          <XCircle className="h-5 w-5 text-yellow-400 mt-0.5 flex-shrink-0" />
+          <div className="text-sm text-yellow-400">
+            <p className="font-medium">결제가 취소되었습니다.</p>
+            <p className="text-yellow-500/70">다시 시도해주세요.</p>
+          </div>
+        </div>
+      )}
+      {paymentStatus === 'error' && (
+        <div className="rounded-xl border border-red-500/50 bg-red-950/20 p-4 flex items-start gap-3">
+          <AlertCircle className="h-5 w-5 text-red-400 mt-0.5 flex-shrink-0" />
+          <div className="text-sm text-red-400">
+            <p className="font-medium">결제 처리 중 오류가 발생했습니다.</p>
+            <p className="text-red-500/70">관리자에게 문의해주세요.</p>
+          </div>
+        </div>
+      )}
 
       {/* Current Plan */}
       <div className="rounded-xl border border-cyan-500/50 bg-cyan-950/20 p-6">
@@ -371,7 +380,12 @@ export default function BillingPage() {
       <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
         <h2 className="text-lg font-semibold text-white mb-4">결제 내역</h2>
 
-        {payments.length === 0 ? (
+        {loading ? (
+          <div className="py-8 text-center text-slate-500">
+            <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2" />
+            불러오는 중...
+          </div>
+        ) : payments.length === 0 ? (
           <div className="py-8 text-center text-slate-400">
             결제 내역이 없습니다.
           </div>
@@ -387,19 +401,23 @@ export default function BillingPage() {
                   <div>
                     <p className="font-medium text-white">{payment.planType} 플랜</p>
                     <p className="text-xs text-slate-500">
-                      {payment.method === 'PAYPAL' ? 'PayPal' : '계좌이체'} •{' '}
+                      {payment.method === 'PAYPAL' ? 'PayPal' : payment.method === 'TRANSFER' ? '계좌이체' : payment.method} •{' '}
                       {new Date(payment.createdAt).toLocaleDateString('ko-KR')}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <p className="font-medium text-white">₩{payment.amount.toLocaleString()}</p>
+                  <p className="font-medium text-white">
+                    {payment.method === 'PAYPAL' ? `$${payment.amount}` : `₩${payment.amount.toLocaleString()}`}
+                  </p>
                   <span
                     className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                       payment.status === 'COMPLETED' || payment.status === 'APPROVED'
                         ? 'bg-green-900/30 text-green-400'
                         : payment.status === 'PENDING'
                         ? 'bg-yellow-900/30 text-yellow-400'
+                        : payment.status === 'CANCELLED'
+                        ? 'bg-slate-700/30 text-slate-400'
                         : 'bg-red-900/30 text-red-400'
                     }`}
                   >
@@ -472,7 +490,8 @@ export default function BillingPage() {
                     fetchPayments();
                     alert('결제 신청이 완료되었습니다. 입금 확인 후 관리자가 승인합니다.');
                   } else {
-                    alert('결제 신청에 실패했습니다.');
+                    const data = await res.json().catch(() => null);
+                    alert(data?.error || '결제 신청에 실패했습니다.');
                   }
                 }}
                 className="flex-1 bg-cyan-600 hover:bg-cyan-500 text-white py-3 rounded-lg text-sm font-medium"
