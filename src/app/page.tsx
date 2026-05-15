@@ -241,10 +241,10 @@ export default function LandingPage() {
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-slate-800 bg-slate-950/80 backdrop-blur-md">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2">
-            <Shield className="h-8 w-8 text-cyan-500" />
-            <span className="text-xl font-bold text-white">CERTLAB AI Inc.</span>
-          </Link>
+            <Link href="/" className="flex items-center gap-2">
+              <Shield className="h-8 w-8 text-cyan-500" />
+              <span className="text-xl font-bold text-white">Ailly</span>
+            </Link>
           <nav className="hidden md:flex items-center gap-8">
             <Link href="/demo" className="text-slate-300 hover:text-cyan-400 transition-colors">
               진단 체험
@@ -298,7 +298,7 @@ export default function LandingPage() {
             </div>
             <h1 className="mb-6 text-4xl font-bold tracking-tight text-white md:text-6xl lg:text-7xl">
               팀원 누구나
-              <span className="block bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">보안 전문가</span>가 됩니다
+              <span className="block text-cyan-400">보안 전문가</span>가 됩니다
             </h1>
             <p className="mb-10 text-lg text-slate-400 md:text-xl max-w-3xl mx-auto leading-relaxed">
               서버 진단부터 ISMS-P 인증 준비까지, AI로 자동화하세요.
@@ -577,9 +577,9 @@ export default function LandingPage() {
           <div className="grid gap-8 md:grid-cols-4">
             <div>
               <div className="flex items-center gap-2">
-                <Shield className="h-6 w-6 text-cyan-500" />
-                <span className="text-lg font-bold text-white">CERTLAB AI Inc.</span>
-              </div>
+              <Shield className="h-6 w-6 text-cyan-500" />
+              <span className="text-lg font-bold text-white">Ailly</span>
+            </div>
               <p className="mt-4 text-sm text-slate-400">
                 중소기업 보안 진단 플랫폼
               </p>
