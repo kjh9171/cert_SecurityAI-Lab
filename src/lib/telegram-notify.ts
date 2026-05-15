@@ -263,6 +263,50 @@ ${details ? `📋 상세: ${details}` : ''}
   return sendTelegramMessage(message)
 }
 
+export async function sendBoardInquiryNotification(
+  email: string,
+  name: string,
+  title: string,
+  inquiryId: string
+): Promise<boolean> {
+  const message = `
+📬 <b>새로운 문의사항 등록</b>
+
+👤 이름: ${name}
+📧 이메일: ${email}
+📋 제목: ${title}
+🆔 문의 ID: ${inquiryId}
+⏰ 시간: ${formatDate(new Date())}
+
+👉 관리자 페이지에서 확인 후 답변해주세요.
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
+export async function sendPublicInquiryNotification(
+  email: string,
+  name: string,
+  title: string,
+  content: string,
+  inquiryId: string
+): Promise<boolean> {
+  const message = `
+📬 <b>새로운 1:1 문의 (비회원)</b>
+
+👤 이름: ${name}
+📧 이메일: ${email}
+📋 제목: ${title}
+📝 내용: ${content.substring(0, 200)}${content.length > 200 ? '...' : ''}
+🆔 문의 ID: ${inquiryId}
+⏰ 시간: ${formatDate(new Date())}
+
+👉 관리자 페이지에서 확인 후 답변해주세요.
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
 export default {
   sendNewUserNotification,
   sendDiagnosisCompleteNotification,
@@ -272,4 +316,6 @@ export default {
   sendDailyReportSummary,
   sendPasswordResetInquiryNotification,
   sendSuspiciousActivityAlert,
+  sendBoardInquiryNotification,
+  sendPublicInquiryNotification,
 }

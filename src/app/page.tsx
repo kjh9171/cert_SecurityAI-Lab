@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { signIn } from 'next-auth/react';
-import { Shield, Server, FileText, CheckCircle, ArrowRight, Lock, Brain, FileCheck, Loader2, CreditCard } from 'lucide-react';
+import { Shield, Server, FileText, CheckCircle, ArrowRight, Lock, Brain, FileCheck, Loader2, CreditCard, MessageSquare, X, Mail, User } from 'lucide-react';
 
 const plans = [
   {
@@ -125,6 +125,37 @@ export default function LandingPage() {
   const router = useRouter();
   const [processingPlan, setProcessingPlan] = useState<string | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
+  const [inquiryName, setInquiryName] = useState('');
+  const [inquiryEmail, setInquiryEmail] = useState('');
+  const [inquiryContent, setInquiryContent] = useState('');
+  const [inquirySubmitting, setInquirySubmitting] = useState(false);
+
+  const handleInquirySubmit = async () => {
+    if (!inquiryName || !inquiryEmail || !inquiryContent) return;
+    setInquirySubmitting(true);
+    try {
+      const res = await fetch('/api/public/inquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: inquiryName, email: inquiryEmail, content: inquiryContent }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert('문의가 등록되었습니다. 빠른 시간 내에 답변드리겠습니다.');
+        setInquiryModalOpen(false);
+        setInquiryName('');
+        setInquiryEmail('');
+        setInquiryContent('');
+      } else {
+        alert(data.error || '등록 실패');
+      }
+    } catch (err) {
+      alert('등록 중 오류가 발생했습니다.');
+    } finally {
+      setInquirySubmitting(false);
+    }
+  };
 
   const handleSubscribe = async (planName: string) => {
     // 1. 로그인 상태 확인
@@ -339,6 +370,69 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Inquiry Section */}
+      <section id="inquiry" className="py-20 bg-slate-900/50">
+        <div className="container mx-auto px-4">
+          <div className="mx-auto max-w-2xl text-center mb-12">
+            <h2 className="text-3xl font-bold text-white">1:1 문의</h2>
+            <p className="mt-4 text-slate-400">
+              로그인 없이도 문의하실 수 있습니다. 빠른 시간 내에 답변드리겠습니다.
+            </p>
+          </div>
+          <div className="mx-auto max-w-lg rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">이름</label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                  <input
+                    type="text"
+                    value={inquiryName}
+                    onChange={(e) => setInquiryName(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-800 pl-10 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                    placeholder="홍길동"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">이메일</label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                  <input
+                    type="email"
+                    value={inquiryEmail}
+                    onChange={(e) => setInquiryEmail(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-800 pl-10 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                    placeholder="example@email.com"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">문의 내용</label>
+                <textarea
+                  value={inquiryContent}
+                  onChange={(e) => setInquiryContent(e.target.value)}
+                  rows={5}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                  placeholder="문의하실 내용을 자세히 적어주세요."
+                />
+              </div>
+              <button
+                onClick={handleInquirySubmit}
+                disabled={inquirySubmitting || !inquiryName || !inquiryEmail || !inquiryContent}
+                className="w-full flex items-center justify-center gap-2 rounded-lg bg-cyan-600 px-4 py-3 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
+              >
+                {inquirySubmitting ? (
+                  <><Loader2 className="h-4 w-4 animate-spin" /> 등록 중...</>
+                ) : (
+                  <><MessageSquare className="h-4 w-4" /> 문의 등록</>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="border-t border-slate-800 bg-slate-900/50 py-12">
         <div className="container mx-auto px-4">
@@ -363,6 +457,7 @@ export default function LandingPage() {
             <div>
               <h4 className="mb-4 font-semibold text-white">지원</h4>
               <ul className="space-y-2 text-sm text-slate-400">
+                <li><a href="#inquiry" className="hover:text-cyan-400">1:1 문의</a></li>
                 <li><a href="mailto:support@certlab.ai" className="hover:text-cyan-400">이메일 문의</a></li>
                 <li><Link href="/login" className="hover:text-cyan-400">로그인</Link></li>
                 <li><Link href="/register" className="hover:text-cyan-400">회원가입</Link></li>

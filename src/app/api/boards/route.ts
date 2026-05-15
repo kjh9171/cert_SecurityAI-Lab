@@ -1,31 +1,49 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { sendBoardInquiryNotification } from '@/lib/telegram-notify';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const session = await auth();
+    const { searchParams } = new URL(request.url);
+    const category = searchParams.get('category');
+
     const boards = await prisma.board.findMany({
       orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
       take: 100,
       include: { author: { select: { name: true, email: true } } },
     });
 
-    const mapped = boards.map(b => ({
-      id: b.id,
-      title: b.title,
-      content: b.content,
-      authorName: b.author?.name || '알 수 없음',
-      authorEmail: b.author?.email || '',
-      category: b.category,
-      isPinned: b.isPinned,
-      isPublic: b.isPublic,
-      viewCount: b.viewCount,
-      createdAt: b.createdAt.toISOString(),
-      reply: b.reply,
-      contactEmail: b.contactEmail,
-    }));
+    const mapped = boards
+      .filter(b => {
+        if (b.category === 'QNA' && !b.isPublic) {
+          if (!session?.user?.id) return false;
+          if (b.userId !== session.user.id) {
+            const isAdmin = session.user.role === 'ADMIN' || session.user.role === 'SUPER_ADMIN';
+            if (!isAdmin) return false;
+          }
+        }
+        if (category && b.category !== category) return false;
+        return true;
+      })
+      .map(b => ({
+        id: b.id,
+        title: b.title,
+        content: b.content,
+        authorName: b.author?.name || '알 수 없음',
+        authorEmail: b.author?.email || '',
+        category: b.category,
+        isPinned: b.isPinned,
+        isPublic: b.isPublic,
+        viewCount: b.viewCount,
+        createdAt: b.createdAt.toISOString(),
+        reply: b.reply,
+        contactEmail: b.contactEmail,
+        userId: b.userId,
+      }));
 
     return NextResponse.json(mapped);
   } catch (error) {
@@ -61,6 +79,15 @@ export async function POST(request: Request) {
         isPinned: false,
       },
     });
+
+    if (finalCategory === 'QNA') {
+      sendBoardInquiryNotification(
+        session.user.email || '',
+        session.user.name || '사용자',
+        title,
+        post.id
+      ).catch(err => console.error('텔레그램 알림 실패:', err));
+    }
 
     return NextResponse.json(post);
   } catch (error) {

@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 
 // PUT: 게시물 정보 수정 (제목, 내용, 카테고리, 공개여부, 고정여부)
-export async function PUT(request: Request) {
+export async function PUT(request: Request, { params }: { params: { id: string } }) {
   try {
     const session = await auth();
     if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
@@ -13,7 +13,8 @@ export async function PUT(request: Request) {
     }
 
     const body = await request.json();
-    const { id, title, content, category, isPinned, isPublic } = body;
+    const { title, content, category, isPinned, isPublic } = body;
+    const id = params.id;
 
     if (!id) {
       return NextResponse.json({ error: '게시물 ID가 필요합니다' }, { status: 400 });
@@ -40,8 +41,8 @@ export async function PUT(request: Request) {
   }
 }
 
-// DELETE: 게시물 삭제
-export async function DELETE(request: Request) {
+// PATCH: 게시물 일부 수정 (답변, 연락처, 공개여부, 고정여부 등)
+export async function PATCH(request: Request, { params }: { params: { id: string } }) {
   try {
     const session = await auth();
     if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
@@ -49,7 +50,39 @@ export async function DELETE(request: Request) {
     }
 
     const body = await request.json();
-    const { id } = body;
+    const id = params.id;
+
+    if (!id) {
+      return NextResponse.json({ error: '게시물 ID가 필요합니다' }, { status: 400 });
+    }
+
+    const updateData: Record<string, any> = {};
+    if (body.reply !== undefined) updateData.reply = body.reply;
+    if (body.contactEmail !== undefined) updateData.contactEmail = body.contactEmail;
+    if (body.isPublic !== undefined) updateData.isPublic = body.isPublic;
+    if (body.isPinned !== undefined) updateData.isPinned = body.isPinned;
+
+    const post = await prisma.board.update({
+      where: { id },
+      data: updateData,
+    });
+
+    return NextResponse.json(post);
+  } catch (error) {
+    console.error('Failed to update board post:', error);
+    return NextResponse.json({ error: '게시물 수정 실패' }, { status: 500 });
+  }
+}
+
+// DELETE: 게시물 삭제
+export async function DELETE(request: Request, { params }: { params: { id: string } }) {
+  try {
+    const session = await auth();
+    if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
+      return NextResponse.json({ error: '권한 없음' }, { status: 403 });
+    }
+
+    const id = params.id;
 
     if (!id) {
       return NextResponse.json({ error: '게시물 ID가 필요합니다' }, { status: 400 });

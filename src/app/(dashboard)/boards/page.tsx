@@ -59,6 +59,9 @@ export default function BoardsPage() {
   };
 
   const filteredPosts = posts.filter(post => {
+    if (post.category === 'QNA' && !post.isPublic) {
+      if (post.authorEmail !== session?.user?.email) return false;
+    }
     if (!post.isPublic && post.category === 'NOTICE') return false;
     if (!post.isPublic && post.category !== 'QNA') return false;
     if (post.category !== activeTab) return false;

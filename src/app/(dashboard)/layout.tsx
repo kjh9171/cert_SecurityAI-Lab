@@ -19,14 +19,14 @@ import {
 import { signOut } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 
-const menuItems = [
-  { href: '/dashboard', label: '대시보드', icon: LayoutDashboard },
-  { href: '/diagnose', label: '서버 진단', icon: Server },
-  { href: '/gap-analysis', label: '갭 분석', icon: Target },
-  { href: '/operation-statement', label: '운영명세서', icon: Shield },
-  { href: '/documents', label: '인증 문서', icon: FileText },
-  { href: '/boards', label: '고객 센터', icon: MessageSquare },
-  { href: '/billing', label: '빌링 & 플랜', icon: CreditCard },
+const ALL_MENU_ITEMS = [
+  { href: '/dashboard', label: '대시보드', icon: LayoutDashboard, pageKey: 'dashboard' },
+  { href: '/diagnose', label: '서버 진단', icon: Server, pageKey: 'diagnose' },
+  { href: '/gap-analysis', label: '갭 분석', icon: Target, pageKey: 'gap-analysis' },
+  { href: '/operation-statement', label: '운영명세서', icon: Shield, pageKey: 'operation-statement' },
+  { href: '/documents', label: '인증 문서', icon: FileText, pageKey: 'documents' },
+  { href: '/boards', label: '고객 센터', icon: MessageSquare, pageKey: 'boards' },
+  { href: '/billing', label: '빌링 & 플랜', icon: CreditCard, pageKey: 'billing' },
 ];
 
 export default function DashboardLayout({
@@ -38,6 +38,8 @@ export default function DashboardLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [redirectAttempted, setRedirectAttempted] = useState(false);
+  const [permissions, setPermissions] = useState<Record<string, boolean>>({});
+  const [permsLoaded, setPermsLoaded] = useState(false);
 
   useEffect(() => {
     if (status === 'unauthenticated' && !redirectAttempted) {
@@ -46,7 +48,25 @@ export default function DashboardLayout({
     }
   }, [status, redirectAttempted, router]);
 
-  if (status === 'loading') {
+  useEffect(() => {
+    if (session?.user?.id) {
+      fetch('/api/me/permissions')
+        .then(res => res.json())
+        .then(data => {
+          if (Array.isArray(data)) {
+            const permMap: Record<string, boolean> = {};
+            data.forEach((p: any) => {
+              permMap[p.pageKey] = p.canRead;
+            });
+            setPermissions(permMap);
+          }
+        })
+        .catch(() => {})
+        .finally(() => setPermsLoaded(true));
+    }
+  }, [session]);
+
+  if (status === 'loading' || !permsLoaded) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-950">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-500" />
@@ -65,7 +85,29 @@ export default function DashboardLayout({
     );
   }
 
-  const userRole = (session.user as any)?.role || 'USER';
+  const menuItems = ALL_MENU_ITEMS.filter(item => {
+    const hasAccess = permissions[item.pageKey] !== false;
+    return hasAccess;
+  });
+
+  const currentPageKey = ALL_MENU_ITEMS.find(item => item.href === pathname)?.pageKey;
+  if (currentPageKey && permissions[currentPageKey] === false) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-950">
+        <div className="text-center">
+          <Shield className="h-16 w-16 text-slate-600 mx-auto mb-4" />
+          <h2 className="text-xl font-bold text-white mb-2">접근 권한 없음</h2>
+          <p className="text-slate-400 mb-4">이 페이지에 대한 접근 권한이 없습니다.</p>
+          <button
+            onClick={() => router.push('/dashboard')}
+            className="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500"
+          >
+            대시보드로 이동
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-950">

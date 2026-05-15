@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
+import Link from 'next/link';
 import { 
   Upload, 
   FileText, 
@@ -199,6 +200,8 @@ export default function DiagnosePage() {
 
   const userPlan = (session?.user as any)?.plan || 'FREE';
   const isFreeUser = userPlan === 'FREE';
+  const isPremiumUser = userPlan === 'PREMIUM';
+  const [zeroDayEnabled, setZeroDayEnabled] = useState(isPremiumUser);
 
   // 선택된 자산 유형의 OS 옵션
   const currentAssetType = ASSET_TYPES.find(a => a.value === selectedAssetType);
@@ -277,7 +280,7 @@ export default function DiagnosePage() {
     formData.append('file', file);
     formData.append('assetType', selectedAssetType);
     formData.append('osType', selectedOsType);
-    formData.append('zeroDayEnabled', zeroDayEnabled.toString());
+    formData.append('zeroDayEnabled', isPremiumUser ? zeroDayEnabled.toString() : 'false');
 
     try {
       setStatus('parsing');
@@ -454,26 +457,34 @@ export default function DiagnosePage() {
           <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <Lock className="h-5 w-5 text-cyan-400" />
             제로daya 취약점 탐지
+            {!isPremiumUser && <Lock className="h-4 w-4 text-yellow-500 ml-auto" />}
           </h2>
           <div className="space-y-3">
             <label className="flex items-center justify-between cursor-pointer">
               <span className="text-slate-300">제로daya 탐지 활성화</span>
               <button
-                onClick={() => setZeroDayEnabled(!zeroDayEnabled)}
+                onClick={() => isPremiumUser && setZeroDayEnabled(!zeroDayEnabled)}
+                disabled={!isPremiumUser}
                 className={`relative w-12 h-6 rounded-full transition-colors ${
                   zeroDayEnabled ? 'bg-cyan-600' : 'bg-slate-700'
-                }`}
+                } ${!isPremiumUser ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 <span className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-transform ${
                   zeroDayEnabled ? 'left-7' : 'left-1'
                 }`} />
               </button>
             </label>
-            {zeroDayEnabled && (
+            {isPremiumUser && zeroDayEnabled && (
               <div className="text-sm text-slate-500 bg-slate-800/50 p-3 rounded-lg">
                 • CVE 데이터베이스 연동<br/>
                 • 최신 취약점 탐지<br/>
                 • 침해사고 IOC 패턴 스캐닝
+              </div>
+            )}
+            {!isPremiumUser && (
+              <div className="text-sm text-yellow-400 bg-yellow-950/30 p-3 rounded-lg border border-yellow-900">
+                🔒 PREMIUM 플랜에서만 사용 가능합니다.<br/>
+                <Link href="/billing" className="underline hover:text-yellow-300">플랜 업그레이드 →</Link>
               </div>
             )}
           </div>
