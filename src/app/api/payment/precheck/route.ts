@@ -13,8 +13,8 @@ import crypto from 'crypto'
 export const dynamic = 'force-dynamic'
 
 const PLAN_AMOUNTS = {
-  STANDARD: 99000,
-  PREMIUM: 690000,
+  STANDARD: 69,
+  PREMIUM: 499,
 }
 
 const PLAN_ORDER: Record<string, number> = {
@@ -98,10 +98,10 @@ export async function POST(request: NextRequest) {
         purchase_units: [
           {
             amount: {
-              currency_code: 'KRW',
+              currency_code: 'USD',
               value: amount.toString(),
             },
-            description: `CERTLAB ${planType} 플랜 구독`,
+            description: `CERTLAB ${planType} Plan Subscription`,
           },
         ],
         application_context: {
@@ -129,7 +129,7 @@ export async function POST(request: NextRequest) {
       data: {
         userId,
         amount,
-        currency: 'KRW',
+        currency: 'USD',
         planType: planType as 'STANDARD' | 'PREMIUM',
         method: 'PAYPAL',
         status: 'PENDING',
