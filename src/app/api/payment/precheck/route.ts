@@ -120,8 +120,16 @@ export async function POST(request: NextRequest) {
 
     const orderData = await paypalOrder.json()
 
+    console.log('PayPal order response:', JSON.stringify(orderData))
+
     if (!paypalOrder.ok) {
       throw new Error(`PayPal 주문 실패: ${JSON.stringify(orderData)}`)
+    }
+
+    const approveUrl = orderData.links?.find((l: any) => l.rel === 'approve')?.href
+    if (!approveUrl) {
+      console.error('No approve URL found in PayPal response:', orderData)
+      throw new Error('PayPal 결제 URL을 생성하지 못했습니다.')
     }
 
     // 8. 결제 레코드 생성 (PENDING 상태)
@@ -169,7 +177,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       orderId: orderData.id,
-      approveUrl: orderData.links?.find((l: any) => l.rel === 'approve')?.href,
+      approveUrl: approveUrl,
       paymentId: payment.id,
     })
   } catch (error) {
