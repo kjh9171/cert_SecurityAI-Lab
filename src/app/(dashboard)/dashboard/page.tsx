@@ -14,11 +14,9 @@ import {
   FileText,
   X,
   ExternalLink,
-  ChevronDown,
-  ChevronUp,
-  Download,
-  Cpu,
-  Lock
+  Target,
+  ClipboardCheck,
+  Activity,
 } from 'lucide-react';
 
 interface DashboardStats {
@@ -36,6 +34,22 @@ interface DashboardStats {
     score: number;
     createdAt: string;
   }>;
+  controlStats?: {
+    total: number;
+    implemented: number;
+    rate: number;
+    statusCounts: Record<string, number>;
+  };
+  gapAnalysis?: {
+    latestScore: number | null;
+    latestYear: number | null;
+    totalReports: number;
+  };
+  opStatement?: {
+    progress: number;
+    total: number;
+    completed: number;
+  };
 }
 
 interface ReportDetail {
@@ -93,17 +107,51 @@ export default function DashboardPage() {
 
   const fetchStats = async () => {
     try {
-      const res = await fetch('/api/reports');
-      if (res.ok) {
-        const data = await res.json();
-        setStats({
-          totalReports: data.total || 0,
-          criticalVulnerabilities: data.critical || 0,
-          mediumVulnerabilities: data.medium || 0,
-          complianceScore: data.complianceScore || 0,
-          recentReports: data.reports || [],
-        });
+      const [reportsRes, controlsRes] = await Promise.all([
+        fetch('/api/reports'),
+        fetch('/api/controls'),
+      ]);
+
+      let reportsData = { total: 0, critical: 0, medium: 0, complianceScore: 0, reports: [] };
+      if (reportsRes.ok) {
+        reportsData = await reportsRes.json();
       }
+
+      let controlStats = { total: 0, implemented: 0, rate: 0, statusCounts: {} as Record<string, number> };
+      if (controlsRes.ok) {
+        const controlsData = await controlsRes.json();
+        const categories = controlsData.categories || [];
+        let total = 0;
+        let implemented = 0;
+        const statusCounts: Record<string, number> = {};
+        
+        categories.forEach((cat: any) => {
+          cat.items.forEach((item: any) => {
+            total++;
+            const status = item.userStatus?.status || '수립';
+            statusCounts[status] = (statusCounts[status] || 0) + 1;
+            if (status === '이행' || status === '문서화') {
+              implemented++;
+            }
+          });
+        });
+
+        controlStats = {
+          total,
+          implemented,
+          rate: total > 0 ? Math.round((implemented / total) * 100) : 0,
+          statusCounts,
+        };
+      }
+
+      setStats({
+        totalReports: reportsData.total || 0,
+        criticalVulnerabilities: reportsData.critical || 0,
+        mediumVulnerabilities: reportsData.medium || 0,
+        complianceScore: reportsData.complianceScore || 0,
+        recentReports: reportsData.reports || [],
+        controlStats,
+      });
     } catch (err) {
       console.error('Failed to fetch stats:', err);
     } finally {
@@ -164,7 +212,7 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-bold text-white">
             안녕하세요, {session?.user?.name || '사용자'}님
           </h1>
-          <p className="mt-1 text-slate-400">보안 진단 현황을 확인하세요</p>
+          <p className="mt-1 text-slate-400">보안 진단 및 ISMS-P 현황을 확인하세요</p>
         </div>
         <div className="flex items-center gap-4">
           <Link
@@ -186,6 +234,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      {/* 기본 통계 */}
       <div className="grid gap-6 md:grid-cols-4">
         <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
           <div className="flex items-center justify-between">
@@ -202,23 +251,11 @@ export default function DashboardPage() {
         <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-slate-400">crit 중요 취약점</p>
+              <p className="text-sm text-slate-400">중요 취약점</p>
               <p className="mt-2 text-3xl font-bold text-red-500">{stats.criticalVulnerabilities}</p>
             </div>
             <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-red-900/30">
               <AlertTriangle className="h-6 w-6 text-red-400" />
-            </div>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-slate-400">중간 취약점</p>
-              <p className="mt-2 text-3xl font-bold text-yellow-500">{stats.mediumVulnerabilities}</p>
-            </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-yellow-900/30">
-              <Shield className="h-6 w-6 text-yellow-400" />
             </div>
           </div>
         </div>
@@ -234,8 +271,93 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
+
+        <div className="rounded-xl border border-cyan-900/30 bg-cyan-900/10 p-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-cyan-400">통제항목 이행률</p>
+              <p className="mt-2 text-3xl font-bold text-white">{stats.controlStats?.rate || 0}%</p>
+            </div>
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-cyan-900/30">
+              <Shield className="h-6 w-6 text-cyan-400" />
+            </div>
+          </div>
+          <div className="mt-3 h-2 rounded-full bg-slate-800">
+            <div 
+              className={`h-2 rounded-full transition-all ${(stats.controlStats?.rate || 0) >= 80 ? 'bg-green-500' : (stats.controlStats?.rate || 0) >= 50 ? 'bg-yellow-500' : 'bg-red-500'}`}
+              style={{ width: `${stats.controlStats?.rate || 0}%` }}
+            />
+          </div>
+        </div>
       </div>
 
+      {/* ISMS-P 현황 */}
+      <div className="grid gap-6 md:grid-cols-3">
+        <Link
+          href="/gap-analysis"
+          className="group rounded-xl border border-slate-800 bg-slate-900/50 p-6 transition-all hover:border-cyan-500"
+        >
+          <div className="flex items-center gap-3 mb-4">
+            <Target className="h-5 w-5 text-cyan-400" />
+            <h3 className="font-semibold text-white">갭분석</h3>
+          </div>
+          <div className="space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-slate-400">최근 분석</span>
+              <span className="text-white font-medium">{stats.gapAnalysis?.latestYear || '-'}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-slate-400">점수</span>
+              <span className={`font-bold ${(stats.gapAnalysis?.latestScore || 0) >= 70 ? 'text-green-400' : (stats.gapAnalysis?.latestScore || 0) >= 40 ? 'text-yellow-400' : 'text-red-400'}`}>
+                {stats.gapAnalysis?.latestScore || '-'}
+              </span>
+            </div>
+          </div>
+          <div className="mt-4 flex items-center justify-end text-sm text-cyan-400 group-hover:text-cyan-300">
+            자세히 보기 <ArrowRight className="h-4 w-4 ml-1" />
+          </div>
+        </Link>
+
+        <Link
+          href="/operation-statement"
+          className="group rounded-xl border border-slate-800 bg-slate-900/50 p-6 transition-all hover:border-cyan-500"
+        >
+          <div className="flex items-center gap-3 mb-4">
+            <ClipboardCheck className="h-5 w-5 text-cyan-400" />
+            <h3 className="font-semibold text-white">운영명세서</h3>
+          </div>
+          <div className="space-y-2">
+            <div className="flex justify-between text-sm">
+              <span className="text-slate-400">진행 항목</span>
+              <span className="text-white font-medium">{stats.controlStats?.implemented || 0}/{stats.controlStats?.total || 0}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-slate-400">이행률</span>
+              <span className="text-cyan-400 font-bold">{stats.controlStats?.rate || 0}%</span>
+            </div>
+          </div>
+          <div className="mt-4 flex items-center justify-end text-sm text-cyan-400 group-hover:text-cyan-300">
+            자세히 보기 <ArrowRight className="h-4 w-4 ml-1" />
+          </div>
+        </Link>
+
+        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+          <div className="flex items-center gap-3 mb-4">
+            <Activity className="h-5 w-5 text-cyan-400" />
+            <h3 className="font-semibold text-white">상태별 분포</h3>
+          </div>
+          <div className="space-y-2">
+            {['수립', '문서화', '이행', '모니터링', '개선'].map(status => (
+              <div key={status} className="flex justify-between text-sm">
+                <span className="text-slate-400">{status}</span>
+                <span className="text-white font-medium">{stats.controlStats?.statusCounts?.[status] || 0}건</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Quick Actions */}
       <div className="grid gap-6 md:grid-cols-3">
         <Link
           href="/diagnose"
@@ -292,6 +414,7 @@ export default function DashboardPage() {
         </Link>
       </div>
 
+      {/* 최근 진단 결과 */}
       <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-white">최근 진단 결과</h2>

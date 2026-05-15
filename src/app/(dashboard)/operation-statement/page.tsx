@@ -4,7 +4,7 @@ import { useSession } from 'next-auth/react';
 import {
   Shield, Target, CheckCircle, AlertTriangle, Activity, FileCheck, User,
   Clock, RefreshCw, Save, Loader2, Search, Edit3, FileText, X, ChevronDown, ChevronUp,
-  BarChart3, PieChart, TrendingUp, ClipboardCheck
+  BarChart3, PieChart, TrendingUp, ClipboardCheck, Download
 } from 'lucide-react';
 
 interface UserStatus {
@@ -50,6 +50,7 @@ export default function OperationStatementPage() {
   const [expandedCats, setExpandedCats] = useState<Set<string>>(new Set());
   const [editingItem, setEditingItem] = useState<{id: string; field: string} | null>(null);
   const [editValue, setEditValue] = useState('');
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => { fetchControls(); }, []);
 
@@ -100,6 +101,28 @@ export default function OperationStatementPage() {
     setEditValue('');
   };
 
+  const handleDownloadPDF = async () => {
+    setDownloading(true);
+    try {
+      const res = await fetch('/api/documents/export-pdf');
+      if (res.ok) {
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `운영명세서_${new Date().toISOString().split('T')[0]}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+      }
+    } catch (err) {
+      console.error('PDF 다운로드 실패:', err);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   const totalItems = categories.reduce((s, c) => s + c.items.length, 0);
   const totalImplemented = categories.reduce((s, c) =>
     s + c.items.filter(i => i.userStatus?.status === '이행' || i.userStatus?.status === '문서화').length, 0);
@@ -133,11 +156,21 @@ export default function OperationStatementPage() {
             </h1>
             <p className="mt-2 text-slate-400">ISMS-P 통제항목 현황 및 이행 관리</p>
           </div>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-            <input type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
-              placeholder="통제항목 검색..."
-              className="w-72 rounded-xl border border-slate-700 bg-slate-800/80 backdrop-blur py-3 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 transition-all" />
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handleDownloadPDF}
+              disabled={downloading}
+              className="flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-3 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50 transition"
+            >
+              {downloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              {downloading ? '생성 중...' : 'PDF 다운로드'}
+            </button>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+              <input type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
+                placeholder="통제항목 검색..."
+                className="w-72 rounded-xl border border-slate-700 bg-slate-800/80 backdrop-blur py-3 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 transition-all" />
+            </div>
           </div>
         </div>
 
@@ -180,7 +213,7 @@ export default function OperationStatementPage() {
           <div className="flex items-center gap-6">
             {STATUS_OPTIONS.map(status => (
               <div key={status} className="flex items-center gap-2">
-                <span className={`w-3 h-3 rounded-full ${STATUS_COLORS[status].replace('bg-', 'bg-').replace('hover:bg-', '')}`} />
+                <span className={`w-3 h-3 rounded-full ${STATUS_COLORS[status].split(' ')[0]}`} />
                 <span className="text-sm text-slate-400">{STATUS_LABELS[status]}</span>
                 <span className="text-sm font-bold text-white">{statusCounts[status] || 0}</span>
               </div>

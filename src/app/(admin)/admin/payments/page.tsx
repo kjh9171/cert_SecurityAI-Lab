@@ -66,8 +66,10 @@ export default function PaymentsPage() {
 
   const handleApprove = async (paymentId: string) => {
     try {
-      const res = await fetch(`/api/admin/payments/${paymentId}?action=approve`, {
-        method: 'POST',
+      const res = await fetch(`/api/admin/payments/${paymentId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'approve' }),
       });
       if (res.ok) {
         setPayments(payments.map(p =>
@@ -76,6 +78,7 @@ export default function PaymentsPage() {
             : p
         ));
         fetchStats();
+        fetchPayments();
       }
     } catch (err) {
       console.error('Failed to approve payment:', err);
@@ -84,8 +87,10 @@ export default function PaymentsPage() {
 
   const handleReject = async (paymentId: string) => {
     try {
-      const res = await fetch(`/api/admin/payments/${paymentId}?action=reject`, {
-        method: 'POST',
+      const res = await fetch(`/api/admin/payments/${paymentId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'reject' }),
       });
       if (res.ok) {
         setPayments(payments.map(p =>
@@ -94,6 +99,7 @@ export default function PaymentsPage() {
             : p
         ));
         fetchStats();
+        fetchPayments();
       }
     } catch (err) {
       console.error('Failed to reject payment:', err);
@@ -115,6 +121,7 @@ export default function PaymentsPage() {
             : p
         ));
         fetchStats();
+        fetchPayments();
       }
     } catch (err) {
       console.error('Failed to refund payment:', err);
@@ -155,7 +162,7 @@ export default function PaymentsPage() {
   const pendingCount = payments.filter(p => p.status === 'PENDING').length;
   const totalRevenue = payments
     .filter(p => p.status === 'COMPLETED' || p.status === 'APPROVED')
-    .reduce((sum, p) => sum + p.amount, 0);
+    .reduce((sum, p) => sum + Number(p.amount), 0);
 
   if (loading) {
     return (
@@ -345,7 +352,7 @@ export default function PaymentsPage() {
                     </span>
                   </td>
                   <td className="px-4 py-4">
-                    <span className="font-medium text-white">₩{payment.amount.toLocaleString()}</span>
+                    <span className="font-medium text-white">₩{Number(payment.amount).toLocaleString()}</span>
                   </td>
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-2 text-slate-300">
@@ -413,71 +420,3 @@ export default function PaymentsPage() {
     </div>
   );
 }
-
-const mockPayments: Payment[] = [
-  {
-    id: '1',
-    userId: '1',
-    userName: '김대표',
-    userEmail: 'ceo@example.com',
-    plan: 'PREMIUM',
-    amount: 99000,
-    method: 'PAYPAL',
-    status: 'COMPLETED',
-    createdAt: '2026-05-10',
-    approvedAt: '2026-05-11',
-    transactionId: 'PAY-123456',
-  },
-  {
-    id: '2',
-    userId: '2',
-    userName: '이관리',
-    userEmail: 'admin@example.com',
-    plan: 'STANDARD',
-    amount: 99000,
-    method: 'TRANSFER',
-    status: 'PENDING',
-    createdAt: '2026-05-12',
-    approvedAt: null,
-    transactionId: '3333-01-0731396',
-  },
-  {
-    id: '3',
-    userId: '3',
-    userName: '박사용',
-    userEmail: 'user@example.com',
-    plan: 'STANDARD',
-    amount: 99000,
-    method: 'PAYPAL',
-    status: 'PENDING',
-    createdAt: '2026-05-13',
-    approvedAt: null,
-    transactionId: null,
-  },
-  {
-    id: '4',
-    userId: '4',
-    userName: '최고객',
-    userEmail: 'customer@example.com',
-    plan: 'PREMIUM',
-    amount: 99000,
-    method: 'TRANSFER',
-    status: 'REJECTED',
-    createdAt: '2026-05-08',
-    approvedAt: null,
-    transactionId: '3333-01-0731397',
-  },
-  {
-    id: '5',
-    userId: '1',
-    userName: '김대표',
-    userEmail: 'ceo@example.com',
-    plan: 'STANDARD',
-    amount: 99000,
-    method: 'PAYPAL',
-    status: 'REFUNDED',
-    createdAt: '2026-05-05',
-    approvedAt: '2026-05-06',
-    transactionId: 'PAY-123457',
-  },
-];

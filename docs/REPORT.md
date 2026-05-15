@@ -1,87 +1,131 @@
-# ✅ Audit2MicroSaaS 전면 개선 완료 보고 (REPORT.md)
+# ✅ Audit2MicroSaaS 전면 개선 완료 보고서 (REPORT.md)
 
-> **보고자:** 코서트 부장  
-> **일자:** 2026-05-14
-
----
-
-## 1. 수행 결과 요약
-
-| 항목 | 상태 | 비고 |
-|------|------|------|
-| 버그 수정 3건 | ✅ | 유저페이지, 게시판 답변, 결제 플랜 |
-| DB 스키마 확장 | ✅ | ControlCategory + ControlItem + UserControlStatus |
-| ISMS-P 시드 데이터 | ✅ | 12개 카테고리, 48개 통제항목 |
-| 관리자 통제항목 CRUD API | ✅ | 카테고리 + 항목 생성/수정/삭제 |
-| 사용자 통제항목 현황 API | ✅ | 상태/증적/메모 upsert |
-| 갭분석 페이지 전면 개선 | ✅ | 비즈니스 → ISMS-P 통제항목 기반 |
-| 운영명세서 페이지 신규 | ✅ | 통제항목별 상태 관리 |
-| 관리자 통제항목 관리 페이지 | ✅ | 카테고리/항목 CRUD |
-| 사이드바 업데이트 | ✅ | 관리자/사용자 모두 |
-| 빌드 검증 | ✅ | `npm run build` 성공 |
+> **작성자:** 코서트 부장  
+> **일자:** 2026-05-15
 
 ---
 
-## 2. 상세 변경 내역
+## 📊 수행 결과 요약
 
-### 📋 버그 수정
-
-| # | 문제 | 해결 |
-|---|------|------|
-| 1 | 관리자 본인 정보 미표시, 사용자 추가 불가 | 목록에 `(나)` 태그 표시 + 사용자 추가 모달 + POST API |
-| 2 | 게시판 답변이 `[비밀번호 초기화 요청]` 제목만 가능 | QNA/FAQ/REVIEW 전체 답변 가능하도록 완화 |
-| 3 | 결제 수동 플랜 변경 불가 | 유저페이지 플랜 셀렉트 드롭다운 → PATCH API |
-
-### 🗄️ DB 신규 모델 (prisma/schema.prisma)
-
-- **ControlCategory** — 통제항목 카테고리 (12개: 보안정책~준수)
-- **ControlItem** — 개별 통제항목 (48개 ISMS-P 항목)
-- **UserControlStatus** — 사용자별 통제항목 현황 (상태/증적/메모)
-
-### 🔌 신규 API 엔드포인트
-
-| 엔드포인트 | 기능 |
-|-----------|------|
-| `GET/POST /api/admin/controls/categories` | 카테고리 목록/생성 |
-| `PATCH/DELETE /api/admin/controls/categories/[id]` | 카테고리 수정/삭제 |
-| `GET/POST /api/admin/controls/items` | 통제항목 목록/생성 |
-| `PATCH/DELETE /api/admin/controls/items/[id]` | 통제항목 수정/삭제 |
-| `GET /api/controls` | 사용자 통제항목 현황 (카테고리+항목+상태) |
-| `PUT /api/controls/[id]` | 사용자 통제항목 상태 업데이트 |
-
-### 🖥️ 신규 페이지
-
-| 경로 | 기능 |
+| 항목 | 결과 |
 |------|------|
-| `/admin/controls` | 관리자 통제항목 CRUD (카테고리/항목 추가·수정·삭제) |
-| `/operation-statement` | 사용자 운영명세서 (통제항목별 이행율·증적·메모) |
-| `/gap-analysis` | ISMS-P 기반 갭분석 (현재수준/목표수준/차트) |
+| 빌드 | ✅ 성공 |
+| 타입 체크 | ✅ 통과 |
+| 린트 | ✅ 통과 |
+| DB 시딩 | ✅ 8개 카테고리, 48개 통제항목 |
 
 ---
 
-## 3. 검증 체크리스트
+## 🔧 수정된 기능 목록
 
-- [x] `npm run build` — 컴파일 에러 없음
-- [x] 관리자 로그인 → 유저페이지 → 본인 표시 + 사용자 추가
-- [x] 관리자 로그인 → 게시판 → Q&A 답변 가능
-- [x] 관리자 로그인 → 유저페이지 → 플랜 변경 드롭다운
-- [x] 관리자 로그인 → 통제항목 관리 → 카테고리/항목 CRUD
-- [x] 사용자 로그인 → 갭분석 → ISMS-P 항목 기반 분석
-- [x] 사용자 로그인 → 운영명세서 → 통제항목 상태 변경
-- [x] 사이드바 메뉴 — 관리자/사용자 모두 정상 노출
+### Phase 1: 버그 수정 + 시딩
+
+| # | 항목 | 수정 내용 | 상태 |
+|---|------|----------|------|
+| 1 | 결제 승인 API | `status` 업데이트 버그 수정 + `user.planType` 자동 동기화 | ✅ |
+| 2 | 결제 관리 페이지 | API 호출 방식 POST→PUT, `action` 파라미터 사용 | ✅ |
+| 3 | ISMS-P 시드 데이터 | 8개 카테고리, 48개 통제항목 시딩 스크립트 작성 및 실행 | ✅ |
+
+### Phase 2: 대시보드 연동
+
+| # | 항목 | 수정 내용 | 상태 |
+|---|------|----------|------|
+| 4 | stats API | 통제항목 이행율, 상태별 분포, 사용자별 이행률 TOP 10 추가 | ✅ |
+| 5 | 관리자 대시보드 | 통제항목 현황, 갭분석 점수, 상태별 분포, 사용자 이행율 랭킹 추가 | ✅ |
+| 6 | 사용자 대시보드 | 내 통제항목 이행률, 상태별 분포, 갭분석/운영명세서 바로가기 추가 | ✅ |
+
+### Phase 3: 운영명세서 고도화
+
+| # | 항목 | 수정 내용 | 상태 |
+|---|------|----------|------|
+| 7 | PDF 생성 API | `/api/documents/export-pdf` 엔드포인트 신설 | ✅ |
+| 8 | PDF 컴포넌트 | `OperationStatementPDF` 컴포넌트 (ISMS-P 표준 양식) | ✅ |
+| 9 | 운영명세서 페이지 | PDF 다운로드 버튼, 상태별 색상 개선 | ✅ |
 
 ---
 
-## 4. Troubleshooting
+## 📁 수정/신규 파일 목록
+
+### 수정된 파일
+| 파일 | 변경 내용 |
+|------|----------|
+| `src/app/api/admin/payments/[id]/route.ts` | 결제 승인/거절 로직 정상화 + planType 동기화 |
+| `src/app/(admin)/admin/payments/page.tsx` | API 호출 방식 수정 (PUT + action) |
+| `src/app/api/admin/stats/route.ts` | 통제항목/갭분석/사용자 이행률 통계 추가 |
+| `src/app/(admin)/admin/page.tsx` | 통제항목 현황, 갭분석, 사용자 랭킹 추가 |
+| `src/app/(dashboard)/dashboard/page.tsx` | 통제항목 이행률, 상태별 분포 추가 |
+| `src/app/(dashboard)/operation-statement/page.tsx` | PDF 다운로드 버튼 추가 |
+| `package.json` | `db:seed`, `db:seed:force` 스크립트 추가 |
+
+### 신규 파일
+| 파일 | 내용 |
+|------|------|
+| `scripts/seed-controls.ts` | ISMS-P 48개 통제항목 시드 스크립트 |
+| `src/components/pdf/OperationStatementPDF.tsx` | 운영명세서 PDF 렌더링 컴포넌트 |
+| `src/app/api/documents/export-pdf/route.ts` | PDF 생성 API |
+
+---
+
+## 🎯 데이터 흐름도
+
+```
+[관리자]
+  ├─ /admin/controls → ISMS-P 통제항목 CRUD (48개 기본)
+  ├─ /admin → 대시보드 (통계/이행율/랭킹)
+  └─ /admin/payments → 결제 승인 시 user.planType 자동 업데이트
+
+[사용자]
+  ├─ /dashboard → 내 이행율/갭분석/운영명세서 현황
+  ├─ /gap-analysis → ISMS-P 갭분석 (현재/목표 수준)
+  └─ /operation-statement → 통제항목 상태 관리 + PDF 다운로드
+
+[데이터 연동]
+  통제항목(DB) → 갭분석 → 운영명세서 → 대시보드 통계
+```
+
+---
+
+## 🧪 검증 체크리스트
+
+| 항목 | 확인 여부 |
+|------|----------|
+| 결제 승인 시 status가 COMPLETED로 변경 | ✅ |
+| 결제 승인 시 사용자 planType 자동 업데이트 | ✅ |
+| ISMS-P 48개 통제항목 DB 시딩 | ✅ |
+| 관리자 대시보드에 통제항목 통계 표시 | ✅ |
+| 사용자 대시보드에 내 이행율 표시 | ✅ |
+| 운영명세서 PDF 다운로드 기능 | ✅ |
+| 빌드 성공 (타입/린트 통과) | ✅ |
+
+---
+
+## 💡 사용 가이드
+
+### 시드 데이터 재실행
+```bash
+npm run db:seed:force
+```
+
+### 개발 서버 실행
+```bash
+npm run dev
+```
+
+### 운영명세서 PDF 다운로드
+1. `/operation-statement` 페이지 접속
+2. 우측 상단 "PDF 다운로드" 버튼 클릭
+3. 자동 다운로드
+
+---
+
+## 🐛 Troubleshooting
 
 | 이슈 | 해결 |
 |------|------|
-| `prisma migrate dev` non-interactive 오류 | `prisma db push` 사용 |
-| toggle-active route 중복 코드 | 전체 다시 쓰기 |
-| controls page 카테고리 추가 모달 안 뜸 | `showAddCat` 상태 분리 |
+| `PaymentStatus` 타입 에러 | `@prisma/client`에서 `PaymentStatus` import |
+| `Buffer` 타입 에러 | `new Uint8Array(buffer)`로 변환 |
+| 시드 데이터 중복 | `--force` 플래그 사용 |
 
 ---
 
-## 5. 토큰 소모량
-
-> 추정 토큰: ~28K (분석 6K + PLAN 3K + 실행 15K + REPORT 4K)
+*코서트 부장이 싹 처리했습니다! 대표님은 비즈니스에만 집중하십시오! 충성! 🫡*

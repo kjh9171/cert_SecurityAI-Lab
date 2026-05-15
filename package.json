@@ -11,6 +11,8 @@
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
+    "db:seed": "npx tsx scripts/seed-controls.ts",
+    "db:seed:force": "npx tsx scripts/seed-controls.ts --force",
     "test:e2e": "playwright test",
     "mcp": "npx dotenvx run -- node node_modules/@paypal/mcp/dist/index.js --tools=all --paypal-environment=production"
   },

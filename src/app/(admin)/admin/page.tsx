@@ -9,7 +9,11 @@ import {
   FileText,
   AlertTriangle,
   TrendingUp,
-  Clock
+  Clock,
+  Target,
+  Shield,
+  ClipboardCheck,
+  Activity,
 } from 'lucide-react';
 
 interface AdminStats {
@@ -24,17 +28,28 @@ interface AdminStats {
     message: string;
     createdAt: string;
   }>;
+  controls: {
+    total: number;
+    statuses: number;
+    avgImplRate: number;
+    statusCounts: Record<string, number>;
+  };
+  gapAnalysis: {
+    totalReports: number;
+    latestScore: number | null;
+    latestYear: number | null;
+  };
+  userImplRates: Array<{
+    userId: string;
+    name: string | null;
+    email: string;
+    rate: number;
+    total: number;
+  }>;
 }
 
 export default function AdminDashboardPage() {
-  const [stats, setStats] = useState<AdminStats>({
-    totalUsers: 0,
-    activeUsers: 0,
-    totalReports: 0,
-    pendingPayments: 0,
-    totalRevenue: 0,
-    recentLogs: [],
-  });
+  const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -54,7 +69,7 @@ export default function AdminDashboardPage() {
     fetchStats();
   }, []);
 
-  if (loading) {
+  if (loading || !stats) {
     return (
       <div className="space-y-6">
         <div className="h-8 w-48 animate-pulse rounded bg-slate-800" />
@@ -130,6 +145,124 @@ export default function AdminDashboardPage() {
         ))}
       </div>
 
+      {/* ISMS-P 현황 */}
+      <div className="grid gap-6 md:grid-cols-3">
+        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+          <div className="flex items-center gap-3 mb-4">
+            <Shield className="h-5 w-5 text-cyan-400" />
+            <h3 className="font-semibold text-white">통제항목 현황</h3>
+          </div>
+          <div className="space-y-3">
+            <div className="flex justify-between text-sm">
+              <span className="text-slate-400">총 항목</span>
+              <span className="text-white font-medium">{stats.controls.total}개</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-slate-400">작성된 현황</span>
+              <span className="text-white font-medium">{stats.controls.statuses}건</span>
+            </div>
+            <div className="pt-2 border-t border-slate-800">
+              <div className="flex justify-between text-sm mb-1">
+                <span className="text-slate-400">평균 이행률</span>
+                <span className="text-cyan-400 font-bold">{stats.controls.avgImplRate}%</span>
+              </div>
+              <div className="h-2 rounded-full bg-slate-800">
+                <div 
+                  className={`h-2 rounded-full transition-all ${
+                    stats.controls.avgImplRate >= 80 ? 'bg-green-500' :
+                    stats.controls.avgImplRate >= 50 ? 'bg-yellow-500' : 'bg-red-500'
+                  }`}
+                  style={{ width: `${stats.controls.avgImplRate}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+          <div className="flex items-center gap-3 mb-4">
+            <Target className="h-5 w-5 text-cyan-400" />
+            <h3 className="font-semibold text-white">갭분석 현황</h3>
+          </div>
+          <div className="space-y-3">
+            <div className="flex justify-between text-sm">
+              <span className="text-slate-400">총 보고서</span>
+              <span className="text-white font-medium">{stats.gapAnalysis.totalReports}건</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-slate-400">최신 분석 연도</span>
+              <span className="text-white font-medium">{stats.gapAnalysis.latestYear || '-'}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-slate-400">최신 점수</span>
+              <span className={`font-bold ${
+                (stats.gapAnalysis.latestScore || 0) >= 70 ? 'text-green-400' :
+                (stats.gapAnalysis.latestScore || 0) >= 40 ? 'text-yellow-400' : 'text-red-400'
+              }`}>{stats.gapAnalysis.latestScore || '-'}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+          <div className="flex items-center gap-3 mb-4">
+            <ClipboardCheck className="h-5 w-5 text-cyan-400" />
+            <h3 className="font-semibold text-white">상태별 분포</h3>
+          </div>
+          <div className="space-y-2">
+            {['수립', '문서화', '이행', '모니터링', '개선'].map(status => (
+              <div key={status} className="flex justify-between text-sm">
+                <span className="text-slate-400">{status}</span>
+                <span className="text-white font-medium">{stats.controls.statusCounts[status] || 0}건</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* 사용자 이행율 TOP 10 */}
+      {stats.userImplRates.length > 0 && (
+        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-semibold text-white flex items-center gap-2">
+              <Activity className="h-5 w-5 text-cyan-400" />
+              사용자 이행율 TOP 10
+            </h3>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-slate-800">
+                  <th className="px-4 py-2 text-left text-xs text-slate-400">순위</th>
+                  <th className="px-4 py-2 text-left text-xs text-slate-400">사용자</th>
+                  <th className="px-4 py-2 text-center text-xs text-slate-400">이행율</th>
+                  <th className="px-4 py-2 text-center text-xs text-slate-400">진행 항목</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800">
+                {stats.userImplRates.map((user, idx) => (
+                  <tr key={user.userId} className="hover:bg-slate-800/20">
+                    <td className="px-4 py-3 text-sm text-slate-400">{idx + 1}</td>
+                    <td className="px-4 py-3">
+                      <div>
+                        <p className="text-sm text-white">{user.name || 'Unknown'}</p>
+                        <p className="text-xs text-slate-500">{user.email}</p>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-center">
+                      <span className={`text-sm font-bold ${
+                        user.rate >= 80 ? 'text-green-400' :
+                        user.rate >= 50 ? 'text-yellow-400' : 'text-red-400'
+                      }`}>{user.rate}%</span>
+                    </td>
+                    <td className="px-4 py-3 text-center text-sm text-slate-400">{user.total}건</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {/* Quick Actions */}
       <div className="grid gap-6 md:grid-cols-3">
         <Link
@@ -148,6 +281,21 @@ export default function AdminDashboardPage() {
         </Link>
 
         <Link
+          href="/admin/controls"
+          className="group rounded-xl border border-slate-800 bg-slate-900/50 p-6 transition-all hover:border-cyan-500"
+        >
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-green-900/30">
+              <Shield className="h-6 w-6 text-green-400" />
+            </div>
+            <div>
+              <h3 className="font-semibold text-white">통제항목 관리</h3>
+              <p className="text-sm text-slate-400">ISMS-P 통제항목 CRUD</p>
+            </div>
+          </div>
+        </Link>
+
+        <Link
           href="/admin/payments"
           className="group rounded-xl border border-slate-800 bg-slate-900/50 p-6 transition-all hover:border-cyan-500"
         >
@@ -158,21 +306,6 @@ export default function AdminDashboardPage() {
             <div>
               <h3 className="font-semibold text-white">결제 승인</h3>
               <p className="text-sm text-slate-400">계좌이체 승인/거절</p>
-            </div>
-          </div>
-        </Link>
-
-        <Link
-          href="/admin/logs"
-          className="group rounded-xl border border-slate-800 bg-slate-900/50 p-6 transition-all hover:border-cyan-500"
-        >
-          <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-green-900/30">
-              <FileText className="h-6 w-6 text-green-400" />
-            </div>
-            <div>
-              <h3 className="font-semibold text-white">로그 확인</h3>
-              <p className="text-sm text-slate-400">시스템 로그 조회</p>
             </div>
           </div>
         </Link>
