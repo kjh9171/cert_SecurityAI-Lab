@@ -115,9 +115,8 @@ export default function BillingPage() {
         body: JSON.stringify({ planType }),
       });
 
-      const data = await res.json();
-
       if (!res.ok) {
+        const data = await res.json();
         if (res.status === 401) {
           router.push('/login');
         } else if (res.status === 403) {
@@ -130,10 +129,15 @@ export default function BillingPage() {
         return;
       }
 
+      const data = await res.json();
+
       if (data.approveUrl) {
         window.location.href = data.approveUrl;
+      } else {
+        alert('결제 링크를 가져오지 못했습니다. 다시 시도해주세요.');
       }
     } catch (err) {
+      console.error('Payment error:', err);
       alert('결제 처리 중 오류가 발생했습니다.');
     } finally {
       setProcessingPayment(false);

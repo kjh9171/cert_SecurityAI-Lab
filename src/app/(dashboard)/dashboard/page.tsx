@@ -166,16 +166,7 @@ export default function DashboardPage() {
           </h1>
           <p className="mt-1 text-slate-400">보안 진단 현황을 확인하세요</p>
         </div>
-        <div className="flex items-center gap-3">
-          {(session?.user as any)?.role === 'ADMIN' || (session?.user as any)?.role === 'SUPER_ADMIN' ? (
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-lg font-medium transition-colors"
-            >
-              <Shield className="h-5 w-5" />
-              관리자 페이지
-            </Link>
-          ) : null}
+        <div className="flex items-center gap-4">
           <Link
             href="/diagnose"
             className="inline-flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2 rounded-lg font-medium transition-colors"
@@ -183,6 +174,15 @@ export default function DashboardPage() {
             <Server className="h-5 w-5" />
             새로운 진단 시작
           </Link>
+          {(session?.user as any)?.role === 'ADMIN' || (session?.user as any)?.role === 'SUPER_ADMIN' ? (
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-500 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+            >
+              <Shield className="h-5 w-5" />
+              관리자
+            </Link>
+          ) : null}
         </div>
       </div>
 
