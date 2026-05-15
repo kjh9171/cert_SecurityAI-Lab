@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Search, Settings, User, Shield, Check, X, Loader2, Eye, Edit, Save } from 'lucide-react';
+import { Search, Settings, User, Shield, Check, X, Loader2, Crown, Edit3 } from 'lucide-react';
 
 interface User {
   id: string;
@@ -33,6 +33,12 @@ const PAGE_LABELS: Record<string, string> = {
   'billing': '빌링 & 플랜',
 };
 
+const ROLE_OPTIONS = [
+  { value: 'USER', label: '일반 사용자', color: 'bg-slate-700 text-slate-300' },
+  { value: 'ADMIN', label: '관리자', color: 'bg-red-900/30 text-red-400' },
+  { value: 'SUPER_ADMIN', label: '슈퍼 관리자', color: 'bg-purple-900/30 text-purple-400' },
+];
+
 export default function UsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,6 +46,8 @@ export default function UsersPage() {
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [editingPermissions, setEditingPermissions] = useState<Permission[]>([]);
   const [saving, setSaving] = useState(false);
+  const [changingRole, setChangingRole] = useState<string | null>(null);
+  const [roleError, setRoleError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchUsers();
@@ -65,6 +73,7 @@ export default function UsersPage() {
   );
 
   const handleEditPermissions = (user: User) => {
+    if (user.role === 'SUPER_ADMIN') return;
     setEditingUser(user);
     setEditingPermissions(user.permissions || []);
   };
@@ -97,6 +106,30 @@ export default function UsersPage() {
       console.error('Failed to save permissions:', err);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleChangeRole = async (userId: string, newRole: string) => {
+    setChangingRole(userId);
+    setRoleError(null);
+    try {
+      const res = await fetch(`/api/admin/users/${userId}/role`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role: newRole }),
+      });
+      if (res.ok) {
+        setUsers(users.map(u =>
+          u.id === userId ? { ...u, role: newRole } : u
+        ));
+      } else {
+        const data = await res.json();
+        setRoleError(data.error || '역할 변경 실패');
+      }
+    } catch (err) {
+      setRoleError('역할 변경 중 오류 발생');
+    } finally {
+      setChangingRole(null);
     }
   };
 
@@ -139,7 +172,7 @@ export default function UsersPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-white">사용자 관리</h1>
-        <p className="mt-1 text-slate-400">사용자 목록 및 페이지별 권한 관리</p>
+        <p className="mt-1 text-slate-400">회원가입한 실제 사용자 목록 및 권한 관리</p>
       </div>
 
       <div className="relative max-w-md">
@@ -152,6 +185,13 @@ export default function UsersPage() {
           className="w-full rounded-lg border border-slate-700 bg-slate-800 py-2 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
         />
       </div>
+
+      {roleError && (
+        <div className="rounded-lg bg-red-900/30 border border-red-800 px-4 py-3 text-sm text-red-400">
+          {roleError}
+          <button onClick={() => setRoleError(null)} className="ml-2 text-red-300 hover:text-red-200">닫기</button>
+        </div>
+      )}
 
       <div className="rounded-xl border border-slate-800 bg-slate-900/50 overflow-hidden">
         <table className="w-full">
@@ -181,9 +221,23 @@ export default function UsersPage() {
                   </div>
                 </td>
                 <td className="px-4 py-4">
-                  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getRoleBadge(user.role)}`}>
-                    {user.role}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getRoleBadge(user.role)}`}>
+                      {user.role === 'SUPER_ADMIN' && <Crown className="h-3 w-3 mr-1" />}
+                      {user.role}
+                    </span>
+                    <select
+                      value={user.role}
+                      onChange={(e) => handleChangeRole(user.id, e.target.value)}
+                      disabled={changingRole === user.id}
+                      className="text-xs rounded border border-slate-700 bg-slate-800 text-slate-300 px-2 py-1 focus:border-cyan-500 focus:outline-none disabled:opacity-50"
+                    >
+                      {ROLE_OPTIONS.map(opt => (
+                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                      ))}
+                    </select>
+                    {changingRole === user.id && <Loader2 className="h-3 w-3 animate-spin text-slate-400" />}
+                  </div>
                 </td>
                 <td className="px-4 py-4">
                   <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getPlanBadge(user.planType || 'FREE')}`}>
@@ -200,13 +254,20 @@ export default function UsersPage() {
                   {new Date(user.createdAt).toLocaleDateString('ko-KR')}
                 </td>
                 <td className="px-4 py-4 text-right">
-                  <button
-                    onClick={() => handleEditPermissions(user)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-3 py-1.5 text-sm text-slate-300 hover:bg-cyan-900/30 hover:text-cyan-400"
-                  >
-                    <Settings className="h-3.5 w-3.5" />
-                    권한 관리
-                  </button>
+                  {user.role === 'SUPER_ADMIN' ? (
+                    <span className="inline-flex items-center gap-1 text-xs text-purple-400">
+                      <Shield className="h-3.5 w-3.5" />
+                      전체 권한
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => handleEditPermissions(user)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-3 py-1.5 text-sm text-slate-300 hover:bg-cyan-900/30 hover:text-cyan-400"
+                    >
+                      <Settings className="h-3.5 w-3.5" />
+                      권한 관리
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}
@@ -228,9 +289,11 @@ export default function UsersPage() {
               <div>
                 <h2 className="text-lg font-bold text-white flex items-center gap-2">
                   <Shield className="h-5 w-5 text-cyan-400" />
-                  권한 관리
+                  권한 관리 - {editingUser.name || editingUser.email}
                 </h2>
-                <p className="text-sm text-slate-400 mt-1">{editingUser.name || editingUser.email}</p>
+                <p className="text-sm text-slate-400 mt-1">
+                  역할: {editingUser.role === 'ADMIN' ? '관리자' : '일반 사용자'} | 페이지별 읽기/쓰기 권한을 선택하세요
+                </p>
               </div>
               <button onClick={() => setEditingUser(null)} className="text-slate-400 hover:text-white text-xl">✕</button>
             </div>
@@ -280,6 +343,13 @@ export default function UsersPage() {
               </table>
             </div>
 
+            <div className="mt-4 p-3 rounded-lg bg-slate-800/50 border border-slate-700">
+              <p className="text-xs text-slate-400">
+                <Shield className="h-3 w-3 inline mr-1" />
+                SUPER_ADMIN은 모든 권한이 자동으로 부여되며 수정할 수 없습니다.
+              </p>
+            </div>
+
             <div className="mt-6 flex justify-end gap-3">
               <button
                 onClick={() => setEditingUser(null)}
@@ -295,7 +365,7 @@ export default function UsersPage() {
                 {saving ? (
                   <><Loader2 className="h-4 w-4 animate-spin" /> 저장 중...</>
                 ) : (
-                  <><Save className="h-4 w-4" /> 저장</>
+                  <><Edit3 className="h-4 w-4" /> 저장</>
                 )}
               </button>
             </div>

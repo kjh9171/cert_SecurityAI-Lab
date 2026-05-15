@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { sendUserRoleChangeNotification } from '@/lib/telegram-notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,10 +40,20 @@ export async function PATCH(
       return NextResponse.json({ error: '슈퍼 관리자의 역할은 변경할 수 없습니다' }, { status: 403 });
     }
 
+    const oldRole = user.role;
     const updated = await prisma.user.update({
       where: { id },
       data: { role },
     });
+
+    // 텔레그램 알림
+    sendUserRoleChangeNotification(
+      user.email,
+      user.name || '미지정',
+      oldRole,
+      role,
+      session.user.email || 'unknown'
+    ).catch(err => console.error('텔레그램 알림 실패:', err));
 
     return NextResponse.json({
       success: true,

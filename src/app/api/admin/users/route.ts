@@ -12,7 +12,12 @@ export async function GET() {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
+    // 실제 회원만 조회 (문의용 더미 사용자 제외)
+    // hashedPassword가 있는 사용자 = 회원가입 완료
     const users = await prisma.user.findMany({
+      where: {
+        hashedPassword: { not: null },
+      },
       orderBy: { createdAt: 'desc' },
       select: {
         id: true,

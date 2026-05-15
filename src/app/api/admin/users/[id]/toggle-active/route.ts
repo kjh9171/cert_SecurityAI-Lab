@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { sendUserStatusChangeNotification } from '@/lib/telegram-notify';
 
 export async function PATCH(
   request: Request,
@@ -23,10 +24,24 @@ export async function PATCH(
     if (body.planType) updateData.planType = body.planType;
     if (body.isActive !== undefined) updateData.isActive = body.isActive;
 
+    const oldStatus = user.status;
+    const newStatus = body.isActive === false ? 'INACTIVE' : (body.isActive === true ? 'ACTIVE' : oldStatus);
+
     const updated = await prisma.user.update({
       where: { id },
       data: updateData,
     });
+
+    // 상태 변경 시 텔레그램 알림
+    if (body.isActive !== undefined && oldStatus !== newStatus) {
+      sendUserStatusChangeNotification(
+        user.email,
+        user.name || '미지정',
+        oldStatus,
+        newStatus,
+        session.user.email || 'unknown'
+      ).catch(err => console.error('텔레그램 알림 실패:', err));
+    }
 
     return NextResponse.json({ isActive: updated.isActive, planType: updated.planType });
   } catch (error) {

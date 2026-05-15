@@ -19,6 +19,20 @@ export interface UserPermissionData {
 }
 
 export async function getUserPermissions(userId: string): Promise<UserPermissionData[]> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+
+  // SUPER_ADMIN은 모든 권한 자동 부여
+  if (user?.role === 'SUPER_ADMIN') {
+    return PAGE_KEYS.map(pageKey => ({
+      pageKey,
+      canRead: true,
+      canWrite: true,
+    }));
+  }
+
   const permissions = await prisma.userPermission.findMany({
     where: { userId },
   });
@@ -40,6 +54,14 @@ export async function checkPermission(
   pageKey: PageKey,
   action: 'read' | 'write'
 ): Promise<boolean> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+
+  // SUPER_ADMIN은 모든 권한 자동 허용
+  if (user?.role === 'SUPER_ADMIN') return true;
+
   const permission = await prisma.userPermission.findUnique({
     where: { userId_pageKey: { userId, pageKey } },
   });
@@ -55,6 +77,16 @@ export async function upsertUserPermission(
   canRead: boolean,
   canWrite: boolean
 ) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+
+  // SUPER_ADMIN은 권한 수정 불가
+  if (user?.role === 'SUPER_ADMIN') {
+    throw new Error('SUPER_ADMIN 권한은 수정할 수 없습니다.');
+  }
+
   return prisma.userPermission.upsert({
     where: { userId_pageKey: { userId, pageKey } },
     update: { canRead, canWrite },
@@ -63,6 +95,14 @@ export async function upsertUserPermission(
 }
 
 export async function ensureDefaultPermissions(userId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+
+  // SUPER_ADMIN은 기본 권한 생성 불필요
+  if (user?.role === 'SUPER_ADMIN') return;
+
   const existing = await prisma.userPermission.count({ where: { userId } });
   if (existing === 0) {
     await Promise.all(

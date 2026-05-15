@@ -307,6 +307,282 @@ export async function sendPublicInquiryNotification(
   return sendTelegramMessage(message)
 }
 
+// ===== 추가 알림 함수들 =====
+
+export async function sendInquiryReplyNotification(
+  userEmail: string,
+  userName: string,
+  inquiryTitle: string,
+  inquiryId: string,
+  replyContent: string
+): Promise<boolean> {
+  const message = `
+💬 <b>문의 답변 완료</b>
+
+👤 사용자: ${userName}
+📧 이메일: ${userEmail}
+📋 문의 제목: ${inquiryTitle}
+🆔 문의 ID: ${inquiryId}
+📝 답변: ${replyContent.substring(0, 150)}${replyContent.length > 150 ? '...' : ''}
+⏰ 시간: ${formatDate(new Date())}
+
+👉 사용자에게 답변이 전송되었습니다.
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
+export async function sendPaymentApprovalNotification(
+  email: string,
+  name: string,
+  amount: string,
+  plan: string,
+  paymentId: string
+): Promise<boolean> {
+  const message = `
+✅ <b>결제 승인 완료</b>
+
+👤 사용자: ${name}
+📧 이메일: ${email}
+💰 금액: ${amount}
+📦 플랜: ${plan}
+🆔 결제 ID: ${paymentId}
+⏰ 시간: ${formatDate(new Date())}
+
+👉 사용자 플랜이 ${plan}(으)로 업그레이드되었습니다.
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
+export async function sendPaymentRejectionNotification(
+  email: string,
+  name: string,
+  amount: string,
+  plan: string,
+  paymentId: string
+): Promise<boolean> {
+  const message = `
+❌ <b>결제 거절</b>
+
+👤 사용자: ${name}
+📧 이메일: ${email}
+💰 금액: ${amount}
+📦 플랜: ${plan}
+🆔 결제 ID: ${paymentId}
+⏰ 시간: ${formatDate(new Date())}
+
+👉 관리자가 결제를 거절했습니다.
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
+export async function sendPaymentRefundNotification(
+  email: string,
+  name: string,
+  amount: string,
+  plan: string,
+  paymentId: string
+): Promise<boolean> {
+  const message = `
+💸 <b>결제 환불 처리</b>
+
+👤 사용자: ${name}
+📧 이메일: ${email}
+💰 금액: ${amount}
+📦 플랜: ${plan}
+🆔 결제 ID: ${paymentId}
+⏰ 시간: ${formatDate(new Date())}
+
+👉 환불이 완료되었습니다.
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
+export async function sendUserLoginNotification(
+  email: string,
+  name: string,
+  role: string,
+  ipAddress?: string
+): Promise<boolean> {
+  const message = `
+🔐 <b>사용자 로그인</b>
+
+👤 이름: ${name}
+📧 이메일: ${email}
+👑 역할: ${role}
+${ipAddress ? `🌐 IP: ${ipAddress}` : ''}
+⏰ 시간: ${formatDate(new Date())}
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
+export async function sendUserStatusChangeNotification(
+  email: string,
+  name: string,
+  oldStatus: string,
+  newStatus: string,
+  changedBy: string
+): Promise<boolean> {
+  const statusText: Record<string, string> = {
+    ACTIVE: '활성',
+    INACTIVE: '비활성',
+    SUSPENDED: '정지',
+    PENDING_VERIFICATION: '인증대기',
+  };
+
+  const message = `
+🔄 <b>사용자 상태 변경</b>
+
+👤 이름: ${name}
+📧 이메일: ${email}
+📊 변경: ${statusText[oldStatus] || oldStatus} → ${statusText[newStatus] || newStatus}
+👤 변경자: ${changedBy}
+⏰ 시간: ${formatDate(new Date())}
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
+export async function sendUserRoleChangeNotification(
+  email: string,
+  name: string,
+  oldRole: string,
+  newRole: string,
+  changedBy: string
+): Promise<boolean> {
+  const roleText: Record<string, string> = {
+    USER: '일반사용자',
+    ADMIN: '관리자',
+    SUPER_ADMIN: '슈퍼관리자',
+  };
+
+  const message = `
+👑 <b>사용자 역할 변경</b>
+
+👤 이름: ${name}
+📧 이메일: ${email}
+🔄 변경: ${roleText[oldRole] || oldRole} → ${roleText[newRole] || newRole}
+👤 변경자: ${changedBy}
+⏰ 시간: ${formatDate(new Date())}
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
+export async function sendUserDeleteNotification(
+  email: string,
+  name: string,
+  deletedBy: string
+): Promise<boolean> {
+  const message = `
+🗑️ <b>사용자 삭제</b>
+
+👤 이름: ${name}
+📧 이메일: ${email}
+👤 삭제자: ${deletedBy}
+⏰ 시간: ${formatDate(new Date())}
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
+export async function sendControlItemChangeNotification(
+  action: 'create' | 'update' | 'delete',
+  itemName: string,
+  category: string,
+  changedBy: string
+): Promise<boolean> {
+  const actionText: Record<string, string> = {
+    create: '생성',
+    update: '수정',
+    delete: '삭제',
+  };
+  const actionEmoji: Record<string, string> = {
+    create: '➕',
+    update: '✏️',
+    delete: '🗑️',
+  };
+
+  const message = `
+${actionEmoji[action]} <b>통제항목 ${actionText[action]}</b>
+
+📋 항목: ${itemName}
+📁 카테고리: ${category}
+👤 변경자: ${changedBy}
+⏰ 시간: ${formatDate(new Date())}
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
+export async function sendScriptChangeNotification(
+  action: 'create' | 'update' | 'delete',
+  scriptName: string,
+  category: string,
+  changedBy: string
+): Promise<boolean> {
+  const actionText: Record<string, string> = {
+    create: '생성',
+    update: '수정',
+    delete: '삭제',
+  };
+  const actionEmoji: Record<string, string> = {
+    create: '➕',
+    update: '✏️',
+    delete: '🗑️',
+  };
+
+  const message = `
+${actionEmoji[action]} <b>스크립트 ${actionText[action]}</b>
+
+📋 스크립트: ${scriptName}
+📁 카테고리: ${category}
+👤 변경자: ${changedBy}
+⏰ 시간: ${formatDate(new Date())}
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
+export async function sendDatabaseCleanupNotification(
+  cleanedType: string,
+  cleanedCount: number,
+  details?: string
+): Promise<boolean> {
+  const message = `
+🧹 <b>데이터베이스 정리</b>
+
+📦 유형: ${cleanedType}
+🔢 개수: ${cleanedCount}건
+${details ? `📝 상세: ${details}` : ''}
+⏰ 시간: ${formatDate(new Date())}
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
+export async function sendBackupStatusNotification(
+  status: 'success' | 'failed',
+  size?: string,
+  errorMessage?: string
+): Promise<boolean> {
+  const emoji = status === 'success' ? '✅' : '❌';
+  const statusText = status === 'success' ? '백업 완료' : '백업 실패';
+
+  const message = `
+${emoji} <b>데이터베이스 ${statusText}</b>
+
+${status === 'success' ? `📦 크기: ${size}` : `📝 오류: ${errorMessage}`}
+⏰ 시간: ${formatDate(new Date())}
+  `.trim()
+
+  return sendTelegramMessage(message)
+}
+
 export default {
   sendNewUserNotification,
   sendDiagnosisCompleteNotification,
@@ -318,4 +594,16 @@ export default {
   sendSuspiciousActivityAlert,
   sendBoardInquiryNotification,
   sendPublicInquiryNotification,
+  sendInquiryReplyNotification,
+  sendPaymentApprovalNotification,
+  sendPaymentRejectionNotification,
+  sendPaymentRefundNotification,
+  sendUserLoginNotification,
+  sendUserStatusChangeNotification,
+  sendUserRoleChangeNotification,
+  sendUserDeleteNotification,
+  sendControlItemChangeNotification,
+  sendScriptChangeNotification,
+  sendDatabaseCleanupNotification,
+  sendBackupStatusNotification,
 }

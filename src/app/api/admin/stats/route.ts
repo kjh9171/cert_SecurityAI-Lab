@@ -11,12 +11,14 @@ export async function GET() {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
-    // 전체 사용자 수
-    const totalUsers = await prisma.user.count();
+    // 실제 회원만 카운트 (문의용 더미 사용자 제외)
+    const totalUsers = await prisma.user.count({
+      where: { hashedPassword: { not: null } },
+    });
 
-    // 활성 사용자 수
+    // 활성 사용자 수 (실제 회원만)
     const activeUsers = await prisma.user.count({
-      where: { isActive: true },
+      where: { isActive: true, hashedPassword: { not: null } },
     });
 
     // 전체 진단 보고서 수
@@ -68,8 +70,9 @@ export async function GET() {
     });
     const latestGapScore = latestGapReport?.overallScore || null;
 
-    // 사용자별 평균 이행율
+    // 사용자별 평균 이행율 (실제 회원만)
     const userImplRates = await prisma.user.findMany({
+      where: { hashedPassword: { not: null } },
       select: {
         id: true,
         name: true,

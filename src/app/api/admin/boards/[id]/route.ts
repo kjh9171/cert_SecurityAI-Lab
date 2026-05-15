@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { sendInquiryReplyNotification } from '@/lib/telegram-notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,7 +66,20 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     const post = await prisma.board.update({
       where: { id },
       data: updateData,
+      include: { author: true },
     });
+
+    // 답변 등록 시 텔레그램 알림
+    if (body.reply !== undefined && body.reply) {
+      const author = post.author;
+      sendInquiryReplyNotification(
+        author.email,
+        author.name || '미지정',
+        post.title,
+        post.id,
+        body.reply
+      ).catch(err => console.error('텔레그램 알림 실패:', err));
+    }
 
     return NextResponse.json(post);
   } catch (error) {

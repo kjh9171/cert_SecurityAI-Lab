@@ -18,28 +18,38 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: '유효한 이메일을 입력해주세요.' }, { status: 400 });
     }
 
-    let existingUser = await prisma.user.findUnique({ where: { email } });
+    // 문의만 남긴 더미 User 생성 방지 - Board에만 저장
+    // 실제 서비스 이용은 회원가입 후 플랜에 따라 진행
+    const anonymousUser = await prisma.user.findFirst({
+      where: { email: 'inquiry@anonymous.local' },
+    });
 
-    if (!existingUser) {
-      existingUser = await prisma.user.create({
+    let userId: string;
+    if (!anonymousUser) {
+      const created = await prisma.user.create({
         data: {
-          name,
-          email,
-          status: 'PENDING_VERIFICATION',
+          name: '문의 사용자',
+          email: 'inquiry@anonymous.local',
+          status: 'INACTIVE',
           isActive: false,
+          hashedPassword: null,
         },
       });
+      userId = created.id;
+    } else {
+      userId = anonymousUser.id;
     }
 
-    const title = `[1:1 문의] ${name}`;
+    const title = `[1:1 문의] ${name} (${email})`;
     const post = await prisma.board.create({
       data: {
-        userId: existingUser.id,
+        userId,
         title,
         content,
         category: 'QNA',
         isPublic: false,
         isPinned: false,
+        contactEmail: email,
       },
     });
 

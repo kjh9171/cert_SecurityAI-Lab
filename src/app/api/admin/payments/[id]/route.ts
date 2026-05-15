@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { PaymentStatus } from '@prisma/client';
+import { sendPaymentApprovalNotification, sendPaymentRejectionNotification } from '@/lib/telegram-notify';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +25,10 @@ export async function PUT(
       return NextResponse.json({ error: '결제 ID가 필요합니다' }, { status: 400 });
     }
 
-    const payment = await prisma.payment.findUnique({ where: { id: paymentId } });
+    const payment = await prisma.payment.findUnique({
+      where: { id: paymentId },
+      include: { user: true },
+    });
     if (!payment) {
       return NextResponse.json({ error: '결제를 찾을 수 없습니다' }, { status: 404 });
     }
@@ -52,6 +56,26 @@ export async function PUT(
         where: { id: updatedPayment.userId },
         data: { planType: updatedPayment.planType },
       });
+    }
+
+    // 텔레그램 알림 발송
+    const user = payment.user;
+    if (action === 'approve') {
+      sendPaymentApprovalNotification(
+        user.email,
+        user.name || '미지정',
+        updatedPayment.amount.toString(),
+        updatedPayment.planType || 'FREE',
+        updatedPayment.id
+      ).catch(err => console.error('텔레그램 알림 실패:', err));
+    } else if (action === 'reject') {
+      sendPaymentRejectionNotification(
+        user.email,
+        user.name || '미지정',
+        updatedPayment.amount.toString(),
+        updatedPayment.planType || 'FREE',
+        updatedPayment.id
+      ).catch(err => console.error('텔레그램 알림 실패:', err));
     }
 
     return NextResponse.json({
