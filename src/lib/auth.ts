@@ -125,9 +125,9 @@ export const authOptions = {
     },
     async session({ session, token }: { session: any; token: any }) {
       if (token && session.user) {
-        session.user.id = token.sub;
-        session.user.role = token.role;
-        session.user.plan = token.plan;
+        session.user.id = token.sub || token.id;
+        session.user.role = token.role || 'USER';
+        session.user.plan = token.plan || 'FREE';
       }
       return session;
     },

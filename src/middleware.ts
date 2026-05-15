@@ -12,6 +12,13 @@ import jwt from 'jsonwebtoken'
 const AUTHENTICATED_ENDPOINTS = [
   '/api/reports',
   '/api/payment',
+  '/api/boards',
+  '/api/diagnose',
+  '/api/documents',
+  '/api/gap-reports',
+];
+
+const ADMIN_ENDPOINTS = [
   '/api/admin',
 ];
 
@@ -47,10 +54,13 @@ export async function middleware(request: NextRequest) {
   )
 
   if (requiresAuth) {
-    // Authorization 헤더에서 Bearer 토큰 추출
     const authHeader = request.headers.get('authorization')
+    const isAdminEndpoint = ADMIN_ENDPOINTS.some(e => pathname.startsWith(e))
 
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      if (isAdminEndpoint) {
+        return NextResponse.next()
+      }
       return NextResponse.json(
         { error: '인증이 필요합니다.' },
         { status: 401 }
@@ -67,7 +77,6 @@ export async function middleware(request: NextRequest) {
       )
     }
 
-    // 토큰 만료 체크
     if (decoded.exp < Date.now() / 1000) {
       return NextResponse.json(
         { error: '토큰이 만료되었습니다.' },
@@ -75,8 +84,7 @@ export async function middleware(request: NextRequest) {
       )
     }
 
-    // 관리자 엔드포인트 권한 체크
-    if (pathname.startsWith('/api/admin')) {
+    if (isAdminEndpoint) {
       if (decoded.role !== 'ADMIN' && decoded.role !== 'SUPER_ADMIN') {
         return NextResponse.json(
           { error: '관리자 권한이 필요합니다.' },
@@ -85,7 +93,6 @@ export async function middleware(request: NextRequest) {
       }
     }
 
-    // 요청에 사용자 정보 추가 (API 라우트에서 사용 가능)
     const requestHeaders = new Headers(request.headers)
     requestHeaders.set('x-user-id', decoded.userId)
     requestHeaders.set('x-user-email', decoded.email)
