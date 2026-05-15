@@ -8,7 +8,7 @@ interface Payment {
   userId: string;
   userName: string;
   userEmail: string;
-  plan: 'STANDARD' | 'PREMIUM';
+  planType: 'FREE' | 'STANDARD' | 'PREMIUM';
   amount: number;
   method: 'PAYPAL' | 'TRANSFER';
   status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'COMPLETED' | 'FAILED' | 'REFUNDED' | 'PARTIALLY_REFUNDED' | 'CANCELLED';
@@ -345,10 +345,11 @@ export default function PaymentsPage() {
                   </td>
                   <td className="px-4 py-4">
                     <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                      payment.plan === 'PREMIUM' ? 'bg-yellow-900/30 text-yellow-400' :
-                      'bg-cyan-900/30 text-cyan-400'
+                      payment.planType === 'PREMIUM' ? 'bg-yellow-900/30 text-yellow-400' :
+                      payment.planType === 'STANDARD' ? 'bg-cyan-900/30 text-cyan-400' :
+                      'bg-slate-700/30 text-slate-400'
                     }`}>
-                      {payment.plan}
+                      {payment.planType}
                     </span>
                   </td>
                   <td className="px-4 py-4">

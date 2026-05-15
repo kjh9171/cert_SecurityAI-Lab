@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Search, Plus, Eye, EyeOff, MessageSquare, User, Pin, Loader2, Mail, Key, Reply } from 'lucide-react';
+import { Search, Plus, Eye, EyeOff, MessageSquare, User, Pin, Loader2, Mail, Key, Reply, Edit2, Trash2 } from 'lucide-react';
 
 interface Post {
   id: string;
@@ -34,6 +34,11 @@ export default function BoardsPage() {
   const [replyText, setReplyText] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [savingReply, setSavingReply] = useState(false);
+  const [editPost, setEditPost] = useState<Post | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editContent, setEditContent] = useState('');
+  const [editCategory, setEditCategory] = useState<'NOTICE' | 'FAQ' | 'QNA' | 'REVIEW'>('NOTICE');
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const tabs = [
     { id: 'all', label: '전체' },
@@ -166,6 +171,42 @@ export default function BoardsPage() {
       console.error('Failed to save reply:', err);
     } finally {
       setSavingReply(false);
+    }
+  };
+
+  const handleEdit = (post: Post) => {
+    setEditPost(post);
+    setEditTitle(post.title);
+    setEditContent(post.content);
+    setEditCategory(post.category);
+  };
+
+  const handleEditSubmit = async () => {
+    if (!editPost || !editTitle || !editContent) return;
+    setSavingEdit(true);
+    try {
+      const res = await fetch(`/api/admin/boards/${editPost.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: editTitle,
+          content: editContent,
+          category: editCategory,
+        }),
+      });
+      if (res.ok) {
+        setEditPost(null);
+        fetchPosts();
+        alert('게시글이 수정되었습니다.');
+      } else {
+        const data = await res.json();
+        alert(data.error || '수정 실패');
+      }
+    } catch (err) {
+      console.error('Failed to edit post:', err);
+      alert('수정 중 오류가 발생했습니다.');
+    } finally {
+      setSavingEdit(false);
     }
   };
 
@@ -314,6 +355,13 @@ export default function BoardsPage() {
                 </td>
                 <td className="px-4 py-4 text-right">
                   <div className="flex items-center justify-end gap-1">
+                    <button
+                      onClick={() => handleEdit(post)}
+                      className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-blue-400"
+                      title="수정"
+                    >
+                      <Edit2 className="h-4 w-4" />
+                    </button>
                     {(post.category === 'QNA' || post.category === 'FAQ' || post.category === 'REVIEW') && (
                       <button
                         onClick={() => {
@@ -346,7 +394,7 @@ export default function BoardsPage() {
                       className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-red-400"
                       title="삭제"
                     >
-                      삭제
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </td>
@@ -484,6 +532,66 @@ export default function BoardsPage() {
                 ) : (
                   <><Reply className="h-4 w-4" /> 답변 등록</>
                 )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editPost && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 p-6">
+            <h2 className="text-lg font-bold text-white mb-4">게시글 수정</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">카테고리</label>
+                <select
+                  value={editCategory}
+                  onChange={(e) => setEditCategory(e.target.value as any)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
+                >
+                  <option value="NOTICE">공지사항</option>
+                  <option value="FAQ">FAQ</option>
+                  <option value="QNA">Q&A</option>
+                  <option value="REVIEW">후기</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">제목</label>
+                <input
+                  type="text"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
+                  placeholder="제목을 입력하세요"
+                />
+              </div>
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">내용</label>
+                <textarea
+                  value={editContent}
+                  onChange={(e) => setEditContent(e.target.value)}
+                  rows={6}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
+                  placeholder="내용을 입력하세요"
+                />
+              </div>
+            </div>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                onClick={() => setEditPost(null)}
+                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-400 hover:text-white"
+              >
+                취소
+              </button>
+              <button
+                onClick={handleEditSubmit}
+                disabled={savingEdit || !editTitle || !editContent}
+                className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
+              >
+                {savingEdit && <Loader2 className="h-4 w-4 animate-spin" />}
+                저장
               </button>
             </div>
           </div>

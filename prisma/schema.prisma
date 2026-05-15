@@ -227,7 +227,6 @@ model Payment {
   userId   String
   amount   Decimal
   currency String        @default("KRW")
-  plan     PlanType      @default(FREE)
   planType PlanType      @default(FREE)
   method   String        @default("PAYPAL")
   status   PaymentStatus @default(PENDING)

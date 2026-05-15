@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import {
   Bell, Pin, MessageSquare, User, ChevronRight, Search, Plus, Loader2,
-  Mail, Reply, Eye, EyeOff, Megaphone,
+  Mail, Reply, Eye, EyeOff, Megaphone, Edit2, Trash2,
 } from 'lucide-react';
 
 interface BoardPost {
@@ -20,6 +20,7 @@ interface BoardPost {
   createdAt: string;
   reply: string | null;
   contactEmail: string | null;
+  userId: string;
 }
 
 export default function BoardsPage() {
@@ -34,6 +35,10 @@ export default function BoardsPage() {
   const [writeContent, setWriteContent] = useState('');
   const [writeCategory, setWriteCategory] = useState<'QNA' | 'REVIEW'>('QNA');
   const [saving, setSaving] = useState(false);
+  const [editingPost, setEditingPost] = useState<BoardPost | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editContent, setEditContent] = useState('');
+  const [editReply, setEditReply] = useState('');
 
   const tabs = [
     { id: 'NOTICE', label: '공지사항', icon: Megaphone },
@@ -41,6 +46,9 @@ export default function BoardsPage() {
     { id: 'QNA', label: 'Q&A', icon: MessageSquare },
     { id: 'REVIEW', label: '후기', icon: MessageSquare },
   ];
+
+  const isAdmin = session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN';
+  const currentUserId = (session?.user as any)?.id;
 
   useEffect(() => { fetchPosts(); }, []);
 
@@ -59,11 +67,6 @@ export default function BoardsPage() {
   };
 
   const filteredPosts = posts.filter(post => {
-    if (post.category === 'QNA' && !post.isPublic) {
-      if (post.authorEmail !== session?.user?.email) return false;
-    }
-    if (!post.isPublic && post.category === 'NOTICE') return false;
-    if (!post.isPublic && post.category !== 'QNA') return false;
     if (post.category !== activeTab) return false;
     const matchesSearch = post.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       post.content.toLowerCase().includes(searchTerm.toLowerCase());
@@ -105,6 +108,70 @@ export default function BoardsPage() {
     try {
       await fetch(`/api/boards/${post.id}/view`, { method: 'POST' });
     } catch (_) {}
+  };
+
+  const handleEdit = (post: BoardPost) => {
+    setEditingPost(post);
+    setEditTitle(post.title);
+    setEditContent(post.content);
+    setEditReply(post.reply || '');
+    setSelectedPost(null);
+  };
+
+  const handleEditSubmit = async () => {
+    if (!editingPost || !editTitle || !editContent) return;
+    setSaving(true);
+    try {
+      const updateData: Record<string, any> = {
+        title: editTitle,
+        content: editContent,
+      };
+      if (isAdmin) {
+        updateData.reply = editReply;
+      }
+      const res = await fetch(`/api/boards/${editingPost.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updateData),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setEditingPost(null);
+        fetchPosts();
+        alert('수정되었습니다.');
+      } else {
+        alert(data.error || '수정 실패');
+      }
+    } catch (err) {
+      console.error('Failed to update post:', err);
+      alert('수정 중 오류가 발생했습니다.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (post: BoardPost) => {
+    if (!confirm('정말 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/boards/${post.id}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setSelectedPost(null);
+        fetchPosts();
+        alert('삭제되었습니다.');
+      } else {
+        alert(data.error || '삭제 실패');
+      }
+    } catch (err) {
+      console.error('Failed to delete post:', err);
+      alert('삭제 중 오류가 발생했습니다.');
+    }
+  };
+
+  const canModify = (post: BoardPost) => {
+    return isAdmin || post.userId === currentUserId;
   };
 
   if (loading) {
@@ -213,6 +280,18 @@ export default function BoardsPage() {
                 )}
               </div>
             )}
+            {canModify(selectedPost) && (
+              <div className="flex gap-2 mt-4 pt-4 border-t border-slate-800">
+                <button onClick={() => handleEdit(selectedPost)}
+                  className="flex items-center gap-1 rounded-lg bg-slate-800 px-3 py-1.5 text-sm text-slate-300 hover:text-white hover:bg-slate-700">
+                  <Edit2 className="h-3.5 w-3.5" /> 수정
+                </button>
+                <button onClick={() => handleDelete(selectedPost)}
+                  className="flex items-center gap-1 rounded-lg bg-red-900/30 px-3 py-1.5 text-sm text-red-400 hover:bg-red-900/50">
+                  <Trash2 className="h-3.5 w-3.5" /> 삭제
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -249,6 +328,43 @@ export default function BoardsPage() {
                 className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50">
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 등록
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {editingPost && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 p-6 max-h-[85vh] overflow-y-auto">
+            <h2 className="text-lg font-bold text-white mb-4">게시글 수정</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">제목</label>
+                <input type="text" value={editTitle} onChange={(e) => setEditTitle(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">내용</label>
+                <textarea value={editContent} onChange={(e) => setEditContent(e.target.value)} rows={6}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
+              </div>
+              {isAdmin && (
+                <div>
+                  <label className="block text-sm text-slate-400 mb-1">관리자 답변</label>
+                  <textarea value={editReply} onChange={(e) => setEditReply(e.target.value)} rows={4}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" placeholder="답변을 입력하세요" />
+                </div>
+              )}
+            </div>
+            <div className="mt-6 flex justify-end gap-3">
+              <button onClick={() => setEditingPost(null)}
+                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-400 hover:text-white">취소</button>
+              <button onClick={handleEditSubmit} disabled={saving || !editTitle || !editContent}
+                className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50">
+                {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+                저장
               </button>
             </div>
           </div>

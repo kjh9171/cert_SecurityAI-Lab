@@ -47,17 +47,17 @@ export async function PUT(
     });
 
     // 승인 시 사용자 planType 자동 업데이트
-    if (action === 'approve' && updatedPayment.plan) {
+    if (action === 'approve' && updatedPayment.planType) {
       await prisma.user.update({
         where: { id: updatedPayment.userId },
-        data: { planType: updatedPayment.plan },
+        data: { planType: updatedPayment.planType },
       });
     }
 
     return NextResponse.json({
       id: updatedPayment.id,
       userId: updatedPayment.userId,
-      plan: updatedPayment.plan,
+      planType: updatedPayment.planType,
       amount: updatedPayment.amount,
       status: updatedPayment.status,
       approvedAt: updatedPayment.approvedAt?.toISOString() || null,

@@ -21,7 +21,7 @@ export async function GET() {
       userId: p.userId,
       userName: p.user.name || 'Unknown',
       userEmail: p.user.email,
-      plan: p.plan,
+      planType: p.planType,
       amount: p.amount,
       method: p.method,
       status: p.status,

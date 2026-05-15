@@ -11,7 +11,21 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get('category');
 
+    const isAdmin = session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN';
+    const userId = session?.user?.id;
+
+    // QNA 비공개 글: 작성자 또는 관리자만 볼 수 있도록 DB 레벨에서 필터링
     const boards = await prisma.board.findMany({
+      where: {
+        OR: [
+          // 공개 글은 모두 조회 가능 (NOTICE, FAQ, REVIEW, 공개 QNA)
+          { isPublic: true },
+          // 비공개 QNA는 작성자 또는 관리자만
+          { isPublic: false, userId: userId || '' },
+          // 관리자는 모든 글 조회 가능
+          ...(isAdmin ? [{ isPublic: false }] : []),
+        ],
+      },
       orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
       take: 100,
       include: { author: { select: { name: true, email: true } } },
@@ -19,13 +33,6 @@ export async function GET(request: Request) {
 
     const mapped = boards
       .filter(b => {
-        if (b.category === 'QNA' && !b.isPublic) {
-          if (!session?.user?.id) return false;
-          if (b.userId !== session.user.id) {
-            const isAdmin = session.user.role === 'ADMIN' || session.user.role === 'SUPER_ADMIN';
-            if (!isAdmin) return false;
-          }
-        }
         if (category && b.category !== category) return false;
         return true;
       })
