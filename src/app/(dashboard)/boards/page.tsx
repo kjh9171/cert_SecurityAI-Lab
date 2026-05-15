@@ -39,6 +39,8 @@ export default function BoardsPage() {
   const [editTitle, setEditTitle] = useState('');
   const [editContent, setEditContent] = useState('');
   const [editReply, setEditReply] = useState('');
+  const [editIsPublic, setEditIsPublic] = useState(true);
+  const [writeIsPublic, setWriteIsPublic] = useState(false);
 
   const tabs = [
     { id: 'NOTICE', label: '공지사항', icon: Megaphone },
@@ -83,13 +85,14 @@ export default function BoardsPage() {
       const res = await fetch('/api/boards', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: writeTitle, content: writeContent, category: writeCategory }),
+        body: JSON.stringify({ title: writeTitle, content: writeContent, category: writeCategory, isPublic: writeIsPublic }),
       });
       const data = await res.json();
       if (res.ok) {
         setShowWriteModal(false);
         setWriteTitle('');
         setWriteContent('');
+        setWriteIsPublic(false);
         fetchPosts();
         alert('문의가 등록되었습니다.');
       } else {
@@ -115,6 +118,7 @@ export default function BoardsPage() {
     setEditTitle(post.title);
     setEditContent(post.content);
     setEditReply(post.reply || '');
+    setEditIsPublic(post.isPublic);
     setSelectedPost(null);
   };
 
@@ -125,6 +129,7 @@ export default function BoardsPage() {
       const updateData: Record<string, any> = {
         title: editTitle,
         content: editContent,
+        isPublic: editIsPublic,
       };
       if (isAdmin) {
         updateData.reply = editReply;
@@ -225,6 +230,11 @@ export default function BoardsPage() {
                 <div className="flex items-center gap-2 mb-1">
                   {post.isPinned && <Pin className="h-4 w-4 text-yellow-400 fill-yellow-400" />}
                   <h3 className="font-semibold text-white">{post.title}</h3>
+                  {post.category === 'QNA' && !post.isPublic && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-400">
+                      <EyeOff className="h-3 w-3" /> 비공개
+                    </span>
+                  )}
                   {post.reply && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-green-900/30 px-2 py-0.5 text-xs text-green-400">
                       답변 완료
@@ -257,6 +267,11 @@ export default function BoardsPage() {
               <div className="flex items-center gap-2">
                 {selectedPost.isPinned && <Pin className="h-4 w-4 text-yellow-400 fill-yellow-400" />}
                 <h2 className="text-lg font-bold text-white">{selectedPost.title}</h2>
+                {selectedPost.category === 'QNA' && !selectedPost.isPublic && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-400">
+                    <EyeOff className="h-3 w-3" /> 비공개
+                  </span>
+                )}
               </div>
               <button onClick={() => setSelectedPost(null)} className="text-slate-400 hover:text-white text-xl">✕</button>
             </div>
@@ -304,7 +319,11 @@ export default function BoardsPage() {
             <div className="space-y-4">
               <div>
                 <label className="block text-sm text-slate-400 mb-1">분류</label>
-                <select value={writeCategory} onChange={(e) => setWriteCategory(e.target.value as any)}
+                <select value={writeCategory} onChange={(e) => {
+                  setWriteCategory(e.target.value as any);
+                  if (e.target.value === 'REVIEW') setWriteIsPublic(true);
+                  else setWriteIsPublic(false);
+                }}
                   className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white">
                   <option value="QNA">Q&A (문의)</option>
                   <option value="REVIEW">후기</option>
@@ -320,6 +339,26 @@ export default function BoardsPage() {
                 <textarea value={writeContent} onChange={(e) => setWriteContent(e.target.value)} rows={6}
                   className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" placeholder="내용을 입력하세요" />
               </div>
+              {writeCategory === 'QNA' && (
+                <div className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800 px-4 py-3">
+                  <div>
+                    <p className="text-sm font-medium text-white">공개 설정</p>
+                    <p className="text-xs text-slate-400">비공개로 설정하면 작성자와 관리자만 볼 수 있습니다</p>
+                  </div>
+                  <button
+                    onClick={() => setWriteIsPublic(!writeIsPublic)}
+                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                      writeIsPublic ? 'bg-cyan-600' : 'bg-slate-600'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                        writeIsPublic ? 'translate-x-6' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </div>
+              )}
             </div>
             <div className="mt-6 flex justify-end gap-3">
               <button onClick={() => setShowWriteModal(false)}
@@ -350,6 +389,26 @@ export default function BoardsPage() {
                 <textarea value={editContent} onChange={(e) => setEditContent(e.target.value)} rows={6}
                   className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
               </div>
+              {editingPost.category === 'QNA' && (
+                <div className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800 px-4 py-3">
+                  <div>
+                    <p className="text-sm font-medium text-white">공개 설정</p>
+                    <p className="text-xs text-slate-400">비공개로 설정하면 작성자와 관리자만 볼 수 있습니다</p>
+                  </div>
+                  <button
+                    onClick={() => setEditIsPublic(!editIsPublic)}
+                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                      editIsPublic ? 'bg-cyan-600' : 'bg-slate-600'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                        editIsPublic ? 'translate-x-6' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </div>
+              )}
               {isAdmin && (
                 <div>
                   <label className="block text-sm text-slate-400 mb-1">관리자 답변</label>

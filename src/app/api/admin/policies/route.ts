@@ -4,7 +4,6 @@ import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
-// POST: 정책 생성 (개인정보처리방침, 이용약관)
 export async function POST(request: Request) {
   try {
     const session = await auth();
@@ -13,19 +12,28 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { title, type, content, version, isActive } = body;
+    const { title, type, content, publishStartAt, publishEndAt, isActive } = body;
 
-    if (!title || !content) {
-      return NextResponse.json({ error: '제목과 내용은 필수입니다' }, { status: 400 });
+    if (!title || !content || !type) {
+      return NextResponse.json({ error: '제목, 내용, 타입은 필수입니다' }, { status: 400 });
     }
+
+    const latestPolicy = await prisma.policy.findFirst({
+      where: { type },
+      orderBy: { version: 'desc' },
+    });
+
+    const nextVersion = latestPolicy ? latestPolicy.version + 1 : 1;
 
     const policy = await prisma.policy.create({
       data: {
         title,
-        type: type || 'TERMS',
+        type,
         content,
-        version: version ?? 1,
-        isActive: isActive ?? true,
+        version: nextVersion,
+        isActive: isActive ?? false,
+        publishStartAt: publishStartAt ? new Date(publishStartAt) : null,
+        publishEndAt: publishEndAt ? new Date(publishEndAt) : null,
       },
     });
 
@@ -36,16 +44,24 @@ export async function POST(request: Request) {
   }
 }
 
-// GET: 정책 목록 조회
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const session = await auth();
     if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
+    const { searchParams } = new URL(request.url);
+    const type = searchParams.get('type');
+
+    const where = type ? { type } : {};
+
     const policies = await prisma.policy.findMany({
-      orderBy: { createdAt: 'desc' },
+      where,
+      orderBy: [
+        { type: 'asc' },
+        { version: 'desc' },
+      ],
     });
 
     return NextResponse.json(policies);

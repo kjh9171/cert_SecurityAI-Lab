@@ -67,7 +67,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { title, content, category } = body;
+    const { title, content, category, isPublic } = body;
 
     if (!title || !content) {
       return NextResponse.json({ error: '제목과 내용은 필수입니다' }, { status: 400 });
@@ -76,13 +76,20 @@ export async function POST(request: Request) {
     const validCategories = ['QNA', 'REVIEW'];
     const finalCategory = validCategories.includes(category) ? category : 'QNA';
 
+    let finalIsPublic: boolean;
+    if (isPublic !== undefined) {
+      finalIsPublic = isPublic;
+    } else {
+      finalIsPublic = finalCategory === 'REVIEW';
+    }
+
     const post = await prisma.board.create({
       data: {
         userId: session.user.id,
         title,
         content,
         category: finalCategory,
-        isPublic: category === 'REVIEW',
+        isPublic: finalIsPublic,
         isPinned: false,
       },
     });

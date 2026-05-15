@@ -4,29 +4,25 @@ import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
-// PUT: 정책 수정 (개인정보처리방침, 이용약관 등)
-export async function PUT(request: Request) {
+export async function PUT(request: Request, { params }: { params: { id: string } }) {
   try {
     const session = await auth();
     if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
+    const { id } = params;
     const body = await request.json();
-    const { id, title, content, type, version, isActive } = body;
-
-    if (!id) {
-      return NextResponse.json({ error: '정책 ID가 필요합니다' }, { status: 400 });
-    }
+    const { title, content, isActive, publishStartAt, publishEndAt } = body;
 
     const policy = await prisma.policy.update({
       where: { id },
       data: {
-        title,
-        content,
-        type,
-        version,
-        isActive,
+        ...(title !== undefined && { title }),
+        ...(content !== undefined && { content }),
+        ...(isActive !== undefined && { isActive }),
+        publishStartAt: publishStartAt !== undefined ? (publishStartAt ? new Date(publishStartAt) : null) : undefined,
+        publishEndAt: publishEndAt !== undefined ? (publishEndAt ? new Date(publishEndAt) : null) : undefined,
       },
     });
 
@@ -37,20 +33,14 @@ export async function PUT(request: Request) {
   }
 }
 
-// DELETE: 정책 삭제
-export async function DELETE(request: Request) {
+export async function DELETE(request: Request, { params }: { params: { id: string } }) {
   try {
     const session = await auth();
     if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
-    const body = await request.json();
-    const { id } = body;
-
-    if (!id) {
-      return NextResponse.json({ error: '정책 ID가 필요합니다' }, { status: 400 });
-    }
+    const { id } = params;
 
     await prisma.policy.delete({ where: { id } });
 

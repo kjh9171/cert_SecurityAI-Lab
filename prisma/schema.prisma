@@ -523,14 +523,16 @@ model TCItem {
 // ----------------------------------------------------------
 
 model Policy {
-  id          String   @id @default(uuid())
-  title       String   @unique
-  type        String   @default("TERMS") // TERMS, PRIVACY_POLICY
-  content     String
-  version     Int      @default(1)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id              String    @id @default(uuid())
+  title           String
+  type            String    @default("TERMS") // TERMS, PRIVACY_POLICY
+  content         String
+  version         Int       @default(1)
+  isActive        Boolean   @default(false)
+  publishStartAt  DateTime?
+  publishEndAt    DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   @@map("policies")
 }

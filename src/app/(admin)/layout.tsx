@@ -12,7 +12,8 @@ import {
   MessageSquare, 
   FileText,
   LogOut,
-  Settings
+  Settings,
+  FileCheck
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 
@@ -23,6 +24,7 @@ const adminMenuItems = [
   { href: '/admin/scripts', label: '스크립트 관리', icon: FileText },
   { href: '/admin/payments', label: '결제 관리', icon: CreditCard },
   { href: '/admin/boards', label: '게시판 관리', icon: MessageSquare },
+  { href: '/admin/policies', label: '정책 관리', icon: FileCheck },
   { href: '/admin/logs', label: '로그 모니터링', icon: FileText },
 ];
 
