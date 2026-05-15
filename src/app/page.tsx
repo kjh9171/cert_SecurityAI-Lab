@@ -64,7 +64,31 @@ const coreValues = [
   },
 ];
 
-const workflows = [
+const trustBadges = [
+  {
+    title: 'KISA 100% 준수',
+    description: '기술적 취약점 가이드를 완벽히 준수하는 진단 스크립트',
+    icon: Award,
+    colorClass: 'green-400',
+    bgClass: 'bg-green-900/20 border-green-800/30',
+  },
+  {
+    title: '데이터 즉시 파기',
+    description: '업로드된 파일은 분석 완료 후 즉시 파기됩니다',
+    icon: Database,
+    colorClass: 'blue-400',
+    bgClass: 'bg-blue-900/20 border-blue-800/30',
+  },
+  {
+    title: '보안 암호화',
+    description: '모든 데이터는 암호화되어 저장 및 전송됩니다',
+    icon: Lock,
+    colorClass: 'purple-400',
+    bgClass: 'bg-purple-900/20 border-purple-800/30',
+  },
+];
+
+const workflowSteps = [
   {
     step: '01',
     title: '스크립트 실행',
@@ -83,7 +107,7 @@ const workflows = [
     step: '03',
     title: '보고서 확인',
     subtitle: '인증 준비 끝',
-    description: '분석 보고서와 함께 제공되는 ISMS-P 매핑 데이터를 통해 인증 문서 작성 시간을 80% 이상 단축하세요.',
+    description: '분석 보고서(분석요약, 진단대상별 상세분석결과, 매트릭스, 차트 등)와 함께 제공되는 ISMS-P 매핑 데이터를 통해 인증 문서 작성 시간을 80% 이상 단축하세요.',
     icon: Shield,
   },
 ];
@@ -292,18 +316,13 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA2MCAwIEwgMCAwIDAgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgxNDgsIDE2MywgMTg0LCAwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-40" />
         <div className="container relative mx-auto px-4">
           <div className="mx-auto max-w-4xl text-center">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-cyan-950/50 border border-cyan-800/50 px-4 py-1.5 text-sm text-cyan-400">
-              <Zap className="h-4 w-4" />
-              <span>Ailly (에일리) 서비스</span>
+            <div className="mb-8 flex items-center justify-center gap-2 rounded-full bg-cyan-950/50 border border-cyan-800/50 px-4 py-1.5 text-sm text-cyan-400">
+              <Shield className="h-4 w-4" />
+              <span>KISA 기술적 취약점 가이드 100% 준수</span>
             </div>
             <h1 className="mb-6 text-4xl font-bold tracking-tight text-white md:text-6xl lg:text-7xl">
-              팀원 누구나
-              <span className="block text-cyan-400">보안 전문가</span>가 됩니다
+              중소기업·1인 기업을 위한 AI 보안의 새로운 기준
             </h1>
-            <p className="mb-10 text-lg text-slate-400 md:text-xl max-w-3xl mx-auto leading-relaxed">
-              보안 지식 없이도 완벽한 인증 준비, AI가 알아서 가이드합니다.
-              서버 진단부터 ISMS-P 인증 준비까지, AI로 자동화하세요.
-            </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/register"
@@ -316,6 +335,12 @@ export default function LandingPage() {
                 href="/demo"
                 className="inline-flex items-center gap-2 border border-slate-700 hover:border-cyan-500 text-slate-300 hover:text-white px-6 py-4 rounded-xl font-medium transition-colors"
               >
+                가이드 문서 보기
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-500 text-white px-8 py-4 rounded-xl font-semibold transition-all hover:shadow-lg hover:shadow-green-500/25"
+              >
                 진단 체험하기
               </Link>
             </div>
@@ -327,8 +352,8 @@ export default function LandingPage() {
       <section className="py-20">
         <div className="container mx-auto px-4">
           <div className="mb-12 text-center">
-            <h2 className="text-3xl font-bold text-white md:text-4xl">왜 Audit2MicroSaaS인가요?</h2>
-            <p className="mt-4 text-slate-400">복잡한 보안 진단, 이제 간단하게</p>
+            <h2 className="text-3xl font-bold text-white md:text-4xl">핵심 가치</h2>
+            <p className="mt-4 text-slate-400">사용자에게 주는 '이익'을 강조합니다.</p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {coreValues.map((item, index) => (
@@ -336,11 +361,14 @@ export default function LandingPage() {
                 key={index}
                 className="group rounded-xl border border-slate-800 bg-slate-900/30 p-8 transition-all hover:border-slate-700 hover:bg-slate-900/50"
               >
-                <div className={`mb-5 flex h-14 w-14 items-center justify-center rounded-xl border ${item.bgClass}`}>
+                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl border ${item.bgClass}">
                   <item.icon className={`h-7 w-7 ${item.iconClass}`} />
                 </div>
                 <h3 className="mb-3 text-xl font-semibold text-white">{item.title}</h3>
                 <p className="text-slate-400 leading-relaxed">{item.description}</p>
+                <span className="inline-flex items-center gap-1 rounded-full bg-cyan-950/30 border border-cyan-800/30 px-2 py-0.5 text-xs text-cyan-400 mt-2">
+                  KISA 100% 준수
+                </span>
               </div>
             ))}
           </div>
@@ -355,7 +383,7 @@ export default function LandingPage() {
             <p className="mt-4 text-slate-400">나도 할 수 있겠는데? 이제 직접 확인하세요</p>
           </div>
           <div className="grid gap-8 md:grid-cols-3">
-            {workflows.map((item, index) => (
+            {workflowSteps.map((item, index) => (
               <div
                 key={index}
                 className="relative rounded-xl border border-slate-800 bg-slate-900/50 p-8"
@@ -367,7 +395,7 @@ export default function LandingPage() {
                 <h3 className="mb-2 text-xl font-semibold text-white">{item.title}</h3>
                 <p className="mb-3 text-sm font-medium text-cyan-400/80">{item.subtitle}</p>
                 <p className="text-slate-400 leading-relaxed">{item.description}</p>
-                {index < workflows.length - 1 && (
+                {index < workflowSteps.length - 1 && (
                   <div className="hidden md:block absolute top-1/2 -right-4 text-slate-700">
                     <ArrowRight className="h-6 w-6" />
                   </div>
@@ -381,45 +409,32 @@ export default function LandingPage() {
       {/* Trust Section */}
       <section className="py-20">
         <div className="container mx-auto px-4">
-          <div className="mb-12 text-center">
+          <div className="mb-16 text-center">
             <h2 className="text-3xl font-bold text-white md:text-4xl">신뢰할 수 있는 보안 서비스</h2>
             <p className="mt-4 text-slate-400">데이터의 공신력과 보안을 최우선으로 합니다</p>
           </div>
 
           {/* Trust Badges */}
-          <div className="grid gap-6 md:grid-cols-3 mb-16">
-            <div className="flex items-start gap-4 rounded-xl border border-slate-800 bg-slate-900/30 p-6">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-green-900/20 border border-green-800/30">
-                <Award className="h-6 w-6 text-green-400" />
+          <div className="grid gap-6 md:grid-cols-3 mb-8">
+            {trustBadges.map((badge, index) => (
+              <div
+                key={index}
+                className={`flex items-start gap-4 rounded-xl border ${badge.bgClass} p-6`}
+              >
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border bg-slate-900/50">
+                  <badge.icon className={`h-6 w-6 text-${badge.colorClass}`} />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-white mb-1">{badge.title}</h3>
+                  <p className="text-sm text-slate-400">{badge.description}</p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold text-white mb-1">KISA 100% 준수</h3>
-                <p className="text-sm text-slate-400">기술적 취약점 가이드를 완벽히 준수하는 진단 스크립트</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4 rounded-xl border border-slate-800 bg-slate-900/30 p-6">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-blue-900/20 border border-blue-800/30">
-                <Database className="h-6 w-6 text-blue-400" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-white mb-1">데이터 즉시 파기</h3>
-                <p className="text-sm text-slate-400">업로드된 파일은 분석 완료 후 즉시 파기됩니다</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4 rounded-xl border border-slate-800 bg-slate-900/30 p-6">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-purple-900/20 border border-purple-800/30">
-                <Lock className="h-6 w-6 text-purple-400" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-white mb-1">보안 암호화</h3>
-                <p className="text-sm text-slate-400">모든 데이터는 암호화되어 저장 및 전송됩니다</p>
-              </div>
-            </div>
+            ))}
           </div>
 
           {/* Comparison Table */}
-          <div className="max-w-3xl mx-auto">
-            <h3 className="text-center text-lg font-semibold text-white mb-6">기존 방식 vs Audit2MicroSaaS</h3>
+          <div className="max-w-3xl mx-auto mt-8">
+            <h3 className="text-center text-lg font-semibold text-white mb-6">기존 방식 vs Ailly (에일리)</h3>
             <div className="grid grid-cols-2 gap-4">
               <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
                 <div className="flex items-center gap-2 mb-4">
@@ -444,7 +459,7 @@ export default function LandingPage() {
               <div className="rounded-xl border border-cyan-800/50 bg-cyan-950/20 p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <TrendingUp className="h-5 w-5 text-cyan-400" />
-                  <h4 className="font-semibold text-cyan-300">Audit2MicroSaaS</h4>
+                  <h4 className="font-semibold text-cyan-300">Ailly (에일리)</h4>
                 </div>
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
