@@ -4,8 +4,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { signIn } from 'next-auth/react';
-import { Shield, Server, FileText, CheckCircle, ArrowRight, Lock, Brain, FileCheck, Loader2, CreditCard, MessageSquare, X, Mail, User } from 'lucide-react';
+import {
+  Shield, Server, FileText, CheckCircle, ArrowRight, Lock, Brain, FileCheck,
+  Loader2, CreditCard, MessageSquare, X, Mail, User, Zap, BarChart3,
+  Clock, DollarSign, Database, TrendingUp, Award,
+} from 'lucide-react';
 
 const plans = [
   {
@@ -37,23 +40,50 @@ const plans = [
   },
 ];
 
+const coreValues = [
+  {
+    icon: Server,
+    title: '자동화 진단',
+    description: 'KISA 가이드 기반 스크립트로 클릭 한 번에 서버 취약점 탐지',
+    bgClass: 'bg-cyan-900/20 border-cyan-800/30',
+    iconClass: 'text-cyan-400',
+  },
+  {
+    icon: Brain,
+    title: 'AI 분석 보고서',
+    description: '복잡한 로그 데이터는 그만, AI가 사람이 읽기 쉬운 언어로 요약',
+    bgClass: 'bg-purple-900/20 border-purple-800/30',
+    iconClass: 'text-purple-400',
+  },
+  {
+    icon: FileCheck,
+    title: '컴플라이언스 매핑',
+    description: 'ISMS-P / ISO 27001 규정과 진단 결과를 1:1로 즉시 연결',
+    bgClass: 'bg-green-900/20 border-green-800/30',
+    iconClass: 'text-green-400',
+  },
+];
+
 const workflows = [
   {
     step: '01',
-    title: '서버 진단 스크립트 실행',
-    description: 'KISA 기술적 취약점 가이드 기반의 진단 스크립트를 다운로드하고 서버에서 실행합니다.',
+    title: '스크립트 실행',
+    subtitle: '다운로드하고 진단대상(서버)에 업로드하세요',
+    description: 'KISA 기술적 취약점 가이드를 준수하는 최적화 스크립트를 서버에서 바로 실행합니다.',
     icon: Server,
   },
   {
     step: '02',
-    title: '결과 파일 업로드',
-    description: '진단 결과를 파일로 업로드하면 AI가 자동으로 분석하여 취약점을 분류합니다.',
+    title: '결과 업로드',
+    subtitle: '진단한 결과파일을 서비스에 업로드 후 AI에게 맡기세요',
+    description: '생성된 진단 파일을 업로드하면 AI가 수천 줄의 로그 중 핵심 취약점만 골라 분류합니다.',
     icon: FileText,
   },
   {
     step: '03',
-    title: '보고서 확인 및 인증',
-    description: 'AI 분석 보고서와 ISMS-P 매핑 결과를 확인하고 인증 문서를 작성합니다.',
+    title: '보고서 확인',
+    subtitle: '인증 준비 끝',
+    description: '분석 보고서와 함께 제공되는 ISMS-P 매핑 데이터를 통해 인증 문서 작성 시간을 80% 이상 단축하세요.',
     icon: Shield,
   },
 ];
@@ -67,9 +97,9 @@ function PricingCard({ plan, onSubscribe, processing }: {
     <div
       className={`relative rounded-xl border ${
         plan.popular
-          ? 'border-cyan-500 bg-slate-800/50'
+          ? 'border-cyan-500 bg-slate-800/50 shadow-lg shadow-cyan-500/10'
           : 'border-slate-800 bg-slate-900/50'
-      } p-6`}
+      } p-6 transition-all hover:border-slate-700`}
     >
       {plan.popular && (
         <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-cyan-500 px-3 py-1 text-xs font-medium text-white">
@@ -84,7 +114,7 @@ function PricingCard({ plan, onSubscribe, processing }: {
       <ul className="mb-6 space-y-3">
         {plan.features.map((feature, i) => (
           <li key={i} className="flex items-center gap-2 text-sm text-slate-300">
-            <CheckCircle className="h-4 w-4 text-cyan-500" />
+            <CheckCircle className="h-4 w-4 text-cyan-500 shrink-0" />
             {feature}
           </li>
         ))}
@@ -125,7 +155,6 @@ export default function LandingPage() {
   const router = useRouter();
   const [processingPlan, setProcessingPlan] = useState<string | null>(null);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
-  const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
   const [inquiryName, setInquiryName] = useState('');
   const [inquiryEmail, setInquiryEmail] = useState('');
   const [inquiryContent, setInquiryContent] = useState('');
@@ -143,7 +172,6 @@ export default function LandingPage() {
       const data = await res.json();
       if (res.ok) {
         alert('문의가 등록되었습니다. 빠른 시간 내에 답변드리겠습니다.');
-        setInquiryModalOpen(false);
         setInquiryName('');
         setInquiryEmail('');
         setInquiryContent('');
@@ -158,16 +186,13 @@ export default function LandingPage() {
   };
 
   const handleSubscribe = async (planName: string) => {
-    // 1. 로그인 상태 확인
     if (status === 'loading') return;
 
     if (!session) {
-      // 로그인 모달 또는 리다이렉트
       setLoginModalOpen(true);
       return;
     }
 
-    // 2. 이미 해당 플랜 이상이면 안내
     const userPlan = (session.user as any)?.plan || 'FREE';
     const planOrder: Record<string, number> = {
       FREE: 0,
@@ -182,7 +207,6 @@ export default function LandingPage() {
       return;
     }
 
-    // 3. 결제 사전검증 및 PayPal 주문 생성
     setProcessingPlan(planName);
     try {
       const res = await fetch('/api/payment/precheck', {
@@ -202,7 +226,6 @@ export default function LandingPage() {
         return;
       }
 
-      // 4. PayPal 승인 페이지로 이동
       if (data.approveUrl) {
         window.location.href = data.approveUrl;
       }
@@ -211,10 +234,6 @@ export default function LandingPage() {
     } finally {
       setProcessingPlan(null);
     }
-  };
-
-  const handleLoginClick = () => {
-    router.push('/login');
   };
 
   return (
@@ -228,7 +247,7 @@ export default function LandingPage() {
           </Link>
           <nav className="hidden md:flex items-center gap-8">
             <Link href="/demo" className="text-slate-300 hover:text-cyan-400 transition-colors">
-              데모 체험
+              진단 체험
             </Link>
             <Link href="#pricing" className="text-slate-300 hover:text-cyan-400 transition-colors">
               요금제
@@ -241,7 +260,7 @@ export default function LandingPage() {
             {session ? (
               <>
                 <span className="text-sm text-slate-400">
-                  {session.user?.name}님 환영합니다
+                  {session.user?.name}님
                 </span>
                 <Link
                   href="/dashboard"
@@ -268,74 +287,193 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden py-20 md:py-32">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-navy-900/40 via-slate-950 to-slate-950" />
+      <section className="relative overflow-hidden py-24 md:py-36">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-900/20 via-slate-950 to-slate-950" />
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA2MCAwIEwgMCAwIDAgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgxNDgsIDE2MywgMTg0LCAwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-40" />
         <div className="container relative mx-auto px-4">
           <div className="mx-auto max-w-4xl text-center">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-cyan-950/50 border border-cyan-800 px-4 py-1.5 text-sm text-cyan-400">
-              <Lock className="h-4 w-4" />
-              <span>중소기업 보안의 새로운 기준</span>
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-cyan-950/50 border border-cyan-800/50 px-4 py-1.5 text-sm text-cyan-400">
+              <Zap className="h-4 w-4" />
+              <span>중소기업·1인 기업을 위한 AI 보안의 새로운 기준</span>
             </div>
             <h1 className="mb-6 text-4xl font-bold tracking-tight text-white md:text-6xl lg:text-7xl">
-              보안 전문가 없이도
-              <span className="block text-cyan-400">ISMS-P 인증을 취득</span>
+              팀원 누구나
+              <span className="block bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">보안 전문가</span>가 됩니다
             </h1>
-            <p className="mb-8 text-lg text-slate-400 md:text-xl">
-              KISA 기술적 취약점 가이드 기반 자동화된 서버 진단, AI 기반 분석 보고서,
-              ISMS-P/ISO 27001 컴플라이언스 매핑을 원스톱으로 제공합니다.
+            <p className="mb-10 text-lg text-slate-400 md:text-xl max-w-3xl mx-auto leading-relaxed">
+              서버 진단부터 ISMS-P 인증 준비까지, AI로 자동화하세요.
+              전문 보안 인력 없이도 강력한 보안 체계를 구축할 수 있습니다.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-6 py-3 rounded-lg font-semibold transition-colors"
+                className="inline-flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-8 py-4 rounded-xl font-semibold transition-all hover:shadow-lg hover:shadow-cyan-500/25"
               >
-                무료로 시작하기
+                지금 바로 무료 진단하기
                 <ArrowRight className="h-5 w-5" />
               </Link>
               <Link
                 href="/demo"
-                className="inline-flex items-center gap-2 border border-slate-700 hover:border-cyan-500 text-slate-300 hover:text-white px-6 py-3 rounded-lg font-medium transition-colors"
+                className="inline-flex items-center gap-2 border border-slate-700 hover:border-cyan-500 text-slate-300 hover:text-white px-6 py-4 rounded-xl font-medium transition-colors"
               >
-                데모 체험하기
+                진단 체험하기
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Workflow Section */}
-      <section id="workflow" className="py-20 bg-slate-900/50">
+      {/* Core Value Section */}
+      <section className="py-20">
         <div className="container mx-auto px-4">
           <div className="mb-12 text-center">
-            <h2 className="text-3xl font-bold text-white md:text-4xl">3단계 워크플로우</h2>
-            <p className="mt-4 text-slate-400">간편하고 빠른 보안 진단 과정</p>
+            <h2 className="text-3xl font-bold text-white md:text-4xl">왜 Audit2MicroSaaS인가요?</h2>
+            <p className="mt-4 text-slate-400">복잡한 보안 진단, 이제 간단하게</p>
           </div>
-          <div className="grid gap-8 md:grid-cols-3">
-            {workflows.map((item, index) => (
+          <div className="grid gap-6 md:grid-cols-3">
+            {coreValues.map((item, index) => (
               <div
                 key={index}
-                className="relative rounded-xl border border-slate-800 bg-slate-900/50 p-6"
+                className="group rounded-xl border border-slate-800 bg-slate-900/30 p-8 transition-all hover:border-slate-700 hover:bg-slate-900/50"
               >
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-cyan-900/30">
-                  <item.icon className="h-6 w-6 text-cyan-400" />
+                <div className={`mb-5 flex h-14 w-14 items-center justify-center rounded-xl border ${item.bgClass}`}>
+                  <item.icon className={`h-7 w-7 ${item.iconClass}`} />
                 </div>
-                <div className="mb-2 text-sm font-medium text-cyan-500">{item.step}</div>
-                <h3 className="mb-2 text-xl font-semibold text-white">{item.title}</h3>
-                <p className="text-slate-400">{item.description}</p>
+                <h3 className="mb-3 text-xl font-semibold text-white">{item.title}</h3>
+                <p className="text-slate-400 leading-relaxed">{item.description}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
+      {/* Workflow Section */}
+      <section id="workflow" className="py-20 bg-slate-900/30">
+        <div className="container mx-auto px-4">
+          <div className="mb-16 text-center">
+            <h2 className="text-3xl font-bold text-white md:text-4xl">3단계로 끝나는 보안 진단</h2>
+            <p className="mt-4 text-slate-400">나도 할 수 있겠는데? 이제 직접 확인하세요</p>
+          </div>
+          <div className="grid gap-8 md:grid-cols-3">
+            {workflows.map((item, index) => (
+              <div
+                key={index}
+                className="relative rounded-xl border border-slate-800 bg-slate-900/50 p-8"
+              >
+                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-cyan-900/30 border border-cyan-800/30">
+                  <item.icon className="h-7 w-7 text-cyan-400" />
+                </div>
+                <div className="mb-3 text-sm font-bold text-cyan-500">{item.step}</div>
+                <h3 className="mb-2 text-xl font-semibold text-white">{item.title}</h3>
+                <p className="mb-3 text-sm font-medium text-cyan-400/80">{item.subtitle}</p>
+                <p className="text-slate-400 leading-relaxed">{item.description}</p>
+                {index < workflows.length - 1 && (
+                  <div className="hidden md:block absolute top-1/2 -right-4 text-slate-700">
+                    <ArrowRight className="h-6 w-6" />
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Trust Section */}
+      <section className="py-20">
+        <div className="container mx-auto px-4">
+          <div className="mb-12 text-center">
+            <h2 className="text-3xl font-bold text-white md:text-4xl">신뢰할 수 있는 보안 서비스</h2>
+            <p className="mt-4 text-slate-400">데이터의 공신력과 보안을 최우선으로 합니다</p>
+          </div>
+
+          {/* Trust Badges */}
+          <div className="grid gap-6 md:grid-cols-3 mb-16">
+            <div className="flex items-start gap-4 rounded-xl border border-slate-800 bg-slate-900/30 p-6">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-green-900/20 border border-green-800/30">
+                <Award className="h-6 w-6 text-green-400" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-white mb-1">KISA 100% 준수</h3>
+                <p className="text-sm text-slate-400">기술적 취약점 가이드를 완벽히 준수하는 진단 스크립트</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4 rounded-xl border border-slate-800 bg-slate-900/30 p-6">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-blue-900/20 border border-blue-800/30">
+                <Database className="h-6 w-6 text-blue-400" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-white mb-1">데이터 즉시 파기</h3>
+                <p className="text-sm text-slate-400">업로드된 파일은 분석 완료 후 즉시 파기됩니다</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-4 rounded-xl border border-slate-800 bg-slate-900/30 p-6">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-purple-900/20 border border-purple-800/30">
+                <Lock className="h-6 w-6 text-purple-400" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-white mb-1">보안 암호화</h3>
+                <p className="text-sm text-slate-400">모든 데이터는 암호화되어 저장 및 전송됩니다</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Comparison Table */}
+          <div className="max-w-3xl mx-auto">
+            <h3 className="text-center text-lg font-semibold text-white mb-6">기존 방식 vs Audit2MicroSaaS</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <Clock className="h-5 w-5 text-slate-400" />
+                  <h4 className="font-semibold text-slate-300">기존 보안 컨설팅</h4>
+                </div>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 text-slate-400">
+                    <DollarSign className="h-4 w-4 text-red-400" />
+                    <span className="text-lg font-bold text-red-400">2,000만원 이상</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-slate-400">
+                    <Clock className="h-4 w-4 text-red-400" />
+                    <span>3개월 이상 소요</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-slate-400">
+                    <User className="h-4 w-4 text-red-400" />
+                    <span>전문 인력 필요</span>
+                  </div>
+                </div>
+              </div>
+              <div className="rounded-xl border border-cyan-800/50 bg-cyan-950/20 p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <TrendingUp className="h-5 w-5 text-cyan-400" />
+                  <h4 className="font-semibold text-cyan-300">Audit2MicroSaaS</h4>
+                </div>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <DollarSign className="h-4 w-4 text-cyan-400" />
+                    <span className="text-lg font-bold text-cyan-400">월 구독료</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-cyan-400" />
+                    <span>1일 내 완료</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Zap className="h-4 w-4 text-cyan-400" />
+                    <span>누구나 가능</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Pricing Section */}
-      <section id="pricing" className="py-20 bg-slate-900/50">
+      <section id="pricing" className="py-20 bg-slate-900/30">
         <div className="container mx-auto px-4">
           <div className="mb-12 text-center">
             <h2 className="text-3xl font-bold text-white md:text-4xl">요금제</h2>
-            <p className="mt-4 text-slate-400">비즈니스의 규모에 맞는 최적의 플랜</p>
+            <p className="mt-4 text-slate-400">비즈니스 규모에 맞는 최적의 플랜</p>
           </div>
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-3 max-w-5xl mx-auto">
             {plans.map((plan, index) => (
               <PricingCard
                 key={index}
@@ -351,7 +489,7 @@ export default function LandingPage() {
       {/* CTA Section */}
       <section className="py-20">
         <div className="container mx-auto px-4">
-          <div className="rounded-2xl bg-gradient-to-r from-navy-900 to-cyan-900 p-8 md:p-12">
+          <div className="rounded-2xl bg-gradient-to-r from-cyan-900/40 to-blue-900/40 border border-cyan-800/30 p-8 md:p-12">
             <div className="mx-auto max-w-2xl text-center">
               <h2 className="text-3xl font-bold text-white">지금 바로 시작하세요</h2>
               <p className="mt-4 text-slate-300">
@@ -360,7 +498,7 @@ export default function LandingPage() {
               </p>
               <Link
                 href="/register"
-                className="mt-8 inline-flex items-center gap-2 bg-white text-slate-900 hover:bg-slate-100 px-6 py-3 rounded-lg font-semibold transition-colors"
+                className="mt-8 inline-flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-8 py-4 rounded-xl font-semibold transition-all hover:shadow-lg hover:shadow-cyan-500/25"
               >
                 무료로 시작하기
                 <ArrowRight className="h-5 w-5" />
@@ -371,7 +509,7 @@ export default function LandingPage() {
       </section>
 
       {/* Inquiry Section */}
-      <section id="inquiry" className="py-20 bg-slate-900/50">
+      <section id="inquiry" className="py-20 bg-slate-900/30">
         <div className="container mx-auto px-4">
           <div className="mx-auto max-w-2xl text-center mb-12">
             <h2 className="text-3xl font-bold text-white">1:1 문의</h2>
@@ -449,7 +587,7 @@ export default function LandingPage() {
             <div>
               <h4 className="mb-4 font-semibold text-white">서비스</h4>
               <ul className="space-y-2 text-sm text-slate-400">
-                <li><Link href="/demo" className="hover:text-cyan-400">데모 체험</Link></li>
+                <li><Link href="/demo" className="hover:text-cyan-400">진단 체험</Link></li>
                 <li><Link href="#pricing" className="hover:text-cyan-400">요금제</Link></li>
                 <li><Link href="#workflow" className="hover:text-cyan-400">서비스 소개</Link></li>
               </ul>
@@ -482,7 +620,12 @@ export default function LandingPage() {
       {loginModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-8">
-            <h3 className="text-xl font-bold text-white mb-2">로그인이 필요합니다</h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold text-white">로그인이 필요합니다</h3>
+              <button onClick={() => setLoginModalOpen(false)} className="text-slate-400 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
             <p className="text-slate-400 mb-6">
               플랜 결제를 위해 로그인 후 이용해주세요.
             </p>
