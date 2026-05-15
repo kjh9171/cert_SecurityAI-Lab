@@ -48,7 +48,7 @@ model User {
   passwordResetTokens PasswordResetToken[]
   gapReports          GapReport[]
   controlStatuses     UserControlStatus[]
-  comments            Comment[]
+  comments             Comment[]
 
   @@map("users")
 }
@@ -471,12 +471,14 @@ enum OsType {
 model Comment {
   id          String   @id @default(uuid())
   postId      String
+  userId      String
   content     String
   isAnonymous Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  post Board @relation(fields: [postId], references: [id], onDelete: Cascade)
+  post   Board @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("comments")
 }
@@ -515,9 +517,55 @@ model Policy {
   @@map("policies")
 }
 
-// ----------------------------------------------------------
-// 제로데이 탐지 설정
-// ----------------------------------------------------------
+model Script {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  category    String   @default("SERVER_UNIX")
+  osType      String   @default("LINUX")
+  content     String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  versions ScriptVersion[]
+  errors   ScriptError[]
+
+  @@map("scripts")
+}
+
+model ScriptVersion {
+  id         String   @id @default(uuid())
+  scriptId   String
+  version    Int
+  content    String
+  changeNote String?
+  createdBy  String?
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  script Script @relation(fields: [scriptId], references: [id], onDelete: Cascade)
+
+  @@unique([scriptId, version])
+  @@map("script_versions")
+}
+
+model ScriptError {
+  id              String   @id @default(uuid())
+  scriptId        String
+  errorCode       String?
+  errorMessage    String
+  message         String?
+  severity        String   @default("ERROR")
+  fixed           Boolean  @default(false)
+  fixDescription  String?
+  createdBy       String?
+  createdAt       DateTime @default(now())
+
+  script Script @relation(fields: [scriptId], references: [id], onDelete: Cascade)
+
+  @@map("script_errors")
+}
 
 model ZeroDayConfig {
   id                String  @id @default(uuid())
