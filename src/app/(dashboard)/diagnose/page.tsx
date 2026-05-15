@@ -196,7 +196,6 @@ export default function DiagnosePage() {
   // 자산/OS 선택 상태
   const [selectedAssetType, setSelectedAssetType] = useState<AssetType>('SERVER_UNIX');
   const [selectedOsType, setSelectedOsType] = useState<string>('');
-  const [zeroDayEnabled, setZeroDayEnabled] = useState(true);
 
   const userPlan = (session?.user as any)?.plan || 'FREE';
   const isFreeUser = userPlan === 'FREE';
