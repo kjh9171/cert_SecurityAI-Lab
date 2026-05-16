@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -211,6 +211,29 @@ function PricingCard({ plan, onSubscribe, processing }: {
   );
 }
 
+function TypewriterText() {
+  const text = "AI 보안의 새로운 기준은 단순한 접근 권한 통제를 넘어 '업무 맥락(Context) 통제)'와 'AI 개발 전 과정의 보안 내재화(Security by Design)'로 진화하고 있습니다";
+  const [displayed, setDisplayed] = useState('');
+
+  useEffect(() => {
+    let i = 0;
+    const timer = setInterval(() => {
+      if (i < text.length) {
+        setDisplayed(text.substring(0, i + 1));
+        i++;
+      } else clearInterval(timer);
+    }, 35);
+    return () => clearInterval(timer);
+  }, [text]);
+
+  return (
+    <h3 className="mb-6 text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-relaxed min-h-[80px]">
+      {displayed}
+      <span className="inline-block w-[3px] h-[1em] bg-cyan-400 ml-1 animate-pulse align-middle" />
+    </h3>
+  );
+}
+
 export default function LandingPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
@@ -353,45 +376,86 @@ export default function LandingPage() {
       <section className="relative overflow-hidden py-24 md:py-36">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-900/20 via-slate-950 to-slate-950" />
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA2MCAwIEwgMCAwIDAgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgxNDgsIDE2MywgMTg0LCAwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-40" />
-        <div className="container relative mx-auto px-4">
-          <div className="mx-auto max-w-4xl text-center">
-            <div className="mb-8 inline-flex items-center justify-center gap-2 rounded-full bg-cyan-500/10 border border-cyan-500/30 px-4 py-2 text-sm font-medium text-cyan-300">
-              <Shield className="h-4 w-4" />
-              <span>KISA 기술적 취약점 가이드 100% 준수</span>
+<div className="container relative mx-auto px-4">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="text-center lg:text-left">
+              <div className="mb-6 inline-flex items-center justify-center lg:justify-start gap-2 rounded-full bg-cyan-500/10 border border-cyan-500/30 px-4 py-2 text-sm font-medium text-cyan-300">
+                <Shield className="h-4 w-4" />
+                <span>KISA 기술적 취약점 가이드 100% 준수</span>
+              </div>
+
+              <TypewriterText />
+
+              <div className="mb-8 text-left inline-block mx-auto lg:mx-0 text-base text-slate-300 space-y-2 bg-slate-900/50 rounded-xl p-5 border border-slate-800">
+                <p className="flex items-center gap-2"><span className="text-cyan-400">▸</span> 접근 권한이 아닌 '업무 맥락' 통제 (제로 트러스트)</p>
+                <p className="flex items-center gap-2"><span className="text-cyan-400">▸</span> AI 위협을 방어하는 최신 프레임워크 준수</p>
+                <p className="flex items-center gap-2"><span className="text-cyan-400">▸</span> AI 모델 및 콘텐츠의 무결성 보장</p>
+                <p className="flex items-center gap-2"><span className="text-cyan-400">▸</span> AI 공격을 막는 AI 활용 (AI 거버넌스)</p>
+                <p className="flex items-center gap-2"><span className="text-cyan-400">▸</span> 컴플라이언스와 AI 기본법 대응</p>
+              </div>
+              <p className="mb-8 text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                보안 지식 없이도 ISMS-P 인증을 받을 수 있습니다.<br />
+                KISA 가이드 기반 자동 진단 + AI 분석 보고서로 인증 준비를 획기적으로 단축하세요.
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                <Link
+                  href="/register"
+                  className="inline-flex items-center gap-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-8 py-4 rounded-xl font-bold text-lg transition-all hover:shadow-lg hover:shadow-cyan-500/30"
+                >
+                  무료로 시작하기
+                  <ArrowRight className="h-5 w-5" />
+                </Link>
+                <Link
+                  href="/demo"
+                  className="inline-flex items-center gap-2 border-2 border-slate-600 hover:border-cyan-400 text-slate-200 hover:text-white px-8 py-4 rounded-xl font-semibold text-lg transition-colors"
+                >
+                  진단 체험하기
+                </Link>
+              </div>
             </div>
 
-            <h3 className="mb-6 text-4xl font-bold tracking-tight text-white md:text-5xl lg:text-6xl leading-tight">
-              <span className="text-slate-200"> AI 보안의 새로운 기준은 단순한 접근 권한 통제를 넘어 </span> <br />
-              <span className="text-slate-200"> ‘업무 맥락(Context) 통제’와 ‘AI 개발 전 과정의 보안 내재화(Security by Design)’로 </span> <br />
-              <span className="text-slate-200"> 진화하고 있습니다</span> <br />
-            </h3>
-
-            <div className="mb-10 text-left inline-block mx-auto text-base text-slate-300 space-y-1 bg-slate-900/50 rounded-xl p-4 border border-slate-800">
-              <p>• 접근 권한이 아닌 '업무 맥락' 통제 (제로 트러스트)</p>
-              <p>• AI 위협을 방어하는 최신 프레임워크 준수</p>
-              <p>• AI 모델 및 콘텐츠의 무결성 보장</p>
-              <p>• AI 공격을 막는 AI 활용 (AI 거버넌스)</p>
-              <p>• 컴플라이언스와 AI 기본법 대응</p>
-            </div>
-            <p className="mb-10 text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
-              보안 지식 없이도 ISMS-P 인증을 받을 수 있습니다.<br />
-              KISA 가이드 기반 자동 진단 + AI 분석 보고서로 인증 준비를 획기적으로 단축하세요.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-2 border-2 border-slate-600 hover:border-cyan-400 text-slate-200 hover:text-white px-8 py-4 rounded-xl font-semibold text-lg transition-colors"
-              >
-                무료로 시작하기
-                <ArrowRight className="h-5 w-5" />
-              </Link>
-
-              <Link
-                href="/demo"
-                className="inline-flex items-center gap-2 border-2 border-slate-600 hover:border-cyan-400 text-slate-200 hover:text-white px-8 py-4 rounded-xl font-semibold text-lg transition-colors"
-              >
-                진단 체험하기
-              </Link>
+            <div className="relative hidden lg:block">
+              <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 blur-3xl rounded-full" />
+              <div className="relative bg-slate-900/80 border border-slate-800 rounded-2xl p-8 backdrop-blur-sm">
+                <svg viewBox="0 0 400 280" className="w-full h-auto">
+                  <defs>
+                    <linearGradient id="aiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#22d3ee" />
+                      <stop offset="100%" stopColor="#3b82f6" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="200" cy="120" r="70" fill="url(#aiGrad)" opacity="0.15" />
+                  <path d="M200 60 L240 100 L240 150 C240 180 220 200 200 210 C180 200 160 180 160 150 L160 100 Z" fill="url(#aiGrad)" opacity="0.8" />
+                  <circle cx="200" cy="135" r="18" fill="#fff" opacity="0.95" />
+                  <circle cx="200" cy="135" r="10" fill="url(#aiGrad)" />
+                  <path d="M140 170 L165 180 L165 220 L140 230 Z" fill="#22d3ee" opacity="0.6" />
+                  <path d="M235 170 L260 180 L260 220 L235 230 Z" fill="#3b82f6" opacity="0.6" />
+                  <rect x="175" y="240" width="50" height="4" rx="2" fill="#22d3ee" />
+                  <rect x="160" y="250" width="80" height="2" rx="1" fill="#64748b" />
+                  <circle cx="120" cy="90" r="5" fill="#22d3ee">
+                    <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite" />
+                  </circle>
+                  <circle cx="280" cy="80" r="4" fill="#3b82f6">
+                    <animate attributeName="opacity" values="1;0.3;1" dur="1.5s" repeatCount="indefinite" />
+                  </circle>
+                  <circle cx="290" cy="130" r="3" fill="#22d3ee">
+                    <animate attributeName="opacity" values="0.3;1;0.3" dur="1s" repeatCount="indefinite" />
+                  </circle>
+                  <circle cx="110" cy="140" r="4" fill="#3b82f6">
+                    <animate attributeName="opacity" values="1;0.5;1" dur="2.5s" repeatCount="indefinite" />
+                  </circle>
+                  <text x="200" y="265" textAnchor="middle" fill="#94a3b8" fontSize="12" fontFamily="sans-serif">AI Security Platform</text>
+                </svg>
+                <div className="absolute -bottom-4 -right-4 bg-slate-800 border border-slate-700 rounded-xl p-4 flex items-center gap-3 shadow-lg">
+                  <div className="w-10 h-10 rounded-full bg-cyan-500/20 flex items-center justify-center">
+                    <Brain className="w-5 h-5 text-cyan-400" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-white">AI 분석</p>
+                    <p className="text-xs text-slate-400">진단 결과 자동 분석</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
