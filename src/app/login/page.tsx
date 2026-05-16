@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
-import { Shield, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Shield, Mail, Lock, Eye, EyeOff, Loader2, Home } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -53,6 +53,10 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4 py-12">
       <div className="w-full max-w-md">
+        <Link href="/" className="inline-flex items-center gap-1 text-sm text-slate-400 hover:text-cyan-400 mb-4">
+          <Home className="h-4 w-4" />
+          홈으로
+        </Link>
         <div className="mb-8 text-center">
           <Link href="/" className="inline-flex items-center gap-2">
             <Shield className="h-10 w-10 text-cyan-500" />

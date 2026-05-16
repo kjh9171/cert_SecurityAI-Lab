@@ -620,7 +620,7 @@ export default function LandingPage() {
             <div className="mx-auto max-w-2xl text-center">
               <h2 className="text-3xl font-bold text-white">지금 바로 시작하세요</h2>
               <p className="mt-4 text-slate-300">
-                무료 플랜으로 첫 서버 진단을 경험해보세요. </br>
+                무료 플랜으로 첫 서버 진단을 경험해보세요.<br />
               전문 보안 인력이 없어도 ISMS-P 인증을 받을 수 있습니다.
             </p>
             <Link
@@ -631,12 +631,12 @@ export default function LandingPage() {
               <ArrowRight className="h-5 w-5" />
             </Link>
           </div>
+          </div>
         </div>
-    </div>
-      </section >
+      </section>
 
-    {/* Inquiry Section */ }
-    < section id = "inquiry" className = "py-20 bg-slate-900/30" >
+      {/* Inquiry Section */}
+      <section id="inquiry" className="py-20 bg-slate-900/30">
       <div className="container mx-auto px-4">
         <div className="mx-auto max-w-2xl text-center mb-12">
           <h2 className="text-3xl font-bold text-white">1:1 문의</h2>
@@ -708,7 +708,7 @@ export default function LandingPage() {
               <span className="text-lg font-bold text-white">Ailly (에일리)</span>
             </div>
             <p className="mt-4 text-sm text-slate-400">
-              中小企业·1인 기업을 위한 AI 보안 플랫폼
+              중소기업·1인 기업을 위한 AI 보안 플랫폼
             </p>
           </div>
           <div>
