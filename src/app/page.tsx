@@ -159,8 +159,8 @@ function PricingCard({ plan, onSubscribe, processing }: {
   return (
     <div
       className={`relative rounded-xl border ${plan.popular
-          ? 'border-cyan-500 bg-slate-800/50 shadow-lg shadow-cyan-500/10'
-          : 'border-slate-800 bg-slate-900/50'
+        ? 'border-cyan-500 bg-slate-800/50 shadow-lg shadow-cyan-500/10'
+        : 'border-slate-800 bg-slate-900/50'
         } p-6 transition-all hover:border-slate-700`}
     >
       {plan.popular && (
@@ -193,8 +193,8 @@ function PricingCard({ plan, onSubscribe, processing }: {
           onClick={onSubscribe}
           disabled={processing}
           className={`w-full flex items-center justify-center gap-2 py-3 rounded-lg font-medium transition-colors ${plan.popular
-              ? 'bg-cyan-600 hover:bg-cyan-500 text-white disabled:bg-cyan-800'
-              : 'border border-slate-700 text-slate-300 hover:border-cyan-500 hover:text-white disabled:opacity-50'
+            ? 'bg-cyan-600 hover:bg-cyan-500 text-white disabled:bg-cyan-800'
+            : 'border border-slate-700 text-slate-300 hover:border-cyan-500 hover:text-white disabled:opacity-50'
             }`}
         >
           {processing ? (
@@ -355,16 +355,13 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA2MCAwIEwgMCAwIDAgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgxNDgsIDE2MywgMTg0LCAwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-40" />
         <div className="container relative mx-auto px-4">
           <div className="mx-auto max-w-4xl text-center">
-<div className="mb-8 inline-flex items-center justify-center gap-2 rounded-full bg-cyan-500/10 border border-cyan-500/30 px-4 py-2 text-sm font-medium text-cyan-300">
+            <div className="mb-8 inline-flex items-center justify-center gap-2 rounded-full bg-cyan-500/10 border border-cyan-500/30 px-4 py-2 text-sm font-medium text-cyan-300">
               <Shield className="h-4 w-4" />
               <span>KISA 기술적 취약점 가이드 100% 준수</span>
             </div>
             <h1 className="mb-6 text-4xl font-bold tracking-tight text-white md:text-5xl lg:text-6xl leading-tight">
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
-                AI 보안의 새로운 기준
-              </span>
-              <br className="hidden sm:block" />
-              <span className="text-slate-200">으로 진화하고 있습니다</span>
+              <span className="text-slate-200"> AI 보안의 새로운 기준은 단순한 접근 권한 통제를 넘어 ‘업무 맥락(Context) 통제’와 </span>
+              <span className="text-slate-200"> ‘AI 개발 전 과정의 보안 내재화(Security by Design)’로 진화하고 있습니다</span>
             </h1>
             <div className="mb-10 text-left inline-block mx-auto text-base text-slate-300 space-y-1 bg-slate-900/50 rounded-xl p-4 border border-slate-800">
               <p>• 접근 권한이 아닌 '업무 맥락' 통제 (제로 트러스트)</p>
@@ -380,11 +377,12 @@ export default function LandingPage() {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-8 py-4 rounded-xl font-bold text-lg transition-all hover:shadow-lg hover:shadow-cyan-500/30"
+                className="inline-flex items-center gap-2 border-2 border-slate-600 hover:border-cyan-400 text-slate-200 hover:text-white px-8 py-4 rounded-xl font-semibold text-lg transition-colors"
               >
                 무료로 시작하기
                 <ArrowRight className="h-5 w-5" />
               </Link>
+
               <Link
                 href="/demo"
                 className="inline-flex items-center gap-2 border-2 border-slate-600 hover:border-cyan-400 text-slate-200 hover:text-white px-8 py-4 rounded-xl font-semibold text-lg transition-colors"
@@ -652,9 +650,9 @@ export default function LandingPage() {
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${finding.severity === 'CRITICAL' ? 'bg-red-900/50 text-red-400' :
-                            finding.severity === 'HIGH' ? 'bg-orange-900/50 text-orange-400' :
-                              finding.severity === 'MEDIUM' ? 'bg-yellow-900/50 text-yellow-400' :
-                                'bg-slate-700 text-slate-400'
+                          finding.severity === 'HIGH' ? 'bg-orange-900/50 text-orange-400' :
+                            finding.severity === 'MEDIUM' ? 'bg-yellow-900/50 text-yellow-400' :
+                              'bg-slate-700 text-slate-400'
                           }`}>
                           {finding.severity}
                         </span>
