@@ -18,6 +18,8 @@ interface Post {
   updatedAt: string;
   reply: string | null;
   contactEmail: string | null;
+  publishStartAt: string | null;
+  publishEndAt: string | null;
 }
 
 export default function BoardsPage() {
@@ -28,6 +30,8 @@ export default function BoardsPage() {
   const [createTitle, setCreateTitle] = useState('');
   const [createContent, setCreateContent] = useState('');
   const [createCategory, setCreateCategory] = useState<'NOTICE' | 'FAQ' | 'QNA' | 'REVIEW'>('NOTICE');
+  const [createPublishStartAt, setCreatePublishStartAt] = useState('');
+  const [createPublishEndAt, setCreatePublishEndAt] = useState('');
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('all');
   const [replyPost, setReplyPost] = useState<Post | null>(null);
@@ -38,6 +42,8 @@ export default function BoardsPage() {
   const [editTitle, setEditTitle] = useState('');
   const [editContent, setEditContent] = useState('');
   const [editCategory, setEditCategory] = useState<'NOTICE' | 'FAQ' | 'QNA' | 'REVIEW'>('NOTICE');
+  const [editPublishStartAt, setEditPublishStartAt] = useState('');
+  const [editPublishEndAt, setEditPublishEndAt] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
 
   const tabs = [
@@ -134,12 +140,20 @@ export default function BoardsPage() {
       const res = await fetch('/api/admin/boards', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: createTitle, content: createContent, category: createCategory }),
+        body: JSON.stringify({ 
+          title: createTitle, 
+          content: createContent, 
+          category: createCategory,
+          publishStartAt: createPublishStartAt || null,
+          publishEndAt: createPublishEndAt || null,
+        }),
       });
       if (res.ok) {
         setShowCreateModal(false);
         setCreateTitle('');
         setCreateContent('');
+        setCreatePublishStartAt('');
+        setCreatePublishEndAt('');
         fetchPosts();
       }
     } catch (err) {
@@ -179,6 +193,8 @@ export default function BoardsPage() {
     setEditTitle(post.title);
     setEditContent(post.content);
     setEditCategory(post.category);
+    setEditPublishStartAt(post.publishStartAt ? post.publishStartAt.split('T')[0] : '');
+    setEditPublishEndAt(post.publishEndAt ? post.publishEndAt.split('T')[0] : '');
   };
 
   const handleEditSubmit = async () => {
@@ -192,6 +208,8 @@ export default function BoardsPage() {
           title: editTitle,
           content: editContent,
           category: editCategory,
+          publishStartAt: editPublishStartAt || null,
+          publishEndAt: editPublishEndAt || null,
         }),
       });
       if (res.ok) {
@@ -297,6 +315,7 @@ export default function BoardsPage() {
               <th className="px-4 py-3 text-center text-xs font-medium text-slate-400 uppercase">조회</th>
               <th className="px-4 py-3 text-center text-xs font-medium text-slate-400 uppercase">답변</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">작성일</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">기간</th>
               <th className="px-4 py-3 text-center text-xs font-medium text-slate-400 uppercase">상태</th>
               <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase">작업</th>
             </tr>
@@ -449,6 +468,26 @@ export default function BoardsPage() {
                   placeholder="내용을 입력하세요"
                 />
               </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm text-slate-400 mb-1">게시 시작일</label>
+                  <input
+                    type="date"
+                    value={createPublishStartAt}
+                    onChange={(e) => setCreatePublishStartAt(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm text-slate-400 mb-1">게시 종료일</label>
+                  <input
+                    type="date"
+                    value={createPublishEndAt}
+                    onChange={(e) => setCreatePublishEndAt(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+              </div>
             </div>
             <div className="mt-6 flex justify-end gap-3">
               <button
@@ -576,6 +615,26 @@ export default function BoardsPage() {
                   className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
                   placeholder="내용을 입력하세요"
                 />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm text-slate-400 mb-1">게시 시작일</label>
+                  <input
+                    type="date"
+                    value={editPublishStartAt}
+                    onChange={(e) => setEditPublishStartAt(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm text-slate-400 mb-1">게시 종료일</label>
+                  <input
+                    type="date"
+                    value={editPublishEndAt}
+                    onChange={(e) => setEditPublishEndAt(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
+                  />
+                </div>
               </div>
             </div>
             <div className="mt-6 flex justify-end gap-3">

@@ -12,7 +12,8 @@ import {
   Download,
   Loader2,
   AlertCircle,
-  Shield
+  Shield,
+  Zap
 } from 'lucide-react';
 
 interface Payment {
@@ -348,7 +349,7 @@ export default function BillingPage() {
                   <button
                     onClick={() => handlePayPalPayment(plan.name)}
                     disabled={processingPayment && selectedPlan === plan.name}
-                    className="w-full flex items-center justify-center gap-2 bg-cyan-600 hover:bg-cyan-500 disabled:bg-cyan-800 text-white py-3 rounded-lg font-medium transition-colors"
+                    className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 disabled:from-slate-600 disabled:to-slate-700 text-white py-3 rounded-lg font-medium transition-all shadow-lg shadow-cyan-500/20"
                   >
                     {processingPayment && selectedPlan === plan.name ? (
                       <>
@@ -357,17 +358,18 @@ export default function BillingPage() {
                       </>
                     ) : (
                       <>
-                        <CreditCard className="h-4 w-4" />
-                        PayPal로 결제
+                        <Zap className="h-4 w-4" />
+                        PayPal로 즉시 결제
                       </>
                     )}
                   </button>
+                  <p className="text-xs text-center text-slate-500">빠르고 안전한 PayPal 결제 • 즉시 플랜 활성화</p>
                   <button
                     onClick={handleTransferPayment}
-                    className="w-full flex items-center justify-center gap-2 border border-slate-700 py-3 rounded-lg text-sm font-medium text-slate-300 hover:border-cyan-500 hover:text-white transition-colors"
+                    className="w-full flex items-center justify-center gap-2 border border-slate-700 py-2.5 rounded-lg text-sm font-medium text-slate-400 hover:border-slate-500 hover:text-slate-300 transition-colors"
                   >
                     <Building2 className="h-4 w-4" />
-                    계좌이체
+                    계좌이체 (1-2일 소요)
                   </button>
                 </div>
               )}

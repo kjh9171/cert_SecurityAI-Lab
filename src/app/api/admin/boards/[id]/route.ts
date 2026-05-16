@@ -14,7 +14,7 @@ export async function PUT(request: Request, { params }: { params: { id: string }
     }
 
     const body = await request.json();
-    const { title, content, category, isPinned, isPublic } = body;
+    const { title, content, category, isPinned, isPublic, publishStartAt, publishEndAt } = body;
     const id = params.id;
 
     if (!id) {
@@ -32,6 +32,8 @@ export async function PUT(request: Request, { params }: { params: { id: string }
         category: postCategory,
         isPinned,
         isPublic,
+        publishStartAt: publishStartAt ? new Date(publishStartAt) : null,
+        publishEndAt: publishEndAt ? new Date(publishEndAt) : null,
       },
     });
 
@@ -62,6 +64,8 @@ export async function PATCH(request: Request, { params }: { params: { id: string
     if (body.contactEmail !== undefined) updateData.contactEmail = body.contactEmail;
     if (body.isPublic !== undefined) updateData.isPublic = body.isPublic;
     if (body.isPinned !== undefined) updateData.isPinned = body.isPinned;
+    if (body.publishStartAt !== undefined) updateData.publishStartAt = body.publishStartAt ? new Date(body.publishStartAt) : null;
+    if (body.publishEndAt !== undefined) updateData.publishEndAt = body.publishEndAt ? new Date(body.publishEndAt) : null;
 
     const post = await prisma.board.update({
       where: { id },

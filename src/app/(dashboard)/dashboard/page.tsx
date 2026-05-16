@@ -399,19 +399,6 @@ export default function DashboardPage() {
             </div>
           </Link>
         )}
-
-        <Link
-          href="/documents"
-          className="group rounded-xl border border-slate-800 bg-slate-900/50 p-6 transition-all hover:border-cyan-500"
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-semibold text-white">인증 문서</h3>
-              <p className="mt-1 text-sm text-slate-400">ISMS-P 문서 작성</p>
-            </div>
-            <ArrowRight className="h-5 w-5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
-          </div>
-        </Link>
       </div>
 
       {/* 최근 진단 결과 */}

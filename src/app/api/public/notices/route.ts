@@ -5,10 +5,18 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
+    const now = new Date();
+    
     const notices = await prisma.board.findMany({
       where: {
         category: 'NOTICE',
         isPublic: true,
+        OR: [
+          { publishStartAt: null, publishEndAt: null },
+          { publishStartAt: { lte: now }, publishEndAt: null },
+          { publishStartAt: null, publishEndAt: { gte: now } },
+          { publishStartAt: { lte: now }, publishEndAt: { gte: now } },
+        ],
       },
       orderBy: [
         { isPinned: 'desc' },

@@ -34,6 +34,8 @@ export async function GET() {
       commentCount: p.comments.length,
       reply: p.reply,
       contactEmail: p.contactEmail,
+      publishStartAt: p.publishStartAt?.toISOString() || null,
+      publishEndAt: p.publishEndAt?.toISOString() || null,
       createdAt: p.createdAt.toISOString(),
       updatedAt: p.updatedAt.toISOString(),
     }));
@@ -54,7 +56,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { title, content, category, isPinned, isPublic } = body;
+    const { title, content, category, isPinned, isPublic, publishStartAt, publishEndAt } = body;
 
     if (!title || !content) {
       return NextResponse.json({ error: '제목과 내용은 필수입니다' }, { status: 400 });
@@ -73,6 +75,8 @@ export async function POST(request: Request) {
           isPublic: isPublic ?? true,
           viewCount: 0,
           userId: session.user.id,
+          publishStartAt: publishStartAt ? new Date(publishStartAt) : null,
+          publishEndAt: publishEndAt ? new Date(publishEndAt) : null,
         },
       });
 

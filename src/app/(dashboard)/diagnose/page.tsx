@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
@@ -27,6 +27,15 @@ import {
   Globe
 } from 'lucide-react';
 import WebLogGuide from '@/components/diagnose/WebLogGuide';
+
+interface PastReport {
+  id: string;
+  title: string;
+  status: string;
+  riskLevel: string;
+  score: number;
+  createdAt: string;
+}
 
 type UploadStatus = 'idle' | 'uploading' | 'parsing' | 'analyzing' | 'completed' | 'error';
 
@@ -216,6 +225,25 @@ export default function DiagnosePage() {
   const isFreeUser = userPlan === 'FREE';
   const isPremiumUser = userPlan === 'PREMIUM';
   const [zeroDayEnabled, setZeroDayEnabled] = useState(isPremiumUser);
+  const [pastReports, setPastReports] = useState<PastReport[]>([]);
+  const [loadingPast, setLoadingPast] = useState(true);
+
+  useEffect(() => {
+    const fetchPastReports = async () => {
+      try {
+        const res = await fetch('/api/reports');
+        const data = await res.json();
+        if (data.reports) {
+          setPastReports(data.reports);
+        }
+      } catch (err) {
+        console.error('Failed to fetch past reports:', err);
+      } finally {
+        setLoadingPast(false);
+      }
+    };
+    fetchPastReports();
+  }, []);
 
   // 선택된 자산 유형의 OS 옵션
   const currentAssetType = ASSET_TYPES.find(a => a.value === selectedAssetType);
@@ -410,17 +438,17 @@ export default function DiagnosePage() {
     setReportId(null);
   };
 
-  const downloadPdf = async () => {
-    const id = reportId || result?.metadata?.reportId;
-    if (!id) return;
+  const downloadPdf = async (id?: string) => {
+    const targetId = id || reportId || result?.metadata?.reportId;
+    if (!targetId) return;
     try {
-      const res = await fetch(`/api/reports/${id}/pdf`);
+      const res = await fetch(`/api/reports/${targetId}/pdf`);
       if (!res.ok) throw new Error('PDF 생성 실패');
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `CERTLAB_AI_Report_${id}.pdf`;
+      a.download = `CERTLAB_AI_Report_${targetId}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (err) {
@@ -440,6 +468,47 @@ export default function DiagnosePage() {
           <p className="text-sm text-yellow-400">
             무료 플랜은 월 1회 진단만 가능합니다. 무제한 진단을 원하시면 STANDARD 플랜으로 업그레이드하세요.
           </p>
+        </div>
+      )}
+
+      {/* Past Results */}
+      {pastReports.length > 0 && (
+        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+          <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            <FileText className="h-5 w-5 text-cyan-400" />
+            이전 진단 결과
+          </h2>
+          <div className="space-y-3">
+            {pastReports.map((report) => (
+              <div key={report.id} className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800/30 p-4">
+                <div className="flex items-center gap-4">
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${
+                    report.riskLevel === 'CRITICAL' || report.riskLevel === 'HIGH' ? 'bg-red-900/30' : 'bg-green-900/30'
+                  }`}>
+                    {report.riskLevel === 'CRITICAL' || report.riskLevel === 'HIGH' ? (
+                      <AlertTriangle className="h-5 w-5 text-red-400" />
+                    ) : (
+                      <CheckCircle className="h-5 w-5 text-green-400" />
+                    )}
+                  </div>
+                  <div>
+                    <p className="font-medium text-white">{report.title}</p>
+                    <p className="text-sm text-slate-500">
+                      {new Date(report.createdAt).toLocaleDateString('ko-KR')} · 점수: {report.score}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => downloadPdf(report.id)}
+                  disabled={downloadingPdf}
+                  className="flex items-center gap-2 rounded-lg border border-slate-600 hover:border-cyan-500 px-3 py-2 text-sm text-slate-300 hover:text-white transition-colors"
+                >
+                  <Download className="h-4 w-4" />
+                  PDF
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
@@ -999,7 +1068,7 @@ export default function DiagnosePage() {
               새로운 진단
             </button>
             <button
-              onClick={downloadPdf}
+              onClick={() => downloadPdf()}
               className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2 rounded-lg transition-colors"
             >
               <Download className="h-4 w-4" />

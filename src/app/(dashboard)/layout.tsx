@@ -25,7 +25,6 @@ const ALL_MENU_ITEMS = [
   { href: '/diagnose', label: '서버 진단', icon: Server, pageKey: 'diagnose' },
   { href: '/gap-analysis', label: '갭 분석', icon: Target, pageKey: 'gap-analysis' },
   { href: '/operation-statement', label: '운영명세서', icon: Shield, pageKey: 'operation-statement' },
-  { href: '/documents', label: '인증 문서', icon: FileText, pageKey: 'documents' },
   { href: '/boards', label: '고객 센터', icon: MessageSquare, pageKey: 'boards' },
   { href: '/billing', label: '빌링 & 플랜', icon: CreditCard, pageKey: 'billing' },
 ];
