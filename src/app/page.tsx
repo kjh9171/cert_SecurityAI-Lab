@@ -360,8 +360,9 @@ export default function LandingPage() {
               <span>KISA 기술적 취약점 가이드 100% 준수</span>
             </div>
             <h3 className="mb-6 text-4xl font-bold tracking-tight text-white md:text-5xl lg:text-6xl leading-tight">
-              <span className="text-slate-200"> AI 보안의 새로운 기준은 단순한 접근 권한 통제를 넘어 ‘업무 맥락(Context) 통제’와 </span>
-              <span className="text-slate-200"> ‘AI 개발 전 과정의 보안 내재화(Security by Design)’로 진화하고 있습니다</span>
+              <span className="text-slate-200"> AI 보안의 새로운 기준은 단순한 접근 권한 통제를 넘어 </span>
+              <span className="text-slate-200"> ‘업무 맥락(Context) 통제’와 ‘AI 개발 전 과정의 보안 내재화(Security by Design)’로 </span>
+              <span className="text-slate-200"> 진화하고 있습니다</span>
             </h3>
             <div className="mb-10 text-left inline-block mx-auto text-base text-slate-300 space-y-1 bg-slate-900/50 rounded-xl p-4 border border-slate-800">
               <p>• 접근 권한이 아닌 '업무 맥락' 통제 (제로 트러스트)</p>
