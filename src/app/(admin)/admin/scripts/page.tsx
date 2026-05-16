@@ -110,7 +110,7 @@ export default function ScriptsPage() {
 
   const openCreate = () => {
     setEditingScript(null);
-    setForm({ name: '', description: '', category: 'SERVER_UNIX', osType: 'LINUX', content: '' });
+    setForm({ name: '', description: '', category: 'SERVER_UNIX', osType: 'LINUX', content: '', changeNote: '최초 등록' });
     setShowModal(true);
   };
 
@@ -122,6 +122,7 @@ export default function ScriptsPage() {
       category: script.category || 'SERVER_UNIX',
       osType: script.osType || 'LINUX',
       content: script.content,
+      changeNote: '',
     });
     setShowModal(true);
   };
