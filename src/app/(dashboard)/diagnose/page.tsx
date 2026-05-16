@@ -351,10 +351,20 @@ export default function DiagnosePage() {
     if (!result?.id) return;
     setDownloadingPdf(true);
     try {
-        window.URL.revokeObjectURL(url);
-      }
+      const response = await fetch(`/api/reports/${result.id}/pdf?lang=${lang}`);
+      if (!response.ok) throw new Error('PDF generation failed');
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AuditReport_${lang}_${result.id}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
     } catch (error) {
-      console.error('PDF download failed:', error);
+      console.error('Failed to download executive report:', error);
+      alert('보고서 다운로드 중 오류가 발생했습니다.');
     } finally {
       setDownloadingPdf(false);
     }
