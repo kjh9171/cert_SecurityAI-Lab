@@ -158,11 +158,10 @@ function PricingCard({ plan, onSubscribe, processing }: {
 }) {
   return (
     <div
-      className={`relative rounded-xl border ${
-        plan.popular
+      className={`relative rounded-xl border ${plan.popular
           ? 'border-cyan-500 bg-slate-800/50 shadow-lg shadow-cyan-500/10'
           : 'border-slate-800 bg-slate-900/50'
-      } p-6 transition-all hover:border-slate-700`}
+        } p-6 transition-all hover:border-slate-700`}
     >
       {plan.popular && (
         <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-cyan-500 px-3 py-1 text-xs font-medium text-white">
@@ -193,11 +192,10 @@ function PricingCard({ plan, onSubscribe, processing }: {
         <button
           onClick={onSubscribe}
           disabled={processing}
-          className={`w-full flex items-center justify-center gap-2 py-3 rounded-lg font-medium transition-colors ${
-            plan.popular
+          className={`w-full flex items-center justify-center gap-2 py-3 rounded-lg font-medium transition-colors ${plan.popular
               ? 'bg-cyan-600 hover:bg-cyan-500 text-white disabled:bg-cyan-800'
               : 'border border-slate-700 text-slate-300 hover:border-cyan-500 hover:text-white disabled:opacity-50'
-          }`}
+            }`}
         >
           {processing ? (
             <>
@@ -362,13 +360,18 @@ export default function LandingPage() {
               <span>KISA 기술적 취약점 가이드 100% 준수</span>
             </div>
             <h1 className="mb-6 text-4xl font-bold tracking-tight text-white md:text-6xl lg:text-7xl">
-              중소기업·1인 기업을 위한 <br/>
+              AI 보안의 새로운 기준은 단순한 접근 권한 통제를 넘어 <br />
+              ‘업무 맥락(Context) 통제’와 ‘AI 개발 전 과정의 보안 내재화(Security by Design)’로 진화하고 있습니다.  <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
-                AI 보안의 새로운 기준
+                1. 접근 권한이 아닌 '업무 맥락' 통제 (제로 트러스트의 확장)<br />
+                2. AI 위협을 방어하는 최신 프레임워크 준수<br />
+                3. AI 모델 및 콘텐츠의 무결성 보장<br />
+                4. AI 공격을 막는 AI 활용 (AI 거버넌스)<br />
+                5. 컴플라이언스와 AI 기본법 대응
               </span>
             </h1>
             <p className="mb-10 text-lg text-slate-400 max-w-2xl mx-auto">
-              보안 지식 없이도 완벽한 인증 준비, AI가 알아서 가이드합니다.<br/>
+              보안 지식 없이도 완벽한 인증 준비, AI가 알아서 가이드합니다.<br />
               서버 진단부터 ISMS-P 인증 준비까지, AI로 자동화하세요.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -378,12 +381,6 @@ export default function LandingPage() {
               >
                 지금 바로 무료 진단하기
                 <ArrowRight className="h-5 w-5" />
-              </Link>
-              <Link
-                href="/demo"
-                className="inline-flex items-center gap-2 border border-slate-700 hover:border-cyan-500 text-slate-300 hover:text-white px-6 py-4 rounded-xl font-medium transition-colors"
-              >
-                가이드 문서 보기
               </Link>
               <Link
                 href="/demo"
@@ -651,12 +648,11 @@ export default function LandingPage() {
                   >
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                          finding.severity === 'CRITICAL' ? 'bg-red-900/50 text-red-400' :
-                          finding.severity === 'HIGH' ? 'bg-orange-900/50 text-orange-400' :
-                          finding.severity === 'MEDIUM' ? 'bg-yellow-900/50 text-yellow-400' :
-                          'bg-slate-700 text-slate-400'
-                        }`}>
+                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${finding.severity === 'CRITICAL' ? 'bg-red-900/50 text-red-400' :
+                            finding.severity === 'HIGH' ? 'bg-orange-900/50 text-orange-400' :
+                              finding.severity === 'MEDIUM' ? 'bg-yellow-900/50 text-yellow-400' :
+                                'bg-slate-700 text-slate-400'
+                          }`}>
                           {finding.severity}
                         </span>
                         <span className="text-xs text-slate-500 px-2 py-0.5 rounded bg-slate-800">{finding.category}</span>
@@ -816,7 +812,7 @@ export default function LandingPage() {
                 <span className="text-lg font-bold text-white">Ailly (에일리)</span>
               </div>
               <p className="mt-4 text-sm text-slate-400">
-               中小企业·1인 기업을 위한 AI 보안 플랫폼
+                中小企业·1인 기업을 위한 AI 보안 플랫폼
               </p>
             </div>
             <div>
