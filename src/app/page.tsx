@@ -355,36 +355,31 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA2MCAwIEwgMCAwIDAgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgxNDgsIDE2MywgMTg0LCAwLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-40" />
         <div className="container relative mx-auto px-4">
           <div className="mx-auto max-w-4xl text-center">
-            <div className="mb-8 flex items-center justify-center gap-2 rounded-full bg-cyan-950/50 border border-cyan-800/50 px-4 py-1.5 text-sm text-cyan-400">
+            <div className="mb-8 inline-flex items-center justify-center gap-2 rounded-full bg-cyan-500/10 border border-cyan-500/30 px-4 py-2 text-sm font-medium text-cyan-300">
               <Shield className="h-4 w-4" />
               <span>KISA 기술적 취약점 가이드 100% 준수</span>
             </div>
-            <h1 className="mb-6 text-4xl font-bold tracking-tight text-white md:text-6xl lg:text-7xl">
-              AI 보안의 새로운 기준은 단순한 접근 권한 통제를 넘어 <br />
-              ‘업무 맥락(Context) 통제’와 ‘AI 개발 전 과정의 보안 내재화(Security by Design)’로 진화하고 있습니다.  <br />
+<h1 className="mb-6 text-4xl font-bold tracking-tight text-white md:text-6xl lg:text-7xl leading-tight">
+              중소기업·1인 기업이 위한 <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
-                1. 접근 권한이 아닌 '업무 맥락' 통제 (제로 트러스트의 확장)<br />
-                2. AI 위협을 방어하는 최신 프레임워크 준수<br />
-                3. AI 모델 및 콘텐츠의 무결성 보장<br />
-                4. AI 공격을 막는 AI 활용 (AI 거버넌스)<br />
-                5. 컴플라이언스와 AI 기본법 대응
+                AI 보안 진단 플랫폼
               </span>
             </h1>
-            <p className="mb-10 text-lg text-slate-400 max-w-2xl mx-auto">
-              보안 지식 없이도 완벽한 인증 준비, AI가 알아서 가이드합니다.<br />
-              서버 진단부터 ISMS-P 인증 준비까지, AI로 자동화하세요.
+            <p className="mb-10 text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
+              보안 지식 없이도 ISMS-P 인증을 받을 수 있습니다.<br />
+              KISA 가이드 기반 자동 진단 + AI 분석 보고서로 인증 준비를 획기적으로 단축하세요.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-8 py-4 rounded-xl font-semibold transition-all hover:shadow-lg hover:shadow-cyan-500/25"
+                className="inline-flex items-center gap-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 px-8 py-4 rounded-xl font-bold text-lg transition-all hover:shadow-lg hover:shadow-cyan-500/30"
               >
-                지금 바로 무료 진단하기
+                무료로 시작하기
                 <ArrowRight className="h-5 w-5" />
               </Link>
               <Link
                 href="/demo"
-                className="inline-flex items-center gap-2 border border-green-700 hover:border-green-500 text-green-400 hover:text-white px-6 py-4 rounded-xl font-medium transition-colors"
+                className="inline-flex items-center gap-2 border-2 border-slate-600 hover:border-cyan-400 text-slate-200 hover:text-white px-8 py-4 rounded-xl font-semibold text-lg transition-colors"
               >
                 진단 체험하기
               </Link>
