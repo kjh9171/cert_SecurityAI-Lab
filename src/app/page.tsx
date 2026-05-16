@@ -609,6 +609,7 @@ export default function LandingPage() {
               />
             ))}
           </div>
+          <p className="mt-4 text-slate-400">*별도 구축 및 기술지원 등 컨설팅이 필요하시면 문의 부탁드립니다.</p>
         </div>
       </section>
 
@@ -619,161 +620,163 @@ export default function LandingPage() {
             <div className="mx-auto max-w-2xl text-center">
               <h2 className="text-3xl font-bold text-white">지금 바로 시작하세요</h2>
               <p className="mt-4 text-slate-300">
-                무료 플랜으로 첫 서버 진단을 경험해보세요.
-                전문 보안 인력이 없어도 ISMS-P 인증을 받을 수 있습니다.
-              </p>
-              <Link
-                href="/register"
-                className="mt-8 inline-flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-8 py-4 rounded-xl font-semibold transition-all hover:shadow-lg hover:shadow-cyan-500/25"
-              >
-                무료로 시작하기
-                <ArrowRight className="h-5 w-5" />
-              </Link>
-            </div>
+                무료 플랜으로 첫 서버 진단을 경험해보세요. </br>
+              전문 보안 인력이 없어도 ISMS-P 인증을 받을 수 있습니다.
+            </p>
+            <Link
+              href="/register"
+              className="mt-8 inline-flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-8 py-4 rounded-xl font-semibold transition-all hover:shadow-lg hover:shadow-cyan-500/25"
+            >
+              무료로 시작하기
+              <ArrowRight className="h-5 w-5" />
+            </Link>
           </div>
         </div>
-      </section>
+    </div>
+      </section >
 
-      {/* Inquiry Section */}
-      <section id="inquiry" className="py-20 bg-slate-900/30">
-        <div className="container mx-auto px-4">
-          <div className="mx-auto max-w-2xl text-center mb-12">
-            <h2 className="text-3xl font-bold text-white">1:1 문의</h2>
-            <p className="mt-4 text-slate-400">
-              로그인 없이도 문의하실 수 있습니다. 빠른 시간 내에 답변드리겠습니다.
-            </p>
-          </div>
-          <div className="mx-auto max-w-lg rounded-xl border border-slate-800 bg-slate-900/50 p-6">
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm text-slate-400 mb-1">이름</label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                  <input
-                    type="text"
-                    value={inquiryName}
-                    onChange={(e) => setInquiryName(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-800 pl-10 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
-                    placeholder="홍길동"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm text-slate-400 mb-1">이메일</label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                  <input
-                    type="email"
-                    value={inquiryEmail}
-                    onChange={(e) => setInquiryEmail(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-800 pl-10 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
-                    placeholder="example@email.com"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm text-slate-400 mb-1">문의 내용</label>
-                <textarea
-                  value={inquiryContent}
-                  onChange={(e) => setInquiryContent(e.target.value)}
-                  rows={5}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
-                  placeholder="문의하실 내용을 자세히 적어주세요."
+    {/* Inquiry Section */ }
+    < section id = "inquiry" className = "py-20 bg-slate-900/30" >
+      <div className="container mx-auto px-4">
+        <div className="mx-auto max-w-2xl text-center mb-12">
+          <h2 className="text-3xl font-bold text-white">1:1 문의</h2>
+          <p className="mt-4 text-slate-400">
+            로그인 없이도 문의하실 수 있습니다. 빠른 시간 내에 답변드리겠습니다.
+          </p>
+        </div>
+        <div className="mx-auto max-w-lg rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm text-slate-400 mb-1">이름</label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                <input
+                  type="text"
+                  value={inquiryName}
+                  onChange={(e) => setInquiryName(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 pl-10 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                  placeholder="홍길동"
                 />
               </div>
-              <button
-                onClick={handleInquirySubmit}
-                disabled={inquirySubmitting || !inquiryName || !inquiryEmail || !inquiryContent}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-cyan-600 px-4 py-3 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
-              >
-                {inquirySubmitting ? (
-                  <><Loader2 className="h-4 w-4 animate-spin" /> 등록 중...</>
-                ) : (
-                  <><MessageSquare className="h-4 w-4" /> 문의 등록</>
-                )}
-              </button>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="border-t border-slate-800 bg-slate-900/50 py-12">
-        <div className="container mx-auto px-4">
-          <div className="grid gap-8 md:grid-cols-4">
             <div>
-              <div className="flex items-center gap-2">
-                <Shield className="h-6 w-6 text-cyan-500" />
-                <span className="text-lg font-bold text-white">Ailly (에일리)</span>
+              <label className="block text-sm text-slate-400 mb-1">이메일</label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+                <input
+                  type="email"
+                  value={inquiryEmail}
+                  onChange={(e) => setInquiryEmail(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 pl-10 pr-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                  placeholder="example@email.com"
+                />
               </div>
-              <p className="mt-4 text-sm text-slate-400">
-                中小企业·1인 기업을 위한 AI 보안 플랫폼
-              </p>
             </div>
             <div>
-              <h4 className="mb-4 font-semibold text-white">서비스</h4>
-              <ul className="space-y-2 text-sm text-slate-400">
-                <li><Link href="/demo" className="hover:text-cyan-400">진단 체험</Link></li>
-                <li><Link href="#pricing" className="hover:text-cyan-400">요금제</Link></li>
-                <li><Link href="#workflow" className="hover:text-cyan-400">서비스 소개</Link></li>
-              </ul>
+              <label className="block text-sm text-slate-400 mb-1">문의 내용</label>
+              <textarea
+                value={inquiryContent}
+                onChange={(e) => setInquiryContent(e.target.value)}
+                rows={5}
+                className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none"
+                placeholder="문의하실 내용을 자세히 적어주세요."
+              />
             </div>
-            <div>
-              <h4 className="mb-4 font-semibold text-white">지원</h4>
-              <ul className="space-y-2 text-sm text-slate-400">
-                <li><a href="#inquiry" className="hover:text-cyan-400">1:1 문의</a></li>
-                <li><a href="mailto:support@certlab.ai" className="hover:text-cyan-400">이메일 문의</a></li>
-                <li><Link href="/login" className="hover:text-cyan-400">로그인</Link></li>
-                <li><Link href="/register" className="hover:text-cyan-400">회원가입</Link></li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="mb-4 font-semibold text-white">법적 정보</h4>
-              <ul className="space-y-2 text-sm text-slate-400">
-                <li><Link href="/policies/privacy_policy" className="hover:text-cyan-400">개인정보처리방침</Link></li>
-                <li><Link href="/policies/terms" className="hover:text-cyan-400">이용약관</Link></li>
-              </ul>
-            </div>
-          </div>
-          <div className="mt-8 border-t border-slate-800 pt-8 text-center text-sm text-slate-500">
-            © 2026 CERTLAB AI Inc. All rights reserved.
+            <button
+              onClick={handleInquirySubmit}
+              disabled={inquirySubmitting || !inquiryName || !inquiryEmail || !inquiryContent}
+              className="w-full flex items-center justify-center gap-2 rounded-lg bg-cyan-600 px-4 py-3 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
+            >
+              {inquirySubmitting ? (
+                <><Loader2 className="h-4 w-4 animate-spin" /> 등록 중...</>
+              ) : (
+                <><MessageSquare className="h-4 w-4" /> 문의 등록</>
+              )}
+            </button>
           </div>
         </div>
-      </footer>
+      </div>
+      </section >
 
-      {/* 로그인 필요 모달 */}
-      {loginModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-8">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-xl font-bold text-white">로그인이 필요합니다</h3>
-              <button onClick={() => setLoginModalOpen(false)} className="text-slate-400 hover:text-white">
-                <X className="h-5 w-5" />
-              </button>
+    {/* Footer */ }
+    < footer className = "border-t border-slate-800 bg-slate-900/50 py-12" >
+      <div className="container mx-auto px-4">
+        <div className="grid gap-8 md:grid-cols-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <Shield className="h-6 w-6 text-cyan-500" />
+              <span className="text-lg font-bold text-white">Ailly (에일리)</span>
             </div>
-            <p className="text-slate-400 mb-6">
-              플랜 결제를 위해 로그인 후 이용해주세요.
+            <p className="mt-4 text-sm text-slate-400">
+              中小企业·1인 기업을 위한 AI 보안 플랫폼
             </p>
-            <div className="flex gap-3">
-              <button
-                onClick={() => {
-                  setLoginModalOpen(false);
-                  router.push('/login');
-                }}
-                className="flex-1 bg-cyan-600 hover:bg-cyan-500 text-white py-3 rounded-lg font-medium transition-colors"
-              >
-                로그인하러 가기
-              </button>
-              <button
-                onClick={() => setLoginModalOpen(false)}
-                className="flex-1 border border-slate-700 text-slate-300 hover:border-cyan-500 hover:text-white py-3 rounded-lg font-medium transition-colors"
-              >
-                닫기
-              </button>
-            </div>
+          </div>
+          <div>
+            <h4 className="mb-4 font-semibold text-white">서비스</h4>
+            <ul className="space-y-2 text-sm text-slate-400">
+              <li><Link href="/demo" className="hover:text-cyan-400">진단 체험</Link></li>
+              <li><Link href="#pricing" className="hover:text-cyan-400">요금제</Link></li>
+              <li><Link href="#workflow" className="hover:text-cyan-400">서비스 소개</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="mb-4 font-semibold text-white">지원</h4>
+            <ul className="space-y-2 text-sm text-slate-400">
+              <li><a href="#inquiry" className="hover:text-cyan-400">1:1 문의</a></li>
+              <li><a href="mailto:support@certlab.ai" className="hover:text-cyan-400">이메일 문의</a></li>
+              <li><Link href="/login" className="hover:text-cyan-400">로그인</Link></li>
+              <li><Link href="/register" className="hover:text-cyan-400">회원가입</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="mb-4 font-semibold text-white">법적 정보</h4>
+            <ul className="space-y-2 text-sm text-slate-400">
+              <li><Link href="/policies/privacy_policy" className="hover:text-cyan-400">개인정보처리방침</Link></li>
+              <li><Link href="/policies/terms" className="hover:text-cyan-400">이용약관</Link></li>
+            </ul>
           </div>
         </div>
-      )}
-    </div>
+        <div className="mt-8 border-t border-slate-800 pt-8 text-center text-sm text-slate-500">
+          © 2026 CERTLAB AI Inc. All rights reserved.
+        </div>
+      </div>
+      </footer >
+
+    {/* 로그인 필요 모달 */ }
+  {
+    loginModalOpen && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-bold text-white">로그인이 필요합니다</h3>
+            <button onClick={() => setLoginModalOpen(false)} className="text-slate-400 hover:text-white">
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <p className="text-slate-400 mb-6">
+            플랜 결제를 위해 로그인 후 이용해주세요.
+          </p>
+          <div className="flex gap-3">
+            <button
+              onClick={() => {
+                setLoginModalOpen(false);
+                router.push('/login');
+              }}
+              className="flex-1 bg-cyan-600 hover:bg-cyan-500 text-white py-3 rounded-lg font-medium transition-colors"
+            >
+              로그인하러 가기
+            </button>
+            <button
+              onClick={() => setLoginModalOpen(false)}
+              className="flex-1 border border-slate-700 text-slate-300 hover:border-cyan-500 hover:text-white py-3 rounded-lg font-medium transition-colors"
+            >
+              닫기
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+    </div >
   );
 }
