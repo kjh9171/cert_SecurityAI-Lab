@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
+export const dynamic = 'force-dynamic';
+
 export async function PATCH(
   request: Request,
   { params }: { params: { id: string } }
@@ -13,7 +15,30 @@ export async function PATCH(
     }
 
     const body = await request.json();
-    const { title, content, isActive, publishStartAt, publishEndAt, type } = body;
+    const { title, content, isActive, publishStartAt, publishEndAt, type, changeNote } = body;
+
+    // 기존 정책 정보 가져오기
+    const existingPolicy = await prisma.policy.findUnique({
+      where: { id: params.id },
+    });
+
+    if (!existingPolicy) {
+      return NextResponse.json({ error: '정책을 찾을 수 없습니다' }, { status: 404 });
+    }
+
+    // 이력 저장 (버전이 변경되거나 내용이 다를 때)
+    if (existingPolicy.content !== content || existingPolicy.title !== title) {
+      await prisma.policyHistory.create({
+        data: {
+          policyId: params.id,
+          title: existingPolicy.title,
+          content: existingPolicy.content,
+          version: existingPolicy.version,
+          changeNote: changeNote || '버전 업데이트',
+          createdBy: session.user.name || session.user.email || '관리자',
+        },
+      });
+    }
 
     // 만약 isActive를 true로 변경한다면 같은 타입의 다른 정책 비활성화
     if (isActive === true && type) {
@@ -31,6 +56,7 @@ export async function PATCH(
         isActive,
         publishStartAt: publishStartAt ? new Date(publishStartAt) : null,
         publishEndAt: publishEndAt ? new Date(publishEndAt) : null,
+        version: existingPolicy.content !== content ? existingPolicy.version + 1 : existingPolicy.version,
       },
     });
 

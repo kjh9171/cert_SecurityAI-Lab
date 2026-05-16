@@ -31,6 +31,11 @@ model User {
   loginCount Int       @default(0)
   planType   PlanType? @default(FREE)
 
+  // 진단 횟수 관리 (관리자가 조절 가능)
+  diagnosisCount      Int       @default(0)       // 현재 사용한 진단 횟수
+  maxDiagnosisCount   Int       @default(1)      // 월간 최대 진단 횟수 (플랜별 기본값)
+  diagnosisResetAt    DateTime?                  // 마지막 초기화 날짜
+
   // 타임스탬프
   createdAt   DateTime  @default(now())
   updatedAt   DateTime @updatedAt
@@ -275,20 +280,22 @@ model AdminLog {
 
 
 model Board {
-  id           String   @id @default(uuid())
-  userId       String
-  title        String
-  content      String
-  category     String   @default("NOTICE")
-  isNotice     Boolean  @default(false)
-  isPinned     Boolean  @default(false)
-  isPublic     Boolean  @default(true)
-  viewCount    Int      @default(0)
-  reply        String?
-  contactEmail String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  comments     Comment[]
+  id              String    @id @default(uuid())
+  userId          String
+  title           String
+  content         String
+  category        String    @default("NOTICE")
+  isNotice        Boolean   @default(false)
+  isPinned        Boolean   @default(false)
+  isPublic        Boolean   @default(true)
+  viewCount       Int       @default(0)
+  reply           String?
+  contactEmail    String?
+  publishStartAt  DateTime?
+  publishEndAt    DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  comments        Comment[]
 
   author User @relation(fields: [userId], references: [id])
 
@@ -535,7 +542,24 @@ model Policy {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
+  history PolicyHistory[]
+
   @@map("policies")
+}
+
+model PolicyHistory {
+  id          String   @id @default(uuid())
+  policyId    String
+  title       String
+  content     String
+  version     Int
+  changeNote  String?
+  createdBy   String?
+  createdAt   DateTime @default(now())
+
+  policy Policy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  @@map("policy_history")
 }
 
 model Script {

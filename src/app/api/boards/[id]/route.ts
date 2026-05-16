@@ -25,9 +25,9 @@ export async function GET(
     const isAdmin = session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN';
     const isOwner = session?.user?.id === post.userId;
 
-    // QNA 비공개 글: 작성자 또는 관리자만 열람 가능
-    if (post.category === 'QNA' && !post.isPublic) {
-      if (!session?.user?.id || (!isOwner && !isAdmin)) {
+    // QNA 비공개 글: 작성자 또는 관리자만 열람 가능 (NOTICE는 공개)
+    if (post.category === 'QNA' && !post.isPublic && !isAdmin && !isOwner) {
+      if (!session?.user?.id) {
         return NextResponse.json({ error: '접근 권한이 없습니다' }, { status: 403 });
       }
     }

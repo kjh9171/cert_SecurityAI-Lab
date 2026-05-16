@@ -1,7 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Search, Settings, User, Shield, Check, X, Loader2, Crown, Edit3 } from 'lucide-react';
+import { Search, Settings, User, Shield, Check, X, Loader2, Crown, Edit3, Activity, RotateCcw, Eye, Trash2 } from 'lucide-react';
+
+interface DiagnosisReport {
+  id: string;
+  title: string | null;
+  status: string;
+  score: number | null;
+  riskLevel: string | null;
+  createdAt: string;
+}
 
 interface User {
   id: string;
@@ -12,6 +21,8 @@ interface User {
   planType: string;
   isActive: boolean;
   loginCount: number;
+  diagnosisCount: number;
+  maxDiagnosisCount: number;
   createdAt: string;
   lastLoginAt: string | null;
   permissions: Permission[];
@@ -48,6 +59,13 @@ export default function UsersPage() {
   const [saving, setSaving] = useState(false);
   const [changingRole, setChangingRole] = useState<string | null>(null);
   const [roleError, setRoleError] = useState<string | null>(null);
+  
+  // 진단 관리
+  const [showDiagnosisModal, setShowDiagnosisModal] = useState(false);
+  const [selectedUserForDiagnosis, setSelectedUserForDiagnosis] = useState<User | null>(null);
+  const [diagnosisHistory, setDiagnosisHistory] = useState<DiagnosisReport[]>([]);
+  const [diagnosisLoading, setDiagnosisLoading] = useState(false);
+  const [diagnosisCountForm, setDiagnosisCountForm] = useState({ maxCount: 1, resetCount: false });
 
   useEffect(() => {
     fetchUsers();
@@ -159,6 +177,63 @@ export default function UsersPage() {
     }
   };
 
+  const openDiagnosisManagement = async (user: User) => {
+    setSelectedUserForDiagnosis(user);
+    setDiagnosisCountForm({ maxCount: user.maxDiagnosisCount, resetCount: false });
+    setDiagnosisLoading(true);
+    setShowDiagnosisModal(true);
+    
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}/diagnoses`);
+      if (res.ok) {
+        const data = await res.json();
+        setDiagnosisHistory(data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch diagnosis history:', err);
+    } finally {
+      setDiagnosisLoading(false);
+    }
+  };
+
+  const handleUpdateDiagnosisCount = async () => {
+    if (!selectedUserForDiagnosis) return;
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/admin/users/${selectedUserForDiagnosis.id}/diagnosis-count`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          maxDiagnosisCount: diagnosisCountForm.maxCount,
+          resetCount: diagnosisCountForm.resetCount,
+        }),
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setUsers(users.map(u => 
+          u.id === selectedUserForDiagnosis.id ? { ...u, ...updated } : u
+        ));
+        setShowDiagnosisModal(false);
+      }
+    } catch (err) {
+      console.error('Failed to update diagnosis count:', err);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeleteDiagnosis = async (reportId: string) => {
+    if (!confirm('정말 이 진단 기록을 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/admin/reports/${reportId}`, { method: 'DELETE' });
+      if (res.ok) {
+        setDiagnosisHistory(diagnosisHistory.filter(d => d.id !== reportId));
+      }
+    } catch (err) {
+      console.error('Failed to delete diagnosis:', err);
+    }
+  };
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -200,6 +275,7 @@ export default function UsersPage() {
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">사용자</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">역할</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">플랜</th>
+              <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">진단 횟수</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">상태</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">로그인</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">가입일</th>
@@ -243,6 +319,15 @@ export default function UsersPage() {
                   <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getPlanBadge(user.planType || 'FREE')}`}>
                     {user.planType || 'FREE'}
                   </span>
+                </td>
+                <td className="px-4 py-4">
+                  <button
+                    onClick={() => openDiagnosisManagement(user)}
+                    className="inline-flex items-center gap-1 rounded-lg bg-cyan-900/30 px-2 py-1 text-xs text-cyan-400 hover:bg-cyan-900/50"
+                  >
+                    <Activity className="h-3 w-3" />
+                    {user.diagnosisCount || 0} / {user.maxDiagnosisCount || 1}
+                  </button>
                 </td>
                 <td className="px-4 py-4">
                   <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getStatusBadge(user.status, user.isActive)}`}>
@@ -368,6 +453,118 @@ export default function UsersPage() {
                   <><Edit3 className="h-4 w-4" /> 저장</>
                 )}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showDiagnosisModal && selectedUserForDiagnosis && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-4xl rounded-xl border border-slate-700 bg-slate-900 p-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-xl font-bold text-white">진단 관리</h2>
+                <p className="text-sm text-slate-400">{selectedUserForDiagnosis.name || selectedUserForDiagnosis.email}</p>
+              </div>
+              <button onClick={() => setShowDiagnosisModal(false)} className="text-slate-400 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* 진단 횟수 설정 */}
+            <div className="rounded-lg border border-slate-700 bg-slate-800/50 p-4 mb-6">
+              <h3 className="text-sm font-medium text-white mb-3 flex items-center gap-2">
+                <RotateCcw className="h-4 w-4 text-cyan-400" />
+                진단 횟수 설정
+              </h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs text-slate-400">월간 최대 진단 횟수</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={diagnosisCountForm.maxCount}
+                    onChange={(e) => setDiagnosisCountForm(f => ({ ...f, maxCount: parseInt(e.target.value) || 1 }))}
+                    className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-cyan-500 outline-none"
+                  />
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="flex-1">
+                    <label className="text-xs text-slate-400">현재 사용량</label>
+                    <p className="mt-1 text-lg font-bold text-cyan-400">{selectedUserForDiagnosis.diagnosisCount}회</p>
+                  </div>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={diagnosisCountForm.resetCount}
+                      onChange={(e) => setDiagnosisCountForm(f => ({ ...f, resetCount: e.target.checked }))}
+                      className="rounded border-slate-700 bg-slate-800 text-cyan-600"
+                    />
+                    <span className="text-sm text-slate-300">초기화</span>
+                  </label>
+                </div>
+              </div>
+              <div className="mt-4 flex justify-end">
+                <button
+                  onClick={handleUpdateDiagnosisCount}
+                  disabled={saving}
+                  className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
+                >
+                  {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
+                  설정 저장
+                </button>
+              </div>
+            </div>
+
+            {/* 진단 이력 */}
+            <div>
+              <h3 className="text-sm font-medium text-white mb-3 flex items-center gap-2">
+                <Activity className="h-4 w-4 text-cyan-400" />
+                진단 이력 ({diagnosisHistory.length}건)
+              </h3>
+              {diagnosisLoading ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="h-6 w-6 animate-spin text-cyan-500" />
+                </div>
+              ) : diagnosisHistory.length > 0 ? (
+                <div className="space-y-2 max-h-[300px] overflow-y-auto">
+                  {diagnosisHistory.map((report) => (
+                    <div key={report.id} className="flex items-center justify-between p-3 rounded-lg border border-slate-700 bg-slate-800/30">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-2 h-2 rounded-full ${report.status === 'COMPLETED' ? 'bg-green-500' : 'bg-yellow-500'}`} />
+                        <div>
+                          <p className="text-sm font-medium text-white">{report.title || '제목 없음'}</p>
+                          <p className="text-xs text-slate-500">
+                            {new Date(report.createdAt).toLocaleString('ko-KR')}
+                            {report.score !== null && <span className="ml-2 text-cyan-400">점수: {report.score}</span>}
+                            {report.riskLevel && <span className={`ml-2 px-1.5 py-0.5 rounded text-xs ${report.riskLevel === 'CRITICAL' ? 'bg-red-900/50 text-red-400' : report.riskLevel === 'HIGH' ? 'bg-orange-900/50 text-orange-400' : 'bg-yellow-900/50 text-yellow-400'}`}>{report.riskLevel}</span>}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => window.open(`/dashboard?report=${report.id}`, '_blank')}
+                          className="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-cyan-400 hover:bg-slate-700"
+                          title="상세 보기"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteDiagnosis(report.id)}
+                          className="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-red-400 hover:bg-red-900/20"
+                          title="삭제"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="py-8 text-center text-slate-500 border border-dashed border-slate-700 rounded-lg">
+                  진단 이력이 없습니다
+                </div>
+              )}
             </div>
           </div>
         </div>

@@ -11,8 +11,21 @@ import {
   XCircle, 
   Loader2, 
   Search,
-  Calendar
+  Calendar,
+  History,
+  Eye,
+  Clock
 } from 'lucide-react';
+
+interface PolicyHistory {
+  id: string;
+  version: number;
+  title: string;
+  content: string;
+  changeNote: string | null;
+  createdBy: string | null;
+  createdAt: string;
+}
 
 interface Policy {
   id: string;
@@ -25,14 +38,20 @@ interface Policy {
   publishEndAt: string | null;
   createdAt: string;
   updatedAt: string;
+  history?: PolicyHistory[];
 }
 
 export default function PoliciesPage() {
   const [policies, setPolicies] = useState<Policy[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [editingPolicy, setEditingPolicy] = useState<Policy | null>(null);
+  const [selectedPolicyHistory, setSelectedPolicyHistory] = useState<PolicyHistory[]>([]);
+  const [selectedPolicyContent, setSelectedPolicyContent] = useState('');
+  const [selectedPolicyTitle, setSelectedPolicyTitle] = useState('');
+  const [viewingVersion, setViewingVersion] = useState<number | null>(null);
   const [form, setForm] = useState({
     title: '',
     type: 'TERMS',
@@ -40,6 +59,7 @@ export default function PoliciesPage() {
     isActive: false,
     publishStartAt: '',
     publishEndAt: '',
+    changeNote: '',
   });
 
   useEffect(() => {
@@ -69,6 +89,7 @@ export default function PoliciesPage() {
       isActive: false,
       publishStartAt: '',
       publishEndAt: '',
+      changeNote: '',
     });
     setShowModal(true);
   };
@@ -82,6 +103,7 @@ export default function PoliciesPage() {
       isActive: policy.isActive,
       publishStartAt: policy.publishStartAt ? new Date(policy.publishStartAt).toISOString().slice(0, 16) : '',
       publishEndAt: policy.publishEndAt ? new Date(policy.publishEndAt).toISOString().slice(0, 16) : '',
+      changeNote: '',
     });
     setShowModal(true);
   };
@@ -89,18 +111,28 @@ export default function PoliciesPage() {
   const handleSave = async () => {
     setSaving(true);
     try {
+      const payload = {
+        title: form.title,
+        type: form.type,
+        content: form.content,
+        isActive: form.isActive,
+        publishStartAt: form.publishStartAt || null,
+        publishEndAt: form.publishEndAt || null,
+        changeNote: form.changeNote || null,
+      };
+      
       if (editingPolicy) {
         const res = await fetch(`/api/admin/policies/${editingPolicy.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(form),
+          body: JSON.stringify(payload),
         });
         if (res.ok) await fetchPolicies();
       } else {
         const res = await fetch('/api/admin/policies', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(form),
+          body: JSON.stringify(payload),
         });
         if (res.ok) await fetchPolicies();
       }
@@ -120,6 +152,27 @@ export default function PoliciesPage() {
     } catch (err) {
       console.error('Delete failed:', err);
     }
+  };
+
+  const openHistory = async (policy: Policy) => {
+    try {
+      const res = await fetch(`/api/admin/policies/${policy.id}/history`);
+      if (res.ok) {
+        const history = await res.json();
+        setSelectedPolicyHistory(history);
+        setSelectedPolicyTitle(policy.title);
+        setSelectedPolicyContent(policy.content);
+        setViewingVersion(policy.version);
+        setShowHistoryModal(true);
+      }
+    } catch (err) {
+      console.error('Failed to fetch history:', err);
+    }
+  };
+
+  const handleVersionChange = (version: number, historyItem: PolicyHistory) => {
+    setViewingVersion(version);
+    setSelectedPolicyContent(historyItem.content || '');
   };
 
   const getStatusBadge = (policy: Policy) => {
@@ -171,6 +224,9 @@ export default function PoliciesPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <button onClick={() => openHistory(policy)} className="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-cyan-400 hover:bg-cyan-900/20" title="이력 보기">
+                <History className="h-4 w-4" />
+              </button>
               <button onClick={() => openEdit(policy)} className="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700"><Edit className="h-4 w-4" /></button>
               <button onClick={() => handleDelete(policy.id)} className="p-2 rounded-lg bg-slate-800 text-slate-400 hover:text-red-400 hover:bg-red-900/20"><Trash2 className="h-4 w-4" /></button>
             </div>
@@ -213,6 +269,10 @@ export default function PoliciesPage() {
                 <input type="checkbox" id="isActive" checked={form.isActive} onChange={e => setForm(f => ({ ...f, isActive: e.target.checked }))} className="rounded border-slate-700 bg-slate-800 text-cyan-600 focus:ring-cyan-500" />
                 <label htmlFor="isActive" className="text-sm text-slate-300">즉시 활성화 (기존 동일 유형 정책은 비활성화됩니다)</label>
               </div>
+              <div className="space-y-1">
+                <label className="text-sm text-slate-400">변경 사항 메모 (이력 저장용)</label>
+                <input type="text" value={form.changeNote} onChange={e => setForm(f => ({ ...f, changeNote: e.target.value }))} className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-cyan-500 outline-none" placeholder="예: 개인정보처리방침 수정, 연락처 변경" />
+              </div>
               <div className="space-y-1 flex-1 flex flex-col">
                 <label className="text-sm text-slate-400">내용 (Markdown 지원)</label>
                 <textarea value={form.content} onChange={e => setForm(f => ({ ...f, content: e.target.value }))} className="flex-1 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-cyan-500 outline-none font-mono min-h-[300px]" placeholder="약관 내용을 입력하세요..." />
@@ -224,6 +284,58 @@ export default function PoliciesPage() {
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 저장 및 발행
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showHistoryModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-4xl rounded-xl border border-slate-700 bg-slate-900 p-6 max-h-[90vh] overflow-y-auto flex flex-col">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-white">버전 이력 - {selectedPolicyTitle}</h2>
+              <button onClick={() => setShowHistoryModal(false)} className="text-slate-400 hover:text-white">
+                <XCircle className="h-5 w-5" />
+              </button>
+            </div>
+            
+            <div className="grid grid-cols-4 gap-4 flex-1">
+              {/* 버전 목록 */}
+              <div className="col-span-1 space-y-2">
+                <h3 className="text-sm font-medium text-slate-400 mb-3">버전 목록</h3>
+                <button
+                  onClick={() => { setViewingVersion(selectedPolicyHistory.length + 1); setSelectedPolicyContent(editingPolicy?.content || ''); }}
+                  className={`w-full text-left p-3 rounded-lg border ${viewingVersion === selectedPolicyHistory.length + 1 ? 'border-cyan-500 bg-cyan-900/20' : 'border-slate-700 bg-slate-800'}`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium text-white">현재 버전</span>
+                    <span className="text-xs text-cyan-400">v{selectedPolicyHistory.length + 1}</span>
+                  </div>
+                  <div className="text-xs text-slate-500 mt-1">{new Date(editingPolicy?.updatedAt || new Date()).toLocaleDateString()}</div>
+                </button>
+                {selectedPolicyHistory.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    onClick={() => handleVersionChange(item.version, item)}
+                    className={`w-full text-left p-3 rounded-lg border ${viewingVersion === item.version ? 'border-cyan-500 bg-cyan-900/20' : 'border-slate-700 bg-slate-800'}`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-medium text-white">버전 {item.version}</span>
+                      <span className="text-xs text-slate-500">v{item.version}</span>
+                    </div>
+                    <div className="text-xs text-slate-500 mt-1">{new Date(item.createdAt).toLocaleDateString()}</div>
+                    {item.changeNote && <div className="text-xs text-cyan-400 mt-1 truncate">{item.changeNote}</div>}
+                  </button>
+                ))}
+              </div>
+              
+              {/* 내용 미리보기 */}
+              <div className="col-span-3">
+                <h3 className="text-sm font-medium text-slate-400 mb-3">미리보기 (v{viewingVersion})</h3>
+                <div className="rounded-lg border border-slate-700 bg-slate-800 p-4 h-[400px] overflow-y-auto">
+                  <pre className="text-sm text-slate-300 whitespace-pre-wrap font-mono">{selectedPolicyContent || '내용이 없습니다'}</pre>
+                </div>
+              </div>
             </div>
           </div>
         </div>

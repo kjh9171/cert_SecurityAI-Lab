@@ -28,6 +28,8 @@ export async function GET() {
         planType: true,
         isActive: true,
         loginCount: true,
+        diagnosisCount: true,
+        maxDiagnosisCount: true,
         createdAt: true,
         lastLoginAt: true,
       },

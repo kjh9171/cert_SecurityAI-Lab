@@ -6,8 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import {
   Shield, Server, FileText, CheckCircle, ArrowRight, Lock, Brain, FileCheck,
-  Loader2, CreditCard, MessageSquare, X, Mail, User, Zap, BarChart3,
-  Clock, DollarSign, Database, TrendingUp, Award,
+  Loader2, MessageSquare, X, Mail, User, Zap,
+  Clock, DollarSign, Database, TrendingUp, Award, Download, AlertTriangle,
 } from 'lucide-react';
 import NoticeTicker from '@/components/NoticeTicker';
 
@@ -96,6 +96,7 @@ const workflowSteps = [
     subtitle: '다운로드하고 진단대상(서버)에 업로드하세요',
     description: 'KISA 기술적 취약점 가이드를 준수하는 최적화 스크립트를 서버에서 바로 실행합니다.',
     icon: Server,
+    detail: '다운로드한 스크립트를 진단 대상 서버에 업로드 후 실행하세요. 클릭 한 번으로 자동 진단이 시작됩니다.',
   },
   {
     step: '02',
@@ -103,13 +104,50 @@ const workflowSteps = [
     subtitle: '진단한 결과파일을 서비스에 업로드 후 AI에게 맡기세요',
     description: '생성된 진단 파일을 업로드하면 AI가 수천 줄의 로그 중 핵심 취약점만 골라 분류합니다.',
     icon: FileText,
+    detail: '서버에서 생성된 로그 파일을 서비스에 업로드하면 AI가 자동으로 분석하여 취약점을 분류합니다.',
   },
   {
     step: '03',
     title: '보고서 확인',
     subtitle: '인증 준비 끝',
-    description: '분석 보고서(분석요약, 진단대상별 상세분석결과, 매트릭스, 차트 등)와 함께 제공되는 ISMS-P 매핑 데이터를 통해 인증 문서 작성 시간을 80% 이상 단축하세요.',
+    description: '분석 보고서(분석요약(총평), 진단대상별 상세분석결과, 진단대상별 매트릭스, 차트 등)와 함께 제공되는 ISMS-P 매핑 데이터를 통해 인증 문서 작성 시간을 80% 이상 단축하세요.',
     icon: Shield,
+    detail: '완성된 보고서를 PDF로 다운로드하여 경영진에게 보고하거나 인증 신청서에 활용하세요.',
+  },
+];
+
+const sampleFindings = [
+  {
+    id: '1',
+    title: 'root 계정 SSH 원격 접속 허용',
+    severity: 'CRITICAL',
+    description: 'SSH 설정에서 root 계정의 원격 접속이 허용되어 있습니다.',
+    remediation: 'SSH 설정 파일(/etc/ssh/sshd_config)에서 "PermitRootLogin no"로 변경 후 sshd 재시작',
+    category: '접근통제',
+  },
+  {
+    id: '2',
+    title: '비밀번호 최소 길이 미충족',
+    severity: 'HIGH',
+    description: '시스템 비밀번호 정책이 강화되어 있지 않습니다.',
+    remediation: '/etc/login.defs에서 PASS_MIN_LEN을 8 이상으로 설정',
+    category: '암호화',
+  },
+  {
+    id: '3',
+    title: '불필요한 서비스 실행',
+    severity: 'MEDIUM',
+    description: '불필요한 네트워크 서비스가 실행 중입니다.',
+    remediation: '불필요한 서비스 종료 및 시작 시 자동 실행 제거',
+    category: '시스템운영',
+  },
+  {
+    id: '4',
+    title: '보안 패치 미적용',
+    severity: 'HIGH',
+    description: '시스템에 최신 보안 패치가 적용되어 있지 않습니다.',
+    remediation: 'apt-get update && apt-get upgrade 또는 yum update 실행',
+    category: '취약점관리',
   },
 ];
 
@@ -266,10 +304,10 @@ export default function LandingPage() {
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-slate-800 bg-slate-950/80 backdrop-blur-md">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
-            <Link href="/" className="flex items-center gap-2">
-              <Shield className="h-8 w-8 text-cyan-500" />
-              <span className="text-xl font-bold text-white">Ailly</span>
-            </Link>
+          <Link href="/" className="flex items-center gap-2">
+            <Shield className="h-8 w-8 text-cyan-500" />
+            <span className="text-xl font-bold text-white">Ailly (에일리)</span>
+          </Link>
           <nav className="hidden md:flex items-center gap-8">
             <Link href="/demo" className="text-slate-300 hover:text-cyan-400 transition-colors">
               진단 체험
@@ -324,14 +362,14 @@ export default function LandingPage() {
               <span>KISA 기술적 취약점 가이드 100% 준수</span>
             </div>
             <h1 className="mb-6 text-4xl font-bold tracking-tight text-white md:text-6xl lg:text-7xl">
-              보안 인증의 복잡함, <br/>
+              중소기업·1인 기업을 위한 <br/>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
-                AI가 해결해 드립니다
+                AI 보안의 새로운 기준
               </span>
             </h1>
             <p className="mb-10 text-lg text-slate-400 max-w-2xl mx-auto">
-              KISA 가이드 기반 자동 진단부터 AI 보고서 생성까지, <br/>
-              정보보호 공시와 인증 준비 시간을 80% 이상 단축하세요.
+              보안 지식 없이도 완벽한 인증 준비, AI가 알아서 가이드합니다.<br/>
+              서버 진단부터 ISMS-P 인증 준비까지, AI로 자동화하세요.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
@@ -348,8 +386,8 @@ export default function LandingPage() {
                 가이드 문서 보기
               </Link>
               <Link
-                href="/register"
-                className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-500 text-white px-8 py-4 rounded-xl font-semibold transition-all hover:shadow-lg hover:shadow-green-500/25"
+                href="/demo"
+                className="inline-flex items-center gap-2 border border-green-700 hover:border-green-500 text-green-400 hover:text-white px-6 py-4 rounded-xl font-medium transition-colors"
               >
                 진단 체험하기
               </Link>
@@ -371,7 +409,7 @@ export default function LandingPage() {
                 key={index}
                 className="group rounded-xl border border-slate-800 bg-slate-900/30 p-8 transition-all hover:border-slate-700 hover:bg-slate-900/50"
               >
-                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl border ${item.bgClass}">
+                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl border border-slate-700 bg-slate-900/50">
                   <item.icon className={`h-7 w-7 ${item.iconClass}`} />
                 </div>
                 <h3 className="mb-3 text-xl font-semibold text-white">{item.title}</h3>
@@ -424,7 +462,6 @@ export default function LandingPage() {
             <p className="mt-4 text-slate-400">데이터의 공신력과 보안을 최우선으로 합니다</p>
           </div>
 
-          {/* Trust Badges */}
           <div className="grid gap-6 md:grid-cols-3 mb-8">
             {trustBadges.map((badge, index) => (
               <div
@@ -442,7 +479,6 @@ export default function LandingPage() {
             ))}
           </div>
 
-          {/* Comparison Table */}
           <div className="max-w-3xl mx-auto mt-8">
             <h3 className="text-center text-lg font-semibold text-white mb-6">기존 방식 vs Ailly (에일리)</h3>
             <div className="grid grid-cols-2 gap-4">
@@ -485,6 +521,180 @@ export default function LandingPage() {
                     <span>누구나 가능</span>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Diagnosis Results Preview Section */}
+      <section className="py-20 bg-slate-900/30">
+        <div className="container mx-auto px-4">
+          <div className="mb-12 text-center">
+            <h2 className="text-3xl font-bold text-white md:text-4xl">AI 분석 보고서 미리보기</h2>
+            <p className="mt-4 text-slate-400">자동화된 보안 진단과 AI 분석으로 인증 준비를半功倍하세요</p>
+          </div>
+          <div className="max-w-5xl mx-auto">
+            {/* Dashboard Preview */}
+            <div className="grid gap-6 md:grid-cols-2 mb-8">
+              {/* Security Score Card */}
+              <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-white">보안 점수</h3>
+                  <Shield className="h-5 w-5 text-cyan-400" />
+                </div>
+                <div className="relative flex items-center justify-center">
+                  <svg className="w-36 h-36" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="#1e293b" strokeWidth="12" />
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="url(#scoreGradient)" strokeWidth="12" strokeLinecap="round" strokeDasharray="339.292" strokeDashoffset="67.858" transform="rotate(-90 60 60)" />
+                    <defs>
+                      <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#22d3ee" />
+                        <stop offset="100%" stopColor="#3b82f6" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div className="absolute flex flex-col items-center">
+                    <span className="text-4xl font-bold text-white">80</span>
+                    <span className="text-sm text-slate-400">/ 100</span>
+                  </div>
+                </div>
+                <p className="text-center text-sm text-slate-400 mt-4">양호 - 정기적인 보안 업데이트 필요</p>
+              </div>
+
+              {/* Severity Distribution */}
+              <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-white">취약점 심각도 분포</h3>
+                  <AlertTriangle className="h-5 w-5 text-cyan-400" />
+                </div>
+                <div className="space-y-4">
+                  {[
+                    { level: 'CRITICAL', count: 2, color: 'bg-red-500', width: '40%' },
+                    { level: 'HIGH', count: 4, color: 'bg-orange-500', width: '60%' },
+                    { level: 'MEDIUM', count: 6, color: 'bg-yellow-500', width: '75%' },
+                    { level: 'LOW', count: 8, color: 'bg-blue-500', width: '100%' },
+                  ].map((item) => (
+                    <div key={item.level} className="flex items-center gap-3">
+                      <span className={`w-16 text-xs font-medium px-2 py-1 rounded ${item.level === 'CRITICAL' ? 'bg-red-900/50 text-red-400' : item.level === 'HIGH' ? 'bg-orange-900/50 text-orange-400' : item.level === 'MEDIUM' ? 'bg-yellow-900/50 text-yellow-400' : 'bg-blue-900/50 text-blue-400'}`}>
+                        {item.level}
+                      </span>
+                      <div className="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div className={`h-full ${item.color} rounded-full`} style={{ width: item.width }} />
+                      </div>
+                      <span className="text-sm text-slate-400 w-6">{item.count}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-center text-sm text-slate-400 mt-4">총 20개 취약점 발견</p>
+              </div>
+            </div>
+
+            {/* Category Overview */}
+            <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6 mb-8">
+              <div className="flex items-center gap-3 mb-6">
+                <FileCheck className="h-6 w-6 text-cyan-400" />
+                <h3 className="text-lg font-semibold text-white">카테고리별 취약점 현황</h3>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {[
+                  { category: '접근통제', count: 5, icon: Lock },
+                  { category: '취약점관리', count: 4, icon: Shield },
+                  { category: '암호화', count: 3, icon: Zap },
+                  { category: '시스템운영', count: 8, icon: Server },
+                ].map((item) => (
+                  <div key={item.category} className="flex items-center gap-3 p-3 rounded-lg bg-slate-800/30">
+                    <item.icon className="h-5 w-5 text-cyan-400" />
+                    <div>
+                      <p className="text-sm text-slate-400">{item.category}</p>
+                      <p className="text-lg font-bold text-white">{item.count}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* ISMS-P Mapping Preview */}
+            <div className="rounded-xl border border-green-800/30 bg-green-950/20 p-6 mb-8">
+              <div className="flex items-center gap-3 mb-4">
+                <FileCheck className="h-6 w-6 text-green-400" />
+                <h3 className="text-lg font-semibold text-white">ISMS-P 자동 매핑</h3>
+              </div>
+              <div className="grid gap-3 md:grid-cols-3">
+                {[
+                  { control: '접근통제', items: '5항목 매핑됨', status: '완료' },
+                  { control: '취약점관리', items: '4항목 매핑됨', status: '완료' },
+                  { control: '암호화', items: '3항목 매핑됨', status: '완료' },
+                ].map((item, i) => (
+                  <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-slate-900/50">
+                    <div>
+                      <p className="text-sm font-medium text-white">{item.control}</p>
+                      <p className="text-xs text-slate-400">{item.items}</p>
+                    </div>
+                    <CheckCircle className="h-5 w-5 text-green-400" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Sample Findings */}
+            <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6 mb-6">
+              <div className="flex items-center gap-3 mb-6">
+                <AlertTriangle className="h-6 w-6 text-cyan-400" />
+                <h3 className="text-lg font-semibold text-white">주요 취약점 발견 예시</h3>
+              </div>
+              <div className="space-y-4">
+                {sampleFindings.map((finding) => (
+                  <div
+                    key={finding.id}
+                    className="rounded-lg border border-slate-700 bg-slate-800/30 p-4"
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                          finding.severity === 'CRITICAL' ? 'bg-red-900/50 text-red-400' :
+                          finding.severity === 'HIGH' ? 'bg-orange-900/50 text-orange-400' :
+                          finding.severity === 'MEDIUM' ? 'bg-yellow-900/50 text-yellow-400' :
+                          'bg-slate-700 text-slate-400'
+                        }`}>
+                          {finding.severity}
+                        </span>
+                        <span className="text-xs text-slate-500 px-2 py-0.5 rounded bg-slate-800">{finding.category}</span>
+                        <h4 className="font-medium text-white">{finding.title}</h4>
+                      </div>
+                    </div>
+                    <p className="text-sm text-slate-400 mb-3">{finding.description}</p>
+                    <div className="rounded bg-slate-800/50 p-3">
+                      <p className="text-xs text-slate-400">
+                        <span className="text-cyan-400 font-medium">권고 조치:</span> {finding.remediation}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* PDF Download CTA */}
+            <div className="rounded-xl border border-cyan-800/30 bg-cyan-950/20 p-8 text-center">
+              <Download className="h-12 w-12 text-cyan-400 mx-auto mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">완전한 보고서를 PDF로 다운로드</h3>
+              <p className="text-sm text-slate-400 mb-6 max-w-lg mx-auto">
+                AI가 생성한 상세 분석 보고서(분석요약, 취약점 상세, ISMS-P 매핑 데이터)를 PDF로 받아 경영진에게 보고하거나 인증 신청서에 활용하세요.
+              </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <Link
+                  href="/demo"
+                  className="inline-flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-6 py-3 rounded-lg font-medium transition-colors"
+                >
+                  <Download className="h-4 w-4" />
+                  보고서 PDF 다운로드
+                </Link>
+                <Link
+                  href="/register"
+                  className="inline-flex items-center gap-2 border border-slate-700 hover:border-cyan-500 text-slate-300 hover:text-white px-6 py-3 rounded-lg font-medium transition-colors"
+                >
+                  무료 진단 시작하기
+                </Link>
               </div>
             </div>
           </div>
@@ -602,11 +812,11 @@ export default function LandingPage() {
           <div className="grid gap-8 md:grid-cols-4">
             <div>
               <div className="flex items-center gap-2">
-              <Shield className="h-6 w-6 text-cyan-500" />
-              <span className="text-lg font-bold text-white">Ailly</span>
-            </div>
+                <Shield className="h-6 w-6 text-cyan-500" />
+                <span className="text-lg font-bold text-white">Ailly (에일리)</span>
+              </div>
               <p className="mt-4 text-sm text-slate-400">
-                중소기업 보안 진단 플랫폼
+               中小企业·1인 기업을 위한 AI 보안 플랫폼
               </p>
             </div>
             <div>
