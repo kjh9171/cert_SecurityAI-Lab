@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
@@ -8,15 +8,17 @@ export const dynamic = 'force-dynamic';
  * GET /api/scripts/download/[scriptId]
  * 사용자에게 스크립트를 다운로드할 수 있는 URL 또는 파일을 제공합니다.
  */
-export async function GET(request: Request) {
+export async function GET(
+  request: NextRequest,
+  { params }: { params: { scriptId: string } }
+) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ error: '인증 필요' }, { status: 401 });
     }
 
-    const { params } = request.nextUrl;
-    const scriptId = params.scriptId;
+    const { scriptId } = params;
 
     if (!scriptId) {
       return NextResponse.json({ error: '스크립트 ID가 필요합니다' }, { status: 400 });
