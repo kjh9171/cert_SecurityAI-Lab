@@ -9,7 +9,7 @@ import {
 import {
   LayoutDashboard, FilePlus, History, Save, Target, TrendingUp, AlertTriangle,
   CheckCircle2, Calendar, ChevronRight, Trash2, BarChart3, RadarIcon, Activity,
-  ArrowUpRight, ArrowDownRight, Minus, Shield, Edit3, X, Loader2, Search,
+  ArrowUpRight, ArrowDownRight, Minus, Shield, Edit3, X, Loader2, Search, Lock,
 } from 'lucide-react';
 
 interface GapItem {
@@ -56,7 +56,9 @@ const CONTROL_AREAS = [
 ];
 
 export default function GapAnalysisPage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+  const userPlan = (session?.user as any)?.plan || 'FREE';
+  const isPremium = userPlan === 'PREMIUM';
   const [activeTab, setActiveTab] = useState('dashboard');
   const [items, setItems] = useState<GapItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -167,6 +169,23 @@ export default function GapAnalysisPage() {
       <div className="grid gap-6 md:grid-cols-3">{[...Array(3)].map((_, i) => <div key={i} className="h-32 animate-pulse rounded-xl bg-slate-800" />)}</div>
     </div>
   );
+
+  if (!isPremium) {
+    return (
+      <div className="flex min-h-[400px] items-center justify-center">
+        <div className="text-center">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-yellow-500/10">
+            <Lock className="h-8 w-8 text-yellow-500" />
+          </div>
+          <h2 className="mb-2 text-xl font-bold text-white">PREMIUM 전용 기능</h2>
+          <p className="mb-6 text-slate-400">갭 분석 및 운영명세서 관리는 PREMIUM 플랜에서만 사용 가능합니다.</p>
+          <a href="/billing" className="inline-flex items-center gap-2 rounded-lg bg-cyan-600 px-6 py-3 font-medium text-white hover:bg-cyan-500">
+            플랜升级하기 <ArrowUpRight className="h-4 w-4" />
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

@@ -44,18 +44,13 @@ export async function POST(request: Request) {
 
     if (!user) return NextResponse.json({ error: '사용자 없음' }, { status: 404 });
 
-    // FREE 플랜 월 1회 제한
+    // FREE 플랜 1회 제한
     if (user.planType === 'FREE') {
-      const thisMonth = new Date();
-      thisMonth.setDate(1);
       const count = await prisma.auditReport.count({
-        where: { 
-          userId: user.id, 
-          createdAt: { gte: thisMonth } 
-        },
+        where: { userId: user.id },
       });
       if (count >= 1) {
-        return NextResponse.json({ error: 'FREE 플랜은 월 1회만 진단 가능합니다' }, { status: 403 });
+        return NextResponse.json({ error: 'FREE 플랜은 총 1회만 진단 가능합니다' }, { status: 403 });
       }
     }
 

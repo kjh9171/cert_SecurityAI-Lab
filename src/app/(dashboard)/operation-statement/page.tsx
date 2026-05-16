@@ -5,7 +5,7 @@ import {
   Shield, Target, CheckCircle, AlertTriangle, Activity, FileCheck, User,
   Clock, RefreshCw, Save, Loader2, Search, Edit3, FileText, X, ChevronDown, ChevronUp,
   BarChart3, PieChart, TrendingUp, ClipboardCheck, Download, Upload, Trash2, Plus,
-  FolderOpen, Calendar, Eye,
+  FolderOpen, Calendar, Eye, Lock, ArrowUpRight,
 } from 'lucide-react';
 
 interface Statement {
@@ -40,6 +40,8 @@ const CERT_TYPES = ['ISMS', 'ISMS-P', 'ISMS&ISMS-P'];
 
 export default function OperationStatementPage() {
   const { data: session } = useSession();
+  const userPlan = (session?.user as any)?.plan || 'FREE';
+  const isPremium = userPlan === 'PREMIUM';
   const [statements, setStatements] = useState<Statement[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
@@ -190,6 +192,23 @@ export default function OperationStatementPage() {
       <div className="grid gap-4 md:grid-cols-4">{[...Array(4)].map((_, i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-slate-800" />)}</div>
     </div>
   );
+
+  if (!isPremium) {
+    return (
+      <div className="flex min-h-[400px] items-center justify-center">
+        <div className="text-center">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-yellow-500/10">
+            <Lock className="h-8 w-8 text-yellow-500" />
+          </div>
+          <h2 className="mb-2 text-xl font-bold text-white">PREMIUM 전용 기능</h2>
+          <p className="mb-6 text-slate-400">갭 분석 및 운영명세서 관리는 PREMIUM 플랜에서만 사용 가능합니다.</p>
+          <a href="/billing" className="inline-flex items-center gap-2 rounded-lg bg-cyan-600 px-6 py-3 font-medium text-white hover:bg-cyan-500">
+            플랜 업그레이드하기 <ArrowUpRight className="h-4 w-4" />
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 p-6">

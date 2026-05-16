@@ -30,21 +30,21 @@ const plans = [
   {
     name: 'FREE',
     price: '무료',
-    description: '서버 진단 월 1회, 샘플 보고서 열람',
-    features: ['서버 진단 월 1회', '샘플 보고서 열람', '기본 대시보드'],
+    description: '서버 진단 1회, 진단 결과 보고서 1회, 기본 대시보드',
+    features: ['서버 진단 1회', '진단 결과 보고서 1회', '기본 대시보드'],
   },
   {
     name: 'STANDARD',
     price: '$69/월 (₩99,000/월)',
-    description: '무제한 서버 진단, AI 분석, PDF 보고서',
-    features: ['무제한 서버 진단', 'AI 분석 보고서', 'PDF 보고서 생성', '이메일 알림', 'ISMS-P 매핑'],
+    description: '서버 진단 무제한, AI 분석 보고서, PDF 보고서, ISMS-P 통제항목 매핑',
+    features: ['서버 진단 무제한', 'AI 분석 보고서 (무제한)', 'PDF 보고서 생성', 'ISMS-P 통제항목 매핑'],
     recommended: true,
   },
   {
     name: 'PREMIUM',
     price: '$499/월 (₩690,000/월)',
-    description: 'STANDARD 전체 + ISMS-P 문서 자동화',
-    features: ['STANDARD 전체 기능', 'ISMS-P 문서 자동화', '갭 분석 보고서', '운영명세서', '전담 컨설턴트'],
+    description: 'STANDARD 전체 기능 + 갭 분석 및 운영명세서 관리 + 보안관리 및 운영 전담 컨설턴트',
+    features: ['STANDARD 전체 기능', '갭 분석 및 운영명세서 관리', '보안관리 및 운영 전담 컨설턴트'],
   },
 ];
 
