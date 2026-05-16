@@ -399,7 +399,6 @@ export default function LandingPage() {
         <div className="container mx-auto px-4">
           <div className="mb-12 text-center">
             <h2 className="text-3xl font-bold text-white md:text-4xl">핵심 가치</h2>
-            <p className="mt-4 text-slate-400">사용자에게 주는 '이익'을 강조합니다.</p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {coreValues.map((item, index) => (
