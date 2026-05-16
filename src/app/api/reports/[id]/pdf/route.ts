@@ -29,6 +29,10 @@ export async function GET(
       return NextResponse.json({ error: '접근 권한이 없습니다.' }, { status: 403 })
     }
 
+    const { searchParams } = new URL(request.url)
+    const langParam = searchParams.get('lang')
+    const lang = (langParam === 'en' ? 'en' : 'ko') as 'ko' | 'en'
+
     const userName = report.user?.name || report.user?.email || '사용자'
     const companyName = report.user?.email?.split('@')[1] || '개인'
     const serverType = report.assetType || report.originalFilename || 'Unknown'
@@ -68,15 +72,16 @@ export async function GET(
         recommendations,
         technicalDetails: results.technicalDetails,
         aiAnalysis: results.executiveSummary?.topRisk || undefined,
+        lang,
       }
 
-      const pdfBuffer = await renderToBuffer(AuditReportPDF({ data: reportData }))
+      const pdfBuffer = await renderToBuffer(AuditReportPDF({ data: reportData as any }))
       const uint8Array = new Uint8Array(pdfBuffer)
 
       return new NextResponse(uint8Array, {
         headers: {
           'Content-Type': 'application/pdf',
-          'Content-Disposition': `attachment; filename="CERTLAB_AI_Report_${reportId}.pdf"`,
+          'Content-Disposition': `attachment; filename="CERTLAB_AI_Report_${lang}_${reportId}.pdf"`,
         },
       })
     }
@@ -123,15 +128,16 @@ export async function GET(
         },
       })),
       aiAnalysis: report.summary || undefined,
+      lang,
     }
 
-    const pdfBuffer = await renderToBuffer(AuditReportPDF({ data: reportData }))
+    const pdfBuffer = await renderToBuffer(AuditReportPDF({ data: reportData as any }))
     const uint8Array = new Uint8Array(pdfBuffer)
 
     return new NextResponse(uint8Array, {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="CERTLAB_AI_Report_${reportId}.pdf"`,
+        'Content-Disposition': `attachment; filename="CERTLAB_AI_Report_${lang}_${reportId}.pdf"`,
       },
     })
   } catch (error) {

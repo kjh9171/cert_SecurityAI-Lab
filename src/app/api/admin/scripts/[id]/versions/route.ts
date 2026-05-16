@@ -4,8 +4,32 @@ import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
-// POST: 스크립트 버전 생성 (업데이트)
-export async function POST(request: Request) {
+export async function GET(
+  request: Request,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await auth();
+    if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
+      return NextResponse.json({ error: '권한 없음' }, { status: 403 });
+    }
+
+    const versions = await prisma.scriptVersion.findMany({
+      where: { scriptId: params.id },
+      orderBy: { version: 'desc' },
+    });
+
+    return NextResponse.json(versions);
+  } catch (error) {
+    console.error('Failed to fetch script versions:', error);
+    return NextResponse.json({ error: '버전 정보 조회 실패' }, { status: 500 });
+  }
+}
+
+export async function POST(
+  request: Request,
+  { params }: { params: { id: string } }
+) {
   try {
     const session = await auth();
     if (!session?.user?.role || (session.user.role !== 'ADMIN' && session.user.role !== 'SUPER_ADMIN')) {
@@ -13,34 +37,40 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { scriptId, version, content, changeNote } = body;
+    const { content, changeNote } = body;
 
-    if (!scriptId || !version) {
-      return NextResponse.json({ error: '스크립트 ID와 버전은 필수입니다' }, { status: 400 });
-    }
+    const result = await prisma.$transaction(async (tx) => {
+      // 최신 버전 번호 확인
+      const lastVersion = await tx.scriptVersion.findFirst({
+        where: { scriptId: params.id },
+        orderBy: { version: 'desc' },
+      });
 
-    // 최신 버전 조회
-    const latestVersion = await prisma.scriptVersion.findFirst({
-      where: { scriptId },
-      orderBy: { version: 'desc' },
+      const nextVersion = (lastVersion?.version || 0) + 1;
+
+      // 새 버전 생성
+      const newVersion = await tx.scriptVersion.create({
+        data: {
+          scriptId: params.id,
+          version: nextVersion,
+          content,
+          changeNote,
+          createdBy: session.user.email || 'admin',
+        },
+      });
+
+      // 메인 스크립트의 content와 updatedAt 업데이트
+      await tx.script.update({
+        where: { id: params.id },
+        data: { content },
+      });
+
+      return newVersion;
     });
 
-    const nextVersion = parseInt(version) || (latestVersion ? latestVersion.version + 1 : 1);
-
-    // 스크립트 버전 생성
-    const newVersion = await prisma.scriptVersion.create({
-      data: {
-        scriptId,
-        version: nextVersion,
-        content: content || '',
-        changeNote: changeNote || '버전 업데이트',
-        createdBy: session.user.email || 'admin',
-      },
-    });
-
-    return NextResponse.json(newVersion, { status: 201 });
+    return NextResponse.json(result);
   } catch (error) {
     console.error('Failed to create script version:', error);
-    return NextResponse.json({ error: '스크립트 버전 생성 실패' }, { status: 500 });
+    return NextResponse.json({ error: '버전 생성 실패' }, { status: 500 });
   }
 }

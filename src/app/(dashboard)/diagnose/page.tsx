@@ -21,12 +21,16 @@ import {
   Download,
   Cpu,
   Database,
-  Settings
+  Settings,
+  FileCode,
+  FileDown,
+  Globe
 } from 'lucide-react';
+import WebLogGuide from '@/components/diagnose/WebLogGuide';
 
 type UploadStatus = 'idle' | 'uploading' | 'parsing' | 'analyzing' | 'completed' | 'error';
 
-type AssetType = 'SERVER_UNIX' | 'SERVER_WINDOWS' | 'WORKSTATION' | 'NETWORK_DEVICE' | 'SECURITY_DEVICE' | 'CLOUD_AWS' | 'CLOUD_AZURE' | 'CLOUD_GCP';
+type AssetType = 'SERVER_UNIX' | 'SERVER_WINDOWS' | 'WORKSTATION' | 'NETWORK_DEVICE' | 'SECURITY_DEVICE' | 'CLOUD_AWS' | 'CLOUD_AZURE' | 'CLOUD_GCP' | 'WEB_LOG';
 
 interface OsOption {
   value: string;
@@ -127,6 +131,16 @@ const ASSET_TYPES: AssetTypeOption[] = [
       { value: 'GCP_CLOUD', label: 'GCP 공통', extensions: ['.json', '.tf', '.txt'] },
     ]
   },
+  {
+    value: 'WEB_LOG',
+    label: '웹 로그 분석',
+    icon: <FileCode className="h-5 w-5" />,
+    description: 'Nginx, Apache 액세스 로그 분석',
+    osOptions: [
+      { value: 'NGINX', label: 'Nginx Access Log', extensions: ['.log', '.txt', '.gz'] },
+      { value: 'APACHE', label: 'Apache Access Log', extensions: ['.log', '.txt', '.gz'] },
+    ]
+  },
 ];
 
 interface DiagnosisResult {
@@ -192,6 +206,7 @@ export default function DiagnosePage() {
   const [result, setResult] = useState<DiagnosisResult | null>(null);
   const [error, setError] = useState('');
   const [reportId, setReportId] = useState<string | null>(null);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   // 자산/OS 선택 상태
   const [selectedAssetType, setSelectedAssetType] = useState<AssetType>('SERVER_UNIX');
@@ -301,8 +316,11 @@ export default function DiagnosePage() {
       setProgress(60);
 
       // 새로운 종합 보고서 형식 사용
-      if (data.report) {
+      if (data.reportId) {
         setReportId(data.reportId);
+      }
+      
+      if (data.report) {
         setResult(data.report);
       } else if (data.analysisRequired) {
         // 기존 방식 (AI 분석 필요 시)
@@ -326,6 +344,19 @@ export default function DiagnosePage() {
     } catch (err) {
       setStatus('error');
       setError(err instanceof Error ? err.message : '진단 중 오류가 발생했습니다.');
+    }
+  };
+
+  const downloadExecutiveReport = async (lang: 'ko' | 'en' = 'ko') => {
+    if (!result?.id) return;
+    setDownloadingPdf(true);
+    try {
+        window.URL.revokeObjectURL(url);
+      }
+    } catch (error) {
+      console.error('PDF download failed:', error);
+    } finally {
+      setDownloadingPdf(false);
     }
   };
 
@@ -421,11 +452,13 @@ export default function DiagnosePage() {
             >
               <div className="mb-2">{asset.icon}</div>
               <span className="font-medium text-sm">{asset.label}</span>
-              <span className="text-xs text-slate-500 mt-1 text-center">{asset.description}</span>
+              <span className="text-xs text-slate-500 mt-1 text-center line-clamp-1">{asset.description}</span>
             </button>
           ))}
         </div>
       </div>
+
+      {selectedAssetType === 'WEB_LOG' && <WebLogGuide />}
 
       {/* OS 유형 선택 + 제로daya 설정 */}
       <div className="grid md:grid-cols-2 gap-6">
@@ -962,6 +995,24 @@ export default function DiagnosePage() {
               <Download className="h-4 w-4" />
               PDF 보고서 다운로드
             </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => downloadExecutiveReport('ko')}
+                disabled={downloadingPdf}
+                className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 font-medium text-white transition-all hover:bg-slate-700 hover:border-cyan-500 disabled:opacity-50"
+              >
+                <FileDown className="h-5 w-5" />
+                경영진 보고용 (KOR)
+              </button>
+              <button
+                onClick={() => downloadExecutiveReport('en')}
+                disabled={downloadingPdf}
+                className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 font-medium text-white transition-all hover:bg-slate-700 hover:border-cyan-500 disabled:opacity-50"
+              >
+                <Globe className="h-5 w-5" />
+                Executive (ENG)
+              </button>
+            </div>
           </div>
         </div>
       )}

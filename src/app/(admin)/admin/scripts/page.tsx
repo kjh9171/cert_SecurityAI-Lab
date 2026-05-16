@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { Search, Plus, Play, Pause, Edit, Trash2, Code, Terminal, AlertTriangle, Loader2 } from 'lucide-react';
+import { Search, Plus, Play, Pause, Edit, Trash2, Code, Terminal, AlertTriangle, Loader2, History, Check } from 'lucide-react';
 
 interface Script {
   id: string;
@@ -12,8 +12,18 @@ interface Script {
   content: string;
   isActive: boolean;
   vulnerabilityCount: number;
+  versionCount: number;
   createdAt: string;
   updatedAt: string;
+}
+
+interface ScriptVersion {
+  id: string;
+  version: number;
+  content: string;
+  changeNote: string | null;
+  createdBy: string | null;
+  createdAt: string;
 }
 
 const CATEGORY_OPTIONS = [
@@ -74,7 +84,13 @@ export default function ScriptsPage() {
     category: 'SERVER_UNIX',
     osType: 'LINUX',
     content: '',
+    changeNote: '업데이트',
   });
+
+  const [versions, setVersions] = useState<ScriptVersion[]>([]);
+  const [showVersionModal, setShowVersionModal] = useState(false);
+  const [selectedScriptForVersion, setSelectedScriptForVersion] = useState<Script | null>(null);
+  const [fetchingVersions, setFetchingVersions] = useState(false);
 
   useEffect(() => { fetchScripts(); }, []);
 
@@ -162,6 +178,44 @@ export default function ScriptsPage() {
     }
   };
 
+  const openVersionHistory = async (script: Script) => {
+    setSelectedScriptForVersion(script);
+    setFetchingVersions(true);
+    setShowVersionModal(true);
+    try {
+      const res = await fetch(`/api/admin/scripts/${script.id}/versions`);
+      if (res.ok) {
+        const data = await res.json();
+        setVersions(data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch versions:', err);
+    } finally {
+      setFetchingVersions(false);
+    }
+  };
+
+  const handleRollback = async (version: ScriptVersion) => {
+    if (!selectedScriptForVersion || !confirm(`버전 ${version.version}으로 복구하시겠습니까?`)) return;
+    try {
+      const res = await fetch(`/api/admin/scripts/${selectedScriptForVersion.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          content: version.content,
+          name: selectedScriptForVersion.name,
+        }),
+      });
+      if (res.ok) {
+        alert('복구되었습니다.');
+        setShowVersionModal(false);
+        await fetchScripts();
+      }
+    } catch (err) {
+      console.error('Rollback failed:', err);
+    }
+  };
+
   const filteredScripts = scripts.filter(script => {
     const matchesSearch = script.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       script.description?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -224,7 +278,8 @@ export default function ScriptsPage() {
             <p className="text-sm text-slate-400 mb-4 line-clamp-2">{script.description}</p>
             <div className="flex items-center justify-between text-xs text-slate-500 mb-4">
               <span className="flex items-center gap-1"><Terminal className="h-3 w-3" /> {script.osType}</span>
-              <span className="flex items-center gap-1"><AlertTriangle className="h-3 w-3" /> {script.vulnerabilityCount}개 취약점</span>
+              <span className="flex items-center gap-1"><History className="h-3 w-3" /> v{script.versionCount || 1}</span>
+              <span className="flex items-center gap-1"><AlertTriangle className="h-3 w-3" /> {script.vulnerabilityCount || 0}개 취약점</span>
             </div>
             <div className="flex items-center gap-2 pt-3 border-t border-slate-800">
               <button onClick={() => handleToggleActive(script.id, script.isActive)}
@@ -237,9 +292,13 @@ export default function ScriptsPage() {
                 className="rounded-lg bg-slate-800 p-2 text-slate-400 hover:text-white hover:bg-slate-700">
                 <Edit className="h-4 w-4" />
               </button>
-              <button onClick={() => handleDelete(script.id)}
+               <button onClick={() => handleDelete(script.id)}
                 className="rounded-lg bg-slate-800 p-2 text-slate-400 hover:text-red-400 hover:bg-red-900/20">
                 <Trash2 className="h-4 w-4" />
+              </button>
+              <button onClick={() => openVersionHistory(script)}
+                className="rounded-lg bg-slate-800 p-2 text-slate-400 hover:text-cyan-400 hover:bg-cyan-900/20" title="버전 기록">
+                <History className="h-4 w-4" />
               </button>
             </div>
           </div>
@@ -301,6 +360,38 @@ export default function ScriptsPage() {
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 저장
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 버전 히스토리 모달 */}
+      {showVersionModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="w-full max-w-2xl rounded-xl border border-slate-700 bg-slate-900 p-6 max-h-[80vh] flex flex-col">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-white">버전 히스토리: {selectedScriptForVersion?.name}</h2>
+              <button onClick={() => setShowVersionModal(false)} className="text-slate-400 hover:text-white">닫기</button>
+            </div>
+            <div className="flex-1 overflow-y-auto space-y-3 pr-2">
+              {fetchingVersions ? (
+                <div className="flex items-center justify-center py-12"><Loader2 className="animate-spin h-8 w-8 text-cyan-500" /></div>
+              ) : versions.map((v) => (
+                <div key={v.id} className="rounded-lg border border-slate-800 bg-slate-900 p-4 flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-sm font-bold text-cyan-400">Version {v.version}</span>
+                      <span className="text-xs text-slate-500">{new Date(v.createdAt).toLocaleString()}</span>
+                    </div>
+                    <p className="text-sm text-slate-300">{v.changeNote || '변경사항 없음'}</p>
+                    <p className="text-xs text-slate-500 mt-1">작성자: {v.createdBy}</p>
+                  </div>
+                  <button onClick={() => handleRollback(v)} className="flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-1 text-xs text-slate-400 hover:text-white hover:border-cyan-500 transition-colors">
+                    <RefreshCw className="h-3 w-3" /> 이 버전으로 복구
+                  </button>
+                </div>
+              ))}
+              {versions.length === 0 && !fetchingVersions && <p className="text-center text-slate-500 py-12">버전 기록이 없습니다.</p>}
             </div>
           </div>
         </div>

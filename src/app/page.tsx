@@ -9,6 +9,7 @@ import {
   Loader2, CreditCard, MessageSquare, X, Mail, User, Zap, BarChart3,
   Clock, DollarSign, Database, TrendingUp, Award,
 } from 'lucide-react';
+import NoticeTicker from '@/components/NoticeTicker';
 
 const plans = [
   {
@@ -310,6 +311,8 @@ export default function LandingPage() {
         </div>
       </header>
 
+      <NoticeTicker />
+
       {/* Hero Section */}
       <section className="relative overflow-hidden py-24 md:py-36">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cyan-900/20 via-slate-950 to-slate-950" />
@@ -321,8 +324,15 @@ export default function LandingPage() {
               <span>KISA 기술적 취약점 가이드 100% 준수</span>
             </div>
             <h1 className="mb-6 text-4xl font-bold tracking-tight text-white md:text-6xl lg:text-7xl">
-              중소기업·1인 기업을 위한 AI 보안의 새로운 기준
+              보안 인증의 복잡함, <br/>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
+                AI가 해결해 드립니다
+              </span>
             </h1>
+            <p className="mb-10 text-lg text-slate-400 max-w-2xl mx-auto">
+              KISA 가이드 기반 자동 진단부터 AI 보고서 생성까지, <br/>
+              정보보호 공시와 인증 준비 시간을 80% 이상 단축하세요.
+            </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/register"
@@ -619,9 +629,8 @@ export default function LandingPage() {
             <div>
               <h4 className="mb-4 font-semibold text-white">법적 정보</h4>
               <ul className="space-y-2 text-sm text-slate-400">
-                <li><Link href="/privacy-policy" className="hover:text-cyan-400">개인정보처리방침</Link></li>
-                <li><Link href="/cookie-policy" className="hover:text-cyan-400">쿠키 정책</Link></li>
-                <li><Link href="/terms-of-service" className="hover:text-cyan-400">이용약관</Link></li>
+                <li><Link href="/policies/privacy_policy" className="hover:text-cyan-400">개인정보처리방침</Link></li>
+                <li><Link href="/policies/terms" className="hover:text-cyan-400">이용약관</Link></li>
               </ul>
             </div>
           </div>

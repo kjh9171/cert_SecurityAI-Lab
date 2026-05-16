@@ -63,16 +63,40 @@ export async function POST(request: Request) {
     const validCategories = ['NOTICE', 'FAQ', 'QNA', 'REVIEW'];
     const postCategory = validCategories.includes(category) ? category : 'NOTICE';
 
-    const post = await prisma.board.create({
-      data: {
-        title,
-        content,
-        category: postCategory,
-        isPinned: isPinned ?? false,
-        isPublic: isPublic ?? true,
-        viewCount: 0,
-        userId: session.user.id,
-      },
+    const post = await prisma.$transaction(async (tx) => {
+      const newPost = await tx.board.create({
+        data: {
+          title,
+          content,
+          category: postCategory,
+          isPinned: isPinned ?? false,
+          isPublic: isPublic ?? true,
+          viewCount: 0,
+          userId: session.user.id,
+        },
+      });
+
+      // 공지사항인 경우 모든 사용자에게 알림 생성
+      if (postCategory === 'NOTICE') {
+        const users = await tx.user.findMany({
+          where: { status: 'ACTIVE' },
+          select: { id: true }
+        });
+
+        if (users.length > 0) {
+          await tx.notification.createMany({
+            data: users.map(u => ({
+              userId: u.id,
+              title: '📢 새로운 공지사항이 등록되었습니다',
+              message: title,
+              type: 'INFO',
+              link: `/boards/${newPost.id}`,
+            }))
+          });
+        }
+      }
+
+      return newPost;
     });
 
     return NextResponse.json(post, { status: 201 });

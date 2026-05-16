@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 import { useEffect, useState } from 'react';
+import NoticePopup from '@/components/dashboard/NoticePopup';
 
 const ALL_MENU_ITEMS = [
   { href: '/dashboard', label: '대시보드', icon: LayoutDashboard, pageKey: 'dashboard' },
@@ -190,6 +191,8 @@ export default function DashboardLayout({
           {children}
         </main>
       </div>
+      {/* 공지사항 팝업 알림 */}
+      <NoticePopup />
     </div>
   );
 }
