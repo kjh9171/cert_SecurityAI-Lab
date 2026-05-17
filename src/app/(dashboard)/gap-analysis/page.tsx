@@ -78,14 +78,11 @@ export default function GapAnalysisPage() {
 
   const fetchGapItems = async () => {
     try {
-      // 실제 API 연동 시: const res = await fetch(`/api/v1/gap-analysis/reports?year=${selectedYear}`);
-      // 현재는 mock 데이터 사용
-      const items = DEFAULT_GAP_ITEMS.map((item, idx) => ({
-        ...item,
-        id: `gap-${idx + 1}`,
-        evidences: [],
-      }));
-      setGapItems(items);
+      const res = await fetch(`/api/gap-analysis?year=${selectedYear}`);
+      if (res.ok) {
+        const data = await res.json();
+        setGapItems(data.items || []);
+      }
     } catch (err) { console.error(err); }
     finally { setLoading(false); }
   };

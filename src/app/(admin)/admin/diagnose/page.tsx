@@ -69,7 +69,6 @@ export default function AdminDiagnosePage() {
       });
 
       if (res.ok) {
-        await fetchUsers();
         alert('진단 보고서가 삭제되었습니다.');
       }
     } catch (error) {

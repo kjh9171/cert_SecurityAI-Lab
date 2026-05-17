@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
@@ -12,13 +12,27 @@ async function checkAdmin() {
   return { session, user };
 }
 
-export async function GET() {
+// GET: 모든 운영명세서 조회 (사용자별 필터링 지원)
+export async function GET(request: Request) {
   try {
     const admin = await checkAdmin();
     if (!admin) {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
+    const { searchParams } = new URL(request.url);
+    const userId = searchParams.get('userId');
+
+    if (userId) {
+      // 특정 사용자의 운영명세서 조회
+      const statements = await prisma.operationStatement.findMany({
+        where: { userId },
+        orderBy: [{ field: 'asc' }, { item: 'asc' }, { detail: 'asc' }],
+      });
+      return NextResponse.json({ statements });
+    }
+
+    // 모든 운영명세서 조회
     const statements = await prisma.operationStatement.findMany({
       orderBy: [{ field: 'asc' }, { item: 'asc' }, { detail: 'asc' }],
     });
@@ -30,6 +44,7 @@ export async function GET() {
   }
 }
 
+// POST: 운영명세서 추가
 export async function POST(request: Request) {
   try {
     const admin = await checkAdmin();
@@ -62,6 +77,7 @@ export async function POST(request: Request) {
   }
 }
 
+// PUT: 운영명세서 수정
 export async function PUT(request: Request) {
   try {
     const admin = await checkAdmin();
@@ -70,7 +86,7 @@ export async function PUT(request: Request) {
     }
 
     const body = await request.json();
-    const { id, field, item, detail, description } = body;
+    const { id, field, item, detail, description, operationStatus, certType, operationDetail, nonSelectReason, relatedDocs, evidenceRecord, year } = body;
 
     if (!id) {
       return NextResponse.json({ error: 'ID 필요' }, { status: 400 });
@@ -78,7 +94,7 @@ export async function PUT(request: Request) {
 
     const statement = await prisma.operationStatement.update({
       where: { id },
-      data: { field, item, detail, description },
+      data: { field, item, detail, description, operationStatus, certType, operationDetail, nonSelectReason, relatedDocs, evidenceRecord, year },
     });
 
     return NextResponse.json({ statement });
@@ -88,6 +104,7 @@ export async function PUT(request: Request) {
   }
 }
 
+// DELETE: 운영명세서 삭제
 export async function DELETE(request: Request) {
   try {
     const admin = await checkAdmin();
