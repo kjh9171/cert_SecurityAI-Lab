@@ -12,7 +12,7 @@ async function checkAdmin() {
   return { session, user };
 }
 
-// GET: 모든 사용자의 진단 내역 조회
+// GET: 모든 사용자의 진단 내역 조회 또는 보고서 상세 결과 조회
 export async function GET(request: Request) {
   try {
     const admin = await checkAdmin();
@@ -20,6 +20,26 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get('id');
+
+    // 특정 보고서 상세 조회
+    if (id) {
+      const report = await prisma.auditReport.findUnique({
+        where: { id },
+        include: {
+          uploads: true,
+        },
+      });
+
+      if (!report) {
+        return NextResponse.json({ error: '보고서를 찾을 수 없습니다' }, { status: 404 });
+      }
+
+      return NextResponse.json(report);
+    }
+
+    // 모든 사용자의 진단 내역 조회
     const users = await prisma.user.findMany({
       where: { reports: { some: {} } },
       include: {
@@ -36,42 +56,6 @@ export async function GET(request: Request) {
     console.error('진단 내역 조회 오류:', error);
     return NextResponse.json(
       { error: '진단 내역 조회 실패' },
-      { status: 500 }
-    );
-  }
-}
-
-// GET: 보고서 상세 결과 조회 (전체 보기)
-export async function GET(request: Request) {
-  try {
-    const admin = await checkAdmin();
-    if (!admin) {
-      return NextResponse.json({ error: '권한 없음' }, { status: 403 });
-    }
-
-    const { searchParams } = new URL(request.url);
-    const id = searchParams.get('id');
-
-    if (!id) {
-      return NextResponse.json({ error: '보고서 ID 가 필요합니다' }, { status: 400 });
-    }
-
-    const report = await prisma.auditReport.findUnique({
-      where: { id },
-      include: {
-        uploads: true,
-      },
-    });
-
-    if (!report) {
-      return NextResponse.json({ error: '보고서를 찾을 수 없습니다' }, { status: 404 });
-    }
-
-    return NextResponse.json(report);
-  } catch (error) {
-    console.error('보고서 상세 조회 오류:', error);
-    return NextResponse.json(
-      { error: '보고서 상세 조회 실패' },
       { status: 500 }
     );
   }
