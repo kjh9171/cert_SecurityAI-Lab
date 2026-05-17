@@ -96,6 +96,12 @@ export default function AdminDiagnosePage() {
 
       if (res.ok) {
         alert('진단 보고서가 삭제되었습니다.');
+        
+        if (selectedUser && selectedUser.reports) {
+          const updatedReports = selectedUser.reports.filter(r => r.id !== reportId);
+          setSelectedUser({ ...selectedUser, reports: updatedReports });
+        }
+        
         await fetchUsers();
       }
     } catch (error) {

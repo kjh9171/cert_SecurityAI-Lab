@@ -227,17 +227,25 @@ export default function DiagnosePage() {
   const [zeroDayEnabled, setZeroDayEnabled] = useState(isPremiumUser);
   const [pastReports, setPastReports] = useState<PastReport[]>([]);
   const [loadingPast, setLoadingPast] = useState(true);
+  const [selectedPastReport, setSelectedPastReport] = useState<any>(null);
+  const [loadingPastDetail, setLoadingPastDetail] = useState(false);
+
+  const [reportsError, setReportsError] = useState(false);
 
   useEffect(() => {
     const fetchPastReports = async () => {
       try {
         const res = await fetch('/api/reports');
+        if (!res.ok) {
+          throw new Error('Failed to fetch');
+        }
         const data = await res.json();
-        if (data.reports) {
+        if (data.reports && Array.isArray(data.reports)) {
           setPastReports(data.reports);
         }
       } catch (err) {
         console.error('Failed to fetch past reports:', err);
+        setReportsError(true);
       } finally {
         setLoadingPast(false);
       }
@@ -263,6 +271,40 @@ export default function DiagnosePage() {
     }
     setFile(null);
     setError('');
+  };
+
+  const openPastReport = async (reportId: string) => {
+    setLoadingPastDetail(true);
+    try {
+      const res = await fetch(`/api/reports?id=${reportId}`);
+      if (res.ok) {
+        const data = await res.json();
+        const r = data.report;
+        let results = null;
+        if (typeof r.results === 'string') {
+          try { results = JSON.parse(r.results); } catch { results = r.results; }
+        } else {
+          results = r.results;
+        }
+        setSelectedPastReport({
+          id: r.id,
+          title: r.title || '보안 진단',
+          status: r.status,
+          riskLevel: r.riskLevel || 'MEDIUM',
+          score: r.score || 0,
+          summary: r.summary,
+          findings: r.findings,
+          recommendations: r.recommendations,
+          results,
+          createdAt: r.createdAt,
+        });
+      }
+    } catch (err) {
+      console.error('Failed to fetch report detail:', err);
+      alert('상세 결과를 불러올 수 없습니다');
+    } finally {
+      setLoadingPastDetail(false);
+    }
   };
 
   const handleDrag = useCallback((e: React.DragEvent) => {
@@ -472,7 +514,11 @@ export default function DiagnosePage() {
       )}
 
       {/* Past Results */}
-      {pastReports.length > 0 && (
+      {loadingPast ? (
+        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+          <div className="text-center py-8 text-slate-500">진단 내역을 불러오는 중...</div>
+        </div>
+      ) : pastReports.length > 0 ? (
         <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
           <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
             <FileText className="h-5 w-5 text-cyan-400" />
@@ -480,8 +526,11 @@ export default function DiagnosePage() {
           </h2>
           <div className="space-y-3">
             {pastReports.map((report) => (
-              <div key={report.id} className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800/30 p-4">
-                <div className="flex items-center gap-4">
+              <div key={report.id} className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800/30 p-4 hover:border-cyan-700 transition-colors">
+                <button
+                  onClick={() => openPastReport(report.id)}
+                  className="flex items-center gap-4 flex-1 text-left"
+                >
                   <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${
                     report.riskLevel === 'CRITICAL' || report.riskLevel === 'HIGH' ? 'bg-red-900/30' : 'bg-green-900/30'
                   }`}>
@@ -497,7 +546,7 @@ export default function DiagnosePage() {
                       {new Date(report.createdAt).toLocaleDateString('ko-KR')} · 점수: {report.score}
                     </p>
                   </div>
-                </div>
+                </button>
                 <button
                   onClick={() => downloadPdf(report.id)}
                   disabled={downloadingPdf}
@@ -508,6 +557,16 @@ export default function DiagnosePage() {
                 </button>
               </div>
             ))}
+          </div>
+        </div>
+      ) : (
+        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+          <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+            <FileText className="h-5 w-5 text-cyan-400" />
+            이전 진단 결과
+          </h2>
+          <div className="text-center py-8 text-slate-500">
+            {reportsError ? '진단 내역 로드 실패' : '진단 내역이 없습니다'}
           </div>
         </div>
       )}
@@ -1093,6 +1152,111 @@ export default function DiagnosePage() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Past Report Detail */}
+      {selectedPastReport && (
+        <div className="rounded-xl border border-cyan-800 bg-cyan-950/20 p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-lg font-semibold text-white flex items-center gap-2">
+              <FileText className="h-5 w-5 text-cyan-400" />
+              이전 진단 상세 결과
+            </h2>
+            <button onClick={() => setSelectedPastReport(null)} className="text-slate-400 hover:text-white">
+              ✕
+            </button>
+          </div>
+          
+          {loadingPastDetail ? (
+            <div className="flex items-center gap-3 text-slate-400">
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-cyan-400 border-t-transparent" />
+              상세 조회 중...
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                <div className={`px-3 py-1 rounded-full text-sm font-medium ${
+                  selectedPastReport.riskLevel === 'CRITICAL' ? 'bg-red-900/50 text-red-400' :
+                  selectedPastReport.riskLevel === 'HIGH' ? 'bg-orange-900/50 text-orange-400' :
+                  selectedPastReport.riskLevel === 'MEDIUM' ? 'bg-yellow-900/50 text-yellow-400' :
+                  'bg-green-900/50 text-green-400'
+                }`}>
+                  위험도: {selectedPastReport.riskLevel}
+                </div>
+                <div className="text-slate-400">
+                  점수: {selectedPastReport.score}점
+                </div>
+                <div className="text-slate-400">
+                  {new Date(selectedPastReport.createdAt).toLocaleString('ko-KR')}
+                </div>
+              </div>
+
+              {selectedPastReport.summary && (
+                <div className="p-4 rounded-lg bg-slate-800/50">
+                  <h3 className="text-sm font-medium text-cyan-400 mb-2">요약</h3>
+                  <p className="text-slate-300">{selectedPastReport.summary}</p>
+                </div>
+              )}
+
+              {selectedPastReport.findings && Array.isArray(selectedPastReport.findings) && selectedPastReport.findings.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-medium text-cyan-400 mb-3">취약점 ({selectedPastReport.findings.length}건)</h3>
+                  <div className="space-y-3">
+                    {selectedPastReport.findings.slice(0, 5).map((finding: any, idx: number) => (
+                      <div key={idx} className="p-3 rounded-lg border border-slate-700 bg-slate-800/30">
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className={`px-2 py-0.5 rounded text-xs font-medium ${
+                            finding.severity === 'CRITICAL' ? 'bg-red-900/50 text-red-400' :
+                            finding.severity === 'HIGH' ? 'bg-orange-900/50 text-orange-400' :
+                            finding.severity === 'MEDIUM' ? 'bg-yellow-900/50 text-yellow-400' :
+                            'bg-slate-700 text-slate-400'
+                          }`}>
+                            {finding.severity}
+                          </span>
+                          <span className="text-sm font-medium text-white">{finding.title}</span>
+                        </div>
+                        {finding.description && (
+                          <p className="text-xs text-slate-400">{finding.description}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {selectedPastReport.recommendations && selectedPastReport.recommendations.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-medium text-cyan-400 mb-3">권고사항</h3>
+                  <ul className="space-y-2">
+                    {selectedPastReport.recommendations.slice(0, 5).map((rec: string, idx: number) => (
+                      <li key={idx} className="text-sm text-slate-300 flex items-start gap-2">
+                        <span className="text-cyan-400">•</span>
+                        {rec}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="flex gap-3 pt-4">
+                <button
+                  onClick={() => downloadPdf(selectedPastReport.id)}
+                  disabled={downloadingPdf}
+                  className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2 rounded-lg transition-colors"
+                >
+                  <Download className="h-4 w-4" />
+                  PDF 다운로드
+                </button>
+                <button
+                  onClick={() => setSelectedPastReport(null)}
+                  className="flex items-center gap-2 border border-slate-700 hover:border-cyan-500 text-slate-300 hover:text-white px-4 py-2 rounded-lg transition-colors"
+                >
+                  닫기
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
