@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
+import { notifyActionPlanStatusChanged } from '@/lib/notifications/telegram';
 
 const prisma = new PrismaClient();
 
@@ -59,6 +60,17 @@ export async function PATCH(req: NextRequest) {
       where: { id },
       data: updateData,
     });
+
+    // 상태 변경 시 텔레그램 알림 전송
+    if (updateData.status) {
+      await notifyActionPlanStatusChanged(
+        updatedPlan.assignedTo || '담당자',
+        {
+          title: updatedPlan.title,
+          status: updateData.status,
+        }
+      );
+    }
 
     return NextResponse.json({
       success: true,

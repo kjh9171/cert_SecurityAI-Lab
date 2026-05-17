@@ -4,6 +4,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
+import { notifyGapAnalysisComplete } from '@/lib/notifications/telegram';
 
 const prisma = new PrismaClient();
 
@@ -162,6 +163,14 @@ export async function executeGapAnalysis(
       }
     });
   }
+
+  // 텔레그램 알림 전송
+  await notifyGapAnalysisComplete(gapReport.id, {
+    compliantCount: operationStatements.filter(s => s.operationStatus === 'Y').length,
+    nonCompliantCount: gaps.length,
+    totalGapCount,
+    totalActions: totalActionItems,
+  });
 
   return {
     success: true,

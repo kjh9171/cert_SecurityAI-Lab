@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
 import { generatePresignedUrl, generateFileKey } from '@/lib/storage/s3';
+import { notifyEvidenceUploaded } from '@/lib/notifications/telegram';
 
 const prisma = new PrismaClient();
 
@@ -11,7 +12,7 @@ const prisma = new PrismaClient();
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { reportId, gapItemIds, files } = body;
+    const { reportId, gapItemIds, files, uploadedBy } = body;
 
     if (!reportId || !files || files.length === 0) {
       return NextResponse.json(
@@ -48,6 +49,11 @@ export async function POST(req: NextRequest) {
         };
       })
     );
+
+    // 텔레그램 알림 전송
+    for (const file of files) {
+      await notifyEvidenceUploaded(reportId, file.name, uploadedBy || '사용자');
+    }
 
     return NextResponse.json({
       success: true,
