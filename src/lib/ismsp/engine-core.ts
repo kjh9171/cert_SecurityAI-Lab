@@ -10,7 +10,7 @@ const prisma = new PrismaClient();
 
 /**
  * Gap Analysis 엔진 실행
- * @param userId - 사용자 ID
+ * @param userId - 사용자 ID (세션에서 전달)
  * @param year - 연도
  * @param controlArea - 통제 영역 (선택)
  * @returns GapAnalysisReport 데이터

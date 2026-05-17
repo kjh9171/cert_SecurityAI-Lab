@@ -1,11 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
+import { auth } from '@/lib/auth';
 import { notifyActionPlanStatusChanged } from '@/lib/notifications/telegram';
 
 const prisma = new PrismaClient();
 
 export async function GET(req: NextRequest) {
   try {
+    // 세션 확인
+    const session = await auth();
+    
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, error: '인증이 필요합니다.' },
+        { status: 401 }
+      );
+    }
+
     const url = new URL(req.url);
     const reportId = url.searchParams.get('reportId');
 
@@ -13,6 +24,18 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(
         { success: false, error: 'reportId parameter is required' },
         { status: 400 }
+      );
+    }
+
+    // 자신의 보고서에 대한 Action Plan 만 조회
+    const gapReport = await prisma.gapReport.findUnique({
+      where: { id: reportId },
+    });
+
+    if (!gapReport || gapReport.userId !== session.user.id) {
+      return NextResponse.json(
+        { success: false, error: '접근 권한이 없습니다.' },
+        { status: 403 }
       );
     }
 
@@ -36,6 +59,16 @@ export async function GET(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
+    // 세션 확인
+    const session = await auth();
+    
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, error: '인증이 필요합니다.' },
+        { status: 401 }
+      );
+    }
+
     const url = new URL(req.url);
     const reportId = url.searchParams.get('reportId');
 
@@ -43,6 +76,18 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json(
         { success: false, error: 'reportId parameter is required' },
         { status: 400 }
+      );
+    }
+
+    // 자신의 보고서에 대한 Action Plan 만 수정
+    const gapReport = await prisma.gapReport.findUnique({
+      where: { id: reportId },
+    });
+
+    if (!gapReport || gapReport.userId !== session.user.id) {
+      return NextResponse.json(
+        { success: false, error: '접근 권한이 없습니다.' },
+        { status: 403 }
       );
     }
 

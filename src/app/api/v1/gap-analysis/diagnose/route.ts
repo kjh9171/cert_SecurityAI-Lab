@@ -1,23 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { auth } from '@/lib/auth';
 import { executeGapAnalysis } from '@/lib/ismsp/engine-core';
-
-const prisma = new PrismaClient();
 
 /**
  * POST /api/v1/gap-analysis/diagnose
  * Gap Analysis 엔진 전체 실행 (Step 1~4)
+ * 인증된 사용자만 실행 가능
  */
 export async function POST(req: NextRequest) {
   try {
+    // 세션 확인
+    const session = await auth();
+    
+    if (!session?.user?.id) {
+      return NextResponse.json(
+        { success: false, error: '인증이 필요합니다.' },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json() as {
-      userId: string;
       year: number;
       controlArea?: string;
     };
 
     // Gap Analysis 엔진 실행 (Step 1~4)
-    const result = await executeGapAnalysis(body.userId, body.year, body.controlArea);
+    const result = await executeGapAnalysis(session.user.id, body.year, body.controlArea);
 
     return NextResponse.json(result);
 
@@ -29,3 +37,4 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
