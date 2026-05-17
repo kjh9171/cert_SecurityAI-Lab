@@ -78,12 +78,6 @@ export async function DELETE(request: Request) {
 
     await prisma.auditReport.delete({ where: { id } });
 
-    // 해당 사용자의 진단 횟수 감소 (로그인한 사용자 기준)
-    await prisma.user.update({
-      where: { id: admin.session.user.id },
-      data: { diagnosisCount: Math.max(0, (admin.session.user.diagnosisCount || 0) - 1) },
-    });
-
     return NextResponse.json({ success: true, message: '보고서가 삭제되었습니다' });
   } catch (error) {
     console.error('보고서 삭제 오류:', error);
