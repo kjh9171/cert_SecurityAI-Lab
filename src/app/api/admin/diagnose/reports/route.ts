@@ -42,7 +42,7 @@ export async function GET(request: Request) {
 }
 
 // GET: 보고서 상세 결과 조회 (전체 보기)
-export async function GETDetails(request: Request) {
+export async function GET(request: Request) {
   try {
     const admin = await checkAdmin();
     if (!admin) {

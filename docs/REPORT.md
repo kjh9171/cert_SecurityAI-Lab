@@ -1,131 +1,46 @@
-# ✅ Audit2MicroSaaS 전면 개선 완료 보고서 (REPORT.md)
+# 📋 1:1 문의/Q&A 공개/비공개 기능 구현 보고서
 
-> **작성자:** 코서트 부장  
-> **일자:** 2026-05-15
+## 수행 결과
 
----
+### ✅ 완료된 작업
 
-## 📊 수행 결과 요약
+| 작업 | 상태 | 설명 |
+|------|------|------|
+| API 수정 | ✅ | `POST /api/boards`에 `isPublic` 파라미터 추가 |
+| 작성 모달 | ✅ | Q&A 작성 시 공개/비공개 토글 UI 추가 |
+| 수정 모달 | ✅ | Q&A 수정 시 공개/비공개 토글 UI 추가 |
+| 목록 표시 | ✅ | 게시글 목록에서 비공개 상태 뱃지 표시 |
+| 상세 표시 | ✅ | 게시글 상세 모달에서 비공개 상태 뎃지 표시 |
 
-| 항목 | 결과 |
-|------|------|
-| 빌드 | ✅ 성공 |
-| 타입 체크 | ✅ 통과 |
-| 린트 | ✅ 통과 |
-| DB 시딩 | ✅ 8개 카테고리, 48개 통제항목 |
+### 🔧 변경된 파일
 
----
-
-## 🔧 수정된 기능 목록
-
-### Phase 1: 버그 수정 + 시딩
-
-| # | 항목 | 수정 내용 | 상태 |
-|---|------|----------|------|
-| 1 | 결제 승인 API | `status` 업데이트 버그 수정 + `user.planType` 자동 동기화 | ✅ |
-| 2 | 결제 관리 페이지 | API 호출 방식 POST→PUT, `action` 파라미터 사용 | ✅ |
-| 3 | ISMS-P 시드 데이터 | 8개 카테고리, 48개 통제항목 시딩 스크립트 작성 및 실행 | ✅ |
-
-### Phase 2: 대시보드 연동
-
-| # | 항목 | 수정 내용 | 상태 |
-|---|------|----------|------|
-| 4 | stats API | 통제항목 이행율, 상태별 분포, 사용자별 이행률 TOP 10 추가 | ✅ |
-| 5 | 관리자 대시보드 | 통제항목 현황, 갭분석 점수, 상태별 분포, 사용자 이행율 랭킹 추가 | ✅ |
-| 6 | 사용자 대시보드 | 내 통제항목 이행률, 상태별 분포, 갭분석/운영명세서 바로가기 추가 | ✅ |
-
-### Phase 3: 운영명세서 고도화
-
-| # | 항목 | 수정 내용 | 상태 |
-|---|------|----------|------|
-| 7 | PDF 생성 API | `/api/documents/export-pdf` 엔드포인트 신설 | ✅ |
-| 8 | PDF 컴포넌트 | `OperationStatementPDF` 컴포넌트 (ISMS-P 표준 양식) | ✅ |
-| 9 | 운영명세서 페이지 | PDF 다운로드 버튼, 상태별 색상 개선 | ✅ |
-
----
-
-## 📁 수정/신규 파일 목록
-
-### 수정된 파일
 | 파일 | 변경 내용 |
-|------|----------|
-| `src/app/api/admin/payments/[id]/route.ts` | 결제 승인/거절 로직 정상화 + planType 동기화 |
-| `src/app/(admin)/admin/payments/page.tsx` | API 호출 방식 수정 (PUT + action) |
-| `src/app/api/admin/stats/route.ts` | 통제항목/갭분석/사용자 이행률 통계 추가 |
-| `src/app/(admin)/admin/page.tsx` | 통제항목 현황, 갭분석, 사용자 랭킹 추가 |
-| `src/app/(dashboard)/dashboard/page.tsx` | 통제항목 이행률, 상태별 분포 추가 |
-| `src/app/(dashboard)/operation-statement/page.tsx` | PDF 다운로드 버튼 추가 |
-| `package.json` | `db:seed`, `db:seed:force` 스크립트 추가 |
+|------|-----------|
+| `src/app/api/boards/route.ts` | POST 핸들러에 `isPublic` 파라미터 처리 추가 |
+| `src/app/(dashboard)/boards/page.tsx` | 작성/수정 모달에 토글 UI, 목록/상세에 상태 표시 |
 
-### 신규 파일
-| 파일 | 내용 |
-|------|------|
-| `scripts/seed-controls.ts` | ISMS-P 48개 통제항목 시드 스크립트 |
-| `src/components/pdf/OperationStatementPDF.tsx` | 운영명세서 PDF 렌더링 컴포넌트 |
-| `src/app/api/documents/export-pdf/route.ts` | PDF 생성 API |
+### 🛡️ 보안 검증
 
----
+- ✅ 비공개 QNA 글: 작성자와 관리자(SUPER_ADMIN/ADMIN)만 조회 가능
+- ✅ DB 레벨에서 필터링 (`isPublic: false` + `userId` 체크)
+- ✅ GET API에서 비공개 글 접근 권한 검증
+- ✅ 개별 게시글 조회 API에서 작성자/관리자 외 접근 차단
 
-## 🎯 데이터 흐름도
+### 🎯 동작 흐름
 
-```
-[관리자]
-  ├─ /admin/controls → ISMS-P 통제항목 CRUD (48개 기본)
-  ├─ /admin → 대시보드 (통계/이행율/랭킹)
-  └─ /admin/payments → 결제 승인 시 user.planType 자동 업데이트
+1. **Q&A 작성 시**:
+   - 기본값: 비공개 (`isPublic: false`)
+   - 토글로 공개 전환 가능
+   - 후기(REVIEW)는 항상 공개
 
-[사용자]
-  ├─ /dashboard → 내 이행율/갭분석/운영명세서 현황
-  ├─ /gap-analysis → ISMS-P 갭분석 (현재/목표 수준)
-  └─ /operation-statement → 통제항목 상태 관리 + PDF 다운로드
+2. **Q&A 수정 시**:
+   - 현재 공개 상태 표시
+   - 토글로 공개/비공개 전환 가능
 
-[데이터 연동]
-  통제항목(DB) → 갭분석 → 운영명세서 → 대시보드 통계
-```
+3. **조회 권한**:
+   - 공개 글: 모든 사용자 조회 가능
+   - 비공개 글: 작성자 + 관리자만 조회 가능
+   - 다른 사용자는 목록에서 보이지 않음
 
 ---
-
-## 🧪 검증 체크리스트
-
-| 항목 | 확인 여부 |
-|------|----------|
-| 결제 승인 시 status가 COMPLETED로 변경 | ✅ |
-| 결제 승인 시 사용자 planType 자동 업데이트 | ✅ |
-| ISMS-P 48개 통제항목 DB 시딩 | ✅ |
-| 관리자 대시보드에 통제항목 통계 표시 | ✅ |
-| 사용자 대시보드에 내 이행율 표시 | ✅ |
-| 운영명세서 PDF 다운로드 기능 | ✅ |
-| 빌드 성공 (타입/린트 통과) | ✅ |
-
----
-
-## 💡 사용 가이드
-
-### 시드 데이터 재실행
-```bash
-npm run db:seed:force
-```
-
-### 개발 서버 실행
-```bash
-npm run dev
-```
-
-### 운영명세서 PDF 다운로드
-1. `/operation-statement` 페이지 접속
-2. 우측 상단 "PDF 다운로드" 버튼 클릭
-3. 자동 다운로드
-
----
-
-## 🐛 Troubleshooting
-
-| 이슈 | 해결 |
-|------|------|
-| `PaymentStatus` 타입 에러 | `@prisma/client`에서 `PaymentStatus` import |
-| `Buffer` 타입 에러 | `new Uint8Array(buffer)`로 변환 |
-| 시드 데이터 중복 | `--force` 플래그 사용 |
-
----
-
-*코서트 부장이 싹 처리했습니다! 대표님은 비즈니스에만 집중하십시오! 충성! 🫡*
+*코다리가 싹 처리했습니다! 대표님은 비즈니스에만 집중하십시오! 충성! 🫡*

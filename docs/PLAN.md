@@ -1,164 +1,63 @@
-# 🚀 Audit2MicroSaaS 전면 개선 계획 (PLAN.md)
+# Ailly (에일리) 랜딩페이지 수정 계획
 
-> **작성자:** 코서트 부장  
-> **일자:** 2026-05-14
+## 1. 개요
+- **프로젝트**: Ailly (에일리) 서비스 랜딩페이지 개선
+- **목표**: Hero Section, Core Value, Workflow 섹션 개선 및 진단 결과 시각화/_pdf_download 기능 강화
 
----
+## 2. 수정 파일 목록
+- `src/app/page.tsx` - 메인 랜딩페이지
 
-## 1. 현황 분석
+## 3. 변경 상세
 
-### 발견된 버그 및 문제점
+### 3.1 Hero Section
+- **메인 타이틀**: "중소기업·1인 기업을 위한 AI 보안의 새로운 기준"
+- **서브 타이틀**: "보안 지식 없이도 완벽한 인증 준비, AI가 알아서 가이드합니다. 서버 진단부터 ISMS-P 인증 준비까지, AI로 자동화하세요."
+- **CTA 버튼**: 3개 버튼 추가
+  - [지금 바로 무료 진단하기]
+  - [가이드 문서 보기]
+  - [진단 체험하기]
 
-| # | 항목 | 문제 | 원인 |
-|---|------|------|------|
-| 1 | **관리자 유저 페이지** | 본인 정보가 목록에 없고, 사용자 추가 불가 | 본인 식별 로직 부재, 사용자 생성 API/UI 없음 |
-| 2 | **게시판 답변** | `[비밀번호 초기화 요청]` 제목만 답변 가능 | reply 버튼 조건이 특정 title에만 국한됨 |
-| 3 | **결제 관리** | 관리자가 수동으로 PREMIUM 설정해도 DB 미동기 | planType 업데이트 API 없음 |
-| 4 | **갭분석 페이지** | 비즈니스(Business) 갭분석이라 ISMS-P 통제항목과 무관 | GAP_CATEGORIES가 마케팅/자금/인력 등 business 중심 |
-| 5 | **운영명세서** | 문서 생성 페이지에만 있고 전용 페이지 없음 | OP_STATEMENT는 Document 타입 중 하나일 뿐 |
-| 6 | **통제항목 관리** | 관리자가 통제항목 추가/수정/삭제 불가 | DB 모델 및 API 부재 |
+### 3.2 Core Value (핵심 가치)
+| 핵심 기능 | 상세 설명 |
+|-----------|-----------|
+| 자동화 진단 | KISA 가이드 기반 스크립트로 클릭 한 번에 서버 취약점 탐지 |
+| AI 분석 보고서 | 복잡한 로그 데이터는 그만, AI가 사람이 읽기 쉬운 언어로 요약 |
+| 컴플라이언스 매핑 | ISMS-P / ISO 27001 규정과 진단 결과를 1:1로 즉시 연결 |
 
----
-
-## 2. 목표
-
-1. **즉시 버그 수정** — 유저페이지, 게시판 답변, 결제 동기화
-2. **DB 스키마 확장** — 통제항목(ControlItem) + 사용자 현황(UserControlStatus) 모델 신규 생성
-3. **ISMS-P 기반 갭분석** — 비즈니스 갭분석 → ISMS-P 통제항목 갭분석으로 전환
-4. **운영명세서 전용 페이지** — 갭분석과 연동된 운영명세서 페이지 신설
-5. **관리자 통제항목 CRUD** — 카테고리 + 항목 추가/수정/삭제 관리 페이지
-6. **사용자 이용현황** — 각 통제항목별 상태, 증적, 메모 기록/관리
-
----
-
-## 3. 수정 파일 목록
-
-### 버그 수정 (Priority: HIGH)
-
-| 파일 | 수정 내용 |
-|------|----------|
-| `src/app/(admin)/admin/users/page.tsx` | 사용자 추가 모달, 본인 표시 |
-| `src/app/api/admin/users/route.ts` | POST (사용자 생성) 핸들러 추가 |
-| `src/app/(admin)/admin/boards/page.tsx` | reply 버튼 조건 완화 (QNA 전체 + 문의 게시글) |
-| `src/app/(admin)/admin/payments/page.tsx` | 사용자 플랜 직접 변경 버튼 추가 |
-| `src/app/api/admin/payments/[id]/route.ts` | plan 변경 엔드포인트 추가 |
-
-### DB 스키마 (Priority: HIGH)
-
-| 파일 | 수정 내용 |
-|------|----------|
-| `prisma/schema.prisma` | `ControlCategory`, `ControlItem`, `UserControlStatus` 모델 추가 |
-
-### API 신규 생성 (Priority: HIGH)
-
-| 파일 | 내용 |
+### 3.3 3단계 워크플로우
+| 단계 | 설명 |
 |------|------|
-| `src/app/api/admin/controls/categories/route.ts` | 카테고리 CRUD |
-| `src/app/api/admin/controls/categories/[id]/route.ts` | 카테고리 단건 CRUD |
-| `src/app/api/admin/controls/items/route.ts` | 통제항목 CRUD |
-| `src/app/api/admin/controls/items/[id]/route.ts` | 통제항목 단건 CRUD |
-| `src/app/api/controls/route.ts` | 사용자 통제항목 현황 조회 |
-| `src/app/api/controls/[id]/route.ts` | 사용자 통제항목 현황 업데이트 |
+| 01. 스크립트 실행 | "다운로드하고 진단대상(서버)에 업로드하세요" - KISA 기술적 취약점 가이드를 준수하는 최적화 스크립트를 서버에서 바로 실행합니다. |
+| 02. 결과 업로드 | "진단한 결과파일을 서비스에 업로드 후 AI에게 맡기세요" - 생성된 진단 파일을 업로드하면 AI가 수천 줄의 로그 중 핵심 취약점만 골라 분류합니다. |
+| 03. 보고서 확인 | "인증 준비 끝" - 분석 보고서(분석요약, 진단대상별 상세분석결과, 매트릭스, 차트 등)와 함께 제공되는 ISMS-P 매핑 데이터를 통해 인증 문서 작성 시간을 80% 이상 단축하세요. |
 
-### 페이지 신규/수정 (Priority: HIGH)
+### 3.4 브랜드 이름 변경
+- "CERTLAB AI" → "Ailly (에일리)"
 
-| 파일 | 내용 |
-|------|------|
-| `src/app/(admin)/admin/controls/page.tsx` | 관리자 통제항목 관리 페이지 |
-| `src/app/(dashboard)/gap-analysis/page.tsx` | ISMS-P 기반 갭분석으로 전면 개선 |
-| `src/app/(dashboard)/operation-statement/page.tsx` | 운영명세서 전용 페이지 신설 |
+### 3.5 진단 결과 시각화 섹션 강화
+- 기존 "진단 결과 미리보기" 섹션을 더 강화
+- **시각화 요소 추가**:
+  - 보안 점수 게이지 (0-100 점수)
+  - 취약점 심각도 분포 차트 (Critical/High/Medium/Low)
+  - 카테고리별 취약점 카운트
+- **PDF 다운로드 버튼**: "보고서 PDF 다운로드" CTA 추가
 
-### 네비게이션 업데이트 (Priority: MEDIUM)
+### 3.6 기존 유지 섹션
+- 요금제 (Pricing Section)
+- 1:1 문의 (Inquiry Section)
+- 신뢰성 지표 (Trust Section)
 
-| 파일 | 내용 |
-|------|------|
-| `src/app/(admin)/layout.tsx` | 사이드바에 '통제항목 관리' 메뉴 추가 |
-| `src/app/(dashboard)/layout.tsx` | 사이드바에 '운영명세서' 메뉴 추가 |
-
----
-
-## 4. DB 스키마 설계
-
-```prisma
-model ControlCategory {
-  id          String   @id @default(uuid())
-  name        String
-  description String?
-  order       Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  items       ControlItem[]
-  @@map("control_categories")
-}
-
-model ControlItem {
-  id          String   @id @default(uuid())
-  categoryId  String
-  name        String
-  standard    String?
-  description String?
-  order       Int      @default(0)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  category    ControlCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  userStatuses UserControlStatus[]
-  @@map("control_items")
-}
-
-model UserControlStatus {
-  id        String   @id @default(uuid())
-  userId    String
-  controlId String
-  status    String   @default("수립")
-  evidence  String?
-  note      String?
-  reviewedAt DateTime?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  control   ControlItem @relation(fields: [controlId], references: [id], onDelete: Cascade)
-  @@unique([userId, controlId])
-  @@map("user_control_statuses")
-}
-```
-
----
+## 4. 보안 고려사항
+- "KISA 기술적 취약점 가이드 100% 준수" 문구 강조
+- "업로드된 데이터는 분석 즉시 파기됩니다" 문구 유지
 
 ## 5. 로직 흐름
-
-```
-[관리자]
-  └─ /admin/controls
-       ├─ 카테고리 목록 조회/생성/수정/삭제
-       └─ 통제항목 목록 조회/생성/수정/삭제
-       
-[사용자]
-  ├─ /gap-analysis
-  │    ├─ ISMS-P 통제항목 기반 갭분석 (현재수준/목표수준 설정)
-  │    └─ 연도별 갭분석 보고서 저장/조회
-  │
-  └─ /operation-statement
-       ├─ 통제항목별 운영 현황 (이행율/증적/담당자)
-       └─ 상태: 수립 → 문서화 → 이행 → 모니터링 → 개선
-```
-
----
-
-## 6. 보안 리스크
-
-| 리스크 | 대응 |
-|--------|------|
-| 관리자만 통제항목 CRUD 가능 | API단 role 체크 (`ADMIN`/`SUPER_ADMIN`) |
-| 사용자 현황은 본인만 수정 가능 | userId 비교 검증 |
-| SQL Injection | Prisma ORM 사용으로 방어 |
-| XSS | React 기반, 자동 escaping |
-
----
-
-## 7. 마이그레이션 전략
-
-1. 기존 `GapReport` 모델은 유지 (하위호환)
-2. 신규 `ControlCategory` + `ControlItem` 생성 시 ISMS-P 기본 데이터 시드
-3. 기존 갭분석 페이지는 새 탭으로 추가 (기존 데이터 보존)
-4. `UserControlStatus`는 빈 테이블로 시작, 사용자가 작성 시 생성
+1. Hero Section 표시
+2. Core Value 3개 카드로 표시
+3. Workflow 3단계로 표시
+4. Trust 섹션 (대조 비교 차트 포함)
+5. 진단 결과 시각화 섹션 (신규)
+6. Pricing Section
+7. CTA Banner
+8. Inquiry Section
+9. Footer
