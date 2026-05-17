@@ -5,7 +5,25 @@ import { sendSuspiciousActivityAlert } from '@/lib/telegram-notify';
 
 export const dynamic = 'force-dynamic';
 
-// GET: 로그 목록 조회 (이상 행위 감지 기능 포함)
+interface LogEntry {
+  id: string;
+  level: string;
+  category: string;
+  message: string;
+  userId: string | null;
+  userName: string | null;
+  userEmail: string | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+  method: string | null;
+  targetResource: string | null;
+  targetId: string | null;
+  createdAt: Date;
+  metadata: unknown;
+  logType: 'SYSTEM' | 'ACTIVITY';
+}
+
+// GET: 로그 목록 조회 (시스템 로그 + 활동 로그)
 export async function GET(request: Request) {
   try {
     const session = await auth();
@@ -14,39 +32,80 @@ export async function GET(request: Request) {
     }
 
     const url = new URL(request.url);
-    const take = parseInt(url.searchParams.get('take') || '500');
-    const level = url.searchParams.get('level');
+    const take = parseInt(url.searchParams.get('take') || '200');
+    const typeFilter = url.searchParams.get('type');
 
-    let where = {};
-    if (level) {
-      where = { level };
+    // 시스템 로그 조회
+    let systemLogs: LogEntry[] = [];
+    if (!typeFilter || typeFilter === 'all' || typeFilter === 'system') {
+      const sysLogs = await prisma.systemLog.findMany({
+        orderBy: { createdAt: 'desc' },
+        take,
+      });
+      systemLogs = sysLogs.map(log => ({
+        id: log.id,
+        level: log.level,
+        category: log.category,
+        message: log.message,
+        userId: log.userId,
+        userName: log.userName,
+        userEmail: null,
+        ipAddress: log.ipAddress,
+        userAgent: log.userAgent,
+        method: null,
+        targetResource: null,
+        targetId: null,
+        createdAt: log.createdAt,
+        metadata: log.metadata,
+        logType: 'SYSTEM' as const,
+      }));
     }
 
-    const logs = await prisma.systemLog.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-      take,
-    });
+    // 활동 로그 조회
+    let activityLogs: LogEntry[] = [];
+    if (!typeFilter || typeFilter === 'all' || typeFilter === 'activity') {
+      const actLogs = await prisma.activityLog.findMany({
+        orderBy: { createdAt: 'desc' },
+        take,
+      });
+      activityLogs = actLogs.map(log => ({
+        id: log.id,
+        level: log.statusCode && log.statusCode >= 400 ? 'ERROR' : 'INFO',
+        category: 'USER_ACTION',
+        message: `${log.actionType} - ${log.targetResource || 'N/A'}`,
+        userId: log.userId,
+        userName: log.userName,
+        userEmail: log.userEmail,
+        ipAddress: log.ipAddress,
+        userAgent: log.userAgent,
+        method: log.method || null,
+        targetResource: log.targetResource,
+        targetId: log.targetId,
+        createdAt: log.createdAt,
+        metadata: log.metadata,
+        logType: 'ACTIVITY' as const,
+      }));
+    }
+
+    // 합쳐서 시간순 정렬
+    const allLogs: LogEntry[] = [...systemLogs, ...activityLogs]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, take);
 
     // 이상 행위 감지 로직
-    for (const log of logs) {
-      // 위험도 높은 로그 감지 시 텔레그램 알림
+    for (const log of allLogs) {
       if (log.level === 'ERROR' || log.level === 'CRITICAL') {
-        const isAlert = await sendSuspiciousActivityAlert(
+        await sendSuspiciousActivityAlert(
           `[${log.category}] ${log.level}`,
           log.message,
           log.userName || undefined,
           log.ipAddress || undefined,
-          `자동 감지: 시스템 로그 분석`
-        ).catch(() => false);
-
-        if (isAlert) {
-          console.log(`[ALERT] 이상 행위 발생: ${log.message}`);
-        }
+          `자동 감지: ${log.logType === 'ACTIVITY' ? '활동 로그' : '시스템 로그'} 분석`
+        ).catch(() => {});
       }
     }
 
-    return NextResponse.json(logs);
+    return NextResponse.json(allLogs);
   } catch (error) {
     console.error('Failed to fetch logs:', error);
     return NextResponse.json({ error: '로그 조회 실패' }, { status: 500 });

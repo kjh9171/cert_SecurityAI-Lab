@@ -3,20 +3,25 @@
 import { useEffect, useState, useRef } from 'react';
 import {
   Search, Download, AlertTriangle, Info, AlertCircle, Clock, Filter,
-  Send, RefreshCw, Bell,
+  Send, RefreshCw, Bell, User, Activity, Shield,
 } from 'lucide-react';
 
 interface LogEntry {
   id: string;
-  level: 'INFO' | 'WARN' | 'ERROR' | 'DEBUG';
-  category: 'AUTH' | 'PAYMENT' | 'DIAGNOSE' | 'SYSTEM' | 'ADMIN';
+  level: string;
+  category: string;
   message: string;
   userId: string | null;
   userName: string | null;
+  userEmail: string | null;
   ipAddress: string | null;
   userAgent: string | null;
+  method: string | null;
+  targetResource: string | null;
+  targetId: string | null;
   createdAt: string;
-  metadata: Record<string, string> | null;
+  metadata: Record<string, unknown> | null;
+  logType: 'SYSTEM' | 'ACTIVITY';
 }
 
 export default function LogsPage() {
@@ -25,6 +30,7 @@ export default function LogsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [levelFilter, setLevelFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [typeFilter, setTypeFilter] = useState<string>('all');
   const [dateFilter, setDateFilter] = useState<string>('all');
   const [selectedLog, setSelectedLog] = useState<LogEntry | null>(null);
   const [notifying, setNotifying] = useState<string | null>(null);
@@ -52,9 +58,12 @@ export default function LogsPage() {
 
   const filteredLogs = logs.filter(log => {
     const matchesSearch = log.message.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (log.userName && log.userName.toLowerCase().includes(searchTerm.toLowerCase()));
+      (log.userName && log.userName.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (log.userEmail && log.userEmail.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (log.targetResource && log.targetResource.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesLevel = levelFilter === 'all' || log.level === levelFilter;
     const matchesCategory = categoryFilter === 'all' || log.category === categoryFilter;
+    const matchesType = typeFilter === 'all' || log.logType === typeFilter;
 
     let matchesDate = true;
     const logDate = new Date(log.createdAt);
@@ -69,7 +78,7 @@ export default function LogsPage() {
       matchesDate = logDate >= monthAgo;
     }
 
-    return matchesSearch && matchesLevel && matchesCategory && matchesDate;
+    return matchesSearch && matchesLevel && matchesCategory && matchesType && matchesDate;
   });
 
   const handleTelegramAlert = async (log: LogEntry) => {
@@ -121,8 +130,20 @@ export default function LogsPage() {
       case 'DIAGNOSE': return '진단';
       case 'SYSTEM': return '시스템';
       case 'ADMIN': return '관리자';
+      case 'USER_ACTION': return '사용자 활동';
       default: return category;
     }
+  };
+
+  const getLogTypeIcon = (type: string) => {
+    if (type === 'ACTIVITY') {
+      return <Activity className="h-4 w-4 text-cyan-400" />;
+    }
+    return <Shield className="h-4 w-4 text-purple-400" />;
+  };
+
+  const getLogTypeLabel = (type: string) => {
+    return type === 'ACTIVITY' ? '활동 로그' : '시스템 로그';
   };
 
   const errorCount = logs.filter(l => l.level === 'ERROR').length;
@@ -199,10 +220,16 @@ export default function LogsPage() {
       <div className="flex flex-wrap gap-4 rounded-xl border border-slate-800 bg-slate-900/50 p-4">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-          <input type="text" placeholder="로그 내용 또는 사용자 검색..." value={searchTerm}
+          <input type="text" placeholder="로그 내용, 사용자, 이메일, 행위 검색..." value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full rounded-lg border border-slate-700 bg-slate-800 py-2 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none" />
         </div>
+        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}
+          className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none">
+          <option value="all">전체 유형</option>
+          <option value="ACTIVITY">사용자 활동</option>
+          <option value="SYSTEM">시스템 로그</option>
+        </select>
         <select value={levelFilter} onChange={(e) => setLevelFilter(e.target.value)}
           className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none">
           <option value="all">전체 레벨</option>
@@ -219,6 +246,7 @@ export default function LogsPage() {
           <option value="DIAGNOSE">진단</option>
           <option value="SYSTEM">시스템</option>
           <option value="ADMIN">관리자</option>
+          <option value="USER_ACTION">사용자 활동</option>
         </select>
         <select value={dateFilter} onChange={(e) => setDateFilter(e.target.value)}
           className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none">
@@ -234,15 +262,33 @@ export default function LogsPage() {
           <div key={log.id}
             className={`rounded-lg border p-4 transition-all hover:bg-slate-800/30 ${getLevelColor(log.level)}`}>
             <div className="flex items-start gap-4">
-              <div className="mt-0.5">{getLevelIcon(log.level)}</div>
+              <div className="mt-0.5 flex flex-col items-center gap-1">
+                {getLevelIcon(log.level)}
+                {getLogTypeIcon(log.logType)}
+              </div>
               <div className="flex-1 min-w-0 cursor-pointer" onClick={() => setSelectedLog(log)}>
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span className="text-xs font-medium px-2 py-0.5 rounded bg-slate-800/50 text-slate-300">{getCategoryLabel(log.category)}</span>
-                  <span className="text-xs text-slate-500">{log.userName || '시스템'}</span>
+                  <span className="text-xs font-medium px-2 py-0.5 rounded bg-cyan-900/30 text-cyan-400">{getLogTypeLabel(log.logType)}</span>
+                  <span className="text-xs text-slate-500 flex items-center gap-1">
+                    <User className="h-3 w-3" />
+                    {log.userName || log.userEmail || '시스템'}
+                  </span>
+                  {log.logType === 'ACTIVITY' && log.targetResource && (
+                    <span className="text-xs text-purple-400">
+                      → {log.targetResource}
+                    </span>
+                  )}
+                  {log.logType === 'ACTIVITY' && log.method && (
+                    <span className="text-xs text-cyan-400 font-mono">{log.method}</span>
+                  )}
                   <span className="text-xs text-slate-600">•</span>
                   <span className="text-xs text-slate-500 flex items-center gap-1"><Clock className="h-3 w-3" /> {new Date(log.createdAt).toLocaleString('ko-KR')}</span>
                 </div>
                 <p className="text-sm text-slate-300 line-clamp-2">{log.message}</p>
+                {log.ipAddress && (
+                  <p className="text-xs text-slate-500 mt-1">IP: {log.ipAddress}</p>
+                )}
               </div>
               {(log.level === 'ERROR' || log.level === 'WARN') && (
                 <button onClick={() => handleTelegramAlert(log)} disabled={notifying === log.id}
@@ -270,26 +316,64 @@ export default function LogsPage() {
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
+                  <label className="text-xs text-slate-500">로그 유형</label>
+                  <p className="mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-cyan-900/30 text-cyan-400">
+                    {getLogTypeLabel(selectedLog.logType)}
+                  </p>
+                </div>
+                <div>
                   <label className="text-xs text-slate-500">레벨</label>
                   <p className={`mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium ${getLevelColor(selectedLog.level)}`}>{selectedLog.level}</p>
                 </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs text-slate-500">카테고리</label>
-                  <p className="mt-1 text-sm text-white">{getCategoryLabel(selectedLog.category)}</p>
+                  <label className="text-xs text-slate-500">사용자 이름</label>
+                  <p className="mt-1 text-sm text-white">{selectedLog.userName || '-'}</p>
+                </div>
+                <div>
+                  <label className="text-xs text-slate-500">이메일</label>
+                  <p className="mt-1 text-sm text-white">{selectedLog.userEmail || '-'}</p>
                 </div>
               </div>
+
+              {selectedLog.logType === 'ACTIVITY' && (
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs text-slate-500">행위 유형</label>
+                    <p className="mt-1 text-sm text-white">{selectedLog.message.split(' - ')[0]}</p>
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-500">대상 리소스</label>
+                    <p className="mt-1 text-sm text-purple-400">{selectedLog.targetResource || '-'}</p>
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs text-slate-500">IP 주소</label>
+                  <p className="mt-1 text-sm text-white">{selectedLog.ipAddress || '-'}</p>
+                </div>
+                {selectedLog.logType === 'ACTIVITY' && selectedLog.method && (
+                  <div>
+                    <label className="text-xs text-slate-500">HTTP 메서드</label>
+                    <p className="mt-1 text-sm text-cyan-400 font-mono">{selectedLog.method}</p>
+                  </div>
+                )}
+              </div>
+
               <div>
                 <label className="text-xs text-slate-500">메시지</label>
                 <p className="mt-1 text-sm text-white whitespace-pre-wrap">{selectedLog.message}</p>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div><label className="text-xs text-slate-500">사용자</label><p className="mt-1 text-sm text-white">{selectedLog.userName || '-'}</p></div>
-                <div><label className="text-xs text-slate-500">IP 주소</label><p className="mt-1 text-sm text-white">{selectedLog.ipAddress || '-'}</p></div>
-              </div>
+
               <div>
                 <label className="text-xs text-slate-500">시간</label>
                 <p className="mt-1 text-sm text-white">{new Date(selectedLog.createdAt).toLocaleString('ko-KR')}</p>
               </div>
+
               {selectedLog.metadata && (
                 <div>
                   <label className="text-xs text-slate-500">메타데이터</label>
