@@ -216,7 +216,7 @@ export default function GapAnalysisPage() {
 
   // Step 2: 결과 화면
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
       <div className="max-w-6xl mx-auto">
         {/* 헤더 */}
         <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
@@ -225,12 +225,26 @@ export default function GapAnalysisPage() {
               <h1 className="text-2xl font-bold text-gray-900 mb-2">ISMS-P Gap Analysis 결과</h1>
               <p className="text-gray-600">보고서 ID: {reportId}</p>
             </div>
-            <button
-              onClick={downloadPdf}
-              className="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2"
-            >
-              📄 PDF 다운로드
-            </button>
+            <div className="flex gap-3">
+              <button
+                onClick={() => window.location.href = `/gap-analysis/${reportId}/evidence`}
+                className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+              >
+                📁 증적자료 업로드
+              </button>
+              <button
+                onClick={() => window.location.href = `/gap-analysis/action-plan/${reportId}`}
+                className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
+              >
+                📝 개선 계획 관리
+              </button>
+              <button
+                onClick={downloadPdf}
+                className="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 transition-colors flex items-center gap-2"
+              >
+                📄 PDF 다운로드
+              </button>
+            </div>
           </div>
         </div>
 
@@ -311,7 +325,7 @@ export default function GapAnalysisPage() {
                     <td className="p-3 text-sm">{item.status === 'Y' ? '준수' : item.status === 'N' ? '비준수' : '적용 불가'}</td>
                     <td className="p-3 text-center">
                       <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(item.status)}`}>
-                        {getStatusIcon(item.status)} {item.assessment || (item.status === 'Y' ? 'Compliant' : item.status === 'N' ? 'Non-Compliant' : 'N/A')}
+                        {getStatusIcon(item.status)} {item.status === 'Y' ? 'Compliant' : item.status === 'N' ? 'Non-Compliant' : 'N/A'}
                       </span>
                     </td>
                   </tr>
