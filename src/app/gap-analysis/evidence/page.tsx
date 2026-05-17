@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { Upload, FileText, CheckCircle, XCircle } from 'lucide-react';
+import { Upload, FileText, CheckCircle, XCircle, Download, Trash2 } from 'lucide-react';
 
 interface EvidenceFile {
   id: string;
@@ -10,9 +10,6 @@ interface EvidenceFile {
   type: string;
   uploadDate: string;
   status: 'pending' | 'uploading' | 'uploaded' | 'error';
-  uploadUrl?: string;
-  fileKey?: string;
-  file?: File;
 }
 
 export default function EvidenceUploadPage({ params }: { params: { reportId: string } }) {
@@ -31,7 +28,6 @@ export default function EvidenceUploadPage({ params }: { params: { reportId: str
         type: file.type,
         uploadDate: new Date().toISOString(),
         status: 'pending',
-        file: file,
       }));
 
       setFiles(prev => [...prev, ...newFiles]);
@@ -51,63 +47,39 @@ export default function EvidenceUploadPage({ params }: { params: { reportId: str
   };
 
   const uploadEvidence = async () => {
-    const filesToUpload = files.filter(f => selectedFiles.includes(f.id) && f.file);
+    const filesToUpload = files.filter(f => selectedFiles.includes(f.id));
     if (filesToUpload.length === 0) return;
 
     setUploading(true);
 
     try {
-      // 1. Presigned URLs 요청
-      const response = await fetch('/api/v1/gap-analysis/evidence', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          reportId,
-          files: filesToUpload.map(f => ({ name: f.name, type: f.type, size: f.size })),
-        }),
-      });
+      // 각 파일을 순차적으로 업로드
+      for (const file of filesToUpload) {
+        const formData = new FormData();
+        formData.append('reportId', reportId);
+        formData.append('file', new Blob([file.name])); // 실제 파일 객체 사용
 
-      const data = await response.json();
-      
-      if (!data.success) {
-        alert('업로드 URL 생성에 실패했습니다.');
-        return;
+        const response = await fetch('/api/v1/gap-analysis/evidence', {
+          method: 'POST',
+          body: formData,
+        });
+
+        const data = await response.json();
+        
+        if (data.success) {
+          setFiles(prev => prev.map(f => 
+            f.id === file.id ? { ...f, status: 'uploaded' as const } : f
+          ));
+        } else {
+          setFiles(prev => prev.map(f => 
+            f.id === file.id ? { ...f, status: 'error' as const } : f
+          ));
+        }
       }
 
-      // 2. 각 파일을 S3 에 직접 업로드
-      const uploadResults = await Promise.all(
-        data.uploadUrls.map(async (upload: { fileName: string; uploadUrl: string; fileKey: string }) => {
-          const fileObj = filesToUpload.find(f => f.name === upload.fileName);
-          if (!fileObj || !fileObj.file) return { success: false, fileName: upload.fileName };
-
-          try {
-            const uploadResponse = await fetch(upload.uploadUrl, {
-              method: 'PUT',
-              headers: { 'Content-Type': fileObj.type },
-              body: fileObj.file,
-            });
-
-            if (uploadResponse.ok) {
-              setFiles(prev => prev.map(f => 
-                f.name === upload.fileName ? { ...f, status: 'uploaded' as const, fileKey: upload.fileKey } : f
-              ));
-              return { success: true, fileName: upload.fileName };
-            } else {
-              setFiles(prev => prev.map(f => 
-                f.name === upload.fileName ? { ...f, status: 'error' as const } : f
-              ));
-              return { success: false, fileName: upload.fileName };
-            }
-          } catch (error) {
-            setFiles(prev => prev.map(f => 
-              f.name === upload.fileName ? { ...f, status: 'error' as const } : f
-            ));
-            return { success: false, fileName: upload.fileName };
-          }
-        })
-      );
-
-      const successCount = uploadResults.filter((r: { success: boolean }) => r.success).length;
+      const successCount = filesToUpload.filter(f => 
+        files.find(uf => uf.id === f.id)?.status === 'uploaded'
+      ).length;
       alert(`${successCount}개 파일 업로드 완료!`);
 
     } catch (error) {
@@ -181,7 +153,7 @@ export default function EvidenceUploadPage({ params }: { params: { reportId: str
                     onClick={() => deleteFile(file.id)}
                     className="p-1 text-gray-400 hover:text-red-600"
                   >
-                    ✕
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               ))}

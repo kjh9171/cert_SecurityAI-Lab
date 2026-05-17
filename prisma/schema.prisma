@@ -666,7 +666,8 @@ model OperationEvidence {
   statementId       String
   userId            String
   fileName          String
-  fileKey           String // S3/storage key
+  fileKey           String? // storage key (optional for DB storage)
+  fileContent       Bytes?  // 파일 내용 (DB 직접 저장)
   fileSize          Int
   mimeType          String
   year              Int      @default(2026)
