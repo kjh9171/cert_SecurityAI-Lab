@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { sendUserRoleChangeNotification } from '@/lib/telegram-notify';
+import { logActivity } from '@/lib/activity-logger';
 
 export const dynamic = 'force-dynamic';
 
@@ -54,6 +55,27 @@ export async function PATCH(
       role,
       session.user.email || 'unknown'
     ).catch(err => console.error('텔레그램 알림 실패:', err));
+
+    // 활동 로그 기록
+    const ipAddress = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
+    await logActivity({
+      userId: session.user.id,
+      userName: session.user.name || undefined,
+      userEmail: session.user.email || undefined,
+      actionType: 'USER_ROLE_CHANGE',
+      targetResource: 'USER',
+      targetId: user.id,
+      ipAddress,
+      userAgent: request.headers.get('user-agent') || undefined,
+      method: 'PATCH',
+      statusCode: 200,
+      metadata: {
+        oldRole,
+        newRole: role,
+        targetUserEmail: user.email,
+        targetUserName: user.name,
+      },
+    });
 
     return NextResponse.json({
       success: true,

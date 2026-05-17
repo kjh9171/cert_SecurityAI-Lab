@@ -50,7 +50,8 @@ export async function PUT(request: Request, { params }: { params: { id: string }
       )
     );
 
-    await logActivity({
+    const ipAddress = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
+     await logActivity({
       userId: session.user.id,
       userName: session.user.name || undefined,
       userEmail: session.user.email || undefined,
@@ -58,6 +59,8 @@ export async function PUT(request: Request, { params }: { params: { id: string }
       targetResource: `/api/admin/users/${params.id}/permissions`,
       method: 'PUT',
       targetId: params.id,
+      ipAddress,
+      userAgent: request.headers.get('user-agent') || undefined,
       metadata: {
         targetUserName: targetUser?.name,
         targetUserEmail: targetUser?.email,
