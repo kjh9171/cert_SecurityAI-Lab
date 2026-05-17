@@ -7,6 +7,60 @@
 
 ---
 
+## 🏗️ 전체 시스템 아키텍처
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        Frontend (Next.js 14)                     │
+│  ┌──────────────┐ ┌──────────────┐ ┌──────────────────────────┐ │
+│  │ Gap Analysis │ │ Dashboard    │ │ Action Plan Management   │ │
+│  │ Page         │ │ (Recharts)   │ │ (CRUD + Status Tracking) │ │
+│  └──────────────┘ └──────────────┘ └──────────────────────────┘ │
+│  ┌──────────────┐ ┌──────────────┐ ┌──────────────────────────┐ │
+│  │ Evidence     │ │ Server       │ │ Admin Console            │ │
+│  │ Upload (S3)  │ │ Diagnosis    │ │ (User/Permission/Payment)│ │
+│  └──────────────┘ └──────────────┘ └──────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+                                │
+┌─────────────────────────────────────────────────────────────────┐
+│                        API Routes (30+ endpoints)                │
+│  ┌──────────────┐ ┌──────────────┐ ┌──────────────────────────┐ │
+│  │ /api/v1/     │ │ /api/v1/     │ │ /api/v1/gap-analysis/    │ │
+│  │ gap-analysis │ │ gap-analysis │ │ action-plan              │ │
+│  │ /diagnose    │ │ /evidence    │ │ (CRUD + Telegram Notify) │ │
+│  └──────────────┘ └──────────────┘ └──────────────────────────┘ │
+│  ┌──────────────┐ ┌──────────────┐ ┌──────────────────────────┐ │
+│  │ /api/diagnose│ │ /api/ai/     │ │ /api/payment/            │ │
+│  │ (File Parse) │ │ (OpenRouter) │ │ (PayPal + Transfer)      │ │
+│  └──────────────┘ └──────────────┘ └──────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+                                │
+┌─────────────────────────────────────────────────────────────────┐
+│                     External Services & Database                 │
+│  ┌──────────────┐ ┌──────────────┐ ┌──────────────────────────┐ │
+│  │ PostgreSQL   │ │ AWS S3       │ │ Telegram Bot API         │ │
+│  │ (NeonDB)     │ │ (Evidence    │ │ (Real-time Notifications)│ │
+│  │              │ │  Storage)    │ │                          │ │
+│  └──────────────┘ └──────────────┘ └──────────────────────────┘ │
+│  ┌──────────────┐ ┌──────────────┐ ┌──────────────────────────┐ │
+│  │ OpenRouter   │ │ PayPal REST  │ │ Resend (Email)           │ │
+│  │ (AI/LLM)     │ │ API          │ │                          │ │
+│  └──────────────┘ └──────────────┘ └──────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### 데이터 흐름
+
+```
+1. 사용자 로그인 (NextAuth JWT) → 2. Gap Analysis 실행 → 3. DB 저장 (GapReport + ActionPlan)
+                                              ↓
+4. S3 파일 업로드 (Presigned URL) ← 5. 증적자료 첨부 → 6. 텔레그램 알림 발송
+                                              ↓
+7. 대시보드 시각화 (Recharts) ← 8. PDF 보고서 생성 → 9. CI/CD 자동 배포 (GitHub Actions → Vercel)
+```
+
+---
+
 ## 🚀 주요 기능
 
 ### 인증 시스템
@@ -15,6 +69,15 @@
 - 세션 관리 (JWT, 30일 만료)
 - 이메일 인증 필수 (PENDING_VERIFICATION → ACTIVE)
 - Google OAuth 지원
+
+### ISMS-P Gap Analysis
+- **Step 1**: 현황 및 흐름 분석 (Mermaid 흐름도)
+- **Step 2**: 인증 기준 대비 진단 (Compliance Matrix)
+- **Step 3**: 위험 평가 (CRITICAL/HIGH/MEDIUM/LOW)
+- **Step 4**: 개선 계획 (Action Plan CRUD + 진행률 추적)
+- **증적자료 업로드**: AWS S3 Presigned URL 기반
+- **PDF 보고서**: 통합 분석 보고서 다운로드
+- **대시보드**: Recharts 기반 시각화 (파이/바 차트)
 
 ### 서버 보안 진단
 - **8대 자산 유형** 지원: UNIX 서버, Windows 서버, PC/워크스테이션, 네트워크 장비, 보안장비, AWS/Azure/GCP 클라우드
@@ -71,8 +134,13 @@
 - 시스템 로그 90일 자동 삭제 Cron Job
 
 ### 알림 시스템
-- **텔레그램 알림**: 신규 회원, 진단 완료, 결제, 문의 등록, 비밀번호 초기화, 이상 활동
+- **텔레그램 알림**: 신규 회원, 진단 완료, 결제, 문의 등록, 비밀번호 초기화, 이상 활동, Gap Analysis 완료, Action Plan 상태 변경, 증적자료 업로드
 - 이메일 발송 (Resend)
+
+### 테스트 및 CI/CD
+- **Jest** 단위 테스트 (알림 서비스, 스토리지 서비스)
+- **GitHub Actions** 자동 테스트/배포 파이프라인
+- **Vercel** 프로덕션 배포
 
 ---
 
@@ -81,7 +149,7 @@
 ```
 audit2microsaas/
 ├── prisma/
-│   └── schema.prisma              # 데이터베이스 스키마 (16개 모델, 8개 Enum)
+│   └── schema.prisma              # 데이터베이스 스키마 (18개 모델, 8개 Enum)
 │
 ├── src/
 │   ├── app/                       # Next.js 14 App Router
@@ -100,14 +168,18 @@ audit2microsaas/
 │   │   │   ├── layout.tsx         # 대시보드 레이아웃 (권한 기반 메뉴)
 │   │   │   ├── dashboard/page.tsx # 메인 대시보드
 │   │   │   ├── diagnose/page.tsx  # 🔍 서버 진단 (자산/OS 선택, 제로데이)
-│   │   │   ├── gap-analysis/      # 갭 분석 보고서
+│   │   │   ├── gap-analysis/      # 📊 ISMS-P Gap Analysis
+│   │   │   │   ├── page.tsx       # Gap Analysis 입력/결과
+│   │   │   │   ├── dashboard/     # 대시보드 (Recharts 시각화)
+│   │   │   │   ├── action-plan/   # 개선 계획 관리
+│   │   │   │   └── evidence/      # 증적자료 업로드 (S3)
 │   │   │   ├── operation-statement/ # 운영명세서
 │   │   │   ├── documents/         # 📄 인증 문서 (PDF 생성)
 │   │   │   ├── compliance/        # 컴플라이언스
 │   │   │   ├── boards/            # 📬 고객센터 (공지/FAQ/Q&A/후기)
 │   │   │   └── billing/           # 💰 빌링 & 플랜 관리
 │   │   │
-│   │   ├── api/                   # API Routes (30+개)
+│   │   ├── api/                   # API Routes (35+개)
 │   │   │   ├── auth/              # 인증 API
 │   │   │   │   ├── [...nextauth]/ # NextAuth 핸들러
 │   │   │   │   ├── login/         # 커스텀 로그인
@@ -115,6 +187,11 @@ audit2microsaas/
 │   │   │   │   ├── verify/        # 이메일 인증
 │   │   │   │   ├── forgot-password/ # 비밀번호 재설정 요청
 │   │   │   │   └── reset-password/  # 비밀번호 재설정 완료
+│   │   │   ├── v1/gap-analysis/   # 📊 Gap Analysis API v1
+│   │   │   │   ├── diagnose/      # Step 1~4 실행
+│   │   │   │   ├── evidence/      # 증적자료 Presigned URL
+│   │   │   │   ├── action-plan/   # 개선 계획 CRUD
+│   │   │   │   └── reports/[id]/pdf/ # PDF 다운로드
 │   │   │   ├── diagnose/          # 🔍 진단 API (파일 파싱 + 제로데이)
 │   │   │   ├── ai/                # 🤖 AI 분석 API
 │   │   │   ├── payment/           # 💳 결제 API
@@ -155,16 +232,29 @@ audit2microsaas/
 │   │   └── providers.tsx          # SessionProvider
 │   │
 │   ├── components/                # UI 컴포넌트
+│   ├── __tests__/                 # Jest 테스트 코드
+│   │   ├── notifications.test.ts  # 텔레그램 알림 테스트
+│   │   └── storage.test.ts        # S3 스토리지 테스트
 │   ├── lib/                       # 유틸리티/비즈니스 로직
 │   │   ├── auth.ts                # NextAuth v5 설정
+│   │   ├── auth-utils.ts          # 인증/인가 헬퍼 함수
 │   │   ├── prisma.ts              # Prisma 클라이언트
 │   │   ├── permissions.ts         # 🔐 권한 관리 유틸리티
 │   │   ├── paypal.ts              # PayPal 액세스 토큰
-│   │   ├── telegram-notify.ts     # 📱 텔레그램 알림 (8개 함수)
+│   │   ├── telegram-notify.ts     # 📱 텔레그램 알림 (12+ 함수)
 │   │   ├── resend-email.ts        # 이메일 발송
 │   │   ├── report-generator.ts    # 종합 보고서 생성
 │   │   ├── pdf-generator.tsx      # PDF 보고서 생성기
 │   │   ├── isms-mapping.ts        # ISMS-P 통제항목 매핑
+│   │   ├── ismsp/                 # ISMS-P Gap Analysis 엔진
+│   │   │   ├── engine-core.ts     # Step 1~4 핵심 로직
+│   │   │   ├── engine.ts          # 메인 엔진
+│   │   │   ├── types.ts           # 타입 정의
+│   │   │   └── risk-assessment.ts # 위험 평가 로직
+│   │   ├── storage/               # 스토리지 서비스
+│   │   │   └── s3.ts              # AWS S3 Presigned URL
+│   │   ├── notifications/         # 알림 서비스
+│   │   │   └── telegram.ts        # 텔레그램 알림
 │   │   ├── parser/                # 보안 진단 파서
 │   │   │   ├── unix-parser.ts     # UNIX/Linux 25+ 체크
 │   │   │   ├── windows-parser.ts  # Windows 보안 점검
@@ -178,7 +268,14 @@ audit2microsaas/
 │   ├── types/                     # TypeScript 타입 정의
 │   └── middleware.ts              # Next.js 미들웨어
 │
-├── .env                           # 환경 변수
+├── .github/workflows/
+│   └── ci.yml                     # CI/CD 파이프라인 (GitHub Actions)
+├── prisma/
+│   └── schema.prisma              # 데이터베이스 스키마
+├── .env.example                   # 환경변수 템플릿
+├── vercel.json                    # Vercel 배포 설정
+├── jest.config.js                 # Jest 설정
+├── jest.setup.js                  # Jest 설정 파일
 ├── next.config.mjs
 ├── tailwind.config.ts
 ├── tsconfig.json
@@ -189,7 +286,7 @@ audit2microsaas/
 
 ## 🗄️ 데이터베이스 스키마
 
-### 주요 모델 (16개)
+### 주요 모델 (18개)
 
 | 모델 | 설명 |
 |------|------|
@@ -205,13 +302,16 @@ audit2microsaas/
 | `Board` | 📋 게시판 (NOTICE/FAQ/QNA/REVIEW, reply, isPublic) |
 | `Comment` | 게시판 답글 |
 | `Document` | 생성된 문서 (JSON) |
-| `GapReport` | 갭 분석 보고서 |
+| `GapReport` | 📊 ISMS-P Gap Analysis 보고서 (items, overallScore) |
+| `ActionPlan` | 📝 개선 계획 (gapReportId, status, progress, dueDate) |
 | `ControlCategory` / `ControlItem` / `UserControlStatus` | ISMS-P 통제항목 |
 | `OperationStatement` / `OperationEvidence` | 운영명세서 + 증적 |
+| `GapAnalysisItem` | Gap 분석 항목 |
 | `Script` / `ScriptVersion` / `ScriptError` | 진단 스크립트 |
 | `ZeroDayConfig` | 제로데이 스캔 설정 |
 | `SystemLog` / `AdminLog` | 시스템/관리자 로그 |
 | `Policy` | 이용약관/개인정보처리방침 |
+| `Notification` | 알림 기록 |
 
 ### Enum
 
@@ -242,7 +342,10 @@ audit2microsaas/
 | **Email** | Resend |
 | **PDF** | @react-pdf/renderer (한글 지원) |
 | **Charts** | Recharts |
+| **Storage** | AWS S3 (Presigned URL) |
 | **Notifications** | Telegram Bot API |
+| **Testing** | Jest + @testing-library/react |
+| **CI/CD** | GitHub Actions |
 | **Deployment** | Vercel |
 
 ---
@@ -259,7 +362,7 @@ cd audit2microsaas
 ### 2. 환경 변수 설정
 
 ```bash
-cp .env .env.local
+cp .env.example .env.local
 ```
 
 필수 환경 변수:
@@ -279,9 +382,20 @@ PAYPAL_CLIENT_ID=...
 PAYPAL_CLIENT_SECRET=...
 PAYPAL_MODE=sandbox  # 또는 live
 
+# AWS S3
+AWS_REGION=ap-northeast-2
+AWS_ACCESS_KEY_ID=your-aws-key
+AWS_SECRET_ACCESS_KEY=your-aws-secret
+AWS_S3_BUCKET=your-bucket-name
+
 # Telegram
-telegram_token=...
-telegram_Id=...
+TELEGRAM_BOT_TOKEN=your-bot-token
+TELEGRAM_ADMIN_CHAT_ID=your-admin-chat-id
+TELEGRAM_USER_CHAT_IDS=user1-id,user2-id
+
+# Email
+RESEND_API_KEY=your-resend-key
+EMAIL_FROM=noreply@your-domain.com
 
 # App
 NEXT_PUBLIC_APP_URL=http://localhost:3000
@@ -303,32 +417,53 @@ npm run db:push       # 스키마 푸시
 
 ---
 
-## 🔐 권한 관리 시스템
+## 🔐 인증/인가 시스템
 
-### 개요
-관리자가 각 사용자의 페이지별 접근 권한을 **읽기/쓰기** 단위로 개별 설정할 수 있습니다.
+### 세션 기반 인증
+- NextAuth v5 JWT 세션 (30일 유효)
+- 모든 API 라우트에서 `auth()` 세션 검증
+- 소유자 검증: 자신의 Gap Report/Action Plan 만 접근 가능
 
-### 기본 페이지 키
-| 페이지 키 | 설명 | 기본값 |
-|-----------|------|--------|
-| `dashboard` | 메인 대시보드 | 읽기/쓰기 |
-| `diagnose` | 서버 진단 | 읽기/쓰기 |
-| `gap-analysis` | 갭 분석 | 읽기/쓰기 |
-| `operation-statement` | 운영명세서 | 읽기/쓰기 |
-| `documents` | 인증 문서 | 읽기/쓰기 |
-| `boards` | 고객센터 | 읽기/쓰기 |
-| `billing` | 빌링 & 플랜 | 읽기/쓰기 |
+### 역할 기반 접근 제어 (RBAC)
+| 역할 | 권한 |
+|------|------|
+| `USER` | 본인 데이터 CRUD, Gap Analysis 실행, 증적자료 업로드 |
+| `ADMIN` | 전체 사용자 관리, 결제 승인, 통제항목 관리, 로그 조회 |
+| `SUPER_ADMIN` | 전체 시스템 관리, 환경설정, 스크립트 관리 |
 
-### 관리 방법
-1. 관리자 콘솔 → **유저 관리** (`/admin/users`) 접속
-2. 사용자 행의 **권한 관리** 버튼 클릭
-3. 페이지별 읽기(👁)/쓰기(✏️) 토글
-4. 저장
+### API 보안
+- 401: 인증 필요 (세션 없음)
+- 403: 권한 없음 (소유자 검증 실패)
+- 보안 헤더: X-Content-Type-Options, X-Frame-Options, X-XSS-Protection
 
-### 동작 방식
-- 권한이 없는 페이지는 대시보드 메뉴에서 **자동 숨김**
-- 직접 URL로 접근 시 **차단 화면** 표시
-- 신규 사용자는 기본값으로 **전체 허용** 생성
+---
+
+## 📊 Gap Analysis 프로세스
+
+```
+Step 1: 현황 및 흐름 분석
+  ↓
+  - 정보서비스 흐름도 (Mermaid)
+  - 개인정보 처리 흐름도 (Mermaid)
+  - 자산 인벤토리 추출
+
+Step 2: 인증 기준 대비 진단
+  ↓
+  - Compliance Matrix 생성 (Y/N/NA)
+  - 평가: Compliant/Partial/Non-Compliant/N/A
+
+Step 3: 위험 평가
+  ↓
+  - Gap 항목 식별 (Non-Compliant)
+  - 위험 점수 계산 (Likelihood × Impact)
+  - 카테고리: CRITICAL(12-15) / HIGH(7-11) / MEDIUM(4-6) / LOW(1-3)
+
+Step 4: 개선 계획
+  ↓
+  - Action Plan 생성 (담당자, 기한, 우선순위)
+  - 진행률 추적 (0-100%)
+  - 상태 관리: PENDING → IN-PROGRESS → COMPLETED
+```
 
 ---
 
@@ -345,6 +480,10 @@ npm run db:push       # 스키마 푸시
 | 📬 1:1 문의 (비회원) | 공개 문의 폼 제출 |
 | 🔑 비밀번호 초기화 문의 | 비밀번호 재설정 요청 |
 | 🚨 이상 활동 감지 |可疑한 로그 감지 |
+| 📊 Gap Analysis 완료 | 분석 결과 생성 |
+| 📝 Action Plan 할당 | 새로운 개선 계획 할당 |
+| 🔄 Action Plan 상태 변경 | 상태 업데이트 (PENDING → COMPLETED) |
+| 📁 증적자료 업로드 | 파일 업로드 완료 |
 
 ---
 
@@ -366,6 +505,51 @@ npm run db:push       # 스키마 푸시
 
 ---
 
+## 🧪 테스트
+
+```bash
+# 단위 테스트
+npm test
+
+# 테스트 감시 모드
+npm run test:watch
+```
+
+### 테스트 커버리지
+- ✅ 텔레그램 알림 서비스 (메시지 포맷, 오류 처리)
+- ✅ S3 스토리지 서비스 (파일키 생성, Presigned URL)
+
+---
+
+## 🌐 배포
+
+### Vercel 배포
+```bash
+# Vercel CLI 설치
+npm i -g vercel
+
+# 배포
+vercel --prod
+```
+
+### GitHub Actions 자동 배포
+1. GitHub Settings → Secrets 에 다음 설정:
+   - `VERCEL_TOKEN`
+   - `VERCEL_ORG_ID`
+   - `VERCEL_PROJECT_ID`
+2. main 브랜치 Push 시 자동 테스트 → 자동 배포
+
+### 환경변수 설정 (Vercel)
+Vercel Dashboard → Settings → Environment Variables 에 다음 설정:
+- `DATABASE_URL`
+- `NEXTAUTH_SECRET`
+- `AWS_ACCESS_KEY_ID`
+- `AWS_SECRET_ACCESS_KEY`
+- `TELEGRAM_BOT_TOKEN`
+- `TELEGRAM_ADMIN_CHAT_ID`
+
+---
+
 ## 📊 현재 구현 상태
 
 | 영역 | 완성도 | 상태 |
@@ -380,31 +564,11 @@ npm run db:push       # 스키마 푸시
 | 고객센터 | 100% | ✅ 완료 (비로그인 문의 + 비공개 Q&A) |
 | 관리자 콘솔 | 100% | ✅ 완료 |
 | 개인정보 보호 | 100% | ✅ 완료 |
-| 텔레그램 알림 | 100% | ✅ 완료 (8개 트리거) |
-
----
-
-## 🧪 테스트
-
-```bash
-# E2E 테스트
-npm run test:e2e
-```
-
----
-
-## 🌐 배포
-
-Vercel 또는 Docker로 배포 가능:
-
-```bash
-# Vercel
-vercel deploy
-
-# Docker
-docker build -t certlab-ai .
-docker run -p 3000:3000 certlab-ai
-```
+| 텔레그램 알림 | 100% | ✅ 완료 (12개 트리거) |
+| ISMS-P Gap Analysis | 100% | ✅ 완료 (Step 1~4 + 대시보드) |
+| 파일 업로드 (S3) | 100% | ✅ 완료 (Presigned URL) |
+| 테스트 코드 | 80% | ✅ 완료 (Jest 단위 테스트) |
+| CI/CD | 100% | ✅ 완료 (GitHub Actions → Vercel) |
 
 ---
 
