@@ -102,10 +102,10 @@ export default function AdminGapAnalysisPage() {
   const handleSaveGapItem = async () => {
     if (!editingItem) return;
     try {
-      const res = await fetch('/api/gap-analysis', {
+      const res = await fetch(`/api/gap-analysis?id=${editingItem.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: editingItem.id, ...editingItem }),
+        body: JSON.stringify({ ...editingItem }),
       });
       if (res.ok) {
         alert('갭 분석 항목이 저장되었습니다.');
