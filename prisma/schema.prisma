@@ -823,8 +823,58 @@ model ServerDiagnosis {
   updatedAt       DateTime @updatedAt
 
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  approvals       ReportApproval[]
 
   @@index([userId])
   @@index([hostname])
   @@map("server_diagnoses")
+}
+
+// ----------------------------------------------------------
+// 진단보고서 결재 시스템 (Approval Workflow)
+// ----------------------------------------------------------
+
+enum ApprovalStep {
+  SECURITY_OFFICER      // 정보보호담당자
+  SECURITY_MANAGER      // 정보보호책임자 (팀장)
+  CISO                  // 정보보호최고책임자
+  CEO                   // 대표이사
+}
+
+enum ApprovalStatus {
+  PENDING    // 대기
+  APPROVED   // 승인
+  REJECTED   // 반려
+  CANCELLED  // 취소
+}
+
+model ReportApproval {
+  id              String   @id @default(uuid())
+  diagnosisId     String   // 연결된 진단보고서 ID
+  
+  // 결재 단계
+  step            ApprovalStep
+  stepOrder       Int      // 1,2,3,4
+  
+  // 결재자 정보
+  approverId      String?  // 결재자 User ID
+  approverName    String?  // 결재자 이름
+  approverRole    String?  // 결재자 직책
+  
+  // 결재 상태
+  status          ApprovalStatus @default(PENDING)
+  comment         String?  // 결재 의견
+  approvedAt      DateTime?
+  
+  // 메타데이터
+  requestedAt     DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  diagnosis       ServerDiagnosis @relation(fields: [diagnosisId], references: [id], onDelete: Cascade)
+
+  @@unique([diagnosisId, step])
+  @@index([diagnosisId])
+  @@index([approverId])
+  @@map("report_approvals")
 }

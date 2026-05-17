@@ -1,13 +1,14 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn, useSession } from 'next-auth/react';
 import { Shield, Mail, Lock, Eye, EyeOff, Loader2, Home } from 'lucide-react';
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { data: session, status } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -15,12 +16,14 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
+
   // 이미 로그인한 사용자는 대시보드로 리디렉션
   useEffect(() => {
     if (status === 'authenticated') {
-      router.push('/dashboard');
+      router.push(callbackUrl);
     }
-  }, [status, router]);
+  }, [status, router, callbackUrl]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,7 +41,6 @@ export default function LoginPage() {
         email,
         password,
         redirect: false,
-        callbackUrl: '/dashboard',
       });
 
       if (result?.error) {
@@ -50,7 +52,10 @@ export default function LoginPage() {
         return;
       }
 
-      router.push('/dashboard');
+      if (result?.ok) {
+        router.push(callbackUrl);
+        router.refresh();
+      }
     } catch (err) {
       setError('로그인 중 오류가 발생했습니다.');
     } finally {
@@ -85,7 +90,7 @@ export default function LoginPage() {
         <div className="mb-8 text-center">
           <Link href="/" className="inline-flex items-center gap-2">
             <Shield className="h-10 w-10 text-cyan-500" />
-            <span className="text-2xl font-bold text-white">{process.env.NEXT_PUBLIC_BRAND_NAME || 'Ailly'}</span>
+            <span className="text-2xl font-bold text-white">{process.env.NEXT_PUBLIC_BRAND_NAME || 'CERTLAB AI'}</span>
           </Link>
           <h1 className="mt-6 text-2xl font-bold text-white">로그인</h1>
           <p className="mt-2 text-slate-400">보안 전문가가 아니어도 OK — 지금 시작하세요</p>
@@ -182,5 +187,17 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-slate-950">
+        <Loader2 className="h-8 w-8 text-cyan-500 animate-spin" />
+      </div>
+    }>
+      <LoginForm />
+    </Suspense>
   );
 }

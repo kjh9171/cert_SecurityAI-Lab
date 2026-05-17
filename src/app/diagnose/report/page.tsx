@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { 
     FileText, ShieldCheck, ShieldAlert, PieChart, LayoutDashboard, ClipboardList, Printer, Search,
     CheckCircle, XCircle, AlertTriangle, Server, Info, Download, Terminal, Activity, ArrowRight, 
-    TrendingDown, Check, ChevronRight, User, FileSpreadsheet, Upload, Home
+    TrendingDown, Check, ChevronRight, User, FileSpreadsheet, Upload, Home, Stamp, MessageSquare,
+    Clock, UserCheck, X
 } from 'lucide-react';
 
 interface ChecklistItem {
@@ -63,13 +64,20 @@ const checklistMetaData: Record<string, { severity: '상' | '중' | '하'; crite
 };
 
 export default function ServerDiagnosisReportPage() {
-    const [activeTab, setActiveTab] = useState<'report' | 'dashboard' | 'data'>('report');
+    const [activeTab, setActiveTab] = useState<'report' | 'dashboard' | 'data' | 'approval'>('report');
     const [reportData, setReportData] = useState<ReportData | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
     const [uploadedFileName, setUploadedFileName] = useState('기본 샘플 데이터 (CentOS 7)');
     const [isParsing, setIsParsing] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [saveMessage, setSaveMessage] = useState('');
+    const [savedReportId, setSavedReportId] = useState<string | null>(null);
+    
+    const [approvalStatus, setApprovalStatus] = useState<any>(null);
+    const [approvalLoading, setApprovalLoading] = useState(false);
+    const [showRejectModal, setShowRejectModal] = useState(false);
+    const [rejectComment, setRejectComment] = useState('');
+    const [rejectStep, setRejectStep] = useState('');
 
     const handleParse = (text: string) => {
         if (!text) return;
@@ -242,7 +250,9 @@ export default function ServerDiagnosisReportPage() {
             });
             if (res.ok) {
                 const data = await res.json();
+                setSavedReportId(data.reportId);
                 setSaveMessage(`저장 완료! 보고서 ID: ${data.reportId}`);
+                fetchApprovalStatus(data.reportId);
             } else {
                 setSaveMessage('저장 실패: 로그인 후 이용하세요.');
             }
@@ -250,6 +260,83 @@ export default function ServerDiagnosisReportPage() {
             setSaveMessage('저장 중 오류 발생');
         } finally {
             setIsSaving(false);
+        }
+    };
+
+    const fetchApprovalStatus = async (reportId: string) => {
+        try {
+            const res = await fetch(`/api/diagnose/${reportId}/approval`);
+            if (res.ok) {
+                const data = await res.json();
+                setApprovalStatus(data);
+            }
+        } catch (e) {
+            console.error('Approval fetch error:', e);
+        }
+    };
+
+    const requestApproval = async () => {
+        if (!savedReportId) return;
+        setApprovalLoading(true);
+        try {
+            const res = await fetch(`/api/diagnose/${savedReportId}/approval`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'request' }),
+            });
+            if (res.ok) {
+                fetchApprovalStatus(savedReportId);
+            }
+        } catch (e) {
+            console.error('Approval request error:', e);
+        } finally {
+            setApprovalLoading(false);
+        }
+    };
+
+    const handleApproval = async (step: string, action: 'approve' | 'reject') => {
+        if (!savedReportId) return;
+        if (action === 'reject') {
+            setRejectStep(step);
+            setShowRejectModal(true);
+            return;
+        }
+        setApprovalLoading(true);
+        try {
+            const res = await fetch(`/api/diagnose/${savedReportId}/approval`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'approve', step }),
+            });
+            if (res.ok) {
+                fetchApprovalStatus(savedReportId);
+            }
+        } catch (e) {
+            console.error('Approval error:', e);
+        } finally {
+            setApprovalLoading(false);
+        }
+    };
+
+    const submitReject = async () => {
+        if (!savedReportId || !rejectStep) return;
+        setApprovalLoading(true);
+        setShowRejectModal(false);
+        try {
+            const res = await fetch(`/api/diagnose/${savedReportId}/approval`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'reject', step: rejectStep, comment: rejectComment }),
+            });
+            if (res.ok) {
+                fetchApprovalStatus(savedReportId);
+            }
+        } catch (e) {
+            console.error('Reject error:', e);
+        } finally {
+            setApprovalLoading(false);
+            setRejectComment('');
+            setRejectStep('');
         }
     };
 
@@ -273,7 +360,8 @@ export default function ServerDiagnosisReportPage() {
                     {[
                         { id: 'report' as const, icon: Printer, label: '정식 결과 보고서' },
                         { id: 'dashboard' as const, icon: LayoutDashboard, label: '보안진단 대시보드' },
-                        { id: 'data' as const, icon: ClipboardList, label: '진단 데이터 시트' }
+                        { id: 'data' as const, icon: ClipboardList, label: '진단 데이터 시트' },
+                        { id: 'approval' as const, icon: Stamp, label: '결재' }
                     ].map(tab => (
                         <button 
                             key={tab.id}
@@ -706,8 +794,169 @@ export default function ServerDiagnosisReportPage() {
                             </div>
                         </div>
                     )}
+
+                    {activeTab === 'approval' && (
+                        <div className="space-y-6">
+                            <div className="bg-white p-8 rounded-3xl shadow-sm border border-slate-200/60">
+                                <div className="flex items-center justify-between mb-6">
+                                    <div>
+                                        <h3 className="text-xl font-bold flex items-center gap-2">
+                                            <Stamp className="h-6 w-6 text-cyan-600" />
+                                            진단보고서 결재
+                                        </h3>
+                                        <p className="text-sm text-slate-400 mt-1">
+                                            {savedReportId ? `보고서 ID: ${savedReportId}` : '먼저 보고서를 서버에 저장하세요.'}
+                                        </p>
+                                    </div>
+                                    {!savedReportId ? (
+                                        <button
+                                            onClick={saveToServer}
+                                            disabled={isSaving}
+                                            className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50"
+                                        >
+                                            {isSaving ? '저장 중...' : <><CheckCircle size={16} /> 저장 후 결재 요청</>}
+                                        </button>
+                                    ) : approvalStatus?.overallStatus === 'NOT_REQUESTED' ? (
+                                        <button
+                                            onClick={requestApproval}
+                                            disabled={approvalLoading}
+                                            className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50"
+                                        >
+                                            {approvalLoading ? '요청 중...' : <><Stamp size={16} /> 결재 요청</>}
+                                        </button>
+                                    ) : (
+                                        <span className={`px-3 py-1.5 rounded-lg text-sm font-bold ${
+                                            approvalStatus?.overallStatus === 'COMPLETED' ? 'bg-green-100 text-green-700' :
+                                            approvalStatus?.overallStatus === 'REJECTED' ? 'bg-red-100 text-red-700' :
+                                            'bg-yellow-100 text-yellow-700'
+                                        }`}>
+                                            {approvalStatus?.overallStatus === 'COMPLETED' ? '결재 완료' :
+                                             approvalStatus?.overallStatus === 'REJECTED' ? '반려됨' :
+                                             '결재 진행 중'}
+                                        </span>
+                                    )}
+                                </div>
+
+                                {approvalStatus?.approvals && (
+                                    <div className="space-y-4">
+                                        {Object.values(approvalStatus.approvals).map((step: any, idx: number) => (
+                                            <div key={step.step} className="flex items-center gap-4">
+                                                <div className="flex flex-col items-center">
+                                                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                                                        step.status === 'APPROVED' ? 'bg-green-100 text-green-600' :
+                                                        step.status === 'REJECTED' ? 'bg-red-100 text-red-600' :
+                                                        'bg-slate-100 text-slate-400'
+                                                    }`}>
+                                                        {step.status === 'APPROVED' ? <CheckCircle size={20} /> :
+                                                         step.status === 'REJECTED' ? <XCircle size={20} /> :
+                                                         <Clock size={20} />}
+                                                    </div>
+                                                    <span className="text-[10px] font-bold text-slate-500 mt-1">Step {step.stepOrder}</span>
+                                                </div>
+                                                <div className="flex-1 bg-slate-50 rounded-xl p-4 border border-slate-200">
+                                                    <div className="flex items-center justify-between">
+                                                        <div>
+                                                            <p className="font-bold text-slate-900">{step.label}</p>
+                                                            <p className="text-xs text-slate-500">
+                                                                {step.approverName ? `결재자: ${step.approverName}` : '결재자 대기 중'}
+                                                                {step.approvedAt && ` | ${new Date(step.approvedAt).toLocaleDateString('ko-KR')}`}
+                                                            </p>
+                                                        </div>
+                                                        <div className="flex items-center gap-2">
+                                                            <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                                                                step.status === 'APPROVED' ? 'bg-green-100 text-green-700' :
+                                                                step.status === 'REJECTED' ? 'bg-red-100 text-red-700' :
+                                                                'bg-slate-200 text-slate-500'
+                                                            }`}>
+                                                                {step.status === 'APPROVED' ? '승인' :
+                                                                 step.status === 'REJECTED' ? '반려' : '대기'}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    {step.comment && (
+                                                        <div className="mt-2 bg-white rounded-lg p-3 border border-slate-200">
+                                                            <p className="text-xs text-slate-600 flex items-center gap-1">
+                                                                <MessageSquare size={12} />
+                                                                {step.comment}
+                                                            </p>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                {idx < 3 && (
+                                                    <div className="w-8 h-0.5 bg-slate-300"></div>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            {approvalStatus?.overallStatus && !['NOT_REQUESTED', 'COMPLETED', 'REJECTED'].includes(approvalStatus.overallStatus) && (
+                                <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/60">
+                                    <h4 className="font-bold text-slate-900 mb-4">결재 처리</h4>
+                                    <div className="flex flex-wrap gap-3">
+                                        {Object.values(approvalStatus.approvals).map((step: any) => (
+                                            step.status === 'PENDING' && (
+                                                <div key={step.step} className="flex items-center gap-2 bg-slate-50 rounded-xl p-4 border border-slate-200 flex-1 min-w-[200px]">
+                                                    <div className="flex-1">
+                                                        <p className="text-sm font-bold text-slate-900">{step.label}</p>
+                                                        <p className="text-xs text-slate-500">현재 결재 대기 중</p>
+                                                    </div>
+                                                    <div className="flex gap-2">
+                                                        <button
+                                                            onClick={() => handleApproval(step.step, 'approve')}
+                                                            disabled={approvalLoading}
+                                                            className="flex items-center gap-1 bg-green-600 hover:bg-green-500 text-white px-3 py-2 rounded-lg text-xs font-medium disabled:opacity-50"
+                                                        >
+                                                            <Check size={14} /> 승인
+                                                        </button>
+                                                        <button
+                                                            onClick={() => handleApproval(step.step, 'reject')}
+                                                            disabled={approvalLoading}
+                                                            className="flex items-center gap-1 bg-red-600 hover:bg-red-500 text-white px-3 py-2 rounded-lg text-xs font-medium disabled:opacity-50"
+                                                        >
+                                                            <X size={14} /> 반려
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            )
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
             </main>
+
+            {showRejectModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+                    <div className="w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p-6">
+                        <h3 className="text-lg font-bold text-white mb-4">결재 반려 사유</h3>
+                        <textarea
+                            value={rejectComment}
+                            onChange={(e) => setRejectComment(e.target.value)}
+                            className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white placeholder-slate-500 focus:border-cyan-500 focus:outline-none h-32 resize-none"
+                            placeholder="반려 사유를 입력하세요..."
+                        />
+                        <div className="flex justify-end gap-3 mt-4">
+                            <button
+                                onClick={() => { setShowRejectModal(false); setRejectComment(''); }}
+                                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-400 hover:text-white"
+                            >
+                                취소
+                            </button>
+                            <button
+                                onClick={submitReject}
+                                disabled={!rejectComment.trim()}
+                                className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:opacity-50"
+                            >
+                                <X size={14} /> 반려 제출
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             <style>{`
                 @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Inter:wght@400;700;900&display=swap');
