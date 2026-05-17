@@ -178,16 +178,34 @@ export default function LogsPage() {
           <h1 className="text-2xl font-bold text-white">로그 모니터링</h1>
           <p className="mt-1 text-slate-400">시스템 로그를 확인하고 이상 징후를 모니터링합니다 (30초 자동 갱신)</p>
         </div>
-        <div className="flex items-center gap-2">
-          <button onClick={fetchLogs}
-            className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 hover:text-white">
-            <RefreshCw className="h-4 w-4" /> 새로고침
-          </button>
-          <button onClick={downloadLogs}
-            className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 hover:text-white">
-            <Download className="h-4 w-4" /> 로그 내보내기
-          </button>
-        </div>
+<div className="flex items-center gap-2">
+           <button onClick={async () => {
+               try {
+                 await fetch('/api/admin/logs/click', {
+                   method: 'POST',
+                   headers: { 'Content-Type': 'application/json' },
+                   body: JSON.stringify({ action: 'REFRESH' }),
+                 });
+               } catch (e) {}
+               fetchLogs();
+             }}
+             className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 hover:text-white">
+             <RefreshCw className="h-4 w-4" /> 새로고침
+           </button>
+           <button onClick={async () => {
+               try {
+                 await fetch('/api/admin/logs/click', {
+                   method: 'POST',
+                   headers: { 'Content-Type': 'application/json' },
+                   body: JSON.stringify({ action: 'DOWNLOAD' }),
+                 });
+               } catch (e) {}
+               downloadLogs();
+             }}
+             className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 hover:text-white">
+             <Download className="h-4 w-4" /> 로그 내보내기
+           </button>
+         </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
@@ -266,8 +284,24 @@ export default function LogsPage() {
                 {getLevelIcon(log.level)}
                 {getLogTypeIcon(log.logType)}
               </div>
-              <div className="flex-1 min-w-0 cursor-pointer" onClick={() => setSelectedLog(log)}>
-                <div className="flex items-center gap-2 mb-1 flex-wrap">
+<div className="flex-1 min-w-0 cursor-pointer" onClick={async () => {
+                 // 로그 클릭 이벤트 기록
+                 try {
+                   await fetch('/api/admin/logs/click', {
+                     method: 'POST',
+                     headers: { 'Content-Type': 'application/json' },
+                     body: JSON.stringify({
+                       logId: log.id,
+                       logType: log.logType,
+                       action: 'VIEW',
+                     }),
+                   });
+                 } catch (e) {
+                   console.error('Failed to record log click:', e);
+                 }
+                 setSelectedLog(log);
+               }}>
+                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span className="text-xs font-medium px-2 py-0.5 rounded bg-slate-800/50 text-slate-300">{getCategoryLabel(log.category)}</span>
                   <span className="text-xs font-medium px-2 py-0.5 rounded bg-cyan-900/30 text-cyan-400">{getLogTypeLabel(log.logType)}</span>
                   <span className="text-xs text-slate-500 flex items-center gap-1">
@@ -291,7 +325,20 @@ export default function LogsPage() {
                 )}
               </div>
               {(log.level === 'ERROR' || log.level === 'WARN') && (
-                <button onClick={() => handleTelegramAlert(log)} disabled={notifying === log.id}
+                <button onClick={async () => {
+                    try {
+                      await fetch('/api/admin/logs/click', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          logId: log.id,
+                          logType: log.logType,
+                          action: 'TELEGRAM_ALERT',
+                        }),
+                      });
+                    } catch (e) {}
+                    handleTelegramAlert(log);
+                  }} disabled={notifying === log.id}
                   className="shrink-0 rounded-lg p-2 text-slate-500 hover:text-red-400 hover:bg-slate-800 transition"
                   title="텔레그램 알림 발송">
                   {notifying === log.id ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
