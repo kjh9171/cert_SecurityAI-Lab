@@ -248,35 +248,6 @@ export default function LogsPage() {
     <p className="text-xs text-cyan-400/70 mt-0.5">모든 로그 클릭, 새로고침, 다운로드 행위가 기록됩니다</p>
   </div>
 </div>
-<div className="flex items-center gap-2">
-           <button onClick={async () => {
-               try {
-                 await fetch('/api/admin/logs/click', {
-                   method: 'POST',
-                   headers: { 'Content-Type': 'application/json' },
-                   body: JSON.stringify({ action: 'REFRESH' }),
-                 });
-               } catch (e) {}
-               fetchLogs();
-             }}
-             className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 hover:text-white">
-             <RefreshCw className="h-4 w-4" /> 새로고침
-           </button>
-           <button onClick={async () => {
-               try {
-                 await fetch('/api/admin/logs/click', {
-                   method: 'POST',
-                   headers: { 'Content-Type': 'application/json' },
-                   body: JSON.stringify({ action: 'DOWNLOAD' }),
-                 });
-               } catch (e) {}
-               downloadLogs();
-             }}
-             className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 hover:text-white">
-             <Download className="h-4 w-4" /> 로그 내보내기
-           </button>
-         </div>
-      </div>
 
       <div className="grid gap-4 md:grid-cols-4">
         <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
@@ -442,6 +413,89 @@ export default function LogsPage() {
         ))}
       </div>
 
+      {filteredLogs.length === 0 && (
+        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-12 text-center text-slate-500">검색 결과가 없습니다</div>
+      )}
+
+      {selectedLog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="w-full max-w-2xl rounded-xl border border-slate-700 bg-slate-900 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-white">로그 상세</h2>
+              <button onClick={() => setSelectedLog(null)} className="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs text-slate-500">로그 유형</label>
+                  <p className="mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium bg-cyan-900/30 text-cyan-400">
+                    {getLogTypeLabel(selectedLog.logType)}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-xs text-slate-500">레벨</label>
+                  <p className={`mt-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium ${getLevelColor(selectedLog.level)}`}>{selectedLog.level}</p>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs text-slate-500">사용자 이름</label>
+                  <p className="mt-1 text-sm text-white">{selectedLog.userName || '-'}</p>
+                </div>
+                <div>
+                  <label className="text-xs text-slate-500">이메일</label>
+                  <p className="mt-1 text-sm text-white">{selectedLog.userEmail || '-'}</p>
+                </div>
+              </div>
+
+              {selectedLog.logType === 'ACTIVITY' && (
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-xs text-slate-500">행위 유형</label>
+                    <p className="mt-1 text-sm text-white">{selectedLog.message.split(' - ')[0]}</p>
+                  </div>
+                  <div>
+                    <label className="text-xs text-slate-500">대상 리소스</label>
+                    <p className="mt-1 text-sm text-purple-400">{selectedLog.targetResource || '-'}</p>
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs text-slate-500">IP 주소</label>
+                  <p className="mt-1 text-sm text-white">{selectedLog.ipAddress || '-'}</p>
+                </div>
+                {selectedLog.logType === 'ACTIVITY' && selectedLog.method && (
+                  <div>
+                    <label className="text-xs text-slate-500">HTTP 메서드</label>
+                    <p className="mt-1 text-sm text-cyan-400 font-mono">{selectedLog.method}</p>
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="text-xs text-slate-500">메시지</label>
+                <p className="mt-1 text-sm text-white whitespace-pre-wrap">{selectedLog.message}</p>
+              </div>
+
+              <div>
+                <label className="text-xs text-slate-500">시간</label>
+                <p className="mt-1 text-sm text-white">{new Date(selectedLog.createdAt).toLocaleString('ko-KR')}</p>
+              </div>
+
+              {selectedLog.metadata && (
+                <div>
+                  <label className="text-xs text-slate-500">메타데이터</label>
+                  <pre className="mt-1 rounded-lg bg-slate-800 p-3 text-xs text-slate-300 overflow-x-auto">{JSON.stringify(selectedLog.metadata, null, 2)}</pre>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+      
       {filteredLogs.length === 0 && (
         <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-12 text-center text-slate-500">검색 결과가 없습니다</div>
       )}

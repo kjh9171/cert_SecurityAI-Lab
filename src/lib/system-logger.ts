@@ -27,7 +27,7 @@ export async function logSystem(input: SystemLogInput): Promise<void> {
         userName: input.userName || null,
         ipAddress: input.ipAddress || null,
         userAgent: input.userAgent || null,
-        metadata: input.metadata || null,
+        metadata: input.metadata ? { ...input.metadata, recordedAt: new Date().toISOString() } : {},
       },
     });
   } catch (error) {
