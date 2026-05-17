@@ -12,6 +12,18 @@ interface DiagnosisReport {
   createdAt: string;
 }
 
+interface ActivityLog {
+  id: string;
+  userId: string;
+  actionType: string;
+  targetResource: string | null;
+  targetId: string | null;
+  method: string | null;
+  statusCode: number | null;
+  metadata: any;
+  createdAt: string;
+}
+
 interface User {
   id: string;
   name: string | null;
@@ -66,6 +78,13 @@ export default function UsersPage() {
   const [diagnosisHistory, setDiagnosisHistory] = useState<DiagnosisReport[]>([]);
   const [diagnosisLoading, setDiagnosisLoading] = useState(false);
   const [diagnosisCountForm, setDiagnosisCountForm] = useState({ maxCount: 1, resetCount: false });
+
+  // 활동 로그
+  const [showActivityModal, setShowActivityModal] = useState(false);
+  const [selectedUserForActivity, setSelectedUserForActivity] = useState<User | null>(null);
+  const [activityLogs, setActivityLogs] = useState<ActivityLog[]>([]);
+  const [activityLoading, setActivityLoading] = useState(false);
+  const [activityStats, setActivityStats] = useState<any[]>([]);
 
   useEffect(() => {
     fetchUsers();
@@ -234,6 +253,24 @@ export default function UsersPage() {
     }
   };
 
+  const openActivityLog = async (user: User) => {
+    setSelectedUserForActivity(user);
+    setActivityLoading(true);
+    setShowActivityModal(true);
+    try {
+      const res = await fetch(`/api/admin/users/${user.id}/activity?limit=50`);
+      if (res.ok) {
+        const data = await res.json();
+        setActivityLogs(data.logs || []);
+        setActivityStats(data.stats || []);
+      }
+    } catch (err) {
+      console.error('Failed to fetch activity logs:', err);
+    } finally {
+      setActivityLoading(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -339,20 +376,30 @@ export default function UsersPage() {
                   {new Date(user.createdAt).toLocaleDateString('ko-KR')}
                 </td>
                 <td className="px-4 py-4 text-right">
-                  {user.role === 'SUPER_ADMIN' ? (
-                    <span className="inline-flex items-center gap-1 text-xs text-purple-400">
-                      <Shield className="h-3.5 w-3.5" />
-                      전체 권한
-                    </span>
-                  ) : (
+                  <div className="flex items-center justify-end gap-2">
                     <button
-                      onClick={() => handleEditPermissions(user)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-3 py-1.5 text-sm text-slate-300 hover:bg-cyan-900/30 hover:text-cyan-400"
+                      onClick={() => openActivityLog(user)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-3 py-1.5 text-sm text-slate-300 hover:bg-purple-900/30 hover:text-purple-400"
+                      title="활동 로그"
                     >
-                      <Settings className="h-3.5 w-3.5" />
-                      권한 관리
+                      <Activity className="h-3.5 w-3.5" />
+                      활동
                     </button>
-                  )}
+                    {user.role === 'SUPER_ADMIN' ? (
+                      <span className="inline-flex items-center gap-1 text-xs text-purple-400">
+                        <Shield className="h-3.5 w-3.5" />
+                        전체 권한
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => handleEditPermissions(user)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-3 py-1.5 text-sm text-slate-300 hover:bg-cyan-900/30 hover:text-cyan-400"
+                      >
+                        <Settings className="h-3.5 w-3.5" />
+                        권한
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
@@ -563,6 +610,82 @@ export default function UsersPage() {
               ) : (
                 <div className="py-8 text-center text-slate-500 border border-dashed border-slate-700 rounded-lg">
                   진단 이력이 없습니다
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Activity Log Modal */}
+      {showActivityModal && selectedUserForActivity && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-4xl rounded-xl border border-slate-700 bg-slate-900 p-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                  <Activity className="h-5 w-5 text-purple-400" />
+                  활동 로그 - {selectedUserForActivity.name || selectedUserForActivity.email}
+                </h2>
+                <p className="text-sm text-slate-400 mt-1">RBAC 감사 추적: 모든 API 호출 및 행위 기록</p>
+              </div>
+              <button onClick={() => setShowActivityModal(false)} className="text-slate-400 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* 활동 통계 */}
+            {activityStats.length > 0 && (
+              <div className="rounded-lg border border-slate-700 bg-slate-800/50 p-4 mb-6">
+                <h3 className="text-sm font-medium text-white mb-3">행위별 통계</h3>
+                <div className="flex flex-wrap gap-2">
+                  {activityStats.map((stat, idx) => (
+                    <div key={idx} className="rounded-lg bg-slate-800 px-3 py-2">
+                      <p className="text-xs text-slate-400">{stat.actionType}</p>
+                      <p className="text-sm font-bold text-cyan-400">{stat.count}회</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 활동 로그 목록 */}
+            <div>
+              <h3 className="text-sm font-medium text-white mb-3">
+                최근 활동 ({activityLogs.length}건)
+              </h3>
+              {activityLoading ? (
+                <div className="flex items-center justify-center py-8">
+                  <Loader2 className="h-6 w-6 animate-spin text-cyan-500" />
+                </div>
+              ) : activityLogs.length > 0 ? (
+                <div className="space-y-2 max-h-[400px] overflow-y-auto">
+                  {activityLogs.map((log) => (
+                    <div key={log.id} className="flex items-center justify-between p-3 rounded-lg border border-slate-700 bg-slate-800/30">
+                      <div className="flex items-center gap-3">
+                        <div className="w-2 h-2 rounded-full bg-purple-500" />
+                        <div>
+                          <p className="text-sm font-medium text-white">{log.actionType}</p>
+                          <p className="text-xs text-slate-500">
+                            {log.targetResource && <span className="text-cyan-400">{log.targetResource}</span>}
+                            {log.method && <span className="ml-2 text-slate-400">[{log.method}]</span>}
+                            {log.statusCode && (
+                              <span className={`ml-2 ${log.statusCode >= 400 ? 'text-red-400' : 'text-green-400'}`}>
+                                {log.statusCode}
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-xs text-slate-600 mt-1">
+                            {new Date(log.createdAt).toLocaleString('ko-KR')}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="py-8 text-center text-slate-500 border border-dashed border-slate-700 rounded-lg">
+                  활동 로그가 없습니다
                 </div>
               )}
             </div>

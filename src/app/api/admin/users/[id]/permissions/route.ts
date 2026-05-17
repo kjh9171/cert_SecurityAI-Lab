@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { getUserPermissions, upsertUserPermission } from '@/lib/permissions';
+import { logActivity } from '@/lib/activity-logger';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,11 +35,35 @@ export async function PUT(request: Request, { params }: { params: { id: string }
       return NextResponse.json({ error: '유효하지 않은 권한 데이터' }, { status: 400 });
     }
 
+    const targetUser = await prisma.user.findUnique({
+      where: { id: params.id },
+      select: { name: true, email: true, role: true },
+    });
+
+    if (targetUser?.role === 'SUPER_ADMIN') {
+      return NextResponse.json({ error: 'SUPER_ADMIN 권한은 수정할 수 없습니다.' }, { status: 403 });
+    }
+
     await Promise.all(
       permissions.map((p: any) =>
         upsertUserPermission(params.id, p.pageKey, p.canRead, p.canWrite)
       )
     );
+
+    await logActivity({
+      userId: session.user.id,
+      userName: session.user.name || undefined,
+      userEmail: session.user.email || undefined,
+      actionType: 'Permission_Update',
+      targetResource: `/api/admin/users/${params.id}/permissions`,
+      method: 'PUT',
+      targetId: params.id,
+      metadata: {
+        targetUserName: targetUser?.name,
+        targetUserEmail: targetUser?.email,
+        updatedPermissions: permissions,
+      },
+    });
 
     const updatedPermissions = await getUserPermissions(params.id);
     return NextResponse.json(updatedPermissions);

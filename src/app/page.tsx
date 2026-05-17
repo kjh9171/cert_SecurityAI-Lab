@@ -736,13 +736,28 @@ export default function LandingPage() {
           <div>
             <h4 className="mb-4 font-semibold text-white">법적 정보</h4>
             <ul className="space-y-2 text-sm text-slate-400">
-              <li><Link href="/policies/privacy_policy" className="hover:text-cyan-400">개인정보처리방침</Link></li>
+              <li><Link href="/policies/privacy-policy" className="hover:text-cyan-400">개인정보처리방침</Link></li>
               <li><Link href="/policies/terms" className="hover:text-cyan-400">이용약관</Link></li>
             </ul>
           </div>
         </div>
-        <div className="mt-8 border-t border-slate-800 pt-8 text-center text-sm text-slate-500">
-          © 2026 CERTLAB AI Inc. All rights reserved.
+        
+        {/* 사업자 정보 (전자상거래법 표시 의무) */}
+        <div className="mt-8 border-t border-slate-800 pt-8">
+          <div className="grid gap-4 md:grid-cols-2 text-sm text-slate-500">
+            <div>
+              <p><span className="text-slate-400 font-medium">상호:</span> CERTLAB AI Inc.</p>
+              <p><span className="text-slate-400 font-medium">대표자:</span> 김종환</p>
+              <p><span className="text-slate-400 font-medium">이메일:</span> gimjonghwan319@gmail.com</p>
+            </div>
+            <div className="md:text-right">
+              <p><span className="text-slate-400 font-medium">고객센터:</span> support@certlab.ai</p>
+              <p><span className="text-slate-400 font-medium">호스팅:</span> Vercel Inc.</p>
+            </div>
+          </div>
+          <div className="mt-6 text-center text-xs text-slate-600">
+            © 2026 CERTLAB AI Inc. All rights reserved.
+          </div>
         </div>
       </div>
       </footer >

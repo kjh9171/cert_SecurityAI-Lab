@@ -59,6 +59,8 @@ model User {
   gapAnalysisItems    GapAnalysisItem[]
   permissions         UserPermission[]
   notifications       Notification[]
+  activityLogs        ActivityLog[]
+  serverDiagnoses     ServerDiagnosis[]
 
   @@map("users")
 }
@@ -758,4 +760,71 @@ model ActionPlan {
 
   @@index([gapReportId])
   @@map("action_plans")
+}
+
+// ----------------------------------------------------------
+// 활동 로그 (Activity Log) - RBAC 감사 추적
+// ----------------------------------------------------------
+
+model ActivityLog {
+  id              String   @id @default(uuid())
+  userId          String
+  userName        String?
+  userEmail       String?
+  
+  // 행위 정보
+  actionType      String // e.g., 'OperationSpec_Write', 'Gap_Analysis_Run', 'Report_Download'
+  targetResource  String? // e.g., '/admin/controls', '/api/report/download'
+  targetId        String? // 특정 리소스 ID
+  
+  // 요청 정보
+  ipAddress       String?
+  userAgent       String?
+  method          String? // GET, POST, PUT, DELETE
+  statusCode      Int?
+  
+  // 추가 메타데이터
+  metadata        Json?
+  
+  createdAt       DateTime @default(now())
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([actionType])
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+// ----------------------------------------------------------
+// 서버진단 결과 (Server Diagnosis Report)
+// ----------------------------------------------------------
+
+model ServerDiagnosis {
+  id              String   @id @default(uuid())
+  userId          String
+  fileName        String
+  hostname        String
+  os              String?
+  ipAddress       String?
+  diagnosisDate   String?
+  
+  // 통계
+  totalChecks     Int      @default(0)
+  goodCount       Int      @default(0)
+  badCount        Int      @default(0)
+  naCount         Int      @default(0)
+  score           Int      @default(0)
+  
+  // 결과 데이터 (JSON)
+  results         Json     @default("[]")
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([hostname])
+  @@map("server_diagnoses")
 }

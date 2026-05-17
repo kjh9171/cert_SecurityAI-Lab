@@ -1,18 +1,26 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { signIn } from 'next-auth/react';
+import { signIn, useSession } from 'next-auth/react';
 import { Shield, Mail, Lock, Eye, EyeOff, Loader2, Home } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { data: session, status } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  // 이미 로그인한 사용자는 대시보드로 리디렉션
+  useEffect(() => {
+    if (status === 'authenticated') {
+      router.push('/dashboard');
+    }
+  }, [status, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,6 +57,23 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  // 세션 체크 중일 때 로딩 화면 표시
+  if (status === 'loading') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-950">
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 text-cyan-500 animate-spin mx-auto mb-4" />
+          <p className="text-slate-400">로딩 중...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // 이미 로그인한 경우 아무것도 렌더링하지 않음 (리디렉션됨)
+  if (status === 'authenticated') {
+    return null;
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4 py-12">
