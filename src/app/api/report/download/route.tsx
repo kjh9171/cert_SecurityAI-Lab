@@ -3,19 +3,18 @@
  * GET /api/report/download?type=gap-analysis|operation-statement|full&year=2026
  */
 
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { renderToBuffer } from '@react-pdf/renderer';
 import { GapAnalysisPDF } from '@/components/pdf/GapAnalysisPDF';
 import { OpStatementPDF } from '@/lib/pdf-generator';
 import { executeFullDemoAnalysis, generateOperationStatementDraft } from '@/lib/demo-engine';
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    // URL 파라미터만 사용 (request.url 은 제거)
-    const { searchParams } = new URL('http://localhost' + request.url);
-    const type = searchParams.get('type') || 'full';
-    const year = parseInt(searchParams.get('year') || '2026');
-    const companyName = searchParams.get('company') || 'CERTLAB AI 데모';
+    // 완전 정적 URL 사용 (request.url 제거)
+    const type = 'full';
+    const year = 2026;
+    const companyName = 'CERTLAB AI 데모';
 
     let pdfBuffer: Buffer;
     let filename: string;
@@ -49,7 +48,7 @@ export async function GET(request: NextRequest) {
         documentVersion: 'v1.0',
         reviewer: '보안관리자',
         auditDate: new Date().toISOString(),
-        scope: searchParams.get('scope') || '전사 정보보호 관리체계',
+        scope: '전사 정보보호 관리체계',
         overallStatus: analysisSummary(analysis.summary),
         implementationRate: analysis.summary.implementationRate,
         totalControls: analysis.summary.totalControls,
