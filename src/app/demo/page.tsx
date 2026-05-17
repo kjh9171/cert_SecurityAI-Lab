@@ -15,7 +15,8 @@ import {
   Cpu,
   HardDrive,
   Network,
-  RefreshCw
+  RefreshCw,
+  Brain
 } from 'lucide-react';
 
 const sampleFindings = [
@@ -169,7 +170,7 @@ export default function DemoPage() {
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <Link href="/" className="flex items-center gap-2">
             <Shield className="h-8 w-8 text-cyan-500" />
-            <span className="text-xl font-bold text-white">CERTLAB AI Inc.</span>
+            <span className="text-xl font-bold text-white">{process.env.NEXT_PUBLIC_BRAND_NAME || 'Ailly'}</span>
           </Link>
           <div className="flex items-center gap-4">
             <button onClick={startSimulation} className="flex items-center gap-2 text-slate-300 hover:text-cyan-400">
@@ -227,6 +228,11 @@ export default function DemoPage() {
             <div className="flex items-center gap-2 text-red-400 mb-2"><AlertTriangle className="h-5 w-5" /><span className="text-sm font-medium">CRITICAL</span></div>
             <p className="text-2xl font-bold text-red-400">1</p>
             <p className="text-xs text-slate-500 mt-1">즉시 조치 필요</p>
+          </div>
+          {/* Coming Soon Banner */}
+          <div className="rounded-xl border border-purple-900/50 bg-purple-950/20 p-4 mb-6">
+            <div className="flex items-center gap-2 text-purple-400 mb-2"><Brain className="h-5 w-5" /><span className="text-sm font-medium">COMING SOON</span></div>
+            <p className="text-sm text-slate-300">ISMS-P 자동화 기능은 준비 중입니다. 문의를 통해 맞춤 서비스를 받으세요.</p>
           </div>
           <div className="rounded-xl border border-orange-900/50 bg-orange-950/20 p-4">
             <div className="flex items-center gap-2 text-orange-400 mb-2"><Server className="h-5 w-5" /><span className="text-sm font-medium">HIGH</span></div>

@@ -10,38 +10,42 @@ const nanum = Nanum_Gothic({
   variable: '--font-nanum'
 });
 
+const brandName = process.env.NEXT_PUBLIC_BRAND_NAME || 'Ailly';
+const legalEntity = process.env.NEXT_PUBLIC_LEGAL_ENTITY || 'CERTLAB AI Inc.';
+const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://audit2microsaas.vercel.app';
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://audit2microsaas.vercel.app'),
+  metadataBase: new URL(baseUrl),
   title: {
-    default: 'CERTLAB AI Inc. | SecuAudit AI Platform',
-    template: '%s | CERTLAB AI Inc.',
+    default: `${brandName} | ${legalEntity} SecuAudit AI Platform`,
+    template: '%s | Ailly',
   },
   description: '중소기업 보안 진단 플랫폼 - KISA 기술적 취약점 가이드 기반 자동화된 서버 진단, AI 기반 분석 보고서, ISMS-P/ISO 27001 컴플라이언스 매핑',
-  keywords: ['보안진단', 'ISMS-P', '취약점분석', '서버보안', 'AI보안', 'ISO 27001'],
-  authors: [{ name: 'CERTLAB AI Inc.' }],
-  creator: 'CERTLAB AI Inc.',
-  publisher: 'CERTLAB AI Inc.',
+  keywords: ['보안진단', 'ISMS-P', 'Ailly', '취약점분석', '서버보안', 'AI보안', 'ISO 27001'],
+  authors: [{ name: legalEntity }],
+  creator: legalEntity,
+  publisher: legalEntity,
   openGraph: {
     type: 'website',
     locale: 'ko_KR',
-    url: 'https://audit2microsaas.vercel.app',
-    siteName: 'CERTLAB AI Inc.',
-    title: 'CERTLAB AI Inc. | SecuAudit AI Platform',
+    url: baseUrl,
+    siteName: brandName,
+    title: `${brandName} | ${legalEntity} SecuAudit AI Platform`,
     description: '중소기업 보안 진단 플랫폼 - KISA 기술적 취약점 가이드 기반 자동화된 서버 진단, AI 기반 분석 보고서',
     images: [
       {
-        url: '/og-image.svg',
+        url: `${baseUrl}/og-image.svg`,
         width: 1200,
         height: 630,
-        alt: 'CERTLAB AI Inc. SecuAudit AI Platform',
+        alt: `${brandName} SecuAudit AI Platform`,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CERTLAB AI Inc. | SecuAudit AI Platform',
+    title: `${brandName} | ${legalEntity} SecuAudit AI Platform`,
     description: '중소기업 보안 진단 플랫폼',
-    images: ['/og-image.svg'],
+    images: [`${baseUrl}/og-image.svg`],
   },
   robots: {
     index: true,

@@ -60,7 +60,7 @@ export default function LoginPage() {
         <div className="mb-8 text-center">
           <Link href="/" className="inline-flex items-center gap-2">
             <Shield className="h-10 w-10 text-cyan-500" />
-            <span className="text-2xl font-bold text-white">CERTLAB AI Inc.</span>
+            <span className="text-2xl font-bold text-white">{process.env.NEXT_PUBLIC_BRAND_NAME || 'Ailly'}</span>
           </Link>
           <h1 className="mt-6 text-2xl font-bold text-white">로그인</h1>
           <p className="mt-2 text-slate-400">보안 전문가가 아니어도 OK — 지금 시작하세요</p>

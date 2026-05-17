@@ -1,265 +1,120 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { sendPaymentNotification } from '@/lib/telegram-notify';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(request: Request) {
+// PayPal 웹훅 처리 (결제 성공/실패 알림)
+export async function POST(request: NextRequest) {
   try {
-    const body = await request.text();
-    const headers = request.headers;
+    const body = await request.json();
+    const eventType = body.event_type;
 
-    const transmissionId = headers.get('paypal-transmission-id');
-    const transmissionTime = headers.get('paypal-transmission-time');
-    const certUrl = headers.get('paypal-cert-url');
-    const authAlgo = headers.get('paypal-auth-algo');
-    const transmissionSig = headers.get('paypal-transmission-sig');
-    const webhookId = headers.get('paypal-webhook-id');
+    console.log('🔔 PayPal Webhook received:', eventType);
 
-    if (!transmissionId || !transmissionTime || !transmissionSig) {
-      console.warn('[Webhook] Missing required headers');
-      return NextResponse.json(
-        { error: '잘못된 웹훅 요청: 필수 헤더 누락' },
-        { status: 400 }
-      );
+    if (eventType === 'CAPTURE') {
+      // 결제 성공 처리
+      await handlePaymentCapture(body);
+    } else if (eventType === 'ORDERexpired' || eventType === 'AUTHORIZATIONEXPIRED') {
+      // 결제 실패 처리
+      await handlePaymentFailure(body);
     }
 
-    const isValid = await verifyWebhookSignature(
-      transmissionId,
-      transmissionTime,
-      certUrl || '',
-      authAlgo || '',
-      transmissionSig,
-      body
-    );
-
-    if (!isValid) {
-      console.warn('[Webhook] Signature verification failed');
-      return NextResponse.json(
-        { error: '웹훅 시그니처 검증 실패' },
-        { status: 401 }
-      );
-    }
-
-    let event: { event_type: string; resource: any };
-    try {
-      event = JSON.parse(body);
-    } catch (parseError) {
-      console.error('[Webhook] JSON parse error:', parseError);
-      return NextResponse.json(
-        { error: '잘못된 JSON 형식' },
-        { status: 400 }
-      );
-    }
-
-    console.log(`[Webhook] Received verified event: ${event.event_type}`);
-
-    switch (event.event_type) {
-      case 'PAYMENT.CAPTURE.COMPLETED': {
-        const captureId = event.resource.id;
-        const paymentId = event.resource.supplementary_data?.reference_id;
-
-        if (paymentId) {
-          await prisma.payment.update({
-            where: { id: paymentId },
-            data: {
-              status: 'PENDING',
-              paypalPaymentId: captureId,
-              approvedAt: new Date(),
-              receiptUrl: event.resource.links?.find((l: any) => l.rel === 'self')?.href,
-            },
-          });
-
-          const payment = await prisma.payment.findUnique({
-            where: { id: paymentId },
-            include: { user: true },
-          });
-
-          if (payment) {
-            await sendPaymentNotification(
-              payment.user.email || '',
-              `$${payment.amount}`,
-              payment.planType || '',
-              'approved'
-            ).catch(err => console.error('텔레그램 알림 실패:', err));
-
-            await prisma.systemLog.create({
-              data: {
-                level: 'INFO',
-                category: 'PAYMENT',
-                message: `${payment.user.email}님의 ${payment.planType} 플랜 결제 완료 - 관리자 승인 대기중`,
-                userId: payment.userId,
-                userName: payment.user.name || undefined,
-              },
-            });
-          }
-        }
-        break;
-      }
-
-      case 'PAYMENT.CAPTURE.DENIED': {
-        const paymentId = event.resource.supplementary_data?.reference_id;
-        if (paymentId) {
-          await prisma.payment.update({
-            where: { id: paymentId },
-            data: { status: 'FAILED' },
-          });
-
-          const payment = await prisma.payment.findUnique({
-            where: { id: paymentId },
-            include: { user: true },
-          });
-
-          if (payment) {
-            sendPaymentNotification(
-              payment.user.email || '',
-              `$${payment.amount}`,
-              payment.planType || '',
-              'failed'
-            ).catch(err => console.error('텔레그램 알림 실패:', err));
-          }
-        }
-        break;
-      }
-
-      case 'PAYMENT.CAPTURE.PENDING': {
-        const paymentId = event.resource.supplementary_data?.reference_id;
-        if (paymentId) {
-          await prisma.payment.update({
-            where: { id: paymentId },
-            data: { status: 'PENDING' },
-          });
-        }
-        break;
-      }
-
-      case 'PAYMENT.CAPTURE.REFUNDED': {
-        const paymentId = event.resource.supplementary_data?.reference_id;
-        if (paymentId) {
-          await prisma.payment.update({
-            where: { id: paymentId },
-            data: { status: 'REFUNDED', updatedAt: new Date() },
-          });
-        }
-        break;
-      }
-
-      case 'BILLING.SUBSCRIPTION.CANCELLED': {
-        const paymentId = event.resource.subscriber?.reference_id;
-        if (paymentId) {
-          await prisma.payment.update({
-            where: { id: paymentId },
-            data: { status: 'CANCELLED' },
-          });
-        }
-        break;
-      }
-
-      case 'BILLING.SUBSCRIPTION.ACTIVATED': {
-        const paymentId = event.resource.subscriber?.reference_id;
-        if (paymentId) {
-          const payment = await prisma.payment.findUnique({
-            where: { id: paymentId },
-            include: { user: true },
-          });
-          if (payment) {
-            await prisma.payment.update({
-              where: { id: paymentId },
-              data: {
-                status: 'COMPLETED',
-                paypalPaymentId: event.resource.id,
-                approvedAt: new Date(),
-                receiptUrl: event.resource.links?.find((l: any) => l.rel === 'self')?.href,
-              },
-            });
-
-            sendPaymentNotification(
-              payment.user.email || '',
-              `$${payment.amount}`,
-              payment.planType || '',
-              'approved'
-            ).catch(err => console.error('텔레그램 알림 실패:', err));
-
-            await prisma.systemLog.create({
-              data: {
-                level: 'INFO',
-                category: 'PAYMENT',
-                message: `${payment.user.email}님의 ${payment.planType} 플랜 결제 완료 (승인 대기중)`,
-                userId: payment.userId,
-                userName: payment.user.name || undefined,
-              },
-            });
-          }
-        }
-        break;
-      }
-
-      case 'BILLING.SUBSCRIPTION.SUSPENDED': {
-        const paymentId = event.resource.subscriber?.reference_id;
-        if (paymentId) {
-          await prisma.payment.update({
-            where: { id: paymentId },
-            data: { status: 'PENDING' },
-          });
-        }
-        break;
-      }
-
-      case 'RISK.DISPUTE.CREATED': {
-        console.warn('[Webhook] Dispute created:', event.resource.id);
-        await prisma.systemLog.create({
-          data: {
-            level: 'WARN',
-            category: 'PAYMENT',
-            message: `PayPal 분쟁 생성: ${event.resource.id}`,
-            metadata: { disputeId: event.resource.id, eventType: 'RISK.DISPUTE.CREATED' },
-          },
-        });
-        break;
-      }
-
-      default:
-        console.log(`[Webhook] Unhandled event type: ${event.event_type}`);
-    }
-
-    return NextResponse.json({ received: true });
+    return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Webhook processing error:', error);
+    console.error('PayPal 웹훅 오류:', error);
     return NextResponse.json(
-      { error: '웹훅 처리 중 오류가 발생했습니다.' },
+      { error: '웹훅 처리 실패' },
       { status: 500 }
     );
   }
 }
 
-async function verifyWebhookSignature(
-  transmissionId: string,
-  transmissionTime: string,
-  certUrl: string,
-  authAlgo: string,
-  transmissionSig: string,
-  body: string
-): Promise<boolean> {
-  try {
-    const webhookId = process.env.PAYPAL_WEBHOOK_ID;
-    if (!webhookId) return true;
+// 결제 성공 처리
+async function handlePaymentCapture(event: any) {
+  const orderData = event.resource;
+  const orderId = orderData.id;
+  const payerInfo = orderData.payer;
 
-    const verifyToken = `${transmissionId}|${transmissionTime}|${webhookId}|${body}`;
-    const expectedSig = crypto
-      .createHmac('sha256', webhookId)
-      .update(verifyToken)
-      .digest('hex');
+  console.log('✅ 결제 성공:', orderId, payerInfo.payer_email);
 
-    const isValid = crypto.timingSafeEqual(
-      Buffer.from(transmissionSig, 'hex'),
-      Buffer.from(expectedSig, 'hex')
+  // PayPal 로부터 업데이트 정보 추출
+  const paymentDetails = orderData.purchase_units?.[0];
+  
+  if (!paymentDetails) return;
+
+  const amount = parseFloat(paymentDetails.amount.value);
+  const currency = paymentDetails.amount.currency_code;
+
+  // DB 에서 결제 레코드 찾기 (id 사용)
+  const existingPayment = await prisma.payment.findFirst({
+    where: { paypalOrderId: orderId },
+  });
+
+  if (existingPayment) {
+    // 결제 상태 업데이트
+    await prisma.payment.update({
+      where: { id: existingPayment.id },
+      data: {
+        status: 'COMPLETED',
+        paypalPaymentId: orderData.id,
+        paypalPayerEmail: payerInfo.payer_email,
+        approvedAt: new Date(),
+        updatedAt: new Date(),
+        metadata: JSON.stringify({
+          orderId,
+          amount,
+          currency,
+          planType: existingPayment.planType,
+        }),
+      },
+    });
+
+    // 텔레그램 알림 발송 (결제 성공)
+    await sendPaymentNotification(
+      payerInfo.payer_email,
+      `₩${amount}`,
+      existingPayment.planType,
+      'completed'
     );
 
-    return isValid;
-  } catch (error) {
-    console.error('Webhook signature verification error:', error);
-    return false;
+    console.log('✅ 결제 완료 업데이트 및 알림 발송됨');
+  } else {
+    console.log('⚠️ 결제 레코드 없음 (이미 처리된 경우?)');
   }
 }
 
-import crypto from 'crypto';
+// 결제 실패 처리
+async function handlePaymentFailure(event: any) {
+  const orderData = event.resource;
+  const orderId = orderData.id;
+
+  console.log('❌ 결제 실패:', orderId);
+
+  // DB 에서 결제 레코드 찾기 (id 사용)
+  const existingPayment = await prisma.payment.findFirst({
+    where: { paypalOrderId: orderId },
+  });
+
+  if (existingPayment) {
+    // 결제 상태 업데이트 (실패)
+    await prisma.payment.update({
+      where: { id: existingPayment.id },
+      data: {
+        status: 'FAILED',
+        updatedAt: new Date(),
+      },
+    });
+
+    // 텔레그램 알림 발송 (결제 실패)
+    await sendPaymentNotification(
+      existingPayment.paypalPayerEmail || '',
+      `₩${existingPayment.amount}`,
+      existingPayment.planType,
+      'failed'
+    );
+
+    console.log('✅ 결제 실패 업데이트 및 알림 발송됨');
+  }
+}

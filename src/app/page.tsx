@@ -248,19 +248,24 @@ export default function LandingPage() {
     if (!inquiryName || !inquiryEmail || !inquiryContent) return;
     setInquirySubmitting(true);
     try {
-      const res = await fetch('/api/public/inquiry', {
+      const res = await fetch('/api/inquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: inquiryName, email: inquiryEmail, content: inquiryContent }),
+        body: JSON.stringify({ 
+          name: inquiryName, 
+          email: inquiryEmail, 
+          subject: '문의사항',
+          message: inquiryContent 
+        }),
       });
       const data = await res.json();
-      if (res.ok) {
-        alert('문의가 등록되었습니다. 빠른 시간 내에 답변드리겠습니다.');
+      if (res.ok && data.success) {
+        alert(data.message || '문의가 등록되었습니다. 빠른 시간 내에 답변드리겠습니다.');
         setInquiryName('');
         setInquiryEmail('');
         setInquiryContent('');
       } else {
-        alert(data.error || '등록 실패');
+        alert(data.error || data.message || '등록 실패: ' + (data.error || '요청을 처리할 수 없습니다.'));
       }
     } catch (err) {
       alert('등록 중 오류가 발생했습니다.');

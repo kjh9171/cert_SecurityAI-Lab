@@ -2,6 +2,9 @@
   "name": "audit2microsaas",
   "version": "0.1.0",
   "private": true,
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
@@ -11,8 +14,7 @@
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
-    "db:seed": "npx tsx scripts/seed-controls.ts",
-    "db:seed:force": "npx tsx scripts/seed-controls.ts --force",
+    "db:seed": "tsx prisma/seed.ts",
     "test:e2e": "playwright test",
     "mcp": "npx dotenvx run -- node node_modules/@paypal/mcp/dist/index.js --tools=all --paypal-environment=production",
     "test": "jest",

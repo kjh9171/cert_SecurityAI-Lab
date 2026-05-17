@@ -227,12 +227,8 @@ export async function POST(request: Request) {
     });
 
     // 텔레그램 알림
-    sendDiagnosisCompleteNotification(user.email, report.id, comprehensiveReport.executiveSummary.totalVulns, {
-      critical: comprehensiveReport.executiveSummary.critical,
-      high: comprehensiveReport.executiveSummary.high,
-      medium: comprehensiveReport.executiveSummary.medium,
-      low: comprehensiveReport.executiveSummary.low,
-    }).catch(err => console.error('텔레그램 알림 실패:', err));
+    const totalVulns = comprehensiveReport.executiveSummary?.totalVulns || 0;
+    sendDiagnosisCompleteNotification(report.id.toString(), typeof totalVulns === 'number' ? totalVulns : parseInt(String(totalVulns)) || 0).catch(err => console.error('텔레그램 알림 실패:', err));
 
     return NextResponse.json({
       success: true,

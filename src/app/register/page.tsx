@@ -90,10 +90,10 @@ export default function RegisterPage() {
         <div className="mb-8 text-center">
           <Link href="/" className="inline-flex items-center gap-2">
             <Shield className="h-10 w-10 text-cyan-500" />
-            <span className="text-2xl font-bold text-white">CERTLAB AI Inc.</span>
+            <span className="text-2xl font-bold text-white">{process.env.NEXT_PUBLIC_BRAND_NAME || 'Ailly'}</span>
           </Link>
           <h1 className="mt-6 text-2xl font-bold text-white">회원가입</h1>
-          <p className="mt-2 text-slate-400">CERTLAB AI 보안 진단 플랫폼</p>
+          <p className="mt-2 text-slate-400">{process.env.NEXT_PUBLIC_BRAND_NAME || 'Ailly'} 보안 진단 플랫폼</p>
         </div>
 
         <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-8">
