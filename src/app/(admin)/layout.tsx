@@ -1,9 +1,9 @@
 'use client';
 
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useEffect, useCallback, useRef } from 'react';
 import { 
   Shield, 
   Users, 
@@ -17,6 +17,7 @@ import {
   Eye
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
+import { logActivity } from '@/lib/activity-logger';
 
 const adminMenuItems = [
   { href: '/admin', label: '대시보드', icon: Shield },
@@ -40,6 +41,71 @@ export default function AdminLayout({
   const { data: session, status } = useSession();
   const router = useRouter();
   const pathname = usePathname();
+  const userIdRef = useRef<string | null>(null);
+
+  const getCurrentUser = useCallback(() => {
+    if (session?.user?.id) {
+      userIdRef.current = session.user.id;
+    }
+    return userIdRef.current;
+  }, [session]);
+
+  const handleClick = useCallback(async (e: MouseEvent) => {
+    const target = e.target as HTMLElement;
+    const userId = getCurrentUser();
+    if (!userId) return;
+
+    const clickedElement = target.closest('button, a, [role="button"]');
+    if (!clickedElement) return;
+
+    const element = clickedElement as HTMLElement;
+    const tagName = element.tagName.toLowerCase();
+    
+    let action = 'CLICK';
+    let targetResource = '';
+    let metadata: Record<string, unknown> = {};
+
+    if (tagName === 'a') {
+      const href = element.getAttribute('href');
+      if (href && href.startsWith('/')) {
+        action = 'NAVIGATE';
+        targetResource = href;
+      }
+    } else if (tagName === 'button') {
+      const buttonText = element.textContent?.trim() || '';
+      const buttonType = element.getAttribute('type') || 'button';
+      targetResource = buttonType === 'submit' ? 'SUBMIT_BUTTON' : 'BUTTON_CLICK';
+      metadata = { buttonText: buttonText.substring(0, 50), buttonType };
+    }
+
+    if (targetResource) {
+      const userEmail = (session?.user as any)?.email || 'unknown';
+      const userName = (session?.user as any)?.name || userEmail;
+
+      await logActivity({
+        userId,
+        userName,
+        userEmail,
+        actionType: action,
+        targetResource,
+        ipAddress: '',
+        userAgent: navigator.userAgent,
+        metadata,
+      }).catch(() => {});
+    }
+  }, [session, getCurrentUser]);
+
+  useEffect(() => {
+    const userId = (session?.user as any)?.id;
+    if (userId) {
+      userIdRef.current = userId;
+    }
+  }, [session]);
+
+  useEffect(() => {
+    document.addEventListener('click', handleClick, true);
+    return () => document.removeEventListener('click', handleClick, true);
+  }, [handleClick]);
 
   if (status === 'loading') {
     return (
