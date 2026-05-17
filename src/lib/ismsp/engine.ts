@@ -23,6 +23,15 @@ export function executeStep1(statements: StatementInput[], evidences: EvidenceFi
   const infoFlowDiagram = generateInfoServiceFlowDiagram(statements);
   
   // 개인정보 처리 흐름도 생성 (Mermaid)
+
+type GapItem = {
+  itemId: string;
+  requirement: string;
+  currentStatus: string;
+  assessment: string;
+  notes: string;
+};
+  // 개인정보 처리 흐름도 생성 (Mermaid)
   const dataFlowDiagram = generateDataFlowDiagram(statements);
   
   // 자산 목록 추출
