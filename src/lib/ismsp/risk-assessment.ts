@@ -4,6 +4,9 @@
 
 import { Likelihood, Impact, RiskCategory } from './types';
 
+type MitigationCategory = '정책개정' | '기술도입' | '프로세스개선' | '교육훈련';
+type ActionType = '정책개정' | '보안장치설치' | '프로세스개선' | '교육훈련';
+
 // Step 3: 위험 평가 로직
 export function calculateLikelihood(currentStatus: string): Likelihood {
   if (currentStatus === 'N') return '상';
@@ -51,7 +54,7 @@ export function getMitigationCategory(controlItem: string): MitigationCategory {
   if (item.includes('절차') || item.includes('프로세스') || item.includes('workflow')) return '프로세스개선';
   if (item.includes('교육') || item.includes('training')) return '교육훈련';
   
-  return '정책개정'; // 기본값
+  return '정책개정';
 }
 
 /**
@@ -61,69 +64,48 @@ export function mapMitigationToType(mitigation: MitigationCategory): ActionType 
   const map: Record<MitigationCategory, ActionType> = {
     '정책개정': '정책개정',
     '기술도입': '보안장치설치',
-    '프로세스개선': '절차문서작성',
-    '교육훈련': '직원교육'
+    '프로세스개선': '프로세스개선',
+    '교육훈련': '교육훈련',
   };
   return map[mitigation];
 }
 
 /**
- * 위험 카테고리 → 우선순위 매핑
+ * 우선순위 계산
  */
-export function getPriorityFromCategory(category: RiskCategory): number {
-  const map: Record<RiskCategory, number> = {
-    'CRITICAL': 1, // 최우선
-    'HIGH': 2,     // 중요
-    'MEDIUM': 3,   // 보통
-    'LOW': 4       // 일반
-  };
-  return map[category];
-}
-
-/**
- * 위험 카테고리 → 담당 부서 매핑
- */
-export function getResponsibleDepartment(category: RiskCategory): string {
-  const map: Record<RiskCategory, string> = {
-    'CRITICAL': 'CEO',
-    'HIGH': 'IT부서장',
-    'MEDIUM': '보안관리자',
-    'LOW': '담당자'
-  };
-  return map[category];
-}
-
-/**
- * 마감기한 계산 (카테고리별 기준)
- */
-export function calculateDueDate(category: RiskCategory, daysToAdd: number): Date {
-  const date = new Date();
-  const monthMap = {
-    'CRITICAL': 30,  // 1 개월 내
-    'HIGH': 60,      // 2 개월 내
-    'MEDIUM': 90,    // 3 개월 내
-    'LOW': 180       // 6 개월 내
-  };
-  
-  const monthsToAdd = monthMap[category] || 60;
-  date.setMonth(date.getMonth() + Math.ceil(monthsToAdd / 30));
-  date.setDate(date.getDate() + (monthsToAdd % 30));
-  return date;
-}
-
-/**
- * 증적 자료 필요 항목 추출
- */
-export function getEvidenceRequirements(assessment: GapItem | RiskAssessment): string[] {
-  let items: string[] = [];
-  
-  if ('notes' in assessment && assessment.notes) {
-    const note = assessment.notes.toLowerCase();
-    if (note.includes('policy')) items.push('정책문서');
-    if (note.includes('log') || note.includes('monitoring')) items.push('시스템 로그');
-    if (note.includes('training') || note.includes('education')) items.push('교육기록');
-    if (note.includes('procedure')) items.push('절차문서');
+export function getPriorityFromCategory(category: string): number {
+  switch (category) {
+    case 'CRITICAL': return 1;
+    case 'HIGH': return 2;
+    case 'MEDIUM': return 3;
+    case 'LOW': return 4;
+    default: return 5;
   }
-  
-  return items.length > 0 ? items : ['증적자료']; // 기본값
 }
+
+/**
+ * 담당 부서 할당
+ */
+export function getResponsibleDepartment(category: string): string {
+  switch (category) {
+    case 'CRITICAL': return 'CISO';
+    case 'HIGH': return '보안관리자';
+    case 'MEDIUM': return '부서책임자';
+    default: return '일반직원';
+  }
+}
+
+/**
+ * 기한 계산
+ */
+export function calculateDueDate(category: string): Date {
+  const baseDate = new Date();
+  switch (category) {
+    case 'CRITICAL': baseDate.setDate(baseDate.getDate() + 7); break;
+    case 'HIGH': baseDate.setDate(baseDate.getDate() + 14); break;
+    case 'MEDIUM': baseDate.setDate(baseDate.getDate() + 30); break;
+    default: baseDate.setDate(baseDate.getDate() + 60); break;
+  }
+  return baseDate;
+}
+
