@@ -22,19 +22,18 @@ export async function executeGapAnalysis(
   
   // Step 1: 현황 및 흐름 분석
   
-  // DB 에서 운영명세서 조회 (Mock data)
-  const operationStatements = [
-    { id: '1', item: 'A.5.1 경영진의 참여', operationStatus: 'Y', detail: '경영진 회의록 존재', evidenceRecord: '회의록_001.pdf' },
-    { id: '2', item: 'A.5.2 조직의 정책 및 책임', operationStatus: 'Y', detail: '정책 문서 작성됨', evidenceRecord: 'policy_doc.pdf' },
-    { id: '3', item: 'A.5.3 정보보호 교육', operationStatus: 'N', detail: '교육 계획 없음', evidenceRecord: '' },
-    { id: '4', item: 'A.5.4 정보보호 지침 및 절차', operationStatus: 'Y', detail: '지침서 작성됨', evidenceRecord: 'guideline.pdf' },
-    { id: '5', item: 'A.6.1 접근 통제', operationStatus: 'N', detail: '접근 정책 미작성', evidenceRecord: '' },
-    { id: '6', item: 'A.6.2 정보자산의 식별', operationStatus: 'Y', detail: '자산 목록 작성됨', evidenceRecord: 'asset_list.xlsx' },
-    { id: '7', item: 'B.3.1 접근 제어', operationStatus: 'N', detail: '접근 제어 미설정', evidenceRecord: '' },
-    { id: '8', item: 'B.3.2 로그 관리', operationStatus: 'Y', detail: '로그 수집 설정됨', evidenceRecord: 'logs_config.pdf' },
-    { id: '9', item: 'B.4.1 물리적 보안', operationStatus: 'Y', detail: '물리적 보호장치 설치됨', evidenceRecord: 'physical_security.pdf' },
-    { id: '10', item: 'C.1.2 개인정보 처리 기준', operationStatus: 'N', detail: '처리 기준 미설정', evidenceRecord: '' },
-  ];
+  // DB 에서 운영명세서 조회
+  const operationStatements = await prisma.operationStatement.findMany({
+    where: { userId, year },
+    select: {
+      id: true,
+      item: true,
+      operationStatus: true,
+      detail: true,
+      description: true,
+      evidenceRecord: true
+    }
+  });
 
   // Step 1 결과: 정보서비스 흐름도 및 자산 인벤토리
   const infoFlowDiagram = `flowchart TD
@@ -131,60 +130,53 @@ export async function executeGapAnalysis(
   const pendingActions = actionItems.filter(a => !a.assignedTo).length;
   const completedActions = 0;
 
-  // Mock Gap Report 생성 (DB 저장 대신)
+  // Gap Report 생성 및 DB 저장
+  const gapReport = await prisma.gapReport.create({
+    data: {
+      userId: userId,
+      year: year,
+      title: `ISMS-P Gap Analysis Report (${year})`,
+      summary: `${totalGapCount}개 Gap 항목 식별, ${highGaps}개 HIGH 위험 항목 확인`,
+      items: complianceMatrixJson,
+      overallScore: parseInt(overallRiskScore),
+    }
+  });
+
+  // Action Plan 저장
+  for (const item of actionItems) {
+    await prisma.actionPlan.create({
+      data: {
+        gapReportId: gapReport.id,
+        controlArea: controlArea || '관리체계',
+        controlItem: item.controlItem,
+        category: item.category,
+        type: item.type,
+        title: item.title,
+        description: item.description,
+        assignedTo: item.assignedTo,
+        dueDate: item.dueDate,
+        priority: item.priority,
+        riskCategory: item.riskCategory,
+        evidenceRequired: item.evidenceRequired,
+        status: 'PENDING'
+      }
+    });
+  }
+
   return {
     success: true,
-    reportId: `report-${Date.now()}`,
+    reportId: gapReport.id,
     summary: {
       compliantCount: operationStatements.filter(s => s.operationStatus === 'Y').length,
       nonCompliantCount: gaps.length,
       totalGapCount,
       totalActions: totalActionItems
-    },
-    
-    // API Response 데이터
-    info_flow_diagram: infoFlowDiagram,
-    data_flow_diagram: dataFlowDiagram,
-    asset_inventory: JSON.stringify(assetInventory),
-    compliance_matrix: complianceMatrixJson,
-    total_gap_count: totalGapCount,
-    critical_gaps: criticalGaps,
-    high_gaps: highGaps,
-    medium_gaps: mediumGaps,
-    low_gaps: lowGaps,
-    overall_risk_score: parseFloat(overallRiskScore),
-    total_action_items: totalActionItems,
-    pending_actions: pendingActions,
-    completed_actions: completedActions
+    }
   };
 
 }
 
 // Helper Functions
-
-function generateInfoServiceFlow(statements: any[]): string {
-  return `flowchart TD
-    subgraph Process["정보서비스 흐름"]
-        A_${statements[0]?.item || '5.1'}["A.5.1 경영진의 참여"]
-        A_${statements[1]?.item || '6.1'}["A.6.1 접근 통제"]
-        B_${statements[2]?.item || '3.1'}["B.3.1 접근 제어"]
-        C_${statements[3]?.item || '1.2'}["C.1.2 개인정보 처리 기준"]
-    end`;
-}
-
-function generateDataFlow(statements: any[]): string {
-  return `flowchart TD
-    subgraph PDPA["개인정보 처리 흐름"]
-        C_1_1["C.1.1 개인정보 수집"]
-        C_1_2["C.1.2 개인정보 보유"]
-        C_1_3["C.1.3 개인정보 이용"]
-        C_1_4["C.1.4 개인정보 제공"]
-    end`;
-}
-
-function extractAssetInventory(statements: any[]): string[] {
-  return [];
-}
 
 function determineAssessment(status: string, detail: string): string {
   if (status === 'Y') return 'Compliant';

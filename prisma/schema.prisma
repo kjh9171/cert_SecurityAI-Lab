@@ -376,6 +376,8 @@ model GapReport {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, year])
+
+  actionPlans       ActionPlan[]
   @@map("gap_reports")
 }
 
@@ -725,4 +727,34 @@ model Notification {
 
   @@index([userId])
   @@map("notifications")
+}
+
+// ----------------------------------------------------------
+// Gap Analysis Action Plan
+// ----------------------------------------------------------
+
+model ActionPlan {
+  id              String   @id @default(uuid())
+  gapReportId     String
+  controlArea     String
+  controlItem     String
+  category        String
+  type            String
+  title           String
+  description     String?
+  assignedTo      String?
+  dueDate         DateTime?
+  priority        Int      @default(1)
+  riskCategory    String   @default("HIGH")
+  evidenceRequired Json    @default("[]")
+  status          String   @default("PENDING")
+  progress        Float    @default(0)
+  completedAt     DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  gapReport       GapReport @relation(fields: [gapReportId], references: [id], onDelete: Cascade)
+
+  @@index([gapReportId])
+  @@map("action_plans")
 }

@@ -1,44 +1,33 @@
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { PrismaClient } from '@prisma/client';
 
-export async function DELETE(req: NextRequest) {
+const prisma = new PrismaClient();
+
+export async function DELETE(req: NextRequest, { params }: { params: { id: string } }) {
   try {
-    const url = new URL(req.url);
-    const reportId = url.searchParams.get('reportId');
-    const idParam = url.pathname.split('/').pop();
+    const { id } = params;
 
-    if (!reportId || !idParam) {
-      return Response.json(
-        { success: false, error: 'Invalid request' },
+    if (!id) {
+      return NextResponse.json(
+        { success: false, error: 'Action plan ID is required' },
         { status: 400 }
       );
     }
 
-    // Mock data storage - actual service would use Database
-    const storedData: Record<string, any> = JSON.parse(
-      process.env.STORED_DATA || '{}'
-    );
+    await prisma.actionPlan.delete({
+      where: { id },
+    });
 
-    if (!storedData[reportId]) {
-      return Response.json({ success: false, error: 'Report not found' }, { status: 404 });
-    }
-
-    // Remove action plan by id
-    const updatedPlan = storedData[reportId].actionPlans.filter(
-      (ap: any) => ap.id !== idParam
-    );
-
-    storedData[reportId].actionPlans = updatedPlan;
-    process.env.STORED_DATA = JSON.stringify(storedData);
-
-    return Response.json({
+    return NextResponse.json({
       success: true,
       message: '개선 계획 삭제 완료',
     });
   } catch (error) {
     console.error('Action plan DELETE error:', error);
-    return Response.json(
+    return NextResponse.json(
       { success: false, error: '삭제 중 오류 발생' },
       { status: 500 }
     );
   }
 }
+
