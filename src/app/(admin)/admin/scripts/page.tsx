@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { Search, Plus, Play, Pause, Edit, Trash2, Code, Terminal, AlertTriangle, Loader2, History, Check, RefreshCw, Wand2 } from 'lucide-react';
+import { Search, Plus, Play, Pause, Edit, Trash2, Code, Terminal, AlertTriangle, Loader2, History, Check, RefreshCw, Wand2, Eye, X } from 'lucide-react';
 
 const DEFAULT_SCRIPTS = [
   {
@@ -537,6 +537,8 @@ export default function ScriptsPage() {
   const [showVersionModal, setShowVersionModal] = useState(false);
   const [selectedScriptForVersion, setSelectedScriptForVersion] = useState<Script | null>(null);
   const [fetchingVersions, setFetchingVersions] = useState(false);
+  const [showViewModal, setShowViewModal] = useState(false);
+  const [viewingScript, setViewingScript] = useState<Script | null>(null);
 
   useEffect(() => { fetchScripts(); }, []);
 
@@ -774,11 +776,18 @@ export default function ScriptsPage() {
               <span className="flex items-center gap-1"><AlertTriangle className="h-3 w-3" /> {script.vulnerabilityCount || 0}개 취약점</span>
             </div>
             <div className="flex items-center gap-2 pt-3 border-t border-slate-800">
+              <button onClick={() => {
+                setViewingScript(script);
+                setShowViewModal(true);
+              }}
+                className="flex-1 flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium bg-cyan-900/30 text-cyan-400 hover:bg-cyan-900/50 transition-colors">
+                <Eye className="h-4 w-4" /> 보기
+              </button>
               <button onClick={() => handleToggleActive(script.id, script.isActive)}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-medium transition-colors ${
+                className={`rounded-lg p-2 transition-colors ${
                   script.isActive ? 'bg-yellow-900/30 text-yellow-400 hover:bg-yellow-900/50' : 'bg-green-900/30 text-green-400 hover:bg-green-900/50'
-                }`}>
-                {script.isActive ? <><Pause className="h-4 w-4" /> 비활성화</> : <><Play className="h-4 w-4" /> 활성화</>}
+                }`} title={script.isActive ? '비활성화' : '활성화'}>
+                {script.isActive ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
               </button>
               <button onClick={() => openEdit(script)}
                 className="rounded-lg bg-slate-800 p-2 text-slate-400 hover:text-white hover:bg-slate-700">
@@ -884,6 +893,38 @@ export default function ScriptsPage() {
                 </div>
               ))}
               {versions.length === 0 && !fetchingVersions && <p className="text-center text-slate-500 py-12">버전 기록이 없습니다.</p>}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showViewModal && viewingScript && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="w-full max-w-4xl rounded-xl border border-slate-700 bg-slate-900 max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between p-4 border-b border-slate-700">
+              <div>
+                <h2 className="text-xl font-bold text-white">{viewingScript.name}</h2>
+                <p className="text-sm text-slate-400">{getCategoryLabel(viewingScript.category)} | {viewingScript.osType}</p>
+              </div>
+              <button onClick={() => setShowViewModal(false)} className="text-slate-400 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-hidden p-4">
+              <pre className="h-[500px] overflow-auto rounded-lg bg-slate-950 p-4 text-sm font-mono text-slate-300 whitespace-pre-wrap">
+                {viewingScript.content}
+              </pre>
+            </div>
+            <div className="flex justify-end gap-3 p-4 border-t border-slate-700">
+              <button onClick={() => setShowViewModal(false)} className="px-4 py-2 rounded-lg border border-slate-700 text-sm text-slate-400 hover:text-white">
+                닫기
+              </button>
+              <button onClick={() => {
+                setShowViewModal(false);
+                openEdit(viewingScript);
+              }} className="px-4 py-2 rounded-lg bg-cyan-600 text-sm text-white hover:bg-cyan-500">
+                편집하기
+              </button>
             </div>
           </div>
         </div>
