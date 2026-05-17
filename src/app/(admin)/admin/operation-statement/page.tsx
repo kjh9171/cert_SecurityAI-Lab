@@ -79,10 +79,10 @@ export default function AdminOperationStatementPage() {
   const handleSaveStatement = async () => {
     if (!editingStatement) return;
     try {
-      const res = await fetch('/api/admin/operation-statements', {
+      const res = await fetch(`/api/admin/operation-statements?id=${editingStatement.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: editingStatement.id, ...editingStatement }),
+        body: JSON.stringify({ ...editingStatement }),
       });
       if (res.ok) {
         alert('운영명세서 항목이 저장되었습니다.');
