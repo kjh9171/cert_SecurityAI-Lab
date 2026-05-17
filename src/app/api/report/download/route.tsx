@@ -12,7 +12,7 @@ import { executeFullDemoAnalysis, generateOperationStatementDraft } from '@/lib/
 export async function GET() {
   try {
     // 완전 정적 URL 사용 (request.url 제거)
-    const type = 'full';
+    const type: string = 'full';
     const year = 2026;
     const companyName = 'CERTLAB AI 데모';
 

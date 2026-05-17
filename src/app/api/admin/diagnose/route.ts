@@ -88,14 +88,19 @@ export async function PUT(request: Request) {
         data: { maxDiagnosisCount },
       });
     } else if (action === 'increment') {
+      const user = await prisma.user.findUnique({ where: { id: userId } });
+      const currentCount = user?.diagnosisCount || 0;
+      const maxCount = user?.maxDiagnosisCount || 1;
       await prisma.user.update({
         where: { id: userId },
-        data: { diagnosisCount: Math.min(session.user.maxDiagnosisCount || 1, (session.user.diagnosisCount || 0) + 1) },
+        data: { diagnosisCount: Math.min(maxCount, currentCount + 1) },
       });
     } else if (action === 'decrement') {
+      const user = await prisma.user.findUnique({ where: { id: userId } });
+      const currentCount = user?.diagnosisCount || 0;
       await prisma.user.update({
         where: { id: userId },
-        data: { diagnosisCount: Math.max(0, (session.user.diagnosisCount || 0) - 1) },
+        data: { diagnosisCount: Math.max(0, currentCount - 1) },
       });
     } else if (action === 'reset') {
       await prisma.user.update({
