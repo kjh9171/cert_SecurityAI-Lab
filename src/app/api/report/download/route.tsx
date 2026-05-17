@@ -11,7 +11,8 @@ import { executeFullDemoAnalysis, generateOperationStatementDraft } from '@/lib/
 
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url);
+    // URL 파라미터만 사용 (request.url 은 제거)
+    const { searchParams } = new URL('http://localhost' + request.url);
     const type = searchParams.get('type') || 'full';
     const year = parseInt(searchParams.get('year') || '2026');
     const companyName = searchParams.get('company') || 'CERTLAB AI 데모';
