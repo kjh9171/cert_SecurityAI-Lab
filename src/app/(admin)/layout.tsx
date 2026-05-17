@@ -13,7 +13,8 @@ import {
   FileText,
   LogOut,
   Settings,
-  FileCheck
+  FileCheck,
+  Eye
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 
@@ -26,6 +27,9 @@ const adminMenuItems = [
   { href: '/admin/boards', label: '게시판 관리', icon: MessageSquare },
   { href: '/admin/policies', label: '정책 관리', icon: FileCheck },
   { href: '/admin/logs', label: '로그 모니터링', icon: FileText },
+  { href: '/admin/diagnose', label: '서버 진단', icon: Eye },
+  { href: '/admin/gap-analysis', label: 'Gap Analysis', icon: Eye },
+  { href: '/admin/operation-statement', label: '운영명세서', icon: FileText },
 ];
 
 export default function AdminLayout({
@@ -101,42 +105,9 @@ export default function AdminLayout({
       </aside>
 
       {/* Main Content */}
-      <div className="pl-[264px]">
-        {/* Header */}
-        <header className="sticky top-0 z-30 h-16 border-b border-slate-800 bg-slate-950/80 backdrop-blur-md">
-          <div className="flex h-full items-center justify-between px-6">
-            <div className="flex items-center gap-2 text-sm text-slate-500">
-              <Link href="/admin" className="hover:text-red-400">관리자</Link>
-              {pathname !== '/admin' && (
-                <>
-                  <span className="text-slate-600">/</span>
-                  <span className="text-white">
-                    {adminMenuItems.find(item => 
-                      item.href === pathname || pathname.startsWith(item.href + '/')
-                    )?.label || ''}
-                  </span>
-                </>
-              )}
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-slate-400">
-                관리자: <span className="text-white">{session.user?.name}</span>
-              </span>
-              <Link 
-                href="/dashboard"
-                className="text-sm text-slate-400 hover:text-white"
-              >
-                사용자 화면 →
-              </Link>
-            </div>
-          </div>
-        </header>
-
-        {/* Page Content */}
-        <main className="p-6">
-          {children}
-        </main>
-      </div>
+      <main className="ml-[264px] min-h-screen p-6">
+        {children}
+      </main>
     </div>
   );
 }

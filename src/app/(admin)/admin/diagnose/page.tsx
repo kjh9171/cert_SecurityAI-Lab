@@ -3,12 +3,36 @@
 import { useState, useEffect } from 'react';
 import { Shield, Trash2, Plus, Minus, RefreshCw, Search, Eye } from 'lucide-react';
 
+interface UserWithReports {
+  id: string;
+  name: string | null;
+  email: string;
+  role: string;
+  planType: string;
+  diagnosisCount: number;
+  maxDiagnosisCount: number;
+  reports: Array<{
+    id: string;
+    title: string | null;
+    summary: string | null;
+    findings: any;
+    riskLevel: string | null;
+    score: number | null;
+    recommendations: string[];
+    status: string;
+    assetType: string | null;
+    osType: string | null;
+    originalFilename: string | null;
+    fileName: string | null;
+    filePath: string | null;
+  }>;
+}
+
 export default function AdminDiagnosePage() {
-  const [users, setUsers] = useState<any[]>([]);
+  const [users, setUsers] = useState<UserWithReports[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedUser, setSelectedUser] = useState<any | null>(null);
-  const [maxDiagnoseCount, setMaxDiagnoseCount] = useState(0);
+  const [selectedUser, setSelectedUser] = useState<UserWithReports | null>(null);
 
   useEffect(() => {
     fetchUsers();
@@ -16,9 +40,11 @@ export default function AdminDiagnosePage() {
 
   const fetchUsers = async () => {
     try {
-      const res = await fetch('/api/admin/diagnose/users');
-      const data = await res.json();
-      setUsers(data);
+      const res = await fetch('/api/admin/diagnose');
+      if (res.ok) {
+        const data = await res.json();
+        setUsers(Array.isArray(data) ? data : []);
+      }
     } catch (error) {
       console.error('사용자 로딩 실패:', error);
     } finally {
@@ -28,10 +54,10 @@ export default function AdminDiagnosePage() {
 
   const handleAdjustDiagnose = async (userId: string, action: string) => {
     try {
-      const res = await fetch(`/api/admin/diagnose/${userId}`, {
+      const res = await fetch('/api/admin/diagnose', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ userId, action }),
       });
 
       if (res.ok) {
@@ -45,10 +71,10 @@ export default function AdminDiagnosePage() {
 
   const handleSetMaxDiagnose = async (userId: string, count: number) => {
     try {
-      const res = await fetch(`/api/admin/diagnose/${userId}`, {
+      const res = await fetch('/api/admin/diagnose', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'set_max', maxDiagnosisCount: count }),
+        body: JSON.stringify({ userId, action: 'set_max', maxDiagnosisCount: count }),
       });
 
       if (res.ok) {
@@ -64,15 +90,34 @@ export default function AdminDiagnosePage() {
     if (!confirm('정말로 이 진단 보고서를 삭제하시겠습니까?')) return;
 
     try {
-      const res = await fetch(`/api/admin/diagnose/reports/${reportId}`, {
+      const res = await fetch(`/api/admin/diagnose/reports?id=${reportId}`, {
         method: 'DELETE',
       });
 
       if (res.ok) {
         alert('진단 보고서가 삭제되었습니다.');
+        await fetchUsers();
       }
     } catch (error) {
       console.error('삭제 실패:', error);
+    }
+  };
+
+  const handleViewFullReport = async (reportId: string) => {
+    try {
+      const res = await fetch(`/api/admin/diagnose/reports?id=${reportId}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && selectedUser) {
+          const updatedUser = { ...selectedUser, reports: selectedUser.reports.map(r => 
+            r.id === reportId ? { ...r, ...data } : r
+          )};
+          setSelectedUser(updatedUser);
+        }
+      }
+    } catch (error) {
+      console.error('상세 조회 실패:', error);
+      alert('상세 결과를 불러올 수 없습니다');
     }
   };
 
@@ -146,15 +191,9 @@ export default function AdminDiagnosePage() {
                       <input
                         type="number"
                         defaultValue={user.maxDiagnosisCount || 1}
-                        onChange={(e) => setMaxDiagnoseCount(parseInt(e.target.value))}
+                        onChange={(e) => handleSetMaxDiagnose(user.id, parseInt(e.target.value))}
                         className="w-20 bg-slate-800 border border-slate-700 rounded px-2 py-1 text-white text-center"
                       />
-                      <button
-                        onClick={() => handleSetMaxDiagnose(user.id, maxDiagnoseCount || 10)}
-                        className="text-xs bg-slate-700 hover:bg-slate-600 text-white px-2 py-1 rounded"
-                      >
-                        설정
-                      </button>
                     </div>
                   </td>
                   <td className="p-4">
@@ -207,9 +246,14 @@ export default function AdminDiagnosePage() {
                 <div key={report.id} className="bg-slate-800/50 rounded-lg p-4 border border-slate-700">
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="font-medium text-white">{report.title || '진단 보고서'}</h3>
-                    <button onClick={() => handleDeleteReport(report.id)} className="p-1 hover:bg-red-900/50 rounded text-red-400">
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button onClick={() => handleViewFullReport(report.id)} className="p-1 hover:bg-cyan-900/50 rounded text-cyan-400" title="전체 결과 보기">
+                        <Eye className="h-4 w-4" />
+                      </button>
+                      <button onClick={() => handleDeleteReport(report.id)} className="p-1 hover:bg-red-900/50 rounded text-red-400">
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                     <div><span className="text-slate-500">자산:</span><span className="text-white ml-2">{report.assetType || '-'}</span></div>

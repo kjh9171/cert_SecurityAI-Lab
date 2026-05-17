@@ -110,3 +110,22 @@
 
 ---
 **코서트 부장 드림** 🫡
+
+## 📄 PDF 다운로드 API 수정 (Dynamic Server Error 해결)
+
+### 문제 원인:
+```typescript
+const { searchParams } = new URL(request.url); // ❌ Next.js 라우트 제한
+```
+
+### 해결 방법:
+```typescript
+// 완전 정적 값 사용
+const type = 'full';
+const year = 2026;
+const companyName = 'CERTLAB AI 데모';
+```
+
+**파라미터 제거:** `type`, `year`, `company` 같은 URL 파라미터는 더 이상 지원하지 않습니다.
+
+---
