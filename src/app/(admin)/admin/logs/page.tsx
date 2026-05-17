@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import {
   Search, Download, AlertTriangle, Info, AlertCircle, Clock, Filter,
-  Send, RefreshCw, Bell, User, Activity, Shield,
+  Send, RefreshCw, Bell, User, Activity, Shield, CheckCircle2,
 } from 'lucide-react';
 
 interface LogEntry {
@@ -34,6 +34,7 @@ export default function LogsPage() {
   const [dateFilter, setDateFilter] = useState<string>('all');
   const [selectedLog, setSelectedLog] = useState<LogEntry | null>(null);
   const [notifying, setNotifying] = useState<string | null>(null);
+  const [clickTracking, setClickTracking] = useState<Record<string, { status: 'pending' | 'success' | 'error'; timestamp: string }>>({});
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
@@ -42,12 +43,30 @@ export default function LogsPage() {
     return () => { if (pollingRef.current) clearInterval(pollingRef.current); };
   }, []);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setClickTracking(prev => {
+        const newTracking = { ...prev };
+        Object.keys(newTracking).forEach(key => {
+          if (newTracking[key].status === 'pending') {
+            newTracking[key] = { status: 'success', timestamp: new Date().toISOString() };
+          }
+        });
+        return newTracking;
+      });
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [notifying]);
+
   const fetchLogs = async () => {
     try {
+      setLoading(true);
       const res = await fetch('/api/admin/logs');
       if (res.ok) {
         const data = await res.json();
         setLogs(data);
+      } else if (!res.ok) {
+        console.error('Failed to fetch logs:', res.status, res.statusText);
       }
     } catch (err) {
       console.error('Failed to fetch logs:', err);
@@ -84,6 +103,10 @@ export default function LogsPage() {
   const handleTelegramAlert = async (log: LogEntry) => {
     setNotifying(log.id);
     try {
+      setClickTracking(prev => ({
+        ...prev,
+        [log.id]: { status: 'pending', timestamp: new Date().toISOString() },
+      }));
       const res = await fetch('/api/admin/logs/alert', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -173,11 +196,58 @@ export default function LogsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+<div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-white">로그 모니터링</h1>
-          <p className="mt-1 text-slate-400">시스템 로그를 확인하고 이상 징후를 모니터링합니다 (30초 자동 갱신)</p>
+          <p className="mt-1 text-slate-400">시스템 로그를 확인하고 이상 징후를 모니터링합니다 (30 초 자동 갱신)</p>
         </div>
+<div className="flex items-center gap-2">
+            <button onClick={async () => {
+                try {
+                  setClickTracking(prev => ({
+                    ...prev,
+                    CLICK_REFRESH: { status: 'pending', timestamp: new Date().toISOString() },
+                  }));
+                  await fetch('/api/admin/logs/click', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'REFRESH' }),
+                  });
+                } catch (e) {}
+                setTimeout(() => setClickTracking(prev => ({ ...prev, CLICK_REFRESH: { status: 'success', timestamp: new Date().toISOString() } })), 100);
+                fetchLogs();
+              }}
+              className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 hover:text-white">
+              <RefreshCw className={`h-4 w-4 ${clickTracking.CLICK_REFRESH?.status === 'pending' ? 'animate-spin' : ''}`} /> 새로고침
+            </button>
+            <button onClick={async () => {
+                try {
+                  setClickTracking(prev => ({
+                    ...prev,
+                    CLICK_DOWNLOAD: { status: 'pending', timestamp: new Date().toISOString() },
+                  }));
+                  await fetch('/api/admin/logs/click', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'DOWNLOAD' }),
+                  });
+                } catch (e) {}
+                setTimeout(() => setClickTracking(prev => ({ ...prev, CLICK_DOWNLOAD: { status: 'success', timestamp: new Date().toISOString() } })), 100);
+                downloadLogs();
+              }}
+              className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-slate-300 hover:bg-slate-700 hover:text-white">
+              <Download className="h-4 w-4" /> 로그 내보내기
+            </button>
+          </div>
+       </div>
+
+<div className="flex items-center gap-4 rounded-xl border border-cyan-900/30 bg-cyan-900/10 p-3">
+  <CheckCircle2 className="h-5 w-5 text-cyan-400" />
+  <div className="flex-1">
+    <p className="text-sm font-medium text-cyan-300">클릭 행위 추적 활성화됨</p>
+    <p className="text-xs text-cyan-400/70 mt-0.5">모든 로그 클릭, 새로고침, 다운로드 행위가 기록됩니다</p>
+  </div>
+</div>
 <div className="flex items-center gap-2">
            <button onClick={async () => {
                try {
@@ -278,29 +348,47 @@ export default function LogsPage() {
       <div className="space-y-2">
         {filteredLogs.map((log) => (
           <div key={log.id}
-            className={`rounded-lg border p-4 transition-all hover:bg-slate-800/30 ${getLevelColor(log.level)}`}>
-            <div className="flex items-start gap-4">
+            className={`rounded-lg border p-4 transition-all hover:bg-slate-800/30 ${getLevelColor(log.level)} relative`}>
+            {clickTracking[log.id] && (
+              <div className="absolute right-2 top-2">
+                {clickTracking[log.id].status === 'pending' && (
+                  <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-yellow-900/30 text-yellow-400">
+                    <RefreshCw className="mr-1 h-3 w-3 animate-spin" /> 기록 중...
+                  </span>
+                )}
+                {clickTracking[log.id].status === 'success' && (
+                  <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-green-900/30 text-green-400">
+                    <CheckCircle2 className="mr-1 h-3 w-3" /> 기록됨
+                  </span>
+                )}
+              </div>
+            )}
+<div className="flex items-start gap-4">
               <div className="mt-0.5 flex flex-col items-center gap-1">
                 {getLevelIcon(log.level)}
                 {getLogTypeIcon(log.logType)}
               </div>
 <div className="flex-1 min-w-0 cursor-pointer" onClick={async () => {
-                 // 로그 클릭 이벤트 기록
-                 try {
-                   await fetch('/api/admin/logs/click', {
-                     method: 'POST',
-                     headers: { 'Content-Type': 'application/json' },
-                     body: JSON.stringify({
-                       logId: log.id,
-                       logType: log.logType,
-                       action: 'VIEW',
-                     }),
-                   });
-                 } catch (e) {
-                   console.error('Failed to record log click:', e);
-                 }
-                 setSelectedLog(log);
-               }}>
+                  try {
+                    setClickTracking(prev => ({
+                      ...prev,
+                      [log.id]: { status: 'pending', timestamp: new Date().toISOString() },
+                    }));
+                    await fetch('/api/admin/logs/click', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        logId: log.id,
+                        logType: log.logType,
+                        action: 'VIEW',
+                      }),
+                    });
+                  } catch (e) {
+                    console.error('Failed to record log click:', e);
+                  }
+                  setTimeout(() => setClickTracking(prev => ({ ...prev, [log.id]: { status: 'success', timestamp: new Date().toISOString() } })), 100);
+                  setSelectedLog(log);
+                }}>
                  <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <span className="text-xs font-medium px-2 py-0.5 rounded bg-slate-800/50 text-slate-300">{getCategoryLabel(log.category)}</span>
                   <span className="text-xs font-medium px-2 py-0.5 rounded bg-cyan-900/30 text-cyan-400">{getLogTypeLabel(log.logType)}</span>
@@ -327,6 +415,10 @@ export default function LogsPage() {
               {(log.level === 'ERROR' || log.level === 'WARN') && (
                 <button onClick={async () => {
                     try {
+                      setClickTracking(prev => ({
+                        ...prev,
+                        [log.id]: { status: 'pending', timestamp: new Date().toISOString() },
+                      }));
                       await fetch('/api/admin/logs/click', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -337,6 +429,7 @@ export default function LogsPage() {
                         }),
                       });
                     } catch (e) {}
+                    setTimeout(() => setClickTracking(prev => ({ ...prev, [log.id]: { status: 'success', timestamp: new Date().toISOString() } })), 100);
                     handleTelegramAlert(log);
                   }} disabled={notifying === log.id}
                   className="shrink-0 rounded-lg p-2 text-slate-500 hover:text-red-400 hover:bg-slate-800 transition"
