@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { Pin, User, Reply } from 'lucide-react';
+import BackNav from './BackNav';
 
 interface Props {
   params: { id: string };
@@ -26,7 +27,7 @@ export default async function BoardPostPage({ params }: Props) {
     <div className="min-h-screen bg-slate-950">
       <header className="border-b border-slate-800 bg-slate-900/50">
         <div className="container mx-auto px-4 py-4">
-          <a href="/boards" className="text-slate-400 hover:text-white">&larr; 공지사항 목록</a>
+          <BackNav />
         </div>
       </header>
 
