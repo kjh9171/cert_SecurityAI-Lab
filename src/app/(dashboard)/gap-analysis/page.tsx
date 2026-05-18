@@ -4,7 +4,7 @@ import { useSession } from 'next-auth/react';
 import {
   Target, CheckCircle, AlertTriangle, Activity, FileCheck, User,
   Clock, RefreshCw, Save, Loader2, Search, Edit3, FileText, X, ChevronDown, ChevronUp,
-  BarChart3, TrendingUp, ClipboardCheck, Download, Upload, Trash2, Plus,
+  BarChart3, TrendingUp, ClipboardCheck, Upload, Trash2, Plus,
   FolderOpen, Calendar, Eye, Lock, ArrowUpRight, AlertCircle, Shield,
 } from 'lucide-react';
 
@@ -178,22 +178,6 @@ export default function GapAnalysisPage() {
     } catch (err) { console.error(err); }
   };
 
-  const downloadPdf = async () => {
-    if (!reportId) { alert('먼저 Gap Analysis 를 실행해주세요.'); return; }
-    try {
-      const res = await fetch(`/api/v1/gap-analysis/reports/${reportId}/pdf`, { method: 'POST' });
-      if (res.ok) {
-        const blob = await res.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `gap-analysis-report-${reportId}.pdf`;
-        a.click();
-        window.URL.revokeObjectURL(url);
-      }
-    } catch (err) { console.error(err); alert('PDF 다운로드 중 오류가 발생했습니다.'); }
-  };
-
   const groupedByArea = gapItems.reduce((acc, item) => {
     if (!acc[item.controlArea]) acc[item.controlArea] = {};
     if (!acc[item.controlArea][item.controlItem]) acc[item.controlArea][item.controlItem] = [];
@@ -253,10 +237,6 @@ export default function GapAnalysisPage() {
               className="flex items-center gap-2 rounded-xl bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50">
               {analyzing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Activity className="h-4 w-4" />}
               {analyzing ? '분석 중...' : 'Gap Analysis 실행'}
-            </button>
-            <button onClick={downloadPdf}
-              className="flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500">
-              <Download className="h-4 w-4" /> PDF 다운로드
             </button>
           </div>
         </div>

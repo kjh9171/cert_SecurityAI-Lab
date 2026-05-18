@@ -8,7 +8,6 @@ import {
   CheckCircle,
   XCircle,
   AlertTriangle,
-  Download,
   RefreshCw,
   Filter,
   Search,
@@ -152,23 +151,6 @@ export default function CompliancePage() {
       console.error('Failed to generate document:', err);
     } finally {
       setGenerating(null);
-    }
-  };
-
-  const handleDownloadPDF = async (docId: string) => {
-    try {
-      const res = await fetch(`/api/documents/${docId}/pdf`);
-      if (res.ok) {
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `compliance_report_${docId}.pdf`;
-        a.click();
-        URL.revokeObjectURL(url);
-      }
-    } catch (err) {
-      console.error('PDF 다운로드 실패:', err);
     }
   };
 
@@ -358,13 +340,6 @@ export default function CompliancePage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => handleDownloadPDF(doc.id)}
-                      className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-white"
-                      title="PDF 다운로드"
-                    >
-                      <Download className="h-4 w-4" />
-                    </button>
                   </div>
                 </div>
               </div>

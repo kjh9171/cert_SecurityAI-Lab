@@ -3,35 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import {
-  Shield, AlertTriangle, CheckCircle, FileText, ArrowRight, Lock,
-  Brain, Download, FileSpreadsheet,
+  Shield, CheckCircle, FileText, ArrowRight, Lock,
+  Brain, FileSpreadsheet, Download,
 } from 'lucide-react';
 
 export default function DemoPage() {
-  const [downloading, setDownloading] = useState(false);
-
-  const handleDownload = async (type: string) => {
-    setDownloading(true);
-    try {
-      const res = await fetch(`/api/report/download?type=${type}&year=2026&company=CERTLAB+AI+Demo`);
-      if (res.ok) {
-        const blob = await res.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = res.headers.get('Content-Disposition')?.split('filename="')[1]?.replace('"', '') || `report.pdf`;
-        document.body.appendChild(a);
-        a.click();
-        window.URL.revokeObjectURL(url);
-        document.body.removeChild(a);
-      }
-    } catch (e) {
-      console.error('Download error:', e);
-    } finally {
-      setDownloading(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-slate-950">
       <header className="sticky top-0 z-50 border-b border-slate-800 bg-slate-950/80 backdrop-blur-md">

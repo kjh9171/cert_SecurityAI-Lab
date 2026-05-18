@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import {
-  Shield, List, BarChart2, Map as MapIcon, Download, Loader2,
+  Shield, List, BarChart2, Map as MapIcon, Loader2,
   AlertCircle, AlertTriangle, Info, CheckCircle
 } from 'lucide-react';
 import { SEV, scoreColor } from '@/data/mock-data';
@@ -42,20 +42,6 @@ export default function ReportPage({ assetId, reportId: _reportId }: ReportPageP
       } else { setError('보고서를 불러올 수 없습니다.'); }
     } catch (err) { setError('보고서 조회 중 오류가 발생했습니다.'); }
     finally { setLoading(false); }
-  };
-
-  const handleDownloadPdf = async () => {
-    if (!report?.id) return;
-    try {
-      const res = await fetch(`/api/reports/${report.id}/pdf`);
-      if (res.ok) {
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = `CERTLAB_Report_${report.id}.pdf`; a.click();
-        URL.revokeObjectURL(url);
-      }
-    } catch (err) { console.error('PDF download failed:', err); }
   };
 
   const getSummary = () => {
@@ -114,9 +100,6 @@ export default function ReportPage({ assetId, reportId: _reportId }: ReportPageP
           <h2 className="text-lg font-medium text-white mb-1">{report?.title || report?.hostname || '보안 진단'} 취약점 진단 결과</h2>
           <p className="text-[11px] text-slate-500">진단일: {report?.createdAt ? new Date(report.createdAt).toLocaleDateString('ko-KR') : '-'} · OS: {report?.osType || report?.os || '-'} · IP: {report?.ipAddress || '-'}</p>
         </div>
-        <button onClick={handleDownloadPdf} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-white text-xs transition-colors">
-          <Download className="h-3 w-3" /> PDF
-        </button>
       </div>
 
       {/* 탭 네비게이션 */}

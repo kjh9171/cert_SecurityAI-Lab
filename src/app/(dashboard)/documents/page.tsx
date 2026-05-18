@@ -9,7 +9,6 @@ import {
   Database,
   ClipboardList,
   Lock,
-  Download,
   Plus,
   ArrowRight,
   ChevronRight,
@@ -145,7 +144,6 @@ export default function DocumentsPage() {
   const [createTitle, setCreateTitle] = useState('');
   const [selectedReport, setSelectedReport] = useState('');
   const [reports, setReports] = useState<Report[]>([]);
-  const [pdfLoading, setPdfLoading] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [detailDoc, setDetailDoc] = useState<Document | null>(null);
   const [saving, setSaving] = useState(false);
@@ -211,26 +209,6 @@ export default function DocumentsPage() {
       console.error('Failed to create document:', err);
     } finally {
       setCreating(false);
-    }
-  };
-
-  const handleDownloadPdf = async (docId: string) => {
-    setPdfLoading(docId);
-    try {
-      const res = await fetch(`/api/documents/${docId}/pdf`);
-      if (res.ok) {
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `document_${docId}.pdf`;
-        a.click();
-        URL.revokeObjectURL(url);
-      }
-    } catch (err) {
-      console.error('PDF download failed:', err);
-    } finally {
-      setPdfLoading(null);
     }
   };
 
@@ -343,18 +321,6 @@ export default function DocumentsPage() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => handleDownloadPdf(detailDoc.id)}
-              disabled={pdfLoading === detailDoc.id}
-              className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-white hover:bg-slate-700 disabled:opacity-50"
-            >
-              {pdfLoading === detailDoc.id ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Download className="h-4 w-4" />
-              )}
-              PDF 다운로드
-            </button>
             <button
               onClick={() => { setDeleteConfirm(detailDoc.id); }}
               className="rounded-lg p-2 text-slate-400 hover:bg-red-900/30 hover:text-red-400"
@@ -558,15 +524,6 @@ export default function DocumentsPage() {
             </div>
           </div>
         )}
-
-        {pdfLoading === detailDoc.id && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
-            <div className="flex items-center gap-3 rounded-xl border border-slate-700 bg-slate-900 px-6 py-4">
-              <Loader2 className="h-5 w-5 animate-spin text-cyan-400" />
-              <span className="text-sm text-white">PDF 생성중...</span>
-            </div>
-          </div>
-        )}
       </div>
     );
   }
@@ -710,17 +667,6 @@ export default function DocumentsPage() {
                         <Eye className="h-4 w-4" />
                       </button>
                     )}
-                    <button
-                      onClick={() => handleDownloadPdf(doc.id)}
-                      disabled={pdfLoading === doc.id}
-                      className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white disabled:opacity-50"
-                    >
-                      {pdfLoading === doc.id ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <Download className="h-4 w-4" />
-                      )}
-                    </button>
                   </div>
                 </div>
               );

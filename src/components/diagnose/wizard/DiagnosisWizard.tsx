@@ -101,22 +101,6 @@ export default function DiagnosisWizard() {
     setError(''); setReportId(null); setStep(0); setSelectedAsset(null);
   };
 
-  const downloadPdf = async () => {
-    const targetId = reportId || result?.metadata?.reportId;
-    if (!targetId) return;
-    try {
-      const res = await fetch(`/api/reports/${targetId}/pdf`);
-      if (!res.ok) throw new Error('PDF 생성 실패');
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `CERTLAB_AI_Report_${targetId}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (err) { console.error('PDF download failed:', err); }
-  };
-
   const phaseMsg = (() => {
     if (progress < 20) return '파일 파싱 및 데이터 검증 중...';
     if (progress < 40) return `${script?.items || 647}개 항목 취약점 분류 중...`;
@@ -194,7 +178,6 @@ export default function DiagnosisWizard() {
           assetName={selectedAsset?.name}
           totalChecks={script?.items}
           onNewDiagnosis={resetDiagnosis}
-          onDownloadPdf={downloadPdf}
           onViewReport={() => router.push('/diagnose/report')}
         />
       )}
@@ -427,9 +410,9 @@ function DiagStep3({ progress, phaseMsg }: { progress: number; phaseMsg: string 
 }
 
 /* ── Step 4: 완료 ── */
-function DiagStep4({ result, assetName, totalChecks, onNewDiagnosis, onDownloadPdf, onViewReport }: {
+function DiagStep4({ result, assetName, totalChecks, onNewDiagnosis, onViewReport }: {
   result: DiagnosisResult; assetName?: string; totalChecks?: number;
-  onNewDiagnosis: () => void; onDownloadPdf: () => void; onViewReport: () => void;
+  onNewDiagnosis: () => void; onViewReport: () => void;
 }) {
   const summary = result.executiveSummary;
   const getCount = (key: string) => {
@@ -468,10 +451,6 @@ function DiagStep4({ result, assetName, totalChecks, onNewDiagnosis, onDownloadP
         <button onClick={onViewReport}
           className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-lg border border-cyan-700 bg-cyan-900/30 text-cyan-400 cursor-pointer font-medium text-xs hover:bg-cyan-900/50 transition-colors">
           <FileText className="h-3.5 w-3.5" /> 상세 보고서 보기
-        </button>
-        <button onClick={onDownloadPdf}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-700 text-slate-400 cursor-pointer text-xs hover:bg-slate-800/50 transition-colors">
-          <Download className="h-3.5 w-3.5" /> PDF
         </button>
         <button onClick={onNewDiagnosis}
           className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg border border-slate-700 text-slate-400 cursor-pointer text-xs hover:bg-slate-800/50 transition-colors">
