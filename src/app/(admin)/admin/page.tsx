@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useMockDataVisible } from '@/lib/mock-data-context';
 import { 
   Users, 
   Server, 
@@ -57,18 +58,7 @@ export default function AdminDashboardPage() {
   const router = useRouter();
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
-  const [mockVisible, setMockVisible] = useState(true);
-
-  useEffect(() => {
-    setMockVisible(localStorage.getItem('mock_data_visible') !== 'false');
-  }, []);
-
-  const handleToggleMock = useCallback(() => {
-    const next = !mockVisible;
-    setMockVisible(next);
-    localStorage.setItem('mock_data_visible', String(next));
-    window.dispatchEvent(new Event('storage'));
-  }, [mockVisible]);
+  const { visible: mockVisible, toggle: toggleMock } = useMockDataVisible();
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -342,7 +332,7 @@ export default function AdminDashboardPage() {
             </div>
           </div>
           <button
-            onClick={handleToggleMock}
+            onClick={toggleMock}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               mockVisible
                 ? 'bg-red-900/30 text-red-400 hover:bg-red-900/50'

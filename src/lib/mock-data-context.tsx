@@ -16,17 +16,26 @@ const MockDataContext = createContext<MockDataContextValue>({
   toggle: () => {},
 });
 
+function readStorage(): boolean {
+  if (typeof window === 'undefined') return true;
+  return localStorage.getItem(STORAGE_KEY) !== 'false';
+}
+
 export function MockDataProvider({ children }: { children: ReactNode }) {
   const [visible, setVisibleState] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    setVisibleState(stored !== 'false');
+    setVisibleState(readStorage());
+
+    const handler = () => setVisibleState(readStorage());
+    window.addEventListener('storage', handler);
+    return () => window.removeEventListener('storage', handler);
   }, []);
 
   const setVisible = useCallback((v: boolean) => {
     localStorage.setItem(STORAGE_KEY, String(v));
     setVisibleState(v);
+    window.dispatchEvent(new Event('storage'));
   }, []);
 
   const toggle = useCallback(() => {

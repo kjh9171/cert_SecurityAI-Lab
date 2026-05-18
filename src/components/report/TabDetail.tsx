@@ -46,11 +46,10 @@ export default function TabDetail({ assetId }: TabDetailProps) {
           const s = SEV[v.severity as keyof typeof SEV];
           
           return (
-            <div 
-              key={v.id}
-              className="flex items-start gap-3 p-4 rounded-lg border transition-colors"
-              style={{ borderColor: 'rgba(255, 255, 255, 0.1)' }}
-            >
+              <div 
+                key={v.id}
+                className="flex items-start gap-3 p-4 rounded-lg border border-slate-800 transition-colors"
+              >
               {/* 심각도 레이블 */}
               <span 
                 className="px-2 py-1 rounded text-xs font-medium flex-shrink-0 mt-1"

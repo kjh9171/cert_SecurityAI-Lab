@@ -27,7 +27,7 @@ export default function ReportPage({ assetId, reportId = 'report_001' }: ReportP
       <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs text-slate-500 mb-1" style={{ color: '#64748b' }}>
+            <p className="text-xs text-slate-500 mb-1">
               CERT Security Lab · 기술적 취약점 분석 보고서
             </p>
             <h2 className="text-lg font-semibold text-white mb-1">
