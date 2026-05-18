@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import { Check } from 'lucide-react';
+import { Check, Server, Download, Upload, Activity, CheckCircle } from 'lucide-react';
 import StepAssetSelection from '../StepAssetSelection';
 import StepScriptDownload from '../StepScriptDownload';
 import StepFileUpload from '../StepFileUpload';
@@ -28,34 +28,45 @@ export default function DiagnosisWizard({
 }: DiagnosisWizardProps) {
   const router = useRouter();
   const { data: session } = useSession();
+  const [analysisProgress, setAnalysisProgress] = useState(0);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
 
   const steps = [
-    { id: 0, label: '자산 선택', icon: 'Server' },
-    { id: 1, label: '스크립트 다운로드', icon: 'Download' },
-    { id: 2, label: '결과 업로드', icon: 'Upload' },
-    { id: 3, label: 'AI 분석', icon: 'Activity' },
-    { id: 4, label: '완료', icon: 'CheckCircle' },
+    { id: 0, label: '자산 선택', Icon: Server },
+    { id: 1, label: '스크립트 다운로드', Icon: Download },
+    { id: 2, label: '결과 업로드', Icon: Upload },
+    { id: 3, label: 'AI 분석', Icon: Activity },
+    { id: 4, label: '완료', Icon: CheckCircle },
   ];
 
-  const handleAssetSelect = (assetId: string) => {
+  // 분석 진행 시뮬레이션
+  useEffect(() => {
+    if (!isAnalyzing) return;
+
+    const timer = setInterval(() => {
+      setAnalysisProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(timer);
+          setIsAnalyzing(false);
+          onUploadComplete();
+          return 100;
+        }
+        return prev + 2;
+      });
+    }, 60);
+
+    return () => clearInterval(timer);
+  }, [isAnalyzing, onUploadComplete]);
+
+  const handleAssetSelect = (selectedAssetId: string) => {
     onStepChange(1);
-    // Mock asset ID 저장
-    localStorage.setItem('selectedAssetId', assetId);
+    localStorage.setItem('selectedAssetId', selectedAssetId);
   };
 
-  const handleUpload = () => {
-    // 분석 진행 시뮬레이션
-    const progressInterval = setInterval(() => {
-      let progress = 0;
-      const interval = setInterval(() => {
-        progress += 5;
-        if (progress >= 100) {
-          clearInterval(interval);
-          clearInterval(progressInterval);
-          onUploadComplete();
-        }
-      }, 50);
-    }, 100);
+  const handleStartAnalysis = () => {
+    setAnalysisProgress(0);
+    setIsAnalyzing(true);
+    onStepChange(3);
   };
 
   return (
@@ -65,6 +76,7 @@ export default function DiagnosisWizard({
         {steps.map((step, index) => {
           const isCompleted = index < currentStep;
           const isCurrent = index === currentStep;
+          const IconComponent = step.Icon;
           
           return (
             <React.Fragment key={step.id}>
@@ -79,7 +91,7 @@ export default function DiagnosisWizard({
                   {isCompleted ? (
                     <Check className="h-5 w-5" />
                   ) : (
-                    <span className="text-xs font-medium">{step.id + 1}</span>
+                    <IconComponent className="h-5 w-5" />
                   )}
                 </div>
                 <span 
@@ -113,11 +125,14 @@ export default function DiagnosisWizard({
         )}
         
         {currentStep === 2 && assetId && (
-          <StepFileUpload assetId={assetId} onUpload={handleUpload} />
+          <StepFileUpload 
+            assetId={assetId} 
+            onUpload={handleStartAnalysis} 
+          />
         )}
         
         {currentStep === 3 && (
-          <StepAnalysisProgress progress={Math.min(100, currentStep * 25)} />
+          <StepAnalysisProgress progress={analysisProgress} />
         )}
         
         {currentStep === 4 && assetId && (
@@ -128,17 +143,6 @@ export default function DiagnosisWizard({
           />
         )}
       </div>
-
-      {/* 다음 단계 버튼 */}
-      {currentStep < totalSteps - 1 && (
-        <button 
-          onClick={() => onStepChange(currentStep + 1)}
-          disabled={currentStep === 1 && !assetId}
-          className="w-full rounded-lg bg-cyan-600 hover:bg-cyan-500 px-4 py-3 text-sm font-medium text-white transition-colors disabled:bg-slate-800 disabled:text-slate-500"
-        >
-          다음 단계
-        </button>
-      )}
     </div>
   );
 }

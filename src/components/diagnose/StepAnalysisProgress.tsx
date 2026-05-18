@@ -1,6 +1,7 @@
 'use client';
 
 import { Activity } from 'lucide-react';
+import { SCRIPTS } from '@/data/mock-data';
 
 interface StepAnalysisProgressProps {
   progress: number;
@@ -8,9 +9,11 @@ interface StepAnalysisProgressProps {
 
 export default function StepAnalysisProgress({ progress }: StepAnalysisProgressProps) {
   // 진행률 구간별 분석 메시지
+  const linuxItems = SCRIPTS.linux.items;
+  
   const phaseMsg = (() => {
     if (progress < 20) return '파일 파싱 및 데이터 검증 중...';
-    if (progress < 40) return '647 개 항목 취약점 분류 중...';
+    if (progress < 40) return `${linuxItems}개 항목 취약점 분류 중...`;
     if (progress < 60) return 'KISA 기술적 취약점 가이드 매핑 중...';
     if (progress < 80) return 'ISMS-P 통제항목 연계 분석 중...';
     return 'AI 분석 보고서 생성 중...';
@@ -38,7 +41,7 @@ export default function StepAnalysisProgress({ progress }: StepAnalysisProgressP
         style={{ maxWidth: '380px', background: '#1e293b' }}
       >
         <div 
-          className="h-full rounded-full transition-all duration-500"
+          className="h-full rounded-full transition-all duration-100"
           style={{ 
             width: `${progress}%`, 
             background: '#0ea5e9' 

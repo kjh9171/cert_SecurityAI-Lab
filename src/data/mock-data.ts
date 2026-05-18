@@ -2,23 +2,30 @@
 // CERT Security Lab — SecuAudit 2.0
 // Mock 데이터 관리 (Phase 1)
 // 
-// 이 파일은 개발/테스트 환경에서 사용할 Mock 데이터를 제공합니다.
+// 이 파일은 개발/테스트 환경에서 Mock 데이터를 제공합니다.
 // 관리자는 /api/mock-data/delete endpoint 를 통해 Mock 데이터를 삭제할 수 있습니다.
 // ============================================================================
 
 // ============================================================================
-// 1. 자산 유형별 스크립트 메타 정보 (자산 유형：Linux/Windows/Network)
+// 1. 자산 유형별 스크립트 메타 정보 (자산 유형: Linux/Windows/Network)
+//    — 최신 버전 관리 및 버전 히스토리 포함
 // ============================================================================
 export const SCRIPTS = {
   linux: {
     file: "certlab_linux_audit_v2.3.sh",
     version: "2.3.0",
     lastUpdated: "2026-05-18",
+    changelog: "KISA 2026 가이드라인 반영, Docker 보안 체크 추가",
     scp: (ip: string) => `scp certlab_linux_audit_v2.3.sh user@${ip}:/tmp/`,
     cmd: "cd /tmp && sudo bash certlab_linux_audit_v2.3.sh",
     items: 647,
     output: "certlab_audit_result.json",
     lang: "bash",
+    versionHistory: [
+      { version: "2.3.0", date: "2026-05-18", changes: "KISA 2026 가이드라인 반영, Docker 보안 체크 추가" },
+      { version: "2.2.1", date: "2026-04-10", changes: "SSH 보안 강화 체크 항목 추가" },
+      { version: "2.2.0", date: "2026-03-01", changes: "시스템 커널 파라미터 체크 개선" },
+    ],
     checklist: [
       { category: "계정관리", checks: ["root 비밀번호 복잡성", "패스워드 최대 사용기간", "계정 잠금 정책"] },
       { category: "네트워크", checks: ["SSH root 로그인", "방화벽 기본 차단"] },
@@ -29,12 +36,17 @@ export const SCRIPTS = {
   windows: {
     file: "certlab_windows_audit_v2.1.ps1",
     version: "2.1.0",
-    lastUpdated: "2026-05-18",
+    lastUpdated: "2026-05-15",
+    changelog: "Windows Server 2022 지원, PowerShell 7 호환성 개선",
     scp: (ip: string) => `Copy-Item certlab_windows_audit_v2.1.ps1 \\\\${ip}\\C$\\temp\\`,
     cmd: "cd C:\\temp; Set-ExecutionPolicy Bypass -Scope Process; .\\certlab_windows_audit_v2.1.ps1",
     items: 421,
     output: "certlab_audit_result.json",
     lang: "powershell",
+    versionHistory: [
+      { version: "2.1.0", date: "2026-05-15", changes: "Windows Server 2022 지원, PowerShell 7 호환성 개선" },
+      { version: "2.0.0", date: "2026-02-20", changes: "레지스트리 보안 체크 대폭 강화" },
+    ],
     checklist: [
       { category: "계정관리", checks: ["로컬 사용자 계정 정리", "Administrator 그룹 관리"] },
       { category: "네트워크", checks: ["RDP 접근 제한", " SMB 설정 확인"] },
@@ -45,12 +57,17 @@ export const SCRIPTS = {
   network: {
     file: "certlab_network_audit_v1.5.sh",
     version: "1.5.0",
-    lastUpdated: "2026-05-18",
+    lastUpdated: "2026-05-12",
+    changelog: "Cisco IOS-XE 17.x 지원, VLAN 보안 체크 추가",
     scp: (ip: string) => `scp certlab_network_audit_v1.5.sh admin@${ip}:/tmp/`,
     cmd: "cd /tmp && bash certlab_network_audit_v1.5.sh",
     items: 203,
     output: "certlab_audit_result.json",
     lang: "bash",
+    versionHistory: [
+      { version: "1.5.0", date: "2026-05-12", changes: "Cisco IOS-XE 17.x 지원, VLAN 보안 체크 추가" },
+      { version: "1.4.0", date: "2026-01-15", changes: "ACL 설정 체크 개선" },
+    ],
     checklist: [
       { category: "네트워크 설정", checks: ["ACL 설정 확인", "VLAN 분리"] },
       { category: "접근 제어", checks: ["SSH 키 인증만 허용", "비밀번호 로그인 차단"] },
