@@ -23,6 +23,7 @@ const publicRoutes = [
   '/cookie-policy',
   '/policies',
   '/demo',
+  '/boards',
   '/',
 ]
 
