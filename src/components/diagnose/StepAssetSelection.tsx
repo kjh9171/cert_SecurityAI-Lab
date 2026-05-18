@@ -2,6 +2,7 @@
 
 import { Server, ChevronRight } from 'lucide-react';
 import { ASSETS_DATA, scoreColor } from '@/data/mock-data';
+import { useMockDataVisible } from '@/lib/mock-data-context';
 import type { AssetType } from '@/types/diagnose';
 
 interface StepAssetSelectionProps {
@@ -15,6 +16,16 @@ const typeMap: Record<string, AssetType> = {
 };
 
 export default function StepAssetSelection({ onSelect }: StepAssetSelectionProps) {
+  const { visible } = useMockDataVisible();
+
+  if (!visible) {
+    return (
+      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6 text-center">
+        <p className="text-sm text-slate-400">등록된 자산이 없습니다. 관리자가 Mock 데이터를 비활성화했습니다.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
       <h2 className="text-lg font-semibold text-white mb-1">진단 대상 자산 선택</h2>

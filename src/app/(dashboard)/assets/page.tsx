@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Server, Plus, Download, Copy, CheckCircle, ChevronRight, X } from 'lucide-react';
 import { ASSETS_DATA, SCRIPTS, scoreColor } from '@/data/mock-data';
+import { useMockDataVisible } from '@/lib/mock-data-context';
 
 const typeStyle: Record<string, { bg: string; color: string; label: string }> = {
   linux:   { bg: '#E1F5EE', color: '#0F6E56', label: 'Linux'   },
@@ -14,6 +15,24 @@ const typeStyle: Record<string, { bg: string; color: string; label: string }> = 
 export default function AssetsPage() {
   const router = useRouter();
   const [showAddModal, setShowAddModal] = useState(false);
+  const { visible } = useMockDataVisible();
+
+  if (!visible) {
+    return (
+      <div>
+        <div className="flex items-center justify-between mb-5">
+          <div>
+            <h1 className="text-xl font-bold text-white">자산 관리</h1>
+            <p className="mt-1 text-sm text-slate-400">등록된 자산의 진단 현황을 확인하고 스크립트를 다운로드하세요</p>
+          </div>
+        </div>
+        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-12 text-center">
+          <Server className="h-12 w-12 text-slate-600 mx-auto mb-4" />
+          <p className="text-slate-400">등록된 자산이 없습니다</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>

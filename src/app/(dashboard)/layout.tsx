@@ -15,7 +15,8 @@ import {
   Activity,
   ChevronRight,
   LogOut,
-  User
+  User,
+  Settings,
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 import { useEffect, useState } from 'react';
@@ -154,6 +155,15 @@ export default function DashboardLayout({
               <p className="truncate text-xs text-slate-500">{session.user?.email}</p>
             </div>
           </div>
+          {((session.user as any)?.role === 'ADMIN' || (session.user as any)?.role === 'SUPER_ADMIN') && (
+            <Link
+              href="/admin"
+              className="flex w-full items-center gap-3 rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-purple-900/30 hover:text-purple-400 transition-colors mb-1"
+            >
+              <Settings className="h-5 w-5" />
+              관리자
+            </Link>
+          )}
           <button
             onClick={() => signOut({ callbackUrl: '/' })}
             className="flex w-full items-center gap-3 rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"

@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { 
   Users, 
   Server, 
@@ -53,8 +54,21 @@ interface AdminStats {
 }
 
 export default function AdminDashboardPage() {
+  const router = useRouter();
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
+  const [mockVisible, setMockVisible] = useState(true);
+
+  useEffect(() => {
+    setMockVisible(localStorage.getItem('mock_data_visible') !== 'false');
+  }, []);
+
+  const handleToggleMock = useCallback(() => {
+    const next = !mockVisible;
+    setMockVisible(next);
+    localStorage.setItem('mock_data_visible', String(next));
+    window.dispatchEvent(new Event('storage'));
+  }, [mockVisible]);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -324,9 +338,20 @@ export default function AdminDashboardPage() {
             </div>
             <div>
               <h3 className="font-semibold text-white">Mock 데이터 관리</h3>
-              <p className="text-xs text-slate-400">개발/테스트용 Mock 데이터를 숨기거나 초기화합니다</p>
+              <p className="text-xs text-slate-400">개발/테스트용 Mock 데이터를 숨기거나 표시합니다</p>
             </div>
           </div>
+          <button
+            onClick={handleToggleMock}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              mockVisible
+                ? 'bg-red-900/30 text-red-400 hover:bg-red-900/50'
+                : 'bg-green-900/30 text-green-400 hover:bg-green-900/50'
+            }`}
+          >
+            {mockVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {mockVisible ? 'Mock 데이터 숨기기' : 'Mock 데이터 보이기'}
+          </button>
         </div>
         <div className="flex items-center gap-4">
           <button
@@ -338,7 +363,7 @@ export default function AdminDashboardPage() {
             }}
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-900/30 text-red-400 hover:bg-red-900/50 text-sm transition-colors"
           >
-            <Trash2 className="h-4 w-4" /> Mock 데이터 삭제
+            <Trash2 className="h-4 w-4" /> Mock 데이터 초기화
           </button>
           <button
             onClick={() => {

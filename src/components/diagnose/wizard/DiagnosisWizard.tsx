@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { CheckCircle } from 'lucide-react';
 import { SCRIPTS, ASSETS_DATA } from '@/data/mock-data';
+import { useMockDataVisible } from '@/lib/mock-data-context';
 import type { AssetType, UploadStatus, WizardStep, DiagnosisResult, ScriptInfo } from '@/types/diagnose';
 import StepAssetSelection from '../StepAssetSelection';
 import StepScriptDownload from '../StepScriptDownload';

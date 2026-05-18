@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Server, RefreshCw, AlertCircle, AlertTriangle, Info } from 'lucide-react';
-import { ASSETS_DATA, SCRIPTS, SEV, scoreColor, getMockDataStatus } from '@/data/mock-data';
+import { ASSETS_DATA, SCRIPTS, SEV, scoreColor } from '@/data/mock-data';
+import { useMockDataVisible } from '@/lib/mock-data-context';
 
 interface AssetStatusCardProps {
   onStartDiagnosis: (assetId: string) => void;
@@ -11,8 +12,18 @@ interface AssetStatusCardProps {
 
 export default function AssetStatusCard({ onStartDiagnosis }: AssetStatusCardProps) {
   const [scriptOpen, setScriptOpen] = useState(false);
-  const asset = ASSETS_DATA[0];
+  const { visible } = useMockDataVisible();
 
+  if (!visible) {
+    return (
+      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
+        <h3 className="text-lg font-semibold text-white mb-4">자산 진단 현황</h3>
+        <p className="text-center text-slate-500 py-8">등록된 자산이 없습니다</p>
+      </div>
+    );
+  }
+
+  const asset = ASSETS_DATA[0];
   const script = SCRIPTS[asset.type as keyof typeof SCRIPTS];
   const typeStyle = {
     linux:   { bg: "#E1F5EE", color: "#0F6E56", label: "Linux"   },

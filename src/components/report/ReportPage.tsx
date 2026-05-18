@@ -8,6 +8,7 @@ import TabDetail from './TabDetail';
 import TabMatrix from './TabMatrix';
 import TabISMS from './TabISMS';
 import { ASSETS_DATA, CAT_DATA, SEV_DATA, ISMS_DATA } from '@/data/mock-data';
+import { useMockDataVisible } from '@/lib/mock-data-context';
 
 interface ReportPageProps {
   assetId: string;
@@ -16,8 +17,9 @@ interface ReportPageProps {
 
 export default function ReportPage({ assetId, reportId = 'report_001' }: ReportPageProps) {
   const [tab, setTab] = useState<'summary' | 'detail' | 'matrix' | 'isms'>('summary');
+  const { visible } = useMockDataVisible();
   
-  const asset = ASSETS_DATA.find(a => a.id === assetId);
+  const asset = visible ? ASSETS_DATA.find(a => a.id === assetId) : undefined;
 
   return (
     <div className="space-y-6">

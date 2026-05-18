@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { AlertCircle, AlertTriangle, Info, CheckCircle2 } from 'lucide-react';
 import { ASSETS_DATA, SEV } from '@/data/mock-data';
+import { useMockDataVisible } from '@/lib/mock-data-context';
 
 interface TabDetailProps {
   assetId: string;
@@ -10,8 +11,9 @@ interface TabDetailProps {
 
 export default function TabDetail({ assetId }: TabDetailProps) {
   const [filter, setFilter] = useState<'ALL' | 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW'>('ALL');
+  const { visible } = useMockDataVisible();
   
-  const asset = ASSETS_DATA.find(a => a.id === assetId);
+  const asset = visible ? ASSETS_DATA.find(a => a.id === assetId) : undefined;
   const vulnerabilities: any[] = asset?.vulnerabilities || [];
 
   // 필터링된 취약점

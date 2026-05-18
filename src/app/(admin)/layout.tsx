@@ -14,7 +14,8 @@ import {
   LogOut,
   Settings,
   FileCheck,
-  Eye
+  Eye,
+  LayoutDashboard,
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 import { logActivity } from '@/lib/activity-logger';
@@ -160,6 +161,13 @@ export default function AdminLayout({
         </nav>
 
         <div className="absolute bottom-0 w-full border-t border-slate-800 p-4">
+          <Link
+            href="/dashboard"
+            className="flex w-full items-center gap-3 rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-slate-800 hover:text-white transition-colors mb-1"
+          >
+            <LayoutDashboard className="h-5 w-5" />
+            사용자 대시보드
+          </Link>
           <button
             onClick={() => signOut({ callbackUrl: '/' })}
             className="flex w-full items-center gap-3 rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
