@@ -9,19 +9,37 @@ interface StepAnalysisProgressProps {
 
 export default function StepAnalysisProgress({ progress, phaseMsg }: StepAnalysisProgressProps) {
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-12 text-center">
-      <div className="h-16 w-16 rounded-full mx-auto mb-4 flex items-center justify-center bg-cyan-900/30">
-        <Loader2 className="h-8 w-8 text-cyan-500 animate-spin" />
+    <div style={{
+      background: 'var(--color-background-primary, #0f172a)',
+      border: '0.5px solid var(--color-border-tertiary, #1e293b)',
+      borderRadius: 'var(--border-radius-lg, 12px)',
+      padding: '40px 20px', textAlign: 'center',
+    }}>
+      <div style={{
+        width: '64px', height: '64px', borderRadius: '50%',
+        margin: '0 auto 16px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: 'var(--color-background-info, rgba(34,211,238,0.1))',
+      }}>
+        <Loader2 className="h-8 w-8" style={{ color: 'var(--color-text-info, #22d3ee)', animation: 'spin 1s linear infinite' }} />
       </div>
-      <h2 className="text-xl font-semibold text-white mb-2">AI 분석 진행 중</h2>
-      <p className="text-sm text-slate-400 mb-8">{phaseMsg}</p>
-      <div className="h-2 rounded-full bg-slate-800 overflow-hidden mx-auto" style={{ maxWidth: '380px' }}>
+      <h2 style={{ fontSize: '16px', fontWeight: 500, color: '#fff', margin: '0 0 6px' }}>AI 분석 진행 중</h2>
+      <p style={{ fontSize: '12px', color: 'var(--color-text-secondary, #94a3b8)', margin: '0 0 24px' }}>{phaseMsg}</p>
+      <div style={{
+        height: '8px', borderRadius: '4px',
+        background: 'var(--color-background-tertiary, #1e293b)',
+        overflow: 'hidden', maxWidth: '380px', margin: '0 auto',
+      }}>
         <div
-          className="h-full rounded-full transition-all duration-100 bg-cyan-500"
-          style={{ width: `${progress}%` }}
+          style={{
+            height: '100%', borderRadius: '4px', transition: 'width 0.1s',
+            background: 'var(--color-text-info, #22d3ee)',
+            width: `${progress}%`,
+          }}
         />
       </div>
-      <p className="mt-3 text-sm text-slate-500">{Math.round(progress)}%</p>
+      <p style={{ marginTop: '10px', fontSize: '12px', color: 'var(--color-text-tertiary, #64748b)' }}>
+        {Math.round(progress)}%
+      </p>
     </div>
   );
 }

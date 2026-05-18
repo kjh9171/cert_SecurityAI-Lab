@@ -1,10 +1,24 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Server, Plus, Download, Copy, CheckCircle, ChevronRight, X } from 'lucide-react';
-import { ASSETS_DATA, SCRIPTS, scoreColor } from '@/data/mock-data';
-import { useMockDataVisible } from '@/lib/mock-data-context';
+import { Server, Plus, Download, Copy, CheckCircle, X, Loader2 } from 'lucide-react';
+import { SCRIPTS, scoreColor } from '@/data/mock-data';
+
+interface Asset {
+  id: string;
+  name: string;
+  type: string;
+  os: string;
+  ip: string;
+  lastScan: string;
+  score: number;
+  status: string;
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
+}
 
 const typeStyle: Record<string, { bg: string; color: string; label: string }> = {
   linux:   { bg: '#E1F5EE', color: '#0F6E56', label: 'Linux'   },
@@ -14,10 +28,59 @@ const typeStyle: Record<string, { bg: string; color: string; label: string }> = 
 
 export default function AssetsPage() {
   const router = useRouter();
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
-  const { visible } = useMockDataVisible();
+  const [name, setName] = useState('');
+  const [ip, setIp] = useState('');
+  const [type, setType] = useState('linux');
+  const [os, setOs] = useState('');
+  const [adding, setAdding] = useState(false);
 
-  if (!visible) {
+  useEffect(() => { fetchAssets(); }, []);
+
+  const fetchAssets = async () => {
+    try {
+      const res = await fetch('/api/assets');
+      if (res.ok) {
+        const data = await res.json();
+        setAssets(data.assets || []);
+      }
+    } catch (err) {
+      console.error('Failed to fetch assets:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAdd = async () => {
+    if (!name || !ip) return;
+    setAdding(true);
+    try {
+      const res = await fetch('/api/diagnose/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          hostname: name,
+          ipAddress: ip,
+          os: os || (type === 'linux' ? 'Linux' : type === 'windows' ? 'Windows Server' : 'Network Device'),
+        }),
+      });
+      if (res.ok) {
+        await fetchAssets();
+        setShowAddModal(false);
+        setName('');
+        setIp('');
+        setOs('');
+      }
+    } catch (err) {
+      console.error('Failed to add asset:', err);
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  if (loading) {
     return (
       <div>
         <div className="flex items-center justify-between mb-5">
@@ -27,8 +90,8 @@ export default function AssetsPage() {
           </div>
         </div>
         <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-12 text-center">
-          <Server className="h-12 w-12 text-slate-600 mx-auto mb-4" />
-          <p className="text-slate-400">등록된 자산이 없습니다</p>
+          <Loader2 className="h-8 w-8 text-cyan-500 animate-spin mx-auto mb-4" />
+          <p className="text-sm text-slate-400">자산 목록을 불러오는 중...</p>
         </div>
       </div>
     );
@@ -49,13 +112,58 @@ export default function AssetsPage() {
         </button>
       </div>
 
-      <div className="space-y-3">
-        {ASSETS_DATA.map((a) => (
-          <AssetCard key={a.id} asset={a} onStart={(id) => { localStorage.setItem('selectedAssetId', id); router.push('/diagnose'); }} />
-        ))}
-      </div>
+      {assets.length === 0 ? (
+        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-12 text-center">
+          <Server className="h-12 w-12 text-slate-600 mx-auto mb-4" />
+          <p className="text-slate-400 mb-2">등록된 자산이 없습니다</p>
+          <p className="text-xs text-slate-500">서버 진단을 실행하거나 자산을 추가하세요</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {assets.map((a) => (
+            <AssetCard key={a.id} asset={a} onStart={(id) => { localStorage.setItem('selectedAssetId', id); router.push('/diagnose'); }} />
+          ))}
+        </div>
+      )}
 
-      {showAddModal && <AddAssetModal onClose={() => setShowAddModal(false)} />}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setShowAddModal(false)}>
+          <div className="w-full max-w-sm rounded-xl border border-slate-700 bg-slate-900 p-6" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-medium text-white">새 자산 등록</h3>
+              <button onClick={() => setShowAddModal(false)} className="p-1 text-slate-400 hover:text-white"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs text-slate-500 mb-1">자산명 *</label>
+                <input value={name} onChange={(e) => setName(e.target.value)} placeholder="prod-web-02" className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-600 focus:outline-none" />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-500 mb-1">IP 주소 *</label>
+                <input value={ip} onChange={(e) => setIp(e.target.value)} placeholder="192.168.1.xxx" className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-600 focus:outline-none" />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-500 mb-1">OS</label>
+                <input value={os} onChange={(e) => setOs(e.target.value)} placeholder="Ubuntu 22.04" className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-cyan-600 focus:outline-none" />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-500 mb-1">자산 유형</label>
+                <select value={type} onChange={(e) => setType(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-cyan-600 focus:outline-none">
+                  <option value="linux">Linux 서버</option>
+                  <option value="windows">Windows 서버</option>
+                  <option value="network">네트워크 장비</option>
+                </select>
+              </div>
+            </div>
+            <div className="flex gap-2 mt-5">
+              <button onClick={() => setShowAddModal(false)} className="flex-1 py-2 rounded-lg border border-slate-700 text-sm text-slate-300 hover:bg-slate-800 transition-colors">취소</button>
+              <button onClick={handleAdd} disabled={adding || !name || !ip} className="flex-1 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:bg-slate-700 text-sm font-medium text-white transition-colors">
+                {adding ? '등록 중...' : '등록'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -70,7 +178,7 @@ function SevBadges({ critical, high, medium }: { critical: number; high: number;
   );
 }
 
-function AssetCard({ asset, onStart }: { asset: any; onStart: (id: string) => void }) {
+function AssetCard({ asset, onStart }: { asset: Asset; onStart: (id: string) => void }) {
   const [scriptOpen, setScriptOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const ts = typeStyle[asset.type] || typeStyle.linux;
@@ -90,7 +198,7 @@ function AssetCard({ asset, onStart }: { asset: any; onStart: (id: string) => vo
           <div className="text-[10px] text-slate-500">{asset.os} · {asset.ip}</div>
         </div>
         <div className="flex items-center gap-2">
-          {asset.status === 'done' && (
+          {asset.status === 'done' && asset.score > 0 && (
             <div className="font-medium text-sm min-w-[40px] text-right" style={{ color: scoreColor(asset.score) }}>{asset.score}점</div>
           )}
           <button
@@ -109,7 +217,7 @@ function AssetCard({ asset, onStart }: { asset: any; onStart: (id: string) => vo
                 : 'border-slate-700 text-slate-400 hover:text-white'
             }`}
           >
-            {asset.status === 'pending' ? '진단 시작' : '재진단'}
+            진단 시작
           </button>
         </div>
       </div>
@@ -122,7 +230,7 @@ function AssetCard({ asset, onStart }: { asset: any; onStart: (id: string) => vo
               <div className="text-[10px] text-slate-500 mb-1">스크립트 파일 다운로드</div>
               <div className="flex items-center gap-2 p-2 rounded-md bg-slate-900 border border-slate-700 font-mono text-[11px] text-cyan-400">
                 <span className="flex-1">{script.file}</span>
-                <Download className="h-3 w-3 text-cyan-400 shrink-0" />
+                <Download className="h-3 w-3 text-cyan-400 shrink-0 cursor-pointer" />
               </div>
             </div>
           </div>
@@ -152,52 +260,17 @@ function AssetCard({ asset, onStart }: { asset: any; onStart: (id: string) => vo
           </div>
           <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
             <CheckCircle className="h-3 w-3 text-green-500 shrink-0" />
-            {script.items}개 항목 점검 완료 시 {script.output} 생성
+            {script.items}개 항목 점검 완료 시 {script.output} 생성 → 위 &apos;진단 시작&apos;에서 업로드
           </div>
         </div>
       )}
 
-      {asset.status === 'done' && !scriptOpen && (
+      {asset.status === 'done' && !scriptOpen && asset.score > 0 && (
         <div className="flex items-center gap-2 mt-2 pt-2 border-t border-slate-800">
           <SevBadges critical={asset.critical} high={asset.high} medium={asset.medium} />
-          <span className="text-[10px] text-slate-600 ml-auto">최근 진단: {new Date(asset.lastScan).toLocaleDateString('ko-KR')}</span>
+          <span className="text-[10px] text-slate-600 ml-auto">최근 진단: {asset.lastScan}</span>
         </div>
       )}
-    </div>
-  );
-}
-
-function AddAssetModal({ onClose }: { onClose: () => void }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-sm rounded-xl border border-slate-700 bg-slate-900 p-6" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-medium text-white">새 자산 등록</h3>
-          <button onClick={onClose} className="p-1 text-slate-400 hover:text-white"><X className="h-4 w-4" /></button>
-        </div>
-        <div className="space-y-3">
-          <div>
-            <label className="block text-[11px] text-slate-500 mb-1">자산명</label>
-            <input placeholder="prod-web-02" className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500" />
-          </div>
-          <div>
-            <label className="block text-[11px] text-slate-500 mb-1">IP 주소</label>
-            <input placeholder="192.168.1.xxx" className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500" />
-          </div>
-          <div>
-            <label className="block text-[11px] text-slate-500 mb-1">자산 유형</label>
-            <select className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
-              <option value="linux">Linux 서버</option>
-              <option value="windows">Windows 서버</option>
-              <option value="network">네트워크 장비</option>
-            </select>
-          </div>
-        </div>
-        <div className="flex gap-2 mt-5">
-          <button onClick={onClose} className="flex-1 py-2 rounded-lg border border-slate-700 text-sm text-slate-300 hover:bg-slate-800 transition-colors">취소</button>
-          <button onClick={onClose} className="flex-1 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-sm font-medium text-white transition-colors">등록</button>
-        </div>
-      </div>
     </div>
   );
 }

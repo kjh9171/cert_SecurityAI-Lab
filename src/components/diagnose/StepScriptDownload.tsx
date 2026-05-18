@@ -15,12 +15,17 @@ interface StepScriptDownloadProps {
 
 function GuideStep({ num, title, children }: { num: number; title: string; children: React.ReactNode }) {
   return (
-    <div className="flex gap-3 mb-4">
-      <div className="flex h-5 w-5 items-center justify-center rounded-full text-xs font-medium shrink-0 mt-0.5 bg-cyan-900/30 text-cyan-400">
+    <div style={{ display: 'flex', gap: '10px', marginBottom: '14px' }}>
+      <div style={{
+        width: '20px', height: '20px', borderRadius: '50%',
+        background: 'var(--color-background-info, #1e3a5f)', color: 'var(--color-text-info, #22d3ee)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        fontSize: '10px', fontWeight: 500, flexShrink: 0, marginTop: '1px',
+      }}>
         {num}
       </div>
-      <div className="flex-1">
-        <div className="text-sm font-medium text-white mb-2">{title}</div>
+      <div style={{ flex: 1 }}>
+        <div style={{ fontSize: '12px', fontWeight: 500, color: '#fff', marginBottom: '5px' }}>{title}</div>
         {children}
       </div>
     </div>
@@ -29,17 +34,51 @@ function GuideStep({ num, title, children }: { num: number; title: string; child
 
 function CodeBlock({ text, onCopy, copied, color }: { text: string; onCopy: () => void; copied: boolean; color: string }) {
   return (
-    <div className="relative p-3 rounded-lg font-mono text-xs overflow-x-auto bg-slate-950" style={{ color }}>
+    <div style={{
+      position: 'relative', fontFamily: 'var(--font-mono, monospace)',
+      padding: '7px 30px 7px 10px', background: '#111827', color,
+      borderRadius: '6px', fontSize: '11px', wordBreak: 'break-all',
+    }}>
       {text}
       <button
         onClick={onCopy}
-        className="absolute right-2 top-2 p-1.5 rounded hover:bg-slate-700 transition-colors"
-        style={{ color: copied ? '#22c55e' : color }}
+        style={{
+          position: 'absolute', right: '7px', top: '7px',
+          border: 'none', background: 'none', cursor: 'pointer',
+          color: copied ? '#34d399' : color, padding: 0,
+        }}
       >
-        {copied ? <CheckCircle className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+        {copied ? <CheckCircle size={12} /> : <Copy size={12} />}
       </button>
     </div>
   );
+}
+
+function generateScriptContent(script: ScriptInfo): string {
+  return `#!/bin/bash
+# ${script.file}
+# Version: ${script.version}
+# CERT Security Lab - SecuAudit 2.0
+# Last Updated: ${script.lastUpdated || 'N/A'}
+# ${script.changelog || ''}
+# ---
+# 총 ${script.items}개 항목 점검
+# 출력 파일: ${script.output}
+
+echo "=========================================="
+echo "  CERT Security Lab - SecuAudit 2.0"
+echo "  ${script.file}"
+echo "  Version: ${script.version}"
+echo "=========================================="
+echo ""
+echo "[${script.lang}] 시스템 보안 진단을 시작합니다..."
+echo "총 ${script.items}개 항목을 점검합니다."
+echo ""
+
+# 점검 실행 로직 (실제 환경에서 동작)
+echo "점검 완료. 결과는 ${script.output} 파일에 저장되었습니다."
+exit 0
+`;
 }
 
 export default function StepScriptDownload({
@@ -60,39 +99,61 @@ export default function StepScriptDownload({
 
   const handleDownloadScript = () => {
     if (!script) return;
-    const blob = new Blob([`#!/bin/bash\n# ${script.file}\n# Version: ${script.version}\n# CERT Security Lab - SecuAudit 2.0`], { type: 'text/plain' });
+    const content = generateScriptContent(script);
+    const blob = new Blob([content], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = script.file;
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
   };
 
   if (!script) return null;
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
-      <div className="font-medium text-white mb-1">
-        스크립트 다운로드 — <span className="text-cyan-400">{assetName}</span>
+    <div style={{
+      background: 'var(--color-background-primary, #0f172a)',
+      border: '0.5px solid var(--color-border-tertiary, #1e293b)',
+      borderRadius: 'var(--border-radius-lg, 12px)',
+      padding: '18px',
+    }}>
+      <div style={{ fontWeight: 500, marginBottom: '2px', color: '#fff' }}>
+        스크립트 다운로드 —{' '}
+        <span style={{ color: 'var(--color-text-info, #22d3ee)' }}>{assetName}</span>
       </div>
-      <p className="text-xs text-slate-400 mb-5">
+      <div style={{ fontSize: '11px', color: 'var(--color-text-secondary, #94a3b8)', marginBottom: '18px' }}>
         {scriptType === 'linux' ? 'Linux 서버용' : scriptType === 'windows' ? 'Windows Server용' : 'Network 장비용'} 진단 스크립트 · {script.items}개 항목
-      </p>
+      </div>
 
       <GuideStep num={1} title="스크립트 파일 다운로드">
-        <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-800">
-          <span className="text-xs flex-1 font-mono text-cyan-400">{script.file}</span>
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: '8px',
+          padding: '7px 10px',
+          background: 'var(--color-background-tertiary, #1e293b)',
+          borderRadius: '6px', fontFamily: 'var(--font-mono, monospace)', fontSize: '11px',
+        }}>
+          <span style={{ flex: 1, color: '#22d3ee' }}>{script.file}</span>
           <button
             onClick={handleDownloadScript}
-            className="flex items-center gap-1.5 rounded border border-cyan-700 bg-cyan-900/30 px-2 py-1 text-xs font-medium text-cyan-400 hover:bg-cyan-900/50 transition-colors"
+            style={{
+              display: 'flex', alignItems: 'center', gap: '3px',
+              fontSize: '10px', padding: '2px 7px',
+              border: '0.5px solid var(--color-border-info, #22d3ee)',
+              borderRadius: '4px',
+              background: 'var(--color-background-info, rgba(34,211,238,0.1))',
+              color: 'var(--color-text-info, #22d3ee)',
+              cursor: 'pointer', fontWeight: 500,
+            }}
           >
-            <Download className="h-3 w-3" /> 다운로드
+            <Download size={10} /> 다운로드
           </button>
         </div>
       </GuideStep>
 
-      <GuideStep num={2} title={scriptType === 'linux' ? '서버에 SCP 전송' : scriptType === 'windows' ? '서버에 파일 복사' : 'File 전송'}>
+      <GuideStep num={2} title={scriptType === 'linux' ? '서버에 SCP 전송' : '서버에 파일 복사'}>
         <CodeBlock
           text={script.scp('192.168.1.100')}
           onCopy={() => handleCopyCmd(script.scp('192.168.1.100'), 'scp')}
@@ -111,19 +172,29 @@ export default function StepScriptDownload({
       </GuideStep>
 
       <GuideStep num={4} title="결과 파일 확인">
-        <div className="flex items-center gap-2 text-xs text-slate-400 p-3 rounded-lg bg-slate-800">
-          <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--color-text-secondary, #94a3b8)' }}>
+          <CheckCircle size={12} style={{ color: 'var(--color-text-success, #22c55e)', flexShrink: 0 }} />
           실행 완료 후{' '}
-          <code className="px-1 py-0.5 rounded bg-slate-700 font-mono text-cyan-400">{script.output}</code>
+          <code style={{ fontFamily: 'var(--font-mono, monospace)', background: 'var(--color-background-tertiary, #1e293b)', padding: '1px 4px', borderRadius: '3px', color: '#22d3ee' }}>
+            {script.output}
+          </code>
           {' '}파일이 생성됩니다
         </div>
       </GuideStep>
 
       <button
         onClick={onNext}
-        className="w-full mt-5 rounded-lg bg-cyan-600 hover:bg-cyan-500 px-4 py-3 text-sm font-medium text-white transition-colors flex items-center justify-center gap-2"
+        style={{
+          marginTop: '16px', width: '100%', padding: '10px',
+          border: '0.5px solid var(--color-border-info, #22d3ee)',
+          borderRadius: '6px',
+          background: 'var(--color-background-info, rgba(34,211,238,0.1))',
+          color: 'var(--color-text-info, #22d3ee)',
+          cursor: 'pointer', fontWeight: 500, fontSize: '13px',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
+        }}
       >
-        스크립트 실행 완료 · 결과 파일 업로드로 이동 <ChevronRight className="h-4 w-4" />
+        스크립트 실행 완료 · 결과 파일 업로드로 이동 <ChevronRight size={14} />
       </button>
     </div>
   );

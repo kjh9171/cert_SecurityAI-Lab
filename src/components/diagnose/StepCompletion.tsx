@@ -34,41 +34,70 @@ export default function StepCompletion({
   };
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-8 text-center">
+    <div style={{
+      background: 'var(--color-background-primary, #0f172a)',
+      border: '0.5px solid var(--color-border-tertiary, #1e293b)',
+      borderRadius: 'var(--border-radius-lg, 12px)',
+      padding: '32px', textAlign: 'center',
+    }}>
       <CheckCircle className="h-10 w-10 text-green-500 mx-auto mb-4" />
-      <h2 className="text-xl font-semibold text-white mb-2">분석 완료</h2>
-      <p className="text-sm text-slate-400 mb-6">
+      <h2 style={{ fontSize: '16px', fontWeight: 500, color: '#fff', margin: '0 0 6px' }}>분석 완료</h2>
+      <p style={{ fontSize: '12px', color: 'var(--color-text-secondary, #94a3b8)', marginBottom: '24px' }}>
         {assetName || '자산'} · {totalChecks || summary?.totalVulns || 0}개 항목 점검 완료
       </p>
 
-      <div className="flex justify-center gap-3 mb-8">
+      <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginBottom: '24px' }}>
         {severityData.map(({ label, key, bg, color }) => {
           const count = getCount(key);
           return (
-            <div key={label} className="px-4 py-3 rounded-lg text-center min-w-[72px]" style={{ background: bg }}>
-              <div className="text-lg font-bold" style={{ color }}>{count}</div>
-              <div className="text-xs" style={{ color }}>{label}</div>
+            <div key={label} style={{
+              padding: '12px 16px', borderRadius: '8px', textAlign: 'center',
+              minWidth: '72px', background: bg,
+            }}>
+              <div style={{ fontSize: '18px', fontWeight: 700, color }}>{count}</div>
+              <div style={{ fontSize: '10px', color }}>{label}</div>
             </div>
           );
         })}
       </div>
 
-      <div className="flex gap-3 justify-center">
+      <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
         <button
           onClick={onViewReport}
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium transition-colors"
+          style={{
+            display: 'inline-flex', alignItems: 'center', gap: '6px',
+            padding: '10px 24px', borderRadius: '6px',
+            border: '0.5px solid var(--color-border-info, #22d3ee)',
+            background: 'var(--color-background-info, rgba(34,211,238,0.1))',
+            color: 'var(--color-text-info, #22d3ee)',
+            cursor: 'pointer', fontWeight: 500, fontSize: '13px',
+          }}
         >
           <FileText size={14} /> 상세 보고서 보기
         </button>
         <button
           onClick={onDownloadPdf}
-          className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-slate-600 hover:border-cyan-500 text-slate-300 hover:text-white text-sm transition-colors"
+          style={{
+            display: 'inline-flex', alignItems: 'center', gap: '6px',
+            padding: '10px 16px', borderRadius: '6px',
+            border: '0.5px solid var(--color-border-tertiary, #334155)',
+            background: 'transparent',
+            color: 'var(--color-text-secondary, #94a3b8)',
+            cursor: 'pointer', fontSize: '13px',
+          }}
         >
           <Download size={14} /> PDF
         </button>
         <button
           onClick={onNewDiagnosis}
-          className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-slate-600 hover:border-cyan-500 text-slate-300 hover:text-white text-sm transition-colors"
+          style={{
+            display: 'inline-flex', alignItems: 'center', gap: '6px',
+            padding: '10px 16px', borderRadius: '6px',
+            border: '0.5px solid var(--color-border-tertiary, #334155)',
+            background: 'transparent',
+            color: 'var(--color-text-secondary, #94a3b8)',
+            cursor: 'pointer', fontSize: '13px',
+          }}
         >
           <RefreshCw size={14} /> 새 진단
         </button>

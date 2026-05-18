@@ -1,11 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { CheckCircle } from 'lucide-react';
-import { SCRIPTS, ASSETS_DATA } from '@/data/mock-data';
-import { useMockDataVisible } from '@/lib/mock-data-context';
+import { SCRIPTS } from '@/data/mock-data';
 import type { AssetType, UploadStatus, WizardStep, DiagnosisResult, ScriptInfo } from '@/types/diagnose';
 import StepAssetSelection from '../StepAssetSelection';
 import StepScriptDownload from '../StepScriptDownload';
@@ -14,6 +13,21 @@ import StepAnalysisProgress from '../StepAnalysisProgress';
 import StepCompletion from '../StepCompletion';
 
 const STEPS = ['자산 선택', '스크립트 다운로드', '결과 업로드', 'AI 분석', '완료'];
+
+interface Asset {
+  id: string;
+  name: string;
+  type: string;
+  os: string;
+  ip: string;
+  lastScan: string;
+  score: number;
+  status: string;
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
+}
 
 const typeToAssetMap: Record<string, { assetType: AssetType; osType: string; scriptType: 'linux' | 'windows' | 'network' }> = {
   linux:   { assetType: 'SERVER_UNIX',     osType: 'RHEL',               scriptType: 'linux' },
@@ -39,21 +53,41 @@ export default function DiagnosisWizard() {
   const userPlan = (session?.user as any)?.plan || 'FREE';
   const isPremiumUser = userPlan === 'PREMIUM';
 
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [assetsLoading, setAssetsLoading] = useState(true);
   const [step, setStep] = useState<WizardStep>(0);
-  const [selectedAsset, setSelectedAsset] = useState<typeof ASSETS_DATA[0] | null>(null);
+  const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
   const [status, setStatus] = useState<UploadStatus>('idle');
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
   const [result, setResult] = useState<DiagnosisResult | null>(null);
   const [reportId, setReportId] = useState<string | null>(null);
 
-  const mapped = selectedAsset ? typeToAssetMap[selectedAsset.type] : null;
+  useEffect(() => {
+    fetchAssets();
+  }, []);
+
+  const fetchAssets = async () => {
+    try {
+      const res = await fetch('/api/assets');
+      if (res.ok) {
+        const data = await res.json();
+        setAssets(data.assets || []);
+      }
+    } catch (err) {
+      console.error('Failed to fetch assets:', err);
+    } finally {
+      setAssetsLoading(false);
+    }
+  };
+
+  const mapped = selectedAsset ? typeToAssetMap[selectedAsset.type] || typeToAssetMap.linux : null;
   const scriptType = mapped?.scriptType || 'linux';
   const script = (SCRIPTS[scriptType] as ScriptInfo) || null;
   const allowedExtensions = ASSET_EXTENSIONS[mapped?.assetType || 'SERVER_UNIX'] || ['.txt', '.log'];
 
   const handleAssetSelect = (assetId: string) => {
-    const asset = ASSETS_DATA.find(a => a.id === assetId) || null;
+    const asset = assets.find(a => a.id === assetId) || null;
     setSelectedAsset(asset);
     setStep(1);
   };
@@ -182,7 +216,11 @@ export default function DiagnosisWizard() {
 
       {/* Step 0: Asset Selection */}
       {step === 0 && status === 'idle' && (
-        <StepAssetSelection onSelect={handleAssetSelect} />
+        <StepAssetSelection
+          assets={assets}
+          loading={assetsLoading}
+          onSelect={handleAssetSelect}
+        />
       )}
 
       {/* Step 1: Script Download */}

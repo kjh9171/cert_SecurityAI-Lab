@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMockDataVisible } from '@/lib/mock-data-context';
 import { 
   Users, 
   Server, 
@@ -16,10 +15,6 @@ import {
   Shield,
   ClipboardCheck,
   Activity,
-  Eye,
-  EyeOff,
-  Database,
-  Trash2,
 } from 'lucide-react';
 
 interface AdminStats {
@@ -58,7 +53,6 @@ export default function AdminDashboardPage() {
   const router = useRouter();
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
-  const { visible: mockVisible, toggle: toggleMock } = useMockDataVisible();
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -317,57 +311,6 @@ export default function AdminDashboardPage() {
             </div>
           </div>
         </Link>
-      </div>
-
-      {/* Mock Data Control */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-yellow-900/30">
-              <Database className="h-5 w-5 text-yellow-400" />
-            </div>
-            <div>
-              <h3 className="font-semibold text-white">Mock 데이터 관리</h3>
-              <p className="text-xs text-slate-400">개발/테스트용 Mock 데이터를 숨기거나 표시합니다</p>
-            </div>
-          </div>
-          <button
-            onClick={toggleMock}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              mockVisible
-                ? 'bg-red-900/30 text-red-400 hover:bg-red-900/50'
-                : 'bg-green-900/30 text-green-400 hover:bg-green-900/50'
-            }`}
-          >
-            {mockVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            {mockVisible ? 'Mock 데이터 숨기기' : 'Mock 데이터 보이기'}
-          </button>
-        </div>
-        <div className="flex items-center gap-4">
-          <button
-            onClick={() => {
-              try {
-                fetch('/api/mock-data/delete', { method: 'DELETE' });
-                alert('Mock 데이터가 삭제되었습니다 (재배포 시 복원됨)');
-              } catch { alert('삭제 실패'); }
-            }}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-900/30 text-red-400 hover:bg-red-900/50 text-sm transition-colors"
-          >
-            <Trash2 className="h-4 w-4" /> Mock 데이터 초기화
-          </button>
-          <button
-            onClick={() => {
-              try {
-                fetch('/api/mock-data/status').then(r => r.json()).then(d => {
-                  alert(`Mock 데이터 현황\n자산: ${d.assets}개\nLinux: ${d.linux}개\nWindows: ${d.windows}개\nNetwork: ${d.network}개`);
-                });
-              } catch { alert('조회 실패'); }
-            }}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 text-sm transition-colors"
-          >
-            <Eye className="h-4 w-4" /> 현황 조회
-          </button>
-        </div>
       </div>
 
       {/* Recent Logs */}

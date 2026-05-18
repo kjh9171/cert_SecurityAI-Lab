@@ -1,25 +1,108 @@
 'use client';
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { Shield, List, BarChart2, Map as MapIcon, Download, FileText } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Shield, List, BarChart2, Map as MapIcon, Download, Loader2 } from 'lucide-react';
 import TabSummary from './TabSummary';
 import TabDetail from './TabDetail';
 import TabMatrix from './TabMatrix';
 import TabISMS from './TabISMS';
-import { ASSETS_DATA, CAT_DATA, SEV_DATA, ISMS_DATA } from '@/data/mock-data';
-import { useMockDataVisible } from '@/lib/mock-data-context';
 
 interface ReportPageProps {
   assetId: string;
   reportId?: string;
 }
 
-export default function ReportPage({ assetId, reportId = 'report_001' }: ReportPageProps) {
+export default function ReportPage({ assetId, reportId: _reportId }: ReportPageProps) {
   const [tab, setTab] = useState<'summary' | 'detail' | 'matrix' | 'isms'>('summary');
-  const { visible } = useMockDataVisible();
-  
-  const asset = visible ? ASSETS_DATA.find(a => a.id === assetId) : undefined;
+  const [loading, setLoading] = useState(true);
+  const [report, setReport] = useState<any>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    fetchReport();
+  }, [assetId]);
+
+  const fetchReport = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const url = assetId ? `/api/reports?id=${assetId}` : '/api/reports';
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        const reportData = data.report || data;
+        setReport(reportData);
+      } else {
+        setError('보고서를 불러올 수 없습니다.');
+      }
+    } catch (err) {
+      setError('보고서 조회 중 오류가 발생했습니다.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDownloadPdf = async () => {
+    if (!report?.id) return;
+    try {
+      const res = await fetch(`/api/reports/${report.id}/pdf`);
+      if (res.ok) {
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `CERTLAB_Report_${report.id}.pdf`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    } catch (err) {
+      console.error('PDF download failed:', err);
+    }
+  };
+
+  const getSummary = () => {
+    if (report?.results?.executiveSummary) {
+      return report.results.executiveSummary;
+    }
+    if (report?.executiveSummary) {
+      return report.executiveSummary;
+    }
+    return {
+      totalVulns: report?.vulnCount || 0,
+      critical: report?.criticalCount || 0,
+      high: report?.highCount || report?.results?.highCount || 0,
+      medium: report?.mediumCount || report?.results?.mediumCount || 0,
+      low: report?.lowCount || report?.results?.lowCount || 0,
+      complianceScore: report?.score || report?.results?.complianceScore || 0,
+      riskLevel: report?.riskLevel || report?.results?.riskLevel || 'MEDIUM',
+    };
+  };
+
+  const getVulnerabilities = () => {
+    if (report?.results?.vulnerabilities) return report.results.vulnerabilities;
+    if (report?.findings) return Array.isArray(report.findings) ? report.findings : [];
+    return [];
+  };
+
+  if (loading) {
+    return (
+      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-12 text-center">
+        <Loader2 className="h-8 w-8 text-cyan-500 animate-spin mx-auto mb-4" />
+        <p className="text-sm text-slate-400">보고서를 불러오는 중...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-12 text-center">
+        <p className="text-sm text-slate-400">{error}</p>
+      </div>
+    );
+  }
+
+  const summary = report ? getSummary() : null;
+  const vulnerabilities = getVulnerabilities();
 
   return (
     <div className="space-y-6">
@@ -31,16 +114,15 @@ export default function ReportPage({ assetId, reportId = 'report_001' }: ReportP
               CERT Security Lab · 기술적 취약점 분석 보고서
             </p>
             <h2 className="text-lg font-semibold text-white mb-1">
-              {asset?.name || 'prod-web-01'} 취약점 진단 결과
+              {report?.title || report?.hostname || '보안 진단'} 취약점 진단 결과
             </h2>
             <p className="text-xs text-slate-500">
-              진단일：2026-05-15 · OS: {asset?.os} · IP: {asset?.ip} · KISA 취약점 가이드 v5.0
+              진단일: {report?.createdAt ? new Date(report.createdAt).toLocaleDateString('ko-KR') : '-'} · OS: {report?.osType || report?.os || '-'} · IP: {report?.ipAddress || '-'}
             </p>
           </div>
 
-          {/* PDF 다운로드 버튼 */}
-          <button 
-            onClick={() => alert('PDF 다운로드 시작')}
+          <button
+            onClick={handleDownloadPdf}
             className="flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-white text-xs transition-colors"
           >
             <Download className="h-3 w-3" /> PDF
@@ -50,26 +132,26 @@ export default function ReportPage({ assetId, reportId = 'report_001' }: ReportP
 
       {/* 탭 네비게이션 */}
       <div className="flex gap-1.5 bg-slate-800/50 p-1.5 rounded-xl inline-flex">
-        <TabButton 
-          active={tab === 'summary'} 
+        <TabButton
+          active={tab === 'summary'}
           onClick={() => setTab('summary')}
           icon={<Shield className="h-3 w-3" />}
           label="총평"
         />
-        <TabButton 
-          active={tab === 'detail'} 
+        <TabButton
+          active={tab === 'detail'}
           onClick={() => setTab('detail')}
           icon={<List className="h-3 w-3" />}
           label="상세 분석"
         />
-        <TabButton 
-          active={tab === 'matrix'} 
+        <TabButton
+          active={tab === 'matrix'}
           onClick={() => setTab('matrix')}
           icon={<BarChart2 className="h-3 w-3" />}
           label="매트릭스·차트"
         />
-        <TabButton 
-          active={tab === 'isms'} 
+        <TabButton
+          active={tab === 'isms'}
           onClick={() => setTab('isms')}
           icon={<MapIcon className="h-3 w-3" />}
           label="ISMS-P 매핑"
@@ -77,42 +159,38 @@ export default function ReportPage({ assetId, reportId = 'report_001' }: ReportP
       </div>
 
       {/* 탭 콘텐츠 */}
-      {tab === 'summary' && (
-        <TabSummary 
-          score={asset?.score || 58}
-          criticalCount={asset?.critical || 3}
-          highCount={asset?.high || 5}
-          mediumCount={asset?.medium || 8}
-          lowCount={asset?.low || 4}
-          aiSummary="본 시스템은 계정 관리 및 네트워크 접근 통제 영역에서 치명적 수준의 취약점이 다수 확인되었습니다."
-          criticalItems={[
-            { id: 'vuln_001', title: 'root 계정 비밀번호 복잡성 미흡', fix: 'minlen=8, ucredit=-1 설정', isms: '2.2.1' },
-            { id: 'vuln_002', title: 'SSH root 로그인 허용', fix: 'PermitRootLogin no 설정', isms: '2.4.2' },
-            { id: 'vuln_003', title: '패스워드 최대 사용기간 미설정', fix: 'PASS_MAX_DAYS 90 설정', isms: '2.2.1' },
-          ]}
+      {tab === 'summary' && summary && (
+        <TabSummary
+          score={summary.complianceScore || report?.score || 0}
+          criticalCount={summary.critical || 0}
+          highCount={summary.high || 0}
+          mediumCount={summary.medium || 0}
+          lowCount={summary.low || 0}
+          aiSummary={report?.summary || report?.results?.aiSummary || '분석 결과가 없습니다.'}
+          criticalItems={(vulnerabilities.filter((v: any) => v.severity === 'CRITICAL' || v.severity === '치명').slice(0, 5) as any[]) || []}
         />
       )}
 
       {tab === 'detail' && (
-        <TabDetail assetId={assetId} />
+        <TabDetail vulnerabilities={vulnerabilities} />
       )}
 
       {tab === 'matrix' && (
-        <TabMatrix 
-          categoryData={CAT_DATA}
-          severityData={SEV_DATA}
+        <TabMatrix
+          categoryData={[]}
+          severityData={[]}
         />
       )}
 
       {tab === 'isms' && (
-        <TabISMS ismpData={ISMS_DATA} />
+        <TabISMS />
       )}
     </div>
   );
 }
 
-function TabButton({ active, onClick, icon, label }: { 
-  active: boolean; 
+function TabButton({ active, onClick, icon, label }: {
+  active: boolean;
   onClick: () => void;
   icon: React.ReactNode;
   label: string;
@@ -123,7 +201,7 @@ function TabButton({ active, onClick, icon, label }: {
       className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
         active ? 'bg-slate-900 text-white' : 'text-slate-400 hover:text-white'
       }`}
-      style={{ 
+      style={{
         backgroundColor: active ? '#0f172a' : 'transparent',
         color: active ? '#fff' : '#94a3b8'
       }}

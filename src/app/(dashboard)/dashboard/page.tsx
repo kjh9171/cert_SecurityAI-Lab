@@ -384,7 +384,10 @@ export default function DashboardPage() {
       </div>
 
       {/* 자산별 진단 현황 */}
-      <AssetStatusCard onStartDiagnosis={() => {}} />
+      <AssetStatusCard onStartDiagnosis={(assetId) => {
+        localStorage.setItem('selectedAssetId', assetId);
+        window.location.href = '/diagnose';
+      }} />
 
       {/* 최근 진단 결과 */}
       <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
