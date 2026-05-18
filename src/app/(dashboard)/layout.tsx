@@ -7,7 +7,6 @@ import { usePathname } from 'next/navigation';
 import { 
   Shield, Crown, LayoutDashboard, Server, FileText, CreditCard,
   Target, MessageSquare, Activity, ChevronRight, LogOut, User, Settings,
-  Lock, Unlock,
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 import { useEffect, useState } from 'react';
@@ -25,7 +24,8 @@ const ALL_MENU_ITEMS = [
   { href: '/gap-analysis', label: '갭 분석', icon: Target, pageKey: 'gap-analysis', requiredFeature: 'gapAnalysis' as PlanFeatureKey },
   { href: '/operation-statement', label: '운영명세서', icon: Shield, pageKey: 'operation-statement', requiredFeature: 'operationStatement' as PlanFeatureKey },
   { href: '/boards', label: '고객 센터', icon: MessageSquare, pageKey: 'boards', requiredFeature: null },
-  { href: '/billing', label: '빌링 & 플랜', icon: CreditCard, pageKey: 'billing', requiredFeature: null },
+  { href: '/billing', label: '빌딩 & 플랜', icon: CreditCard, pageKey: 'billing', requiredFeature: null },
+  { href: '/settings', label: '계정 설정', icon: Settings, pageKey: 'settings', requiredFeature: null },
 ];
 
 export default function DashboardLayout({
@@ -146,29 +146,33 @@ export default function DashboardLayout({
         </nav>
 
         <div className="absolute bottom-0 w-full border-t border-slate-800 p-4">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-900/50">
-              <User className="h-5 w-5 text-cyan-400" />
+          <Link href="/settings" className="block mb-3">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-900/50">
+                <User className="h-5 w-5 text-cyan-400" />
+              </div>
+              <div className="flex-1 overflow-hidden">
+                <p className="truncate text-sm font-medium text-white">{session.user?.name}</p>
+                <p className="truncate text-xs text-slate-500">{session.user?.email}</p>
+              </div>
             </div>
-            <div className="flex-1 overflow-hidden">
-              <p className="truncate text-sm font-medium text-white">{session.user?.name}</p>
-              <p className="truncate text-xs text-slate-500">{session.user?.email}</p>
+          </Link>
+          <div className="flex flex-wrap gap-1 mb-3">
+            <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium border ${
+              userPlan === 'PREMIUM' ? 'bg-yellow-900/30 text-yellow-400 border-yellow-800' :
+              userPlan === 'STANDARD' ? 'bg-cyan-900/30 text-cyan-400 border-cyan-800' :
+              'bg-slate-800 text-slate-400 border-slate-700'
+            }`}>
+              {userPlan === 'PREMIUM' && <Crown className="h-3 w-3" />}
+              {PLAN_LABELS[userPlan as PlanType] || userPlan}
             </div>
+            {(userRole === 'ADMIN' || userRole === 'SUPER_ADMIN') && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium border bg-purple-900/30 text-purple-400 border-purple-800">
+                <Shield className="h-3 w-3" />
+                {userRole === 'SUPER_ADMIN' ? '최고관리자' : '관리자'}
+              </span>
+            )}
           </div>
-          <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium border mb-2 ${
-            userPlan === 'PREMIUM' ? 'bg-yellow-900/30 text-yellow-400 border-yellow-800' :
-            userPlan === 'STANDARD' ? 'bg-cyan-900/30 text-cyan-400 border-cyan-800' :
-            'bg-slate-800 text-slate-400 border-slate-700'
-          }`}>
-            {userPlan === 'PREMIUM' && <Crown className="h-3 w-3" />}
-            {PLAN_LABELS[userPlan as PlanType] || userPlan}
-          </div>
-          {(userRole === 'ADMIN' || userRole === 'SUPER_ADMIN') && (
-            <Link href="/admin"
-              className="flex w-full items-center gap-3 rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-purple-900/30 hover:text-purple-400 transition-colors mb-1 mt-2">
-              <Settings className="h-5 w-5" /> 관리자
-            </Link>
-          )}
           <button onClick={() => signOut({ callbackUrl: '/' })}
             className="flex w-full items-center gap-3 rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-slate-800 hover:text-white transition-colors">
             <LogOut className="h-5 w-5" /> 로그아웃
