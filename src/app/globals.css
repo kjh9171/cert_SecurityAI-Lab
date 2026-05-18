@@ -81,14 +81,16 @@
 
 @layer base {
   * {
-    @apply border-color-border-secondary;
+    border-color: var(--color-border-secondary);
   }
 
   body {
-    @apply bg-color-background-primary text-color-text-primary font-sans antialiased;
+    background-color: var(--color-background-primary);
+    color: var(--color-text-primary);
     font-family: var(--font-sans);
     font-size: 13px;
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
 
   code,
@@ -137,7 +139,11 @@
 
   /* 코드 블록 스타일 */
   pre {
-    @apply bg-color-background-secondary text-color-text-primary p-4 rounded-lg overflow-x-auto;
+    background-color: var(--color-background-secondary);
+    color: var(--color-text-primary);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    overflow-x: auto;
   }
 }
 
@@ -150,8 +156,11 @@
 
   /* 카드 스타일 - 둥글기: var(--border-radius-lg) 적용 */
   .card {
-    @apply bg-color-background-primary rounded-lg border color-border-secondary shadow-sm p-4;
+    background-color: var(--color-background-primary);
     border-radius: var(--border-radius-lg);
+    border: 1px solid var(--color-border-secondary);
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    padding: 1rem;
   }
 
   /* 버튼 기본 스타일 */

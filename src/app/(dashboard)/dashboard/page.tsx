@@ -1,3 +1,5 @@
+'use client';
+
 // ============================================================
 //  CERT Security Lab — SecuAudit 2.0 개선 UX 프로토타입
 //  개선 포인트:
@@ -1415,7 +1417,7 @@ function DiagStep4({ asset, setPage }) {
       {/* 심각도별 결과 요약 뱃지 */}
       <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginBottom: "24px" }}>
         {[["치명", 3, "#FCEBEB", "#A32D2D"], ["높음", 5, "#FAEEDA", "#854F0B"], ["보통", 8, "#E6F1FB", "#185FA5"], ["낮음", 4, "#EAF3DE", "#3B6D11"]].map(
-          ([l, v, bg, c]) => (
+          ([l, v, bg, c]: [string, number, string, string]) => (
             <div key={l} style={{ padding: "6px 12px", borderRadius: "var(--border-radius-md)", background: bg, textAlign: "center" }}>
               <div style={{ fontWeight: 500, color: c, fontSize: "16px" }}>{v}</div>
               <div style={{ fontSize: "10px", color: c }}>{l}</div>
@@ -1602,7 +1604,7 @@ function TabSummary() {
           {/* 심각도별 카운트 뱃지 행 */}
           <div style={{ display: "flex", gap: "6px" }}>
             {[["치명", 3, "#FCEBEB", "#A32D2D"], ["높음", 5, "#FAEEDA", "#854F0B"], ["보통", 8, "#E6F1FB", "#185FA5"], ["낮음", 4, "#EAF3DE", "#3B6D11"]].map(
-              ([l, v, bg, c]) => (
+              ([l, v, bg, c]: [string, number, string, string]) => (
                 <div key={l} style={{ padding: "4px 10px", borderRadius: "var(--border-radius-md)", background: bg, textAlign: "center" }}>
                   <div style={{ fontWeight: 500, color: c, fontSize: "14px" }}>{v}</div>
                   <div style={{ fontSize: "9px", color: c }}>{l}</div>

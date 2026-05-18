@@ -1,8 +1,15 @@
 // pages/landing/HeroSection.tsx
 
 import React from 'react'
+import { useRouter } from 'next/navigation'
 
 const HeroSection = () => {
+  const router = useRouter()
+
+  const handleCtaClick = () => {
+    router.push('/login')
+  }
+
   // 2026 스타일 적용 - 어두운 심회하늘 (#0A1729) 배경
   return (
     <div className="bg-[#0A1729] h-screen flex items-center" style={{overflowY: 'hidden'}}>

@@ -1,3 +1,5 @@
+'use client';
+
 // ============================================================
 //  CERT Security Lab — SecuAudit 2.0 개선 UX 프로토타입
 //  개선 포인트:
@@ -37,10 +39,10 @@ const SEV = {
 // 2. 자산 유형별 스크립트 메타 정보
 //    — 각 자산 유형마다 별도 스크립트를 제공해야 하므로 분리 정의
 // ─────────────────────────────────────────────
-const SCRIPTS = {
+const SCRIPTS: Record<string, { file: string; scp: (ip: string) => string; cmd: string; items: number; output: string; lang: string }> = {
   linux: {
     file:    "certlab_linux_audit_v2.3.sh",
-    scp:     (ip) => `scp certlab_linux_audit_v2.3.sh user@${ip}:/tmp/`,
+    scp:     (ip: string) => `scp certlab_linux_audit_v2.3.sh user@${ip}:/tmp/`,
     cmd:     "cd /tmp && sudo bash certlab_linux_audit_v2.3.sh",
     items:   647,
     output:  "certlab_audit_result.json",
@@ -48,7 +50,7 @@ const SCRIPTS = {
   },
   windows: {
     file:    "certlab_windows_audit_v2.1.ps1",
-    scp:     (ip) => `Copy-Item certlab_windows_audit_v2.1.ps1 \\\\${ip}\\C$\\temp\\`,
+    scp:     (ip: string) => `Copy-Item certlab_windows_audit_v2.1.ps1 \\\\${ip}\\C$\\temp\\`,
     cmd:     "cd C:\\temp; Set-ExecutionPolicy Bypass -Scope Process; .\\certlab_windows_audit_v2.1.ps1",
     items:   421,
     output:  "certlab_audit_result.json",
@@ -56,7 +58,7 @@ const SCRIPTS = {
   },
   network: {
     file:    "certlab_network_audit_v1.5.sh",
-    scp:     (ip) => `scp certlab_network_audit_v1.5.sh admin@${ip}:/tmp/`,
+    scp:     (ip: string) => `scp certlab_network_audit_v1.5.sh admin@${ip}:/tmp/`,
     cmd:     "cd /tmp && bash certlab_network_audit_v1.5.sh",
     items:   203,
     output:  "certlab_audit_result.json",
@@ -127,8 +129,8 @@ const ISMS_DATA = [
 // ─────────────────────────────────────────────
 // 8. 공통 유틸 컴포넌트 — 보안 점수 색상 계산
 // ─────────────────────────────────────────────
-function scoreColor(score) {
-  // 60점 미만=위험(빨강), 75점 미만=주의(주황), 이상=양호(초록)
+function scoreColor(score: number | null) {
+  if (!score) return "#94A3B8";
   if (score < 60) return "#E24B4A";
   if (score < 75) return "#EF9F27";
   return "#639922";
@@ -1415,7 +1417,7 @@ function DiagStep4({ asset, setPage }) {
       {/* 심각도별 결과 요약 뱃지 */}
       <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginBottom: "24px" }}>
         {[["치명", 3, "#FCEBEB", "#A32D2D"], ["높음", 5, "#FAEEDA", "#854F0B"], ["보통", 8, "#E6F1FB", "#185FA5"], ["낮음", 4, "#EAF3DE", "#3B6D11"]].map(
-          ([l, v, bg, c]) => (
+          ([l, v, bg, c]: [string, number, string, string]) => (
             <div key={l} style={{ padding: "6px 12px", borderRadius: "var(--border-radius-md)", background: bg, textAlign: "center" }}>
               <div style={{ fontWeight: 500, color: c, fontSize: "16px" }}>{v}</div>
               <div style={{ fontSize: "10px", color: c }}>{l}</div>
@@ -1602,7 +1604,7 @@ function TabSummary() {
           {/* 심각도별 카운트 뱃지 행 */}
           <div style={{ display: "flex", gap: "6px" }}>
             {[["치명", 3, "#FCEBEB", "#A32D2D"], ["높음", 5, "#FAEEDA", "#854F0B"], ["보통", 8, "#E6F1FB", "#185FA5"], ["낮음", 4, "#EAF3DE", "#3B6D11"]].map(
-              ([l, v, bg, c]) => (
+              ([l, v, bg, c]: [string, number, string, string]) => (
                 <div key={l} style={{ padding: "4px 10px", borderRadius: "var(--border-radius-md)", background: bg, textAlign: "center" }}>
                   <div style={{ fontWeight: 500, color: c, fontSize: "14px" }}>{v}</div>
                   <div style={{ fontSize: "9px", color: c }}>{l}</div>
