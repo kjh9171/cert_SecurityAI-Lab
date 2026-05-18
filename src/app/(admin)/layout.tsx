@@ -4,34 +4,25 @@ import { useSession } from 'next-auth/react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { useEffect, useCallback, useRef } from 'react';
-import { 
-  Shield, 
-  Users, 
-  Server, 
-  CreditCard, 
-  MessageSquare, 
+import {
+  LayoutDashboard,
+  Server,
+  Activity,
+  ClipboardCheck,
   FileText,
   LogOut,
-  Settings,
-  FileCheck,
-  Eye,
-  LayoutDashboard,
+  ShieldCheck,
+  User,
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 import { logActivity } from '@/lib/activity-logger';
 
 const adminMenuItems = [
-  { href: '/admin', label: '대시보드', icon: Shield },
-  { href: '/admin/users', label: '유저 관리', icon: Users },
-  { href: '/admin/controls', label: '통제항목 관리', icon: Server },
-  { href: '/admin/scripts', label: '스크립트 관리', icon: FileText },
-  { href: '/admin/payments', label: '결제 관리', icon: CreditCard },
-  { href: '/admin/boards', label: '게시판 관리', icon: MessageSquare },
-  { href: '/admin/policies', label: '정책 관리', icon: FileCheck },
-  { href: '/admin/logs', label: '로그 모니터링', icon: FileText },
-  { href: '/admin/diagnose', label: '서버 진단', icon: Eye },
-  { href: '/admin/gap-analysis', label: 'Gap Analysis', icon: Eye },
-  { href: '/admin/operation-statement', label: '운영명세서', icon: FileText },
+  { href: '/admin', label: '대시보드', icon: LayoutDashboard },
+  { href: '/admin/controls', label: '자산 관리', icon: Server },
+  { href: '/admin/diagnose', label: '서버 진단', icon: Activity },
+  { href: '/admin/gap-analysis', label: '인증/이행 관리', icon: ClipboardCheck },
+  { href: '/admin/operation-statement', label: '보고서 출력', icon: FileText },
 ];
 
 export default function AdminLayout({
@@ -61,7 +52,7 @@ export default function AdminLayout({
 
     const element = clickedElement as HTMLElement;
     const tagName = element.tagName.toLowerCase();
-    
+
     let action = 'CLICK';
     let targetResource = '';
     let metadata: Record<string, unknown> = {};
@@ -110,8 +101,8 @@ export default function AdminLayout({
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-500" />
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
       </div>
     );
   }
@@ -127,59 +118,95 @@ export default function AdminLayout({
     return null;
   }
 
-  return (
-    <div className="min-h-screen bg-slate-950">
-      {/* Sidebar */}
-      <aside className="fixed left-0 top-0 z-40 h-screen w-[264px] border-r border-slate-800 bg-slate-900/50">
-        <div className="flex h-16 items-center gap-2 border-b border-slate-800 px-6">
-          <Shield className="h-8 w-8 text-red-500" />
-          <span className="text-lg font-bold text-white">ADMIN</span>
-        </div>
+  const userName = (session.user as any)?.name || '';
+  const userEmail = (session.user as any)?.email || '';
+  const userInitial = userName ? userName.charAt(0).toUpperCase() : 'U';
 
-        <nav className="p-4">
-          <ul className="space-y-1">
+  return (
+    <div className="flex min-h-screen bg-gray-50 text-gray-800 font-sans">
+      {/* 통합 사이드바 (라이트 테마) */}
+      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col justify-between p-6 fixed h-full">
+
+        {/* 상단 영역: 로고 및 메인 내비게이션 */}
+        <div>
+          {/* 브랜드 로고 */}
+          <div className="flex items-center gap-2 mb-8 px-2">
+            <ShieldCheck className="w-6 h-6 text-indigo-600" />
+            <span className="font-bold text-xl tracking-tight text-gray-900">CERTLAB AI</span>
+          </div>
+
+          {/* 서비스 서브 타이틀 */}
+          <div className="px-2 mb-6">
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">CERT Security Lab</p>
+            <p className="text-[11px] text-gray-400">SecuAudit v2.0</p>
+          </div>
+
+          {/* 기능 중심 관리자 메뉴 */}
+          <nav className="space-y-1">
             {adminMenuItems.map((item) => {
-              const isActive = pathname === item.href || 
+              const isActive = pathname === item.href ||
                 (item.href !== '/admin' && pathname.startsWith(item.href));
               return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className={`flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
-                      isActive
-                        ? 'bg-red-600/20 text-red-400'
-                        : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-                    }`}
-                  >
-                    <item.icon className="h-5 w-5" />
-                    {item.label}
-                  </Link>
-                </li>
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-indigo-50 text-indigo-700'
+                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                  }`}
+                >
+                  <item.icon className="w-5 h-5" />
+                  <span>{item.label}</span>
+                </Link>
               );
             })}
-          </ul>
-        </nav>
+          </nav>
+        </div>
 
-        <div className="absolute bottom-0 w-full border-t border-slate-800 p-4">
-          <Link
-            href="/dashboard"
-            className="flex w-full items-center gap-3 rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-slate-800 hover:text-white transition-colors mb-1"
-          >
-            <LayoutDashboard className="h-5 w-5" />
-            사용자 대시보드
-          </Link>
+        {/* 하단 영역: 플랜 정보, 사용자 프로필, 로그아웃 */}
+        <div className="border-t border-gray-100 pt-6 space-y-4">
+          {/* 플랜 정보 */}
+          <div className="bg-gray-50 rounded-lg p-3 text-xs text-gray-500 space-y-1">
+            <div className="flex justify-between">
+              <span>플랜</span>
+              <span className="font-semibold text-gray-700">STANDARD</span>
+            </div>
+            <div className="flex justify-between">
+              <span>진단 잔여</span>
+              <span className="font-semibold text-indigo-600">무제한</span>
+            </div>
+          </div>
+
+          {/* 사용자 프로필 */}
+          <div className="flex items-center justify-between p-2 rounded-lg bg-gray-50">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-semibold text-xs">
+                {userInitial}
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-gray-800 truncate max-w-[80px]">{userName || '사용자'}</p>
+                <p className="text-[10px] text-gray-500 truncate max-w-[80px]">{userEmail}</p>
+              </div>
+            </div>
+            {userRole === 'SUPER_ADMIN' && (
+              <span className="text-[10px] font-bold bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded">최고관리자</span>
+            )}
+          </div>
+
+          {/* 로그아웃 버튼 */}
           <button
             onClick={() => signOut({ callbackUrl: '/' })}
-            className="flex w-full items-center gap-3 rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
+            className="flex items-center justify-center gap-2 w-full px-3 py-2 text-xs font-medium text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
           >
-            <LogOut className="h-5 w-5" />
-            로그아웃
+            <LogOut className="w-4 h-4" />
+            <span>로그아웃</span>
           </button>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <main className="ml-[264px] min-h-screen p-6">
+      {/* 메인 콘텐츠 영역 */}
+      <main className="ml-64 flex-1 p-8 overflow-y-auto">
         {children}
       </main>
     </div>
