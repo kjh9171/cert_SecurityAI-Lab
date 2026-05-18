@@ -10,7 +10,8 @@ const nanum = Nanum_Gothic({
   variable: '--font-nanum'
 });
 
-const brandName = process.env.NEXT_PUBLIC_BRAND_NAME || 'Ailly';
+// [규칙 1] SecuAudit 2.0 - 브랜드 정보 (대신 Ailly -> SecuAudit)
+const brandName = process.env.NEXT_PUBLIC_BRAND_NAME || 'SecuAudit';
 const legalEntity = process.env.NEXT_PUBLIC_LEGAL_ENTITY || 'CERTLAB AI Inc.';
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://audit2microsaas.vercel.app';
 
@@ -60,7 +61,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ko" className="dark">
+    <html lang="ko">
       <body className={`${inter.variable} ${nanum.variable} min-h-screen antialiased`}>
         <Providers>
           {children}
