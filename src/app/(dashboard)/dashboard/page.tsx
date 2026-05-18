@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
+import AssetStatusCard from '@/components/dashboard/AssetStatusCard';
 import { 
   Server, 
   Shield, 
@@ -358,48 +359,32 @@ export default function DashboardPage() {
       </div>
 
       {/* Quick Actions */}
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2">
         <Link
-          href="/diagnose"
-          className="group rounded-xl border border-slate-800 bg-slate-900/50 p-6 transition-all hover:border-cyan-500"
+          href="/assets"
+          className="group rounded-xl border border-slate-800 bg-slate-900/50 p-6 transition-all hover:border-cyan-500 flex items-center justify-between"
         >
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-semibold text-white">서버 진단 시작</h3>
-              <p className="mt-1 text-sm text-slate-400">KISA 가이드 기반 보안 진단</p>
-            </div>
-            <ArrowRight className="h-5 w-5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
+          <div>
+            <h3 className="font-semibold text-white">새 자산 등록</h3>
+            <p className="mt-1 text-sm text-slate-400">서버, 네트워크 장비 추가</p>
           </div>
+          <ArrowRight className="h-5 w-5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
         </Link>
 
-        {canUseAI ? (
-          <Link
-            href="/diagnose"
-            className="group rounded-xl border border-slate-800 bg-slate-900/50 p-6 transition-all hover:border-cyan-500"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-semibold text-white">AI 분석 보고서</h3>
-                <p className="mt-1 text-sm text-slate-400">LLM 기반 취약점 해설</p>
-              </div>
-              <ArrowRight className="h-5 w-5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
-            </div>
-          </Link>
-        ) : (
-          <Link
-            href="/billing"
-            className="group rounded-xl border border-slate-800 bg-slate-900/50 p-6 transition-all hover:border-cyan-500"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-semibold text-white">STANDARD 업그레이드</h3>
-                <p className="mt-1 text-sm text-slate-400">AI 분석 기능 이용하기</p>
-              </div>
-              <ArrowRight className="h-5 w-5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
-            </div>
-          </Link>
-        )}
+        <Link
+          href="/diagnose"
+          className="group rounded-xl border border-slate-800 bg-slate-900/50 p-6 transition-all hover:border-cyan-500 flex items-center justify-between"
+        >
+          <div>
+            <h3 className="font-semibold text-white">서버 진단 시작</h3>
+            <p className="mt-1 text-sm text-slate-400">KISA 가이드 기반 보안 진단</p>
+          </div>
+          <ArrowRight className="h-5 w-5 text-slate-500 group-hover:text-cyan-400 transition-colors" />
+        </Link>
       </div>
+
+      {/* 자산별 진단 현황 */}
+      <AssetStatusCard onStartDiagnosis={() => {}} />
 
       {/* 최근 진단 결과 */}
       <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">

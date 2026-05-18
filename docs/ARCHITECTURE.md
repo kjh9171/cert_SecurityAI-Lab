@@ -28,7 +28,7 @@ prisma/schema.prisma       # 데이터 모델 스키마
 ## 🔧 핵심 기능 구현 파일
 
 ### 1. AI 분석 엔진 (`src/lib/ai-analyzer.ts`)
-- GPT-4o를 활용한 코드 보안 취약점 분석
+- openrouter/free models 을 활용한 코드 보안 취약점 분석
 - CWE/OWASP Top 10 기준 평가
 - 위험도 레벨링 (CRITICAL/HIGH/MEDIUM/LOW)
 - 점수 체계: A~F 등급 + 수치 스코어
