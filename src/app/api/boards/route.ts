@@ -14,21 +14,20 @@ export async function GET(request: Request) {
     const isAdmin = session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPER_ADMIN';
     const userId = session?.user?.id;
 
-    // QNA 비공개 글: 작성자 또는 관리자만 볼 수 있도록 DB 레벨에서 필터링
     const boards = await prisma.board.findMany({
       where: {
         OR: [
-          // 공개 글은 모두 조회 가능 (NOTICE, FAQ, REVIEW, 공개 QNA)
           { isPublic: true },
-          // 비공개 QNA는 작성자 또는 관리자만
           { isPublic: false, userId: userId || '' },
-          // 관리자는 모든 글 조회 가능
           ...(isAdmin ? [{ isPublic: false }] : []),
         ],
       },
       orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
       take: 100,
-      include: { author: { select: { name: true, email: true } } },
+      include: {
+        author: { select: { name: true, email: true } },
+        attachments: { orderBy: { createdAt: 'asc' } },
+      },
     });
 
     const mapped = boards
@@ -50,6 +49,16 @@ export async function GET(request: Request) {
         reply: b.reply,
         contactEmail: b.contactEmail,
         userId: b.userId,
+        attachments: b.attachments.map(a => ({
+          id: a.id,
+          fileName: a.fileName,
+          originalName: a.originalName,
+          fileSize: a.fileSize,
+          mimeType: a.mimeType,
+          fileKey: a.fileKey,
+          isImage: a.isImage,
+          createdAt: a.createdAt.toISOString(),
+        })),
       }));
 
     return NextResponse.json(mapped);
@@ -66,8 +75,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: '인증 필요' }, { status: 401 });
     }
 
-    const body = await request.json();
-    const { title, content, category, isPublic } = body;
+    const formData = await request.formData();
+    const title = formData.get('title') as string;
+    const content = formData.get('content') as string;
+    const category = (formData.get('category') as string) || 'QNA';
+    const isPublicParam = formData.get('isPublic');
+    const files = formData.getAll('files') as File[];
 
     if (!title || !content) {
       return NextResponse.json({ error: '제목과 내용은 필수입니다' }, { status: 400 });
@@ -77,8 +90,8 @@ export async function POST(request: Request) {
     const finalCategory = validCategories.includes(category) ? category : 'QNA';
 
     let finalIsPublic: boolean;
-    if (isPublic !== undefined) {
-      finalIsPublic = isPublic;
+    if (isPublicParam !== undefined && isPublicParam !== null) {
+      finalIsPublic = isPublicParam === 'true';
     } else {
       finalIsPublic = finalCategory === 'REVIEW';
     }
@@ -93,6 +106,42 @@ export async function POST(request: Request) {
         isPinned: false,
       },
     });
+
+    if (files && files.length > 0) {
+      const { mkdir, writeFile } = await import('fs/promises');
+      const { join } = await import('path');
+      const { randomUUID } = await import('crypto');
+
+      for (const file of files) {
+        if (!(file instanceof File)) continue;
+
+        const bytes = await file.arrayBuffer();
+        const buffer = Buffer.from(bytes);
+
+        const ext = file.name.split('.').pop() || '';
+        const fileName = `${randomUUID()}.${ext}`;
+        const uploadDir = join(process.cwd(), 'public', 'uploads', 'boards');
+        await mkdir(uploadDir, { recursive: true });
+
+        const filePath = join(uploadDir, fileName);
+        await writeFile(filePath, buffer);
+
+        const isImage = file.type.startsWith('image/');
+
+        await prisma.boardAttachment.create({
+          data: {
+            boardId: post.id,
+            userId: session.user.id,
+            fileName,
+            originalName: file.name,
+            fileSize: file.size,
+            mimeType: file.type,
+            fileKey: `/uploads/boards/${fileName}`,
+            isImage,
+          },
+        });
+      }
+    }
 
     if (finalCategory === 'QNA') {
       sendBoardInquiryNotification(

@@ -1,11 +1,22 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import {
   Bell, Pin, MessageSquare, User, ChevronRight, Search, Plus, Loader2,
-  Mail, Reply, Eye, EyeOff, Megaphone, Edit2, Trash2,
+  Mail, Reply, Eye, EyeOff, Megaphone, Edit2, Trash2, Paperclip, X, Image as ImageIcon, FileText, Download,
 } from 'lucide-react';
+
+interface Attachment {
+  id: string;
+  fileName: string;
+  originalName: string;
+  fileSize: number;
+  mimeType: string;
+  fileKey: string;
+  isImage: boolean;
+  createdAt: string;
+}
 
 interface BoardPost {
   id: string;
@@ -21,6 +32,7 @@ interface BoardPost {
   reply: string | null;
   contactEmail: string | null;
   userId: string;
+  attachments: Attachment[];
 }
 
 export default function BoardsPage() {
@@ -41,6 +53,9 @@ export default function BoardsPage() {
   const [editReply, setEditReply] = useState('');
   const [editIsPublic, setEditIsPublic] = useState(true);
   const [writeIsPublic, setWriteIsPublic] = useState(false);
+
+  const [writeFiles, setWriteFiles] = useState<File[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const tabs = [
     { id: 'NOTICE', label: '공지사항', icon: Megaphone },
@@ -78,20 +93,43 @@ export default function BoardsPage() {
     return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
   });
 
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      setWriteFiles(prev => [...prev, ...Array.from(e.target.files)]);
+    }
+  };
+
+  const removeFile = (index: number) => {
+    setWriteFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  };
+
   const handleWriteSubmit = async () => {
     if (!writeTitle || !writeContent) return;
     setSaving(true);
     try {
+      const formData = new FormData();
+      formData.append('title', writeTitle);
+      formData.append('content', writeContent);
+      formData.append('category', writeCategory);
+      formData.append('isPublic', String(writeIsPublic));
+      writeFiles.forEach(file => formData.append('files', file));
+
       const res = await fetch('/api/boards', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: writeTitle, content: writeContent, category: writeCategory, isPublic: writeIsPublic }),
+        body: formData,
       });
       const data = await res.json();
       if (res.ok) {
         setShowWriteModal(false);
         setWriteTitle('');
         setWriteContent('');
+        setWriteFiles([]);
         setWriteIsPublic(false);
         fetchPosts();
         alert('문의가 등록되었습니다.');
@@ -175,6 +213,24 @@ export default function BoardsPage() {
     }
   };
 
+  const handleDeleteAttachment = async (postId: string, attachmentId: string) => {
+    if (!confirm('첨부파일을 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/boards/attachments?id=${attachmentId}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        fetchPosts();
+        if (selectedPost?.id === postId) {
+          const updated = posts.find(p => p.id === postId);
+          if (updated) setSelectedPost(updated);
+        }
+      }
+    } catch (err) {
+      console.error('Failed to delete attachment:', err);
+    }
+  };
+
   const canModify = (post: BoardPost) => {
     return isAdmin || post.userId === currentUserId;
   };
@@ -240,6 +296,11 @@ export default function BoardsPage() {
                       답변 완료
                     </span>
                   )}
+                  {post.attachments && post.attachments.length > 0 && (
+                    <span className="inline-flex items-center gap-1 text-xs text-slate-500">
+                      <Paperclip className="h-3 w-3" /> {post.attachments.length}
+                    </span>
+                  )}
                 </div>
                 <p className="text-sm text-slate-400 line-clamp-2 mb-2">{post.content}</p>
                 <div className="flex items-center gap-3 text-xs text-slate-500">
@@ -283,6 +344,53 @@ export default function BoardsPage() {
             <div className="rounded-lg bg-slate-800/30 p-4 mb-4">
               <p className="text-sm text-slate-300 whitespace-pre-wrap">{selectedPost.content}</p>
             </div>
+
+            {/* Attachments */}
+            {selectedPost.attachments && selectedPost.attachments.length > 0 && (
+              <div className="mb-4">
+                <h4 className="text-sm font-medium text-slate-300 mb-2 flex items-center gap-1">
+                  <Paperclip className="h-4 w-4" /> 첨부파일 ({selectedPost.attachments.length})
+                </h4>
+                <div className="space-y-2">
+                  {selectedPost.attachments.map(att => (
+                    <div key={att.id} className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800/50 px-3 py-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {att.isImage ? (
+                          <ImageIcon className="h-4 w-4 text-cyan-400 shrink-0" />
+                        ) : (
+                          <FileText className="h-4 w-4 text-slate-400 shrink-0" />
+                        )}
+                        <div className="min-w-0">
+                          <p className="text-sm text-white truncate">{att.originalName}</p>
+                          <p className="text-xs text-slate-500">{formatFileSize(att.fileSize)}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <a href={att.fileKey} download={att.originalName}
+                          className="p-1.5 rounded hover:bg-slate-700 text-slate-400 hover:text-white">
+                          <Download className="h-4 w-4" />
+                        </a>
+                        {canModify(selectedPost) && (
+                          <button onClick={(e) => { e.stopPropagation(); handleDeleteAttachment(selectedPost.id, att.id); }}
+                            className="p-1.5 rounded hover:bg-red-900/30 text-slate-400 hover:text-red-400">
+                            <X className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {/* Image previews */}
+                <div className="grid grid-cols-2 gap-2 mt-3">
+                  {selectedPost.attachments.filter(a => a.isImage).map(att => (
+                    <div key={att.id} className="rounded-lg overflow-hidden border border-slate-700">
+                      <img src={att.fileKey} alt={att.originalName} className="w-full h-32 object-cover" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {selectedPost.reply && (
               <div className="rounded-lg border border-cyan-900/30 bg-cyan-950/20 p-4">
                 <div className="flex items-center gap-2 mb-2">
@@ -314,7 +422,7 @@ export default function BoardsPage() {
       {/* Write Modal */}
       {showWriteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 p-6">
+          <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 p-6 max-h-[90vh] overflow-y-auto">
             <h2 className="text-lg font-bold text-white mb-4">문의 작성</h2>
             <div className="space-y-4">
               <div>
@@ -339,6 +447,39 @@ export default function BoardsPage() {
                 <textarea value={writeContent} onChange={(e) => setWriteContent(e.target.value)} rows={6}
                   className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" placeholder="내용을 입력하세요" />
               </div>
+
+              {/* File Upload */}
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">첨부파일</label>
+                <input ref={fileInputRef} type="file" multiple onChange={handleFileSelect} className="hidden"
+                  accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.txt,.zip" />
+                <button type="button" onClick={() => fileInputRef.current?.click()}
+                  className="flex items-center gap-2 w-full rounded-lg border border-dashed border-slate-600 bg-slate-800/50 px-4 py-3 text-sm text-slate-400 hover:text-white hover:border-cyan-500 transition">
+                  <Paperclip className="h-4 w-4" />
+                  파일 첨부 (이미지, 문서 등)
+                </button>
+                {writeFiles.length > 0 && (
+                  <div className="mt-2 space-y-1">
+                    {writeFiles.map((file, i) => (
+                      <div key={i} className="flex items-center justify-between rounded-lg bg-slate-800 px-3 py-1.5">
+                        <div className="flex items-center gap-2 min-w-0">
+                          {file.type.startsWith('image/') ? (
+                            <ImageIcon className="h-3.5 w-3.5 text-cyan-400 shrink-0" />
+                          ) : (
+                            <FileText className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                          )}
+                          <span className="text-xs text-white truncate">{file.name}</span>
+                          <span className="text-xs text-slate-500 shrink-0">({formatFileSize(file.size)})</span>
+                        </div>
+                        <button onClick={() => removeFile(i)} className="text-slate-400 hover:text-red-400 shrink-0">
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               {writeCategory === 'QNA' && (
                 <div className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800 px-4 py-3">
                   <div>

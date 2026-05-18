@@ -15,7 +15,10 @@ export async function GET(
 
     const post = await prisma.board.findUnique({
       where: { id },
-      include: { author: { select: { name: true, email: true } } },
+      include: {
+        author: { select: { name: true, email: true } },
+        attachments: { orderBy: { createdAt: 'asc' } },
+      },
     });
 
     if (!post) {
@@ -47,6 +50,16 @@ export async function GET(
       reply: post.reply,
       contactEmail: post.contactEmail,
       userId: post.userId,
+      attachments: post.attachments.map(a => ({
+        id: a.id,
+        fileName: a.fileName,
+        originalName: a.originalName,
+        fileSize: a.fileSize,
+        mimeType: a.mimeType,
+        fileKey: a.fileKey,
+        isImage: a.isImage,
+        createdAt: a.createdAt.toISOString(),
+      })),
     });
   } catch (error) {
     console.error('Failed to fetch board post:', error);

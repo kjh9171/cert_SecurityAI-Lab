@@ -1,7 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Search, Plus, Eye, EyeOff, MessageSquare, User, Pin, Loader2, Mail, Key, Reply, Edit2, Trash2 } from 'lucide-react';
+import { useEffect, useState, useRef } from 'react';
+import { Search, Plus, Eye, EyeOff, MessageSquare, User, Pin, Loader2, Mail, Key, Reply, Edit2, Trash2, Paperclip, X, Image as ImageIcon, FileText, Download } from 'lucide-react';
+
+interface Attachment {
+  id: string;
+  fileName: string;
+  originalName: string;
+  fileSize: number;
+  mimeType: string;
+  fileKey: string;
+  isImage: boolean;
+  createdAt: string;
+}
 
 interface Post {
   id: string;
@@ -20,6 +31,7 @@ interface Post {
   contactEmail: string | null;
   publishStartAt: string | null;
   publishEndAt: string | null;
+  attachments: Attachment[];
 }
 
 export default function BoardsPage() {
@@ -32,6 +44,7 @@ export default function BoardsPage() {
   const [createCategory, setCreateCategory] = useState<'NOTICE' | 'FAQ' | 'QNA' | 'REVIEW'>('NOTICE');
   const [createPublishStartAt, setCreatePublishStartAt] = useState('');
   const [createPublishEndAt, setCreatePublishEndAt] = useState('');
+  const [createFiles, setCreateFiles] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('all');
   const [replyPost, setReplyPost] = useState<Post | null>(null);
@@ -45,6 +58,10 @@ export default function BoardsPage() {
   const [editPublishStartAt, setEditPublishStartAt] = useState('');
   const [editPublishEndAt, setEditPublishEndAt] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
+  const [viewPost, setViewPost] = useState<Post | null>(null);
+
+  const createFileRef = useRef<HTMLInputElement>(null);
+  const editFileRef = useRef<HTMLInputElement>(null);
 
   const tabs = [
     { id: 'all', label: '전체' },
@@ -55,9 +72,7 @@ export default function BoardsPage() {
     { id: 'REVIEW', label: '후기' },
   ];
 
-  useEffect(() => {
-    fetchPosts();
-  }, []);
+  useEffect(() => { fetchPosts(); }, []);
 
   const fetchPosts = async () => {
     try {
@@ -86,6 +101,43 @@ export default function BoardsPage() {
     }
     return matchesSearch && matchesCategory;
   });
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  };
+
+  const handleCreateFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      setCreateFiles(prev => [...prev, ...Array.from(e.target.files)]);
+    }
+  };
+
+  const removeCreateFile = (index: number) => {
+    setCreateFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const handleEditFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && editPost) {
+      const formData = new FormData();
+      Array.from(e.target.files).forEach(file => formData.append('files', file));
+      fetch(`/api/boards/attachments?boardId=${editPost.id}`, { method: 'POST', body: formData })
+        .then(() => fetchPosts());
+    }
+  };
+
+  const handleDeleteAttachment = async (postId: string, attachmentId: string) => {
+    if (!confirm('첨부파일을 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/boards/attachments?id=${attachmentId}`, { method: 'DELETE' });
+      if (res.ok) {
+        fetchPosts();
+      }
+    } catch (err) {
+      console.error('Failed to delete attachment:', err);
+    }
+  };
 
   const handleTogglePublic = async (postId: string) => {
     const post = posts.find(p => p.id === postId);
@@ -137,21 +189,20 @@ export default function BoardsPage() {
     if (!createTitle || !createContent) return;
     setSaving(true);
     try {
-      const res = await fetch('/api/admin/boards', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          title: createTitle, 
-          content: createContent, 
-          category: createCategory,
-          publishStartAt: createPublishStartAt || null,
-          publishEndAt: createPublishEndAt || null,
-        }),
-      });
+      const formData = new FormData();
+      formData.append('title', createTitle);
+      formData.append('content', createContent);
+      formData.append('category', createCategory);
+      if (createPublishStartAt) formData.append('publishStartAt', createPublishStartAt);
+      if (createPublishEndAt) formData.append('publishEndAt', createPublishEndAt);
+      createFiles.forEach(file => formData.append('files', file));
+
+      const res = await fetch('/api/admin/boards', { method: 'POST', body: formData });
       if (res.ok) {
         setShowCreateModal(false);
         setCreateTitle('');
         setCreateContent('');
+        setCreateFiles([]);
         setCreatePublishStartAt('');
         setCreatePublishEndAt('');
         fetchPosts();
@@ -170,10 +221,7 @@ export default function BoardsPage() {
       const res = await fetch(`/api/admin/boards/${replyPost.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          reply: replyText,
-          contactEmail: contactEmail || null,
-        }),
+        body: JSON.stringify({ reply: replyText, contactEmail: contactEmail || null }),
       });
       if (res.ok) {
         setReplyPost(null);
@@ -275,7 +323,6 @@ export default function BoardsPage() {
         </button>
       </div>
 
-      {/* Tabs */}
       <div className="flex gap-1 border-b border-slate-800 overflow-x-auto">
         {tabs.map((tab) => (
           <button
@@ -292,7 +339,6 @@ export default function BoardsPage() {
         ))}
       </div>
 
-      {/* Search */}
       <div className="relative max-w-md">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
         <input
@@ -304,7 +350,6 @@ export default function BoardsPage() {
         />
       </div>
 
-      {/* Posts Table */}
       <div className="rounded-xl border border-slate-800 bg-slate-900/50 overflow-hidden">
         <table className="w-full">
           <thead>
@@ -312,10 +357,10 @@ export default function BoardsPage() {
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">게시물</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">카테고리</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">작성자</th>
+              <th className="px-4 py-3 text-center text-xs font-medium text-slate-400 uppercase">첨부</th>
               <th className="px-4 py-3 text-center text-xs font-medium text-slate-400 uppercase">조회</th>
               <th className="px-4 py-3 text-center text-xs font-medium text-slate-400 uppercase">답변</th>
               <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">작성일</th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-slate-400 uppercase">기간</th>
               <th className="px-4 py-3 text-center text-xs font-medium text-slate-400 uppercase">상태</th>
               <th className="px-4 py-3 text-right text-xs font-medium text-slate-400 uppercase">작업</th>
             </tr>
@@ -324,15 +369,15 @@ export default function BoardsPage() {
             {filteredPosts.map((post) => (
               <tr key={post.id} className="hover:bg-slate-800/30">
                 <td className="px-4 py-4">
-                  <div className="flex items-center gap-2">
-                    {post.isPinned && (
-                      <Pin className="h-4 w-4 text-yellow-400" />
-                    )}
-                    <div>
-                      <p className="font-medium text-white">{post.title}</p>
-                      <p className="text-sm text-slate-500 line-clamp-1">{post.content}</p>
+                  <button onClick={() => setViewPost(post)} className="text-left">
+                    <div className="flex items-center gap-2">
+                      {post.isPinned && <Pin className="h-4 w-4 text-yellow-400" />}
+                      <div>
+                        <p className="font-medium text-white">{post.title}</p>
+                        <p className="text-sm text-slate-500 line-clamp-1">{post.content}</p>
+                      </div>
                     </div>
-                  </div>
+                  </button>
                 </td>
                 <td className="px-4 py-4">
                   <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getCategoryColor(post.category, post.title)}`}>
@@ -345,9 +390,16 @@ export default function BoardsPage() {
                     <span className="text-sm text-slate-300">{post.authorName}</span>
                   </div>
                 </td>
-                <td className="px-4 py-4 text-center text-sm text-slate-400">
-                  {post.viewCount}
+                <td className="px-4 py-4 text-center">
+                  {post.attachments && post.attachments.length > 0 ? (
+                    <span className="inline-flex items-center gap-1 text-sm text-slate-400">
+                      <Paperclip className="h-3.5 w-3.5" /> {post.attachments.length}
+                    </span>
+                  ) : (
+                    <span className="text-sm text-slate-600">-</span>
+                  )}
                 </td>
+                <td className="px-4 py-4 text-center text-sm text-slate-400">{post.viewCount}</td>
                 <td className="px-4 py-4 text-center text-sm text-slate-400">
                   <div className="flex items-center justify-center gap-1">
                     <MessageSquare className="h-3 w-3" />
@@ -359,60 +411,34 @@ export default function BoardsPage() {
                 </td>
                 <td className="px-4 py-4 text-center">
                   {post.reply ? (
-                    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-green-900/30 text-green-400">
-                      답변 완료
-                    </span>
+                    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-green-900/30 text-green-400">답변 완료</span>
                   ) : post.isPublic ? (
-                    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-green-900/30 text-green-400">
-                      공개
-                    </span>
+                    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-green-900/30 text-green-400">공개</span>
                   ) : (
-                    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-slate-700 text-slate-400">
-                      비공개
-                    </span>
+                    <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-slate-700 text-slate-400">비공개</span>
                   )}
                 </td>
                 <td className="px-4 py-4 text-right">
                   <div className="flex items-center justify-end gap-1">
-                    <button
-                      onClick={() => handleEdit(post)}
-                      className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-blue-400"
-                      title="수정"
-                    >
+                    <button onClick={() => setViewPost(post)} className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-white" title="보기">
+                      <Eye className="h-4 w-4" />
+                    </button>
+                    <button onClick={() => handleEdit(post)} className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-blue-400" title="수정">
                       <Edit2 className="h-4 w-4" />
                     </button>
                     {(post.category === 'QNA' || post.category === 'FAQ' || post.category === 'REVIEW') && (
-                      <button
-                        onClick={() => {
-                          setReplyPost(post);
-                          setReplyText(post.reply || '');
-                          setContactEmail(post.contactEmail || '');
-                        }}
-                        className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-cyan-400"
-                        title={post.reply ? '답변 수정' : '답변 작성'}
-                      >
+                      <button onClick={() => { setReplyPost(post); setReplyText(post.reply || ''); setContactEmail(post.contactEmail || ''); }}
+                        className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-cyan-400" title={post.reply ? '답변 수정' : '답변 작성'}>
                         <Reply className="h-4 w-4" />
                       </button>
                     )}
-                    <button
-                      onClick={() => handleTogglePin(post.id)}
-                      className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-yellow-400"
-                      title={post.isPinned ? '고정 해제' : '고정'}
-                    >
+                    <button onClick={() => handleTogglePin(post.id)} className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-yellow-400" title={post.isPinned ? '고정 해제' : '고정'}>
                       <Pin className={`h-4 w-4 ${post.isPinned ? 'fill-yellow-400' : ''}`} />
                     </button>
-                    <button
-                      onClick={() => handleTogglePublic(post.id)}
-                      className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-white"
-                      title={post.isPublic ? '비공개로 변경' : '공개로 변경'}
-                    >
+                    <button onClick={() => handleTogglePublic(post.id)} className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-white" title={post.isPublic ? '비공개로 변경' : '공개로 변경'}>
                       {post.isPublic ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                     </button>
-                    <button
-                      onClick={() => handleDelete(post.id)}
-                      className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-red-400"
-                      title="삭제"
-                    >
+                    <button onClick={() => handleDelete(post.id)} className="rounded-lg p-2 hover:bg-slate-800 text-slate-400 hover:text-red-400" title="삭제">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
@@ -423,25 +449,86 @@ export default function BoardsPage() {
         </table>
 
         {filteredPosts.length === 0 && (
-          <div className="py-12 text-center text-slate-500">
-            검색 결과가 없습니다
-          </div>
+          <div className="py-12 text-center text-slate-500">검색 결과가 없습니다</div>
         )}
       </div>
+
+      {/* View Post Modal */}
+      {viewPost && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="w-full max-w-2xl rounded-xl border border-slate-700 bg-slate-900 p-6 max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-white">{viewPost.title}</h2>
+              <button onClick={() => setViewPost(null)} className="text-slate-400 hover:text-white text-xl">✕</button>
+            </div>
+            <div className="flex items-center gap-3 text-xs text-slate-500 mb-4">
+              <span className="flex items-center gap-1"><User className="h-3 w-3" /> {viewPost.authorName}</span>
+              <span>{new Date(viewPost.createdAt).toLocaleString('ko-KR')}</span>
+              <span>조회 {viewPost.viewCount}</span>
+            </div>
+            <div className="rounded-lg bg-slate-800/30 p-4 mb-4">
+              <p className="text-sm text-slate-300 whitespace-pre-wrap">{viewPost.content}</p>
+            </div>
+
+            {viewPost.attachments && viewPost.attachments.length > 0 && (
+              <div className="mb-4">
+                <h4 className="text-sm font-medium text-slate-300 mb-2 flex items-center gap-1">
+                  <Paperclip className="h-4 w-4" /> 첨부파일 ({viewPost.attachments.length})
+                </h4>
+                <div className="space-y-2">
+                  {viewPost.attachments.map(att => (
+                    <div key={att.id} className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-800/50 px-3 py-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {att.isImage ? <ImageIcon className="h-4 w-4 text-cyan-400 shrink-0" /> : <FileText className="h-4 w-4 text-slate-400 shrink-0" />}
+                        <div className="min-w-0">
+                          <p className="text-sm text-white truncate">{att.originalName}</p>
+                          <p className="text-xs text-slate-500">{formatFileSize(att.fileSize)}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <a href={att.fileKey} download={att.originalName} className="p-1.5 rounded hover:bg-slate-700 text-slate-400 hover:text-white">
+                          <Download className="h-4 w-4" />
+                        </a>
+                        <button onClick={() => handleDeleteAttachment(viewPost.id, att.id)} className="p-1.5 rounded hover:bg-red-900/30 text-slate-400 hover:text-red-400">
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="grid grid-cols-2 gap-2 mt-3">
+                  {viewPost.attachments.filter(a => a.isImage).map(att => (
+                    <div key={att.id} className="rounded-lg overflow-hidden border border-slate-700">
+                      <img src={att.fileKey} alt={att.originalName} className="w-full h-32 object-cover" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {viewPost.reply && (
+              <div className="rounded-lg border border-cyan-900/30 bg-cyan-950/20 p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <Reply className="h-4 w-4 text-cyan-400" />
+                  <span className="text-sm font-semibold text-cyan-400">관리자 답변</span>
+                </div>
+                <p className="text-sm text-slate-300 whitespace-pre-wrap">{viewPost.reply}</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Create Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 p-6">
+          <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 p-6 max-h-[90vh] overflow-y-auto">
             <h2 className="text-lg font-bold text-white mb-4">새 게시물 작성</h2>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm text-slate-400 mb-1">카테고리</label>
-                <select
-                  value={createCategory}
-                  onChange={(e) => setCreateCategory(e.target.value as any)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
-                >
+                <select value={createCategory} onChange={(e) => setCreateCategory(e.target.value as any)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white">
                   <option value="NOTICE">공지사항</option>
                   <option value="FAQ">FAQ</option>
                   <option value="QNA">Q&A</option>
@@ -450,59 +537,60 @@ export default function BoardsPage() {
               </div>
               <div>
                 <label className="block text-sm text-slate-400 mb-1">제목</label>
-                <input
-                  type="text"
-                  value={createTitle}
-                  onChange={(e) => setCreateTitle(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
-                  placeholder="제목을 입력하세요"
-                />
+                <input type="text" value={createTitle} onChange={(e) => setCreateTitle(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" placeholder="제목을 입력하세요" />
               </div>
               <div>
                 <label className="block text-sm text-slate-400 mb-1">내용</label>
-                <textarea
-                  value={createContent}
-                  onChange={(e) => setCreateContent(e.target.value)}
-                  rows={6}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
-                  placeholder="내용을 입력하세요"
-                />
+                <textarea value={createContent} onChange={(e) => setCreateContent(e.target.value)} rows={6}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" placeholder="내용을 입력하세요" />
               </div>
+
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">첨부파일</label>
+                <input ref={createFileRef} type="file" multiple onChange={handleCreateFileSelect} className="hidden"
+                  accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.txt,.zip" />
+                <button type="button" onClick={() => createFileRef.current?.click()}
+                  className="flex items-center gap-2 w-full rounded-lg border border-dashed border-slate-600 bg-slate-800/50 px-4 py-3 text-sm text-slate-400 hover:text-white hover:border-cyan-500 transition">
+                  <Paperclip className="h-4 w-4" /> 파일 첨부
+                </button>
+                {createFiles.length > 0 && (
+                  <div className="mt-2 space-y-1">
+                    {createFiles.map((file, i) => (
+                      <div key={i} className="flex items-center justify-between rounded-lg bg-slate-800 px-3 py-1.5">
+                        <div className="flex items-center gap-2 min-w-0">
+                          {file.type.startsWith('image/') ? <ImageIcon className="h-3.5 w-3.5 text-cyan-400 shrink-0" /> : <FileText className="h-3.5 w-3.5 text-slate-400 shrink-0" />}
+                          <span className="text-xs text-white truncate">{file.name}</span>
+                          <span className="text-xs text-slate-500 shrink-0">({formatFileSize(file.size)})</span>
+                        </div>
+                        <button onClick={() => removeCreateFile(i)} className="text-slate-400 hover:text-red-400 shrink-0">
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm text-slate-400 mb-1">게시 시작일</label>
-                  <input
-                    type="date"
-                    value={createPublishStartAt}
-                    onChange={(e) => setCreatePublishStartAt(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
-                  />
+                  <input type="date" value={createPublishStartAt} onChange={(e) => setCreatePublishStartAt(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
                 </div>
                 <div>
                   <label className="block text-sm text-slate-400 mb-1">게시 종료일</label>
-                  <input
-                    type="date"
-                    value={createPublishEndAt}
-                    onChange={(e) => setCreatePublishEndAt(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
-                  />
+                  <input type="date" value={createPublishEndAt} onChange={(e) => setCreatePublishEndAt(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
                 </div>
               </div>
             </div>
             <div className="mt-6 flex justify-end gap-3">
-              <button
-                onClick={() => setShowCreateModal(false)}
-                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-400 hover:text-white"
-              >
-                취소
-              </button>
-              <button
-                onClick={handleCreate}
-                disabled={saving || !createTitle || !createContent}
-                className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
-              >
-                {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                작성 완료
+              <button onClick={() => setShowCreateModal(false)}
+                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-400 hover:text-white">취소</button>
+              <button onClick={handleCreate} disabled={saving || !createTitle || !createContent}
+                className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50">
+                {saving && <Loader2 className="h-4 w-4 animate-spin" />} 작성 완료
               </button>
             </div>
           </div>
@@ -512,7 +600,7 @@ export default function BoardsPage() {
       {/* Reply Modal */}
       {replyPost && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 p-6">
+          <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 p-6 max-h-[85vh] overflow-y-auto">
             <h2 className="text-lg font-bold text-white mb-1">문의 답변</h2>
             <p className="text-sm text-slate-400 mb-4">{replyPost.title}</p>
 
@@ -521,56 +609,55 @@ export default function BoardsPage() {
               <p className="text-sm text-slate-300 whitespace-pre-wrap">{replyPost.content}</p>
             </div>
 
+            {replyPost.attachments && replyPost.attachments.length > 0 && (
+              <div className="mb-4">
+                <h4 className="text-sm font-medium text-slate-300 mb-2 flex items-center gap-1">
+                  <Paperclip className="h-4 w-4" /> 첨부파일 ({replyPost.attachments.length})
+                </h4>
+                <div className="space-y-1">
+                  {replyPost.attachments.map(att => (
+                    <div key={att.id} className="flex items-center justify-between rounded-lg bg-slate-800/50 px-3 py-1.5">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {att.isImage ? <ImageIcon className="h-3.5 w-3.5 text-cyan-400 shrink-0" /> : <FileText className="h-3.5 w-3.5 text-slate-400 shrink-0" />}
+                        <span className="text-xs text-white truncate">{att.originalName}</span>
+                        <span className="text-xs text-slate-500 shrink-0">({formatFileSize(att.fileSize)})</span>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <a href={att.fileKey} download={att.originalName} className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-white">
+                          <Download className="h-3.5 w-3.5" />
+                        </a>
+                        <button onClick={() => handleDeleteAttachment(replyPost.id, att.id)} className="p-1 rounded hover:bg-red-900/30 text-slate-400 hover:text-red-400">
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="space-y-4">
               <div>
-                <label className="block text-sm text-slate-400 mb-1">
-                  답변 내용 <span className="text-red-400">*</span>
-                </label>
-                <textarea
-                  value={replyText}
-                  onChange={(e) => setReplyText(e.target.value)}
-                  rows={4}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
-                  placeholder="문의에 대한 답변을 입력하세요."
-                />
+                <label className="block text-sm text-slate-400 mb-1">답변 내용 <span className="text-red-400">*</span></label>
+                <textarea value={replyText} onChange={(e) => setReplyText(e.target.value)} rows={4}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" placeholder="문의에 대한 답변을 입력하세요." />
               </div>
               <div>
-                <label className="block text-sm text-slate-400 mb-1">
-                  연락처 이메일
-                </label>
+                <label className="block text-sm text-slate-400 mb-1">연락처 이메일</label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
-                  <input
-                    type="email"
-                    value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-800 pl-10 pr-3 py-2 text-sm text-white"
-                    placeholder="answer@company.com"
-                  />
+                  <input type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-800 pl-10 pr-3 py-2 text-sm text-white" placeholder="answer@company.com" />
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
-                  답변 관련 연락처 이메일을 입력하세요 (선택).
-                </p>
               </div>
             </div>
 
             <div className="mt-6 flex justify-end gap-3">
-              <button
-                onClick={() => setReplyPost(null)}
-                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-400 hover:text-white"
-              >
-                취소
-              </button>
-              <button
-                onClick={handleReplySubmit}
-                disabled={savingReply || !replyText}
-                className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
-              >
-                {savingReply ? (
-                  <><Loader2 className="h-4 w-4 animate-spin" /> 저장 중...</>
-                ) : (
-                  <><Reply className="h-4 w-4" /> 답변 등록</>
-                )}
+              <button onClick={() => setReplyPost(null)}
+                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-400 hover:text-white">취소</button>
+              <button onClick={handleReplySubmit} disabled={savingReply || !replyText}
+                className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50">
+                {savingReply ? <><Loader2 className="h-4 w-4 animate-spin" /> 저장 중...</> : <><Reply className="h-4 w-4" /> 답변 등록</>}
               </button>
             </div>
           </div>
@@ -580,16 +667,13 @@ export default function BoardsPage() {
       {/* Edit Modal */}
       {editPost && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-          <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 p-6">
+          <div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 p-6 max-h-[90vh] overflow-y-auto">
             <h2 className="text-lg font-bold text-white mb-4">게시글 수정</h2>
             <div className="space-y-4">
               <div>
                 <label className="block text-sm text-slate-400 mb-1">카테고리</label>
-                <select
-                  value={editCategory}
-                  onChange={(e) => setEditCategory(e.target.value as any)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
-                >
+                <select value={editCategory} onChange={(e) => setEditCategory(e.target.value as any)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white">
                   <option value="NOTICE">공지사항</option>
                   <option value="FAQ">FAQ</option>
                   <option value="QNA">Q&A</option>
@@ -598,59 +682,71 @@ export default function BoardsPage() {
               </div>
               <div>
                 <label className="block text-sm text-slate-400 mb-1">제목</label>
-                <input
-                  type="text"
-                  value={editTitle}
-                  onChange={(e) => setEditTitle(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
-                  placeholder="제목을 입력하세요"
-                />
+                <input type="text" value={editTitle} onChange={(e) => setEditTitle(e.target.value)}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" placeholder="제목을 입력하세요" />
               </div>
               <div>
                 <label className="block text-sm text-slate-400 mb-1">내용</label>
-                <textarea
-                  value={editContent}
-                  onChange={(e) => setEditContent(e.target.value)}
-                  rows={6}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
-                  placeholder="내용을 입력하세요"
-                />
+                <textarea value={editContent} onChange={(e) => setEditContent(e.target.value)} rows={6}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" placeholder="내용을 입력하세요" />
               </div>
+
+              {/* Existing attachments */}
+              {editPost.attachments && editPost.attachments.length > 0 && (
+                <div>
+                  <label className="block text-sm text-slate-400 mb-1">현재 첨부파일</label>
+                  <div className="space-y-1">
+                    {editPost.attachments.map(att => (
+                      <div key={att.id} className="flex items-center justify-between rounded-lg bg-slate-800 px-3 py-1.5">
+                        <div className="flex items-center gap-2 min-w-0">
+                          {att.isImage ? <ImageIcon className="h-3.5 w-3.5 text-cyan-400 shrink-0" /> : <FileText className="h-3.5 w-3.5 text-slate-400 shrink-0" />}
+                          <span className="text-xs text-white truncate">{att.originalName}</span>
+                          <span className="text-xs text-slate-500 shrink-0">({formatFileSize(att.fileSize)})</span>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <a href={att.fileKey} download={att.originalName} className="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-white">
+                            <Download className="h-3.5 w-3.5" />
+                          </a>
+                          <button onClick={() => handleDeleteAttachment(editPost.id, att.id)} className="p-1 rounded hover:bg-red-900/30 text-slate-400 hover:text-red-400">
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Add new attachments */}
+              <div>
+                <label className="block text-sm text-slate-400 mb-1">파일 추가</label>
+                <input ref={editFileRef} type="file" multiple onChange={handleEditFileSelect} className="hidden"
+                  accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.txt,.zip" />
+                <button type="button" onClick={() => editFileRef.current?.click()}
+                  className="flex items-center gap-2 w-full rounded-lg border border-dashed border-slate-600 bg-slate-800/50 px-4 py-3 text-sm text-slate-400 hover:text-white hover:border-cyan-500 transition">
+                  <Paperclip className="h-4 w-4" /> 파일 추가 첨부
+                </button>
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm text-slate-400 mb-1">게시 시작일</label>
-                  <input
-                    type="date"
-                    value={editPublishStartAt}
-                    onChange={(e) => setEditPublishStartAt(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
-                  />
+                  <input type="date" value={editPublishStartAt} onChange={(e) => setEditPublishStartAt(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
                 </div>
                 <div>
                   <label className="block text-sm text-slate-400 mb-1">게시 종료일</label>
-                  <input
-                    type="date"
-                    value={editPublishEndAt}
-                    onChange={(e) => setEditPublishEndAt(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white"
-                  />
+                  <input type="date" value={editPublishEndAt} onChange={(e) => setEditPublishEndAt(e.target.value)}
+                    className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
                 </div>
               </div>
             </div>
             <div className="mt-6 flex justify-end gap-3">
-              <button
-                onClick={() => setEditPost(null)}
-                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-400 hover:text-white"
-              >
-                취소
-              </button>
-              <button
-                onClick={handleEditSubmit}
-                disabled={savingEdit || !editTitle || !editContent}
-                className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50"
-              >
-                {savingEdit && <Loader2 className="h-4 w-4 animate-spin" />}
-                저장
+              <button onClick={() => setEditPost(null)}
+                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-400 hover:text-white">취소</button>
+              <button onClick={handleEditSubmit} disabled={savingEdit || !editTitle || !editContent}
+                className="flex items-center gap-2 rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500 disabled:opacity-50">
+                {savingEdit && <Loader2 className="h-4 w-4 animate-spin" />} 저장
               </button>
             </div>
           </div>

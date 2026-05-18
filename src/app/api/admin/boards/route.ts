@@ -16,6 +16,7 @@ export async function GET() {
       include: { 
         author: { select: { name: true, email: true } },
         comments: true,
+        attachments: { orderBy: { createdAt: 'asc' } },
       },
       orderBy: [{ isPinned: 'desc' }, { createdAt: 'desc' }],
       take: 100,
@@ -38,6 +39,16 @@ export async function GET() {
       publishEndAt: p.publishEndAt?.toISOString() || null,
       createdAt: p.createdAt.toISOString(),
       updatedAt: p.updatedAt.toISOString(),
+      attachments: p.attachments.map(a => ({
+        id: a.id,
+        fileName: a.fileName,
+        originalName: a.originalName,
+        fileSize: a.fileSize,
+        mimeType: a.mimeType,
+        fileKey: a.fileKey,
+        isImage: a.isImage,
+        createdAt: a.createdAt.toISOString(),
+      })),
     }));
 
     return NextResponse.json(formatted);
@@ -55,8 +66,30 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: '권한 없음' }, { status: 403 });
     }
 
-    const body = await request.json();
-    const { title, content, category, isPinned, isPublic, publishStartAt, publishEndAt } = body;
+    const contentType = request.headers.get('content-type') || '';
+    let title: string, content: string, category: string, isPinned: boolean, isPublic: boolean, publishStartAt: string | null, publishEndAt: string | null;
+    let files: File[] = [];
+
+    if (contentType.includes('multipart/form-data')) {
+      const formData = await request.formData();
+      title = formData.get('title') as string;
+      content = formData.get('content') as string;
+      category = (formData.get('category') as string) || 'NOTICE';
+      isPinned = formData.get('isPinned') === 'true';
+      isPublic = formData.get('isPublic') !== 'false';
+      publishStartAt = (formData.get('publishStartAt') as string) || null;
+      publishEndAt = (formData.get('publishEndAt') as string) || null;
+      files = (formData.getAll('files') as File[]).filter(f => f instanceof File);
+    } else {
+      const body = await request.json();
+      title = body.title;
+      content = body.content;
+      category = body.category;
+      isPinned = body.isPinned;
+      isPublic = body.isPublic;
+      publishStartAt = body.publishStartAt;
+      publishEndAt = body.publishEndAt;
+    }
 
     if (!title || !content) {
       return NextResponse.json({ error: '제목과 내용은 필수입니다' }, { status: 400 });
@@ -79,6 +112,35 @@ export async function POST(request: Request) {
           publishEndAt: publishEndAt ? new Date(publishEndAt) : null,
         },
       });
+
+      if (files.length > 0) {
+        const { mkdir, writeFile } = await import('fs/promises');
+        const { join } = await import('path');
+        const { randomUUID } = await import('crypto');
+
+        for (const file of files) {
+          const bytes = await file.arrayBuffer();
+          const buffer = Buffer.from(bytes);
+          const ext = file.name.split('.').pop() || '';
+          const fileName = `${randomUUID()}.${ext}`;
+          const uploadDir = join(process.cwd(), 'public', 'uploads', 'boards');
+          await mkdir(uploadDir, { recursive: true });
+          await writeFile(join(uploadDir, fileName), buffer);
+
+          await tx.boardAttachment.create({
+            data: {
+              boardId: newPost.id,
+              userId: session.user.id,
+              fileName,
+              originalName: file.name,
+              fileSize: file.size,
+              mimeType: file.type,
+              fileKey: `/uploads/boards/${fileName}`,
+              isImage: file.type.startsWith('image/'),
+            },
+          });
+        }
+      }
 
       // 공지사항인 경우 모든 사용자에게 알림 생성
       if (postCategory === 'NOTICE') {
