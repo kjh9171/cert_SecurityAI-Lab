@@ -12,6 +12,7 @@ import {
   CreditCard,
   Target,
   MessageSquare,
+  Activity,
   ChevronRight,
   LogOut,
   User
@@ -22,7 +23,9 @@ import NoticePopup from '@/components/dashboard/NoticePopup';
 
 const ALL_MENU_ITEMS = [
   { href: '/dashboard', label: '대시보드', icon: LayoutDashboard, pageKey: 'dashboard' },
-  { href: '/diagnose', label: '서버 진단', icon: Server, pageKey: 'diagnose' },
+  { href: '/assets', label: '자산 관리', icon: Server, pageKey: 'assets' },
+  { href: '/diagnose', label: '서버 진단', icon: Activity, pageKey: 'diagnose' },
+  { href: '/report', label: '보고서', icon: FileText, pageKey: 'report' },
   { href: '/gap-analysis', label: '갭 분석', icon: Target, pageKey: 'gap-analysis' },
   { href: '/operation-statement', label: '운영명세서', icon: Shield, pageKey: 'operation-statement' },
   { href: '/boards', label: '고객 센터', icon: MessageSquare, pageKey: 'boards' },
