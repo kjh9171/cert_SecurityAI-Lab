@@ -1,90 +1,76 @@
 'use client';
 
-import { CheckCircle, RefreshCw, Download, FileText } from 'lucide-react';
+import { CheckCircle, FileText, Download, RefreshCw } from 'lucide-react';
 import type { DiagnosisResult } from '@/types/diagnose';
 
 interface StepCompletionProps {
   result: DiagnosisResult;
-  assetTypeLabel: string;
-  osTypeLabel: string;
+  assetName?: string;
+  totalChecks?: number;
   onNewDiagnosis: () => void;
   onDownloadPdf: () => void;
   onViewReport: () => void;
 }
 
+const severityData = [
+  { label: '치명', key: 'critical' as const, bg: '#FCEBEB', color: '#A32D2D' },
+  { label: '높음', key: 'high' as const, bg: '#FAEEDA', color: '#854F0B' },
+  { label: '보통', key: 'medium' as const, bg: '#E6F1FB', color: '#185FA5' },
+  { label: '낮음', key: 'low' as const, bg: '#EAF3DE', color: '#3B6D11' },
+];
+
 export default function StepCompletion({
-  result,
-  assetTypeLabel,
-  osTypeLabel,
-  onNewDiagnosis,
-  onDownloadPdf,
-  onViewReport,
+  result, assetName, totalChecks,
+  onNewDiagnosis, onDownloadPdf, onViewReport,
 }: StepCompletionProps) {
-  const critical = result.executiveSummary?.critical || result.criticalCount || 0;
-  const high = result.executiveSummary?.high || result.highCount || 0;
-  const medium = result.executiveSummary?.medium || result.mediumCount || 0;
-  const low = result.executiveSummary?.low || result.lowCount || 0;
-  const complianceScore = result.executiveSummary?.complianceScore || result.complianceScore || 0;
+  const summary = result.executiveSummary;
+
+  const getCount = (key: string) => {
+    if (key === 'critical') return summary?.critical ?? result.criticalCount ?? 0;
+    if (key === 'high') return summary?.high ?? result.highCount ?? 0;
+    if (key === 'medium') return summary?.medium ?? result.mediumCount ?? 0;
+    if (key === 'low') return summary?.low ?? result.lowCount ?? 0;
+    return 0;
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-900/30">
-            <CheckCircle className="h-6 w-6 text-green-400" />
-          </div>
-          <div>
-            <h2 className="text-lg font-semibold text-white">분석 완료</h2>
-            <p className="text-sm text-slate-500">
-              {assetTypeLabel} · {osTypeLabel}
-            </p>
-          </div>
-        </div>
+    <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-8 text-center">
+      <CheckCircle className="h-10 w-10 text-green-500 mx-auto mb-4" />
+      <h2 className="text-xl font-semibold text-white mb-2">분석 완료</h2>
+      <p className="text-sm text-slate-400 mb-6">
+        {assetName || '자산'} · {totalChecks || summary?.totalVulns || 0}개 항목 점검 완료
+      </p>
+
+      <div className="flex justify-center gap-3 mb-8">
+        {severityData.map(({ label, key, bg, color }) => {
+          const count = getCount(key);
+          return (
+            <div key={label} className="px-4 py-3 rounded-lg text-center min-w-[72px]" style={{ background: bg }}>
+              <div className="text-lg font-bold" style={{ color }}>{count}</div>
+              <div className="text-xs" style={{ color }}>{label}</div>
+            </div>
+          );
+        })}
       </div>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-6">
-        <div className="grid gap-4 md:grid-cols-5 mb-6">
-          <div className="rounded-xl border border-red-900/50 bg-red-950/20 p-4">
-            <p className="text-sm font-medium text-red-400 mb-1">CRITICAL</p>
-            <p className="text-2xl font-bold text-red-400">{critical}</p>
-          </div>
-          <div className="rounded-xl border border-orange-900/50 bg-orange-950/20 p-4">
-            <p className="text-sm font-medium text-orange-400 mb-1">HIGH</p>
-            <p className="text-2xl font-bold text-orange-400">{high}</p>
-          </div>
-          <div className="rounded-xl border border-yellow-900/50 bg-yellow-950/20 p-4">
-            <p className="text-sm font-medium text-yellow-400 mb-1">MEDIUM</p>
-            <p className="text-2xl font-bold text-yellow-400">{medium}</p>
-          </div>
-          <div className="rounded-xl border border-slate-700 bg-slate-800/50 p-4">
-            <p className="text-sm font-medium text-slate-400 mb-1">LOW</p>
-            <p className="text-2xl font-bold text-slate-300">{low}</p>
-          </div>
-          <div className="rounded-xl border border-green-900/50 bg-green-950/20 p-4">
-            <p className="text-sm font-medium text-green-400 mb-1">준수율</p>
-            <p className="text-2xl font-bold text-green-400">{complianceScore}%</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex gap-4">
+      <div className="flex gap-3 justify-center">
         <button
-          onClick={onNewDiagnosis}
-          className="flex items-center gap-2 border border-slate-700 hover:border-cyan-500 text-slate-300 hover:text-white px-4 py-2 rounded-lg transition-colors"
+          onClick={onViewReport}
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-medium transition-colors"
         >
-          <RefreshCw className="h-4 w-4" /> 새로운 진단
+          <FileText size={14} /> 상세 보고서 보기
         </button>
         <button
           onClick={onDownloadPdf}
-          className="flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2 rounded-lg transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-slate-600 hover:border-cyan-500 text-slate-300 hover:text-white text-sm transition-colors"
         >
-          <Download className="h-4 w-4" /> PDF 보고서 다운로드
+          <Download size={14} /> PDF
         </button>
         <button
-          onClick={onViewReport}
-          className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-white px-4 py-2 rounded-lg transition-colors"
+          onClick={onNewDiagnosis}
+          className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-slate-600 hover:border-cyan-500 text-slate-300 hover:text-white text-sm transition-colors"
         >
-          <FileText className="h-4 w-4" /> 상세 보고서 보기
+          <RefreshCw size={14} /> 새 진단
         </button>
       </div>
     </div>
