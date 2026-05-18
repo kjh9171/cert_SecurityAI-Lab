@@ -5,32 +5,27 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
-  Shield, 
-  LayoutDashboard, 
-  Server, 
-  FileText, 
-  CreditCard,
-  Target,
-  MessageSquare,
-  Activity,
-  ChevronRight,
-  LogOut,
-  User,
-  Settings,
+  Shield, Crown, LayoutDashboard, Server, FileText, CreditCard,
+  Target, MessageSquare, Activity, ChevronRight, LogOut, User, Settings,
+  Lock, Unlock,
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import NoticePopup from '@/components/dashboard/NoticePopup';
+import { hasFeature, PLAN_LABELS } from '@/lib/plan-features';
+import type { PlanType } from '@/lib/plan-features';
+
+type PlanFeatureKey = 'maxDiagnosisPerMonth' | 'maxAssets' | 'aiAnalysis' | 'zeroDayScanning' | 'pdfDownload' | 'apiAccess' | 'prioritySupport' | 'advancedReports' | 'gapAnalysis' | 'operationStatement';
 
 const ALL_MENU_ITEMS = [
-  { href: '/dashboard', label: '대시보드', icon: LayoutDashboard, pageKey: 'dashboard' },
-  { href: '/assets', label: '자산 관리', icon: Server, pageKey: 'assets' },
-  { href: '/diagnose', label: '서버 진단', icon: Activity, pageKey: 'diagnose' },
-  { href: '/report', label: '보고서', icon: FileText, pageKey: 'report' },
-  { href: '/gap-analysis', label: '갭 분석', icon: Target, pageKey: 'gap-analysis' },
-  { href: '/operation-statement', label: '운영명세서', icon: Shield, pageKey: 'operation-statement' },
-  { href: '/boards', label: '고객 센터', icon: MessageSquare, pageKey: 'boards' },
-  { href: '/billing', label: '빌링 & 플랜', icon: CreditCard, pageKey: 'billing' },
+  { href: '/dashboard', label: '대시보드', icon: LayoutDashboard, pageKey: 'dashboard', requiredFeature: null as PlanFeatureKey | null },
+  { href: '/assets', label: '자산 관리', icon: Server, pageKey: 'assets', requiredFeature: null },
+  { href: '/diagnose', label: '서버 진단', icon: Activity, pageKey: 'diagnose', requiredFeature: null },
+  { href: '/report', label: '보고서', icon: FileText, pageKey: 'report', requiredFeature: null },
+  { href: '/gap-analysis', label: '갭 분석', icon: Target, pageKey: 'gap-analysis', requiredFeature: 'gapAnalysis' as PlanFeatureKey },
+  { href: '/operation-statement', label: '운영명세서', icon: Shield, pageKey: 'operation-statement', requiredFeature: 'operationStatement' as PlanFeatureKey },
+  { href: '/boards', label: '고객 센터', icon: MessageSquare, pageKey: 'boards', requiredFeature: null },
+  { href: '/billing', label: '빌링 & 플랜', icon: CreditCard, pageKey: 'billing', requiredFeature: null },
 ];
 
 export default function DashboardLayout({
@@ -89,9 +84,14 @@ export default function DashboardLayout({
     );
   }
 
+  const userPlan = (session?.user as any)?.plan || 'FREE';
+  const userRole = (session?.user as any)?.role || 'USER';
+
   const menuItems = ALL_MENU_ITEMS.filter(item => {
     const hasAccess = permissions[item.pageKey] !== false;
-    return hasAccess;
+    if (!hasAccess) return false;
+    if (item.requiredFeature && !hasFeature(userPlan, item.requiredFeature)) return false;
+    return true;
   });
 
   const currentPageKey = ALL_MENU_ITEMS.find(item => item.href === pathname)?.pageKey;
@@ -146,7 +146,7 @@ export default function DashboardLayout({
         </nav>
 
         <div className="absolute bottom-0 w-full border-t border-slate-800 p-4">
-          <div className="flex items-center gap-3 mb-4">
+          <div className="flex items-center gap-3 mb-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-900/50">
               <User className="h-5 w-5 text-cyan-400" />
             </div>
@@ -155,21 +155,23 @@ export default function DashboardLayout({
               <p className="truncate text-xs text-slate-500">{session.user?.email}</p>
             </div>
           </div>
-          {((session.user as any)?.role === 'ADMIN' || (session.user as any)?.role === 'SUPER_ADMIN') && (
-            <Link
-              href="/admin"
-              className="flex w-full items-center gap-3 rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-purple-900/30 hover:text-purple-400 transition-colors mb-1"
-            >
-              <Settings className="h-5 w-5" />
-              관리자
+          <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium border mb-2 ${
+            userPlan === 'PREMIUM' ? 'bg-yellow-900/30 text-yellow-400 border-yellow-800' :
+            userPlan === 'STANDARD' ? 'bg-cyan-900/30 text-cyan-400 border-cyan-800' :
+            'bg-slate-800 text-slate-400 border-slate-700'
+          }`}>
+            {userPlan === 'PREMIUM' && <Crown className="h-3 w-3" />}
+            {PLAN_LABELS[userPlan as PlanType] || userPlan}
+          </div>
+          {(userRole === 'ADMIN' || userRole === 'SUPER_ADMIN') && (
+            <Link href="/admin"
+              className="flex w-full items-center gap-3 rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-purple-900/30 hover:text-purple-400 transition-colors mb-1 mt-2">
+              <Settings className="h-5 w-5" /> 관리자
             </Link>
           )}
-          <button
-            onClick={() => signOut({ callbackUrl: '/' })}
-            className="flex w-full items-center gap-3 rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
-          >
-            <LogOut className="h-5 w-5" />
-            로그아웃
+          <button onClick={() => signOut({ callbackUrl: '/' })}
+            className="flex w-full items-center gap-3 rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-slate-800 hover:text-white transition-colors">
+            <LogOut className="h-5 w-5" /> 로그아웃
           </button>
         </div>
       </aside>
@@ -190,10 +192,15 @@ export default function DashboardLayout({
                 </>
               )}
             </div>
-            <div className="flex items-center gap-4">
-              <span className="text-sm text-slate-400">
-                플랜: <span className="text-cyan-400 font-medium">{(session.user as any)?.plan || 'FREE'}</span>
-              </span>
+            <div className="flex items-center gap-3">
+              <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium border ${
+                userPlan === 'PREMIUM' ? 'bg-yellow-900/30 text-yellow-400 border-yellow-800' :
+                userPlan === 'STANDARD' ? 'bg-cyan-900/30 text-cyan-400 border-cyan-800' :
+                'bg-slate-800 text-slate-400 border-slate-700'
+              }`}>
+                {userPlan === 'PREMIUM' && <Crown className="h-3 w-3" />}
+                {PLAN_LABELS[userPlan as PlanType] || userPlan}
+              </div>
             </div>
           </div>
         </header>
