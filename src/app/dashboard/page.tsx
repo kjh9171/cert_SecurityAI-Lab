@@ -7,6 +7,7 @@ import {
   Shield, Plus, Copy, BarChart2, List, ClipboardList,
   ChevronDown, ChevronUp, FileDown, Users, Settings, LogOut,
   UserPlus, UserCheck, UserX, Search, Edit, TrendingUp,
+  Crown, Lock, CreditCard, Star, Zap,
 } from "lucide-react";
 import {
   BarChart, Bar, PieChart, Pie, Cell,
@@ -14,6 +15,8 @@ import {
   AreaChart, Area,
 } from "recharts";
 import { signOut, useSession } from "next-auth/react";
+import { PLAN_FEATURES, PLAN_LABELS, PLAN_PRICES, hasFeature, canUseFeature } from "@/lib/plan-features";
+import type { PlanType } from "@/lib/plan-features";
 
 const SEV = {
   CRITICAL: { label: "치명", color: "#E24B4A", light: "#FCEBEB", dark: "#A32D2D" },
@@ -192,9 +195,9 @@ export default function App() {
   const [opState, setOpState] = useState(() => buildInitialOpState());
 
   const userRole = (session?.user as any)?.role || 'USER';
-  const userPlan = (session?.user as any)?.plan || 'FREE';
+  const userPlan = ((session?.user as any)?.plan || 'FREE') as PlanType;
 
-  useEffect(() => { if (userRole === 'ADMIN') setIsAdmin(true); }, [userRole]);
+  useEffect(() => { if (userRole === 'ADMIN' || userRole === 'SUPER_ADMIN') setIsAdmin(true); }, [userRole]);
   useEffect(() => {
     if (!analyzing) return;
     const timer = setInterval(() => {
@@ -215,11 +218,11 @@ export default function App() {
   const handleUpload = () => { setDiagStep(3); setProgress(0); setAnalyzing(true); };
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", fontFamily: "var(--font-sans)", fontSize: "13px" }}>
+    <div style={{ display: "flex", minHeight: "100vh", fontFamily: "var(--font-sans)", fontSize: "14px" }}>
       <Sidebar page={page} setPage={(p) => { setPage(p); if (p === "diagnosis") setDiagStep(0); }}
         isAdmin={isAdmin} setIsAdmin={setIsAdmin} userPlan={userPlan}
         userName={session?.user?.name || "사용자"} onLogout={() => signOut({ callbackUrl: '/' })} />
-      <main style={{ flex: 1, background: "var(--color-background-tertiary)", padding: "20px", overflow: "auto", minWidth: 0 }}>
+      <main style={{ flex: 1, background: "var(--color-background-tertiary)", padding: "24px", overflow: "auto", minWidth: 0 }}>
         {isAdmin ? (
           <>
             {page === "admin-dashboard" && <AdminDashboardPage />}
@@ -229,21 +232,23 @@ export default function App() {
           </>
         ) : (
           <>
-            {page === "dashboard" && <DashboardPage startDiagnosis={startDiagnosis} setPage={setPage} />}
-            {page === "assets" && <AssetsPage startDiagnosis={startDiagnosis} />}
+            {page === "dashboard" && <DashboardPage startDiagnosis={startDiagnosis} setPage={setPage} userPlan={userPlan} />}
+            {page === "assets" && <AssetsPage startDiagnosis={startDiagnosis} userPlan={userPlan} />}
             {page === "diagnosis" && (
               <DiagnosisPage step={diagStep} setStep={setDiagStep} asset={selectedAsset}
                 setAsset={setSelectedAsset} onUpload={handleUpload} analyzing={analyzing}
-                progress={progress} setPage={setPage} />
+                progress={progress} setPage={setPage} userPlan={userPlan} />
             )}
-            {page === "operations" && <OperationsPage opState={opState} updateOp={updateOp} />}
-            {page === "report" && <ReportPage />}
+            {page === "operations" && <OperationsPage opState={opState} updateOp={updateOp} userPlan={userPlan} />}
+            {page === "report" && <ReportPage userPlan={userPlan} />}
+            {page === "billing" && <BillingPage userPlan={userPlan} />}
           </>
         )}
       </main>
     </div>
   );
 }
+
 
 function Sidebar({ page, setPage, isAdmin, setIsAdmin, userPlan, userName, onLogout }: {
   page: string; setPage: (p: string) => void; isAdmin: boolean; setIsAdmin: (v: boolean) => void;
@@ -255,6 +260,7 @@ function Sidebar({ page, setPage, isAdmin, setIsAdmin, userPlan, userName, onLog
     { id: "diagnosis", Icon: Activity, label: "서버 진단" },
     { id: "operations", Icon: ClipboardList, label: "운영명세서" },
     { id: "report", Icon: FileText, label: "보고서" },
+    { id: "billing", Icon: CreditCard, label: "요금제" },
   ];
   const ADMIN_NAV = [
     { id: "admin-dashboard", Icon: LayoutDashboard, label: "관리 대시보드" },
@@ -264,15 +270,18 @@ function Sidebar({ page, setPage, isAdmin, setIsAdmin, userPlan, userName, onLog
   ];
   const NAV = isAdmin ? ADMIN_NAV : USER_NAV;
 
+  const planColor = userPlan === "PREMIUM" ? "#F59E0B" : userPlan === "STANDARD" ? "#3B82F6" : "#9CA3AF";
+  const planBg = userPlan === "PREMIUM" ? "#FEF3C7" : userPlan === "STANDARD" ? "#DBEAFE" : "#F3F4F6";
+
   return (
-    <nav style={{ width: "200px", flexShrink: 0, background: "var(--color-background-primary)",
+    <nav style={{ width: "220px", flexShrink: 0, background: "var(--color-background-primary)",
       borderRight: "0.5px solid var(--color-border-tertiary)", display: "flex", flexDirection: "column" }}>
-      <div style={{ padding: "14px 16px", borderBottom: "0.5px solid var(--color-border-tertiary)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <Shield size={18} style={{ color: "var(--color-text-info)", flexShrink: 0 }} />
+      <div style={{ padding: "16px 18px", borderBottom: "0.5px solid var(--color-border-tertiary)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <Shield size={20} style={{ color: "var(--color-text-info)", flexShrink: 0 }} />
           <div>
-            <div style={{ fontWeight: 500, fontSize: "13px" }}>CERT Security Lab</div>
-            <div style={{ fontSize: "10px", color: "var(--color-text-tertiary)" }}>SecuAudit v2.0</div>
+            <div style={{ fontWeight: 600, fontSize: "15px" }}>CERT Security Lab</div>
+            <div style={{ fontSize: "11px", color: "var(--color-text-tertiary)" }}>SecuAudit v2.0</div>
           </div>
         </div>
       </div>
@@ -280,55 +289,57 @@ function Sidebar({ page, setPage, isAdmin, setIsAdmin, userPlan, userName, onLog
         const active = page === id;
         return (
           <button key={id} onClick={() => setPage(id)}
-            style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 16px",
+            style={{ display: "flex", alignItems: "center", gap: "10px", padding: "12px 18px",
               border: "none",
-              borderLeft: `2px solid ${active ? "var(--color-border-info)" : "transparent"}`,
+              borderLeft: `3px solid ${active ? "var(--color-border-info)" : "transparent"}`,
               background: active ? "var(--color-background-info)" : "transparent",
               color: active ? "var(--color-text-info)" : "var(--color-text-secondary)",
-              cursor: "pointer", fontSize: "13px", fontWeight: active ? 500 : 400,
+              cursor: "pointer", fontSize: "14px", fontWeight: active ? 600 : 400,
               width: "100%", textAlign: "left" }}>
-            <Icon size={14} />{label}
+            <Icon size={16} />{label}
           </button>
         );
       })}
       <div style={{ marginTop: "auto", borderTop: "0.5px solid var(--color-border-tertiary)" }}>
         {isAdmin && (
           <button onClick={() => setIsAdmin(false)}
-            style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 16px",
+            style={{ display: "flex", alignItems: "center", gap: "10px", padding: "12px 18px",
               border: "none", background: "transparent", color: "var(--color-text-secondary)",
-              cursor: "pointer", fontSize: "12px", width: "100%", textAlign: "left" }}>
-            <Shield size={14} />사용자 화면
+              cursor: "pointer", fontSize: "13px", width: "100%", textAlign: "left" }}>
+            <Shield size={16} />사용자 화면
           </button>
         )}
-        <div style={{ padding: "12px 16px", fontSize: "11px", color: "var(--color-text-tertiary)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "4px" }}>
-            <div style={{ width: "24px", height: "24px", borderRadius: "50%",
+        <div style={{ padding: "14px 18px", fontSize: "13px", color: "var(--color-text-tertiary)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+            <div style={{ width: "28px", height: "28px", borderRadius: "50%",
               background: "var(--color-background-info)", display: "flex",
               alignItems: "center", justifyContent: "center" }}>
-              <span style={{ fontSize: "10px", color: "var(--color-text-info)", fontWeight: 500 }}>
+              <span style={{ fontSize: "12px", color: "var(--color-text-info)", fontWeight: 600 }}>
                 {userName.charAt(0)}
               </span>
             </div>
-            <span style={{ fontSize: "11px", fontWeight: 500, color: "var(--color-text-primary)" }}>
+            <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--color-text-primary)" }}>
               {userName}
             </span>
           </div>
-          <div>플랜: {userPlan}</div>
+          <div style={{ display: "inline-block", padding: "3px 10px", borderRadius: "12px", background: planBg, color: planColor, fontSize: "12px", fontWeight: 600 }}>
+            {userPlan === "PREMIUM" && <Crown size={12} style={{ display: "inline", verticalAlign: "middle", marginRight: 3 }} />}
+            {PLAN_LABELS[userPlan as PlanType] || userPlan}
+          </div>
         </div>
         <button onClick={onLogout}
-          style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 16px",
+          style={{ display: "flex", alignItems: "center", gap: "10px", padding: "12px 18px",
             border: "none", borderTop: "0.5px solid var(--color-border-tertiary)",
             background: "transparent", color: "var(--color-text-secondary)",
-            cursor: "pointer", fontSize: "12px", width: "100%", textAlign: "left" }}>
-          <LogOut size={14} /> 로그아웃
+            cursor: "pointer", fontSize: "13px", width: "100%", textAlign: "left" }}>
+          <LogOut size={16} /> 로그아웃
         </button>
       </div>
     </nav>
   );
 }
 
-
-function DashboardPage({ startDiagnosis, setPage }: { startDiagnosis: (a: typeof ASSETS_DATA[0]) => void; setPage: (p: string) => void }) {
+function DashboardPage({ startDiagnosis, setPage, userPlan }: { startDiagnosis: (a: typeof ASSETS_DATA[0]) => void; setPage: (p: string) => void; userPlan: PlanType }) {
   const kpis = [
     { label: "등록 자산", value: "3", sub: "서버 3대", color: "var(--color-text-primary)" },
     { label: "이번 달 진단", value: "5", sub: "전월 대비 +2", color: "var(--color-text-success)" },
@@ -337,43 +348,43 @@ function DashboardPage({ startDiagnosis, setPage }: { startDiagnosis: (a: typeof
   ];
   return (
     <div>
-      <h2 style={{ margin: "0 0 18px", fontWeight: 500, fontSize: "18px" }}>대시보드</h2>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "10px", marginBottom: "16px" }}>
+      <h2 style={{ margin: "0 0 20px", fontWeight: 600, fontSize: "22px" }}>대시보드</h2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "14px", marginBottom: "20px" }}>
         {kpis.map((k) => (
-          <div key={k.label} style={{ background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", padding: "14px" }}>
-            <div style={{ fontSize: "11px", color: "var(--color-text-secondary)", marginBottom: "4px" }}>{k.label}</div>
-            <div style={{ fontSize: "22px", fontWeight: 500, color: k.color }}>{k.value}</div>
-            <div style={{ fontSize: "10px", color: "var(--color-text-tertiary)", marginTop: "2px" }}>{k.sub}</div>
+          <div key={k.label} style={{ background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", padding: "18px" }}>
+            <div style={{ fontSize: "13px", color: "var(--color-text-secondary)", marginBottom: "6px" }}>{k.label}</div>
+            <div style={{ fontSize: "28px", fontWeight: 600, color: k.color }}>{k.value}</div>
+            <div style={{ fontSize: "12px", color: "var(--color-text-tertiary)", marginTop: "4px" }}>{k.sub}</div>
           </div>
         ))}
       </div>
-      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "14px 16px", marginBottom: "12px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
-          <div style={{ fontWeight: 500 }}>자산 진단 현황</div>
-          <button onClick={() => setPage("assets")} style={{ fontSize: "11px", border: "none", background: "none", color: "var(--color-text-info)", cursor: "pointer" }}>전체 보기</button>
+      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px 20px", marginBottom: "16px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
+          <div style={{ fontWeight: 600, fontSize: "16px" }}>자산 진단 현황</div>
+          <button onClick={() => setPage("assets")} style={{ fontSize: "13px", border: "none", background: "none", color: "var(--color-text-info)", cursor: "pointer" }}>전체 보기</button>
         </div>
         {ASSETS_DATA.map((a) => (
-          <div key={a.id} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "8px 0", borderTop: "0.5px solid var(--color-border-tertiary)" }}>
-            <Server size={13} style={{ color: "var(--color-text-secondary)", flexShrink: 0 }} />
+          <div key={a.id} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 0", borderTop: "0.5px solid var(--color-border-tertiary)" }}>
+            <Server size={16} style={{ color: "var(--color-text-secondary)", flexShrink: 0 }} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 500, fontSize: "12px" }}>{a.name}</div>
-              <div style={{ fontSize: "10px", color: "var(--color-text-secondary)" }}>{a.os} · {a.ip}</div>
+              <div style={{ fontWeight: 600, fontSize: "14px" }}>{a.name}</div>
+              <div style={{ fontSize: "12px", color: "var(--color-text-secondary)" }}>{a.os} · {a.ip}</div>
             </div>
             {a.status === "done" ? (
               <>
-                <div style={{ fontWeight: 500, color: scoreColor(a.score), fontSize: "15px", minWidth: "34px", textAlign: "right" }}>{a.score}</div>
+                <div style={{ fontWeight: 600, color: scoreColor(a.score), fontSize: "18px", minWidth: "40px", textAlign: "right" }}>{a.score}</div>
                 <SevBadges a={a} />
-                <button onClick={() => startDiagnosis(a)} style={{ fontSize: "10px", padding: "2px 7px", border: "0.5px solid var(--color-border-secondary)", borderRadius: "var(--border-radius-md)", background: "transparent", color: "var(--color-text-secondary)", cursor: "pointer" }}>재진단</button>
+                <button onClick={() => startDiagnosis(a)} style={{ fontSize: "12px", padding: "4px 10px", border: "0.5px solid var(--color-border-secondary)", borderRadius: "var(--border-radius-md)", background: "transparent", color: "var(--color-text-secondary)", cursor: "pointer" }}>재진단</button>
               </>
             ) : (
-              <button onClick={() => startDiagnosis(a)} style={{ fontSize: "11px", padding: "3px 9px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontWeight: 500 }}>진단 시작</button>
+              <button onClick={() => startDiagnosis(a)} style={{ fontSize: "13px", padding: "5px 12px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontWeight: 600 }}>진단 시작</button>
             )}
           </div>
         ))}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
         <QuickCard Icon={Activity} title="서버 진단 시작" desc="스크립트 다운로드 → 업로드" onClick={() => setPage("diagnosis")} />
-        <QuickCard Icon={ClipboardList} title="운영명세서 작성" desc="ISMS-P 통제항목 온라인 입력" onClick={() => setPage("operations")} />
+        <QuickCard Icon={ClipboardList} title="운영명세서 작성" desc="ISMS-P 통제항목 온라인 입력" onClick={() => hasFeature(userPlan, "operationStatement") ? setPage("operations") : alert("운영명세서는 Standard 플랜 이상에서 사용 가능합니다.")} />
       </div>
     </div>
   );
@@ -381,11 +392,11 @@ function DashboardPage({ startDiagnosis, setPage }: { startDiagnosis: (a: typeof
 
 function QuickCard({ Icon, title, desc, onClick }: { Icon: any; title: string; desc: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "12px 14px", background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", cursor: "pointer", textAlign: "left", width: "100%" }}>
-      <div style={{ padding: "7px", background: "var(--color-background-info)", borderRadius: "8px", color: "var(--color-text-info)", flexShrink: 0 }}><Icon size={15} /></div>
+    <button onClick={onClick} style={{ display: "flex", alignItems: "center", gap: "14px", padding: "16px 18px", background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", cursor: "pointer", textAlign: "left", width: "100%" }}>
+      <div style={{ padding: "10px", background: "var(--color-background-info)", borderRadius: "10px", color: "var(--color-text-info)", flexShrink: 0 }}><Icon size={18} /></div>
       <div>
-        <div style={{ fontWeight: 500, fontSize: "12px", marginBottom: "2px" }}>{title}</div>
-        <div style={{ fontSize: "10px", color: "var(--color-text-secondary)" }}>{desc}</div>
+        <div style={{ fontWeight: 600, fontSize: "14px", marginBottom: "3px" }}>{title}</div>
+        <div style={{ fontSize: "12px", color: "var(--color-text-secondary)" }}>{desc}</div>
       </div>
     </button>
   );
@@ -393,25 +404,28 @@ function QuickCard({ Icon, title, desc, onClick }: { Icon: any; title: string; d
 
 function SevBadges({ a }: { a: { critical: number; high: number; medium: number } }) {
   return (
-    <div style={{ display: "flex", gap: "4px" }}>
-      {a.critical > 0 && <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "3px", background: "#FCEBEB", color: "#A32D2D", fontWeight: 500 }}>C:{a.critical}</span>}
-      {a.high > 0 && <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "3px", background: "#FAEEDA", color: "#854F0B", fontWeight: 500 }}>H:{a.high}</span>}
-      {a.medium > 0 && <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "3px", background: "#E6F1FB", color: "#185FA5", fontWeight: 500 }}>M:{a.medium}</span>}
+    <div style={{ display: "flex", gap: "6px" }}>
+      {a.critical > 0 && <span style={{ fontSize: "12px", padding: "2px 7px", borderRadius: "4px", background: "#FCEBEB", color: "#A32D2D", fontWeight: 600 }}>C:{a.critical}</span>}
+      {a.high > 0 && <span style={{ fontSize: "12px", padding: "2px 7px", borderRadius: "4px", background: "#FAEEDA", color: "#854F0B", fontWeight: 600 }}>H:{a.high}</span>}
+      {a.medium > 0 && <span style={{ fontSize: "12px", padding: "2px 7px", borderRadius: "4px", background: "#E6F1FB", color: "#185FA5", fontWeight: 600 }}>M:{a.medium}</span>}
     </div>
   );
 }
 
-function AssetsPage({ startDiagnosis }: { startDiagnosis: (a: typeof ASSETS_DATA[0]) => void }) {
+
+function AssetsPage({ startDiagnosis, userPlan }: { startDiagnosis: (a: typeof ASSETS_DATA[0]) => void; userPlan: PlanType }) {
   const [showAdd, setShowAdd] = useState(false);
+  const canAdd = PLAN_FEATURES[userPlan].maxAssets === Infinity || ASSETS_DATA.length < PLAN_FEATURES[userPlan].maxAssets;
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
-        <h2 style={{ margin: 0, fontWeight: 500, fontSize: "18px" }}>자산 관리</h2>
-        <button onClick={() => setShowAdd(true)} style={{ display: "flex", alignItems: "center", gap: "5px", padding: "6px 12px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontWeight: 500, fontSize: "12px" }}>
-          <Plus size={13} /> 자산 추가
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+        <h2 style={{ margin: 0, fontWeight: 600, fontSize: "22px" }}>자산 관리</h2>
+        <button onClick={() => canAdd ? setShowAdd(true) : alert(`자산 추가 한도(${PLAN_FEATURES[userPlan].maxAssets}개)에 도달했습니다.`)}
+          style={{ display: "flex", alignItems: "center", gap: "6px", padding: "8px 14px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontWeight: 600, fontSize: "14px" }}>
+          <Plus size={15} /> 자산 추가
         </button>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
         {ASSETS_DATA.map((a) => <AssetCard key={a.id} asset={a} onStart={startDiagnosis} />)}
       </div>
       {showAdd && <AddAssetModal onClose={() => setShowAdd(false)} />}
@@ -426,48 +440,48 @@ function AssetCard({ asset, onStart }: { asset: typeof ASSETS_DATA[0]; onStart: 
   const typeStyle = { linux: { bg: "#E1F5EE", color: "#0F6E56", label: "Linux" }, windows: { bg: "#E6F1FB", color: "#185FA5", label: "Windows" }, network: { bg: "#FAEEDA", color: "#854F0B", label: "Network" } }[asset.type];
   const handleCopy = (id: string) => { setCopied(id); setTimeout(() => setCopied(""), 1500); };
   return (
-    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "14px 16px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-        <div style={{ width: "34px", height: "34px", borderRadius: "8px", background: typeStyle.bg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-          <Server size={16} style={{ color: typeStyle.color }} />
+    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px 20px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: typeStyle.bg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <Server size={18} style={{ color: typeStyle.color }} />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            <span style={{ fontWeight: 500, fontSize: "13px" }}>{asset.name}</span>
-            <span style={{ fontSize: "9px", padding: "1px 5px", borderRadius: "10px", background: typeStyle.bg, color: typeStyle.color, fontWeight: 500 }}>{typeStyle.label}</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <span style={{ fontWeight: 600, fontSize: "15px" }}>{asset.name}</span>
+            <span style={{ fontSize: "11px", padding: "2px 7px", borderRadius: "12px", background: typeStyle.bg, color: typeStyle.color, fontWeight: 600 }}>{typeStyle.label}</span>
           </div>
-          <div style={{ fontSize: "10px", color: "var(--color-text-secondary)" }}>{asset.os} · {asset.ip}</div>
+          <div style={{ fontSize: "12px", color: "var(--color-text-secondary)" }}>{asset.os} · {asset.ip}</div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-          {asset.status === "done" && <div style={{ fontWeight: 500, color: scoreColor(asset.score), fontSize: "14px" }}>{asset.score}점</div>}
-          <button onClick={() => setScriptOpen(!scriptOpen)} style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "11px", padding: "3px 8px", border: `0.5px solid ${scriptOpen ? "var(--color-border-info)" : "var(--color-border-secondary)"}`, borderRadius: "var(--border-radius-md)", background: scriptOpen ? "var(--color-background-info)" : "transparent", color: scriptOpen ? "var(--color-text-info)" : "var(--color-text-secondary)", cursor: "pointer" }}>
-            <Download size={11} /> 스크립트
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          {asset.status === "done" && <div style={{ fontWeight: 600, color: scoreColor(asset.score), fontSize: "16px" }}>{asset.score}점</div>}
+          <button onClick={() => setScriptOpen(!scriptOpen)} style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "13px", padding: "5px 10px", border: `0.5px solid ${scriptOpen ? "var(--color-border-info)" : "var(--color-border-secondary)"}`, borderRadius: "var(--border-radius-md)", background: scriptOpen ? "var(--color-background-info)" : "transparent", color: scriptOpen ? "var(--color-text-info)" : "var(--color-text-secondary)", cursor: "pointer" }}>
+            <Download size={13} /> 스크립트
           </button>
-          <button onClick={() => onStart(asset)} style={{ fontSize: "11px", padding: "3px 9px", border: `0.5px solid ${asset.status === "pending" ? "var(--color-border-info)" : "var(--color-border-tertiary)"}`, borderRadius: "var(--border-radius-md)", background: asset.status === "pending" ? "var(--color-background-info)" : "transparent", color: asset.status === "pending" ? "var(--color-text-info)" : "var(--color-text-secondary)", cursor: "pointer", fontWeight: asset.status === "pending" ? 500 : 400 }}>
+          <button onClick={() => onStart(asset)} style={{ fontSize: "13px", padding: "5px 12px", border: `0.5px solid ${asset.status === "pending" ? "var(--color-border-info)" : "var(--color-border-tertiary)"}`, borderRadius: "var(--border-radius-md)", background: asset.status === "pending" ? "var(--color-background-info)" : "transparent", color: asset.status === "pending" ? "var(--color-text-info)" : "var(--color-text-secondary)", cursor: "pointer", fontWeight: asset.status === "pending" ? 600 : 400 }}>
             {asset.status === "pending" ? "진단 시작" : "재진단"}
           </button>
         </div>
       </div>
       {scriptOpen && (
-        <div style={{ marginTop: "12px", padding: "12px", background: "var(--color-background-tertiary)", borderRadius: "var(--border-radius-md)", fontSize: "12px" }}>
+        <div style={{ marginTop: "14px", padding: "14px", background: "var(--color-background-tertiary)", borderRadius: "var(--border-radius-md)", fontSize: "14px" }}>
           <StepRow n="1" title="스크립트 다운로드">
-            <div style={{ display: "flex", alignItems: "center", gap: "6px", padding: "5px 8px", background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-md)", fontFamily: "var(--font-mono)", fontSize: "11px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "7px 10px", background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-md)", fontFamily: "var(--font-mono)", fontSize: "13px" }}>
               <span style={{ flex: 1 }}>{script.file}</span>
-              <Download size={12} style={{ color: "var(--color-text-info)", cursor: "pointer" }} />
+              <Download size={14} style={{ color: "var(--color-text-info)", cursor: "pointer" }} />
             </div>
           </StepRow>
           <StepRow n="2" title="서버에 전송"><DarkCode color="#34d399" cmd={script.scp(asset.ip)} id="scp" copied={copied} onCopy={handleCopy} /></StepRow>
           <StepRow n="3" title="스크립트 실행 (관리자 권한)"><DarkCode color="#60a5fa" cmd={script.cmd} id="run" copied={copied} onCopy={handleCopy} /></StepRow>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "var(--color-text-secondary)", fontSize: "10px" }}>
-            <CheckCircle size={11} style={{ color: "var(--color-text-success)", flexShrink: 0 }} />
-            {script.items}개 항목 점검 후 <code style={{ fontFamily: "var(--font-mono)", background: "var(--color-background-primary)", padding: "1px 4px", borderRadius: "3px" }}>{script.output}</code> 생성
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--color-text-secondary)", fontSize: "12px" }}>
+            <CheckCircle size={13} style={{ color: "var(--color-text-success)", flexShrink: 0 }} />
+            {script.items}개 항목 점검 후 <code style={{ fontFamily: "var(--font-mono)", background: "var(--color-background-primary)", padding: "2px 6px", borderRadius: "4px" }}>{script.output}</code> 생성
           </div>
         </div>
       )}
       {asset.status === "done" && !scriptOpen && (
-        <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "8px", paddingTop: "8px", borderTop: "0.5px solid var(--color-border-tertiary)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "10px", paddingTop: "10px", borderTop: "0.5px solid var(--color-border-tertiary)" }}>
           <SevBadges a={asset} />
-          <span style={{ fontSize: "10px", color: "var(--color-text-tertiary)", marginLeft: "auto" }}>최근 진단: {asset.lastScan}</span>
+          <span style={{ fontSize: "12px", color: "var(--color-text-tertiary)", marginLeft: "auto" }}>최근 진단: {asset.lastScan}</span>
         </div>
       )}
     </div>
@@ -476,10 +490,10 @@ function AssetCard({ asset, onStart }: { asset: typeof ASSETS_DATA[0]; onStart: 
 
 function StepRow({ n, title, children }: { n: string; title: string; children: React.ReactNode }) {
   return (
-    <div style={{ display: "flex", gap: "8px", marginBottom: "8px" }}>
-      <div style={{ width: "18px", height: "18px", borderRadius: "50%", background: "var(--color-background-info)", color: "var(--color-text-info)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "10px", fontWeight: 500, flexShrink: 0, marginTop: "1px" }}>{n}</div>
+    <div style={{ display: "flex", gap: "10px", marginBottom: "10px" }}>
+      <div style={{ width: "22px", height: "22px", borderRadius: "50%", background: "var(--color-background-info)", color: "var(--color-text-info)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", fontWeight: 600, flexShrink: 0, marginTop: "1px" }}>{n}</div>
       <div style={{ flex: 1 }}>
-        <div style={{ fontSize: "10px", color: "var(--color-text-secondary)", marginBottom: "4px" }}>{title}</div>
+        <div style={{ fontSize: "12px", color: "var(--color-text-secondary)", marginBottom: "5px" }}>{title}</div>
         {children}
       </div>
     </div>
@@ -488,10 +502,10 @@ function StepRow({ n, title, children }: { n: string; title: string; children: R
 
 function DarkCode({ color, cmd, id, copied, onCopy }: { color: string; cmd: string; id: string; copied: string; onCopy: (id: string) => void }) {
   return (
-    <div style={{ position: "relative", fontFamily: "var(--font-mono)", padding: "6px 28px 6px 8px", background: "#111827", color, borderRadius: "var(--border-radius-md)", fontSize: "11px", wordBreak: "break-all" }}>
+    <div style={{ position: "relative", fontFamily: "var(--font-mono)", padding: "8px 32px 8px 10px", background: "#111827", color, borderRadius: "var(--border-radius-md)", fontSize: "13px", wordBreak: "break-all" }}>
       {cmd}
-      <button onClick={() => onCopy(id)} style={{ position: "absolute", right: "6px", top: "6px", border: "none", background: "none", cursor: "pointer", color: copied === id ? "#34d399" : color, padding: 0 }}>
-        {copied === id ? <CheckCircle size={12} /> : <Copy size={12} />}
+      <button onClick={() => onCopy(id)} style={{ position: "absolute", right: "8px", top: "8px", border: "none", background: "none", cursor: "pointer", color: copied === id ? "#34d399" : color, padding: 0 }}>
+        {copied === id ? <CheckCircle size={14} /> : <Copy size={14} />}
       </button>
     </div>
   );
@@ -499,22 +513,22 @@ function DarkCode({ color, cmd, id, copied, onCopy }: { color: string; cmd: stri
 
 function AddAssetModal({ onClose }: { onClose: () => void }) {
   return (
-    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.35)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 200 }}>
-      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "20px", width: "300px" }}>
-        <div style={{ fontWeight: 500, marginBottom: "14px" }}>새 자산 등록</div>
+    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 200 }}>
+      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "24px", width: "340px" }}>
+        <div style={{ fontWeight: 600, fontSize: "16px", marginBottom: "16px" }}>새 자산 등록</div>
         {[{ label: "자산명", ph: "prod-web-02" }, { label: "IP 주소", ph: "192.168.1.xxx" }].map((f) => (
-          <div key={f.label} style={{ marginBottom: "10px" }}>
-            <label style={{ display: "block", fontSize: "11px", color: "var(--color-text-secondary)", marginBottom: "4px" }}>{f.label}</label>
-            <input placeholder={f.ph} style={{ width: "100%", boxSizing: "border-box" }} />
+          <div key={f.label} style={{ marginBottom: "12px" }}>
+            <label style={{ display: "block", fontSize: "13px", color: "var(--color-text-secondary)", marginBottom: "5px" }}>{f.label}</label>
+            <input placeholder={f.ph} style={{ width: "100%", boxSizing: "border-box", fontSize: "14px", padding: "8px" }} />
           </div>
         ))}
-        <div style={{ marginBottom: "14px" }}>
-          <label style={{ display: "block", fontSize: "11px", color: "var(--color-text-secondary)", marginBottom: "4px" }}>자산 유형</label>
-          <select style={{ width: "100%" }}><option>Linux 서버</option><option>Windows 서버</option><option>네트워크 장비</option></select>
+        <div style={{ marginBottom: "16px" }}>
+          <label style={{ display: "block", fontSize: "13px", color: "var(--color-text-secondary)", marginBottom: "5px" }}>자산 유형</label>
+          <select style={{ width: "100%", fontSize: "14px", padding: "8px" }}><option>Linux 서버</option><option>Windows 서버</option><option>네트워크 장비</option></select>
         </div>
-        <div style={{ display: "flex", gap: "8px" }}>
-          <button onClick={onClose} style={{ flex: 1, padding: "8px", border: "0.5px solid var(--color-border-secondary)", borderRadius: "var(--border-radius-md)", background: "transparent", cursor: "pointer" }}>취소</button>
-          <button onClick={onClose} style={{ flex: 1, padding: "8px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontWeight: 500 }}>등록</button>
+        <div style={{ display: "flex", gap: "10px" }}>
+          <button onClick={onClose} style={{ flex: 1, padding: "10px", border: "0.5px solid var(--color-border-secondary)", borderRadius: "var(--border-radius-md)", background: "transparent", cursor: "pointer", fontSize: "14px" }}>취소</button>
+          <button onClick={onClose} style={{ flex: 1, padding: "10px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontWeight: 600, fontSize: "14px" }}>등록</button>
         </div>
       </div>
     </div>
@@ -522,29 +536,29 @@ function AddAssetModal({ onClose }: { onClose: () => void }) {
 }
 
 
-function DiagnosisPage({ step, setStep, asset, setAsset, onUpload, analyzing, progress, setPage }: {
+function DiagnosisPage({ step, setStep, asset, setAsset, onUpload, analyzing, progress, setPage, userPlan }: {
   step: number; setStep: (s: number) => void; asset: typeof ASSETS_DATA[0] | null;
   setAsset: (a: typeof ASSETS_DATA[0] | null) => void; onUpload: () => void;
-  analyzing: boolean; progress: number; setPage: (p: string) => void;
+  analyzing: boolean; progress: number; setPage: (p: string) => void; userPlan: PlanType;
 }) {
   const STEPS = ["자산 선택", "스크립트", "결과 업로드", "AI 분석", "완료"];
   return (
     <div>
-      <h2 style={{ margin: "0 0 20px", fontWeight: 500, fontSize: "18px" }}>서버 진단</h2>
-      <div style={{ display: "flex", alignItems: "flex-start", marginBottom: "24px" }}>
+      <h2 style={{ margin: "0 0 24px", fontWeight: 600, fontSize: "22px" }}>서버 진단</h2>
+      <div style={{ display: "flex", alignItems: "flex-start", marginBottom: "28px" }}>
         {STEPS.map((s, i) => (
           <div key={i} style={{ display: "flex", alignItems: "center", flex: 1 }}>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "4px" }}>
-              <div style={{ width: "26px", height: "26px", borderRadius: "50%",
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
+              <div style={{ width: "32px", height: "32px", borderRadius: "50%",
                 border: `2px solid ${i <= step ? "var(--color-border-info)" : "var(--color-border-tertiary)"}`,
                 background: i < step ? "var(--color-background-info)" : "var(--color-background-primary)",
                 display: "flex", alignItems: "center", justifyContent: "center" }}>
-                {i < step ? <CheckCircle size={13} style={{ color: "var(--color-text-info)" }} />
-                  : <span style={{ fontSize: "11px", fontWeight: 500, color: i === step ? "var(--color-text-info)" : "var(--color-text-tertiary)" }}>{i + 1}</span>}
+                {i < step ? <CheckCircle size={15} style={{ color: "var(--color-text-info)" }} />
+                  : <span style={{ fontSize: "13px", fontWeight: 600, color: i === step ? "var(--color-text-info)" : "var(--color-text-tertiary)" }}>{i + 1}</span>}
               </div>
-              <span style={{ fontSize: "9px", color: i <= step ? "var(--color-text-info)" : "var(--color-text-tertiary)", fontWeight: i === step ? 500 : 400, textAlign: "center", whiteSpace: "nowrap" }}>{s}</span>
+              <span style={{ fontSize: "11px", color: i <= step ? "var(--color-text-info)" : "var(--color-text-tertiary)", fontWeight: i === step ? 600 : 400, textAlign: "center", whiteSpace: "nowrap" }}>{s}</span>
             </div>
-            {i < STEPS.length - 1 && <div style={{ flex: 1, height: "1px", background: i < step ? "var(--color-border-info)" : "var(--color-border-tertiary)", margin: "0 4px", marginBottom: "18px" }} />}
+            {i < STEPS.length - 1 && <div style={{ flex: 1, height: "2px", background: i < step ? "var(--color-border-info)" : "var(--color-border-tertiary)", margin: "0 6px", marginBottom: "22px" }} />}
           </div>
         ))}
       </div>
@@ -552,25 +566,25 @@ function DiagnosisPage({ step, setStep, asset, setAsset, onUpload, analyzing, pr
       {step === 1 && asset && <DiagStep1 asset={asset} onNext={() => setStep(2)} />}
       {step === 2 && asset && <DiagStep2 asset={asset} onUpload={onUpload} />}
       {step === 3 && <DiagStep3 progress={progress} />}
-      {step === 4 && <DiagStep4 asset={asset} setPage={setPage} />}
+      {step === 4 && <DiagStep4 asset={asset} setPage={setPage} userPlan={userPlan} />}
     </div>
   );
 }
 
 function DiagStep0({ onSelect }: { onSelect: (a: typeof ASSETS_DATA[0]) => void }) {
   return (
-    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px" }}>
-      <div style={{ fontWeight: 500, marginBottom: "4px" }}>진단 대상 자산 선택</div>
-      <div style={{ fontSize: "11px", color: "var(--color-text-secondary)", marginBottom: "14px" }}>자산 유형에 맞는 스크립트를 자동으로 안내합니다.</div>
+    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "22px" }}>
+      <div style={{ fontWeight: 600, fontSize: "16px", marginBottom: "6px" }}>진단 대상 자산 선택</div>
+      <div style={{ fontSize: "13px", color: "var(--color-text-secondary)", marginBottom: "16px" }}>자산 유형에 맞는 스크립트를 자동으로 안내합니다.</div>
       {ASSETS_DATA.map((a) => (
-        <button key={a.id} onClick={() => onSelect(a)} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-md)", background: "transparent", cursor: "pointer", width: "100%", marginBottom: "6px", textAlign: "left" }}>
-          <Server size={14} style={{ color: "var(--color-text-secondary)", flexShrink: 0 }} />
+        <button key={a.id} onClick={() => onSelect(a)} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "12px 14px", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-md)", background: "transparent", cursor: "pointer", width: "100%", marginBottom: "8px", textAlign: "left" }}>
+          <Server size={16} style={{ color: "var(--color-text-secondary)", flexShrink: 0 }} />
           <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 500, fontSize: "12px" }}>{a.name}</div>
-            <div style={{ fontSize: "10px", color: "var(--color-text-secondary)" }}>{a.os} · {a.ip}</div>
+            <div style={{ fontWeight: 600, fontSize: "14px" }}>{a.name}</div>
+            <div style={{ fontSize: "12px", color: "var(--color-text-secondary)" }}>{a.os} · {a.ip}</div>
           </div>
-          {a.status === "done" ? <span style={{ fontSize: "10px", color: "var(--color-text-tertiary)" }}>최근: {a.lastScan}</span> : <span style={{ fontSize: "10px", padding: "1px 6px", background: "var(--color-background-warning)", color: "var(--color-text-warning)", borderRadius: "3px" }}>미진단</span>}
-          <ChevronRight size={13} style={{ color: "var(--color-text-tertiary)" }} />
+          {a.status === "done" ? <span style={{ fontSize: "12px", color: "var(--color-text-tertiary)" }}>최근: {a.lastScan}</span> : <span style={{ fontSize: "12px", padding: "2px 8px", background: "var(--color-background-warning)", color: "var(--color-text-warning)", borderRadius: "4px" }}>미진단</span>}
+          <ChevronRight size={15} style={{ color: "var(--color-text-tertiary)" }} />
         </button>
       ))}
     </div>
@@ -581,25 +595,25 @@ function DiagStep1({ asset, onNext }: { asset: typeof ASSETS_DATA[0]; onNext: ()
   const script = SCRIPTS[asset.type];
   const [copied, setCopied] = useState("");
   return (
-    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px" }}>
-      <div style={{ fontWeight: 500, marginBottom: "2px" }}>스크립트 다운로드 — <span style={{ color: "var(--color-text-info)" }}>{asset.name}</span></div>
-      <div style={{ fontSize: "11px", color: "var(--color-text-secondary)", marginBottom: "18px" }}>{asset.type === "linux" ? "Linux 서버용" : "Windows Server용"} · {script.items}개 항목</div>
+    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "22px" }}>
+      <div style={{ fontWeight: 600, fontSize: "16px", marginBottom: "4px" }}>스크립트 다운로드 — <span style={{ color: "var(--color-text-info)" }}>{asset.name}</span></div>
+      <div style={{ fontSize: "13px", color: "var(--color-text-secondary)", marginBottom: "20px" }}>{asset.type === "linux" ? "Linux 서버용" : "Windows Server용"} · {script.items}개 항목</div>
       <StepRow n="1" title="스크립트 파일 다운로드">
-        <div style={{ display: "flex", alignItems: "center", gap: "6px", padding: "7px 10px", background: "var(--color-background-tertiary)", borderRadius: "var(--border-radius-md)", fontFamily: "var(--font-mono)", fontSize: "11px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "8px 12px", background: "var(--color-background-tertiary)", borderRadius: "var(--border-radius-md)", fontFamily: "var(--font-mono)", fontSize: "13px" }}>
           <span style={{ flex: 1 }}>{script.file}</span>
-          <button style={{ display: "flex", alignItems: "center", gap: "3px", fontSize: "10px", padding: "2px 7px", border: "0.5px solid var(--color-border-info)", borderRadius: "4px", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontWeight: 500 }}><Download size={10} /> 다운로드</button>
+          <button style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "12px", padding: "3px 8px", border: "0.5px solid var(--color-border-info)", borderRadius: "4px", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontWeight: 600 }}><Download size={12} /> 다운로드</button>
         </div>
       </StepRow>
       <StepRow n="2" title="서버에 전송"><DarkCode color="#34d399" cmd={script.scp(asset.ip)} id="scp" copied={copied} onCopy={(id) => { setCopied(id); setTimeout(() => setCopied(""), 1500); }} /></StepRow>
       <StepRow n="3" title="실행 (관리자 권한)"><DarkCode color="#60a5fa" cmd={script.cmd} id="run" copied={copied} onCopy={(id) => { setCopied(id); setTimeout(() => setCopied(""), 1500); }} /></StepRow>
       <StepRow n="4" title="결과 파일 확인">
-        <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "var(--color-text-secondary)" }}>
-          <CheckCircle size={12} style={{ color: "var(--color-text-success)", flexShrink: 0 }} />
-          <code style={{ fontFamily: "var(--font-mono)", background: "var(--color-background-tertiary)", padding: "1px 4px", borderRadius: "3px" }}>{script.output}</code> 파일 생성 확인
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", color: "var(--color-text-secondary)" }}>
+          <CheckCircle size={14} style={{ color: "var(--color-text-success)", flexShrink: 0 }} />
+          <code style={{ fontFamily: "var(--font-mono)", background: "var(--color-background-tertiary)", padding: "2px 6px", borderRadius: "4px" }}>{script.output}</code> 파일 생성 확인
         </div>
       </StepRow>
-      <button onClick={onNext} style={{ marginTop: "14px", width: "100%", padding: "10px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontWeight: 500, fontSize: "13px", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
-        실행 완료 · 결과 파일 업로드로 이동 <ChevronRight size={14} />
+      <button onClick={onNext} style={{ marginTop: "16px", width: "100%", padding: "12px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontWeight: 600, fontSize: "15px", display: "flex", alignItems: "center", justifyContent: "center", gap: "8px" }}>
+        실행 완료 · 결과 파일 업로드로 이동 <ChevronRight size={16} />
       </button>
     </div>
   );
@@ -610,21 +624,21 @@ function DiagStep2({ asset, onUpload }: { asset: typeof ASSETS_DATA[0]; onUpload
   const [file, setFile] = useState<{ name: string } | null>(null);
   const script = SCRIPTS[asset.type];
   return (
-    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px" }}>
-      <div style={{ fontWeight: 500, marginBottom: "4px" }}>결과 파일 업로드</div>
-      <div style={{ fontSize: "11px", color: "var(--color-text-secondary)", marginBottom: "16px" }}>스크립트 실행 후 생성된 <code style={{ fontFamily: "var(--font-mono)", background: "var(--color-background-tertiary)", padding: "1px 4px", borderRadius: "3px" }}>{script.output}</code> 파일을 업로드하세요</div>
-      <div onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(e) => { e.preventDefault(); setDragging(false); setFile({ name: (e.dataTransfer.files[0] as any)?.name || script.output }); }} onClick={() => { if (!file) setFile({ name: script.output }); }} style={{ border: `1px dashed ${dragging ? "var(--color-border-info)" : "var(--color-border-secondary)"}`, borderRadius: "var(--border-radius-lg)", padding: "28px 16px", textAlign: "center", cursor: "pointer", background: dragging ? "var(--color-background-info)" : "transparent", marginBottom: "12px" }}>
+    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "22px" }}>
+      <div style={{ fontWeight: 600, fontSize: "16px", marginBottom: "6px" }}>결과 파일 업로드</div>
+      <div style={{ fontSize: "13px", color: "var(--color-text-secondary)", marginBottom: "18px" }}>스크립트 실행 후 생성된 <code style={{ fontFamily: "var(--font-mono)", background: "var(--color-background-tertiary)", padding: "2px 6px", borderRadius: "4px" }}>{script.output}</code> 파일을 업로드하세요</div>
+      <div onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(e) => { e.preventDefault(); setDragging(false); setFile({ name: (e.dataTransfer.files[0] as any)?.name || script.output }); }} onClick={() => { if (!file) setFile({ name: script.output }); }} style={{ border: `2px dashed ${dragging ? "var(--color-border-info)" : "var(--color-border-secondary)"}`, borderRadius: "var(--border-radius-lg)", padding: "32px 18px", textAlign: "center", cursor: "pointer", background: dragging ? "var(--color-background-info)" : "transparent", marginBottom: "14px" }}>
         {file ? (
-          <div><CheckCircle size={26} style={{ color: "var(--color-text-success)", margin: "0 auto 8px", display: "block" }} /><div style={{ fontWeight: 500, fontSize: "13px", marginBottom: "2px" }}>{file.name}</div><div style={{ fontSize: "11px", color: "var(--color-text-secondary)" }}>파일 선택 완료</div></div>
+          <div><CheckCircle size={30} style={{ color: "var(--color-text-success)", margin: "0 auto 10px", display: "block" }} /><div style={{ fontWeight: 600, fontSize: "15px", marginBottom: "3px" }}>{file.name}</div><div style={{ fontSize: "13px", color: "var(--color-text-secondary)" }}>파일 선택 완료</div></div>
         ) : (
-          <div><Upload size={26} style={{ color: "var(--color-text-tertiary)", margin: "0 auto 8px", display: "block" }} /><div style={{ fontWeight: 500, fontSize: "13px", marginBottom: "4px" }}>파일을 드래그하거나 클릭하여 선택</div><div style={{ fontSize: "11px", color: "var(--color-text-secondary)" }}>.json · 최대 100MB</div></div>
+          <div><Upload size={30} style={{ color: "var(--color-text-tertiary)", margin: "0 auto 10px", display: "block" }} /><div style={{ fontWeight: 600, fontSize: "15px", marginBottom: "6px" }}>파일을 드래그하거나 클릭하여 선택</div><div style={{ fontSize: "13px", color: "var(--color-text-secondary)" }}>.json · 최대 100MB</div></div>
         )}
       </div>
-      <div style={{ display: "flex", gap: "6px", fontSize: "11px", color: "var(--color-text-secondary)", background: "var(--color-background-secondary)", padding: "8px 10px", borderRadius: "var(--border-radius-md)", marginBottom: "14px" }}>
-        <Info size={12} style={{ color: "var(--color-text-info)", flexShrink: 0, marginTop: "1px" }} />
+      <div style={{ display: "flex", gap: "8px", fontSize: "13px", color: "var(--color-text-secondary)", background: "var(--color-background-secondary)", padding: "10px 12px", borderRadius: "var(--border-radius-md)", marginBottom: "16px" }}>
+        <Info size={14} style={{ color: "var(--color-text-info)", flexShrink: 0, marginTop: "2px" }} />
         분석 완료 즉시 파기 · TLS 1.3 암호화 전송
       </div>
-      <button onClick={onUpload} disabled={!file} style={{ width: "100%", padding: "10px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: file ? "var(--color-background-info)" : "var(--color-background-tertiary)", color: file ? "var(--color-text-info)" : "var(--color-text-tertiary)", cursor: file ? "pointer" : "not-allowed", fontWeight: 500, fontSize: "13px" }}>
+      <button onClick={onUpload} disabled={!file} style={{ width: "100%", padding: "12px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: file ? "var(--color-background-info)" : "var(--color-background-tertiary)", color: file ? "var(--color-text-info)" : "var(--color-text-tertiary)", cursor: file ? "pointer" : "not-allowed", fontWeight: 600, fontSize: "15px" }}>
         AI 분석 시작
       </button>
     </div>
@@ -634,44 +648,62 @@ function DiagStep2({ asset, onUpload }: { asset: typeof ASSETS_DATA[0]; onUpload
 function DiagStep3({ progress }: { progress: number }) {
   const msg = progress < 20 ? "파일 파싱 및 데이터 검증 중..." : progress < 40 ? "647개 항목 취약점 분류 중..." : progress < 60 ? "KISA 기술적 취약점 가이드 매핑 중..." : progress < 80 ? "ISMS-P 통제항목 연계 분석 중..." : "AI 분석 보고서 생성 중...";
   return (
-    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "40px 20px", textAlign: "center" }}>
-      <div style={{ width: "48px", height: "48px", borderRadius: "50%", background: "var(--color-background-info)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px" }}><Activity size={22} style={{ color: "var(--color-text-info)" }} /></div>
-      <div style={{ fontWeight: 500, fontSize: "16px", marginBottom: "4px" }}>AI 분석 진행 중</div>
-      <div style={{ fontSize: "12px", color: "var(--color-text-secondary)", marginBottom: "24px" }}>{msg}</div>
-      <div style={{ background: "var(--color-background-secondary)", borderRadius: "4px", height: "6px", maxWidth: "380px", margin: "0 auto 8px", overflow: "hidden" }}>
-        <div style={{ height: "100%", width: `${progress}%`, background: "var(--color-background-info)", borderRadius: "4px", transition: "width 0.08s linear" }} />
+    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "48px 24px", textAlign: "center" }}>
+      <div style={{ width: "56px", height: "56px", borderRadius: "50%", background: "var(--color-background-info)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 18px" }}><Activity size={26} style={{ color: "var(--color-text-info)" }} /></div>
+      <div style={{ fontWeight: 600, fontSize: "20px", marginBottom: "6px" }}>AI 분석 진행 중</div>
+      <div style={{ fontSize: "14px", color: "var(--color-text-secondary)", marginBottom: "28px" }}>{msg}</div>
+      <div style={{ background: "var(--color-background-secondary)", borderRadius: "6px", height: "8px", maxWidth: "420px", margin: "0 auto 10px", overflow: "hidden" }}>
+        <div style={{ height: "100%", width: `${progress}%`, background: "var(--color-background-info)", borderRadius: "6px", transition: "width 0.08s linear" }} />
       </div>
-      <div style={{ fontSize: "12px", color: "var(--color-text-tertiary)" }}>{Math.round(progress)}%</div>
+      <div style={{ fontSize: "14px", color: "var(--color-text-tertiary)" }}>{Math.round(progress)}%</div>
     </div>
   );
 }
 
-function DiagStep4({ asset, setPage }: { asset: typeof ASSETS_DATA[0] | null; setPage: (p: string) => void }) {
+function DiagStep4({ asset, setPage, userPlan }: { asset: typeof ASSETS_DATA[0] | null; setPage: (p: string) => void; userPlan: PlanType }) {
   return (
-    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "32px 20px", textAlign: "center" }}>
-      <CheckCircle size={38} style={{ color: "var(--color-text-success)", margin: "0 auto 12px", display: "block" }} />
-      <div style={{ fontWeight: 500, fontSize: "16px", marginBottom: "6px" }}>분석 완료</div>
-      <div style={{ fontSize: "12px", color: "var(--color-text-secondary)", marginBottom: "20px" }}>{asset?.name || "prod-web-01"} · 보안 점수 <strong style={{ color: "#E24B4A" }}>58점</strong></div>
-      <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginBottom: "24px" }}>
+    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "36px 24px", textAlign: "center" }}>
+      <CheckCircle size={44} style={{ color: "var(--color-text-success)", margin: "0 auto 14px", display: "block" }} />
+      <div style={{ fontWeight: 600, fontSize: "20px", marginBottom: "8px" }}>분석 완료</div>
+      <div style={{ fontSize: "14px", color: "var(--color-text-secondary)", marginBottom: "24px" }}>{asset?.name || "prod-web-01"} · 보안 점수 <strong style={{ color: "#E24B4A" }}>58점</strong></div>
+      <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginBottom: "28px" }}>
         {([["치명", 3, "#FCEBEB", "#A32D2D"], ["높음", 5, "#FAEEDA", "#854F0B"], ["보통", 8, "#E6F1FB", "#185FA5"], ["낮음", 4, "#EAF3DE", "#3B6D11"]] as [string, number, string, string][]).map(([l, v, bg, c]) => (
-          <div key={l as string} style={{ padding: "6px 12px", borderRadius: "var(--border-radius-md)", background: bg, textAlign: "center" }}>
-            <div style={{ fontWeight: 500, color: c, fontSize: "16px" }}>{v}</div>
-            <div style={{ fontSize: "10px", color: c }}>{l}</div>
+          <div key={l} style={{ padding: "8px 14px", borderRadius: "var(--border-radius-md)", background: bg, textAlign: "center" }}>
+            <div style={{ fontWeight: 600, color: c, fontSize: "18px" }}>{v}</div>
+            <div style={{ fontSize: "12px", color: c }}>{l}</div>
           </div>
         ))}
       </div>
-      <button onClick={() => setPage("report")} style={{ padding: "10px 24px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontWeight: 500, fontSize: "14px", display: "inline-flex", alignItems: "center", gap: "6px" }}>
-        <FileText size={14} /> 상세 보고서 보기
-      </button>
+      <div style={{ display: "flex", justifyContent: "center", gap: "12px" }}>
+        <button onClick={() => setPage("report")} style={{ padding: "12px 28px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontWeight: 600, fontSize: "16px", display: "inline-flex", alignItems: "center", gap: "8px" }}>
+          <FileText size={16} /> 상세 보고서 보기
+        </button>
+        {hasFeature(userPlan, "pdfDownload") && (
+          <button style={{ padding: "12px 28px", border: "0.5px solid var(--color-border-secondary)", borderRadius: "var(--border-radius-md)", background: "transparent", color: "var(--color-text-secondary)", cursor: "pointer", fontWeight: 600, fontSize: "16px", display: "inline-flex", alignItems: "center", gap: "8px" }}>
+            <Download size={16} /> PDF 다운로드
+          </button>
+        )}
+      </div>
     </div>
   );
 }
 
 
-function OperationsPage({ opState, updateOp }: {
+function OperationsPage({ opState, updateOp, userPlan }: {
   opState: Record<string, { status: string; opDetail: string; relDoc: string; evidence: string }>;
-  updateOp: (id: string, field: string, value: string) => void;
+  updateOp: (id: string, field: string, value: string) => void; userPlan: PlanType;
 }) {
+  if (!hasFeature(userPlan, "operationStatement")) {
+    return (
+      <div style={{ textAlign: "center", padding: "60px 20px" }}>
+        <Lock size={48} style={{ color: "var(--color-text-tertiary)", margin: "0 auto 16px", display: "block" }} />
+        <h2 style={{ fontWeight: 600, fontSize: "22px", marginBottom: "8px" }}>운영명세서</h2>
+        <p style={{ fontSize: "15px", color: "var(--color-text-secondary)", marginBottom: "20px" }}>운영명세서는 Standard 플랜 이상에서 사용 가능합니다.</p>
+        <button onClick={() => alert("요금제 페이지로 이동")} style={{ padding: "10px 24px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontWeight: 600, fontSize: "15px" }}>요금제 보기</button>
+      </div>
+    );
+  }
+
   const [certTab, setCertTab] = useState("ISMS-P");
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -701,17 +733,17 @@ function OperationsPage({ opState, updateOp }: {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
         <div>
-          <h2 style={{ margin: "0 0 2px", fontWeight: 500, fontSize: "18px" }}>운영명세서</h2>
-          <div style={{ fontSize: "11px", color: "var(--color-text-secondary)" }}>ISMS 정보보호 및 개인정보보호 관리체계 운영명세서</div>
+          <h2 style={{ margin: "0 0 4px", fontWeight: 600, fontSize: "22px" }}>운영명세서</h2>
+          <div style={{ fontSize: "13px", color: "var(--color-text-secondary)" }}>ISMS 정보보호 및 개인정보보호 관리체계 운영명세서</div>
         </div>
-        <button style={{ display: "flex", alignItems: "center", gap: "5px", padding: "6px 12px", border: "0.5px solid var(--color-border-secondary)", borderRadius: "var(--border-radius-md)", background: "transparent", cursor: "pointer", fontSize: "12px" }}>
-          <FileDown size={13} /> Excel 내보내기
+        <button style={{ display: "flex", alignItems: "center", gap: "6px", padding: "8px 14px", border: "0.5px solid var(--color-border-secondary)", borderRadius: "var(--border-radius-md)", background: "transparent", cursor: "pointer", fontSize: "14px" }}>
+          <FileDown size={15} /> Excel 내보내기
         </button>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: "8px", marginBottom: "14px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: "10px", marginBottom: "16px" }}>
         {[
           { label: "전체 항목", value: total, color: "var(--color-text-primary)", bg: "var(--color-background-secondary)" },
           { label: "운영 (Y)", value: countY, color: "#3B6D11", bg: "#EAF3DE" },
@@ -720,33 +752,33 @@ function OperationsPage({ opState, updateOp }: {
           { label: "미입력", value: countEmpty, color: "#5F5E5A", bg: "var(--color-background-secondary)" },
           { label: "완성률", value: `${rate}%`, color: rate >= 70 ? "#3B6D11" : rate >= 40 ? "#854F0B" : "#A32D2D", bg: "var(--color-background-secondary)" },
         ].map((k) => (
-          <div key={k.label} style={{ background: k.bg, borderRadius: "var(--border-radius-md)", padding: "10px 10px 8px" }}>
-            <div style={{ fontSize: "10px", color: "var(--color-text-secondary)", marginBottom: "3px" }}>{k.label}</div>
-            <div style={{ fontWeight: 500, fontSize: "18px", color: k.color }}>{k.value}</div>
+          <div key={k.label} style={{ background: k.bg, borderRadius: "var(--border-radius-md)", padding: "12px 12px 10px" }}>
+            <div style={{ fontSize: "12px", color: "var(--color-text-secondary)", marginBottom: "4px" }}>{k.label}</div>
+            <div style={{ fontWeight: 600, fontSize: "22px", color: k.color }}>{k.value}</div>
           </div>
         ))}
       </div>
 
-      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "10px 14px", marginBottom: "12px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "5px" }}>
-          <span style={{ fontSize: "11px", color: "var(--color-text-secondary)" }}>운영현황 입력 완성률 ({done}/{total})</span>
-          <span style={{ fontSize: "11px", fontWeight: 500, color: rate >= 70 ? "#3B6D11" : "#854F0B" }}>{rate}%</span>
+      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "12px 16px", marginBottom: "14px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
+          <span style={{ fontSize: "13px", color: "var(--color-text-secondary)" }}>운영현황 입력 완성률 ({done}/{total})</span>
+          <span style={{ fontSize: "13px", fontWeight: 600, color: rate >= 70 ? "#3B6D11" : "#854F0B" }}>{rate}%</span>
         </div>
-        <div style={{ height: "6px", background: "var(--color-background-secondary)", borderRadius: "3px", overflow: "hidden" }}>
-          <div style={{ height: "100%", width: `${rate}%`, background: rate >= 70 ? "#639922" : "#EF9F27", borderRadius: "3px", transition: "width 0.3s" }} />
+        <div style={{ height: "8px", background: "var(--color-background-secondary)", borderRadius: "4px", overflow: "hidden" }}>
+          <div style={{ height: "100%", width: `${rate}%`, background: rate >= 70 ? "#639922" : "#EF9F27", borderRadius: "4px", transition: "width 0.3s" }} />
         </div>
       </div>
 
-      <div style={{ display: "flex", gap: "2px", background: "var(--color-background-secondary)", padding: "3px", borderRadius: "var(--border-radius-lg)", width: "fit-content", marginBottom: "10px" }}>
+      <div style={{ display: "flex", gap: "3px", background: "var(--color-background-secondary)", padding: "4px", borderRadius: "var(--border-radius-lg)", width: "fit-content", marginBottom: "12px" }}>
         {["ISMS", "ISMS-P", "ISMS&ISMS-P"].map((t) => (
-          <button key={t} onClick={() => setCertTab(t)} style={{ padding: "5px 12px", border: "none", borderRadius: "var(--border-radius-md)", background: certTab === t ? "var(--color-background-primary)" : "transparent", color: certTab === t ? "var(--color-text-primary)" : "var(--color-text-secondary)", cursor: "pointer", fontSize: "12px", fontWeight: certTab === t ? 500 : 400 }}>
+          <button key={t} onClick={() => setCertTab(t)} style={{ padding: "6px 14px", border: "none", borderRadius: "var(--border-radius-md)", background: certTab === t ? "var(--color-background-primary)" : "transparent", color: certTab === t ? "var(--color-text-primary)" : "var(--color-text-secondary)", cursor: "pointer", fontSize: "14px", fontWeight: certTab === t ? 600 : 400 }}>
             {t}{certTab === t && t === "ISMS-P" && " ★"}
           </button>
         ))}
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "12px" }}>
-        <span style={{ fontSize: "11px", color: "var(--color-text-secondary)", flexShrink: 0 }}>운영여부 필터:</span>
+      <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "14px" }}>
+        <span style={{ fontSize: "13px", color: "var(--color-text-secondary)", flexShrink: 0 }}>운영여부 필터:</span>
         {[
           { id: "ALL", label: `전체 (${total})` },
           { id: "Y", label: `Y (${countY})` },
@@ -754,36 +786,36 @@ function OperationsPage({ opState, updateOp }: {
           { id: "NA", label: `N/A (${countNA})` },
           { id: "EMPTY", label: `미입력 (${countEmpty})` },
         ].map(({ id, label }) => (
-          <button key={id} onClick={() => setStatusFilter(id)} style={{ padding: "2px 9px", border: `0.5px solid ${statusFilter === id ? "var(--color-border-info)" : "var(--color-border-tertiary)"}`, borderRadius: "20px", background: statusFilter === id ? "var(--color-background-info)" : "transparent", color: statusFilter === id ? "var(--color-text-info)" : "var(--color-text-secondary)", cursor: "pointer", fontSize: "10px", fontWeight: statusFilter === id ? 500 : 400 }}>
+          <button key={id} onClick={() => setStatusFilter(id)} style={{ padding: "3px 10px", border: `0.5px solid ${statusFilter === id ? "var(--color-border-info)" : "var(--color-border-tertiary)"}`, borderRadius: "20px", background: statusFilter === id ? "var(--color-background-info)" : "transparent", color: statusFilter === id ? "var(--color-text-info)" : "var(--color-text-secondary)", cursor: "pointer", fontSize: "12px", fontWeight: statusFilter === id ? 600 : 400 }}>
             {label}
           </button>
         ))}
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "52px 1fr 92px 50px 20px", gap: "0 8px", padding: "6px 12px", background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", marginBottom: "6px" }}>
-        <span style={{ fontSize: "10px", color: "var(--color-text-secondary)", fontWeight: 500 }}>항목번호</span>
-        <span style={{ fontSize: "10px", color: "var(--color-text-secondary)", fontWeight: 500 }}>항목명</span>
-        <span style={{ fontSize: "10px", color: "var(--color-text-secondary)", fontWeight: 500, textAlign: "center" }}>① 운영여부</span>
-        <span style={{ fontSize: "10px", color: "var(--color-text-secondary)", fontWeight: 500, textAlign: "center" }}>완성도</span>
+      <div style={{ display: "grid", gridTemplateColumns: "60px 1fr 100px 60px 24px", gap: "0 10px", padding: "8px 14px", background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", marginBottom: "8px" }}>
+        <span style={{ fontSize: "12px", color: "var(--color-text-secondary)", fontWeight: 600 }}>항목번호</span>
+        <span style={{ fontSize: "12px", color: "var(--color-text-secondary)", fontWeight: 600 }}>항목명</span>
+        <span style={{ fontSize: "12px", color: "var(--color-text-secondary)", fontWeight: 600, textAlign: "center" }}>① 운영여부</span>
+        <span style={{ fontSize: "12px", color: "var(--color-text-secondary)", fontWeight: 600, textAlign: "center" }}>완성도</span>
         <span />
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
         {ISMS_CONTROLS.map((domain) => {
           const hasVisible = domain.groups.some((g) => g.items.some((i) => visibleIds.has(i.id)));
           if (!hasVisible) return null;
           const isDomainCollapsed = collapsed[domain.domain];
           return (
             <div key={domain.domain} style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", overflow: "hidden" }}>
-              <button onClick={() => toggleDomain(domain.domain)} style={{ display: "flex", alignItems: "center", gap: "8px", width: "100%", padding: "10px 14px", border: "none", background: "var(--color-background-secondary)", cursor: "pointer", textAlign: "left" }}>
-                {isDomainCollapsed ? <ChevronRight size={13} style={{ color: "var(--color-text-secondary)", flexShrink: 0 }} /> : <ChevronDown size={13} style={{ color: "var(--color-text-secondary)", flexShrink: 0 }} />}
-                <span style={{ fontWeight: 500, fontSize: "12px" }}>{domain.domain}</span>
-                <div style={{ display: "flex", gap: "4px", marginLeft: "auto" }}>
+              <button onClick={() => toggleDomain(domain.domain)} style={{ display: "flex", alignItems: "center", gap: "10px", width: "100%", padding: "12px 16px", border: "none", background: "var(--color-background-secondary)", cursor: "pointer", textAlign: "left" }}>
+                {isDomainCollapsed ? <ChevronRight size={15} style={{ color: "var(--color-text-secondary)", flexShrink: 0 }} /> : <ChevronDown size={15} style={{ color: "var(--color-text-secondary)", flexShrink: 0 }} />}
+                <span style={{ fontWeight: 600, fontSize: "14px" }}>{domain.domain}</span>
+                <div style={{ display: "flex", gap: "5px", marginLeft: "auto" }}>
                   {(["Y", "N", "NA"] as const).map((s) => {
                     const cnt = domain.groups.flatMap((g) => g.items).filter((i) => opState[i.id]?.status === s).length;
                     if (cnt === 0) return null;
                     const sc: Record<string, [string, string]> = { Y: ["#EAF3DE", "#3B6D11"], N: ["#FCEBEB", "#A32D2D"], NA: ["#FAEEDA", "#854F0B"] };
-                    return <span key={s} style={{ fontSize: "9px", padding: "1px 5px", borderRadius: "8px", background: sc[s][0], color: sc[s][1] }}>{s}:{cnt}</span>;
+                    return <span key={s} style={{ fontSize: "11px", padding: "2px 6px", borderRadius: "10px", background: sc[s][0], color: sc[s][1] }}>{s}:{cnt}</span>;
                   })}
                 </div>
               </button>
@@ -792,7 +824,7 @@ function OperationsPage({ opState, updateOp }: {
                 if (!groupVisible) return null;
                 return (
                   <div key={group.group}>
-                    <div style={{ padding: "6px 14px 6px 28px", borderTop: "0.5px solid var(--color-border-tertiary)", fontSize: "11px", color: "var(--color-text-secondary)", fontWeight: 500, background: "var(--color-background-tertiary)" }}>
+                    <div style={{ padding: "8px 16px 8px 32px", borderTop: "0.5px solid var(--color-border-tertiary)", fontSize: "13px", color: "var(--color-text-secondary)", fontWeight: 600, background: "var(--color-background-tertiary)" }}>
                       {group.group}
                     </div>
                     {group.items.map((item) => {
@@ -802,35 +834,35 @@ function OperationsPage({ opState, updateOp }: {
                       const dots = [!!op.opDetail, !!op.relDoc, !!op.evidence];
                       return (
                         <div key={item.id} style={{ borderTop: "0.5px solid var(--color-border-tertiary)" }}>
-                          <div onClick={() => toggleItem(item.id)} style={{ display: "grid", gridTemplateColumns: "52px 1fr 92px 50px 20px", gap: "0 8px", alignItems: "center", padding: "8px 14px", cursor: "pointer", background: isExp ? "var(--color-background-info)" : "transparent" }}>
-                            <span style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--color-text-info)", fontWeight: 500 }}>{item.id}</span>
-                            <div style={{ display: "flex", alignItems: "center", gap: "5px", minWidth: 0 }}>
-                              <span style={{ fontSize: "12px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.title}</span>
-                              {savedId === item.id && <span style={{ fontSize: "9px", color: "var(--color-text-success)", flexShrink: 0 }}>저장됨</span>}
+                          <div onClick={() => toggleItem(item.id)} style={{ display: "grid", gridTemplateColumns: "60px 1fr 100px 60px 24px", gap: "0 10px", alignItems: "center", padding: "10px 16px", cursor: "pointer", background: isExp ? "var(--color-background-info)" : "transparent" }}>
+                            <span style={{ fontFamily: "var(--font-mono)", fontSize: "13px", color: "var(--color-text-info)", fontWeight: 600 }}>{item.id}</span>
+                            <div style={{ display: "flex", alignItems: "center", gap: "6px", minWidth: 0 }}>
+                              <span style={{ fontSize: "14px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.title}</span>
+                              {savedId === item.id && <span style={{ fontSize: "11px", color: "var(--color-text-success)", flexShrink: 0 }}>저장됨</span>}
                             </div>
-                            <div onClick={(e) => e.stopPropagation()} style={{ display: "flex", gap: "2px" }}>
+                            <div onClick={(e) => e.stopPropagation()} style={{ display: "flex", gap: "3px" }}>
                               {[["Y", "운영", "#EAF3DE", "#3B6D11", "#639922"], ["N", "미운영", "#FCEBEB", "#A32D2D", "#E24B4A"], ["NA", "해당없음", "#FAEEDA", "#854F0B", "#EF9F27"]].map(([val, tip, bg, fc, ac]) => (
                                 <button key={val} title={tip} onClick={() => { updateOp(item.id, "status", op.status === val ? "" : val); markSaved(item.id); }}
-                                  style={{ flex: 1, padding: "2px 0", border: `1px solid ${op.status === val ? ac : "var(--color-border-tertiary)"}`, borderRadius: "3px", background: op.status === val ? bg : "transparent", color: op.status === val ? fc : "var(--color-text-tertiary)", cursor: "pointer", fontSize: "10px", fontWeight: op.status === val ? 500 : 400 }}>
+                                  style={{ flex: 1, padding: "3px 0", border: `1.5px solid ${op.status === val ? ac : "var(--color-border-tertiary)"}`, borderRadius: "4px", background: op.status === val ? bg : "transparent", color: op.status === val ? fc : "var(--color-text-tertiary)", cursor: "pointer", fontSize: "12px", fontWeight: op.status === val ? 600 : 400 }}>
                                   {val === "NA" ? "N/A" : val}
                                 </button>
                               ))}
                             </div>
-                            <div style={{ display: "flex", justifyContent: "center", gap: "3px" }}>
+                            <div style={{ display: "flex", justifyContent: "center", gap: "4px" }}>
                               {dots.map((filled, di) => (
-                                <div key={di} style={{ width: "6px", height: "6px", borderRadius: "50%", background: filled ? "#639922" : "var(--color-border-tertiary)" }} />
+                                <div key={di} style={{ width: "8px", height: "8px", borderRadius: "50%", background: filled ? "#639922" : "var(--color-border-tertiary)" }} />
                               ))}
                             </div>
-                            {isExp ? <ChevronUp size={12} style={{ color: "var(--color-text-secondary)" }} /> : <ChevronDown size={12} style={{ color: "var(--color-text-tertiary)" }} />}
+                            {isExp ? <ChevronUp size={14} style={{ color: "var(--color-text-secondary)" }} /> : <ChevronDown size={14} style={{ color: "var(--color-text-tertiary)" }} />}
                           </div>
                           {isExp && (
-                            <div style={{ padding: "0 14px 14px 14px", background: "var(--color-background-tertiary)" }}>
-                              <div style={{ fontSize: "11px", color: "var(--color-text-secondary)", lineHeight: "1.7", padding: "8px 10px", background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", marginBottom: "10px", borderLeft: "2px solid var(--color-border-info)" }}>
+                            <div style={{ padding: "0 16px 16px 16px", background: "var(--color-background-tertiary)" }}>
+                              <div style={{ fontSize: "13px", color: "var(--color-text-secondary)", lineHeight: "1.8", padding: "10px 12px", background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", marginBottom: "12px", borderLeft: "3px solid var(--color-border-info)" }}>
                                 {item.detail}
                               </div>
-                              <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "8px" }}>
-                                <span style={{ fontSize: "10px", color: "var(--color-text-secondary)", minWidth: "80px", fontWeight: 500 }}>② 인증구분</span>
-                                <span style={{ fontSize: "11px", padding: "1px 7px", borderRadius: "3px", background: "#E6F1FB", color: "#185FA5" }}>ISMS-P</span>
+                              <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "10px" }}>
+                                <span style={{ fontSize: "12px", color: "var(--color-text-secondary)", minWidth: "90px", fontWeight: 600 }}>② 인증구분</span>
+                                <span style={{ fontSize: "13px", padding: "2px 8px", borderRadius: "4px", background: "#E6F1FB", color: "#185FA5" }}>ISMS-P</span>
                               </div>
                               <OpField label="③ 운영현황 (또는 미선택사유)" placeholder="인증기준에 따라 실제 운영하고 있는 내용을 상세히 기재하세요." value={op.opDetail || ""} onChange={(v) => { updateOp(item.id, "opDetail", v); markSaved(item.id); }} multiline required missing={!op.opDetail} />
                               <OpField label="④ 관련문서 (정책, 지침 등)" placeholder="ex) 정보보호 정책서 3.2절" value={op.relDoc || ""} onChange={(v) => { updateOp(item.id, "relDoc", v); markSaved(item.id); }} />
@@ -856,24 +888,24 @@ function OpField({ label, placeholder, value, onChange, multiline = false, requi
   multiline?: boolean; required?: boolean; missing?: boolean;
 }) {
   return (
-    <div style={{ marginBottom: "8px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "4px", marginBottom: "3px" }}>
-        <label style={{ fontSize: "10px", color: "var(--color-text-secondary)", fontWeight: 500 }}>{label}</label>
-        {required && missing && <span style={{ width: "5px", height: "5px", borderRadius: "50%", background: "#E24B4A", display: "inline-block" }} title="입력 필요" />}
+    <div style={{ marginBottom: "10px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "5px", marginBottom: "4px" }}>
+        <label style={{ fontSize: "12px", color: "var(--color-text-secondary)", fontWeight: 600 }}>{label}</label>
+        {required && missing && <span style={{ width: "6px", height: "6px", borderRadius: "50%", background: "#E24B4A", display: "inline-block" }} title="입력 필요" />}
       </div>
       {multiline ? (
         <textarea value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} rows={3}
-          style={{ width: "100%", boxSizing: "border-box", resize: "vertical", border: `0.5px solid ${missing && required ? "#E24B4A" : "var(--color-border-secondary)"}`, borderRadius: "var(--border-radius-md)", padding: "6px 8px", fontSize: "12px", fontFamily: "var(--font-sans)", lineHeight: "1.6", background: "var(--color-background-primary)", color: "var(--color-text-primary)" }} />
+          style={{ width: "100%", boxSizing: "border-box", resize: "vertical", border: `0.5px solid ${missing && required ? "#E24B4A" : "var(--color-border-secondary)"}`, borderRadius: "var(--border-radius-md)", padding: "8px 10px", fontSize: "14px", fontFamily: "var(--font-sans)", lineHeight: "1.7", background: "var(--color-background-primary)", color: "var(--color-text-primary)" }} />
       ) : (
         <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-          style={{ width: "100%", boxSizing: "border-box", fontSize: "12px" }} />
+          style={{ width: "100%", boxSizing: "border-box", fontSize: "14px", padding: "8px 10px" }} />
       )}
     </div>
   );
 }
 
 
-function ReportPage() {
+function ReportPage({ userPlan }: { userPlan: PlanType }) {
   const [tab, setTab] = useState("summary");
   const TABS = [
     { id: "summary", label: "총평", Icon: Shield },
@@ -883,18 +915,18 @@ function ReportPage() {
   ];
   return (
     <div>
-      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "14px 18px", marginBottom: "14px", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px 22px", marginBottom: "16px", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
         <div>
-          <div style={{ fontSize: "10px", color: "var(--color-text-tertiary)", marginBottom: "3px" }}>CERT Security Lab · 기술적 취약점 분석 보고서</div>
-          <h2 style={{ margin: "0 0 3px", fontWeight: 500, fontSize: "17px" }}>prod-web-01 취약점 진단 결과</h2>
-          <div style={{ fontSize: "11px", color: "var(--color-text-secondary)" }}>진단일: 2026-05-15 · CentOS 7.9 · 192.168.1.100</div>
+          <div style={{ fontSize: "12px", color: "var(--color-text-tertiary)", marginBottom: "4px" }}>CERT Security Lab · 기술적 취약점 분석 보고서</div>
+          <h2 style={{ margin: "0 0 4px", fontWeight: 600, fontSize: "20px" }}>prod-web-01 취약점 진단 결과</h2>
+          <div style={{ fontSize: "13px", color: "var(--color-text-secondary)" }}>진단일: 2026-05-15 · CentOS 7.9 · 192.168.1.100</div>
         </div>
-        <button style={{ display: "flex", alignItems: "center", gap: "4px", padding: "5px 10px", border: "0.5px solid var(--color-border-secondary)", borderRadius: "var(--border-radius-md)", background: "transparent", cursor: "pointer", fontSize: "11px" }}><Download size={12} /> PDF</button>
+        <button style={{ display: "flex", alignItems: "center", gap: "5px", padding: "7px 12px", border: "0.5px solid var(--color-border-secondary)", borderRadius: "var(--border-radius-md)", background: "transparent", cursor: "pointer", fontSize: "13px" }}><Download size={14} /> PDF</button>
       </div>
-      <div style={{ display: "flex", gap: "2px", background: "var(--color-background-secondary)", padding: "4px", borderRadius: "var(--border-radius-lg)", width: "fit-content", marginBottom: "14px" }}>
+      <div style={{ display: "flex", gap: "3px", background: "var(--color-background-secondary)", padding: "5px", borderRadius: "var(--border-radius-lg)", width: "fit-content", marginBottom: "16px" }}>
         {TABS.map(({ id, label, Icon }) => (
-          <button key={id} onClick={() => setTab(id)} style={{ display: "flex", alignItems: "center", gap: "4px", padding: "6px 11px", border: "none", borderRadius: "var(--border-radius-md)", background: tab === id ? "var(--color-background-primary)" : "transparent", color: tab === id ? "var(--color-text-primary)" : "var(--color-text-secondary)", cursor: "pointer", fontSize: "12px", fontWeight: tab === id ? 500 : 400 }}>
-            <Icon size={12} /> {label}
+          <button key={id} onClick={() => setTab(id)} style={{ display: "flex", alignItems: "center", gap: "5px", padding: "8px 13px", border: "none", borderRadius: "var(--border-radius-md)", background: tab === id ? "var(--color-background-primary)" : "transparent", color: tab === id ? "var(--color-text-primary)" : "var(--color-text-secondary)", cursor: "pointer", fontSize: "14px", fontWeight: tab === id ? 600 : 400 }}>
+            <Icon size={14} /> {label}
           </button>
         ))}
       </div>
@@ -909,39 +941,39 @@ function ReportPage() {
 function TabSummary() {
   const r = 36, c = 2 * Math.PI * r, filled = c * 0.58;
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px", display: "flex", gap: "16px", alignItems: "center" }}>
-        <svg width="86" height="86" viewBox="0 0 86 86" style={{ flexShrink: 0 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "22px", display: "flex", gap: "18px", alignItems: "center" }}>
+        <svg width="96" height="96" viewBox="0 0 86 86" style={{ flexShrink: 0 }}>
           <circle cx="43" cy="43" r={r} fill="none" stroke="#FCEBEB" strokeWidth="8" />
           <circle cx="43" cy="43" r={r} fill="none" stroke="#E24B4A" strokeWidth="8" strokeDasharray={`${filled} ${c - filled}`} strokeDashoffset={c * 0.25} strokeLinecap="round" transform="rotate(-90 43 43)" />
-          <text x="43" y="46" textAnchor="middle" style={{ fontSize: "19px", fontWeight: 500, fill: "#E24B4A" }}>58</text>
-          <text x="43" y="57" textAnchor="middle" style={{ fontSize: "9px", fill: "#888" }}>/ 100</text>
+          <text x="43" y="46" textAnchor="middle" style={{ fontSize: "20px", fontWeight: 600, fill: "#E24B4A" }}>58</text>
+          <text x="43" y="57" textAnchor="middle" style={{ fontSize: "10px", fill: "#888" }}>/ 100</text>
         </svg>
         <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 500, fontSize: "15px", marginBottom: "4px" }}>보안 등급: <span style={{ color: "#E24B4A" }}>위험 (D)</span></div>
-          <div style={{ fontSize: "11px", color: "var(--color-text-secondary)", lineHeight: "1.6", marginBottom: "10px" }}>20개 항목 중 16개 취약점 발견. 치명 3건 즉각 조치 필요.</div>
-          <div style={{ display: "flex", gap: "6px" }}>
+          <div style={{ fontWeight: 600, fontSize: "18px", marginBottom: "6px" }}>보안 등급: <span style={{ color: "#E24B4A" }}>위험 (D)</span></div>
+          <div style={{ fontSize: "13px", color: "var(--color-text-secondary)", lineHeight: "1.7", marginBottom: "12px" }}>20개 항목 중 16개 취약점 발견. 치명 3건 즉각 조치 필요.</div>
+          <div style={{ display: "flex", gap: "8px" }}>
             {([["치명", 3, "#FCEBEB", "#A32D2D"], ["높음", 5, "#FAEEDA", "#854F0B"], ["보통", 8, "#E6F1FB", "#185FA5"], ["낮음", 4, "#EAF3DE", "#3B6D11"]] as [string, number, string, string][]).map(([l, v, bg, c]) => (
-              <div key={l as string} style={{ padding: "4px 10px", borderRadius: "var(--border-radius-md)", background: bg, textAlign: "center" }}>
-                <div style={{ fontWeight: 500, color: c, fontSize: "14px" }}>{v}</div>
-                <div style={{ fontSize: "9px", color: c }}>{l}</div>
+              <div key={l} style={{ padding: "5px 12px", borderRadius: "var(--border-radius-md)", background: bg, textAlign: "center" }}>
+                <div style={{ fontWeight: 600, color: c, fontSize: "16px" }}>{v}</div>
+                <div style={{ fontSize: "11px", color: c }}>{l}</div>
               </div>
             ))}
           </div>
         </div>
       </div>
-      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "14px 16px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "6px", fontWeight: 500, marginBottom: "10px", fontSize: "13px" }}><Shield size={13} style={{ color: "var(--color-text-info)" }} /> AI 종합 분석 총평</div>
-        <div style={{ fontSize: "12px", color: "var(--color-text-secondary)", lineHeight: "1.8" }}>본 시스템은 계정 관리 및 네트워크 접근 통제 영역에서 치명적 수준의 취약점이 다수 확인되었습니다. 특히 SSH root 로그인 허용 및 패스워드 복잡성 미설정은 외부 공격자의 시스템 장악으로 이어질 수 있어 최우선 조치가 필요합니다.</div>
+      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px 20px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 600, marginBottom: "12px", fontSize: "15px" }}><Shield size={15} style={{ color: "var(--color-text-info)" }} /> AI 종합 분석 총평</div>
+        <div style={{ fontSize: "14px", color: "var(--color-text-secondary)", lineHeight: "1.8" }}>본 시스템은 계정 관리 및 네트워크 접근 통제 영역에서 치명적 수준의 취약점이 다수 확인되었습니다. 특히 SSH root 로그인 허용 및 패스워드 복잡성 미설정은 외부 공격자의 시스템 장악으로 이어질 수 있어 최우선 조치가 필요합니다.</div>
       </div>
-      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "14px 16px" }}>
-        <div style={{ fontWeight: 500, marginBottom: "10px", fontSize: "13px" }}>즉시 조치 필요 — 치명 항목</div>
+      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px 20px" }}>
+        <div style={{ fontWeight: 600, marginBottom: "12px", fontSize: "15px" }}>즉시 조치 필요 — 치명 항목</div>
         {VULNS.filter((v) => v.severity === "CRITICAL").map((v) => (
-          <div key={v.id} style={{ display: "flex", gap: "10px", padding: "8px 0", borderTop: "0.5px solid var(--color-border-tertiary)", alignItems: "flex-start" }}>
-            <AlertCircle size={13} style={{ color: "#E24B4A", flexShrink: 0, marginTop: "2px" }} />
+          <div key={v.id} style={{ display: "flex", gap: "12px", padding: "10px 0", borderTop: "0.5px solid var(--color-border-tertiary)", alignItems: "flex-start" }}>
+            <AlertCircle size={15} style={{ color: "#E24B4A", flexShrink: 0, marginTop: "3px" }} />
             <div>
-              <div style={{ fontSize: "12px", fontWeight: 500 }}>{v.item}</div>
-              <div style={{ fontSize: "10px", color: "var(--color-text-tertiary)", marginTop: "2px", fontFamily: "var(--font-mono)" }}>{v.id} · ISMS-P {v.isms} · {v.fix}</div>
+              <div style={{ fontSize: "14px", fontWeight: 600 }}>{v.item}</div>
+              <div style={{ fontSize: "12px", color: "var(--color-text-tertiary)", marginTop: "3px", fontFamily: "var(--font-mono)" }}>{v.id} · ISMS-P {v.isms} · {v.fix}</div>
             </div>
           </div>
         ))}
@@ -954,10 +986,10 @@ function TabDetail() {
   const [filter, setFilter] = useState("ALL");
   const filtered = filter === "ALL" ? VULNS : VULNS.filter((v) => v.severity === filter);
   return (
-    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "14px 16px" }}>
-      <div style={{ display: "flex", gap: "5px", marginBottom: "12px", flexWrap: "wrap" }}>
+    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px 20px" }}>
+      <div style={{ display: "flex", gap: "6px", marginBottom: "14px", flexWrap: "wrap" }}>
         {["ALL", "CRITICAL", "HIGH", "MEDIUM", "LOW"].map((s) => (
-          <button key={s} onClick={() => setFilter(s)} style={{ padding: "3px 10px", border: `0.5px solid ${filter === s ? "var(--color-border-info)" : "var(--color-border-tertiary)"}`, borderRadius: "20px", background: filter === s ? "var(--color-background-info)" : "transparent", color: filter === s ? "var(--color-text-info)" : "var(--color-text-secondary)", cursor: "pointer", fontSize: "11px", fontWeight: filter === s ? 500 : 400 }}>
+          <button key={s} onClick={() => setFilter(s)} style={{ padding: "4px 12px", border: `0.5px solid ${filter === s ? "var(--color-border-info)" : "var(--color-border-tertiary)"}`, borderRadius: "20px", background: filter === s ? "var(--color-background-info)" : "transparent", color: filter === s ? "var(--color-text-info)" : "var(--color-text-secondary)", cursor: "pointer", fontSize: "13px", fontWeight: filter === s ? 600 : 400 }}>
             {s === "ALL" ? `전체 (${VULNS.length})` : `${SEV[s as keyof typeof SEV]?.label} (${VULNS.filter((v) => v.severity === s).length})`}
           </button>
         ))}
@@ -965,15 +997,15 @@ function TabDetail() {
       {filtered.map((v) => {
         const s = SEV[v.severity];
         return (
-          <div key={v.id} style={{ display: "flex", gap: "10px", padding: "9px 0", borderTop: "0.5px solid var(--color-border-tertiary)", alignItems: "flex-start" }}>
-            <span style={{ flexShrink: 0, padding: "2px 6px", borderRadius: "3px", background: s.light, color: s.color, fontSize: "9px", fontWeight: 500, minWidth: "28px", textAlign: "center", marginTop: "2px" }}>{s.label}</span>
+          <div key={v.id} style={{ display: "flex", gap: "12px", padding: "11px 0", borderTop: "0.5px solid var(--color-border-tertiary)", alignItems: "flex-start" }}>
+            <span style={{ flexShrink: 0, padding: "3px 8px", borderRadius: "4px", background: s.light, color: s.color, fontSize: "11px", fontWeight: 600, minWidth: "32px", textAlign: "center", marginTop: "2px" }}>{s.label}</span>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: "12px", fontWeight: 500, marginBottom: "2px" }}>{v.item}</div>
-              <div style={{ display: "flex", gap: "6px", fontSize: "10px", color: "var(--color-text-secondary)", flexWrap: "wrap" }}>
+              <div style={{ fontSize: "14px", fontWeight: 600, marginBottom: "3px" }}>{v.item}</div>
+              <div style={{ display: "flex", gap: "8px", fontSize: "12px", color: "var(--color-text-secondary)", flexWrap: "wrap" }}>
                 <span style={{ fontFamily: "var(--font-mono)" }}>{v.id}</span><span>·</span><span>{v.category}</span><span>·</span><span>ISMS-P {v.isms}</span>
-                <span style={{ padding: "0 5px", borderRadius: "3px", background: v.status === "조치완료" ? "#EAF3DE" : "#FCEBEB", color: v.status === "조치완료" ? "#3B6D11" : "#A32D2D" }}>{v.status}</span>
+                <span style={{ padding: "1px 6px", borderRadius: "4px", background: v.status === "조치완료" ? "#EAF3DE" : "#FCEBEB", color: v.status === "조치완료" ? "#3B6D11" : "#A32D2D" }}>{v.status}</span>
               </div>
-              <div style={{ fontSize: "10px", color: "var(--color-text-tertiary)", fontFamily: "var(--font-mono)", marginTop: "2px" }}>→ {v.fix}</div>
+              <div style={{ fontSize: "12px", color: "var(--color-text-tertiary)", fontFamily: "var(--font-mono)", marginTop: "3px" }}>→ {v.fix}</div>
             </div>
           </div>
         );
@@ -984,23 +1016,23 @@ function TabDetail() {
 
 function TabMatrix() {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "14px 16px" }}>
-        <div style={{ fontWeight: 500, marginBottom: "8px", fontSize: "13px" }}>카테고리별 취약점 분포</div>
-        <div style={{ display: "flex", gap: "10px", marginBottom: "8px", flexWrap: "wrap" }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px 20px" }}>
+        <div style={{ fontWeight: 600, marginBottom: "10px", fontSize: "15px" }}>카테고리별 취약점 분포</div>
+        <div style={{ display: "flex", gap: "12px", marginBottom: "10px", flexWrap: "wrap" }}>
           {[["치명", "#E24B4A"], ["높음", "#EF9F27"], ["보통", "#378ADD"], ["낮음", "#639922"]].map(([l, c]) => (
-            <span key={l as string} style={{ display: "flex", alignItems: "center", gap: "4px", fontSize: "11px", color: "var(--color-text-secondary)" }}>
-              <span style={{ width: "9px", height: "9px", borderRadius: "2px", background: c, display: "inline-block" }} />{l}
+            <span key={l as string} style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "13px", color: "var(--color-text-secondary)" }}>
+              <span style={{ width: "11px", height: "11px", borderRadius: "3px", background: c, display: "inline-block" }} />{l}
             </span>
           ))}
         </div>
-        <div style={{ width: "100%", height: "180px" }}>
+        <div style={{ width: "100%", height: "200px" }}>
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={CAT_DATA} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip contentStyle={{ fontSize: "12px" }} />
+              <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+              <YAxis tick={{ fontSize: 12 }} />
+              <Tooltip contentStyle={{ fontSize: "13px" }} />
               <Bar dataKey="CRITICAL" stackId="a" fill="#E24B4A" name="치명" />
               <Bar dataKey="HIGH" stackId="a" fill="#EF9F27" name="높음" />
               <Bar dataKey="MEDIUM" stackId="a" fill="#378ADD" name="보통" />
@@ -1009,27 +1041,27 @@ function TabMatrix() {
           </ResponsiveContainer>
         </div>
       </div>
-      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "14px 16px", display: "flex", gap: "16px", alignItems: "center" }}>
-        <div style={{ width: "140px", height: "140px", flexShrink: 0 }}>
+      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px 20px", display: "flex", gap: "18px", alignItems: "center" }}>
+        <div style={{ width: "160px", height: "160px", flexShrink: 0 }}>
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
-              <Pie data={SEV_DATA} cx="50%" cy="50%" innerRadius={38} outerRadius={62} dataKey="value" paddingAngle={2}>
+              <Pie data={SEV_DATA} cx="50%" cy="50%" innerRadius={42} outerRadius={68} dataKey="value" paddingAngle={2}>
                 {SEV_DATA.map((e, i) => <Cell key={i} fill={e.color} />)}
               </Pie>
-              <Tooltip contentStyle={{ fontSize: "11px" }} formatter={(v: number, n: string) => [`${v}건`, n]} />
+              <Tooltip contentStyle={{ fontSize: "12px" }} formatter={(v: number, n: string) => [`${v}건`, n]} />
             </PieChart>
           </ResponsiveContainer>
         </div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 500, marginBottom: "10px", fontSize: "13px" }}>심각도별 분포 (총 20건)</div>
+          <div style={{ fontWeight: 600, marginBottom: "12px", fontSize: "15px" }}>심각도별 분포 (총 20건)</div>
           {SEV_DATA.map((d) => (
-            <div key={d.name} style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
-              <span style={{ width: "10px", height: "10px", borderRadius: "50%", background: d.color, flexShrink: 0 }} />
-              <span style={{ fontSize: "11px", minWidth: "32px" }}>{d.name}</span>
-              <div style={{ flex: 1, height: "5px", background: "var(--color-background-secondary)", borderRadius: "3px", overflow: "hidden" }}>
+            <div key={d.name} style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
+              <span style={{ width: "12px", height: "12px", borderRadius: "50%", background: d.color, flexShrink: 0 }} />
+              <span style={{ fontSize: "13px", minWidth: "36px" }}>{d.name}</span>
+              <div style={{ flex: 1, height: "6px", background: "var(--color-background-secondary)", borderRadius: "3px", overflow: "hidden" }}>
                 <div style={{ height: "100%", width: `${(d.value / 20) * 100}%`, background: d.color, borderRadius: "3px" }} />
               </div>
-              <span style={{ fontSize: "11px", color: "var(--color-text-secondary)", minWidth: "26px" }}>{d.value}건</span>
+              <span style={{ fontSize: "13px", color: "var(--color-text-secondary)", minWidth: "30px" }}>{d.value}건</span>
             </div>
           ))}
         </div>
@@ -1040,39 +1072,88 @@ function TabMatrix() {
 
 function TabISMS() {
   return (
-    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "14px 16px" }}>
-      <div style={{ fontWeight: 500, marginBottom: "4px", fontSize: "13px" }}>ISMS-P 통제항목 준수 현황</div>
-      <div style={{ fontSize: "11px", color: "var(--color-text-secondary)", marginBottom: "14px" }}>진단 결과 자동 매핑 · 8개 통제항목</div>
+    <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px 20px" }}>
+      <div style={{ fontWeight: 600, marginBottom: "6px", fontSize: "15px" }}>ISMS-P 통제항목 준수 현황</div>
+      <div style={{ fontSize: "13px", color: "var(--color-text-secondary)", marginBottom: "16px" }}>진단 결과 자동 매핑 · 8개 통제항목</div>
       {ISMS_SUMMARY.map((r) => {
         const rate = Math.round((r.pass / r.total) * 100);
         const barColor = rate === 100 ? "#639922" : rate >= 50 ? "#EF9F27" : "#E24B4A";
         return (
-          <div key={r.control} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "8px 0", borderTop: "0.5px solid var(--color-border-tertiary)" }}>
-            <div style={{ minWidth: "42px", fontFamily: "var(--font-mono)", fontSize: "11px", fontWeight: 500, color: "var(--color-text-info)" }}>{r.control}</div>
+          <div key={r.control} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 0", borderTop: "0.5px solid var(--color-border-tertiary)" }}>
+            <div style={{ minWidth: "48px", fontFamily: "var(--font-mono)", fontSize: "13px", fontWeight: 600, color: "var(--color-text-info)" }}>{r.control}</div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: "12px", marginBottom: "4px" }}>{r.title}</div>
-              <div style={{ height: "4px", background: "var(--color-background-secondary)", borderRadius: "2px", overflow: "hidden" }}>
-                <div style={{ height: "100%", width: `${rate}%`, background: barColor, borderRadius: "2px" }} />
+              <div style={{ fontSize: "14px", marginBottom: "5px" }}>{r.title}</div>
+              <div style={{ height: "5px", background: "var(--color-background-secondary)", borderRadius: "3px", overflow: "hidden" }}>
+                <div style={{ height: "100%", width: `${rate}%`, background: barColor, borderRadius: "3px" }} />
               </div>
             </div>
-            <div style={{ minWidth: "64px", textAlign: "right", fontSize: "12px" }}>
-              <span style={{ color: barColor, fontWeight: 500 }}>{rate}%</span>
-              <span style={{ color: "var(--color-text-tertiary)", marginLeft: "4px" }}>{r.pass}/{r.total}</span>
+            <div style={{ minWidth: "72px", textAlign: "right", fontSize: "14px" }}>
+              <span style={{ color: barColor, fontWeight: 600 }}>{rate}%</span>
+              <span style={{ color: "var(--color-text-tertiary)", marginLeft: "5px" }}>{r.pass}/{r.total}</span>
             </div>
           </div>
         );
       })}
-      <div style={{ marginTop: "12px", padding: "10px 12px", background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontWeight: 500, fontSize: "13px" }}>전체 ISMS-P 준수율</span>
+      <div style={{ marginTop: "14px", padding: "12px 14px", background: "var(--color-background-secondary)", borderRadius: "var(--border-radius-md)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <span style={{ fontWeight: 600, fontSize: "15px" }}>전체 ISMS-P 준수율</span>
         <div>
-          <span style={{ fontWeight: 500, fontSize: "18px", color: "#EF9F27" }}>62%</span>
-          <span style={{ fontSize: "11px", color: "var(--color-text-tertiary)", marginLeft: "6px" }}>9/26 통과</span>
+          <span style={{ fontWeight: 600, fontSize: "20px", color: "#EF9F27" }}>62%</span>
+          <span style={{ fontSize: "13px", color: "var(--color-text-tertiary)", marginLeft: "8px" }}>9/26 통과</span>
         </div>
       </div>
     </div>
   );
 }
 
+
+function BillingPage({ userPlan }: { userPlan: PlanType }) {
+  const plans: { id: PlanType; name: string; price: string; desc: string; features: string[]; icon: any; color: string; bg: string }[] = [
+    { id: "FREE", name: "Free", price: "₩0", desc: "개인 사용자", features: ["진단 월 1회", "자산 최대 3개", "AI 분석", "PDF 다운로드"], icon: Shield, color: "#9CA3AF", bg: "#F3F4F6" },
+    { id: "STANDARD", name: "Standard", price: "₩29,000/월", desc: "중소기업", features: ["진단 무제한", "자산 무제한", "AI 분석", "운영명세서", "Gap 분석", "고급 보고서"], icon: Star, color: "#3B82F6", bg: "#DBEAFE" },
+    { id: "PREMIUM", name: "Premium", price: "₩79,000/월", desc: "대기업", features: ["모든 Standard 기능", "제로데이 스캔", "API 접근", "우선 지원", "전용 관리자"], icon: Crown, color: "#F59E0B", bg: "#FEF3C7" },
+  ];
+
+  return (
+    <div>
+      <h2 style={{ margin: "0 0 24px", fontWeight: 600, fontSize: "22px" }}>요금제</h2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "16px", marginBottom: "24px" }}>
+        {plans.map((p) => {
+          const isCurrent = userPlan === p.id;
+          const Icon = p.icon;
+          return (
+            <div key={p.id} style={{ background: "var(--color-background-primary)", border: `2px solid ${isCurrent ? p.color : "var(--color-border-tertiary)"}`, borderRadius: "var(--border-radius-lg)", padding: "24px", position: "relative" }}>
+              {isCurrent && <div style={{ position: "absolute", top: "12px", right: "12px", padding: "3px 10px", borderRadius: "12px", background: p.bg, color: p.color, fontSize: "12px", fontWeight: 600 }}>현재 플랜</div>}
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "12px" }}>
+                <div style={{ padding: "8px", background: p.bg, borderRadius: "10px" }}><Icon size={20} style={{ color: p.color }} /></div>
+                <div>
+                  <div style={{ fontWeight: 600, fontSize: "18px" }}>{p.name}</div>
+                  <div style={{ fontSize: "13px", color: "var(--color-text-secondary)" }}>{p.desc}</div>
+                </div>
+              </div>
+              <div style={{ fontSize: "28px", fontWeight: 600, color: p.color, marginBottom: "16px" }}>{p.price}</div>
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginBottom: "20px" }}>
+                {p.features.map((f) => (
+                  <div key={f} style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "14px", color: "var(--color-text-secondary)" }}>
+                    <CheckCircle size={14} style={{ color: p.color, flexShrink: 0 }} />{f}
+                  </div>
+                ))}
+              </div>
+              {!isCurrent && (
+                <button style={{ width: "100%", padding: "10px", border: `0.5px solid ${p.color}`, borderRadius: "var(--border-radius-md)", background: p.bg, color: p.color, cursor: "pointer", fontWeight: 600, fontSize: "15px" }}>
+                  {userPlan === "FREE" && p.id === "STANDARD" ? "업그레이드" : "변경"}
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "20px" }}>
+        <div style={{ fontWeight: 600, fontSize: "16px", marginBottom: "12px", display: "flex", alignItems: "center", gap: "8px" }}><CreditCard size={16} style={{ color: "var(--color-text-info)" }} /> 결제 내역</div>
+        <div style={{ fontSize: "14px", color: "var(--color-text-secondary)" }}>결제 내역이 없습니다.</div>
+      </div>
+    </div>
+  );
+}
 
 function AdminDashboardPage() {
   const stats = [
@@ -1083,67 +1164,65 @@ function AdminDashboardPage() {
   ];
   return (
     <div>
-      <h2 style={{ margin: "0 0 18px", fontWeight: 500, fontSize: "18px" }}>관리 대시보드</h2>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "10px", marginBottom: "16px" }}>
+      <h2 style={{ margin: "0 0 20px", fontWeight: 600, fontSize: "22px" }}>관리 대시보드</h2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "12px", marginBottom: "18px" }}>
         {stats.map((s) => (
-          <div key={s.label} style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-md)", padding: "14px" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
-              <div style={{ padding: "6px", background: "var(--color-background-info)", borderRadius: "6px" }}>
-                <s.icon size={14} style={{ color: "var(--color-text-info)" }} />
-              </div>
-              <div style={{ fontSize: "11px", color: "var(--color-text-secondary)" }}>{s.label}</div>
+          <div key={s.label} style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-md)", padding: "18px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "10px" }}>
+              <div style={{ padding: "8px", background: "var(--color-background-info)", borderRadius: "8px" }}><s.icon size={16} style={{ color: "var(--color-text-info)" }} /></div>
+              <div style={{ fontSize: "13px", color: "var(--color-text-secondary)" }}>{s.label}</div>
             </div>
-            <div style={{ fontSize: "22px", fontWeight: 500, color: s.color }}>{s.value}</div>
-            <div style={{ fontSize: "10px", color: "var(--color-text-tertiary)", marginTop: "2px" }}>{s.sub}</div>
+            <div style={{ fontSize: "26px", fontWeight: 600, color: s.color }}>{s.value}</div>
+            <div style={{ fontSize: "12px", color: "var(--color-text-tertiary)", marginTop: "4px" }}>{s.sub}</div>
           </div>
         ))}
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-        <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "14px 16px" }}>
-          <div style={{ fontWeight: 500, marginBottom: "12px", fontSize: "13px" }}>월간 성장 추이</div>
-          <div style={{ width: "100%", height: "200px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+        <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px" }}>
+          <div style={{ fontWeight: 600, marginBottom: "14px", fontSize: "15px" }}>월간 성장 추이</div>
+          <div style={{ width: "100%", height: "220px" }}>
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={MONTHLY_TREND}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-                <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip contentStyle={{ fontSize: "12px" }} />
+                <XAxis dataKey="month" tick={{ fontSize: 12 }} />
+                <YAxis tick={{ fontSize: 12 }} />
+                <Tooltip contentStyle={{ fontSize: "13px" }} />
                 <Area type="monotone" dataKey="users" stroke="#378ADD" fill="#E6F1FB" name="사용자" />
                 <Area type="monotone" dataKey="diagnoses" stroke="#639922" fill="#EAF3DE" name="진단" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
-        <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "14px 16px" }}>
-          <div style={{ fontWeight: 500, marginBottom: "12px", fontSize: "13px" }}>플랜별 분포</div>
-          <div style={{ width: "100%", height: "200px" }}>
+        <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px" }}>
+          <div style={{ fontWeight: 600, marginBottom: "14px", fontSize: "15px" }}>플랜별 분포</div>
+          <div style={{ width: "100%", height: "220px" }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={[{ name: "FREE", value: 78 }, { name: "STANDARD", value: 52 }, { name: "PREMIUM", value: 26 }]}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.05)" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip contentStyle={{ fontSize: "12px" }} />
+                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+                <YAxis tick={{ fontSize: 12 }} />
+                <Tooltip contentStyle={{ fontSize: "13px" }} />
                 <Bar dataKey="value" fill="#378ADD" name="사용자" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
       </div>
-      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "14px 16px", marginTop: "12px" }}>
-        <div style={{ fontWeight: 500, marginBottom: "10px", fontSize: "13px" }}>최근 진단 내역</div>
+      <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "18px", marginTop: "14px" }}>
+        <div style={{ fontWeight: 600, marginBottom: "12px", fontSize: "15px" }}>최근 진단 내역</div>
         {ADMIN_DIAGNOSES.slice(0, 5).map((d) => (
-          <div key={d.id} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "8px 0", borderTop: "0.5px solid var(--color-border-tertiary)" }}>
-            <div style={{ width: "32px", height: "32px", borderRadius: "50%", background: "var(--color-background-info)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              <span style={{ fontSize: "11px", color: "var(--color-text-info)", fontWeight: 500 }}>{d.user.charAt(0)}</span>
+          <div key={d.id} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 0", borderTop: "0.5px solid var(--color-border-tertiary)" }}>
+            <div style={{ width: "36px", height: "36px", borderRadius: "50%", background: "var(--color-background-info)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <span style={{ fontSize: "13px", color: "var(--color-text-info)", fontWeight: 600 }}>{d.user.charAt(0)}</span>
             </div>
             <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 500, fontSize: "12px" }}>{d.asset}</div>
-              <div style={{ fontSize: "10px", color: "var(--color-text-secondary)" }}>{d.user} · {d.type} · {d.date}</div>
+              <div style={{ fontWeight: 600, fontSize: "14px" }}>{d.asset}</div>
+              <div style={{ fontSize: "12px", color: "var(--color-text-secondary)" }}>{d.user} · {d.type} · {d.date}</div>
             </div>
             {d.score !== null ? (
-              <div style={{ fontWeight: 500, color: scoreColor(d.score), fontSize: "14px" }}>{d.score}점</div>
+              <div style={{ fontWeight: 600, color: scoreColor(d.score), fontSize: "16px" }}>{d.score}점</div>
             ) : (
-              <span style={{ fontSize: "10px", padding: "2px 6px", background: "var(--color-background-warning)", color: "var(--color-text-warning)", borderRadius: "3px" }}>대기중</span>
+              <span style={{ fontSize: "12px", padding: "3px 8px", background: "var(--color-background-warning)", color: "var(--color-text-warning)", borderRadius: "4px" }}>대기중</span>
             )}
           </div>
         ))}
@@ -1162,47 +1241,47 @@ function AdminUsersPage() {
   });
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
-        <h2 style={{ margin: 0, fontWeight: 500, fontSize: "18px" }}>사용자 관리</h2>
-        <button style={{ display: "flex", alignItems: "center", gap: "5px", padding: "6px 12px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontWeight: 500, fontSize: "12px" }}>
-          <UserPlus size={13} /> 사용자 추가
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+        <h2 style={{ margin: 0, fontWeight: 600, fontSize: "22px" }}>사용자 관리</h2>
+        <button style={{ display: "flex", alignItems: "center", gap: "6px", padding: "8px 14px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: "var(--color-background-info)", color: "var(--color-text-info)", cursor: "pointer", fontWeight: 600, fontSize: "14px" }}>
+          <UserPlus size={15} /> 사용자 추가
         </button>
       </div>
-      <div style={{ display: "flex", gap: "8px", marginBottom: "14px" }}>
+      <div style={{ display: "flex", gap: "10px", marginBottom: "16px" }}>
         <div style={{ flex: 1, position: "relative" }}>
-          <Search size={14} style={{ position: "absolute", left: "8px", top: "50%", transform: "translateY(-50%)", color: "var(--color-text-tertiary)" }} />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="이름 또는 이메일 검색..." style={{ width: "100%", paddingLeft: "28px", boxSizing: "border-box" }} />
+          <Search size={16} style={{ position: "absolute", left: "10px", top: "50%", transform: "translateY(-50%)", color: "var(--color-text-tertiary)" }} />
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="이름 또는 이메일 검색..." style={{ width: "100%", paddingLeft: "32px", boxSizing: "border-box", fontSize: "14px", padding: "10px 10px 10px 32px" }} />
         </div>
-        <div style={{ display: "flex", gap: "2px", background: "var(--color-background-secondary)", padding: "2px", borderRadius: "var(--border-radius-md)" }}>
+        <div style={{ display: "flex", gap: "3px", background: "var(--color-background-secondary)", padding: "3px", borderRadius: "var(--border-radius-md)" }}>
           {["ALL", "ADMIN", "USER"].map((r) => (
-            <button key={r} onClick={() => setRoleFilter(r)} style={{ padding: "4px 10px", border: "none", borderRadius: "var(--border-radius-md)", background: roleFilter === r ? "var(--color-background-primary)" : "transparent", color: roleFilter === r ? "var(--color-text-primary)" : "var(--color-text-secondary)", cursor: "pointer", fontSize: "11px", fontWeight: roleFilter === r ? 500 : 400 }}>
+            <button key={r} onClick={() => setRoleFilter(r)} style={{ padding: "5px 12px", border: "none", borderRadius: "var(--border-radius-md)", background: roleFilter === r ? "var(--color-background-primary)" : "transparent", color: roleFilter === r ? "var(--color-text-primary)" : "var(--color-text-secondary)", cursor: "pointer", fontSize: "13px", fontWeight: roleFilter === r ? 600 : 400 }}>
               {r === "ALL" ? "전체" : r}
             </button>
           ))}
         </div>
       </div>
       <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", overflow: "hidden" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "40px 1fr 1.2fr 80px 80px 50px 80px 60px", gap: "0 8px", padding: "8px 14px", background: "var(--color-background-secondary)", fontSize: "10px", color: "var(--color-text-secondary)", fontWeight: 500 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "44px 1fr 1.3fr 80px 80px 50px 90px 70px", gap: "0 10px", padding: "10px 16px", background: "var(--color-background-secondary)", fontSize: "12px", color: "var(--color-text-secondary)", fontWeight: 600 }}>
           <span>ID</span><span>이름</span><span>이메일</span><span>역할</span><span>플랜</span><span>자산</span><span>최근접속</span><span>작업</span>
         </div>
         {filtered.map((u) => (
-          <div key={u.id} style={{ display: "grid", gridTemplateColumns: "40px 1fr 1.2fr 80px 80px 50px 80px 60px", gap: "0 8px", padding: "10px 14px", borderTop: "0.5px solid var(--color-border-tertiary)", alignItems: "center" }}>
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--color-text-tertiary)" }}>{u.id}</span>
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-              <div style={{ width: "28px", height: "28px", borderRadius: "50%", background: u.status === "suspended" ? "#FCEBEB" : "var(--color-background-info)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <span style={{ fontSize: "10px", color: u.status === "suspended" ? "#A32D2D" : "var(--color-text-info)", fontWeight: 500 }}>{u.name.charAt(0)}</span>
+          <div key={u.id} style={{ display: "grid", gridTemplateColumns: "44px 1fr 1.3fr 80px 80px 50px 90px 70px", gap: "0 10px", padding: "12px 16px", borderTop: "0.5px solid var(--color-border-tertiary)", alignItems: "center" }}>
+            <span style={{ fontFamily: "var(--font-mono)", fontSize: "13px", color: "var(--color-text-tertiary)" }}>{u.id}</span>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <div style={{ width: "32px", height: "32px", borderRadius: "50%", background: u.status === "suspended" ? "#FCEBEB" : "var(--color-background-info)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <span style={{ fontSize: "12px", color: u.status === "suspended" ? "#A32D2D" : "var(--color-text-info)", fontWeight: 600 }}>{u.name.charAt(0)}</span>
               </div>
-              <span style={{ fontWeight: 500, fontSize: "12px" }}>{u.name}</span>
+              <span style={{ fontWeight: 600, fontSize: "14px" }}>{u.name}</span>
             </div>
-            <span style={{ fontSize: "11px", color: "var(--color-text-secondary)" }}>{u.email}</span>
-            <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "3px", background: u.role === "ADMIN" ? "#FCEBEB" : "var(--color-background-secondary)", color: u.role === "ADMIN" ? "#A32D2D" : "var(--color-text-secondary)", fontWeight: 500, textAlign: "center" }}>{u.role}</span>
-            <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "3px", background: u.plan === "PREMIUM" ? "#FAEEDA" : u.plan === "STANDARD" ? "#E6F1FB" : "var(--color-background-secondary)", color: u.plan === "PREMIUM" ? "#854F0B" : u.plan === "STANDARD" ? "#185FA5" : "var(--color-text-tertiary)", fontWeight: 500, textAlign: "center" }}>{u.plan}</span>
-            <span style={{ fontSize: "11px", textAlign: "center" }}>{u.assets}</span>
-            <span style={{ fontSize: "10px", color: "var(--color-text-tertiary)" }}>{u.lastLogin}</span>
-            <div style={{ display: "flex", gap: "4px" }}>
-              <button style={{ padding: "2px", border: "none", background: "none", cursor: "pointer", color: "var(--color-text-secondary)" }}><Edit size={12} /></button>
-              <button style={{ padding: "2px", border: "none", background: "none", cursor: "pointer", color: u.status === "suspended" ? "#639922" : "#E24B4A" }}>
-                {u.status === "suspended" ? <UserCheck size={12} /> : <UserX size={12} />}
+            <span style={{ fontSize: "13px", color: "var(--color-text-secondary)" }}>{u.email}</span>
+            <span style={{ fontSize: "12px", padding: "2px 6px", borderRadius: "4px", background: u.role === "ADMIN" ? "#FCEBEB" : "var(--color-background-secondary)", color: u.role === "ADMIN" ? "#A32D2D" : "var(--color-text-secondary)", fontWeight: 600, textAlign: "center" }}>{u.role}</span>
+            <span style={{ fontSize: "12px", padding: "2px 6px", borderRadius: "4px", background: u.plan === "PREMIUM" ? "#FAEEDA" : u.plan === "STANDARD" ? "#E6F1FB" : "var(--color-background-secondary)", color: u.plan === "PREMIUM" ? "#854F0B" : u.plan === "STANDARD" ? "#185FA5" : "var(--color-text-tertiary)", fontWeight: 600, textAlign: "center" }}>{u.plan}</span>
+            <span style={{ fontSize: "13px", textAlign: "center" }}>{u.assets}</span>
+            <span style={{ fontSize: "12px", color: "var(--color-text-tertiary)" }}>{u.lastLogin}</span>
+            <div style={{ display: "flex", gap: "5px" }}>
+              <button style={{ padding: "3px", border: "none", background: "none", cursor: "pointer", color: "var(--color-text-secondary)" }}><Edit size={14} /></button>
+              <button style={{ padding: "3px", border: "none", background: "none", cursor: "pointer", color: u.status === "suspended" ? "#639922" : "#E24B4A" }}>
+                {u.status === "suspended" ? <UserCheck size={14} /> : <UserX size={14} />}
               </button>
             </div>
           </div>
@@ -1217,33 +1296,33 @@ function AdminDiagnosesPage() {
   const filtered = filter === "ALL" ? ADMIN_DIAGNOSES : ADMIN_DIAGNOSES.filter((d) => d.status === filter);
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "18px" }}>
-        <h2 style={{ margin: 0, fontWeight: 500, fontSize: "18px" }}>진단 현황</h2>
-        <div style={{ display: "flex", gap: "2px", background: "var(--color-background-secondary)", padding: "2px", borderRadius: "var(--border-radius-md)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+        <h2 style={{ margin: 0, fontWeight: 600, fontSize: "22px" }}>진단 현황</h2>
+        <div style={{ display: "flex", gap: "3px", background: "var(--color-background-secondary)", padding: "3px", borderRadius: "var(--border-radius-md)" }}>
           {["ALL", "completed", "pending"].map((s) => (
-            <button key={s} onClick={() => setFilter(s)} style={{ padding: "4px 10px", border: "none", borderRadius: "var(--border-radius-md)", background: filter === s ? "var(--color-background-primary)" : "transparent", color: filter === s ? "var(--color-text-primary)" : "var(--color-text-secondary)", cursor: "pointer", fontSize: "11px", fontWeight: filter === s ? 500 : 400 }}>
+            <button key={s} onClick={() => setFilter(s)} style={{ padding: "5px 12px", border: "none", borderRadius: "var(--border-radius-md)", background: filter === s ? "var(--color-background-primary)" : "transparent", color: filter === s ? "var(--color-text-primary)" : "var(--color-text-secondary)", cursor: "pointer", fontSize: "13px", fontWeight: filter === s ? 600 : 400 }}>
               {s === "ALL" ? "전체" : s === "completed" ? "완료" : "대기중"}
             </button>
           ))}
         </div>
       </div>
       <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", overflow: "hidden" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "40px 1fr 1fr 80px 80px 60px 80px", gap: "0 8px", padding: "8px 14px", background: "var(--color-background-secondary)", fontSize: "10px", color: "var(--color-text-secondary)", fontWeight: 500 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "44px 1fr 1fr 80px 90px 60px 80px", gap: "0 10px", padding: "10px 16px", background: "var(--color-background-secondary)", fontSize: "12px", color: "var(--color-text-secondary)", fontWeight: 600 }}>
           <span>ID</span><span>사용자</span><span>자산</span><span>유형</span><span>진단일</span><span>점수</span><span>상태</span>
         </div>
         {filtered.map((d) => (
-          <div key={d.id} style={{ display: "grid", gridTemplateColumns: "40px 1fr 1fr 80px 80px 60px 80px", gap: "0 8px", padding: "10px 14px", borderTop: "0.5px solid var(--color-border-tertiary)", alignItems: "center" }}>
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--color-text-tertiary)" }}>{d.id}</span>
-            <span style={{ fontWeight: 500, fontSize: "12px" }}>{d.user}</span>
-            <span style={{ fontSize: "12px", fontFamily: "var(--font-mono)" }}>{d.asset}</span>
-            <span style={{ fontSize: "10px", padding: "1px 5px", borderRadius: "3px", background: d.type === "Linux" ? "#E1F5EE" : "#E6F1FB", color: d.type === "Linux" ? "#0F6E56" : "#185FA5", fontWeight: 500, textAlign: "center" }}>{d.type}</span>
-            <span style={{ fontSize: "10px", color: "var(--color-text-tertiary)" }}>{d.date}</span>
+          <div key={d.id} style={{ display: "grid", gridTemplateColumns: "44px 1fr 1fr 80px 90px 60px 80px", gap: "0 10px", padding: "12px 16px", borderTop: "0.5px solid var(--color-border-tertiary)", alignItems: "center" }}>
+            <span style={{ fontFamily: "var(--font-mono)", fontSize: "13px", color: "var(--color-text-tertiary)" }}>{d.id}</span>
+            <span style={{ fontWeight: 600, fontSize: "14px" }}>{d.user}</span>
+            <span style={{ fontSize: "14px", fontFamily: "var(--font-mono)" }}>{d.asset}</span>
+            <span style={{ fontSize: "12px", padding: "2px 6px", borderRadius: "4px", background: d.type === "Linux" ? "#E1F5EE" : "#E6F1FB", color: d.type === "Linux" ? "#0F6E56" : "#185FA5", fontWeight: 600, textAlign: "center" }}>{d.type}</span>
+            <span style={{ fontSize: "12px", color: "var(--color-text-tertiary)" }}>{d.date}</span>
             {d.score !== null ? (
-              <span style={{ fontWeight: 500, color: scoreColor(d.score), fontSize: "13px" }}>{d.score}</span>
+              <span style={{ fontWeight: 600, color: scoreColor(d.score), fontSize: "15px" }}>{d.score}</span>
             ) : (
-              <span style={{ fontSize: "10px", color: "var(--color-text-tertiary)" }}>—</span>
+              <span style={{ fontSize: "12px", color: "var(--color-text-tertiary)" }}>—</span>
             )}
-            <span style={{ fontSize: "10px", padding: "2px 6px", borderRadius: "3px", background: d.status === "completed" ? "#EAF3DE" : "#FAEEDA", color: d.status === "completed" ? "#3B6D11" : "#854F0B", fontWeight: 500, textAlign: "center" }}>
+            <span style={{ fontSize: "12px", padding: "3px 8px", borderRadius: "4px", background: d.status === "completed" ? "#EAF3DE" : "#FAEEDA", color: d.status === "completed" ? "#3B6D11" : "#854F0B", fontWeight: 600, textAlign: "center" }}>
               {d.status === "completed" ? "완료" : "대기중"}
             </span>
           </div>
@@ -1258,40 +1337,36 @@ function AdminSettingsPage() {
   const handleSave = () => { setSaved(true); setTimeout(() => setSaved(false), 2000); };
   return (
     <div>
-      <h2 style={{ margin: "0 0 18px", fontWeight: 500, fontSize: "18px" }}>시스템 설정</h2>
-      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-        <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "16px" }}>
-          <div style={{ fontWeight: 500, marginBottom: "12px", fontSize: "13px", display: "flex", alignItems: "center", gap: "6px" }}>
-            <Settings size={14} style={{ color: "var(--color-text-info)" }} /> 일반 설정
-          </div>
+      <h2 style={{ margin: "0 0 20px", fontWeight: 600, fontSize: "22px" }}>시스템 설정</h2>
+      <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+        <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "20px" }}>
+          <div style={{ fontWeight: 600, marginBottom: "14px", fontSize: "16px", display: "flex", alignItems: "center", gap: "8px" }}><Settings size={16} style={{ color: "var(--color-text-info)" }} /> 일반 설정</div>
           {[
             { label: "서비스 이름", value: "CERT Security Lab · SecuAudit", type: "text" },
             { label: "관리자 이메일", value: "admin@certlab.kr", type: "email" },
             { label: "최대 업로드 크기 (MB)", value: "100", type: "number" },
           ].map((f) => (
-            <div key={f.label} style={{ marginBottom: "10px" }}>
-              <label style={{ display: "block", fontSize: "11px", color: "var(--color-text-secondary)", marginBottom: "4px" }}>{f.label}</label>
-              <input defaultValue={f.value} type={f.type} style={{ width: "100%", maxWidth: "400px", boxSizing: "border-box" }} />
+            <div key={f.label} style={{ marginBottom: "12px" }}>
+              <label style={{ display: "block", fontSize: "13px", color: "var(--color-text-secondary)", marginBottom: "5px" }}>{f.label}</label>
+              <input defaultValue={f.value} type={f.type} style={{ width: "100%", maxWidth: "440px", boxSizing: "border-box", fontSize: "14px", padding: "8px" }} />
             </div>
           ))}
         </div>
-        <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "16px" }}>
-          <div style={{ fontWeight: 500, marginBottom: "12px", fontSize: "13px", display: "flex", alignItems: "center", gap: "6px" }}>
-            <TrendingUp size={14} style={{ color: "var(--color-text-warning)" }} /> 플랜 설정
-          </div>
+        <div style={{ background: "var(--color-background-primary)", border: "0.5px solid var(--color-border-tertiary)", borderRadius: "var(--border-radius-lg)", padding: "20px" }}>
+          <div style={{ fontWeight: 600, marginBottom: "14px", fontSize: "16px", display: "flex", alignItems: "center", gap: "8px" }}><TrendingUp size={16} style={{ color: "var(--color-text-warning)" }} /> 플랜 설정</div>
           {[
             { label: "FREE 진단 제한", value: "1" },
-            { label: "STANDARD 진단 제한", value: "10" },
+            { label: "STANDARD 진단 제한", value: "무제한" },
             { label: "PREMIUM 진단 제한", value: "무제한" },
           ].map((f) => (
-            <div key={f.label} style={{ marginBottom: "10px" }}>
-              <label style={{ display: "block", fontSize: "11px", color: "var(--color-text-secondary)", marginBottom: "4px" }}>{f.label}</label>
-              <input defaultValue={f.value} style={{ width: "100%", maxWidth: "400px", boxSizing: "border-box" }} />
+            <div key={f.label} style={{ marginBottom: "12px" }}>
+              <label style={{ display: "block", fontSize: "13px", color: "var(--color-text-secondary)", marginBottom: "5px" }}>{f.label}</label>
+              <input defaultValue={f.value} style={{ width: "100%", maxWidth: "440px", boxSizing: "border-box", fontSize: "14px", padding: "8px" }} />
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", gap: "8px" }}>
-          <button onClick={handleSave} style={{ padding: "8px 20px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: saved ? "#639922" : "var(--color-background-info)", color: saved ? "#fff" : "var(--color-text-info)", cursor: "pointer", fontWeight: 500 }}>
+        <div style={{ display: "flex", gap: "10px" }}>
+          <button onClick={handleSave} style={{ padding: "10px 24px", border: "0.5px solid var(--color-border-info)", borderRadius: "var(--border-radius-md)", background: saved ? "#639922" : "var(--color-background-info)", color: saved ? "#fff" : "var(--color-text-info)", cursor: "pointer", fontWeight: 600, fontSize: "15px" }}>
             {saved ? "저장 완료!" : "설정 저장"}
           </button>
         </div>
