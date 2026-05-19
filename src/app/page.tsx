@@ -752,7 +752,7 @@ export default function LandingPage() {
               <p><span className="text-slate-400 font-medium">이메일:</span> gimjonghwan319@gmail.com</p>
             </div>
             <div className="md:text-right">
-              <p><span className="text-slate-400 font-medium">고객센터:</span> support@certlab.ai</p>
+              <p><span className="text-slate-400 font-medium">이메일:</span> gimjonghwan319@gmail.com</p>
               <p><span className="text-slate-400 font-medium">호스팅:</span> Vercel Inc.</p>
             </div>
           </div>

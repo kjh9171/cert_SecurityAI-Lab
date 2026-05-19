@@ -7,7 +7,7 @@ import CredentialsProvider from 'next-auth/providers/credentials'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'secuaudit-secret-key-2026'
 
-// NextAuth v4 설정 (호환성 유지)
+// NextAuth v5 설정
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     CredentialsProvider({
@@ -56,19 +56,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     signIn: '/login',
   },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.role = (user as any).role
         token.planType = (user as any).planType
         token.id = (user as any).id
       }
+      if (trigger === 'update' && session) {
+        token = { ...token, ...session }
+      }
       return token
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as any).role = (token as any).role
-        (session.user as any).planType = (token as any).planType
-        (session.user as any).id = (token as any).id
+        const sessionUser = session.user as any
+        const tokenData = token as any
+        sessionUser.role = tokenData.role
+        sessionUser.planType = tokenData.planType
+        sessionUser.id = tokenData.id
       }
       return session
     }
