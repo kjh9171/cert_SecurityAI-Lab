@@ -59,7 +59,7 @@ export function middleware(request: NextRequest) {
   if (!sessionToken) {
     // 로그인 페이지로 리디렉션 (callbackUrl 포함)
     const loginUrl = new URL('/login', request.url)
-    loginUrl.searchParams.set('callbackUrl', encodeURIComponent(pathname))
+    loginUrl.searchParams.set('callbackUrl', pathname)
     return NextResponse.redirect(loginUrl)
   }
 

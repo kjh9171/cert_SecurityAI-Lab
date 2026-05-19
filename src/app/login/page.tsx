@@ -16,14 +16,15 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
+  const rawCallbackUrl = searchParams.get('callbackUrl') || '/dashboard';
+  const callbackUrl = decodeURIComponent(rawCallbackUrl).replace(/^(https?:\/\/[^/]+)?\/?/, '/');
 
   // 이미 로그인한 사용자는 대시보드로 리디렉션
   useEffect(() => {
     if (status === 'authenticated') {
-      router.push(callbackUrl);
+      window.location.href = callbackUrl;
     }
-  }, [status, router, callbackUrl]);
+  }, [status, callbackUrl]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -53,8 +54,7 @@ function LoginForm() {
       }
 
       if (result?.ok) {
-        router.push(callbackUrl);
-        router.refresh();
+        window.location.href = callbackUrl;
       }
     } catch (err) {
       setError('로그인 중 오류가 발생했습니다.');
