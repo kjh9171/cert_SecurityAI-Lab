@@ -9,7 +9,7 @@ import {
   Target, MessageSquare, Activity, ChevronRight, LogOut, User, Settings,
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import NoticePopup from '@/components/dashboard/NoticePopup';
 import { hasFeature, PLAN_LABELS } from '@/lib/plan-features';
 import type { PlanType } from '@/lib/plan-features';
@@ -36,16 +36,16 @@ export default function DashboardLayout({
   const { data: session, status } = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  const [redirectAttempted, setRedirectAttempted] = useState(false);
+  const redirectAttempted = useRef(false);
   const [permissions, setPermissions] = useState<Record<string, boolean>>({});
   const [permsLoaded, setPermsLoaded] = useState(false);
 
   useEffect(() => {
-    if (status === 'unauthenticated' && !redirectAttempted) {
-      setRedirectAttempted(true);
-      router.push('/login');
+    if (status === 'unauthenticated' && !redirectAttempted.current) {
+      redirectAttempted.current = true;
+      router.replace('/login');
     }
-  }, [status, redirectAttempted, router]);
+  }, [status, router]);
 
   useEffect(() => {
     if (session?.user?.id) {
@@ -65,7 +65,7 @@ export default function DashboardLayout({
     }
   }, [session]);
 
-  if (status === 'loading' || !permsLoaded) {
+  if (status === 'loading') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-950">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-500" />
@@ -74,20 +74,14 @@ export default function DashboardLayout({
   }
 
   if (!session) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-500 mx-auto mb-4" />
-          <p className="text-slate-400 text-sm">세션 확인 중...</p>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   const userPlan = (session?.user as any)?.plan || 'FREE';
   const userRole = (session?.user as any)?.role || 'USER';
 
   const menuItems = ALL_MENU_ITEMS.filter(item => {
+    if (!permsLoaded) return true;
     const hasAccess = permissions[item.pageKey] !== false;
     if (!hasAccess) return false;
     if (item.requiredFeature && !hasFeature(userPlan, item.requiredFeature)) return false;

@@ -1,30 +1,21 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { signIn, useSession } from 'next-auth/react';
+import { signIn } from 'next-auth/react';
 import { Shield, Mail, Lock, Eye, EyeOff, Loader2, Home } from 'lucide-react';
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { data: session, status } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const rawCallbackUrl = searchParams.get('callbackUrl') || '/dashboard';
-  const callbackUrl = decodeURIComponent(rawCallbackUrl).replace(/^(https?:\/\/[^/]+)?\/?/, '/');
-
-  // 이미 로그인한 사용자는 대시보드로 리디렉션
-  useEffect(() => {
-    if (status === 'authenticated') {
-      window.location.href = callbackUrl;
-    }
-  }, [status, callbackUrl]);
+  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,7 +45,7 @@ function LoginForm() {
       }
 
       if (result?.ok) {
-        window.location.href = callbackUrl;
+        router.replace(decodeURIComponent(callbackUrl));
       }
     } catch (err) {
       setError('로그인 중 오류가 발생했습니다.');
@@ -62,23 +53,6 @@ function LoginForm() {
       setLoading(false);
     }
   };
-
-  // 세션 체크 중일 때 로딩 화면 표시
-  if (status === 'loading') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 text-cyan-500 animate-spin mx-auto mb-4" />
-          <p className="text-slate-400">로딩 중...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // 이미 로그인한 경우 아무것도 렌더링하지 않음 (리디렉션됨)
-  if (status === 'authenticated') {
-    return null;
-  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4 py-12">
@@ -194,7 +168,7 @@ export default function LoginPage() {
   return (
     <Suspense fallback={
       <div className="min-h-screen flex items-center justify-center bg-slate-950">
-        <Loader2 className="h-8 w-8 text-cyan-500 animate-spin" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-500" />
       </div>
     }>
       <LoginForm />
