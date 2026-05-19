@@ -7,9 +7,10 @@ import { usePathname } from 'next/navigation';
 import { 
   Shield, Crown, LayoutDashboard, Server, FileText, CreditCard,
   Target, MessageSquare, Activity, ChevronRight, LogOut, User, Settings,
+  FolderCheck, Users, ClipboardCheck, Eye,
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import NoticePopup from '@/components/dashboard/NoticePopup';
 import { hasFeature, PLAN_LABELS } from '@/lib/plan-features';
 import type { PlanType } from '@/lib/plan-features';
@@ -20,9 +21,12 @@ const ALL_MENU_ITEMS = [
   { href: '/dashboard', label: '대시보드', icon: LayoutDashboard, pageKey: 'dashboard', requiredFeature: null as PlanFeatureKey | null },
   { href: '/assets', label: '자산 관리', icon: Server, pageKey: 'assets', requiredFeature: null },
   { href: '/diagnose', label: '서버 진단', icon: Activity, pageKey: 'diagnose', requiredFeature: null },
+  { href: '/operation-statement', label: '운영명세서', icon: ClipboardCheck, pageKey: 'operation-statement', requiredFeature: 'operationStatement' as PlanFeatureKey },
   { href: '/report', label: '보고서', icon: FileText, pageKey: 'report', requiredFeature: null },
-  { href: '/gap-analysis', label: '갭 분석', icon: Target, pageKey: 'gap-analysis', requiredFeature: 'gapAnalysis' as PlanFeatureKey },
-  { href: '/operation-statement', label: '운영명세서', icon: Shield, pageKey: 'operation-statement', requiredFeature: 'operationStatement' as PlanFeatureKey },
+  { href: '/evidence', label: '증적 관리', icon: FolderCheck, pageKey: 'evidence', requiredFeature: null },
+  { href: '/interviews', label: '인터뷰 관리', icon: Users, pageKey: 'interviews', requiredFeature: null },
+  { href: '/audit', label: '감사 관리', icon: Eye, pageKey: 'audit', requiredFeature: null },
+  { href: '/gap-analysis', label: 'Gap 분석', icon: Target, pageKey: 'gap-analysis', requiredFeature: 'gapAnalysis' as PlanFeatureKey },
   { href: '/boards', label: '고객 센터', icon: MessageSquare, pageKey: 'boards', requiredFeature: null },
   { href: '/billing', label: '빌딩 & 플랜', icon: CreditCard, pageKey: 'billing', requiredFeature: null },
   { href: '/settings', label: '계정 설정', icon: Settings, pageKey: 'settings', requiredFeature: null },
@@ -37,8 +41,6 @@ export default function DashboardLayout({
   const router = useRouter();
   const pathname = usePathname();
   const redirectAttempted = useRef(false);
-  const [permissions, setPermissions] = useState<Record<string, boolean>>({});
-  const [permsLoaded, setPermsLoaded] = useState(false);
 
   useEffect(() => {
     if (status === 'unauthenticated' && !redirectAttempted.current) {
@@ -47,28 +49,10 @@ export default function DashboardLayout({
     }
   }, [status, router]);
 
-  useEffect(() => {
-    if (session?.user?.id) {
-      fetch('/api/me/permissions')
-        .then(res => res.json())
-        .then(data => {
-          if (Array.isArray(data)) {
-            const permMap: Record<string, boolean> = {};
-            data.forEach((p: any) => {
-              permMap[p.pageKey] = p.canRead;
-            });
-            setPermissions(permMap);
-          }
-        })
-        .catch(() => {})
-        .finally(() => setPermsLoaded(true));
-    }
-  }, [session]);
-
   if (status === 'loading') {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-500" />
+      <div className="min-h-screen flex items-center justify-center bg-white">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600" />
       </div>
     );
   }
@@ -81,56 +65,37 @@ export default function DashboardLayout({
   const userRole = (session?.user as any)?.role || 'USER';
 
   const menuItems = ALL_MENU_ITEMS.filter(item => {
-    if (!permsLoaded) return true;
-    const hasAccess = permissions[item.pageKey] !== false;
-    if (!hasAccess) return false;
     if (item.requiredFeature && !hasFeature(userPlan, item.requiredFeature)) return false;
     return true;
   });
 
-  const currentPageKey = ALL_MENU_ITEMS.find(item => item.href === pathname)?.pageKey;
-  if (currentPageKey && permissions[currentPageKey] === false) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-950">
-        <div className="text-center">
-          <Shield className="h-16 w-16 text-slate-600 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-white mb-2">접근 권한 없음</h2>
-          <p className="text-slate-400 mb-4">이 페이지에 대한 접근 권한이 없습니다.</p>
-          <button
-            onClick={() => router.push('/dashboard')}
-            className="rounded-lg bg-cyan-600 px-4 py-2 text-sm font-medium text-white hover:bg-cyan-500"
-          >
-            대시보드로 이동
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-slate-950">
+    <div className="min-h-screen bg-gray-50 flex">
       {/* Sidebar */}
-      <aside className="fixed left-0 top-0 z-40 h-screen w-[264px] border-r border-slate-800 bg-slate-900/50">
-        <div className="flex h-16 items-center gap-2 border-b border-slate-800 px-6">
-          <Shield className="h-8 w-8 text-cyan-500" />
-          <span className="text-lg font-bold text-white">CERTLAB AI</span>
+      <aside className="fixed left-0 top-0 z-40 h-screen w-[260px] bg-white border-r border-gray-200 flex flex-col">
+        <div className="h-16 border-b border-gray-200 px-5 flex flex-col justify-center">
+          <div className="flex items-center gap-2">
+            <Shield className="h-6 w-6 text-indigo-600" />
+            <span className="text-sm font-bold text-gray-900">CERT Security Lab</span>
+          </div>
+          <p className="text-[11px] text-gray-500 mt-0.5">SecuAudit v2.0</p>
         </div>
 
-        <nav className="p-4">
-          <ul className="space-y-1">
+        <nav className="flex-1 p-3 overflow-y-auto">
+          <ul className="space-y-0.5">
             {menuItems.map((item) => {
               const isActive = pathname === item.href;
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className={`flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                       isActive
-                        ? 'bg-cyan-600/20 text-cyan-400'
-                        : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                        ? 'bg-indigo-50 text-indigo-700'
+                        : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                     }`}
                   >
-                    <item.icon className="h-5 w-5" />
+                    <item.icon className="h-4 w-4" />
                     {item.label}
                   </Link>
                 </li>
@@ -139,52 +104,44 @@ export default function DashboardLayout({
           </ul>
         </nav>
 
-        <div className="absolute bottom-0 w-full border-t border-slate-800 p-4">
-          <Link href="/settings" className="block mb-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-900/50">
-                <User className="h-5 w-5 text-cyan-400" />
-              </div>
-              <div className="flex-1 overflow-hidden">
-                <p className="truncate text-sm font-medium text-white">{session.user?.name}</p>
-                <p className="truncate text-xs text-slate-500">{session.user?.email}</p>
-              </div>
+        <div className="border-t border-gray-200 p-4">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100">
+              <User className="h-4 w-4 text-indigo-600" />
             </div>
-          </Link>
-          <div className="flex flex-wrap gap-1 mb-3">
+            <div className="flex-1 overflow-hidden">
+              <p className="truncate text-sm font-medium text-gray-900">{session.user?.name}</p>
+              <p className="truncate text-xs text-gray-500">{session.user?.email}</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-1.5 mb-3">
             <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium border ${
-              userPlan === 'PREMIUM' ? 'bg-yellow-900/30 text-yellow-400 border-yellow-800' :
-              userPlan === 'STANDARD' ? 'bg-cyan-900/30 text-cyan-400 border-cyan-800' :
-              'bg-slate-800 text-slate-400 border-slate-700'
+              userPlan === 'PREMIUM' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
+              userPlan === 'STANDARD' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
+              'bg-gray-100 text-gray-600 border-gray-200'
             }`}>
               {userPlan === 'PREMIUM' && <Crown className="h-3 w-3" />}
-              {PLAN_LABELS[userPlan as PlanType] || userPlan}
+              플랜: {PLAN_LABELS[userPlan as PlanType] || userPlan}
             </div>
-            {(userRole === 'ADMIN' || userRole === 'SUPER_ADMIN') && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium border bg-purple-900/30 text-purple-400 border-purple-800">
-                <Shield className="h-3 w-3" />
-                {userRole === 'SUPER_ADMIN' ? '최고관리자' : '관리자'}
-              </span>
-            )}
           </div>
           <button onClick={() => signOut({ callbackUrl: '/' })}
-            className="flex w-full items-center gap-3 rounded-lg px-4 py-2 text-sm text-slate-400 hover:bg-slate-800 hover:text-white transition-colors">
-            <LogOut className="h-5 w-5" /> 로그아웃
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors">
+            <LogOut className="h-4 w-4" /> 로그아웃
           </button>
         </div>
       </aside>
 
       {/* Main Content */}
-      <div className="pl-[264px]">
+      <div className="flex-1 ml-[260px]">
         {/* Header */}
-        <header className="sticky top-0 z-30 h-16 border-b border-slate-800 bg-slate-950/80 backdrop-blur-md">
+        <header className="sticky top-0 z-30 h-16 border-b border-gray-200 bg-white/80 backdrop-blur-md">
           <div className="flex h-full items-center justify-between px-6">
-            <div className="flex items-center gap-2 text-sm text-slate-500">
-              <Link href="/dashboard" className="hover:text-cyan-400">대시보드</Link>
+            <div className="flex items-center gap-2 text-sm text-gray-500">
+              <Link href="/dashboard" className="hover:text-indigo-600">대시보드</Link>
               {pathname !== '/dashboard' && (
                 <>
                   <ChevronRight className="h-4 w-4" />
-                  <span className="text-white">
+                  <span className="text-gray-900 font-medium">
                     {menuItems.find(item => item.href === pathname)?.label || ''}
                   </span>
                 </>
@@ -192,9 +149,9 @@ export default function DashboardLayout({
             </div>
             <div className="flex items-center gap-3">
               <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium border ${
-                userPlan === 'PREMIUM' ? 'bg-yellow-900/30 text-yellow-400 border-yellow-800' :
-                userPlan === 'STANDARD' ? 'bg-cyan-900/30 text-cyan-400 border-cyan-800' :
-                'bg-slate-800 text-slate-400 border-slate-700'
+                userPlan === 'PREMIUM' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
+                userPlan === 'STANDARD' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
+                'bg-gray-100 text-gray-600 border-gray-200'
               }`}>
                 {userPlan === 'PREMIUM' && <Crown className="h-3 w-3" />}
                 {PLAN_LABELS[userPlan as PlanType] || userPlan}
