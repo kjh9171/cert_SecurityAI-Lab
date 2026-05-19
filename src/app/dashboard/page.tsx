@@ -102,6 +102,16 @@ interface AdminDiagnosis {
   status: string;
 }
 
+interface OpStateItem {
+  status: string;
+  opDetail: string;
+  relDoc: string;
+  evidence: string;
+  gapStatus: string;
+  gapFinding: string;
+  gapAction: string;
+}
+
 // ─────────────────────────────────────────────
 // 메인 앱
 // ─────────────────────────────────────────────
@@ -119,9 +129,23 @@ export default function App() {
   const [adminDiagnoses, setAdminDiagnoses] = useState<AdminDiagnosis[]>([]);
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [opState, setOpState] = useState<Record<string, OpStateItem>>({});
 
   const userRole = (session?.user as any)?.role || 'USER';
   const userPlan = ((session?.user as any)?.plan || 'FREE') as PlanType;
+
+  const updateOp = (id: string, field: keyof OpStateItem, value: string) => {
+    setOpState((prev) => {
+      const updated = { ...prev, [id]: { ...prev[id], [field]: value } };
+      if (field === "status") {
+        let matchingGapStatus = "NO";
+        if (value === "Y") matchingGapStatus = "YES";
+        if (value === "NA") matchingGapStatus = "NA";
+        updated[id].gapStatus = matchingGapStatus;
+      }
+      return updated;
+    });
+  };
 
   useEffect(() => {
     if (!session?.user) return;
@@ -197,12 +221,16 @@ export default function App() {
         ) : (
           <>
             {page === "dashboard" && <DashboardPage assets={assets} startDiagnosis={startDiagnosis} setPage={setPage} userPlan={userPlan} loading={loading} />}
-            {page === "assets" && <AssetsPage assets={assets} startDiagnosis={startDiagnosis} userPlan={userPlan} loading={loading} />}
+            {page === "assets" && <AssetsPage assets={assets} setAssets={setAssets} startDiagnosis={startDiagnosis} userPlan={userPlan} loading={loading} />}
             {page === "diagnosis" && (
               <DiagnosisPage step={diagStep} setStep={setDiagStep} asset={selectedAsset}
                 setAsset={setSelectedAsset} onUpload={handleUpload} analyzing={analyzing}
                 progress={progress} setPage={setPage} userPlan={userPlan} assets={assets} />
             )}
+            {page === "operations" && <OperationsPage opState={opState} updateOp={updateOp} />}
+            {page === "gapAnalysis" && <GapAnalysisPage opState={opState} updateOp={updateOp} />}
+            {page === "operations" && <OperationsPage opState={opState} updateOp={updateOp} />}
+            {page === "gapAnalysis" && <GapAnalysisPage opState={opState} updateOp={updateOp} />}
             {page === "report" && <ReportPage vulns={vulns} assets={assets} userPlan={userPlan} />}
             {page === "billing" && <BillingPage userPlan={userPlan} />}
           </>
@@ -223,6 +251,8 @@ function Sidebar({ page, setPage, isAdmin, setIsAdmin, userRole, userPlan, userN
     { id: "dashboard", Icon: LayoutDashboard, label: "대시보드" },
     { id: "assets", Icon: Server, label: "자산 관리" },
     { id: "diagnosis", Icon: Activity, label: "서버 진단" },
+    { id: "operations", Icon: ClipboardList, label: "운영명세서" },
+    { id: "gapAnalysis", Icon: BarChart2, label: "Gap 분석" },
     { id: "report", Icon: FileText, label: "보고서" },
     { id: "billing", Icon: CreditCard, label: "요금제" },
   ];
@@ -264,6 +294,9 @@ function Sidebar({ page, setPage, isAdmin, setIsAdmin, userRole, userPlan, userN
             >
               <Icon size={18} />
               <span>{label}</span>
+              {id === "gapAnalysis" && (
+                <span className="ml-auto text-[10px] bg-red-500 text-white font-semibold px-1.5 py-0.5 rounded-full animate-pulse">NEW</span>
+              )}
             </button>
           );
         })}
@@ -420,10 +453,10 @@ function DashboardPage({ assets, startDiagnosis, setPage, userPlan, loading }: {
               onClick={() => setPage("diagnosis")} 
             />
             <QuickCard 
-              Icon={FileText} 
-              title="보고서 확인" 
-              desc="진단 결과 보고서 및 ISMS-P 매핑" 
-              onClick={() => setPage("report")} 
+              Icon={BarChart2} 
+              title="ISMS-P 대비 Gap 관리 시스템" 
+              desc="각 통제 영역별 요구사항 이행상태(Yes/Partial/No)를 수립하여 보안 공백을 실시간 제어합니다." 
+              onClick={() => setPage("gapAnalysis")} 
             />
           </div>
         </>
@@ -462,7 +495,28 @@ function SevBadges({ a }: { a: { critical: number; high: number; medium: number 
 // ─────────────────────────────────────────────
 // 자산 관리 페이지
 // ─────────────────────────────────────────────
-function AssetsPage({ assets, startDiagnosis, userPlan, loading }: { assets: Asset[]; startDiagnosis: (a: Asset) => void; userPlan: PlanType; loading: boolean }) {
+function AssetsPage({ assets, setAssets, startDiagnosis, userPlan, loading }: { assets: Asset[]; setAssets: (fn: (prev: Asset[]) => Asset[]) => void; startDiagnosis: (a: Asset) => void; userPlan: PlanType; loading: boolean }) {
+  const [showAdd, setShowAdd] = useState(false);
+  const [newAsset, setNewAsset] = useState({ name: "", ip: "", type: "linux" as "linux" | "windows" | "network" });
+
+  const handleAddAsset = () => {
+    if (!newAsset.name || !newAsset.ip) return;
+    const added: Asset = {
+      id: Date.now().toString(),
+      name: newAsset.name,
+      type: newAsset.type,
+      os: newAsset.type === "linux" ? "RedHat Enterprise 8.5" : newAsset.type === "windows" ? "Windows Server 2022" : "Cisco IOS v15.4",
+      ip: newAsset.ip,
+      lastScan: null,
+      score: null,
+      status: "pending",
+      critical: 0, high: 0, medium: 0, low: 0
+    };
+    setAssets(prev => [...prev, added]);
+    setShowAdd(false);
+    setNewAsset({ name: "", ip: "", type: "linux" });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -471,6 +525,7 @@ function AssetsPage({ assets, startDiagnosis, userPlan, loading }: { assets: Ass
           <p className="text-sm text-gray-500">진단 스크립트 실행 및 통제 시스템 장치 명세 관리</p>
         </div>
         <button 
+          onClick={() => setShowAdd(true)} 
           className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow shadow-blue-600/10 transition"
         >
           <Plus size={14} /> 자산 등록
@@ -491,6 +546,62 @@ function AssetsPage({ assets, startDiagnosis, userPlan, loading }: { assets: Ass
       ) : (
         <div className="grid grid-cols-1 gap-4">
           {assets.map((a) => <AssetCard key={a.id} asset={a} onStart={startDiagnosis} />)}
+        </div>
+      )}
+
+      {showAdd && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-2xl border border-gray-200 max-w-sm w-full p-6 space-y-4">
+            <h3 className="text-base font-bold text-gray-900">신규 통제 자산 등록</h3>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block text-gray-500 font-semibold mb-1">호스트 자산명</label>
+                <input 
+                  type="text" 
+                  value={newAsset.name}
+                  onChange={(e) => setNewAsset(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="ex) prod-app-02" 
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none focus:border-blue-500" 
+                />
+              </div>
+              <div>
+                <label className="block text-gray-500 font-semibold mb-1">IP 주소</label>
+                <input 
+                  type="text" 
+                  value={newAsset.ip}
+                  onChange={(e) => setNewAsset(prev => ({ ...prev, ip: e.target.value }))}
+                  placeholder="ex) 192.168.10.122" 
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none focus:border-blue-500" 
+                />
+              </div>
+              <div>
+                <label className="block text-gray-500 font-semibold mb-1">인프라 유형</label>
+                <select 
+                  value={newAsset.type}
+                  onChange={(e) => setNewAsset(prev => ({ ...prev, type: e.target.value as "linux" | "windows" | "network" }))}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white outline-none focus:border-blue-500"
+                >
+                  <option value="linux">Linux Server</option>
+                  <option value="windows">Windows Server</option>
+                  <option value="network">Network Device</option>
+                </select>
+              </div>
+            </div>
+            <div className="flex gap-2 text-xs pt-2">
+              <button 
+                onClick={() => setShowAdd(false)} 
+                className="flex-1 py-2.5 border border-gray-300 text-gray-600 font-bold rounded-lg hover:bg-gray-50 transition"
+              >
+                취소
+              </button>
+              <button 
+                onClick={handleAddAsset} 
+                className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition"
+              >
+                저장 완료
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
@@ -841,6 +952,96 @@ function DiagStep4({ asset, setPage, userPlan }: { asset: Asset | null; setPage:
         <FileText size={14} />
         <span>상세 보고서 보기</span>
       </button>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// 운영명세서 작성 페이지
+// ─────────────────────────────────────────────
+function OperationsPage({ opState, updateOp }: { opState: Record<string, OpStateItem>; updateOp: (id: string, field: keyof OpStateItem, value: string) => void }) {
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [savedId, setSavedId] = useState("");
+
+  const toggleDomain = (domain: string) => setCollapsed((p) => ({ ...p, [domain]: !p[domain] }));
+  const toggleItem = (id: string) => setExpanded((p) => ({ ...p, [id]: !p[id] }));
+  const markSaved = (id: string) => { setSavedId(id); setTimeout(() => setSavedId(""), 1500); };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">ISMS-P 운영명세서</h1>
+          <p className="text-sm text-gray-500">인증 준수용 세부 통제활동 기재 명세서 작성 대장</p>
+        </div>
+        <button className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 rounded-lg text-xs font-bold text-gray-600 bg-white hover:bg-gray-50 transition shadow-sm">
+          <FileDown size={14} />
+          <span>Excel 내보내기</span>
+        </button>
+      </div>
+
+      <div className="p-8 bg-white border border-gray-200 rounded-xl text-center">
+        <ClipboardList size={48} className="mx-auto text-gray-300 mb-4" />
+        <p className="text-base font-semibold text-gray-700">운영명세서 기능이 준비 중입니다.</p>
+        <p className="text-sm text-gray-400 mt-1">ISMS-P 통제항목별 이행 현황을 기재하고 관리할 수 있습니다.</p>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// Gap 분석 페이지
+// ─────────────────────────────────────────────
+function GapAnalysisPage({ opState, updateOp }: { opState: Record<string, OpStateItem>; updateOp: (id: string, field: keyof OpStateItem, value: string) => void }) {
+  const [activeTab, setActiveTab] = useState("summary");
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 pb-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">ISMS-P 대비 Gap 분석</h1>
+          <p className="text-sm text-gray-500">인증 획득 기준 통제 격차 수립 및 대응 계획(Action Plan) 추적 대장</p>
+        </div>
+        
+        <div className="flex bg-slate-200/80 p-1 rounded-xl self-start sm:self-auto">
+          <button 
+            onClick={() => setActiveTab("summary")}
+            className={`px-4 py-2 rounded-lg text-xs font-bold transition ${
+              activeTab === "summary" 
+                ? "bg-white text-slate-900 shadow-sm" 
+                : "text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            Gap 분석 요약
+          </button>
+          <button 
+            onClick={() => setActiveTab("detail")}
+            className={`px-4 py-2 rounded-lg text-xs font-bold transition ${
+              activeTab === "detail" 
+                ? "bg-white text-slate-900 shadow-sm" 
+                : "text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            Gap 상세 결과
+          </button>
+        </div>
+      </div>
+
+      {activeTab === "summary" && (
+        <div className="p-8 bg-white border border-gray-200 rounded-xl text-center">
+          <BarChart2 size={48} className="mx-auto text-gray-300 mb-4" />
+          <p className="text-base font-semibold text-gray-700">Gap 분석 기능이 준비 중입니다.</p>
+          <p className="text-sm text-gray-400 mt-1">통제 영역별 이행 상태를 시각화하고 격차를 분석할 수 있습니다.</p>
+        </div>
+      )}
+
+      {activeTab === "detail" && (
+        <div className="p-8 bg-white border border-gray-200 rounded-xl text-center">
+          <p className="text-sm text-gray-500">상세 Gap 분석 결과가 여기에 표시됩니다.</p>
+        </div>
+      )}
     </div>
   );
 }
