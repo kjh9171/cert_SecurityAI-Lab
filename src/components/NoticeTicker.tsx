@@ -52,12 +52,12 @@ export default function NoticeTicker() {
               <Link
                 key={notice.id}
                 href={`/boards/${notice.id}`}
-                className={`absolute inset-0 flex items-center text-sm text-slate-300 hover:text-white transition-all duration-500 transform ${
+                className={`absolute inset-0 flex items-center text-sm text-slate-100 hover:text-white transition-all duration-500 transform ${
                   idx === currentIndex ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                 }`}
               >
                 <span className="truncate">{notice.title}</span>
-                <span className="ml-2 text-[10px] text-slate-300 shrink-0">
+                <span className="ml-2 text-[10px] text-slate-200 shrink-0">
                   {new Date(notice.createdAt).toLocaleDateString()}
                 </span>
               </Link>
@@ -66,7 +66,7 @@ export default function NoticeTicker() {
         </div>
         <Link 
           href="/boards" 
-          className="text-xs text-slate-400 hover:text-cyan-400 flex items-center gap-1 shrink-0 ml-4 transition-colors"
+          className="text-xs text-slate-200 hover:text-cyan-400 font-medium flex items-center gap-1 shrink-0 ml-4 transition-colors"
         >
           전체보기 <ChevronRight className="h-3 w-3" />
         </Link>

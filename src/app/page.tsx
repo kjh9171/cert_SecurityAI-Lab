@@ -171,11 +171,11 @@ function PricingCard({ plan, onSubscribe, processing }: {
       <div className="mb-4">
         <h3 className="text-lg font-semibold text-white">{plan.name}</h3>
         <div className="mt-2 text-3xl font-bold text-white">{plan.price}</div>
-        <p className="mt-2 text-sm text-slate-300">{plan.description}</p>
+        <p className="mt-2 text-sm text-slate-100 font-medium">{plan.description}</p>
       </div>
       <ul className="mb-6 space-y-3">
         {plan.features.map((feature, i) => (
-          <li key={i} className="flex items-center gap-2 text-sm text-slate-200">
+          <li key={i} className="flex items-center gap-2 text-sm text-slate-100 font-medium">
             <CheckCircle className="h-4 w-4 text-cyan-400 shrink-0" />
             {feature}
           </li>
@@ -184,7 +184,7 @@ function PricingCard({ plan, onSubscribe, processing }: {
       {plan.name === 'FREE' ? (
         <Link
           href="/register"
-          className="block w-full rounded-lg border border-slate-600 py-3 text-center text-sm font-medium text-slate-200 hover:border-cyan-500 hover:text-white transition-colors"
+          className="block w-full rounded-lg border border-slate-600 py-3 text-center text-sm font-medium text-slate-100 hover:border-cyan-500 hover:text-white transition-colors"
         >
           {plan.cta}
         </Link>
@@ -194,7 +194,7 @@ function PricingCard({ plan, onSubscribe, processing }: {
           disabled={processing}
           className={`w-full flex items-center justify-center gap-2 py-3 rounded-lg font-medium transition-colors ${plan.popular
             ? 'bg-cyan-600 hover:bg-cyan-500 text-white disabled:bg-cyan-800'
-            : 'border border-slate-600 text-slate-200 hover:border-cyan-500 hover:text-white disabled:opacity-50'
+            : 'border border-slate-600 text-slate-100 hover:border-cyan-500 hover:text-white disabled:opacity-50'
             }`}
         >
           {processing ? (
@@ -335,32 +335,32 @@ export default function LandingPage() {
             <span className="text-xl font-bold text-white">Ailly (에일리)</span>
           </Link>
           <nav className="hidden md:flex items-center gap-8">
-            <Link href="/demo" className="text-slate-300 hover:text-cyan-400 transition-colors">
+            <Link href="/demo" className="text-slate-100 hover:text-cyan-400 transition-colors font-medium">
               진단 체험
             </Link>
-            <Link href="#pricing" className="text-slate-300 hover:text-cyan-400 transition-colors">
+            <Link href="#pricing" className="text-slate-100 hover:text-cyan-400 transition-colors font-medium">
               요금제
             </Link>
-            <Link href="#workflow" className="text-slate-300 hover:text-cyan-400 transition-colors">
+            <Link href="#workflow" className="text-slate-100 hover:text-cyan-400 transition-colors font-medium">
               서비스 소개
             </Link>
           </nav>
           <div className="flex items-center gap-4">
             {session ? (
               <>
-                <span className="text-sm text-slate-400">
+                <span className="text-sm text-slate-200 font-medium">
                   {session.user?.name}님
                 </span>
                 <Link
                   href="/dashboard"
-                  className="text-sm text-cyan-400 hover:text-white transition-colors"
+                  className="text-sm text-cyan-300 hover:text-white transition-colors font-medium"
                 >
                   대시보드
                 </Link>
               </>
             ) : (
               <>
-                <Link href="/login" className="text-slate-300 hover:text-white transition-colors">
+                <Link href="/login" className="text-slate-100 hover:text-white transition-colors font-medium">
                   로그인
                 </Link>
                 <Link
@@ -391,14 +391,14 @@ export default function LandingPage() {
 
               <TypewriterText />
 
-              <div className="mb-8 text-left inline-block mx-auto lg:mx-0 text-base text-slate-200 space-y-2 bg-slate-800/70 rounded-xl p-5 border border-slate-700">
+              <div className="mb-8 text-left inline-block mx-auto lg:mx-0 text-base text-slate-100 space-y-2 bg-slate-800/70 rounded-xl p-5 border border-slate-700 font-medium">
                 <p className="flex items-center gap-2"><span className="text-cyan-400">▸</span> 접근 권한이 아닌 '업무 맥락' 통제 (제로 트러스트)</p>
                 <p className="flex items-center gap-2"><span className="text-cyan-400">▸</span> AI 위협을 방어하는 최신 프레임워크 준수</p>
                 <p className="flex items-center gap-2"><span className="text-cyan-400">▸</span> AI 모델 및 콘텐츠의 무결성 보장</p>
                 <p className="flex items-center gap-2"><span className="text-cyan-400">▸</span> AI 공격을 막는 AI 활용 (AI 거버넌스)</p>
                 <p className="flex items-center gap-2"><span className="text-cyan-400">▸</span> 컴플라이언스와 AI 기본법 대응</p>
               </div>
-              <p className="mb-8 text-lg text-slate-200 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              <p className="mb-8 text-lg text-slate-100 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-medium tracking-wide">
                 보안 지식 없이도 ISMS-P 인증을 받을 수 있습니다.<br />
                 KISA 가이드 기반 자동 진단 + AI 분석 보고서로 인증 준비를 획기적으로 단축하세요.
               </p>
@@ -449,7 +449,7 @@ export default function LandingPage() {
                   <circle cx="110" cy="140" r="4" fill="#3b82f6">
                     <animate attributeName="opacity" values="1;0.5;1" dur="2.5s" repeatCount="indefinite" />
                   </circle>
-                  <text x="200" y="265" textAnchor="middle" fill="#94a3b8" fontSize="12" fontFamily="sans-serif">AI Security Platform</text>
+                  <text x="200" y="265" textAnchor="middle" fill="#cbd5e1" fontSize="12" fontFamily="sans-serif" fontWeight="500">AI Security Platform</text>
                 </svg>
                 <div className="absolute -bottom-4 -right-4 bg-slate-800 border border-slate-700 rounded-xl p-4 flex items-center gap-3 shadow-lg">
                   <div className="w-10 h-10 rounded-full bg-cyan-500/20 flex items-center justify-center">
@@ -457,7 +457,7 @@ export default function LandingPage() {
                   </div>
                   <div>
                     <p className="text-sm font-medium text-white">AI 분석</p>
-                    <p className="text-xs text-slate-400">진단 결과 자동 분석</p>
+                    <p className="text-xs text-slate-200 font-medium">진단 결과 자동 분석</p>
                   </div>
                 </div>
               </div>
@@ -471,7 +471,7 @@ export default function LandingPage() {
         <div className="container mx-auto px-4">
           <div className="mb-12 text-center">
             <h2 className="text-3xl font-bold text-white md:text-4xl">핵심 가치</h2>
-            <p className="mt-4 text-slate-300 text-lg">보안 진단의 새로운 패러다임</p>
+            <p className="mt-4 text-slate-100 text-lg font-medium tracking-wide">보안 진단의 새로운 패러다임</p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {coreValues.map((item, index) => (
@@ -483,7 +483,7 @@ export default function LandingPage() {
                   <item.icon className={`h-7 w-7 ${item.iconClass}`} />
                 </div>
                 <h3 className="mb-3 text-xl font-semibold text-white">{item.title}</h3>
-                <p className="text-slate-200 leading-relaxed">{item.description}</p>
+                <p className="text-slate-100 leading-relaxed font-medium">{item.description}</p>
                 <span className="inline-flex items-center gap-1 rounded-full bg-cyan-900/50 border border-cyan-700/50 px-2 py-0.5 text-xs text-cyan-300 mt-3">
                   KISA 100% 준수
                 </span>
@@ -498,7 +498,7 @@ export default function LandingPage() {
         <div className="container mx-auto px-4">
           <div className="mb-16 text-center">
             <h2 className="text-3xl font-bold text-white md:text-4xl">3단계로 끝나는 보안 진단</h2>
-            <p className="mt-4 text-slate-300 text-lg">나도 할 수 있겠는데? 이제 직접 확인하세요</p>
+            <p className="mt-4 text-slate-100 text-lg font-medium tracking-wide">나도 할 수 있겠는데? 이제 직접 확인하세요</p>
           </div>
           <div className="grid gap-8 md:grid-cols-3">
             {workflowSteps.map((item, index) => (
@@ -512,7 +512,7 @@ export default function LandingPage() {
                 <div className="mb-3 text-sm font-bold text-cyan-400">{item.step}</div>
                 <h3 className="mb-2 text-xl font-semibold text-white">{item.title}</h3>
                 <p className="mb-3 text-sm font-medium text-cyan-300/90">{item.subtitle}</p>
-                <p className="text-slate-200 leading-relaxed">{item.description}</p>
+                <p className="text-slate-100 leading-relaxed font-medium">{item.description}</p>
                 {index < workflowSteps.length - 1 && (
                   <div className="hidden md:block absolute top-1/2 -right-4 text-slate-600">
                     <ArrowRight className="h-6 w-6" />
@@ -529,7 +529,7 @@ export default function LandingPage() {
         <div className="container mx-auto px-4">
           <div className="mb-16 text-center">
             <h2 className="text-3xl font-bold text-white md:text-4xl">신뢰할 수 있는 보안 서비스</h2>
-            <p className="mt-4 text-slate-300 text-lg">데이터의 공신력과 보안을 최우선으로 합니다</p>
+            <p className="mt-4 text-slate-100 text-lg font-medium tracking-wide">데이터의 공신력과 보안을 최우선으로 합니다</p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-3 mb-8">
@@ -543,7 +543,7 @@ export default function LandingPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-white mb-1">{badge.title}</h3>
-                  <p className="text-sm text-slate-200">{badge.description}</p>
+                  <p className="text-sm text-slate-100 font-medium">{badge.description}</p>
                 </div>
               </div>
             ))}
@@ -584,11 +584,11 @@ export default function LandingPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4 text-cyan-400" />
-                    <span className="text-slate-200">1일 내 완료</span>
+                    <span className="text-slate-100 font-medium">1일 내 완료</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Zap className="h-4 w-4 text-cyan-400" />
-                    <span className="text-slate-200">누구나 가능</span>
+                    <span className="text-slate-100 font-medium">누구나 가능</span>
                   </div>
                 </div>
               </div>
@@ -603,7 +603,7 @@ export default function LandingPage() {
         <div className="container mx-auto px-4">
           <div className="mb-12 text-center">
             <h2 className="text-3xl font-bold text-white md:text-4xl">요금제</h2>
-            <p className="mt-4 text-slate-300 text-lg">비즈니스 규모에 맞는 최적의 플랜</p>
+            <p className="mt-4 text-slate-100 text-lg font-medium tracking-wide">비즈니스 규모에 맞는 최적의 플랜</p>
           </div>
           <div className="grid gap-6 md:grid-cols-3 max-w-5xl mx-auto">
             {plans.map((plan, index) => (
@@ -615,7 +615,7 @@ export default function LandingPage() {
               />
             ))}
           </div>
-          <p className="mt-6 text-slate-300 text-center">*별도 구축 및 기술지원 등 컨설팅이 필요하시면 문의 부탁드립니다.</p>
+          <p className="mt-6 text-slate-100 text-center font-medium">*별도 구축 및 기술지원 등 컨설팅이 필요하시면 문의 부탁드립니다.</p>
         </div>
       </section>
 
@@ -625,7 +625,7 @@ export default function LandingPage() {
           <div className="rounded-2xl bg-gradient-to-r from-cyan-900/50 to-blue-900/50 border border-cyan-700/50 p-8 md:p-12">
             <div className="mx-auto max-w-2xl text-center">
               <h2 className="text-3xl font-bold text-white">지금 바로 시작하세요</h2>
-              <p className="mt-4 text-slate-200 text-lg">
+              <p className="mt-4 text-slate-100 text-lg font-medium">
                 무료 플랜으로 첫 서버 진단을 경험해보세요.<br />
               전문 보안 인력이 없어도 ISMS-P 인증을 받을 수 있습니다.
               </p>
@@ -646,14 +646,14 @@ export default function LandingPage() {
       <div className="container mx-auto px-4">
         <div className="mx-auto max-w-2xl text-center mb-12">
           <h2 className="text-3xl font-bold text-white">1:1 문의</h2>
-          <p className="mt-4 text-slate-300 text-lg">
+          <p className="mt-4 text-slate-100 text-lg font-medium tracking-wide">
             로그인 없이도 문의하실 수 있습니다. 빠른 시간 내에 답변드리겠습니다.
           </p>
         </div>
         <div className="mx-auto max-w-lg rounded-xl border border-slate-700 bg-slate-800/80 p-6">
           <div className="space-y-4">
             <div>
-              <label className="block text-sm text-slate-300 mb-1">이름</label>
+              <label className="block text-sm text-slate-100 mb-1 font-medium">이름</label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                 <input
@@ -666,7 +666,7 @@ export default function LandingPage() {
               </div>
             </div>
             <div>
-              <label className="block text-sm text-slate-300 mb-1">이메일</label>
+              <label className="block text-sm text-slate-100 mb-1 font-medium">이메일</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                 <input
@@ -679,7 +679,7 @@ export default function LandingPage() {
               </div>
             </div>
             <div>
-              <label className="block text-sm text-slate-300 mb-1">문의 내용</label>
+              <label className="block text-sm text-slate-100 mb-1 font-medium">문의 내용</label>
               <textarea
                 value={inquiryContent}
                 onChange={(e) => setInquiryContent(e.target.value)}
@@ -713,13 +713,13 @@ export default function LandingPage() {
               <Shield className="h-6 w-6 text-cyan-400" />
               <span className="text-lg font-bold text-white">Ailly (에일리)</span>
             </div>
-            <p className="mt-4 text-sm text-slate-300">
+            <p className="mt-4 text-sm text-slate-100 font-medium">
               중소기업·1인 기업을 위한 AI 보안 플랫폼
             </p>
           </div>
           <div>
-            <h4 className="mb-4 font-semibold text-white">서비스</h4>
-            <ul className="space-y-2 text-sm text-slate-300">
+            <h4 className="mb-4 font-semibold text-slate-100">서비스</h4>
+            <ul className="space-y-2 text-sm text-slate-100 font-medium">
               <li><Link href="/demo" className="hover:text-cyan-400">진단 체험</Link></li>
               <li><Link href="#pricing" className="hover:text-cyan-400">요금제</Link></li>
               <li><Link href="#workflow" className="hover:text-cyan-400">서비스 소개</Link></li>
@@ -727,7 +727,7 @@ export default function LandingPage() {
           </div>
           <div>
             <h4 className="mb-4 font-semibold text-white">지원</h4>
-            <ul className="space-y-2 text-sm text-slate-300">
+            <ul className="space-y-2 text-sm text-slate-100 font-medium">
               <li><a href="#inquiry" className="hover:text-cyan-400">1:1 문의</a></li>
               <li><a href="mailto:support@certlab.ai" className="hover:text-cyan-400">이메일 문의</a></li>
               <li><Link href="/login" className="hover:text-cyan-400">로그인</Link></li>
@@ -736,7 +736,7 @@ export default function LandingPage() {
           </div>
           <div>
             <h4 className="mb-4 font-semibold text-white">법적 정보</h4>
-            <ul className="space-y-2 text-sm text-slate-300">
+            <ul className="space-y-2 text-sm text-slate-100 font-medium">
               <li><Link href="/policies/privacy-policy" className="hover:text-cyan-400">개인정보처리방침</Link></li>
               <li><Link href="/policies/terms" className="hover:text-cyan-400">이용약관</Link></li>
             </ul>
@@ -755,7 +755,7 @@ export default function LandingPage() {
               {/* 우측 빈 공간 또는 다른 내용 (요청에 의해 이메일, 호스팅 중복 삭제됨) */}
             </div>
           </div>
-          <div className="mt-6 text-center text-xs text-slate-600">
+          <div className="mt-6 text-center text-xs text-slate-400 font-medium">
             © 2026 CERTLAB AI Inc. All rights reserved.
           </div>
         </div>
@@ -769,11 +769,11 @@ export default function LandingPage() {
         <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-8">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-xl font-bold text-white">로그인이 필요합니다</h3>
-            <button onClick={() => setLoginModalOpen(false)} className="text-slate-400 hover:text-white">
+            <button onClick={() => setLoginModalOpen(false)} className="text-slate-300 hover:text-white">
               <X className="h-5 w-5" />
             </button>
           </div>
-          <p className="text-slate-400 mb-6">
+          <p className="text-slate-200 mb-6 font-medium">
             플랜 결제를 위해 로그인 후 이용해주세요.
           </p>
           <div className="flex gap-3">
@@ -788,7 +788,7 @@ export default function LandingPage() {
             </button>
             <button
               onClick={() => setLoginModalOpen(false)}
-              className="flex-1 border border-slate-700 text-slate-300 hover:border-cyan-500 hover:text-white py-3 rounded-lg font-medium transition-colors"
+              className="flex-1 border border-slate-700 text-slate-200 hover:border-cyan-500 hover:text-white py-3 rounded-lg font-medium transition-colors"
             >
               닫기
             </button>
