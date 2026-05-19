@@ -231,14 +231,35 @@ model FileUpload {
   @@map("file_uploads")
 }
 
+model Plan {
+  id            String    @id @default(uuid())
+  name          String    // FREE, STANDARD, PREMIUM
+  description   String?
+  price         Decimal   @default(0)
+  currency      String    @default("KRW")
+  
+  // 기능 목록
+  features Json
+  
+  // 활성 상태
+  isActive      Boolean   @default(true)
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("plans")
+}
+
 model Payment {
-  id       String        @id @default(uuid())
-  userId   String
-  amount   Decimal
-  currency String        @default("KRW")
-  planType PlanType      @default(FREE)
-  method   String        @default("PAYPAL")
-  status   PaymentStatus @default(PENDING)
+  id              String        @id @default(uuid())
+  userId          String
+  amount          Decimal
+  currency        String        @default("KRW")
+  planType        String        @default("FREE") // FREE, STANDARD, PREMIUM
+  
+  // 결제 방법: PAYPAL, BANK_TRANSFER, CREDIT_CARD, CARD
+  method          String        @default("PAYPAL")
+  status          PaymentStatus @default(PENDING)
 
   // PayPal 정보
   paypalOrderId    String?
@@ -246,18 +267,18 @@ model Payment {
   paypalPayerEmail String?
 
   // 계좌이체 정보
-  transactionId String?
-  approvedAt    DateTime?
+  transactionId   String?
+  approvedAt      DateTime?
 
   // 결제 상세
-  metadata   Json?
-  receiptUrl String?
+  metadata        Json?
+  receiptUrl      String?
 
   // 관련 데이터베이스 연결
-  user User @relation(fields: [userId], references: [id])
+  user            User          @relation(fields: [userId], references: [id])
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 
   @@map("payments")
 }

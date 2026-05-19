@@ -1,153 +1,215 @@
-// ============================================================
-// 인증 시스템 추가 구현
-// 1. 회원가입 시 이메일 인증 발송
-// 2. 이메일 인증 확인 API
-// 3. 비밀번호 재설정 (요청 + 확인)
-// 4. OAuth (Google) 로그인 연동
-// ============================================================
+import jwt from 'jsonwebtoken'
+import bcrypt from 'bcryptjs'
+import { prisma } from './prisma'
 
-import NextAuth from 'next-auth';
-import CredentialsProvider from 'next-auth/providers/credentials';
-import GoogleProvider from 'next-auth/providers/google';
-import bcrypt from 'bcryptjs';
-import { prisma } from './prisma';
-import { sendVerificationEmail } from './resend-email';
+const JWT_SECRET = process.env.JWT_SECRET || 'secuaudit-secret-key-2026'
 
-// OAuth 클라이언트 ID/Secret은 환경변수에서 로드
-const googleClientId = process.env.GOOGLE_CLIENT_ID;
-const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+export interface TokenPayload {
+  id: string
+  email: string
+  role: 'USER' | 'ADMIN' | 'SUPER_ADMIN'
+  planType?: PlanType
+}
 
-const providers = [
-  // Google OAuth (환경변수 있을 때만 활성화)
-  ...(googleClientId && googleClientSecret
-    ? [
-        GoogleProvider({
-          clientId: googleClientId,
-          clientSecret: googleClientSecret,
-          authorization: {
-            params: {
-              prompt: 'consent',
-              access_type: 'offline',
-              response_type: 'code',
-            },
-          },
-        }),
-      ]
-    : []),
+// 비밀번호 해싱
+export async function hashPassword(password: string): Promise<string> {
+  return bcrypt.hash(password, 12)
+}
 
-  // 이메일/비밀번호 인증
-  CredentialsProvider({
-    name: 'credentials',
-    credentials: {
-      email: { label: '이메일', type: 'email' },
-      password: { label: '비밀번호', type: 'password' },
+// 로그인 처리
+export async function login(email: string, password: string) {
+  const user = await prisma.user.findUnique({ where: { email } })
+  
+  if (!user) throw new Error('이메일을 찾을 수 없습니다.')
+  
+  const isValidPassword = await bcrypt.compare(password, user.hashedPassword || '')
+  if (!isValidPassword) throw new Error('비밀번호가 올바르지 않습니다.')
+  
+  // JWT 토큰 생성
+  const payload: TokenPayload = {
+    id: user.id,
+    email: user.email,
+    role: user.role,
+    planType: user.planType
+  }
+  
+  const token = jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' })
+  
+  // 세션 업데이트 (lastLoginAt)
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { 
+      lastLoginAt: new Date(),
+      loginCount: user.loginCount + 1,
+      sessionKey: token,
+      sessionExpiry: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 일
+    }
+  })
+  
+  return { 
+    user: {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      planType: user.planType,
+      loginCount: user.loginCount + 1
     },
-    async authorize(credentials) {
-      if (!credentials?.email || !credentials?.password) return null;
+    token
+  }
+}
 
-      const user = await prisma.user.findUnique({
-        where: { email: credentials.email as string },
-      });
+// 회원가입 (이메일/비밀번호)
+export async function register(email: string, password: string, name?: string) {
+  // 이메일 중복 확인
+  const existingUser = await prisma.user.findUnique({ where: { email } })
+  if (existingUser) {
+    throw new Error('이미 사용 중인 이메일입니다.')
+  }
+  
+  // 비밀번호 해싱
+  const hashedPassword = await hashPassword(password)
+  
+  // 유저 생성
+  const user = await prisma.user.create({
+    data: {
+      email,
+      hashedPassword,
+      name: name || '사용자',
+      role: 'USER',
+      planType: 'FREE'
+    }
+  })
+  
+  return { 
+    user: {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      planType: user.planType
+    },
+    message: '회원가입이 완료되었습니다.'
+  }
+}
 
-      if (!user || !user.hashedPassword) return null;
-
-      // 이메일 미인증 사용자 차단
-      if (user.status === 'PENDING_VERIFICATION') {
-        throw new Error('이메일 인증이 완료되지 않았습니다. 이메일을 확인해주세요.');
-      }
-
-      // 비활성 계정 차단
-      if (!user.isActive) {
-        throw new Error('비활성화된 계정입니다. 관리자에게 문의하세요.');
-      }
-
-      const isValid = await bcrypt.compare(
-        credentials.password as string,
-        user.hashedPassword
-      );
-
-      if (!isValid) return null;
-
-      await prisma.user.update({
+// 세션 검증
+export async function verifySession(token: string) {
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as TokenPayload
+    
+    // 사용자와 토큰 정보 일치 확인
+    const user = await prisma.user.findUnique({ where: { id: decoded.id } })
+    
+    if (!user) return null
+    
+    // 세션 만료 체크
+    if (user.sessionExpiry && user.sessionExpiry < new Date()) {
+      await prisma.user.update({ 
         where: { id: user.id },
-        data: { updatedAt: new Date() },
-      });
+        data: { sessionKey: null, sessionExpiry: null }
+      })
+      return null
+    }
+    
+    // 토큰과 세션 키 일치 확인
+    if (user.sessionKey !== token) {
+      return null
+    }
+    
+    return user
+  } catch (error) {
+    return null
+  }
+}
 
-      return {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        plan: user.planType,
-      };
+// 현재 사용자 정보 조회
+export async function getCurrentUser(token: string) {
+  const user = await verifySession(token)
+  if (!user) throw new Error('인증되지 않았습니다.')
+  
+  return user
+}
+
+// 로그아웃 처리 (세션 무효화)
+export async function logout(userId: string) {
+  await prisma.user.update({
+    where: { id: userId },
+    data: { sessionKey: null, sessionExpiry: null }
+  })
+  
+  // 모든 세션 삭제 (선택사항)
+  // await prisma.session.deleteMany({ where: { userId } })
+}
+
+// 관리자 토큰 생성 (세션 없이)
+export function createAdminToken(userId: string, role: 'ADMIN' | 'SUPER_ADMIN', planType?: PlanType): string {
+  const payload: TokenPayload = {
+    id: userId,
+    email: '', // ADMIN 이므로 이메일 불필요
+    role,
+    planType
+  }
+  
+  return jwt.sign(payload, JWT_SECRET, { expiresIn: '24h' })
+}
+
+// 플랜 업그레이드
+export async function upgradePlan(userId: string, newPlanType: PlanType) {
+  const user = await prisma.user.findUnique({ where: { id: userId } })
+  
+  if (!user) throw new Error('사용자를 찾을 수 없습니다.')
+  
+  // 월간 최대 진단 횟수 설정
+  let maxDiagnosisCount = 1
+  switch (newPlanType) {
+    case 'FREE':
+      maxDiagnosisCount = 3 // 무료: 월 3 회
+      break
+    case 'STANDARD':
+      maxDiagnosisCount = 5 // 표준: 월 5 회
+      break
+    case 'PREMIUM':
+      maxDiagnosisCount = 10 // 프리미엄: 월 10 회
+      break
+  }
+  
+  await prisma.user.update({
+    where: { id: userId },
+    data: { 
+      planType: newPlanType,
+      maxDiagnosisCount,
+      diagnosisResetAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) // 30 일 후 초기화
+    }
+  })
+  
+  return { 
+    success: true,
+    planType: newPlanType,
+    maxDiagnosisCount,
+    message: `플랜이 ${newPlanType} 으로 업그레이드되었습니다.`
+  }
+}
+
+// 플랜 정보 조회
+export function getPlanInfo(planType: PlanType): { name: string; features: string[]; price: number } {
+  const plans: Record<PlanType, { name: string; features: string[]; price: number }> = {
+    FREE: {
+      name: '무료',
+      features: ['기본 진단 3 회/월', '보고서 다운로드', '이메일 지원'],
+      price: 0
     },
-  }),
-];
-
-export const authOptions = {
-  providers,
-
-  session: {
-    strategy: 'jwt' as const,
-    maxAge: 60 * 60, // 1시간
-  },
-
-  pages: {
-    signIn: '/login',
-    error: '/login', // 에러 발생 시 리디렉션
-  },
-
-  callbacks: {
-    async jwt({ token, user, account, profile }: { token: any; user?: any; account?: any; profile?: any }) {
-      if (user) {
-        token.id = user.id;
-        // DB에서 최신 역할/플랜 조회 (OAuth 포함 모든 로그인 방식 대응)
-        try {
-          const dbUser = await prisma.user.findUnique({
-            where: { id: user.id },
-            select: { role: true, planType: true },
-          });
-          if (dbUser) {
-            token.role = dbUser.role;
-            token.plan = dbUser.planType;
-          }
-        } catch (err) {
-          console.error('JWT callback DB query failed:', err);
-          token.role = user.role || token.role;
-          token.plan = user.plan || token.plan;
-        }
-      }
-      // OAuth 프로필 정보 저장
-      if (account && profile) {
-        token.oauthProvider = account.provider;
-      }
-      return token;
+    STANDARD: {
+      name: '표준',
+      features: ['무제한 진단', '우선 지원', 'ISMS Gap 분석', 'API 접근'],
+      price: 29800
     },
-    async session({ session, token }: { session: any; token: any }) {
-      if (token && session.user) {
-        session.user.id = token.sub || token.id;
-        session.user.role = token.role || 'USER';
-        session.user.plan = token.plan || 'FREE';
-      }
-      return session;
-    },
-  },
-
-  secret: process.env.NEXTAUTH_SECRET || 'fallback-secret-change-me',
-
-  // CSRF 보호 설정
-  cookies: {
-    sessionToken: {
-      name: '__Secure-next-auth.session-token',
-      options: {
-        httpOnly: true,
-        sameSite: 'lax' as const,
-        path: '/',
-        secure: process.env.NODE_ENV === 'production',
-      },
-    },
-  },
-};
-
-const { handlers, auth, signIn, signOut } = NextAuth(authOptions);
-export { handlers, auth, signIn, signOut };
+    PREMIUM: {
+      name: '프리미엄',
+      features: ['전체 자산 관리', '관리자 대시보드', '맞춤 GAP 분석', 'API 연동', '우선 지원'],
+      price: 79800
+    }
+  }
+  
+  return plans[planType]
+}
