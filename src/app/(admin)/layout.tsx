@@ -12,17 +12,28 @@ import {
   FileText,
   LogOut,
   ShieldCheck,
-  User,
+  Users,
+  BarChart3,
+  ClipboardList,
+  MessageSquare,
+  FileCode,
+  ScrollText,
+  AlertTriangle,
 } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 import { logActivity } from '@/lib/activity-logger';
 
 const adminMenuItems = [
   { href: '/admin', label: '대시보드', icon: LayoutDashboard },
-  { href: '/admin/controls', label: '자산 관리', icon: Server },
-  { href: '/admin/diagnose', label: '서버 진단', icon: Activity },
-  { href: '/admin/gap-analysis', label: '인증/이행 관리', icon: ClipboardCheck },
-  { href: '/admin/operation-statement', label: '보고서 출력', icon: FileText },
+  { href: '/admin/users', label: '유저 관리', icon: Users },
+  { href: '/admin/assets', label: '자산 관리', icon: Server },
+  { href: '/admin/diagnoses', label: '진단 관리', icon: Activity },
+  { href: '/admin/scripts', label: '스크립트 관리', icon: FileCode },
+  { href: '/admin/reports', label: '보고서 관리', icon: FileText },
+  { href: '/admin/gap-analysis', label: 'Gap 분석 관리', icon: BarChart3 },
+  { href: '/admin/operation-statement', label: '운영명세서 관리', icon: ClipboardList },
+  { href: '/admin/support', label: '고객센터 관리', icon: MessageSquare },
+  { href: '/admin/logs', label: '로그 관리', icon: ScrollText },
 ];
 
 export default function AdminLayout({
@@ -121,11 +132,12 @@ export default function AdminLayout({
   const userName = (session.user as any)?.name || '';
   const userEmail = (session.user as any)?.email || '';
   const userInitial = userName ? userName.charAt(0).toUpperCase() : 'U';
+  const planType = (session.user as any)?.planType || 'FREE';
 
   return (
     <div className="flex min-h-screen bg-gray-50 text-gray-800 font-sans">
       {/* 통합 사이드바 (라이트 테마) */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col justify-between p-6 fixed h-full">
+      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col justify-between p-6 fixed h-full overflow-y-auto">
 
         {/* 상단 영역: 로고 및 메인 내비게이션 */}
         <div>
@@ -137,8 +149,8 @@ export default function AdminLayout({
 
           {/* 서비스 서브 타이틀 */}
           <div className="px-2 mb-6">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">CERT Security Lab</p>
-            <p className="text-[11px] text-gray-400">SecuAudit v2.0</p>
+            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">Admin Console</p>
+            <p className="text-[11px] text-gray-400">SecuAudit v2.0 관리</p>
           </div>
 
           {/* 기능 중심 관리자 메뉴 */}
@@ -170,11 +182,11 @@ export default function AdminLayout({
           <div className="bg-gray-50 rounded-lg p-3 text-xs text-gray-500 space-y-1">
             <div className="flex justify-between">
               <span>플랜</span>
-              <span className="font-semibold text-gray-700">STANDARD</span>
+              <span className="font-semibold text-gray-700">{planType}</span>
             </div>
             <div className="flex justify-between">
-              <span>진단 잔여</span>
-              <span className="font-semibold text-indigo-600">무제한</span>
+              <span>역할</span>
+              <span className="font-semibold text-indigo-600">{userRole}</span>
             </div>
           </div>
 
@@ -206,7 +218,7 @@ export default function AdminLayout({
       </aside>
 
       {/* 메인 콘텐츠 영역 */}
-      <main className="ml-64 flex-1 p-8 overflow-y-auto">
+      <main className="ml-64 flex-1 p-8 overflow-y-auto min-h-screen">
         {children}
       </main>
     </div>
