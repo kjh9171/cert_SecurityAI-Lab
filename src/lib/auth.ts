@@ -7,7 +7,7 @@ import CredentialsProvider from 'next-auth/providers/credentials'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'secuaudit-secret-key-2026'
 
-// NextAuth v5 핸들러
+// NextAuth v4 설정 (호환성 유지)
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     CredentialsProvider({
@@ -19,14 +19,39 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null
         try {
-          const { user } = await login(credentials.email as string, credentials.password as string)
-          return user
+          const user = await prisma.user.findUnique({ where: { email: credentials.email as string } })
+          
+          if (!user || !user.hashedPassword) return null
+          
+          const isValidPassword = await bcrypt.compare(credentials.password as string, user.hashedPassword)
+          if (!isValidPassword) return null
+          
+          // lastLoginAt 업데이트
+          await prisma.user.update({
+            where: { id: user.id },
+            data: { 
+              lastLoginAt: new Date(),
+              loginCount: user.loginCount + 1,
+            }
+          })
+          
+          return {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            role: user.role,
+            planType: user.planType,
+          }
         } catch (error) {
+          console.error('Auth error:', error)
           return null
         }
       }
     })
   ],
+  session: {
+    strategy: 'jwt',
+  },
   pages: {
     signIn: '/login',
   },
@@ -35,6 +60,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.role = (user as any).role
         token.planType = (user as any).planType
+        token.id = (user as any).id
       }
       return token
     },
@@ -42,6 +68,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (session.user) {
         (session.user as any).role = (token as any).role
         (session.user as any).planType = (token as any).planType
+        (session.user as any).id = (token as any).id
       }
       return session
     }

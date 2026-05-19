@@ -62,7 +62,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
-      <body className={`${inter.variable} ${nanum.variable} min-h-screen antialiased`}>
+      <body className={`${inter.variable} ${nanum.variable} min-h-screen antialiased bg-slate-950 text-white`}>
         <Providers>
           {children}
         </Providers>
