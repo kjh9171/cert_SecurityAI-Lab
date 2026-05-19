@@ -1337,7 +1337,7 @@ function GapAnalysisPage({ opState, updateOp }: { opState: Record<string, OpStat
               <h4 className="text-xs font-bold text-gray-900">다차원 정보보호 영역 스코어 분포 (방사형 레이아웃)</h4>
               <div className="h-64 w-full text-xs">
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart cx="50%" cy="50%" outerRadius="70%" data={gapReportData}>
+                  <RadarChart cx="50%" cy="50%" data={gapReportData}>
                     <PolarGrid stroke="rgba(0,0,0,0.08)" />
                     <PolarAngleAxis dataKey="shortName" tick={{ fontSize: 9, fontWeight: 600 }} />
                     <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 8 }} />
