@@ -752,8 +752,7 @@ export default function LandingPage() {
               <p><span className="text-slate-400 font-medium">이메일:</span> gimjonghwan319@gmail.com</p>
             </div>
             <div className="md:text-right">
-              <p><span className="text-slate-400 font-medium">이메일:</span> gimjonghwan319@gmail.com</p>
-              <p><span className="text-slate-400 font-medium">호스팅:</span> Vercel Inc.</p>
+              {/* 우측 빈 공간 또는 다른 내용 (요청에 의해 이메일, 호스팅 중복 삭제됨) */}
             </div>
           </div>
           <div className="mt-6 text-center text-xs text-slate-600">
