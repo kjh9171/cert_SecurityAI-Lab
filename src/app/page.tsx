@@ -554,19 +554,19 @@ export default function LandingPage() {
             <div className="grid grid-cols-2 gap-4">
               <div className="rounded-xl border border-slate-700 bg-slate-800/80 p-6">
                 <div className="flex items-center gap-2 mb-4">
-                  <Clock className="h-5 w-5 text-slate-300" />
-                  <h4 className="font-semibold text-slate-200">기존 보안 컨설팅</h4>
+                  <Clock className="h-5 w-5 text-slate-200" />
+                  <h4 className="font-semibold text-white">기존 보안 컨설팅</h4>
                 </div>
                 <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-slate-300">
+                  <div className="flex items-center gap-2 text-slate-200">
                     <DollarSign className="h-4 w-4 text-red-400" />
                     <span className="text-lg font-bold text-red-400">2,000만원 이상</span>
                   </div>
-                  <div className="flex items-center gap-2 text-slate-300">
+                  <div className="flex items-center gap-2 text-slate-200">
                     <Clock className="h-4 w-4 text-red-400" />
                     <span>3개월 이상 소요</span>
                   </div>
-                  <div className="flex items-center gap-2 text-slate-300">
+                  <div className="flex items-center gap-2 text-slate-200">
                     <User className="h-4 w-4 text-red-400" />
                     <span>전문 인력 필요</span>
                   </div>
@@ -745,11 +745,11 @@ export default function LandingPage() {
         
         {/* 사업자 정보 (전자상거래법 표시 의무) */}
         <div className="mt-8 border-t border-slate-800 pt-8">
-          <div className="grid gap-4 md:grid-cols-2 text-sm text-slate-500">
+          <div className="grid gap-4 md:grid-cols-2 text-sm text-slate-300">
             <div>
-              <p><span className="text-slate-400 font-medium">상호:</span> CERTLAB AI Inc.</p>
-              <p><span className="text-slate-400 font-medium">대표자:</span> 김종환</p>
-              <p><span className="text-slate-400 font-medium">이메일:</span> gimjonghwan319@gmail.com</p>
+              <p><span className="text-slate-200 font-medium">상호:</span> CERTLAB AI Inc.</p>
+              <p><span className="text-slate-200 font-medium">대표자:</span> 김종환</p>
+              <p><span className="text-slate-200 font-medium">이메일:</span> gimjonghwan319@gmail.com</p>
             </div>
             <div className="md:text-right">
               {/* 우측 빈 공간 또는 다른 내용 (요청에 의해 이메일, 호스팅 중복 삭제됨) */}

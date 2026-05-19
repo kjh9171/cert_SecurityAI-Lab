@@ -57,7 +57,7 @@ export default function NoticeTicker() {
                 }`}
               >
                 <span className="truncate">{notice.title}</span>
-                <span className="ml-2 text-[10px] text-slate-500 shrink-0">
+                <span className="ml-2 text-[10px] text-slate-300 shrink-0">
                   {new Date(notice.createdAt).toLocaleDateString()}
                 </span>
               </Link>
