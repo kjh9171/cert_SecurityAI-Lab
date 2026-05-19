@@ -124,10 +124,6 @@ export default function App() {
   const userPlan = ((session?.user as any)?.plan || 'FREE') as PlanType;
 
   useEffect(() => {
-    if (userRole === 'ADMIN' || userRole === 'SUPER_ADMIN') setIsAdmin(true);
-  }, [userRole]);
-
-  useEffect(() => {
     if (!session?.user) return;
     const fetchData = async () => {
       try {
@@ -188,7 +184,7 @@ export default function App() {
   return (
     <div className="flex min-h-screen bg-gray-50 text-gray-800 antialiased font-sans">
       <Sidebar page={page} setPage={(p) => { setPage(p); if (p === "diagnosis") setDiagStep(0); }}
-        isAdmin={isAdmin} setIsAdmin={setIsAdmin} userPlan={userPlan}
+        isAdmin={isAdmin} setIsAdmin={setIsAdmin} userRole={userRole} userPlan={userPlan}
         userName={session?.user?.name || "사용자"} onLogout={() => signOut({ callbackUrl: '/' })} />
       <main className="flex-1 p-6 overflow-y-auto max-w-7xl mx-auto w-full">
         {isAdmin ? (
@@ -219,9 +215,9 @@ export default function App() {
 // ─────────────────────────────────────────────
 // 사이드바
 // ─────────────────────────────────────────────
-function Sidebar({ page, setPage, isAdmin, setIsAdmin, userPlan, userName, onLogout }: {
+function Sidebar({ page, setPage, isAdmin, setIsAdmin, userRole, userPlan, userName, onLogout }: {
   page: string; setPage: (p: string) => void; isAdmin: boolean; setIsAdmin: (v: boolean) => void;
-  userPlan: string; userName: string; onLogout: () => void;
+  userRole: string; userPlan: string; userName: string; onLogout: () => void;
 }) {
   const USER_NAV = [
     { id: "dashboard", Icon: LayoutDashboard, label: "대시보드" },
@@ -274,6 +270,12 @@ function Sidebar({ page, setPage, isAdmin, setIsAdmin, userPlan, userName, onLog
       </nav>
 
       <div className="p-4 border-t border-slate-800 bg-slate-950/40 text-xs text-slate-400 space-y-1">
+        {!isAdmin && (userRole === 'ADMIN' || userRole === 'SUPER_ADMIN') && (
+          <button onClick={() => setIsAdmin(true)}
+            className="flex items-center gap-2 w-full px-2 py-1.5 rounded hover:bg-slate-800 transition text-amber-400 font-semibold">
+            <Shield size={14} />관리자 모드
+          </button>
+        )}
         {isAdmin && (
           <button onClick={() => setIsAdmin(false)}
             className="flex items-center gap-2 w-full px-2 py-1.5 rounded hover:bg-slate-800 transition text-slate-300">
