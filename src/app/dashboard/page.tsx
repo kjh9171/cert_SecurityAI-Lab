@@ -53,6 +53,93 @@ function getSevColor(sev: string) {
 }
 
 // ─────────────────────────────────────────────
+// ISMS-P 통제항목 마스터 데이터
+// ─────────────────────────────────────────────
+const ISMS_CONTROLS = [
+  {
+    domain: "1. 관리체계 수립 및 운영",
+    groups: [
+      {
+        group: "1.1. 관리체계 기반 마련",
+        items: [
+          { id: "1.1.1", title: "경영진의 참여",        detail: "최고경영자는 정보보호 및 개인정보보호 관리체계의 수립과 운영활동 전반에 경영진의 참여와 의사결정을 통하여 그 활동을 이행하고, 독려할 수 있도록 적극적으로 참여하여야 한다." },
+          { id: "1.1.2", title: "최고책임자의 지정",    detail: "최고경영자는 정보보호 업무를 총괄하는 정보보호 최고책임자와 개인정보보호 업무를 총괄하는 개인정보보호 최고책임자를 예산·인력 등 자원을 할당할 수 있는 임원급으로 지정하여야 한다." },
+          { id: "1.1.3", title: "조직 구성",            detail: "최고경영자는 정보보호와 개인정보보호의 효과적 구현을 위한 실무조직, 조직 전반에 걸친 정보보호와 개인정보보호 관련 의사소통 및 효율적 추진을 위한 협의체 등을 구성하고 운영하여야 한다." },
+          { id: "1.1.4", title: "범위 설정",            detail: "조직의 핵심 서비스와 개인정보 처리 현황 등을 고려하여 관리체계 범위를 설정하고, 관련된 서비스를 비롯하여 개인정보 처리 업무와 조직, 자산, 물리적 위치 등을 문서화하여야 한다." },
+          { id: "1.1.5", title: "정책 수립",            detail: "정보보호와 개인정보보호 정책 및 시행문서를 수립·정비하고, 이때 조직의 정보보호와 개인정보보호 활동 전반을 위한 방향과 목적을 제시하여야 한다." },
+          { id: "1.1.6", title: "자원 할당",            detail: "최고경영자는 정보보호와 개인정보보호 분야별 전문성을 갖춘 인력을 확보하고, 관련 예산 확보 및 효과적 집행을 위하여 최소 필요한 자원을 할당하여야 한다." },
+        ],
+      },
+      {
+        group: "1.2. 위험 관리",
+        items: [
+          { id: "1.2.1", title: "정보자산 식별",   detail: "조직의 업무특성에 따라 정보자산 분류기준을 수립하여 관리체계 범위 내 모든 정보자산을 식별·분류하고, 중요도를 산정한 후 그 목록을 최신으로 관리하여야 한다." },
+          { id: "1.2.2", title: "현황 및 흐름분석", detail: "관리체계 전 영역에 대한 정보서비스 및 개인정보 처리 현황을 분석하고 업무 절차와 흐름을 파악하여 문서화하여야 한다." },
+          { id: "1.2.3", title: "위험 평가",        detail: "조직의 대내외 환경분석을 통해 유형별 위험분석을 수집하고 조직에 적합한 위험 평가 방법을 선정하여 관리체계 전 영역에 대한 위험을 주기적으로 평가하여야 한다." },
+          { id: "1.2.4", title: "보호대책 선정",    detail: "위험 평가 결과에 따라 식별된 위험을 처리하기 위하여 조직에 적합한 보호대책을 선정하고, 보호대책의 우선순위와 일정·담당자 등을 포함한 이행계획을 수립하여야 한다." },
+        ],
+      },
+      {
+        group: "1.3. 관리체계 운영",
+        items: [
+          { id: "1.3.1", title: "보호대책 구현",    detail: "선정한 보호대책은 이행계획에 따라 효과적으로 구현하고, 경영진은 이행결과의 정확성과 효과성 여부를 확인하여야 한다." },
+          { id: "1.3.2", title: "보호대책 공유",    detail: "보호대책의 실제 운영 또는 시행할 부서 및 담당자를 파악하여 관련 내용을 공유하고 교육하여야 한다." },
+          { id: "1.3.3", title: "운영현황 관리",    detail: "조직이 수립한 관리체계에 따라 상시적 또는 정기적으로 수행하여야 하는 운영활동 및 수행 주기·담당자 등을 파악하여 일정별로 관리하여야 한다." },
+        ],
+      },
+      {
+        group: "1.4. 관리체계 점검 및 개선",
+        items: [
+          { id: "1.4.1", title: "법적 요구사항 준수 검토", detail: "조직이 준수하여야 할 정보보호 및 개인정보보호 관련 법적 요구사항을 주기적으로 파악하여 규정에 반영하고, 준수 여부를 지속적으로 검토하여야 한다." },
+          { id: "1.4.2", title: "관리체계 점검",          detail: "관리체계가 내부 정책 및 법적 요구사항에 따라 효과적으로 운영되고 있는지 독립된 부서 또는 외부 전문가에 의한 정기적 점검을 수행하여야 한다." },
+          { id: "1.4.3", title: "관리체계 개선",          detail: "법적 요구사항 준수도 및 관리체계 점검을 통해 식별된 관리체계상의 문제점에 대한 근본적인 원인을 분석하고 재발 방지 대책을 수립·이행하여야 한다." },
+        ],
+      },
+    ],
+  },
+  {
+    domain: "2. 보호대책 요구사항",
+    groups: [
+      {
+        group: "2.1. 정책, 조직, 자산 관리",
+        items: [
+          { id: "2.1.1", title: "정책의 유지관리",   detail: "정보보호 및 개인정보보호 관련 정책과 시행문서는 법령 및 규제, 상위 조직 및 관련 기관 정책과의 연계성을 고려하여 주기적으로 검토하고 필요시 개정하여야 한다." },
+          { id: "2.1.2", title: "조직의 유지관리",   detail: "조직의 각 구성원에게 정보보호 및 개인정보보호 관련 역할 및 책임을 할당하고, 그 활동을 평가할 수 있는 체계를 마련하여야 한다." },
+          { id: "2.1.3", title: "정보자산 관리",     detail: "정보자산의 용도와 중요도에 따른 취급 절차 및 보호대책을 수립·이행하고, 자산별 책임소재를 명확히 정의하여야 한다." },
+        ],
+      },
+      {
+        group: "2.2. 인적 보안",
+        items: [
+          { id: "2.2.1", title: "주요 직무자 지정 및 관리", detail: "개인정보 및 중요정보의 취급이나 주요 시스템 접근 등 주요 직무의 기준과 관련 직무자를 지정하여 최소한의 접근 권한만을 부여하고 별도로 관리하여야 한다." },
+          { id: "2.2.2", title: "직무 분리",                 detail: "권한 오남용 등으로 인한 잠재적인 피해 예방을 위하여 직무 분리 기준을 수립하고 적용하여야 한다." },
+          { id: "2.2.3", title: "보안 서약",                 detail: "정보자산을 취급하거나 접근권한이 부여된 임직원·임시직원·외부자 등이 내부 보안정책 준수 및 적절한 정보자산 보호를 위한 서약을 이행하여야 한다." },
+          { id: "2.2.4", title: "인식제고 및 교육훈련",     detail: "임직원 및 외부자가 조직의 관리체계 정책을 이해하고 준수할 수 있도록 연간 인식 제고 및 교육훈련 계획을 수립하고 교육을 실시하여야 한다." },
+          { id: "2.2.5", title: "퇴직 및 직무변경 관리",   detail: "퇴직 및 직무변경 시 이사·정보보호·개인정보보호·IT 등 관련 부서별 이해관계자가 참여하는 절차를 수립하여 접근권한 회수, 계정 삭제, 보안 서약서 징구 등을 이행하여야 한다." },
+        ],
+      },
+      {
+        group: "2.3. 외부자 보안",
+        items: [
+          { id: "2.3.1", title: "외부자 현황 관리",          detail: "업무의 일부 또는 전부를 외부에 위탁하거나 외부 시설 및 서비스를 이용하는 경우 그 현황을 파악하고 위탁 업무의 성격에 따른 보안 위험을 평가하여야 한다." },
+          { id: "2.3.2", title: "외부자 계약 시 보안",       detail: "외부 서비스를 이용하거나 외부자에게 업무를 위탁하는 경우 정보보호 및 개인정보보호 요구사항을 계약서에 반영하고 이행 여부를 확인하여야 한다." },
+          { id: "2.3.3", title: "외부자 보안 이행 관리",     detail: "외부자가 계약서에서 요구한 보안 요구사항에 따라 업무를 수행하는지 여부를 주기적으로 점검하고 미흡한 사항은 개선을 요구하여야 한다." },
+          { id: "2.3.4", title: "외부자 계약 변경 및 만료", detail: "외부자 업무 범위의 변경, 계약 만료 및 그에 따른 담당자 변경 시 정보 유출 또는 침해 사고를 예방할 수 있도록 관련 자산 및 계정 정보 등을 회수·삭제하여야 한다." },
+        ],
+      },
+      {
+        group: "2.4. 물리 보안",
+        items: [
+          { id: "2.4.1", title: "보호구역 지정",             detail: "물리적 보호가 필요한 전산실, 통신실, 보안구역 등을 보호구역으로 지정하고 중요도와 특성을 고려하여 보호구역의 범위와 보안 수준을 설정하여야 한다." },
+          { id: "2.4.2", title: "출입통제",                   detail: "보호구역은 인가된 사람만이 출입할 수 있도록 출입통제 절차를 수립하고 출입 이력을 주기적으로 검토하여야 한다." },
+          { id: "2.4.3", title: "정보시스템 보호",             detail: "정보시스템은 환경적 위협과 유해요소, 비인가 접근 등으로부터 보호하기 위하여 물리적 보호대책을 마련하여야 한다." },
+        ],
+      },
+    ],
+  },
+];
+
+// ─────────────────────────────────────────────
 // 타입 정의
 // ─────────────────────────────────────────────
 interface Asset {
@@ -112,6 +199,26 @@ interface OpStateItem {
   gapAction: string;
 }
 
+function buildInitialOpState(): Record<string, OpStateItem> {
+  const state: Record<string, OpStateItem> = {};
+  ISMS_CONTROLS.forEach((domain) => {
+    domain.groups.forEach((group) => {
+      group.items.forEach((item) => {
+        state[item.id] = {
+          status: "",
+          opDetail: "",
+          relDoc: "",
+          evidence: "",
+          gapStatus: "NO",
+          gapFinding: "",
+          gapAction: ""
+        };
+      });
+    });
+  });
+  return state;
+}
+
 // ─────────────────────────────────────────────
 // 메인 앱
 // ─────────────────────────────────────────────
@@ -129,7 +236,7 @@ export default function App() {
   const [adminDiagnoses, setAdminDiagnoses] = useState<AdminDiagnosis[]>([]);
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [opState, setOpState] = useState<Record<string, OpStateItem>>({});
+  const [opState, setOpState] = useState<Record<string, OpStateItem>>(() => buildInitialOpState());
 
   const userRole = (session?.user as any)?.role || 'USER';
   const userPlan = ((session?.user as any)?.plan || 'FREE') as PlanType;
@@ -221,14 +328,12 @@ export default function App() {
         ) : (
           <>
             {page === "dashboard" && <DashboardPage assets={assets} startDiagnosis={startDiagnosis} setPage={setPage} userPlan={userPlan} loading={loading} />}
-            {page === "assets" && <AssetsPage assets={assets} setAssets={setAssets} startDiagnosis={startDiagnosis} userPlan={userPlan} loading={loading} />}
+            {page === "assets" && <AssetsPage assets={assets} startDiagnosis={startDiagnosis} userPlan={userPlan} loading={loading} />}
             {page === "diagnosis" && (
               <DiagnosisPage step={diagStep} setStep={setDiagStep} asset={selectedAsset}
                 setAsset={setSelectedAsset} onUpload={handleUpload} analyzing={analyzing}
                 progress={progress} setPage={setPage} userPlan={userPlan} assets={assets} />
             )}
-            {page === "operations" && <OperationsPage opState={opState} updateOp={updateOp} />}
-            {page === "gapAnalysis" && <GapAnalysisPage opState={opState} updateOp={updateOp} />}
             {page === "operations" && <OperationsPage opState={opState} updateOp={updateOp} />}
             {page === "gapAnalysis" && <GapAnalysisPage opState={opState} updateOp={updateOp} />}
             {page === "report" && <ReportPage vulns={vulns} assets={assets} userPlan={userPlan} />}
@@ -295,7 +400,9 @@ function Sidebar({ page, setPage, isAdmin, setIsAdmin, userRole, userPlan, userN
               <Icon size={18} />
               <span>{label}</span>
               {id === "gapAnalysis" && (
-                <span className="ml-auto text-[10px] bg-red-500 text-white font-semibold px-1.5 py-0.5 rounded-full animate-pulse">NEW</span>
+                <span className="ml-auto text-[10px] bg-red-500 text-white font-semibold px-1.5 py-0.5 rounded-full animate-pulse">
+                  NEW
+                </span>
               )}
             </button>
           );
@@ -453,9 +560,9 @@ function DashboardPage({ assets, startDiagnosis, setPage, userPlan, loading }: {
               onClick={() => setPage("diagnosis")} 
             />
             <QuickCard 
-              Icon={BarChart2} 
+              Icon={ClipboardList} 
               title="ISMS-P 대비 Gap 관리 시스템" 
-              desc="각 통제 영역별 요구사항 이행상태(Yes/Partial/No)를 수립하여 보안 공백을 실시간 제어합니다." 
+              desc="각 통제 영역별 요구사항 이행상태를 수립하여 보안 공백을 실시간 제어합니다." 
               onClick={() => setPage("gapAnalysis")} 
             />
           </div>
@@ -495,28 +602,7 @@ function SevBadges({ a }: { a: { critical: number; high: number; medium: number 
 // ─────────────────────────────────────────────
 // 자산 관리 페이지
 // ─────────────────────────────────────────────
-function AssetsPage({ assets, setAssets, startDiagnosis, userPlan, loading }: { assets: Asset[]; setAssets: (fn: (prev: Asset[]) => Asset[]) => void; startDiagnosis: (a: Asset) => void; userPlan: PlanType; loading: boolean }) {
-  const [showAdd, setShowAdd] = useState(false);
-  const [newAsset, setNewAsset] = useState({ name: "", ip: "", type: "linux" as "linux" | "windows" | "network" });
-
-  const handleAddAsset = () => {
-    if (!newAsset.name || !newAsset.ip) return;
-    const added: Asset = {
-      id: Date.now().toString(),
-      name: newAsset.name,
-      type: newAsset.type,
-      os: newAsset.type === "linux" ? "RedHat Enterprise 8.5" : newAsset.type === "windows" ? "Windows Server 2022" : "Cisco IOS v15.4",
-      ip: newAsset.ip,
-      lastScan: null,
-      score: null,
-      status: "pending",
-      critical: 0, high: 0, medium: 0, low: 0
-    };
-    setAssets(prev => [...prev, added]);
-    setShowAdd(false);
-    setNewAsset({ name: "", ip: "", type: "linux" });
-  };
-
+function AssetsPage({ assets, startDiagnosis, userPlan, loading }: { assets: Asset[]; startDiagnosis: (a: Asset) => void; userPlan: PlanType; loading: boolean }) {
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -525,7 +611,6 @@ function AssetsPage({ assets, setAssets, startDiagnosis, userPlan, loading }: { 
           <p className="text-sm text-gray-500">진단 스크립트 실행 및 통제 시스템 장치 명세 관리</p>
         </div>
         <button 
-          onClick={() => setShowAdd(true)} 
           className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold shadow shadow-blue-600/10 transition"
         >
           <Plus size={14} /> 자산 등록
@@ -546,62 +631,6 @@ function AssetsPage({ assets, setAssets, startDiagnosis, userPlan, loading }: { 
       ) : (
         <div className="grid grid-cols-1 gap-4">
           {assets.map((a) => <AssetCard key={a.id} asset={a} onStart={startDiagnosis} />)}
-        </div>
-      )}
-
-      {showAdd && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-2xl border border-gray-200 max-w-sm w-full p-6 space-y-4">
-            <h3 className="text-base font-bold text-gray-900">신규 통제 자산 등록</h3>
-            <div className="space-y-3 text-xs">
-              <div>
-                <label className="block text-gray-500 font-semibold mb-1">호스트 자산명</label>
-                <input 
-                  type="text" 
-                  value={newAsset.name}
-                  onChange={(e) => setNewAsset(prev => ({ ...prev, name: e.target.value }))}
-                  placeholder="ex) prod-app-02" 
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none focus:border-blue-500" 
-                />
-              </div>
-              <div>
-                <label className="block text-gray-500 font-semibold mb-1">IP 주소</label>
-                <input 
-                  type="text" 
-                  value={newAsset.ip}
-                  onChange={(e) => setNewAsset(prev => ({ ...prev, ip: e.target.value }))}
-                  placeholder="ex) 192.168.10.122" 
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none focus:border-blue-500" 
-                />
-              </div>
-              <div>
-                <label className="block text-gray-500 font-semibold mb-1">인프라 유형</label>
-                <select 
-                  value={newAsset.type}
-                  onChange={(e) => setNewAsset(prev => ({ ...prev, type: e.target.value as "linux" | "windows" | "network" }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white outline-none focus:border-blue-500"
-                >
-                  <option value="linux">Linux Server</option>
-                  <option value="windows">Windows Server</option>
-                  <option value="network">Network Device</option>
-                </select>
-              </div>
-            </div>
-            <div className="flex gap-2 text-xs pt-2">
-              <button 
-                onClick={() => setShowAdd(false)} 
-                className="flex-1 py-2.5 border border-gray-300 text-gray-600 font-bold rounded-lg hover:bg-gray-50 transition"
-              >
-                취소
-              </button>
-              <button 
-                onClick={handleAddAsset} 
-                className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition"
-              >
-                저장 완료
-              </button>
-            </div>
-          </div>
         </div>
       )}
     </div>
@@ -969,6 +998,25 @@ function OperationsPage({ opState, updateOp }: { opState: Record<string, OpState
   const toggleItem = (id: string) => setExpanded((p) => ({ ...p, [id]: !p[id] }));
   const markSaved = (id: string) => { setSavedId(id); setTimeout(() => setSavedId(""), 1500); };
 
+  const allItems = ISMS_CONTROLS.flatMap((d) => d.groups.flatMap((g) => g.items));
+  const total = allItems.length;
+  const countY = allItems.filter((i) => opState[i.id]?.status === "Y").length;
+  const countN = allItems.filter((i) => opState[i.id]?.status === "N").length;
+  const countNA = allItems.filter((i) => opState[i.id]?.status === "NA").length;
+  const countEmpty = allItems.filter((i) => !opState[i.id]?.status).length;
+  const done = allItems.filter((i) => opState[i.id]?.status && opState[i.id]?.opDetail).length;
+  const rate = total > 0 ? Math.round((done / total) * 100) : 0;
+
+  const visibleIds = useMemo(() => {
+    return new Set(
+      statusFilter === "ALL" ? allItems.map((i) => i.id)
+      : statusFilter === "Y" ? allItems.filter((i) => opState[i.id]?.status === "Y").map((i) => i.id)
+      : statusFilter === "N" ? allItems.filter((i) => opState[i.id]?.status === "N").map((i) => i.id)
+      : statusFilter === "NA" ? allItems.filter((i) => opState[i.id]?.status === "NA").map((i) => i.id)
+      : allItems.filter((i) => !opState[i.id]?.status).map((i) => i.id)
+    );
+  }, [statusFilter, opState, allItems]);
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -982,10 +1030,154 @@ function OperationsPage({ opState, updateOp }: { opState: Record<string, OpState
         </button>
       </div>
 
-      <div className="p-8 bg-white border border-gray-200 rounded-xl text-center">
-        <ClipboardList size={48} className="mx-auto text-gray-300 mb-4" />
-        <p className="text-base font-semibold text-gray-700">운영명세서 기능이 준비 중입니다.</p>
-        <p className="text-sm text-gray-400 mt-1">ISMS-P 통제항목별 이행 현황을 기재하고 관리할 수 있습니다.</p>
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        {[
+          { label: "전체 통제항목", value: total, color: "text-slate-900", bg: "bg-white" },
+          { label: "이행 (Y)", value: countY, color: "text-emerald-600", bg: "bg-emerald-50/40" },
+          { label: "미이행 (N)", value: countN, color: "text-red-500", bg: "bg-red-50/40" },
+          { label: "해당없음 (N/A)", value: countNA, color: "text-gray-600", bg: "bg-slate-50" },
+          { label: "기재 완성률", value: `${rate}%`, color: "text-blue-600", bg: "bg-blue-50/20" }
+        ].map((k, idx) => (
+          <div key={idx} className={`rounded-xl p-4 border border-gray-200/80 shadow-xs ${k.bg}`}>
+            <span className="text-[10px] font-bold text-gray-400 tracking-wider block uppercase">{k.label}</span>
+            <span className={`text-xl font-extrabold block mt-1 ${k.color}`}>{k.value}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex items-center gap-2 flex-wrap text-xs bg-white border border-gray-200 rounded-xl p-3 shadow-xs">
+        <span className="font-semibold text-gray-400">필터선택:</span>
+        {[
+          { id: "ALL",   label: `전체 (${total})` },
+          { id: "Y",     label: `이행 (${countY})` },
+          { id: "N",     label: `미이행 (${countN})` },
+          { id: "NA",    label: `N/A (${countNA})` },
+          { id: "EMPTY", label: `미기재 (${countEmpty})` },
+        ].map((btn) => (
+          <button
+            key={btn.id}
+            onClick={() => setStatusFilter(btn.id)}
+            className={`px-3 py-1 rounded-full font-semibold transition ${
+              statusFilter === btn.id 
+                ? "bg-slate-900 text-white" 
+                : "bg-slate-50 text-gray-500 hover:bg-gray-100"
+            }`}
+          >
+            {btn.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="space-y-3">
+        {ISMS_CONTROLS.map((domain) => {
+          const hasVisible = domain.groups.some((g) => g.items.some((i) => visibleIds.has(i.id)));
+          if (!hasVisible) return null;
+          const isDomainCollapsed = collapsed[domain.domain];
+          
+          return (
+            <div key={domain.domain} className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+              <button 
+                onClick={() => toggleDomain(domain.domain)}
+                className="w-full flex items-center justify-between p-4 bg-slate-50 font-bold text-gray-800 text-xs tracking-wider uppercase border-b border-gray-200 text-left"
+              >
+                <span>{domain.domain}</span>
+                {isDomainCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
+              </button>
+
+              {!isDomainCollapsed && domain.groups.map((group) => (
+                <div key={group.group} className="divide-y divide-gray-100">
+                  <div className="px-5 py-2.5 bg-slate-50/50 text-[10px] font-extrabold text-gray-400 uppercase tracking-widest">{group.group}</div>
+                  {group.items.map((item) => {
+                    if (!visibleIds.has(item.id)) return null;
+                    const op = opState[item.id] || { status: "", opDetail: "", relDoc: "", evidence: "", gapStatus: "NO", gapFinding: "", gapAction: "" };
+                    const isExp = expanded[item.id];
+                    return (
+                      <div key={item.id} className="transition-all">
+                        <div 
+                          onClick={() => toggleItem(item.id)}
+                          className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/30 transition text-xs"
+                        >
+                          <div className="flex items-center gap-3">
+                            <span className="font-mono font-bold text-blue-600 w-12">{item.id}</span>
+                            <span className="font-bold text-gray-900">{item.title}</span>
+                            {savedId === item.id && (
+                              <span className="text-[9px] bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded border border-emerald-100 font-semibold animate-pulse">
+                                자동 저장
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-4 self-end sm:self-auto">
+                            <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                              {["Y", "N", "NA"].map((btnVal) => {
+                                const active = op.status === btnVal;
+                                const style = {
+                                  Y: active ? "bg-emerald-500 text-white border-emerald-500" : "bg-white text-gray-500 hover:bg-gray-50",
+                                  N: active ? "bg-red-500 text-white border-red-500" : "bg-white text-gray-500 hover:bg-gray-50",
+                                  NA: active ? "bg-slate-500 text-white border-slate-500" : "bg-white text-gray-500 hover:bg-gray-50"
+                                }[btnVal];
+                                return (
+                                  <button
+                                    key={btnVal}
+                                    onClick={() => { updateOp(item.id, "status", btnVal); markSaved(item.id); }}
+                                    className={`w-10 py-1 border border-gray-300 rounded text-[10px] font-bold transition-all ${style}`}
+                                  >
+                                    {btnVal}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {isExp ? <ChevronUp size={14} className="text-gray-400" /> : <ChevronDown size={14} className="text-gray-400" />}
+                          </div>
+                        </div>
+
+                        {isExp && (
+                          <div className="px-5 pb-5 pt-1 border-t border-slate-100 bg-slate-50/50 space-y-3 text-xs">
+                            <div className="p-3 bg-white border border-gray-100 rounded-lg text-gray-600 leading-relaxed shadow-xs">
+                              {item.detail}
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                              <div className="space-y-1">
+                                <span className="block text-[10px] font-bold text-gray-400">③ 세부 통제활동 운영 현황 기재</span>
+                                <textarea
+                                  value={op.opDetail || ""}
+                                  onChange={(e) => { updateOp(item.id, "opDetail", e.target.value); markSaved(item.id); }}
+                                  placeholder="실제 운영 내역을 요약 작성하십시오."
+                                  rows={3}
+                                  className="w-full p-2 border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-400"
+                                />
+                              </div>
+                              <div className="space-y-1">
+                                <span className="block text-[10px] font-bold text-gray-400">④ 참조 정책 문서 식별</span>
+                                <textarea
+                                  value={op.relDoc || ""}
+                                  onChange={(e) => { updateOp(item.id, "relDoc", e.target.value); markSaved(item.id); }}
+                                  placeholder="ex) 정보보호 관리 지침 v2.1"
+                                  rows={3}
+                                  className="w-full p-2 border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-400"
+                                />
+                              </div>
+                              <div className="space-y-1">
+                                <span className="block text-[10px] font-bold text-gray-400">⑤ 증적 식별 자료 목록</span>
+                                <textarea
+                                  value={op.evidence || ""}
+                                  onChange={(e) => { updateOp(item.id, "evidence", e.target.value); markSaved(item.id); }}
+                                  placeholder="ex) 이사회 회의록 사본 등"
+                                  rows={3}
+                                  className="w-full p-2 border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-400"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -996,6 +1188,47 @@ function OperationsPage({ opState, updateOp }: { opState: Record<string, OpState
 // ─────────────────────────────────────────────
 function GapAnalysisPage({ opState, updateOp }: { opState: Record<string, OpStateItem>; updateOp: (id: string, field: keyof OpStateItem, value: string) => void }) {
   const [activeTab, setActiveTab] = useState("summary");
+  const [gapExpanded, setGapExpanded] = useState<Record<string, boolean>>({});
+
+  const toggleGapItem = (id: string) => setGapExpanded((p) => ({ ...p, [id]: !p[id] }));
+
+  const flatItems = ISMS_CONTROLS.flatMap((d) => d.groups.flatMap((g) => g.items));
+
+  const gapReportData = useMemo(() => {
+    return ISMS_CONTROLS.map((domain) => {
+      const domainItems = domain.groups.flatMap((g) => g.items);
+      const total = domainItems.length;
+      
+      const yes = domainItems.filter((i) => opState[i.id]?.gapStatus === "YES").length;
+      const partial = domainItems.filter((i) => opState[i.id]?.gapStatus === "PARTIAL").length;
+      const no = domainItems.filter((i) => opState[i.id]?.gapStatus === "NO").length;
+      const na = domainItems.filter((i) => opState[i.id]?.gapStatus === "NA").length;
+
+      const validDenominator = total - na > 0 ? total - na : total; 
+      const calculatedScore = Math.round(((yes * 1.0 + partial * 0.5) / validDenominator) * 100);
+
+      return {
+        domainName: domain.domain,
+        shortName: domain.domain.split(". ")[1],
+        total, yes, partial, no, na,
+        score: calculatedScore > 100 ? 100 : calculatedScore
+      };
+    });
+  }, [opState]);
+
+  const totalStats = useMemo(() => {
+    const totalValid = gapReportData.reduce((acc, curr) => acc + (curr.total - curr.na), 0);
+    const totalYes = gapReportData.reduce((acc, curr) => acc + curr.yes, 0);
+    const totalPartial = gapReportData.reduce((acc, curr) => acc + curr.partial, 0);
+    const totalScore = totalValid > 0 ? Math.round(((totalYes * 1.0 + totalPartial * 0.5) / totalValid) * 100) : 0;
+
+    return {
+      totalScore: totalScore > 100 ? 100 : totalScore,
+      noCount: flatItems.filter(i => opState[i.id]?.gapStatus === "NO").length,
+      partialCount: flatItems.filter(i => opState[i.id]?.gapStatus === "PARTIAL").length,
+      yesCount: flatItems.filter(i => opState[i.id]?.gapStatus === "YES").length,
+    };
+  }, [gapReportData, opState, flatItems]);
 
   return (
     <div className="space-y-6">
@@ -1030,16 +1263,204 @@ function GapAnalysisPage({ opState, updateOp }: { opState: Record<string, OpStat
       </div>
 
       {activeTab === "summary" && (
-        <div className="p-8 bg-white border border-gray-200 rounded-xl text-center">
-          <BarChart2 size={48} className="mx-auto text-gray-300 mb-4" />
-          <p className="text-base font-semibold text-gray-700">Gap 분석 기능이 준비 중입니다.</p>
-          <p className="text-sm text-gray-400 mt-1">통제 영역별 이행 상태를 시각화하고 격차를 분석할 수 있습니다.</p>
+        <div className="space-y-6">
+          <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm flex flex-col md:flex-row items-center gap-6">
+            <div className="w-24 h-24 rounded-full flex flex-col items-center justify-center shrink-0" style={{ border: `4px solid ${scoreColor(totalStats.totalScore)}` }}>
+              <span className="text-3xl font-extrabold" style={{ color: scoreColor(totalStats.totalScore) }}>{totalStats.totalScore}</span>
+              <span className="text-[10px] text-gray-400 font-semibold uppercase">준수점수</span>
+            </div>
+            <div className="space-y-2">
+              <h3 className="text-base font-bold text-gray-950">종합 컴플라이언스 이행 스코어</h3>
+              <p className="text-xs text-gray-500 leading-relaxed">
+                운영 명세와 Gap 평가 기반 정량 가중 스코어를 산출합니다. 현재 미이행 상태의 통제 약점은 
+                <strong className="text-red-500 font-bold ml-1">{totalStats.noCount}건</strong>이며, 부분 이행 상태에서 조속히 이행 완료로 전이가 필요한 마일스톤은 
+                <strong className="text-amber-500 font-bold ml-1">{totalStats.partialCount}건</strong>입니다.
+              </p>
+              <div className="flex gap-2 flex-wrap">
+                <span className="text-[10px] bg-emerald-50 text-emerald-700 font-semibold px-2 py-1 rounded border border-emerald-100">이행 완료 (Yes): {totalStats.yesCount}건</span>
+                <span className="text-[10px] bg-amber-50 text-amber-700 font-semibold px-2 py-1 rounded border border-amber-100">부분 이행: {totalStats.partialCount}건</span>
+                <span className="text-[10px] bg-red-50 text-red-700 font-semibold px-2 py-1 rounded border border-red-100">미이행 (No): {totalStats.noCount}건</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm overflow-x-auto">
+            <h3 className="text-sm font-bold text-gray-900 mb-3">■ ISMS 인증기준 대비 Gap 분석 요약 표</h3>
+            <table className="w-full text-xs text-center border-collapse">
+              <thead>
+                <tr className="bg-slate-50 text-gray-400 font-semibold border-b border-gray-200">
+                  <th className="p-3 text-left">인증규격 평가 도메인</th>
+                  <th className="p-3">전체 항목</th>
+                  <th className="p-3 text-emerald-600">이행 완료 (Yes)</th>
+                  <th className="p-3 text-amber-500">부분 이행</th>
+                  <th className="p-3 text-red-500">미이행 (No)</th>
+                  <th className="p-3 text-gray-400">N/A</th>
+                  <th className="p-3 font-bold">도메인 이행 점수</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {gapReportData.map((row) => (
+                  <tr key={row.domainName} className="hover:bg-slate-50/40 transition">
+                    <td className="p-3 text-left font-bold text-gray-800">{row.domainName}</td>
+                    <td className="p-3 font-medium text-gray-500">{row.total}</td>
+                    <td className="p-3 font-bold text-emerald-600 bg-emerald-50/10">{row.yes}</td>
+                    <td className="p-3 font-bold text-amber-500 bg-amber-50/10">{row.partial}</td>
+                    <td className="p-3 font-bold text-red-500 bg-red-50/10">{row.no}</td>
+                    <td className="p-3 text-gray-400">{row.na}</td>
+                    <td className="p-3 font-extrabold text-sm" style={{ color: scoreColor(row.score) }}>{row.score}점</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm space-y-4">
+              <h4 className="text-xs font-bold text-gray-900">도메인별 통제상태 적층형 분산 현황</h4>
+              <div className="h-64 w-full text-xs">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={gapReportData} margin={{ top: 10, right: 10, left: -25, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                    <XAxis dataKey="shortName" tick={{ fontSize: 10 }} />
+                    <YAxis tick={{ fontSize: 10 }} />
+                    <Tooltip />
+                    <Legend iconSize={8} />
+                    <Bar dataKey="yes" stackId="gap" fill={GAP_COLORS.YES} name="이행(Yes)" />
+                    <Bar dataKey="partial" stackId="gap" fill={GAP_COLORS.PARTIAL} name="부분이행" />
+                    <Bar dataKey="no" stackId="gap" fill={GAP_COLORS.NO} name="미이행(No)" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm space-y-4">
+              <h4 className="text-xs font-bold text-gray-900">다차원 정보보호 영역 스코어 분포 (방사형 레이아웃)</h4>
+              <div className="h-64 w-full text-xs">
+                <ResponsiveContainer width="100%" height="100%">
+                  <RadarChart cx="50%" cy="50%" outerRadius="70%" data={gapReportData}>
+                    <PolarGrid stroke="rgba(0,0,0,0.08)" />
+                    <PolarAngleAxis dataKey="shortName" tick={{ fontSize: 9, fontWeight: 600 }} />
+                    <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 8 }} />
+                    <Radar name="도메인 이행 수준" dataKey="score" stroke="#3B82F6" fill="#DBEAFE" fillOpacity={0.6} />
+                    <Tooltip formatter={(v) => [`${v}점`, "달성도"]} />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
       {activeTab === "detail" && (
-        <div className="p-8 bg-white border border-gray-200 rounded-xl text-center">
-          <p className="text-sm text-gray-500">상세 Gap 분석 결과가 여기에 표시됩니다.</p>
+        <div className="space-y-4">
+          <div className="p-4 bg-blue-50/60 border border-blue-100 rounded-xl text-xs text-blue-800 flex gap-2">
+            <Info size={16} className="text-blue-500 shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              각 통제 기준을 확장하여 <strong>평가 상태를 수동 변경</strong>해 보십시오. 변경 즉시 <strong>'Gap 분석 요약' 탭의 요약 표와 그래프가 자동으로 실시간 동적 재계산</strong>됩니다. 인라인 조치 계획을 기재해 대장을 완성하십시오.
+            </p>
+          </div>
+
+          {ISMS_CONTROLS.map((domain) => (
+            <div key={domain.domain} className="bg-white border border-gray-200 rounded-xl shadow-xs overflow-hidden">
+              <div className="px-5 py-3.5 bg-slate-100 font-bold text-gray-800 text-xs tracking-wider uppercase border-b border-gray-200">
+                {domain.domain}
+              </div>
+
+              <div className="divide-y divide-gray-100">
+                {domain.groups.flatMap(g => g.items).map((item) => {
+                    const op = opState[item.id] ?? { status: "", opDetail: "", relDoc: "", evidence: "", gapStatus: "NO", gapFinding: "", gapAction: "" };
+                  const isExp = gapExpanded[item.id];
+                  const currentStatus = op.gapStatus || "NO";
+
+                  const badgeConfig = {
+                    YES: { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-700", label: "이행 (Yes)" },
+                    PARTIAL: { bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-700", label: "부분 이행" },
+                    NO: { bg: "bg-red-50", border: "border-red-200", text: "text-red-700", label: "미이행 (No)" },
+                    NA: { bg: "bg-slate-100", border: "border-slate-200", text: "text-slate-600", label: "해당없음" }
+                  }[currentStatus];
+
+                  return (
+                    <div key={item.id} className="transition-all">
+                      <div 
+                        onClick={() => toggleGapItem(item.id)}
+                        className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/40 transition text-xs"
+                      >
+                        <div className="flex items-start gap-3">
+                          <span className="font-mono font-bold text-slate-400 w-10 mt-0.5">{item.id}</span>
+                          <div>
+                            <span className="font-bold text-gray-900 block">{item.title}</span>
+                            <p className="text-[10px] text-gray-400 mt-0.5 line-clamp-1">{item.detail}</p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-3 self-end sm:self-auto shrink-0">
+                          <span className={`text-[10px] px-2.5 py-1 rounded-full border font-bold uppercase ${badgeConfig.bg} ${badgeConfig.border} ${badgeConfig.text}`}>
+                            {badgeConfig.label}
+                          </span>
+                          {isExp ? <ChevronUp size={14} className="text-gray-400" /> : <ChevronDown size={14} className="text-gray-400" />}
+                        </div>
+                      </div>
+
+                      {isExp && (
+                        <div className="px-5 pb-5 pt-2 bg-slate-50/40 border-t border-slate-100 space-y-4 text-xs">
+                          <div className="p-3 bg-white border border-gray-100 rounded-lg text-gray-500 leading-relaxed shadow-xs">
+                            {item.detail}
+                          </div>
+
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-semibold text-gray-400">평가 조정:</span>
+                            {["YES", "PARTIAL", "NO", "NA"].map((st) => {
+                              const selected = currentStatus === st;
+                              const conf = {
+                                YES: "bg-emerald-500 text-white border-emerald-500",
+                                PARTIAL: "bg-amber-500 text-white border-amber-500",
+                                NO: "bg-red-500 text-white border-red-500",
+                                NA: "bg-slate-500 text-white border-slate-500"
+                              }[st];
+                              return (
+                                <button
+                                  key={st}
+                                  onClick={() => updateOp(item.id, "gapStatus", st)}
+                                  className={`px-3 py-1.5 border rounded-lg text-[10px] font-bold transition-all ${
+                                    selected ? conf : "bg-white text-gray-500 border-gray-300 hover:bg-gray-50"
+                                  }`}
+                                >
+                                  {st === "YES" ? "이행(Yes)" : st === "PARTIAL" ? "부분이행" : st === "NO" ? "미이행(No)" : "해당없음"}
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="space-y-1">
+                              <span className="block text-[10px] font-bold text-gray-400">■ 실무 현황 및 식별된 문제점 (Gap 도출 사유)</span>
+                              <textarea
+                                value={op.gapFinding || ""}
+                                onChange={(e) => updateOp(item.id, "gapFinding", e.target.value)}
+                                placeholder="현업의 규정 부재 및 자산 시스템 점검 결과 미달 사유를 기재하십시오."
+                                rows={3}
+                                className="w-full p-2.5 border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-400"
+                              />
+                            </div>
+                            <div className="space-y-1">
+                              <span className="block text-[10px] font-bold text-gray-400">■ 개선 및 조치 계획 (Action Plan)</span>
+                              <textarea
+                                value={op.gapAction || ""}
+                                onChange={(e) => updateOp(item.id, "gapAction", e.target.value)}
+                                placeholder="완화 대책 수립 계획, 이행 완료 예정 주기, 담당 파트를 작성하십시오."
+                                rows={3}
+                                className="w-full p-2.5 border border-gray-200 rounded-lg bg-white outline-none focus:border-blue-400"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>
