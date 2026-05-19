@@ -109,7 +109,7 @@ const workflowSteps = [
   {
     step: '03',
     title: '보고서 확인',
-    subtitle: '인증 준비 끝',
+                subtitle: '인증 준비 완료',
     description: '분석 보고서(분석요약(총평), 진단대상별 상세분석결과, 진단대상별 매트릭스, 차트 등)와 함께 제공되는 ISMS-P 매핑 데이터를 통해 인증 문서 작성 시간을 80% 이상 단축하세요.',
     icon: Shield,
     detail: '완성된 보고서를 PDF로 다운로드하여 경영진에게 보고하거나 인증 신청서에 활용하세요.',
@@ -511,7 +511,7 @@ export default function LandingPage() {
                 </div>
                 <div className="mb-3 text-sm font-bold text-cyan-400">{item.step}</div>
                 <h3 className="mb-2 text-xl font-semibold text-white">{item.title}</h3>
-                <p className="mb-3 text-sm font-medium text-cyan-300/90">{item.subtitle}</p>
+                <p className="mb-3 text-sm font-medium text-white">{item.subtitle}</p>
                 <p className="text-slate-100 leading-relaxed font-medium">{item.description}</p>
                 {index < workflowSteps.length - 1 && (
                   <div className="hidden md:block absolute top-1/2 -right-4 text-slate-600">
@@ -575,12 +575,12 @@ export default function LandingPage() {
               <div className="rounded-xl border border-cyan-700/50 bg-cyan-900/30 p-6">
                 <div className="flex items-center gap-2 mb-4">
                   <TrendingUp className="h-5 w-5 text-cyan-400" />
-                  <h4 className="font-semibold text-cyan-300">Ailly (에일리)</h4>
+                  <h4 className="font-semibold text-white">Ailly (에일리)</h4>
                 </div>
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
                     <DollarSign className="h-4 w-4 text-cyan-400" />
-                    <span className="text-lg font-bold text-cyan-400">월 구독료</span>
+                    <span className="text-lg font-bold text-white">월 구독료</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4 text-cyan-400" />
