@@ -54,7 +54,7 @@ export async function PUT(
     if (action === 'approve' && updatedPayment.planType) {
       await prisma.user.update({
         where: { id: updatedPayment.userId },
-        data: { planType: updatedPayment.planType },
+        data: { planType: updatedPayment.planType as any },
       });
     }
 

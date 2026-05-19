@@ -32,13 +32,13 @@ model User {
   planType   PlanType? @default(FREE)
 
   // 진단 횟수 관리 (관리자가 조절 가능)
-  diagnosisCount      Int       @default(0)       // 현재 사용한 진단 횟수
-  maxDiagnosisCount   Int       @default(1)      // 월간 최대 진단 횟수 (플랜별 기본값)
-  diagnosisResetAt    DateTime?                  // 마지막 초기화 날짜
+  diagnosisCount    Int       @default(0) // 현재 사용한 진단 횟수
+  maxDiagnosisCount Int       @default(1) // 월간 최대 진단 횟수 (플랜별 기본값)
+  diagnosisResetAt  DateTime? // 마지막 초기화 날짜
 
   // 타임스탬프
   createdAt   DateTime  @default(now())
-  updatedAt   DateTime @updatedAt
+  updatedAt   DateTime  @updatedAt
   lastLoginAt DateTime?
 
   // 관계
@@ -54,7 +54,7 @@ model User {
   passwordResetTokens PasswordResetToken[]
   gapReports          GapReport[]
   controlStatuses     UserControlStatus[]
-  comments             Comment[]
+  comments            Comment[]
   operationStatements OperationStatement[]
   operationEvidences  OperationEvidence[]
   gapAnalysisItems    GapAnalysisItem[]
@@ -232,34 +232,34 @@ model FileUpload {
 }
 
 model Plan {
-  id            String    @id @default(uuid())
-  name          String    // FREE, STANDARD, PREMIUM
-  description   String?
-  price         Decimal   @default(0)
-  currency      String    @default("KRW")
-  
+  id          String  @id @default(uuid())
+  name        String // FREE, STANDARD, PREMIUM
+  description String?
+  price       Decimal @default(0)
+  currency    String  @default("KRW")
+
   // 기능 목록
   features Json
-  
+
   // 활성 상태
-  isActive      Boolean   @default(true)
-  
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("plans")
 }
 
 model Payment {
-  id              String        @id @default(uuid())
-  userId          String
-  amount          Decimal
-  currency        String        @default("KRW")
-  planType        String        @default("FREE") // FREE, STANDARD, PREMIUM
-  
+  id       String  @id @default(uuid())
+  userId   String
+  amount   Decimal
+  currency String  @default("KRW")
+  planType String  @default("FREE") // FREE, STANDARD, PREMIUM
+
   // 결제 방법: PAYPAL, BANK_TRANSFER, CREDIT_CARD, CARD
-  method          String        @default("PAYPAL")
-  status          PaymentStatus @default(PENDING)
+  method String        @default("PAYPAL")
+  status PaymentStatus @default(PENDING)
 
   // PayPal 정보
   paypalOrderId    String?
@@ -267,18 +267,18 @@ model Payment {
   paypalPayerEmail String?
 
   // 계좌이체 정보
-  transactionId   String?
-  approvedAt      DateTime?
+  transactionId String?
+  approvedAt    DateTime?
 
   // 결제 상세
-  metadata        Json?
-  receiptUrl      String?
+  metadata   Json?
+  receiptUrl String?
 
   // 관련 데이터베이스 연결
-  user            User          @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id])
 
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("payments")
 }
@@ -301,26 +301,24 @@ model AdminLog {
   @@map("admin_logs")
 }
 
-
-
 model Board {
-  id              String    @id @default(uuid())
-  userId          String
-  title           String
-  content         String
-  category        String    @default("NOTICE")
-  isNotice        Boolean   @default(false)
-  isPinned        Boolean   @default(false)
-  isPublic        Boolean   @default(true)
-  viewCount       Int       @default(0)
-  reply           String?
-  contactEmail    String?
-  publishStartAt  DateTime?
-  publishEndAt    DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  comments        Comment[]
-  attachments     BoardAttachment[]
+  id             String            @id @default(uuid())
+  userId         String
+  title          String
+  content        String
+  category       String            @default("NOTICE")
+  isNotice       Boolean           @default(false)
+  isPinned       Boolean           @default(false)
+  isPublic       Boolean           @default(true)
+  viewCount      Int               @default(0)
+  reply          String?
+  contactEmail   String?
+  publishStartAt DateTime?
+  publishEndAt   DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  comments       Comment[]
+  attachments    BoardAttachment[]
 
   author User @relation(fields: [userId], references: [id])
 
@@ -352,7 +350,7 @@ model UserPermission {
   canRead   Boolean  @default(true)
   canWrite  Boolean  @default(true)
   createdAt DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -418,9 +416,9 @@ model GapReport {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, year])
+  actionPlans ActionPlan[]
 
-  actionPlans       ActionPlan[]
+  @@unique([userId, year])
   @@map("gap_reports")
 }
 
@@ -559,14 +557,14 @@ model Comment {
 // ----------------------------------------------------------
 
 model TCItem {
-  id          String        @id @default(uuid())
+  id          String   @id @default(uuid())
   name        String
   description String?
-  category    String        @default("DEFAULT")
-  order       Int           @default(0)
-  isActive    Boolean       @default(true)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  category    String   @default("DEFAULT")
+  order       Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   @@map("tc_items")
 }
@@ -576,16 +574,16 @@ model TCItem {
 // ----------------------------------------------------------
 
 model Policy {
-  id              String    @id @default(uuid())
-  title           String
-  type            String    @default("TERMS") // TERMS, PRIVACY_POLICY
-  content         String
-  version         Int       @default(1)
-  isActive        Boolean   @default(false)
-  publishStartAt  DateTime?
-  publishEndAt    DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  id             String    @id @default(uuid())
+  title          String
+  type           String    @default("TERMS") // TERMS, PRIVACY_POLICY
+  content        String
+  version        Int       @default(1)
+  isActive       Boolean   @default(false)
+  publishStartAt DateTime?
+  publishEndAt   DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   history PolicyHistory[]
 
@@ -593,14 +591,14 @@ model Policy {
 }
 
 model PolicyHistory {
-  id          String   @id @default(uuid())
-  policyId    String
-  title       String
-  content     String
-  version     Int
-  changeNote  String?
-  createdBy   String?
-  createdAt   DateTime @default(now())
+  id         String   @id @default(uuid())
+  policyId   String
+  title      String
+  content    String
+  version    Int
+  changeNote String?
+  createdBy  String?
+  createdAt  DateTime @default(now())
 
   policy Policy @relation(fields: [policyId], references: [id], onDelete: Cascade)
 
@@ -641,16 +639,16 @@ model ScriptVersion {
 }
 
 model ScriptError {
-  id              String   @id @default(uuid())
-  scriptId        String
-  errorCode       String?
-  errorMessage    String
-  message         String?
-  severity        String   @default("ERROR")
-  fixed           Boolean  @default(false)
-  fixDescription  String?
-  createdBy       String?
-  createdAt       DateTime @default(now())
+  id             String   @id @default(uuid())
+  scriptId       String
+  errorCode      String?
+  errorMessage   String
+  message        String?
+  severity       String   @default("ERROR")
+  fixed          Boolean  @default(false)
+  fixDescription String?
+  createdBy      String?
+  createdAt      DateTime @default(now())
 
   script Script @relation(fields: [scriptId], references: [id], onDelete: Cascade)
 
@@ -676,46 +674,46 @@ model ZeroDayConfig {
 // ----------------------------------------------------------
 
 model OperationStatement {
-  id              String   @id @default(uuid())
-  userId          String
-  year            Int      @default(2026)
-  
+  id     String @id @default(uuid())
+  userId String
+  year   Int    @default(2026)
+
   // 템플릿 필드 (관리자 관리)
-  field           String // 분야: 1.관리체계 수립 및 운영, 2.보호대책 요구사항, 3.개인정보 처리단계별 요구사항
-  item            String // 항목: 1.1 관리체계 기반 마련, 1.2 위험 관리 등
-  detail          String // 상세내용: 1.1.1 경영진의 참여 등
-  description     String // 통제항목 설명
-  
+  field       String // 분야: 1.관리체계 수립 및 운영, 2.보호대책 요구사항, 3.개인정보 처리단계별 요구사항
+  item        String // 항목: 1.1 관리체계 기반 마련, 1.2 위험 관리 등
+  detail      String // 상세내용: 1.1.1 경영진의 참여 등
+  description String // 통제항목 설명
+
   // 사용자 입력 필드
-  operationStatus String @default("Y") // 운영여부: Y/N/N/A
-  certType        String @default("ISMS-P") // 인증구분: ISMS, ISMS-P, ISMS&ISMS-P
+  operationStatus String  @default("Y") // 운영여부: Y/N/N/A
+  certType        String  @default("ISMS-P") // 인증구분: ISMS, ISMS-P, ISMS&ISMS-P
   operationDetail String? // 운영현황 (장문 텍스트)
   nonSelectReason String? // 미선택 사유
   relatedDocs     String? // 관련문서
   evidenceRecord  String? // 증적자료 기록
-  
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  evidences  OperationEvidence[]
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  evidences OperationEvidence[]
 
   @@unique([userId, year, field, item, detail])
   @@map("operation_statements")
 }
 
 model OperationEvidence {
-  id                String   @id @default(uuid())
-  statementId       String
-  userId            String
-  fileName          String
-  fileKey           String? // storage key (optional for DB storage)
-  fileContent       Bytes?  // 파일 내용 (DB 직접 저장)
-  fileSize          Int
-  mimeType          String
-  year              Int      @default(2026)
-  description       String?
-  createdAt         DateTime @default(now())
+  id          String   @id @default(uuid())
+  statementId String
+  userId      String
+  fileName    String
+  fileKey     String? // storage key (optional for DB storage)
+  fileContent Bytes? // 파일 내용 (DB 직접 저장)
+  fileSize    Int
+  mimeType    String
+  year        Int      @default(2026)
+  description String?
+  createdAt   DateTime @default(now())
 
   statement OperationStatement @relation(fields: [statementId], references: [id], onDelete: Cascade)
   user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -727,31 +725,52 @@ model OperationEvidence {
 // 갭 분석 (Gap Analysis)
 // ----------------------------------------------------------
 
+model GapAnalysis {
+  id             String   @id @default(uuid())
+  userId         String
+  assetId        String?
+  domain         String? // ISMS / ISMS-P / ISMS&ISMS-P
+  title          String
+  status         String   @default("PENDING") // PENDING, COMPLETED, FAILED
+  progress       Int      @default(0) // 진행률 (0-100)
+  filePath       String?
+  resultsJson     String? // JSON 결과 저장
+  summaryJson     String? // 요약 JSON
+  score           Int?    // 종합 점수
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  items GapAnalysisItem[]
+
+  @@map("gap_analysis")
+}
+
 model GapAnalysisItem {
-  id              String   @id @default(uuid())
-  userId          String
-  year            Int      @default(2026)
-  
+  id            String  @id @default(uuid())
+  gapAnalysisId String?
+  year          Int     @default(2026)
+
   // 통제 정보
-  controlArea     String // 통제영역
-  controlItem     String // 통제항목
-  controlPurpose  String // 통제 목적
-  virtualAsset    String? // 가상자산
-  mainCheckItems  String // 주요 확인사항
-  
+  controlArea    String // 통제영역
+  controlItem    String // 통제항목
+  controlPurpose String // 통제 목적
+  virtualAsset   String? // 가상자산
+  mainCheckItems String // 주요 확인사항
+
   // 평가 필드
   evaluation      String? // 항목별 평가
   currentStatus   String? // 현황 및 문제점
   assessment      String? // 평가: Y/P/N/NA
-  score           Int?    // 점수
+  score           Int? // 점수
   improvementPlan String? // 개선 방안
   relatedEvidence String? // 관련 증적
   interviewTarget String? // 인터뷰 대상
-  
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  User        User?        @relation(fields: [userId], references: [id])
+  userId      String?
+  GapAnalysis GapAnalysis? @relation(fields: [gapAnalysisId], references: [id])
 
   @@map("gap_analysis_items")
 }
@@ -767,7 +786,7 @@ model Notification {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("notifications")
@@ -778,26 +797,26 @@ model Notification {
 // ----------------------------------------------------------
 
 model ActionPlan {
-  id              String   @id @default(uuid())
-  gapReportId     String
-  controlArea     String
-  controlItem     String
-  category        String
-  type            String
-  title           String
-  description     String?
-  assignedTo      String?
-  dueDate         DateTime?
-  priority        Int      @default(1)
-  riskCategory    String   @default("HIGH")
-  evidenceRequired Json    @default("[]")
-  status          String   @default("PENDING")
-  progress        Float    @default(0)
-  completedAt     DateTime?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id               String    @id @default(uuid())
+  gapReportId      String
+  controlArea      String
+  controlItem      String
+  category         String
+  type             String
+  title            String
+  description      String?
+  assignedTo       String?
+  dueDate          DateTime?
+  priority         Int       @default(1)
+  riskCategory     String    @default("HIGH")
+  evidenceRequired Json      @default("[]")
+  status           String    @default("PENDING")
+  progress         Float     @default(0)
+  completedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
-  gapReport       GapReport @relation(fields: [gapReportId], references: [id], onDelete: Cascade)
+  gapReport GapReport @relation(fields: [gapReportId], references: [id], onDelete: Cascade)
 
   @@index([gapReportId])
   @@map("action_plans")
@@ -808,28 +827,28 @@ model ActionPlan {
 // ----------------------------------------------------------
 
 model ActivityLog {
-  id              String   @id @default(uuid())
-  userId          String
-  userName        String?
-  userEmail       String?
-  
-  // 행위 정보
-  actionType      String // e.g., 'OperationSpec_Write', 'Gap_Analysis_Run', 'Report_Download'
-  targetResource  String? // e.g., '/admin/controls', '/api/report/download'
-  targetId        String? // 특정 리소스 ID
-  
-  // 요청 정보
-  ipAddress       String?
-  userAgent       String?
-  method          String? // GET, POST, PUT, DELETE
-  statusCode      Int?
-  
-  // 추가 메타데이터
-  metadata        Json?
-  
-  createdAt       DateTime @default(now())
+  id        String  @id @default(uuid())
+  userId    String
+  userName  String?
+  userEmail String?
 
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // 행위 정보
+  actionType     String // e.g., 'OperationSpec_Write', 'Gap_Analysis_Run', 'Report_Download'
+  targetResource String? // e.g., '/admin/controls', '/api/report/download'
+  targetId       String? // 특정 리소스 ID
+
+  // 요청 정보
+  ipAddress  String?
+  userAgent  String?
+  method     String? // GET, POST, PUT, DELETE
+  statusCode Int?
+
+  // 추가 메타데이터
+  metadata Json?
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([actionType])
@@ -842,29 +861,29 @@ model ActivityLog {
 // ----------------------------------------------------------
 
 model ServerDiagnosis {
-  id              String   @id @default(uuid())
-  userId          String
-  fileName        String
-  hostname        String
-  os              String?
-  ipAddress       String?
-  diagnosisDate   String?
-  
-  // 통계
-  totalChecks     Int      @default(0)
-  goodCount       Int      @default(0)
-  badCount        Int      @default(0)
-  naCount         Int      @default(0)
-  score           Int      @default(0)
-  
-  // 결과 데이터 (JSON)
-  results         Json     @default("[]")
-  
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id            String  @id @default(uuid())
+  userId        String
+  fileName      String
+  hostname      String
+  os            String?
+  ipAddress     String?
+  diagnosisDate String?
 
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  approvals       ReportApproval[]
+  // 통계
+  totalChecks Int @default(0)
+  goodCount   Int @default(0)
+  badCount    Int @default(0)
+  naCount     Int @default(0)
+  score       Int @default(0)
+
+  // 결과 데이터 (JSON)
+  results Json @default("[]")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  approvals ReportApproval[]
 
   @@index([userId])
   @@index([hostname])
@@ -876,43 +895,43 @@ model ServerDiagnosis {
 // ----------------------------------------------------------
 
 enum ApprovalStep {
-  SECURITY_OFFICER      // 정보보호담당자
-  SECURITY_MANAGER      // 정보보호책임자 (팀장)
-  CISO                  // 정보보호최고책임자
-  CEO                   // 대표이사
+  SECURITY_OFFICER // 정보보호담당자
+  SECURITY_MANAGER // 정보보호책임자 (팀장)
+  CISO // 정보보호최고책임자
+  CEO // 대표이사
 }
 
 enum ApprovalStatus {
-  PENDING    // 대기
-  APPROVED   // 승인
-  REJECTED   // 반려
-  CANCELLED  // 취소
+  PENDING // 대기
+  APPROVED // 승인
+  REJECTED // 반려
+  CANCELLED // 취소
 }
 
 model ReportApproval {
-  id              String   @id @default(uuid())
-  diagnosisId     String   // 연결된 진단보고서 ID
-  
-  // 결재 단계
-  step            ApprovalStep
-  stepOrder       Int      // 1,2,3,4
-  
-  // 결재자 정보
-  approverId      String?  // 결재자 User ID
-  approverName    String?  // 결재자 이름
-  approverRole    String?  // 결재자 직책
-  
-  // 결재 상태
-  status          ApprovalStatus @default(PENDING)
-  comment         String?  // 결재 의견
-  approvedAt      DateTime?
-  
-  // 메타데이터
-  requestedAt     DateTime @default(now())
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id          String @id @default(uuid())
+  diagnosisId String // 연결된 진단보고서 ID
 
-  diagnosis       ServerDiagnosis @relation(fields: [diagnosisId], references: [id], onDelete: Cascade)
+  // 결재 단계
+  step      ApprovalStep
+  stepOrder Int // 1,2,3,4
+
+  // 결재자 정보
+  approverId   String? // 결재자 User ID
+  approverName String? // 결재자 이름
+  approverRole String? // 결재자 직책
+
+  // 결재 상태
+  status     ApprovalStatus @default(PENDING)
+  comment    String? // 결재 의견
+  approvedAt DateTime?
+
+  // 메타데이터
+  requestedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  diagnosis ServerDiagnosis @relation(fields: [diagnosisId], references: [id], onDelete: Cascade)
 
   @@unique([diagnosisId, step])
   @@index([diagnosisId])

@@ -25,18 +25,10 @@ export async function POST(request: Request) {
         userId,
         assetId,
         domain,
+        title: `Gap 분석 보고서 ${new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })}`,
         status: 'PENDING',
         progress: 0
       },
-      include: {
-        user: {
-          select: {
-            email: true,
-            name: true,
-            role: true
-          }
-        }
-      }
     });
 
     // 실제 Gap 분석 로직 (비동기)
@@ -71,11 +63,6 @@ export async function GET(request: Request) {
     const gapAnalyses = await prisma.gapAnalysis.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
-      include: {
-        user: {
-          select: { email: true, name: true }
-        }
-      },
       take: 50
     });
 
@@ -101,11 +88,6 @@ export async function PATCH(request: Request) {
         status: status || 'IN_PROGRESS',
         resultsJson
       },
-      include: {
-        user: {
-          select: { email: true }
-        }
-      }
     });
 
     return NextResponse.json(gapAnalysis);

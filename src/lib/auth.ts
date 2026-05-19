@@ -1,8 +1,52 @@
 import jwt from 'jsonwebtoken'
 import bcrypt from 'bcryptjs'
 import { prisma } from './prisma'
+import { PlanType } from '@prisma/client'
+import NextAuth from 'next-auth'
+import CredentialsProvider from 'next-auth/providers/credentials'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'secuaudit-secret-key-2026'
+
+// NextAuth v5 핸들러
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  providers: [
+    CredentialsProvider({
+      name: 'Credentials',
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" }
+      },
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.password) return null
+        try {
+          const { user } = await login(credentials.email as string, credentials.password as string)
+          return user
+        } catch (error) {
+          return null
+        }
+      }
+    })
+  ],
+  pages: {
+    signIn: '/login',
+  },
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user) {
+        token.role = (user as any).role
+        token.planType = (user as any).planType
+      }
+      return token
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        (session.user as any).role = (token as any).role
+        (session.user as any).planType = (token as any).planType
+      }
+      return session
+    }
+  }
+})
 
 export interface TokenPayload {
   id: string
@@ -41,8 +85,6 @@ export async function login(email: string, password: string) {
     data: { 
       lastLoginAt: new Date(),
       loginCount: user.loginCount + 1,
-      sessionKey: token,
-      sessionExpiry: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) // 7 일
     }
   })
   
@@ -103,20 +145,6 @@ export async function verifySession(token: string) {
     
     if (!user) return null
     
-    // 세션 만료 체크
-    if (user.sessionExpiry && user.sessionExpiry < new Date()) {
-      await prisma.user.update({ 
-        where: { id: user.id },
-        data: { sessionKey: null, sessionExpiry: null }
-      })
-      return null
-    }
-    
-    // 토큰과 세션 키 일치 확인
-    if (user.sessionKey !== token) {
-      return null
-    }
-    
     return user
   } catch (error) {
     return null
@@ -142,13 +170,8 @@ export {}
 
 // 로그아웃 처리 (세션 무효화)
 export async function logout(userId: string) {
-  await prisma.user.update({
-    where: { id: userId },
-    data: { sessionKey: null, sessionExpiry: null }
-  })
-  
-  // 모든 세션 삭제 (선택사항)
-  // await prisma.session.deleteMany({ where: { userId } })
+  // 세션 정보 삭제
+  await prisma.session.deleteMany({ where: { userId } })
 }
 
 // 관리자 토큰 생성 (세션 없이)
@@ -221,22 +244,5 @@ export function getPlanInfo(planType: PlanType): { name: string; features: strin
   }
   
   return plans[planType]
-}
-
-// Next.js API_route 에서 사용할 인증 함수 (헤더에서 토큰 확인)
-export async function auth(request?: { headers: Headers }) {
-  try {
-    if (!request) return null;
-    
-    const authHeader = request.headers.get('authorization') || ''
-    const token = authHeader.replace(/^Bearer\s/, '')
-    
-    if (!token) return null
-    
-    const user = await getCurrentUser(token)
-    return user ? { user } : null
-  } catch (error) {
-    return null
-  }
 }
 

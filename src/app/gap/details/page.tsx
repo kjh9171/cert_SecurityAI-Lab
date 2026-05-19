@@ -116,7 +116,7 @@ export default function GapDetailsPage() {
           <div className="flex gap-5 flex-wrap">
             <EvalCard label='준수' count={domainData.items.filter((i: any) => i.assessment === 'Y').length} color='#378ADD' />
             <EvalCard label='부분적 준수' count={domainData.items.filter((i: any) => i.assessment === 'P').length} color='#EF9F27' />
-            <EvalCard label='비준수' count={domainData.items.filter((i: any) => i.assessment === 'N' || !item.assessment).length} color='#E24B4A' />
+            <EvalCard label='비준수' count={domainData.items.filter((i: any) => i.assessment === 'N' || !i.assessment).length} color='#E24B4A' />
           </div>
         </section>
 
