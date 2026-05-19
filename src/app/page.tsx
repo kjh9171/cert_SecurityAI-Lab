@@ -70,21 +70,21 @@ const trustBadges = [
     title: 'KISA 100% 준수',
     description: '기술적 취약점 가이드를 완벽히 준수하는 진단 스크립트',
     icon: Award,
-    colorClass: 'green-400',
+    iconColorClass: 'text-green-400',
     bgClass: 'bg-green-900/20 border-green-800/30',
   },
   {
     title: '데이터 즉시 파기',
     description: '업로드된 파일은 분석 완료 후 즉시 파기됩니다',
     icon: Database,
-    colorClass: 'blue-400',
+    iconColorClass: 'text-blue-400',
     bgClass: 'bg-blue-900/20 border-blue-800/30',
   },
   {
     title: '보안 암호화',
     description: '모든 데이터는 암호화되어 저장 및 전송됩니다',
     icon: Lock,
-    colorClass: 'purple-400',
+    iconColorClass: 'text-purple-400',
     bgClass: 'bg-purple-900/20 border-purple-800/30',
   },
 ];
@@ -539,7 +539,7 @@ export default function LandingPage() {
                 className={`flex items-start gap-4 rounded-xl border ${badge.bgClass} p-6`}
               >
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-800/50">
-                  <badge.icon className={`h-6 w-6 text-${badge.colorClass}`} />
+                  <badge.icon className={`h-6 w-6 ${badge.iconColorClass}`} />
                 </div>
                 <div>
                   <h3 className="font-semibold text-white mb-1">{badge.title}</h3>
