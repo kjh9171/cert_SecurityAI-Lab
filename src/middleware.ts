@@ -54,7 +54,9 @@ export function middleware(request: NextRequest) {
 
   // 보호된 페이지: 세션 토큰 확인
   const sessionToken = request.cookies.get('next-auth.session-token') || 
-                       request.cookies.get('__Secure-next-auth.session-token')
+                       request.cookies.get('__Secure-next-auth.session-token') ||
+                       request.cookies.get('authjs.session-token') ||
+                       request.cookies.get('__Secure-authjs.session-token')
   
   if (!sessionToken) {
     // 로그인 페이지로 리디렉션 (callbackUrl 포함)

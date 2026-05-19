@@ -9,6 +9,7 @@ const JWT_SECRET = process.env.JWT_SECRET || 'secuaudit-secret-key-2026'
 
 // NextAuth v5 설정
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  secret: process.env.AUTH_SECRET || JWT_SECRET,
   providers: [
     CredentialsProvider({
       name: 'Credentials',

@@ -303,7 +303,7 @@ model AdminLog {
 
 model Board {
   id             String            @id @default(uuid())
-  userId         String
+  userId         String?
   title          String
   content        String
   category       String            @default("NOTICE")
@@ -320,7 +320,7 @@ model Board {
   comments       Comment[]
   attachments    BoardAttachment[]
 
-  author User @relation(fields: [userId], references: [id])
+  author User? @relation(fields: [userId], references: [id])
 
   @@map("boards")
 }

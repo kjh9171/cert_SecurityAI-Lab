@@ -29,7 +29,6 @@ export async function POST(request: NextRequest) {
     // DB 에 문의 저장
     const inquiry = await prisma.board.create({
       data: {
-        userId: '', // 비회원문의인 경우 null
         title: subject || '문의사항',
         content: message,
         category: 'INQUIRY',
