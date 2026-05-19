@@ -131,6 +131,15 @@ export async function getCurrentUser(token: string) {
   return user
 }
 
+// Next.js API_route 에서 사용할 인증 헤더 (Authorization Bearer 토큰 추출)
+export function getAuthHeader() {
+  // 이 함수는 API route 내부에서 호출될 때 사용
+  // request.headers.get('authorization') 형태로 직접 호출
+  return null
+}
+
+export {}
+
 // 로그아웃 처리 (세션 무효화)
 export async function logout(userId: string) {
   await prisma.user.update({
@@ -213,3 +222,21 @@ export function getPlanInfo(planType: PlanType): { name: string; features: strin
   
   return plans[planType]
 }
+
+// Next.js API_route 에서 사용할 인증 함수 (헤더에서 토큰 확인)
+export async function auth(request?: { headers: Headers }) {
+  try {
+    if (!request) return null;
+    
+    const authHeader = request.headers.get('authorization') || ''
+    const token = authHeader.replace(/^Bearer\s/, '')
+    
+    if (!token) return null
+    
+    const user = await getCurrentUser(token)
+    return user ? { user } : null
+  } catch (error) {
+    return null
+  }
+}
+
