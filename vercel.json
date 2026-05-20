@@ -5,7 +5,7 @@
     { "src": "apps/admin/package.json", "use": "@vercel/next" }
   ],
   "rewrites": [
-    { "source": "/admin/(.*)", "destination": "/apps/admin/$1" },
-    { "source": "/(.*)", "destination": "/apps/web/$1" }
+    { "source": "/admin/(.*)", "destination": "/admin/$1" },
+    { "source": "/(.*)", "destination": "/" }
   ]
 }
