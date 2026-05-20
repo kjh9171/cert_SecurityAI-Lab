@@ -10,7 +10,7 @@ export function setAuthToken(newToken: string | null) {
 
 export function getAuthToken() { return token; }
 
-async function request(path: string, options: RequestInit = {}) {
+export async function request(path: string, options: RequestInit = {}) {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string> || {}),

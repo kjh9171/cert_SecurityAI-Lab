@@ -227,6 +227,31 @@ app.get('/api/auth/me', authenticate, async (req, res) => {
   } catch (err) { res.status(500).json({ error: 'Failed to fetch user' }); }
 });
 
+// 사용자 프로필 업데이트
+app.patch('/api/users/:id', authenticate, async (req, res) => {
+  try {
+    const { name } = req.body;
+    if (req.user.id !== req.params.id) return res.status(403).json({ error: 'Cannot update other users' });
+    await query('UPDATE users SET name = $1 WHERE id = $2', [name, req.params.id]);
+    res.json({ message: 'User updated' });
+  } catch (err) { res.status(500).json({ error: 'Failed to update user' }); }
+});
+
+// 비밀번호 변경
+app.post('/api/auth/change-password', authenticate, async (req, res) => {
+  try {
+    const { current_password, new_password } = req.body;
+    if (!current_password || !new_password) return res.status(400).json({ error: 'Current and new password required' });
+    const user = await query('SELECT password_hash FROM users WHERE id = $1', [req.user.id]);
+    if (user.rows.length === 0) return res.status(404).json({ error: 'User not found' });
+    const valid = await bcrypt.compare(current_password, user.rows[0].password_hash);
+    if (!valid) return res.status(401).json({ error: 'Current password is incorrect' });
+    const hash = await bcrypt.hash(new_password, 12);
+    await query('UPDATE users SET password_hash = $1 WHERE id = $2', [hash, req.user.id]);
+    res.json({ message: 'Password changed successfully' });
+  } catch (err) { res.status(500).json({ error: 'Failed to change password' }); }
+});
+
 // ─── ASSETS ─────────────────────────────
 app.get('/api/assets', authenticate, async (req, res) => {
   try {
@@ -611,6 +636,14 @@ app.put('/api/admin/settings', authenticate, requireRole('admin'), async (req, r
   } catch (err) { res.status(500).json({ error: 'Failed to update settings' }); }
 });
 
+// ─── PUBLIC: NOTICES (로그인 없이도 조회 가능) ─────
+app.get('/api/notices', async (req, res) => {
+  try {
+    const result = await query('SELECT * FROM notices ORDER BY is_pinned DESC, created_at DESC');
+    res.json(result.rows);
+  } catch (err) { res.status(500).json({ error: 'Failed to fetch notices' }); }
+});
+
 // ─── ADMIN: NOTICES ─────────────────────
 app.get('/api/admin/notices', authenticate, async (req, res) => {
   try {
@@ -721,6 +754,17 @@ app.patch('/api/inquiries/:id', authenticate, requireRole('admin'), async (req, 
       [answer, status, req.user.id, req.params.id]);
     res.json({ message: 'Inquiry updated' });
   } catch (err) { res.status(500).json({ error: 'Failed to update inquiry' }); }
+});
+
+// ─── USER: MY PAYMENTS (구독 정보) ─────────
+app.get('/api/payments/me', authenticate, async (req, res) => {
+  try {
+    const result = await query(
+      `SELECT * FROM payments WHERE user_id = $1 AND status = 'approved' ORDER BY created_at DESC LIMIT 1`,
+      [req.user.id]
+    );
+    res.json(result.rows);
+  } catch (err) { res.status(500).json({ error: 'Failed to fetch payment info' }); }
 });
 
 // ─── ADMIN: PAYMENTS ────────────────────
