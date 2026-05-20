@@ -3,15 +3,17 @@
   "builds": [
     {
       "src": "apps/web/package.json",
-      "use": "@vercel/next"
+      "use": "@vercel/next",
+      "config": { "distDir": ".next" }
     },
     {
       "src": "apps/admin/package.json",
-      "use": "@vercel/next"
+      "use": "@vercel/next",
+      "config": { "distDir": ".next" }
     }
   ],
   "routes": [
-    { "src": "/admin/(.*)", "dest": "apps/admin/" },
-    { "src": "/(.*)", "dest": "apps/web/" }
+    { "src": "/admin/(.*)", "dest": "apps/admin/$1" },
+    { "src": "/(.*)", "dest": "apps/web/$1" }
   ]
 }
