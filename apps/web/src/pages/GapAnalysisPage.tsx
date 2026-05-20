@@ -19,6 +19,9 @@ export default function GapAnalysisPage() {
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
   const [comparisonData, setComparisonData] = useState<any[]>([]);
   const [search, setSearch] = useState('');
+  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [showSuccess, setShowSuccess] = useState<string | null>(null);
   const years = [new Date().getFullYear() - 2, new Date().getFullYear() - 1, new Date().getFullYear()];
 
   useEffect(() => {
@@ -33,13 +36,25 @@ export default function GapAnalysisPage() {
   }, [selectedYear]);
 
   const updateStatus = async (id: string, gap_status: string) => {
-    await gapApi.update(id, { gap_status });
-    setItems(prev => prev.map(i => i.id === id ? { ...i, gap_status } : i));
+    setSavingId(id);
+    try {
+      await gapApi.update(id, { gap_status });
+      setItems(prev => prev.map(i => i.id === id ? { ...i, gap_status } : i));
+      setShowSuccess(id);
+      setTimeout(() => setShowSuccess(null), 2000);
+    } catch (e) { console.error(e); }
+    setSavingId(null);
   };
 
   const updateField = async (id: string, field: string, value: string) => {
-    await gapApi.update(id, { [field]: value });
-    setItems(prev => prev.map(i => i.id === id ? { ...i, [field]: value } : i));
+    setSavingId(id);
+    try {
+      await gapApi.update(id, { [field]: value });
+      setItems(prev => prev.map(i => i.id === id ? { ...i, [field]: value } : i));
+      setShowSuccess(id);
+      setTimeout(() => setShowSuccess(null), 2000);
+    } catch (e) { console.error(e); }
+    setSavingId(null);
   };
 
   const domainData = useMemo(() => {
@@ -68,9 +83,20 @@ export default function GapAnalysisPage() {
 
   const scoreColor = (s: number) => s < 60 ? '#EF4444' : s < 80 ? '#F59E0B' : '#10B981';
 
-  const filteredItems = search 
-    ? items.filter(i => i.title?.toLowerCase().includes(search.toLowerCase()) || i.control_id?.includes(search))
-    : items;
+  const filteredItems = useMemo(() => {
+    let result = items;
+    if (search) {
+      result = result.filter(i => 
+        i.title?.toLowerCase().includes(search.toLowerCase()) || 
+        i.control_id?.includes(search) ||
+        i.detail?.toLowerCase().includes(search.toLowerCase())
+      );
+    }
+    if (filterStatus !== 'all') {
+      result = result.filter(i => (i.gap_status || 'NO') === filterStatus);
+    }
+    return result;
+  }, [items, search, filterStatus]);
 
   if (loading) return (
     <div className="space-y-4">
@@ -232,6 +258,14 @@ export default function GapAnalysisPage() {
       {/* 상세 탭 */}
       {tab === 'detail' && (
         <div className="space-y-4">
+          {/* 필터 */}
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => setFilterStatus('all')} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${filterStatus === 'all' ? 'bg-slate-800 text-white' : 'bg-white text-gray-600 border border-gray-200'}`}>전체</button>
+            <button onClick={() => setFilterStatus('YES')} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${filterStatus === 'YES' ? 'bg-emerald-500 text-white' : 'bg-white text-gray-600 border border-gray-200'}`}>이행</button>
+            <button onClick={() => setFilterStatus('PARTIAL')} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${filterStatus === 'PARTIAL' ? 'bg-amber-500 text-white' : 'bg-white text-gray-600 border border-gray-200'}`}>부분이행</button>
+            <button onClick={() => setFilterStatus('NO')} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${filterStatus === 'NO' ? 'bg-red-500 text-white' : 'bg-white text-gray-600 border border-gray-200'}`}>미이행</button>
+          </div>
+
           {[...new Set(filteredItems.map(i => i.domain))].map(domain => (
             <div key={domain} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
               <div className="px-5 py-3.5 bg-slate-100 font-bold text-gray-800 text-sm border-b flex items-center justify-between">
@@ -241,18 +275,21 @@ export default function GapAnalysisPage() {
               {filteredItems.filter(i => i.domain === domain).map((item) => {
                 const gapStatus = item.gap_status || 'NO';
                 const isExpanded = expanded === item.id;
+                const isSaving = savingId === item.id;
+                const isSuccess = showSuccess === item.id;
                 return (
-                  <div key={item.id} className="border-b border-gray-100 last:border-0">
+                  <div key={item.id} className={`border-b border-gray-100 last:border-0 ${gapStatus === 'NO' ? 'bg-red-50/30' : ''}`}>
                     <div onClick={() => setExpanded(isExpanded ? null : item.id)}
                       className="px-5 py-4 flex items-center justify-between cursor-pointer hover:bg-slate-50/40 transition">
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono font-bold text-blue-600 w-12">{item.control_id}</span>
-                        <div>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className={`font-mono font-bold w-12 shrink-0 ${gapStatus === 'NO' ? 'text-red-600' : 'text-blue-600'}`}>{item.control_id}</span>
+                        <div className="min-w-0">
                           <span className="font-semibold text-gray-900">{item.title}</span>
                           <p className="text-xs text-gray-400 mt-0.5 line-clamp-1">{item.detail}</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
+                        {isSuccess && <span className="text-xs text-emerald-600 font-medium">✓</span>}
                         {item.op_status && (
                           <span className={`text-xs px-2 py-1 rounded-full font-medium ${item.op_status === 'Y' ? 'bg-emerald-100 text-emerald-700' : item.op_status === 'N' ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'}`}>
                             운영: {item.op_status === 'Y' ? '이행' : item.op_status === 'N' ? '미이행' : 'N/A'}
@@ -271,26 +308,29 @@ export default function GapAnalysisPage() {
                         <div className="flex gap-2">
                           {['YES', 'PARTIAL', 'NO', 'NA'].map(st => (
                             <button key={st} onClick={() => updateStatus(item.id, st)}
+                              disabled={isSaving}
                               className={`px-4 py-2 border rounded-lg text-sm font-medium transition ${
                                 gapStatus === st
                                   ? st === 'YES' ? 'bg-emerald-500 text-white border-emerald-500' : st === 'PARTIAL' ? 'bg-amber-500 text-white border-amber-500' : st === 'NO' ? 'bg-red-500 text-white border-red-500' : 'bg-gray-500 text-white border-gray-500'
                                   : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
-                              }`}>{GAP_LABEL[st] || st}</button>
+                              } ${isSaving ? 'opacity-50' : ''}`}>{GAP_LABEL[st] || st}</button>
                           ))}
                         </div>
                         
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-xs font-semibold text-gray-500 mb-2">🔍 갭 도출 사유</label>
+                            <label className="block text-xs font-semibold text-gray-500 mb-2">🔍 갭 도출 사유 (현황 및 문제점)</label>
                             <textarea value={item.gap_finding || ''} onChange={e => updateField(item.id, 'gap_finding', e.target.value)}
-                              rows={3} className="w-full p-3 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
-                              placeholder="현황 및 문제점을 기재하세요." />
+                              disabled={isSaving}
+                              rows={3} className="w-full p-3 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none disabled:opacity-50"
+                              placeholder="현재 보안 현황 및 발견된 문제점을 상세히 기술하세요." />
                           </div>
                           <div>
-                            <label className="block text-xs font-semibold text-gray-500 mb-2">📝 Action Plan</label>
+                            <label className="block text-xs font-semibold text-gray-500 mb-2">📝 Action Plan (개선 계획)</label>
                             <textarea value={item.gap_action || ''} onChange={e => updateField(item.id, 'gap_action', e.target.value)}
-                              rows={3} className="w-full p-3 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none"
-                              placeholder="개선 조치 계획을 작성하세요." />
+                              disabled={isSaving}
+                              rows={3} className="w-full p-3 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none disabled:opacity-50"
+                              placeholder="해결 방안, 일정, 담당자 등 개선 조치 계획을 작성하세요." />
                           </div>
                         </div>
                       </div>
