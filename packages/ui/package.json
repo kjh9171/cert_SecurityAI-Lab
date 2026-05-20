@@ -1,0 +1,12 @@
+{
+  "name": "@secu-audit/ui",
+  "version": "2.0.0",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "lint": "echo 'ui package'"
+  },
+  "peerDependencies": {
+    "react": "^18.3.0"
+  }
+}

@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-primary: #1E3A5F;
+  --brand-accent: #00B4D8;
+  --critical: #DC2626;
+  --high: #F97316;
+  --medium: #EAB308;
+  --low-success: #22C55E;
+  --neutral-bg: #E8F4FD;
+  --text-primary: #1A1A2E;
+  --text-secondary: #6B7280;
+}
+
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-primary);
+}
+
+@layer components {
+  .btn-primary {
+    @apply h-11 px-5 bg-cyan-500 text-white rounded-lg font-medium hover:bg-cyan-400 transition disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply h-11 px-5 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition;
+  }
+  .input-field {
+    @apply h-11 px-4 border border-gray-300 rounded-lg focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 outline-none transition;
+  }
+  .badge-critical { @apply px-2 py-0.5 bg-red-500 text-white text-xs font-bold rounded-full; }
+  .badge-high { @apply px-2 py-0.5 bg-orange-500 text-white text-xs font-bold rounded-full; }
+  .badge-medium { @apply px-2 py-0.5 bg-yellow-500 text-white text-xs font-bold rounded-full; }
+  .badge-low { @apply px-2 py-0.5 bg-green-500 text-white text-xs font-bold rounded-full; }
+  .card {
+    @apply bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition;
+  }
+}

@@ -1,25 +1,30 @@
 {
   "name": "audit2microsaas",
   "version": "2.0.0",
-  "description": "CERT SecuAudit - ISMS-P Gap 분석 및 보안 진단 MicroSaaS Platform",
+  "description": "CERT SecuAudit - AI 자동 취약점 진단 및 ISMS-P 갭 분석 MicroSaaS Platform",
   "private": true,
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
-    "setup": "bash scripts/init.sh",
-    "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\"",
-    "dev:api": "npm run dev --workspace=@secu-audit/api",
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\" \"npm run dev:engine\"",
     "dev:web": "npm run dev --workspace=@secu-audit/web",
-    "build": "npm run build --workspace=@secu-audit/web",
-    "db:migrate": "cd packages/db && npm run migrate",
-    "db:seed": "cd packages/db && node src/seed.js",
+    "dev:admin": "npm run dev --workspace=@secu-audit/admin",
+    "dev:api": "npm run dev --workspace=@secu-audit/api",
+    "dev:engine": "cd packages/engine && python -m uvicorn src.main:app --reload --port 8000",
+    "build": "npm run build --workspace=@secu-audit/web && npm run build --workspace=@secu-audit/admin",
+    "build:web": "npm run build --workspace=@secu-audit/web",
+    "build:admin": "npm run build --workspace=@secu-audit/admin",
+    "start": "node packages/api/src/index.js",
+    "db:migrate": "cat packages/db/src/schema.sql | psql $DATABASE_URL",
+    "db:seed": "node packages/db/src/seed.js",
     "db:setup": "npm run db:migrate && npm run db:seed",
-    "start": "node api/index.js",
-    "vercel-build": "npm install && npm run build",
     "docker:up": "docker-compose up -d --build",
-    "docker:down": "docker-compose down"
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
   },
   "dependencies": {
     "concurrently": "^8.2.2"
