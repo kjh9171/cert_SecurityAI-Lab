@@ -17,7 +17,7 @@ export default function LandingPage() {
         </p>
         <div style={{ display: 'flex', gap: '16px', justifyContent: 'center' }}>
           <Link href="/onboarding" passHref>
-            <button {padding: 16px 20px, borderRadius: 8px, fontWeight: 600, cursor: pointer, transition: "all 0.2s", border: "none", outline: "none", minHeight: "44px", background: "#1E3A5F", color: "white"}>무료로 진단 시작</button>
+            <button style={{ padding: '16px 20px', borderRadius: '8px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s', border: 'none', outline: 'none', minHeight: '44px', background: '#1E3A5F', color: 'white' }}>무료로 진단 시작</button>
           </Link>
           <Link href="/demo" passHref>
             <button className="btn btn-secondary">데모 보기</button>
@@ -86,7 +86,7 @@ export default function LandingPage() {
             </ul>
             
             <Link href="/onboarding" passHref>
-              <button {padding: 16px 20px, borderRadius: 8px, fontWeight: 600, cursor: pointer, transition: "all 0.2s", border: "none", outline: "none", minHeight: "44px", background: "#1E3A5F", color: "white"}>무료 시작</button>
+              <button style={{ padding: '16px 20px', borderRadius: '8px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s', border: 'none', outline: 'none', minHeight: '44px', background: '#1E3A5F', color: 'white' }}>무료 시작</button>
             </Link>
           </div>
           
@@ -104,7 +104,7 @@ export default function LandingPage() {
             </ul>
             
             <Link href="/onboarding?plan=pro" passHref>
-              <button {padding: 16px 20px, borderRadius: 8px, fontWeight: 600, cursor: pointer, transition: "all 0.2s", border: "none", outline: "none", minHeight: "44px", background: "#1E3A5F", color: "white"}>7 일 무료 체험</button>
+              <button style={{ padding: '16px 20px', borderRadius: '8px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s', border: 'none', outline: 'none', minHeight: '44px', background: '#1E3A5F', color: 'white' }}>7 일 무료 체험</button>
             </Link>
           </div>
           
@@ -128,21 +128,15 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer style={{ padding: '48px 24px', textAlign: 'center', borderTop: '1px solid #E5E7EB' }}>
-        <p style={{ color: '#6B7280' }}>CERT Security Lab (주서트) | 보안을 쉽게, 신뢰를 빠르게</p>
-        <div style={{ marginTop: '16px', display: 'flex', gap: '32px', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <a href="/privacy" style={{ color: '#6B7280', fontSize: '14px' }}>개인정보처리방침</a>
-          <a href="/terms" style={{ color: '#6B7280', fontSize: '14px' }}>이용약관</a>
-          <a href="/contact" style={{ color: '#6B7280', fontSize: '14px' }}>문의하기</a>
-        </div>
-      </footer>
-    </div>
-  );
-}
-: '#6B7280', fontSize: '14px' }}>문의하기</a>
-        </div>
-      </footer>
-    </div>
-  );
-}
+       {/* Footer */}
+       <footer style={{ padding: '48px 24px', textAlign: 'center', borderTop: '1px solid #E5E7EB' }}>
+         <p style={{ color: '#6B7280' }}>CERT Security Lab (주서트) | 보안을 쉽게, 신뢰를 빠르게</p>
+         <div style={{ marginTop: '16px', display: 'flex', gap: '32px', justifyContent: 'center', flexWrap: 'wrap' }}>
+           <a href="/privacy" style={{ color: '#6B7280', fontSize: '14px' }}>개인정보처리방침</a>
+           <a href="/terms" style={{ color: '#6B7280', fontSize: '14px' }}>이용약관</a>
+           <a href="/contact" style={{ color: '#6B7280', fontSize: '14px' }}>문의하기</a>
+         </div>
+       </footer>
+     </div>
+   );
+ }
