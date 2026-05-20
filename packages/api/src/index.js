@@ -23,16 +23,48 @@ const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 const GOOGLE_GEMINI_API_KEY = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
 
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", "'unsafe-inline'"],
+      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+      fontSrc: ["'self'", "https://fonts.gstatic.com"],
+      imgSrc: ["'self'", "data:", "https:"],
+      connectSrc: ["'self'", "https://generativelanguage.googleapis.com", "https://openrouter.ai"],
+    },
+  },
+  crossOriginEmbedderPolicy: false,
+}));
 const allowedOrigins = [CLIENT_URL, 'http://localhost:5173', 'http://localhost:3000'];
 if (process.env.VERCEL_URL) allowedOrigins.push(`https://${process.env.VERCEL_URL}`);
 if (process.env.VERCEL_BRANCH_URL) allowedOrigins.push(`https://${process.env.VERCEL_BRANCH_URL}`);
-app.use(cors({ origin: allowedOrigins, credentials: true }));
+app.use(cors({ 
+  origin: allowedOrigins, 
+  credentials: true,
+  maxAge: 86400,
+}));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 200 });
-app.use('/api/', limiter);
+// Security headers middleware
+app.use((req, res, next) => {
+  res.setHeader('X-Request-ID', Math.random().toString(36).slice(2, 15));
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+
+const globalLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 200, message: { error: 'Too many requests' } });
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, message: { error: 'Too many auth attempts' } });
+const apiLimiter = rateLimit({ windowMs: 1 * 60 * 1000, max: 60, message: { error: 'API rate exceeded' } });
+
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/register', authLimiter);
+app.use('/api/auth/signup-request', authLimiter);
+app.use('/api/', globalLimiter);
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL || 'postgresql://neondb_owner:npg_BYce6MbmQq4v@ep-royal-violet-ao24zkxj.c-2.ap-southeast-1.aws.neon.tech/auditsvr?sslmode=require&channel_binding=require',
@@ -729,16 +761,25 @@ app.post('/api/admin/payments', authenticate, requireRole('admin'), async (req, 
   } catch (err) { res.status(500).json({ error: 'Failed to create payment' }); }
 });
 
+// ─── WEBSOCKET ───────────────────────────────────────
+const { setupWebSocket, broadcastToUser } = require('./socket');
+const http = require('http');
+const server = http.createServer(app);
+setupWebSocket(server);
+
 // ─── SERVER START (Conditional: Local vs Vercel) ───────
 if (!process.env.VERCEL) {
-  app.listen(PORT, () => {
+  server.listen(PORT, () => {
     console.log(`\n  ✅ CERT SecuAudit 2.0 API Server`);
     console.log(`  ───────────────────────────────`);
     console.log(`  📡 Port:     ${PORT}`);
     console.log(`  🗄️  Database: PostgreSQL (NeonDB)`);
     console.log(`  🔐 Auth:     JWT + bcrypt`);
-    console.log(`  🌐 Client:   ${CLIENT_URL}\n`);
+    console.log(`  🌐 Client:   ${CLIENT_URL}`);
+    console.log(`  🔌 WebSocket: ws://localhost:${PORT}/ws\n`);
   });
 }
+
+module.exports = server;
 
 module.exports = app;

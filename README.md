@@ -317,7 +317,28 @@ Docker Compose 구성:
 - **PWA 지원**: manifest.json + service worker (오프라인 캐싱)
 - **접근성 개선**: role 속성, aria-label 추가
 - **보안 헤더**: X-Content-Type-Options, X-Frame-Options, Referrer-Policy
-- **SEO 최적화**: 메타 태그, Open Graph
+
+### Phase 11 (실시간 알림)
+- **WebSocket**: ws://localhost:3001/ws 실시간 연결
+- **useWebSocket hook**: useNotifications() 사용
+
+### Phase 12 (보안 강화)
+- **API 레이트 리밋**: 인증 10회/15분, 일반 200회/15분
+- **보안 헤더**: X-Request-ID, Permissions-Policy
+- **CSP**: Helmet contentSecurityPolicy
+
+### Phase 13 (모바일 앱)
+- **Capacitor**: iOS/Android 네이티브 앱 지원
+- `npm run cap:ios` / `npm run cap:android`
+
+### Phase 14 (다국어 지원)
+- **i18n**: 한국어, English, 日本語 지원
+- localStorage에 언어 설정 저장
+
+### Phase 15 (테스트)
+- **Vitest**: `npm run test`
+- **Testing Library**: RTL + jest-dom
+- **커버리지**: `npm run test:coverage`
 
 ---
 
