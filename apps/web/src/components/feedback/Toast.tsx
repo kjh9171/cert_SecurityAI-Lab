@@ -8,7 +8,11 @@ interface Toast {
   type: 'success' | 'error' | 'info'
 }
 
-const ToastContext = createContext<{ addToast: (message: string, type?: Toast['type']) } | null>(null)
+interface ToastContextType {
+  addToast: (message: string, type?: Toast['type']) => void
+}
+
+const ToastContext = createContext<ToastContextType | null>(null)
 
 export function useToast() {
   const ctx = useContext(ToastContext)

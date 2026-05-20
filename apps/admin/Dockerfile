@@ -2,11 +2,13 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
 
+# Copy root package.json and lock file
 COPY package.json package-lock.json ./
 COPY apps/admin/package.json ./apps/admin/package.json
 
-RUN npm ci --ignore-scripts
+RUN npm install --legacy-peer-deps
 
+# Copy admin app source
 COPY apps/admin/ ./apps/admin/
 
 WORKDIR /app/apps/admin
@@ -18,12 +20,14 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
-COPY --from=builder /app/apps/admin/.next/standalone ./
-COPY --from=builder /app/apps/admin/.next/static ./apps/admin/.next/static
-COPY --from=builder /app/apps/admin/public ./apps/admin/public
+# Copy necessary files from builder
+COPY --from=builder /app/apps/admin/out ./out
+COPY --from=builder /app/node_modules ./apps/admin/node_modules
+COPY --from=builder /app/apps/admin/package.json ./apps/admin/package.json
 
 EXPOSE 3002
 ENV PORT=3002
 ENV HOSTNAME="0.0.0.0"
 
-CMD ["node", "apps/admin/server.js"]
+# Serve static files with a simple HTTP server
+CMD ["npx", "http-server", "out", "-p", "3002"]

@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/api/package.json ./packages/api/package.json
 
-RUN npm ci --ignore-scripts
+RUN npm install
 
 COPY packages/api/ ./packages/api/
 

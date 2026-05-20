@@ -66,7 +66,7 @@ app.use('/api/', globalLimiter)
 // Database
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false }
+  ssl: false
 })
 
 const query = async (text, params) => {
@@ -153,12 +153,6 @@ app.use('/api/payments', authenticate, paymentsRoutes)
 app.use('/api/inquiries', authenticate, inquiriesRoutes)
 app.use('/api/operations', authenticate, operationsRoutes)
 app.use('/api/admin', authenticate, requireRole('admin'), adminRoutes)
-
-// Health
-app.get('/api/health', async (req, res) => {
-  try { await query('SELECT 1'); res.json({ status: 'healthy', database: 'connected', timestamp: new Date().toISOString() }) }
-  catch (err) { res.status(503).json({ status: 'unhealthy', database: 'disconnected' }) }
-})
 
 // Health
 app.get('/api/health', async (req, res) => {
