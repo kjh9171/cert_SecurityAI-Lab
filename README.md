@@ -1,51 +1,234 @@
-# SecuAudit MicroSaaS
+# CERT SecuAudit 2.0
 
-보안 진단, Gap 분석, 증적 관리 및 자동화된 규정 준수(Compliance) 리포팅을 지원하는 차세대 보안 관리 플랫폼입니다. (CERTLAB AI Inc. / Ailly)
+**ISMS-P 갭 분석 및 보안 진단 MicroSaaS 플랫폼**
 
-## 📌 개요 (Overview)
-본 플랫폼은 기업의 ISMS, ISMS-P 인증 및 보안 체계 운영을 간소화하기 위한 MicroSaaS입니다. 사용자가 손쉽게 서버 인프라의 보안을 진단하고, 컴플라이언스(Compliance) 요구사항과 실제 운영 상태 간의 갭(Gap)을 분석하여 개선 계획을 수립할 수 있도록 돕습니다.
-
-## 🛠️ 기술 스택 (Tech Stack)
-- **Framework**: Next.js 14 (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **Database**: PostgreSQL (NeonDB)
-- **ORM**: Prisma
-- **Authentication**: NextAuth.js v5 (Auth.js) + JWT 기반 세션
-- **Notifications**: Telegram Bot API
-- **Payments**: PayPal SDK
-
-## 🏗️ 시스템 아키텍처 (Architecture)
-
-### 1. 인증 파이프라인 (Authentication & Authorization)
-- `next-auth@5` 기반의 Credentials 로그인 및 이메일 검증 프로세스 적용
-- **보안 쿠키 세션**: 미들웨어(`middleware.ts`)에서 `authjs.session-token` 및 `next-auth.session-token` 쿠키를 모두 확인하여 Edge 환경과 Node.js 런타임 간의 하위 호환성 유지.
-- **비밀번호 암호화**: `bcryptjs`를 통한 비밀번호 단방향 암호화(Hashing)
-- **비밀번호 찾기**: Telegram 기반 관리자 문의 알림 시스템 연동 (`api/auth/forgot-password`)
-
-### 2. 주요 기능 모듈
-*   **보안 진단 (Diagnose)**: 자산(Unix, Windows 등)별 취약점 진단 및 제로데이(Zero-day) 탐지.
-*   **운영명세서 (Operation Statement)**: 140여 개의 ISMS-P 통제항목에 대한 운영 여부 및 증적 문서 통합 관리 UI.
-*   **Gap 분석 (Gap Analysis)**:
-    - 263개 전체 통제항목에 대한 **Y/P/N/NA 평가** 및 현황 입력
-    - **Recharts**를 활용한 도메인별(관리체계, 보호대책, 개인정보 처리단계) 보안 성숙도 시각화(Radar Chart, Bar Chart)
-    - 취약 항목 집중 관리를 위한 요약 대시보드
-*   **텔레그램 알림 연동**: 사용자 회원가입, 비밀번호 초기화 문의, 결제 발생, 진단 완료 등 시스템 주요 이벤트를 텔레그램을 통해 실시간 알림.
-*   **문의하기 (Inquiry)**: 회원 및 비회원(Guest) 모두 자유롭게 문의를 남길 수 있으며, 데이터베이스 무결성(Optional UserId)을 보장하여 시스템 안정성 강화.
-
-### 3. 데이터베이스 구조 (Data Model Summary)
-- **User / Session / VerificationToken**: 사용자 인증 및 상태 관리
-- **AuditReport / FileUpload**: 진단 결과 요약 및 업로드된 로그/증적 자산 관리
-- **GapAnalysis / GapAnalysisItem**: Gap 분석 프로젝트 및 항목별 상세 평가 내용 기록
-- **OperationStatement / OperationEvidence**: 운영명세서 및 관련된 파일 증거 관리
-- **Board / Comment**: 시스템 공지사항, 고객 문의(Inquiry), QnA 게시판 통합 관리
-- **Plan / Payment**: SaaS 구독 플랜(Free, Standard, Premium) 및 PayPal 결제 이력 관리
-
-## 📝 최근 주요 변경 사항 (Changelog)
-- **Gap 분석 모듈 추가**: `secuaudit_ux_gap_analysis.jsx` 기반의 직관적인 아코디언 UI 및 차트 대시보드 구현.
-- **NextAuth v5 세션 오류 해결**: `authjs.session-token` 쿠키 정책 변경에 대응하여 Middleware 로그인 루프 현상 픽스.
-- **인증 설정 보완**: `auth.ts` 내에 누락된 시크릿 키 명시적 할당을 통한 JWT 안정성 강화.
-- **비회원 문의 무결성 개선**: `Board` 모델의 `userId` 필드를 Optional(Nullable)로 스키마를 갱신하여 비회원 문의 시 외래키(Foreign Key) 에러 해결.
+ISMS-P (정보보호 및 개인정보보호 관리체계) 인증 준비를 위한 통합 보안 관리 플랫폼입니다. 자산 관리, 취약점 진단, 운영명세서 관리, 갭 분석, 보고서 생성을 하나의 시스템에서 유기적으로 연동하여 제공합니다.
 
 ---
-© 2026 CERTLAB AI Inc. All rights reserved.
+
+## 주요 기능
+
+### 📊 대시보드
+- 보안 현황 한눈에 보기: 등록 자산, ISMS-P 준수율, 갭 미이행 현황
+- 최근 진단 이력 및 통계 차트
+
+### 🖥️ 자산 관리
+- 보안 진단 대상 시스템 등록/수정/삭제
+- Linux, Windows, Network 장비 유형별 관리
+- OS, IP, 포트 정보 관리
+
+### 🔍 서버 취약점 진단
+- 5단계 위저드 방식: 대상 선택 → 스크립트 확인 → 데이터 업로드 → AI 분석 → 결과
+- KISA 보안 가이드 기반 자동 진단
+- 취약점 심각도별 분류 (치명/높음/보통/낮음)
+
+### 📋 ISMS-P 운영명세서
+- 80+ 통제항목별 이행 현황 관리
+- 운영 현황, 참조 문서, 증적 자료 기록
+- 연도별 데이터 관리 및 비교
+
+### 📈 갭 분석
+- ISMS-P 인증 기준 대비 통제 격차 분석
+- 도메인별/통제항목별 상세 평가
+- 연도별 비교 및 추세 분석
+- 운영명세서와 실시간 연동
+
+### 📑 보고서
+- **취약점 진단 보고서**: 자산별 취약점 상세 내역
+- **운영명세서 보고서**: 통제항목별 운영 현황
+- **갭 분석 보고서**: ISMS-P 준수 격차 평가
+- **연도별 비교 보고서**: 전년 대비 개선 추이
+
+### 👥 고객센터
+- 공지사항 관리 (일반/시스템/보안/업데이트)
+- 문의사항 접수 및 답변
+- 관리자 문의 처리 시스템
+
+### ⚙️ 관리자 페이지
+- **사용자 관리**: 역할별 권한 관리 (Viewer/Security Manager/Compliance Officer/Org Admin/Admin)
+- **가입 승인**: 신규 회원가입 요청 승인/거절
+- **계정 복구**: 계정 분실 시 관리자 승인 후 임시 비밀번호 발급
+- **자산 관리**: 전체 자산 목록 조회 및 관리
+- **진단 관리**: 서버 진단 이력 조회
+- **공지사항 관리**: 공지사항 등록/삭제
+- **문의사항 관리**: 사용자 문의 답변
+- **결제 관리**: 요금제별 결제 승인/관리
+- **시스템 설정**: 시스템 이름, 보안 설정, API 제한 등 환경 설정 저장/관리
+
+---
+
+## 시스템 아키텍처
+
+```
+┌─────────────────────┐     ┌──────────────────┐
+│   React Web App     │────▶│  Express API     │
+│   (Port 3000)       │     │  (Port 3001)     │
+└─────────────────────┘     └───────┬──────────┘
+                                    │
+                            ┌───────▼──────────┐
+                            │   PostgreSQL      │
+                            │   (NeonDB)        │
+                            └──────────────────┘
+```
+
+### 기술 스택
+| 계층 | 기술 |
+|------|------|
+| Frontend | React 18, TypeScript, Vite, TailwindCSS, Recharts |
+| Backend | Node.js, Express.js, JWT, bcrypt |
+| Database | PostgreSQL 16 (NeonDB) |
+| Auth | JWT (24h) + bcrypt (cost 12) |
+| Security | Helmet, CORS, Rate Limiting |
+
+---
+
+## 시작하기
+
+### 사전 요구사항
+- Node.js >= 18.0.0
+- PostgreSQL 16 (NeonDB 계정 또는 로컬 DB)
+- npm
+
+### 설치 및 실행
+
+```bash
+# 1. 저장소 클론
+git clone https://github.com/kjh9171/audit2microsaas.git
+cd audit2microsaas
+
+# 2. 환경 변수 설정
+cp .env.example .env
+# .env 파일을 편집하여 DATABASE_URL 등 설정
+
+# 3. 의존성 설치
+npm install
+cd packages/api && npm install && cd ../..
+cd apps/web && npm install && cd ../..
+
+# 4. 데이터베이스 마이그레이션
+npm run db:migrate
+
+# 5. 시드 데이터 (선택사항)
+npm run db:seed
+
+# 6. 개발 서버 실행
+npm run dev
+```
+
+### 접속 정보
+- **Web App**: http://localhost:3000
+- **API Server**: http://localhost:3001
+- **Health Check**: http://localhost:3001/api/health
+
+### 기본 계정
+| 역할 | 이메일 | 비밀번호 |
+|------|--------|----------|
+| 관리자 | admin@certsecurity.co.kr | admin1234 |
+| 매니저 | manager@certsecurity.co.kr | admin1234 |
+
+---
+
+## API 엔드포인트
+
+### 인증 (`/api/auth`)
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| POST | `/api/auth/login` | 로그인 |
+| POST | `/api/auth/register` | 직접 회원가입 |
+| POST | `/api/auth/signup-request` | 가입 승인 요청 |
+| POST | `/api/auth/recovery-request` | 계정 복구 요청 |
+| GET | `/api/auth/me` | 현재 사용자 정보 |
+
+### 자산 (`/api/assets`)
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| GET | `/api/assets` | 자산 목록 |
+| POST | `/api/assets` | 자산 등록 |
+| PATCH | `/api/assets/:id` | 자산 수정 |
+| DELETE | `/api/assets/:id` | 자산 삭제 |
+
+### 진단 (`/api/audit`)
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| POST | `/api/audit/start` | 진단 시작 |
+| GET | `/api/audit/results/:assetId` | 진단 결과 |
+
+### 갭 분석 (`/api/gap`)
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| GET | `/api/gap/items?year=` | 갭 분석 항목 (연도별) |
+| PATCH | `/api/gap/:id` | 갭 상태 업데이트 |
+| GET | `/api/gap/comparison` | 연도별 비교 |
+
+### 운영명세서 (`/api/operations`)
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| POST | `/api/operations` | 운영명세서 저장 (upsert) |
+
+### 보고서 (`/api/reports`)
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| GET | `/api/reports` | 보고서 목록 |
+| GET | `/api/reports/vulnerabilities/:assetId` | 취약점 진단 보고서 |
+| GET | `/api/reports/gap?year=` | 갭 분석 보고서 |
+| GET | `/api/reports/operations?year=` | 운영명세서 보고서 |
+| GET | `/api/reports/comparison` | 연도별 비교 보고서 |
+
+### 관리자 (`/api/admin`)
+| 메서드 | 경로 | 설명 |
+|--------|------|------|
+| GET | `/api/admin/users` | 사용자 목록 |
+| PATCH | `/api/admin/users/:id` | 사용자 수정 |
+| GET | `/api/admin/signup-requests` | 가입 요청 목록 |
+| PATCH | `/api/admin/signup-requests/:id` | 가입 승인/거절 |
+| GET | `/api/admin/recovery-requests` | 복구 요청 목록 |
+| PATCH | `/api/admin/recovery-requests/:id` | 복구 승인/거절 |
+| GET | `/api/admin/settings` | 시스템 설정 조회 |
+| PUT | `/api/admin/settings` | 시스템 설정 저장 |
+| GET | `/api/admin/notices` | 공지사항 목록 |
+| POST | `/api/admin/notices` | 공지사항 등록 |
+| DELETE | `/api/admin/notices/:id` | 공지사항 삭제 |
+| GET | `/api/inquiries` | 문의사항 목록 |
+| POST | `/api/inquiries` | 문의사항 등록 |
+| PATCH | `/api/inquiries/:id` | 문의사항 답변 |
+| GET | `/api/admin/payments` | 결제 내역 |
+| PATCH | `/api/admin/payments/:id` | 결제 승인/거절 |
+| POST | `/api/admin/payments` | 결제 수동 등록 |
+
+---
+
+## 데이터 관계
+
+```
+사용자 (users)
+  ├── 자산 (assets) → 진단작업 (audit_jobs) → 진단결과 (audit_results) → 취약점 (vulnerabilities) → 보고서 (reports)
+  ├── 갭분석 (gap_analysis) → 갭분석이력 (gap_analysis_history)
+  │     └── 운영명세서 (operations) → 운영명세서이력 (operations_history)
+  ├── 가입요청 (signup_requests)
+  ├── 계정복구요청 (account_recovery_requests)
+  ├── 문의사항 (inquiries)
+  └── 결제 (payments)
+```
+
+- **운영명세서 ↔ 갭 분석**: 동일 통제항목(`item_id`) 기준으로 상호 연동
+- **갭 분석 이력**: 연도별(`year`) 히스토리 저장으로 전년 대비 비교 분석 가능
+- **운영명세서 이력**: 연도별 운영 현황 저장으로 추세 분석 가능
+
+---
+
+## Docker 배포
+
+```bash
+docker-compose up -d --build
+```
+
+Docker Compose 구성:
+- `postgres:16-alpine` - 데이터베이스
+- `redis:7-alpine` - 캐시
+- `api` - Express.js API 서버
+
+---
+
+## 라이선스
+
+Copyright 2026 CERT SecuAudit. All rights reserved.

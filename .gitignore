@@ -1,9 +1,7 @@
 node_modules
-.next
 .env
-.env.local
-*.log
-test-results/
-playwright-report/
+.DS_Store
 uploads/
-tsconfig.tsbuildinfo
+dist/
+build/
+*.log
