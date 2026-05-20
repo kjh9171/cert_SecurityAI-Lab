@@ -7,11 +7,5 @@
   "routes": [
     { "src": "/admin/(.*)", "dest": "apps/admin/$1" },
     { "src": "/(.*)", "dest": "apps/web/$1" }
-  ],
-  "outputDirectory": ".next",
-  "env": {
-    "DATABASE_URL": "${env.DATABASE_URL}",
-    "NEXTAUTH_SECRET": "${env.NEXTAUTH_SECRET}",
-    "NEXTAUTH_URL": "https://${env.VERCEL_URL || "localhost:3001"}"
-  }
+  ]
 }
