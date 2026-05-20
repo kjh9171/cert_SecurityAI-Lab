@@ -1,11 +1,17 @@
 {
   "version": 2,
   "builds": [
-    { "src": "apps/web/package.json", "use": "@vercel/next" },
-    { "src": "apps/admin/package.json", "use": "@vercel/next" }
+    {
+      "src": "apps/web/package.json",
+      "use": "@vercel/next"
+    },
+    {
+      "src": "apps/admin/package.json",
+      "use": "@vercel/next"
+    }
   ],
   "routes": [
-    { "src": "/admin/(.*)", "dest": "apps/admin/$1", "headers": { "content-type": "text/html" } },
-    { "src": "/(.*)", "dest": "apps/web/$1", "headers": { "content-type": "text/html" } }
+    { "src": "/admin/(.*)", "dest": "apps/admin/" },
+    { "src": "/(.*)", "dest": "apps/web/" }
   ]
 }
