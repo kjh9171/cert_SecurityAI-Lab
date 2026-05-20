@@ -9,9 +9,20 @@ export default function LoginPage({ onLogin, onSignup, onRecovery }: Props) {
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault(); setError(''); setLoading(true);
-    try { await onLogin(email, password); } catch (err: any) { setError(err.message || 'Login failed'); }
-    finally { setLoading(false); }
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      await onLogin(email, password);
+    } catch (err: any) {
+      setError(err.message || '로그인 실패');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleBack = () => {
+    window.history.back();
   };
 
   return (

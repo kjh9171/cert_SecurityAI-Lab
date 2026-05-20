@@ -306,6 +306,21 @@ Docker Compose 구성:
 
 ---
 
+## 최근 업데이트 (v2.0)
+
+### Phase 9 (성능 최적화)
+- **코드 스플리팅**: React.lazy + Suspense 적용
+- **번들 최적화**: 메인 번들 715KB → 160KB
+- **키보드 단축키**: 1-8 메뉴 이동, ? 도움말, Esc 모달 닫기
+
+### Phase 10 (접근성 + PWA)
+- **PWA 지원**: manifest.json + service worker (오프라인 캐싱)
+- **접근성 개선**: role 속성, aria-label 추가
+- **보안 헤더**: X-Content-Type-Options, X-Frame-Options, Referrer-Policy
+- **SEO 최적화**: 메타 태그, Open Graph
+
+---
+
 ## 라이선스
 
 Copyright 2026 CERT SecuAudit. All rights reserved.

@@ -4,6 +4,7 @@
 // ─────────────────────────────────────────────
 require('dotenv').config({ path: '../../.env' });
 const { Pool } = require('pg');
+const bcrypt = require('bcryptjs');
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -15,14 +16,28 @@ async function seed() {
   try {
     console.log('[Seed] Connected to database...');
 
-    // 1. Check if data exists
-    const existing = await client.query('SELECT COUNT(*) FROM users');
+    // 1. Create admin user if not exists
+    console.log('[Seed] Creating admin user...');
+    const adminPassword = await bcrypt.hash('admin1234', 12);
+    const managerPassword = await bcrypt.hash('admin1234', 12);
+    
+    await client.query(`
+      INSERT INTO users (id, name, email, password_hash, role, is_active, created_at) 
+      VALUES 
+        (gen_random_uuid(), '관리자', 'admin@certsecurity.co.kr', $1, 'admin', true, NOW()),
+        (gen_random_uuid(), '매니저', 'manager@certsecurity.co.kr', $2, 'viewer', true, NOW())
+      ON CONFLICT (email) DO NOTHING
+    `, [adminPassword, managerPassword]);
+    console.log('[Seed] Admin users created/verified');
+
+    // 2. Check if demo data exists
+    const existing = await client.query('SELECT COUNT(*) FROM assets');
     if (parseInt(existing.rows[0].count) > 0) {
-      console.log('[Seed] Data already exists, skipping.');
+      console.log('[Seed] Demo data already exists, skipping.');
       return;
     }
 
-    // 2. Create demo assets
+    // 3. Create demo assets
     console.log('[Seed] Creating demo assets...');
     await client.query(`
       INSERT INTO assets (name, type, ip_address, os, port, status, score) VALUES

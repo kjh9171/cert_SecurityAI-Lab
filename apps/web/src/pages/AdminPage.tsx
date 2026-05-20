@@ -6,31 +6,36 @@ type AdminTab = 'users' | 'signup' | 'recovery' | 'assets' | 'audit' | 'operatio
 export default function AdminPage() {
   const [tab, setTab] = useState<AdminTab>('users');
 
-  const tabs: { id: AdminTab; label: string }[] = [
-    { id: 'users', label: '사용자 관리' },
-    { id: 'signup', label: '가입 승인' },
-    { id: 'recovery', label: '계정 복구' },
-    { id: 'assets', label: '자산 관리' },
-    { id: 'audit', label: '진단 관리' },
-    { id: 'operations', label: '운영명세서' },
-    { id: 'gap', label: '갭 분석' },
-    { id: 'notices', label: '공지사항' },
-    { id: 'inquiries', label: '문의사항' },
-    { id: 'payments', label: '결제 관리' },
-    { id: 'settings', label: '설정' },
+  const tabs: { id: AdminTab; label: string; icon: string }[] = [
+    { id: 'users', label: '👥 사용자', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z' },
+    { id: 'signup', label: '📝 가입 승인', icon: 'M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H7v-1a6 6 0 00-9-5.197M13 16a3 3 0 100-6 3 3 0 000 6z' },
+    { id: 'recovery', label: '🔐 계정 복구', icon: 'M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z' },
+    { id: 'assets', label: '🖥️ 자산', icon: 'M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01' },
+    { id: 'audit', label: '🔍 진단', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01' },
+    { id: 'notices', label: '📢 공지', icon: 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z' },
+    { id: 'inquiries', label: '💬 문의', icon: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z' },
+    { id: 'payments', label: '💳 결제', icon: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z' },
+    { id: 'settings', label: '⚙️ 설정', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' },
   ];
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">관리자 페이지</h1>
-        <p className="text-sm text-gray-500">시스템 전반 설정 및 관리</p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">관리자 페이지</h1>
+          <p className="text-sm text-gray-500">시스템 전반 설정 및 관리</p>
+        </div>
+        <div className="px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg text-xs font-medium">
+          🔧 관리자 모드
+        </div>
       </div>
 
-      <div className="flex gap-1 flex-wrap bg-slate-100 p-1 rounded-xl">
+      <div className="flex gap-2 overflow-x-auto pb-2">
         {tabs.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className={`px-3 py-2 rounded-lg text-xs font-bold transition ${tab === t.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}>
+            className={`px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition ${
+              tab === t.id ? 'bg-slate-800 text-white shadow-lg' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+            }`}>
             {t.label}
           </button>
         ))}
@@ -54,6 +59,7 @@ export default function AdminPage() {
 function UsersTab() {
   const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
 
   useEffect(() => { adminApi.users().then(setUsers).catch(console.error).finally(() => setLoading(false)); }, []);
 
@@ -62,35 +68,64 @@ function UsersTab() {
     setUsers(prev => prev.map(u => u.id === id ? { ...u, ...data } : u));
   };
 
+  const roleLabels: Record<string, string> = {
+    admin: '관리자', organization_admin: '조직관리자', security_manager: '보안매니저', compliance_officer: '컴플라이언스', viewer: '뷰어'
+  };
+
+  const filteredUsers = search ? users.filter(u => u.name?.includes(search) || u.email?.includes(search)) : users;
+
   if (loading) return <div className="animate-pulse h-32 bg-gray-200 rounded-xl" />;
 
   return (
     <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
-      <div className="p-5 border-b border-gray-100"><h3 className="text-sm font-bold text-gray-900">사용자 관리</h3></div>
-      <table className="w-full text-xs">
-        <thead><tr className="bg-slate-50 text-gray-500 font-semibold border-b"><th className="p-4 text-left">이름</th><th className="p-4 text-left">이메일</th><th className="p-4">역할</th><th className="p-4">상태</th><th className="p-4">마지막 로그인</th></tr></thead>
+      <div className="p-5 border-b border-gray-100 flex items-center justify-between">
+        <h3 className="text-base font-bold text-gray-900">사용자 관리</h3>
+        <span className="text-sm text-gray-500">총 {users.length}명</span>
+      </div>
+      
+      <div className="px-5 py-3 border-b border-gray-100">
+        <input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="사용자 검색..."
+          className="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" />
+      </div>
+      
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="bg-slate-50 text-gray-500 font-medium border-b">
+            <th className="p-4 text-left">사용자</th>
+            <th className="p-4">역할</th>
+            <th className="p-4">상태</th>
+            <th className="p-4 text-right">마지막 로그인</th>
+          </tr>
+        </thead>
         <tbody className="divide-y divide-gray-100">
-          {users.map(u => (
+          {filteredUsers.map(u => (
             <tr key={u.id} className="hover:bg-slate-50/40">
-              <td className="p-4 font-medium text-gray-900">{u.name}</td>
-              <td className="p-4 text-gray-500">{u.email}</td>
+              <td className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-sm">
+                    {u.name?.[0] || 'U'}
+                  </div>
+                  <div>
+                    <p className="font-medium text-gray-900">{u.name}</p>
+                    <p className="text-xs text-gray-500">{u.email}</p>
+                  </div>
+                </div>
+              </td>
               <td className="p-4">
                 <select value={u.role} onChange={e => updateUser(u.id, { role: e.target.value })}
-                  className="text-xs border border-gray-200 rounded-lg px-2 py-1 bg-white outline-none focus:border-blue-400">
-                  <option value="viewer">Viewer</option>
-                  <option value="security_manager">Security Manager</option>
-                  <option value="compliance_officer">Compliance Officer</option>
-                  <option value="organization_admin">Org Admin</option>
-                  <option value="admin">Admin</option>
+                  className="text-xs border border-gray-200 rounded-lg px-3 py-1.5 bg-white outline-none focus:border-blue-400">
+                  {Object.entries(roleLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
               </td>
-              <td className="p-4 text-center">
+              <td className="p-4">
                 <button onClick={() => updateUser(u.id, { is_active: !u.is_active })}
-                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${u.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
+                  className={`text-xs px-3 py-1.5 rounded-full font-medium ${u.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
                   {u.is_active ? '활성' : '비활성'}
                 </button>
               </td>
-              <td className="p-4 text-right text-gray-500">{u.last_login_at ? new Date(u.last_login_at).toLocaleDateString('ko-KR') : '-'}</td>
+              <td className="p-4 text-right text-gray-500 text-sm">
+                {u.last_login_at ? new Date(u.last_login_at).toLocaleDateString('ko-KR') : '-'}
+              </td>
             </tr>
           ))}
         </tbody>
