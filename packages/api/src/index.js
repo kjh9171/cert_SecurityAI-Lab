@@ -13,7 +13,10 @@ const JWT_SECRET = process.env.JWT_SECRET || 'secuaudit-jwt-secret-2026';
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 
 app.use(helmet());
-app.use(cors({ origin: [CLIENT_URL, 'http://localhost:5173', 'http://localhost:3000'], credentials: true }));
+const allowedOrigins = [CLIENT_URL, 'http://localhost:5173', 'http://localhost:3000'];
+if (process.env.VERCEL_URL) allowedOrigins.push(`https://${process.env.VERCEL_URL}`);
+if (process.env.VERCEL_BRANCH_URL) allowedOrigins.push(`https://${process.env.VERCEL_BRANCH_URL}`);
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -529,12 +532,16 @@ app.post('/api/admin/payments', authenticate, requireRole('admin'), async (req, 
   } catch (err) { res.status(500).json({ error: 'Failed to create payment' }); }
 });
 
-// ─── SERVER START ───────────────────────
-app.listen(PORT, () => {
-  console.log(`\n  ✅ CERT SecuAudit 2.0 API Server`);
-  console.log(`  ───────────────────────────────`);
-  console.log(`  📡 Port:     ${PORT}`);
-  console.log(`  🗄️  Database: PostgreSQL (NeonDB)`);
-  console.log(`  🔐 Auth:     JWT + bcrypt`);
-  console.log(`  🌐 Client:   ${CLIENT_URL}\n`);
-});
+// ─── SERVER START (Conditional: Local vs Vercel) ───────
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`\n  ✅ CERT SecuAudit 2.0 API Server`);
+    console.log(`  ───────────────────────────────`);
+    console.log(`  📡 Port:     ${PORT}`);
+    console.log(`  🗄️  Database: PostgreSQL (NeonDB)`);
+    console.log(`  🔐 Auth:     JWT + bcrypt`);
+    console.log(`  🌐 Client:   ${CLIENT_URL}\n`);
+  });
+}
+
+module.exports = app;

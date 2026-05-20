@@ -3,17 +3,21 @@
   "version": "2.0.0",
   "description": "CERT SecuAudit - ISMS-P Gap 분석 및 보안 진단 MicroSaaS Platform",
   "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "setup": "bash scripts/init.sh",
     "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\"",
-    "dev:api": "cd packages/api && npm run dev",
-    "dev:web": "cd apps/web && npm run dev",
-    "dev:admin": "cd apps/admin && npm run dev",
-    "build": "cd apps/web && npm run build && cd ../../apps/admin && npm run build",
+    "dev:api": "npm run dev --workspace=@secu-audit/api",
+    "dev:web": "npm run dev --workspace=@secu-audit/web",
+    "build": "npm run build --workspace=@secu-audit/web",
     "db:migrate": "cd packages/db && npm run migrate",
     "db:seed": "cd packages/db && node src/seed.js",
     "db:setup": "npm run db:migrate && npm run db:seed",
-    "start": "cd packages/api && npm start",
+    "start": "node api/index.js",
+    "vercel-build": "npm install && npm run build",
     "docker:up": "docker-compose up -d --build",
     "docker:down": "docker-compose down"
   },

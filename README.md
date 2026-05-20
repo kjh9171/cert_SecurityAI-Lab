@@ -57,18 +57,93 @@ ISMS-P (정보보호 및 개인정보보호 관리체계) 인증 준비를 위�
 
 ---
 
+## Vercel 배포 가이드
+
+### 1. GitHub 저장소 연결
+1. [Vercel](https://vercel.com)에 접속하여 GitHub 계정으로 로그인
+2. **Add New → Project** 선택
+3. `audit2microsaas` 저장소 임포트
+4. Framework Preset: **Other** (자동 감지되지 않는 경우)
+
+### 2. Vercel 환경 변수 설정
+Vercel Dashboard → 프로젝트 → **Settings → Environment Variables**에서 다음 변수들을 설정:
+
+| 변수 | 설명 | 예시 |
+|------|------|------|
+| `DATABASE_URL` | PostgreSQL 연결 문자열 (NeonDB) | `postgresql://user:pass@host/db?sslmode=require` |
+| `JWT_SECRET` | JWT 서명 키 (변경 필수) | `your-random-secret-string` |
+| `CLIENT_URL` | Vercel 배포 URL | `https://your-app.vercel.app` |
+| `NODE_ENV` | 배포 환경 | `production` |
+
+> **⚠️ 주의**: `DATABASE_URL`의 기본값에는 실제 NeonDB 접속 정보가 포함되어 있습니다. 배포 전 반드시 변경하세요.
+
+### 3. Vercel 설정 확인
+- **Root Directory**: `./` (프로젝트 루트)
+- **Build Command**: `cd apps/web && npm run build` (자동 설정)
+- **Output Directory**: `apps/web/dist` (자동 설정)
+- **Install Command**: `npm install` (자동 설정)
+
+### 4. 배포 결과
+- **Frontend**: `https://{project-name}.vercel.app` (메인 페이지)
+- **API**: `https://{project-name}.vercel.app/api` (서버리스 함수)
+- **Health Check**: `https://{project-name}.vercel.app/api/health`
+
+### 5. 배포 후 확인 사항
+- [ ] `https://{domain}/api/health` 응답 확인 (`{"status":"healthy"}`)
+- [ ] 관리자 계정으로 로그인 테스트 (`admin@certsecurity.co.kr`)
+- [ ] 자산 등록 및 서버 진단 정상 동작 확인
+- [ ] 갭 분석 및 운영명세서 연동 확인
+
+### 6. 수동 재배포
+```bash
+# Vercel CLI 설치
+npm i -g vercel
+
+# 배포 (프로젝트 루트에서)
+vercel --prod
+
+# 환경 변수 확인
+vercel env ls
+```
+
+> **참고**: 로컬 개발 환경에서는 `npm run dev` 명령어로 API(3001) + Web(3000)을 동시에 실행합니다.
+> Vite dev server가 `/api` 요청을 자동으로 Express(3001)로 프록시합니다.
+
+---
+
 ## 시스템 아키텍처
 
 ```
+개발 환경 (Local):
 ┌─────────────────────┐     ┌──────────────────┐
-│   React Web App     │────▶│  Express API     │
-│   (Port 3000)       │     │  (Port 3001)     │
-└─────────────────────┘     └───────┬──────────┘
-                                    │
+│  Vite Dev Server    │────▶│  Express API     │
+│  (Port 3000)        │     │  (Port 3001)     │
+│  /api → proxy to 3001│     └───────┬──────────┘
+└─────────────────────┘             │
                             ┌───────▼──────────┐
                             │   PostgreSQL      │
                             │   (NeonDB)        │
                             └──────────────────┘
+
+배포 환경 (Vercel):
+┌─────────────────────────────┐
+│      Vercel Edge/CDN         │
+│  ┌───────────────────────┐  │
+│  │  Static Assets (SPA)  │  │
+│  │  apps/web/dist        │  │
+│  └───────────┬───────────┘  │
+│              │              │
+│  ┌───────────▼───────────┐  │
+│  │  Serverless Function  │  │
+│  │  api/index.js         │  │
+│  │  (Express.js)          │  │
+│  └───────────┬───────────┘  │
+└──────────────┼──────────────┘
+               │
+       ┌───────▼──────────┐
+       │   PostgreSQL      │
+       │   (NeonDB)        │
+       └──────────────────┘
 ```
 
 ### 기술 스택
@@ -216,7 +291,9 @@ npm run dev
 
 ---
 
-## Docker 배포
+## Docker 배포 (로컬/서버 환경)
+
+> **참고**: Docker는 Vercel 배포와 별도로 로컬 개발 또는 자체 서버 운영 시 사용합니다.
 
 ```bash
 docker-compose up -d --build
