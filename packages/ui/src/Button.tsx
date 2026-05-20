@@ -1,21 +1,71 @@
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'danger'
-  size?: 'sm' | 'md' | 'lg'
-  loading?: boolean
+import React from 'react';
+import { colors } from './colors';
+
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
+  isLoading?: boolean;
 }
 
-export function Button({ variant = 'primary', size = 'md', loading, children, className = '', ...props }: ButtonProps) {
-  const base = 'inline-flex items-center justify-center font-medium rounded-lg transition disabled:opacity-50'
+export const Button: React.FC<ButtonProps> = ({
+  children,
+  variant = 'primary',
+  size = 'md',
+  isLoading = false,
+  className = '',
+  disabled,
+  ...props
+}) => {
+  const baseStyles = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: '8px',
+    fontWeight: 600,
+    cursor: disabled || isLoading ? 'not-allowed' : 'pointer',
+    transition: 'all 0.2s',
+    border: 'none',
+    outline: 'none',
+    minHeight: `${size === 'sm' ? '32px' : size === 'lg' ? '48px' : '44px'}`,
+    padding: `16px ${size === 'sm' ? '12px' : size === 'lg' ? '24px' : '20px'}`,
+    fontSize: `${size === 'sm' ? '14px' : size === 'lg' ? '18px' : '16px'}`,
+  } as const;
+
   const variants = {
-    primary: 'bg-cyan-500 text-white hover:bg-cyan-400',
-    secondary: 'border border-gray-300 text-gray-700 hover:bg-gray-50',
-    danger: 'bg-red-500 text-white hover:bg-red-400',
-  }
-  const sizes = { sm: 'h-8 px-3 text-sm', md: 'h-11 px-5', lg: 'h-14 px-8 text-lg' }
+    primary: {
+      backgroundColor: colors.brandPrimary,
+      color: colors.white,
+      '&:hover': { backgroundColor: '#2a4b79' },
+      '&:active': { backgroundColor: '#152b4a' },
+    },
+    secondary: {
+      backgroundColor: colors.neutralBackground,
+      color: colors.brandPrimary,
+      border: `1px solid ${colors.brandAccent}`,
+      '&:hover': { backgroundColor: '#d0e8f7' },
+    },
+    danger: {
+      backgroundColor: colors.critical,
+      color: colors.white,
+      '&:hover': { backgroundColor: '#b92426' },
+    },
+  } as const;
+
   return (
-    <button className={`${base} ${variants[variant]} ${sizes[size]} ${className}`} disabled={loading || props.disabled} {...props}>
-      {loading ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2" /> : null}
-      {children}
+    <button
+      className={className}
+      style={{ ...baseStyles, ...variants[variant] }}
+      disabled={disabled || isLoading}
+      {...props}
+    >
+      {isLoading ? (
+        <>
+          <span className="loading-spinner" />
+          <span>처리 중...</span>
+        </>
+      ) : (
+        children
+      )}
     </button>
-  )
-}
+  );
+};

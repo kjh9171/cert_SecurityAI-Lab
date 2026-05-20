@@ -1,39 +1,42 @@
-export interface AuditJob {
-  id: string
-  asset_id: string
-  user_id: string
-  status: 'pending' | 'running' | 'completed' | 'failed'
-  started_at?: string
-  completed_at?: string
-  error_message?: string
-  created_at: string
+export interface Audit {
+  id: string;
+  organizationId: string;
+  status: 'in_progress' | 'completed';
+  checklistScore: number;
+  gapAnalysisResults?: GapAnalysisResult[];
+  reportUrl?: string;
+  createdAt: Date;
+  completedAt?: Date;
 }
 
-export interface AuditResult {
-  id: string
-  asset_id: string
-  job_id?: string
-  score?: number
-  status: 'running' | 'completed' | 'failed'
-  critical_count: number
-  high_count: number
-  medium_count: number
-  low_count: number
-  total_vulnerabilities: number
-  completed_at?: string
-  created_at: string
+export interface ChecklistCategory {
+  id: string;
+  name: string;
+  description: string;
+  weight: number;
+  questions: ChecklistQuestion[];
 }
 
-export interface Vulnerability {
-  id: string
-  audit_id: string
-  asset_id: string
-  title: string
-  description?: string
-  severity: 'critical' | 'high' | 'medium' | 'low'
-  category?: string
-  remediation?: string
-  isms_control_id?: string
-  status: 'open' | 'in_progress' | 'resolved' | 'mitigated'
-  created_at: string
+export interface ChecklistQuestion {
+  id: string;
+  categoryId: string;
+  text: string;
+  kisaGuidelineUrl?: string;
+  riskDescription?: string;
+  options: {
+    yes: boolean;
+    no: boolean;
+    not_applicable: boolean;
+  }[];
+}
+
+export interface GapAnalysisResult {
+  controlId: string;
+  controlName: string;
+  standard: 'ISMS-P' | 'ISO_27001' | 'GDPR';
+  status: 'compliant' | 'partial' | 'non_compliant';
+  evidence?: string[];
+  gapDescription?: string;
+  recommendedActions?: string[];
+  priority: 'high' | 'medium' | 'low';
 }

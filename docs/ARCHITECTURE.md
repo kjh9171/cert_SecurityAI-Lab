@@ -1,119 +1,148 @@
-# CERT SecuAudit 2.0 - 아키텍처 문서
+# CERT SecuAudit 2.0 - 아키텍처
 
-## 📋 시스템 개요
+## 기술 스택
 
-CERT SecuAudit 2.0은 KISA 기반 AI 자동 취약점 진단과 ISMS-P 갭 분석을 제공하는 MicroSaaS 플랫폼입니다.
+### Frontend
+- **Next.js 14** + TypeScript + Tailwind CSS
+- Vercel 배포, App Router 사용
 
-## 🏗️ 아키텍처
+### Backend (API Gateway)
+- **Node.js** (Fastify)
+- RESTful API 제공
+
+### Database
+- **PostgreSQL**: 멀티테넌트 스키마 구조
+- **Redis**: 세션/캐싱용
+
+### AI 엔진
+- **Python FastAPI**: 취약점 분석 및 AI 모델
+- OpenAI GPT-4o + LangChain
+
+### 인프라
+- AWS Seoul (ECS Fargate)
+- RDS PostgreSQL
+- S3: 리포트 저장소
+
+---
+
+## 아키텍처 다이어그램
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    CLIENT LAYER                              │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────────┐  │
-│  │  Web App     │  │ Admin Panel  │  │  Landing Page    │  │
-│  │  Next.js 14  │  │  Next.js 14  │  │  Next.js 14      │  │
-│  │  (port 3000) │  │  (port 3002) │  │                  │  │
-│  └──────────────┘  └──────────────┘  └──────────────────┘  │
+│                     Client Layer                             │
+│  ┌──────────────┐    ┌──────────────┐                       │
+│  │   Web App    │    │ Admin Panel  │                       │
+│  │  (Next.js)   │    │  (Next.js)   │                       │
+│  └──────────────┘    └──────────────┘                       │
 └─────────────────────────────────────────────────────────────┘
-                            │
-                            ▼
+                        ↓ HTTPS/TLS
 ┌─────────────────────────────────────────────────────────────┐
-│                  API GATEWAY (Node.js/Express)               │
-│  ┌────────┐ ┌────────┐ ┌──────┐ ┌────────┐ ┌────────────┐  │
-│  │ Auth   │ │ Assets │ │Audit │ │ Gap    │ │ Reports    │  │
-│  │ Routes │ │ Routes │ │Routes│ │ Routes │ │ Routes     │  │
-│  └────────┘ └────────┘ └──────┘ └────────┘ └────────────┘  │
-│  ┌────────┐ ┌────────┐ ┌──────┐ ┌────────┐ ┌────────────┐  │
-│  │Dash-   │ │Payments│ │Admin │ │Inquiry │ │ Operations │  │
-│  │board   │ │ Routes │ │Routes│ │ Routes │ │ Routes     │  │
-│  └────────┘ └────────┘ └──────┘ └────────┘ └────────────┘  │
+│                    API Gateway Layer                         │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │              Node.js API Gateway                     │    │
+│  │  - 인증/인가 (JWT)                                  │    │
+│  │  - 라우팅                                           │    │
+│  │  -レート制限                                         │    │
+│  └─────────────────────────────────────────────────────┘    │
 └─────────────────────────────────────────────────────────────┘
-                            │
-                ┌───────────┼───────────┐
-                ▼           ▼           ▼
-┌──────────────────┐ ┌──────────┐ ┌────────────────────────┐
-│  PostgreSQL 16   │ │  Redis 7 │ │  Python Engine (FastAPI)│
-│  - Users         │ │  Cache   │ │  - AI Analysis (GPT)   │
-│  - Organizations │ │  Session │ │  - CVE/NVD Sync        │
-│  - Assets        │ │          │ │  - OpenVAS/Nuclei Scan │
-│  - Audit Results │ │          │ │  - PDF Report Gen      │
-│  - Gap Analysis  │ │          │ │  - Whitelabel (F-14)   │
-│  - Reports       │ │          │ │  - KISA RSS Feed       │
-│  - Payments      │ │          │ │  (port 8000)           │
-└──────────────────┘ └──────────┘ └────────────────────────┘
+                        ↓ gRPC/REST
+┌─────────────────────────────────────────────────────────────┐
+│                    Service Layer                             │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐                  │
+│  │ Auth     │  │ Audit    │  │ Report   │                  │
+│  │ Service  │  │ Service  │  │ Service  │                  │
+│  └──────────┘  └──────────┘  └──────────┘                  │
+│  ┌──────────┐  ┌──────────┐                                │
+│  │ Scan     │  │ Gap      │                                │
+│  │ Service  │  │ Analysis │                                │
+│  └──────────┘  └──────────┘                                │
+└─────────────────────────────────────────────────────────────┘
+                        ↓
+┌─────────────────────────────────────────────────────────────┐
+│                    AI Engine Layer                           │
+│  ┌─────────────────────────────────────────────────────┐    │
+│  │              Python FastAPI Server                   │    │
+│  │  - 취약점 분석                                       │    │
+│  │  - AI 모델 (GPT-4o)                                 │    │
+│  │  - CSV 스캔 엔진                                    │    │
+│  └─────────────────────────────────────────────────────┘    │
+└─────────────────────────────────────────────────────────────┘
+                        ↓
+┌─────────────────────────────────────────────────────────────┐
+│                    Data Layer                                │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐                  │
+│  │PostgreSQL│  │ Redis    │  │ S3       │                  │
+│  ├──[DB]───┤  ├──[Cache]─┤  ├──[Storage]──┤                │
+│  └──────────┘  └──────────┘  └──────────┘                  │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-## 👥 사용자 역할 (RBAC)
+---
 
-1. **admin** - 전체 시스템 관리
-2. **organization_admin** - 조직 내 모든 기능
-3. **security_manager** - 진단 및 갭 분석 실행
-4. **compliance_officer** - 운영명세서 작성
-5. **viewer** - 보고서 읽기 전용
+## 데이터 흐름
 
-## 🗄️ 데이터베이스
+### 취약점 스캔 플로우
 
-핵심 테이블:
-- `users` - 사용자 정보
-- `organizations` - 조직 정보
-- `assets` - 진단 대상 자산
-- `audit_jobs` / `audit_results` - 진단 작업/결과
-- `vulnerabilities` - 취약점 목록
-- `gap_analysis` / `gap_analysis_history` - ISMS-P 갭 분석
-- `operations` / `operations_history` - 운영명세서
-- `reports` - 생성된 리포트
-- `payments` - 결제 내역
-- `signup_requests` / `account_recovery_requests` - 가입/복구 요청
-- `notices` / `inquiries` - 공지/문의
-- `admin_settings` - 시스템 설정
-- `audit_logs` - 감사 로그
+1. **클라이언트**: `/scans` endpoint 를 통해 스캔 요청
+2. **API Gateway**: 인증 검증 후 `ScanService.create()` 호출
+3. **Database**: `scan` 테이블에 기록, 상태 `running` 으로 설정
+4. **AI Engine**: Python 서버가 스캔 작업 수행 (백그라운드)
+5. **결과 저장**: 각 취약점 데이터 PostgreSQL 에 저장
+6. **클라이언트**: WebSocket 또는 polling 로 결과 실시간 수신
 
-## 🔐 보안
+### 리포트 생성 플로우
 
-- JWT 인증 (24시간 만료)
-- bcrypt 비밀번호 해싱 (cost: 12)
-- Rate Limiting (auth: 10/15분, global: 200/15분)
-- Helmet 보안 헤더
-- CORS 제한
-- TLS 1.3 전송 암호화
-- AES-256 저장 암호화
+1. **API**: `/reports` endpoint 호출
+2. **AuditService**: 감사 결과 조회
+3. **ReportGenerator**: PDF/Word 템플릿 렌더링
+4. **S3**: 리포트 파일 업로드, URL 반환
+5. **클라이언트**: 공유 링크 생성 및 다운로드
 
-## 📊 정보 아키텍처 (UX정의서 기준)
+---
+
+## 보안 아키텍처
+
+### 인증/인가
 
 ```
-🏠 홈 (대시보드)
-  ├── 종합 보안 점수
-  └── 빠른 액션
-
-📋 자가진단 (F-01)
-  ├── 체크리스트 진행
-  └── 진단 이력
-
-🔍 취약점 스캔 (F-02)
-  ├── 새 스캔 시작
-  ├── 스캔 결과
-  └── 스캔 이력
-
-📊 갭 분석 (F-03)
-  ├── ISMS-P (102개 통제항목)
-  ├── ISO 27001
-  └── 다중 기준 비교
-
-📄 리포트 (F-05)
-  ├── 리포트 생성
-  └── 리포트 이력
-
-⚙️ 설정
-  ├── 조직 관리
-  ├── 보안 설정
-  ├── 알림 설정
-  └── 플랜 & 결제
+User → OAuth 2.0 (Google/Kakao) → JWT 토큰 발급 → API 요청
+                    ↓
+             RBAC 권한 검증 (Admin/Analyst/Viewer)
 ```
 
-## 🚀 배포
+### 데이터 암호화
 
-- **Web/Admin**: Vercel 또는 AWS ECS
-- **API**: AWS ECS Fargate
-- **Engine**: AWS ECS Fargate (Python)
-- **DB**: AWS RDS PostgreSQL (Seoul region)
-- **CI/CD**: GitHub Actions
+- **전송**: TLS 1.3
+- **저장**: AES-256 (S3, PostgreSQL)
+- **비밀번호**: bcrypt 해싱
+
+### 감사 로그
+
+모든 API 호출은 `audit_logs` 테이블에 기록:
+- 사용자 ID
+- 행동을 위한 액션
+- 리소스 타입 및 ID
+- 타임스탬프
+
+---
+
+## 배포 아키텍처
+
+### Development
+```
+Local Machine → GitHub Codespace (Optional)
+```
+
+### Staging/Production
+```
+Vercel: Frontend 자동 배포 (Webhook)
+AWS ECS Fargate: Backend 서비스
+  └─ Blue/Green 배포 전략
+RDS PostgreSQL: 다중 AZ 설정
+S3: 리포트 저장소 + CDN 연동
+```
+
+### 모니터링
+- CloudWatch Logs/Alarms
+- X-Ray: 분산 추적
+- Sentry: 에러 모니터링

@@ -8,26 +8,11 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\" \"npm run dev:engine\"",
     "dev:web": "npm run dev --workspace=@secu-audit/web",
     "dev:admin": "npm run dev --workspace=@secu-audit/admin",
-    "dev:api": "npm run dev --workspace=@secu-audit/api",
-    "dev:engine": "cd packages/engine && python -m uvicorn src.main:app --reload --port 8000",
     "build": "npm run build --workspace=@secu-audit/web && npm run build --workspace=@secu-audit/admin",
     "build:web": "npm run build --workspace=@secu-audit/web",
-    "build:admin": "npm run build --workspace=@secu-audit/admin",
-    "start": "node packages/api/src/index.js",
-    "db:migrate": "cat packages/db/src/schema.sql | psql $DATABASE_URL",
-    "db:seed": "node packages/db/src/seed.js",
-    "db:setup": "npm run db:migrate && npm run db:seed",
-    "docker:up": "docker-compose up -d --build",
-    "docker:down": "docker-compose down",
-    "docker:logs": "docker-compose logs -f",
-    "lint": "npm run lint --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
-  },
-  "dependencies": {
-    "concurrently": "^8.2.2"
+    "build:admin": "npm run build --workspace=@secu-audit/admin"
   },
   "engines": {
     "node": ">=18.0.0"

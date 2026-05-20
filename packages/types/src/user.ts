@@ -1,21 +1,45 @@
 export interface User {
-  id: string
-  name: string
-  email: string
-  role: 'admin' | 'organization_admin' | 'security_manager' | 'compliance_officer' | 'viewer'
-  organization_id?: string
-  is_active: boolean
-  last_login_at?: string
-  created_at: string
+  id: string;
+  email: string;
+  name: string;
+  role: 'admin' | 'analyst' | 'viewer';
+  organizationId: string;
+  createdAt: Date;
 }
 
 export interface Organization {
-  id: string
-  name: string
-  industry?: string
-  size: number
-  contact_email?: string
-  contact_phone?: string
-  address?: string
-  created_at: string
+  id: string;
+  name: string;
+  industry: string;
+  employeeCount: number;
+  plan: 'free' | 'pro' | 'enterprise';
+  settings: OrganizationSettings;
+  createdAt: Date;
+}
+
+export interface OrganizationSettings {
+  isTwoFactorEnabled: boolean;
+  ipWhitelist: string[];
+  notificationChannels: NotificationChannel[];
+  whiteLabel?: WhiteLabelConfig;
+}
+
+export interface NotificationChannel {
+  type: 'email' | 'slack';
+  config: any;
+}
+
+export interface WhiteLabelConfig {
+  logoUrl?: string;
+  brandColor: string;
+  companyName: string;
+}
+
+export interface AuditLog {
+  id: string;
+  userId: string;
+  action: string;
+  resourceType: string;
+  resourceId: string;
+  createdAt: Date;
 }

@@ -1,19 +1,29 @@
-import { forwardRef } from 'react'
+import React from 'react';
+import { colors } from './colors';
 
-export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label?: string
-  error?: string
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  error?: string;
 }
 
-export const Input = forwardRef<HTMLInputElement, InputProps>(({ label, error, className = '', ...props }, ref) => (
-  <div className="w-full">
-    {label && <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>}
+export const Input: React.FC<InputProps> = ({
+  error,
+  className = '',
+  style,
+  ...props
+}) => {
+  return (
     <input
-      ref={ref}
-      className={`h-11 w-full px-4 border rounded-lg outline-none transition ${error ? 'border-red-500' : 'border-gray-300 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500'} ${className}`}
+      style={{
+        height: '44px',
+        borderRadius: '6px',
+        border: `1px solid ${error ? colors.critical : '#D1D5DB'}`,
+        padding: '0 12px',
+        fontSize: '16px',
+        transition: 'border-color 0.2s',
+        ...style,
+      }}
+      className={className}
       {...props}
     />
-    {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
-  </div>
-))
-Input.displayName = 'Input'
+  );
+};

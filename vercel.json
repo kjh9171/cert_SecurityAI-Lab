@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "apps/web/next.config.mjs", "use": "@vercel/next" },
+    { "src": "apps/admin/next.config.mjs", "use": "@vercel/next" },
+    { "src": "packages/api/src/**/*.ts", "use": "@vercel/node" },
+    { "src": "packages/engine/src/**/*.py", "use": "@vercel/python" }
+  ],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "packages/api/src/$1.ts" },
+    { "src": "/engine/(.*)", "dest": "packages/engine/src/$1.py" },
+    { "src": "/admin/(.*)", "dest": "apps/admin/$1" },
+    { "src": "/(.*)", "dest": "apps/web/$1" }
+  ],
+  "env": {
+    "DATABASE_URL": "${env.DATABASE_URL}",
+    "JWT_SECRET": "${env.JWT_SECRET}",
+    "OPENROUTER_API_KEY": "${env.OPENROUTER_API_KEY}",
+    "GOOGLE_GENERATIVE_AI_API_KEY": "${env.GOOGLE_GENERATIVE_AI_API_KEY}",
+    "TELEGRAM_BOT_TOKEN": "${env.TELEGRAM_BOT_TOKEN}",
+    "TELEGRAM_CHAT_ID": "${env.TELEGRAM_CHAT_ID}",
+    "PAYPAL_CLIENT_ID": "${env.PAYPAL_CLIENT_ID}",
+    "PAYPAL_CLIENT_SECRET": "${env.PAYPAL_CLIENT_SECRET}",
+    "PAYPAL_MODE": "${env.PAYPAL_MODE}" 
+  }
+}

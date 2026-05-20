@@ -1,36 +1,48 @@
-'use client'
+import React, { useEffect } from 'react';
 
-import { createContext, useContext, useState, useCallback, ReactNode } from 'react'
-
-interface Toast {
-  id: number
-  message: string
-  type: 'success' | 'error' | 'info'
+interface ToastProps {
+  message: string;
+  type?: 'success' | 'error' | 'info';
+  onClose?: () => void;
 }
 
-const ToastContext = createContext<{ addToast: (message: string, type?: Toast['type']) } | null>(null)
+export const Toast: React.FC<ToastProps> = ({
+  message,
+  type = 'info',
+  onClose,
+}) => {
+  const colorsMap = {
+    success: '#22C55E',
+    error: '#DC2626',
+    info: '#00B4D8',
+  };
 
-export function useToast() {
-  const ctx = useContext(ToastContext)
-  if (!ctx) throw new Error('useToast must be used within ToastProvider')
-  return ctx
-}
+  useEffect(() => {
+    if (onClose) {
+      const timer = setTimeout(onClose, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [onClose]);
 
-export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toasts, setToasts] = useState<Toast[]>([])
-  const addToast = useCallback((message: string, type: Toast['type'] = 'info') => {
-    const id = Date.now()
-    setToasts(prev => [...prev, { id, message, type }])
-    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 3000)
-  }, [])
   return (
-    <ToastContext.Provider value={{ addToast }}>
-      {children}
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 space-y-2">
-        {toasts.map(t => (
-          <div key={t.id} className={`px-6 py-3 rounded-lg text-white text-sm shadow-lg ${t.type === 'success' ? 'bg-green-500' : t.type === 'error' ? 'bg-red-500' : 'bg-slate-800'}`}>{t.message}</div>
-        ))}
-      </div>
-    </ToastContext.Provider>
-  )
-}
+    <div
+      style={{
+        position: 'fixed',
+        bottom: '24px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        padding: '16px 24px',
+        borderRadius: '8px',
+        backgroundColor: '#FFFFFF',
+        boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
+        color: '#1A1A2E',
+        fontSize: '14px',
+        fontWeight: 500,
+        zIndex: 9999,
+        borderLeft: `4px solid ${colorsMap[type]}`,
+      }}
+    >
+      {message}
+    </div>
+  );
+};
