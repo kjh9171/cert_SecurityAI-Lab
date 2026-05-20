@@ -5,7 +5,7 @@
     { "src": "apps/admin/package.json", "use": "@vercel/next" }
   ],
   "routes": [
-    { "src": "/admin/(.*)", "dest": "apps/admin/$1" },
-    { "src": "/(.*)", "dest": "apps/web/$1" }
+    { "src": "/admin/(.*)", "dest": "apps/admin/" },
+    { "src": "/(.*)", "dest": "apps/web/" }
   ]
 }
