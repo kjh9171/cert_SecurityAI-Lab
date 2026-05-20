@@ -11,6 +11,7 @@ import GapAnalysisPage from './pages/GapAnalysisPage';
 import ReportsPage from './pages/ReportsPage';
 import AdminPage from './pages/AdminPage';
 import CustomerCenterPage from './pages/CustomerCenterPage';
+import SubscriptionPage from './pages/SubscriptionPage';
 import Sidebar from './components/Sidebar';
 
 export type User = { id: string; name: string; email: string; role: string };
@@ -62,6 +63,7 @@ export default function App() {
     { id: 'gap', label: '갭 분석', icon: 'BarChart2' },
     { id: 'reports', label: '보고서', icon: 'FileText' },
     { id: 'customer', label: '고객센터', icon: 'HelpCircle' },
+    { id: 'subscription', label: '요금제', icon: 'CreditCard' },
     ...(isAdmin ? [{ id: 'admin', label: '관리자', icon: 'Shield' }] : []),
   ];
 
@@ -77,6 +79,7 @@ export default function App() {
           {page === 'gap' && <GapAnalysisPage />}
           {page === 'reports' && <ReportsPage />}
           {page === 'customer' && <CustomerCenterPage user={user} />}
+          {page === 'subscription' && <SubscriptionPage />}
           {page === 'admin' && isAdmin && <AdminPage />}
         </div>
       </main>

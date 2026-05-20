@@ -310,7 +310,16 @@ INSERT INTO admin_settings (setting_key, setting_value, setting_type, descriptio
 ('default_plan_type', 'basic', 'string', '기본 요금제'),
 ('contact_email', 'admin@certsecurity.co.kr', 'string', '담당자 이메일'),
 ('telegram_bot_token', '', 'string', '텔레그램 봇 토큰'),
-('telegram_chat_id', '', 'string', '텔레그램 채팅 ID');
+('telegram_chat_id', '', 'string', '텔레그램 채팅 ID'),
+('paypal_client_id', '', 'string', 'PayPal 클라이언트 ID'),
+('paypal_mode', 'sandbox', 'string', 'PayPal 모드 (sandbox/live)'),
+('enterprise_price', '499.00', 'number', 'Enterprise 요금제 가격 (USD)'),
+('pro_price', '69.00', 'number', 'Pro 요금제 가격 (USD)'),
+('openrouter_api_key', '', 'string', 'OpenRouter API 키'),
+('google_gemini_api_key', '', 'string', 'Google Gemini API 키'),
+('ai_model', 'openai/gpt-4o-mini', 'string', 'AI 분석 모델'),
+('enterprise_paypal_link', 'https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2', 'string', 'Enterprise PayPal 결제 링크'),
+('pro_paypal_link', 'https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN', 'string', 'Pro PayPal 결제 링크');
 
 -- ===== 트리거: updated_at 자동 업데이트 =====
 CREATE OR REPLACE FUNCTION update_updated_at_column()

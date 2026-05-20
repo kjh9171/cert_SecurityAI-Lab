@@ -41,6 +41,8 @@ export const assets = {
 export const audit = {
   start: (assetId: string) => request('/audit/start', { method: 'POST', body: JSON.stringify({ asset_id: assetId }) }),
   results: (assetId: string) => request(`/audit/results/${assetId}`),
+  analyze: (data: { asset_name: string; asset_type: string; os: string }) =>
+    request('/audit/analyze', { method: 'POST', body: JSON.stringify(data) }),
 };
 
 export const gap = {
@@ -85,6 +87,12 @@ export const admin = {
   payments: () => request('/admin/payments'),
   updatePayment: (id: string, status: string) => request(`/admin/payments/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   createPayment: (data: any) => request('/admin/payments', { method: 'POST', body: JSON.stringify(data) }),
+};
+
+export const payments = {
+  createOrder: (plan_type: string) => request('/payments/create-order', { method: 'POST', body: JSON.stringify({ plan_type }) }),
+  captureOrder: (order_id: string, plan_type: string) =>
+    request('/payments/capture-order', { method: 'POST', body: JSON.stringify({ order_id, plan_type }) }),
 };
 
 export const inquiries = {

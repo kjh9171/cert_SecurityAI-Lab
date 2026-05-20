@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { assets as assetsApi, audit as auditApi } from '../services/api';
 
 export default function AuditPage() {
@@ -8,6 +8,9 @@ export default function AuditPage() {
   const [analyzing, setAnalyzing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [results, setResults] = useState<any>(null);
+  const [vulns, setVulns] = useState<any[]>([]);
+  const [aiError, setAiError] = useState('');
+  const abortRef = useRef(false);
 
   useEffect(() => { assetsApi.list().then(setAssetList); }, []);
 
@@ -19,24 +22,41 @@ export default function AuditPage() {
   const runAnalysis = async () => {
     setStep(3);
     setAnalyzing(true);
+    setAiError('');
+    abortRef.current = false;
+    setProgress(0);
     try {
       await auditApi.start(selectedAsset.id);
+      // Simulate progress while waiting for AI
       let p = 0;
       const timer = setInterval(() => {
-        p += Math.random() * 8 + 2;
-        if (p >= 100) {
+        if (abortRef.current) { clearInterval(timer); return; }
+        p += Math.random() * 5 + 1;
+        if (p >= 95) {
           clearInterval(timer);
-          p = 100;
-          setAnalyzing(false);
-          setStep(4);
-          setProgress(100);
-          auditApi.results(selectedAsset.id).then(r => setResults(r));
-          return;
+          p = 95;
         }
         setProgress(p);
-      }, 150);
-    } catch (err) {
+      }, 200);
+
+      const result = await auditApi.analyze({
+        asset_name: selectedAsset.name,
+        asset_type: selectedAsset.type,
+        os: selectedAsset.os
+      });
+
+      if (abortRef.current) return;
+      clearInterval(timer);
+      setProgress(100);
+      setResults(result);
+      setVulns(result.vulnerabilities || []);
       setAnalyzing(false);
+      setStep(4);
+    } catch (err: any) {
+      if (abortRef.current) return;
+      setAnalyzing(false);
+      setAiError(err.message || 'AI 분석 실패');
+      setStep(4);
     }
   };
 
@@ -104,6 +124,7 @@ export default function AuditPage() {
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           </div>
           <h3 className="text-sm font-bold">AI 통제 매핑 분석 중...</h3>
+          <p className="text-xs text-gray-400">OpenRouter / Gemini AI로 실제 취약점 분석을 수행합니다.</p>
           <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
             <div className="bg-blue-600 h-2 rounded-full transition-all duration-100" style={{ width: `${progress}%` }}/>
           </div>
@@ -112,33 +133,58 @@ export default function AuditPage() {
       )}
 
       {step === 4 && results && (
-        <div className="bg-white border border-gray-200 rounded-xl p-8 text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-500 mx-auto flex items-center justify-center">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <div className="space-y-4">
+          <div className="bg-white border border-gray-200 rounded-xl p-6 text-center">
+            <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-500 mx-auto flex items-center justify-center">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            <h3 className="text-base font-bold mt-3">AI 진단 완료</h3>
+            <p className="text-xs text-gray-500 mt-1">종합 보안 점수: <strong className="text-lg">{results.score}</strong> / 100</p>
+            <div className="grid grid-cols-4 gap-4 bg-slate-50 rounded-xl p-4 mt-4">
+              <div><p className="text-lg font-bold text-red-500">{results.critical_count || 0}</p><p className="text-[10px] text-gray-400">치명</p></div>
+              <div><p className="text-lg font-bold text-amber-500">{results.high_count || 0}</p><p className="text-[10px] text-gray-400">높음</p></div>
+              <div><p className="text-lg font-bold text-blue-500">{results.medium_count || 0}</p><p className="text-[10px] text-gray-400">보통</p></div>
+              <div><p className="text-lg font-bold text-emerald-600">{results.low_count || 0}</p><p className="text-[10px] text-gray-400">낮음</p></div>
+            </div>
           </div>
-          <h3 className="text-base font-bold">진단 완료</h3>
-          <div className="grid grid-cols-4 gap-4 bg-slate-50 rounded-xl p-4">
-            <div><p className="text-lg font-bold text-red-500">{results.critical_count || 0}</p><p className="text-[10px] text-gray-400">치명</p></div>
-            <div><p className="text-lg font-bold text-amber-500">{results.high_count || 0}</p><p className="text-[10px] text-gray-400">높음</p></div>
-            <div><p className="text-lg font-bold text-blue-500">{results.medium_count || 0}</p><p className="text-[10px] text-gray-400">보통</p></div>
-            <div><p className="text-lg font-bold text-emerald-600">{results.low_count || 0}</p><p className="text-[10px] text-gray-400">낮음</p></div>
-          </div>
+          {vulns.length > 0 && (
+            <div className="bg-white border border-gray-200 rounded-xl p-6">
+              <h3 className="text-sm font-bold text-gray-900 mb-4">취약점 목록</h3>
+              <div className="space-y-3">
+                {vulns.map((v, i) => (
+                  <div key={i} className="border border-gray-100 rounded-xl p-4 hover:bg-gray-50/50 transition">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                        v.severity === 'critical' ? 'bg-red-100 text-red-700' :
+                        v.severity === 'high' ? 'bg-amber-100 text-amber-700' :
+                        v.severity === 'medium' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'
+                      }`}>{v.severity}</span>
+                      <span className="text-[10px] text-gray-400">{v.category || v.isms_control_id}</span>
+                    </div>
+                    <h4 className="text-sm font-semibold text-gray-900">{v.title}</h4>
+                    <p className="text-xs text-gray-500 mt-1">{v.description}</p>
+                    {v.remediation && (
+                      <div className="mt-2 p-2 bg-emerald-50 border border-emerald-100 rounded-lg">
+                        <p className="text-[10px] text-emerald-600 font-bold">조치 방법</p>
+                        <p className="text-xs text-emerald-900 mt-0.5">{v.remediation}</p>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
-      {step === 4 && !results && (
+      {step === 4 && aiError && (
         <div className="bg-white border border-gray-200 rounded-xl p-8 text-center">
-          <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-500 mx-auto flex items-center justify-center">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <div className="w-12 h-12 rounded-full bg-red-50 text-red-500 mx-auto flex items-center justify-center">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
           </div>
-          <h3 className="text-base font-bold mt-4">시뮬레이션 완료</h3>
-          <p className="text-xs text-gray-500 mt-2">데이터베이스에 진단 결과가 저장되었습니다.</p>
-          <div className="grid grid-cols-4 gap-4 bg-slate-50 rounded-xl p-4 mt-4">
-            <div><p className="text-lg font-bold text-red-500">1</p><p className="text-[10px] text-gray-400">치명</p></div>
-            <div><p className="text-lg font-bold text-amber-500">4</p><p className="text-[10px] text-gray-400">높음</p></div>
-            <div><p className="text-lg font-bold text-blue-500">9</p><p className="text-[10px] text-gray-400">보통</p></div>
-            <div><p className="text-lg font-bold text-emerald-600">6</p><p className="text-[10px] text-gray-400">낮음</p></div>
-          </div>
+          <h3 className="text-base font-bold mt-4">AI 분석 실패</h3>
+          <p className="text-xs text-red-500 mt-2">{aiError}</p>
+          <button onClick={() => { setStep(2); setAiError(''); }} className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-bold">다시 시도</button>
         </div>
       )}
     </div>

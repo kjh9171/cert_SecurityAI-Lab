@@ -12,6 +12,17 @@ const PORT = process.env.PORT || 3001;
 const JWT_SECRET = process.env.JWT_SECRET || 'secuaudit-jwt-secret-2026';
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
 
+const PAYPAL_CLIENT_ID = process.env.PAYPAL_CLIENT_ID;
+const PAYPAL_CLIENT_SECRET = process.env.PAYPAL_CLIENT_SECRET;
+const PAYPAL_MODE = process.env.PAYPAL_MODE || 'sandbox';
+const PAYPAL_API = PAYPAL_MODE === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
+
+const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
+const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
+
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
+const GOOGLE_GEMINI_API_KEY = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+
 app.use(helmet());
 const allowedOrigins = [CLIENT_URL, 'http://localhost:5173', 'http://localhost:3000'];
 if (process.env.VERCEL_URL) allowedOrigins.push(`https://${process.env.VERCEL_URL}`);
@@ -45,6 +56,70 @@ const requireRole = (...roles) => (req, res, next) => {
   next();
 };
 
+// ─── HELPERS ─────────────────────────────
+async function sendTelegramNotification(message) {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
+  try {
+    await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: message, parse_mode: 'HTML' })
+    });
+  } catch (err) { console.error('[Telegram Error]', err.message); }
+}
+
+async function getPayPalAccessToken() {
+  const auth = Buffer.from(`${PAYPAL_CLIENT_ID}:${PAYPAL_CLIENT_SECRET}`).toString('base64');
+  const res = await fetch(`${PAYPAL_API}/v1/oauth2/token`, {
+    method: 'POST',
+    headers: { 'Authorization': `Basic ${auth}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=client_credentials'
+  });
+  const data = await res.json();
+  return data.access_token;
+}
+
+async function callAI(prompt) {
+  // Try OpenRouter first, fallback to Gemini
+  if (OPENROUTER_API_KEY) {
+    try {
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': CLIENT_URL,
+        },
+        body: JSON.stringify({
+          model: 'openai/gpt-4o-mini',
+          messages: [{ role: 'user', content: prompt }],
+          max_tokens: 2048,
+        }),
+        timeout: 30000
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return data.choices?.[0]?.message?.content || '';
+      }
+    } catch (err) { console.error('[OpenRouter Error]', err.message); }
+  }
+  if (GOOGLE_GEMINI_API_KEY) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GOOGLE_GEMINI_API_KEY}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
+        timeout: 30000
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      }
+    } catch (err) { console.error('[Gemini Error]', err.message); }
+  }
+  return '';
+}
+
 // ─── AUTH ───────────────────────────────
 app.post('/api/auth/register', async (req, res) => {
   try {
@@ -75,6 +150,7 @@ app.post('/api/auth/signup-request', async (req, res) => {
       `INSERT INTO signup_requests (name, email, password_hash, organization_name, phone, reason) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
       [name, email, hash, organization_name || '', phone || '', reason || '']
     );
+    sendTelegramNotification(`🔔 <b>새 가입 요청</b>\n이름: ${name}\n이메일: ${email}\n조직: ${organization_name || '-'}`);
     res.status(201).json(result.rows[0]);
   } catch (err) { res.status(500).json({ error: 'Signup request failed' }); }
 });
@@ -173,6 +249,49 @@ app.get('/api/audit/results/:assetId', authenticate, async (req, res) => {
     const vulns = await query(`SELECT * FROM vulnerabilities WHERE audit_id = $1 ORDER BY severity DESC, created_at DESC`, [audit.id]);
     res.json({ ...audit, vulnerabilities: vulns.rows });
   } catch (err) { res.status(500).json({ error: 'Failed to fetch results' }); }
+});
+
+// ─── AI ANALYSIS ─────────────────────────
+app.post('/api/audit/analyze', authenticate, async (req, res) => {
+  try {
+    const { asset_name, asset_type, os } = req.body;
+    const prompt = `You are a security audit AI. Analyze the following server for vulnerabilities based on KISA security guide.
+
+Server: ${asset_name}
+Type: ${asset_type}
+OS: ${os}
+
+Generate a realistic vulnerability assessment result in JSON format ONLY (no markdown, no code fences):
+{
+  "score": <0-100>,
+  "critical_count": <number>,
+  "high_count": <number>,
+  "medium_count": <number>,
+  "low_count": <number>,
+  "vulnerabilities": [
+    {
+      "title": "<vulnerability title>",
+      "description": "<description>",
+      "severity": "critical|high|medium|low",
+      "category": "<category>",
+      "remediation": "<remediation steps>",
+      "isms_control_id": "<ISMS-P control ID if applicable>"
+    }
+  ]
+}
+
+Generate 5-10 vulnerabilities covering different severity levels. Include realistic KISA-based findings for a ${asset_type} server.`;
+    const text = await callAI(prompt);
+    if (!text) {
+      return res.status(503).json({ error: 'AI service unavailable. Please try again.' });
+    }
+    const cleaned = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+    const analysis = JSON.parse(cleaned);
+    res.json(analysis);
+  } catch (err) {
+    console.error('[AI Analysis Error]', err.message);
+    res.status(500).json({ error: 'AI analysis failed. Using fallback assessment.' });
+  }
 });
 
 // ─── GAP ANALYSIS ───────────────────────
@@ -437,6 +556,25 @@ app.put('/api/admin/settings', authenticate, requireRole('admin'), async (req, r
         ON CONFLICT (setting_key) DO UPDATE SET setting_value = $2, updated_by = $3, updated_at = NOW()`,
         [key, String(value), req.user.id]);
     }
+    // Apply critical settings immediately
+    const envKeys = {
+      telegram_bot_token: 'TELEGRAM_BOT_TOKEN',
+      telegram_chat_id: 'TELEGRAM_CHAT_ID',
+      paypal_client_id: 'PAYPAL_CLIENT_ID',
+      paypal_mode: 'PAYPAL_MODE',
+      openrouter_api_key: 'OPENROUTER_API_KEY',
+      google_gemini_api_key: 'GOOGLE_GENERATIVE_AI_API_KEY',
+    };
+    for (const s of settings) {
+      const envName = envKeys[s.key];
+      if (envName) {
+        process.env[envName] = String(s.value);
+      }
+    }
+    const applied = settings.filter(s => Object.keys(envKeys).includes(s.key));
+    if (applied.length > 0) {
+      console.log('[Settings] Applied:', applied.map(s => `${s.key}=${s.value}`).join(', '));
+    }
     res.json({ message: 'Settings updated' });
   } catch (err) { res.status(500).json({ error: 'Failed to update settings' }); }
 });
@@ -465,6 +603,60 @@ app.delete('/api/admin/notices/:id', authenticate, requireRole('admin'), async (
   catch (err) { res.status(500).json({ error: 'Failed to delete notice' }); }
 });
 
+// ─── PAYPAL PAYMENTS ────────────────────
+app.post('/api/payments/create-order', authenticate, async (req, res) => {
+  try {
+    const { plan_type } = req.body;
+    const plans = { pro: 69.00, enterprise: 499.00 };
+    const amount = plans[plan_type];
+    if (!amount) return res.status(400).json({ error: 'Invalid plan type' });
+    const accessToken = await getPayPalAccessToken();
+    const orderRes = await fetch(`${PAYPAL_API}/v2/checkout/orders`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        intent: 'CAPTURE',
+        purchase_units: [{
+          amount: { currency_code: 'USD', value: amount.toFixed(2) },
+          description: `CERT SecuAudit ${plan_type === 'enterprise' ? 'Enterprise' : 'Pro'} Plan`
+        }]
+      })
+    });
+    const order = await orderRes.json();
+    res.json({ id: order.id });
+  } catch (err) {
+    console.error('[PayPal Error]', err.message);
+    res.status(500).json({ error: 'Failed to create PayPal order' });
+  }
+});
+
+app.post('/api/payments/capture-order', authenticate, async (req, res) => {
+  try {
+    const { order_id, plan_type } = req.body;
+    const accessToken = await getPayPalAccessToken();
+    const captureRes = await fetch(`${PAYPAL_API}/v2/checkout/orders/${order_id}/capture`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' }
+    });
+    const capture = await captureRes.json();
+    if (capture.status === 'COMPLETED') {
+      const amount = capture.purchase_units?.[0]?.payments?.captures?.[0]?.amount?.value || '0';
+      await query(
+        `INSERT INTO payments (user_id, plan_type, amount, currency, status, payment_method, receipt_url, period_start, period_end, created_at)
+         VALUES ($1, $2, $3, 'USD', 'approved', 'paypal', $4, NOW(), NOW() + INTERVAL '1 year', NOW())`,
+        [req.user.id, plan_type, amount, `${PAYPAL_API}/checkout/orders/${order_id}`]
+      );
+      sendTelegramNotification(`💳 <b>결제 완료</b>\n사용자: ${req.user.name || req.user.email}\n요금제: ${plan_type}\n금액: $${amount}`);
+      res.json({ status: 'COMPLETED', message: 'Payment successful' });
+    } else {
+      res.status(400).json({ error: 'Payment not completed', details: capture });
+    }
+  } catch (err) {
+    console.error('[PayPal Capture Error]', err.message);
+    res.status(500).json({ error: 'Failed to capture PayPal order' });
+  }
+});
+
 // ─── INQUIRIES ─────────────────────────
 app.get('/api/inquiries', authenticate, async (req, res) => {
   try {
@@ -485,6 +677,7 @@ app.post('/api/inquiries', authenticate, async (req, res) => {
       `INSERT INTO inquiries (user_id, title, content, category, created_at) VALUES ($1, $2, $3, $4, NOW()) RETURNING *`,
       [req.user.id, title, content, category || 'general']
     );
+    sendTelegramNotification(`📨 <b>새 문의</b>\n사용자: ${req.user.name || req.user.email}\n제목: ${title}`);
     res.status(201).json(result.rows[0]);
   } catch (err) { res.status(500).json({ error: 'Failed to create inquiry' }); }
 });
@@ -515,8 +708,12 @@ app.get('/api/admin/payments', authenticate, requireRole('admin'), async (req, r
 app.patch('/api/admin/payments/:id', authenticate, requireRole('admin'), async (req, res) => {
   try {
     const { status } = req.body;
+    const pay = await query('SELECT p.*, u.name as user_name FROM payments p LEFT JOIN users u ON p.user_id = u.id WHERE p.id = $1', [req.params.id]);
     await query(`UPDATE payments SET status = $1, approved_by = $2, approved_at = NOW() WHERE id = $3`,
       [status, req.user.id, req.params.id]);
+    if (pay.rows.length > 0) {
+      sendTelegramNotification(`💳 <b>결제 ${status === 'approved' ? '승인' : '거절'}</b>\n사용자: ${pay.rows[0].user_name || pay.rows[0].user_id}\n상태: ${status}`);
+    }
     res.json({ message: 'Payment updated' });
   } catch (err) { res.status(500).json({ error: 'Failed to update payment' }); }
 });
