@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Button, Card } from '@secu-audit/ui';
 
 export default function LandingPage() {
   return (
@@ -16,7 +17,7 @@ export default function LandingPage() {
         </p>
         <div style={{ display: 'flex', gap: '16px', justifyContent: 'center' }}>
           <Link href="/onboarding" passHref>
-            <button className="btn btn-primary">무료로 진단 시작</button>
+            <button {padding: 16px 20px, borderRadius: 8px, fontWeight: 600, cursor: pointer, transition: "all 0.2s", border: "none", outline: "none", minHeight: "44px", background: "#1E3A5F", color: "white"}>무료로 진단 시작</button>
           </Link>
           <Link href="/demo" passHref>
             <button className="btn btn-secondary">데모 보기</button>
@@ -85,7 +86,7 @@ export default function LandingPage() {
             </ul>
             
             <Link href="/onboarding" passHref>
-              <button className="btn btn-primary">무료 시작</button>
+              <button {padding: 16px 20px, borderRadius: 8px, fontWeight: 600, cursor: pointer, transition: "all 0.2s", border: "none", outline: "none", minHeight: "44px", background: "#1E3A5F", color: "white"}>무료 시작</button>
             </Link>
           </div>
           
@@ -103,7 +104,7 @@ export default function LandingPage() {
             </ul>
             
             <Link href="/onboarding?plan=pro" passHref>
-              <button className="btn btn-primary">7 일 무료 체험</button>
+              <button {padding: 16px 20px, borderRadius: 8px, fontWeight: 600, cursor: pointer, transition: "all 0.2s", border: "none", outline: "none", minHeight: "44px", background: "#1E3A5F", color: "white"}>7 일 무료 체험</button>
             </Link>
           </div>
           
@@ -134,6 +135,12 @@ export default function LandingPage() {
           <a href="/privacy" style={{ color: '#6B7280', fontSize: '14px' }}>개인정보처리방침</a>
           <a href="/terms" style={{ color: '#6B7280', fontSize: '14px' }}>이용약관</a>
           <a href="/contact" style={{ color: '#6B7280', fontSize: '14px' }}>문의하기</a>
+        </div>
+      </footer>
+    </div>
+  );
+}
+: '#6B7280', fontSize: '14px' }}>문의하기</a>
         </div>
       </footer>
     </div>

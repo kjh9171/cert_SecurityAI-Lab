@@ -6,7 +6,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Sidebar */}
       <aside style={{ width: '256px', background: '#1E3A5F', padding: '24px', color: 'white' }}>
         <h2 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '48px' }}>Admin Panel</h2>
-        
+
         <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <a href="#" style={{ padding: '12px 16px', borderRadius: '8px', color: 'white', textDecoration: 'none' }}>
             대시보드
@@ -27,7 +27,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <p style={{ fontSize: '14px', color: '#9CA3AF' }}>현재 플랜</p>
             <p style={{ fontSize: '16px', fontWeight: 600 }}>Free</p>
           </div>
-          
+
           <Button size="sm" style={{ width: '100%' }}>업그레이드</Button>
         </div>
       </aside>

@@ -12,8 +12,9 @@ export const Button: React.FC<ButtonProps> = ({
   variant = 'primary',
   size = 'md',
   isLoading = false,
-  className = '',
   disabled,
+  className = '',
+  style,
   ...props
 }) => {
   const baseStyles = {
@@ -29,43 +30,32 @@ export const Button: React.FC<ButtonProps> = ({
     minHeight: `${size === 'sm' ? '32px' : size === 'lg' ? '48px' : '44px'}`,
     padding: `16px ${size === 'sm' ? '12px' : size === 'lg' ? '24px' : '20px'}`,
     fontSize: `${size === 'sm' ? '14px' : size === 'lg' ? '18px' : '16px'}`,
-  } as const;
+  };
 
   const variants = {
     primary: {
       backgroundColor: colors.brandPrimary,
       color: colors.white,
-      '&:hover': { backgroundColor: '#2a4b79' },
-      '&:active': { backgroundColor: '#152b4a' },
     },
     secondary: {
       backgroundColor: colors.neutralBackground,
       color: colors.brandPrimary,
       border: `1px solid ${colors.brandAccent}`,
-      '&:hover': { backgroundColor: '#d0e8f7' },
     },
     danger: {
       backgroundColor: colors.critical,
       color: colors.white,
-      '&:hover': { backgroundColor: '#b92426' },
     },
-  } as const;
+  };
 
   return (
     <button
+      style={{ ...baseStyles, ...variants[variant], ...style }}
       className={className}
-      style={{ ...baseStyles, ...variants[variant] }}
       disabled={disabled || isLoading}
       {...props}
     >
-      {isLoading ? (
-        <>
-          <span className="loading-spinner" />
-          <span>처리 중...</span>
-        </>
-      ) : (
-        children
-      )}
+      {isLoading ? '처리 중...' : children}
     </button>
   );
 };
