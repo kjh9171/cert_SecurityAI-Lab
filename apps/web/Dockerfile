@@ -20,7 +20,7 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
-# Copy necessary files from builder
+# Copy necessary files from builder - use out directory for static export
 COPY --from=builder /app/apps/web/out ./out
 COPY --from=builder /app/apps/web/node_modules ./apps/web/node_modules
 COPY --from=builder /app/apps/web/package.json ./apps/web/package.json
