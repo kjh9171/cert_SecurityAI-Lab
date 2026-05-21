@@ -31,55 +31,87 @@ export default function DashboardPage() {
     const fetchData = async () => {
       if (session?.user) {
         try {
-          const [statsRes, assetsRes, gapsRes] = await Promise.all([
+          const [statsRes, assetsRes, gapsRes, countRes] = await Promise.all([
             fetch('/api/dashboard/stats'),
             fetch('/api/dashboard/assets'),
             fetch('/api/dashboard/gap-analysis'),
+            fetch('/api/dashboard/count'),
           ]);
 
-          const statsData = await statsRes.json();
-          const assetsData = await assetsRes.json();
-          const gapsData = await gapsRes.json();
+          // Handle individual API errors gracefully
+          const statsData = statsRes.ok ? await statsRes.json() : { stats: null };
+          const assetsData = assetsRes.ok ? await assetsRes.json() : { assets: [] };
+          const gapsData = gapsRes.ok ? await gapsRes.json() : { gaps: [], dangerous_overconfidence: [] };
+          const countData = countRes.ok ? await countRes.json() : null;
 
-          setStats(statsData.stats);
-          setAssets(assetsData.assets);
-          setGaps(gapsData.gaps);
-          setDangerousOverconfidence(gapsData.dangerous_overconfidence);
+          setStats(statsData.stats || null);
+          setAssets(assetsData.assets || []);
+          setGaps(gapsData.gaps || []);
+          setDangerousOverconfidence(gapsData.dangerous_overconfidence || []);
+
+          // Use actual count data if available, otherwise use assets length
+          const totalAssets = countData?.total_assets ?? assets.length;
+          const activeAssets = countData?.active_assets ?? assets.filter(a => a.status === 'active').length;
+          const scanCount = countData?.total_scans ?? 0;
+
+          // Calculate issues from actual scan data if available
+          let criticalIssues = 0, highIssues = 0, mediumIssues = 0, lowIssues = 0;
+          
+          if (assets.length > 0) {
+            // Get latest scan for each asset and aggregate issues
+            const latestScans = await fetch('/api/dashboard/assets').then(res => res.json());
+            criticalIssues = latestScans.assets.reduce((sum, a) => sum + (a.latestScan?.critical || 0), 0);
+            highIssues = latestScans.assets.reduce((sum, a) => sum + (a.latestScan?.high || 0), 0);
+            mediumIssues = latestScans.assets.reduce((sum, a) => sum + (a.latestScan?.medium || 0), 0);
+            lowIssues = latestScans.assets.reduce((sum, a) => sum + (a.latestScan?.low || 0), 0);
+          }
 
           // Fetch immediate actions from API
           try {
             const actionsRes = await fetch('/api/dashboard/immediate-actions');
             if (actionsRes.ok) {
               const actionsData = await actionsRes.json();
-              setImmediateActions(actionsData.actions);
+              setImmediateActions(actionsData.actions || []);
             }
           } catch (error) {
             console.error('Failed to fetch immediate actions:', error);
-            // Keep empty array - component will show empty state
           }
 
-          // For now, keep mock data for scans until we have proper scan history API
-          // In a real implementation, these would come from /api/dashboard/recent-scans and /api/dashboard/scheduled-scans
-          setRecentScans([
-            {
-              id: 'scan-001',
-              timestamp: '2026-05-20T14:30:00',
-              assetName: 'web-server-01',
-              assetType: 'SERVER',
+          // Use actual data instead of mock for scans if available
+          if (scanCount > 0 && assets.length > 0) {
+            const latestScans = await fetch('/api/dashboard/assets').then(res => res.json());
+            setRecentScans(latestScans.assets.slice(0, 3).map((asset: any) => ({
+              id: asset.id,
+              timestamp: asset.latestScan?.timestamp || new Date().toISOString(),
+              assetName: asset.name,
+              assetType: asset.type,
               status: 'completed',
-              score: 85,
-              issues: { critical: 0, high: 2, medium: 5, low: 10 }
-            },
-            {
-              id: 'scan-002',
-              timestamp: '2026-05-18T09:15:00',
-              assetName: 'db-primary',
-              assetType: 'DATABASE',
-              status: 'completed',
-              score: 72,
-              issues: { critical: 1, high: 3, medium: 4, low: 8 }
-            }
-          ]);
+              score: asset.latestScan?.score ?? 85,
+              issues: asset.latestScan
+            })));
+          } else {
+            // Keep mock data only when no real scan data exists
+            setRecentScans([
+              {
+                id: 'scan-001',
+                timestamp: '2026-05-20T14:30:00',
+                assetName: 'web-server-01',
+                assetType: 'SERVER',
+                status: 'completed',
+                score: 85,
+                issues: { critical: 0, high: 2, medium: 5, low: 10 }
+              },
+              {
+                id: 'scan-002',
+                timestamp: '2026-05-18T09:15:00',
+                assetName: 'db-primary',
+                assetType: 'DATABASE',
+                status: 'completed',
+                score: 72,
+                issues: { critical: 1, high: 3, medium: 4, low: 8 }
+              }
+            ]);
+          }
 
           setScheduledScans([
             {
@@ -87,7 +119,7 @@ export default function DashboardPage() {
               name: '주간 웹 서버 점검',
               assetGroup: ['web-server-01', 'web-server-02'],
               scanType: 'web',
-              scheduledTime: '0 2 * * 0', // 매주 일요일 오전 2시
+              scheduledTime: '0 2 * * 0', // 매주 일요일 오전 2 시
               nextRun: '2026-05-26 02:00'
             },
             {
@@ -95,15 +127,27 @@ export default function DashboardPage() {
               name: '월간 데이터베이스 종합 점검',
               assetGroup: ['db-primary', 'db-replica'],
               scanType: 'database',
-              scheduledTime: '0 3 1 * *', // 매월 1일 오전 3시
+              scheduledTime: '0 3 1 * *', // 매월 1 일 오전 3 시
               nextRun: '2026-06-01 03:00'
             }
           ]);
+
+          // Update stats with actual data
+          if (statsData.stats) {
+            statsData.stats.total_assets = totalAssets;
+            statsData.stats.active_assets = activeAssets;
+            statsData.stats.total_scans = scanCount;
+            statsData.stats.critical_issues = criticalIssues;
+            statsData.stats.high_issues = highIssues;
+            statsData.stats.medium_issues = mediumIssues;
+            statsData.stats.low_issues = lowIssues;
+            setStats(statsData.stats);
+          }
         } catch (error) {
           console.error('Failed to fetch dashboard data:', error);
-        } finally {
-          setLoading(false);
         }
+
+        setLoading(false);
       }
     };
 
@@ -119,9 +163,11 @@ export default function DashboardPage() {
 
   if (status === 'loading') {
     return (
-      <div className="p-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-slate-400">로딩 중...</div>
+      <div className="p-8 min-h-[60vh] flex items-center justify-center">
+        <div className="max-w-7xl mx-auto text-center space-y-4">
+          <div className="inline-block w-12 h-12 border-4 border-brand-primary/30 border-t-brand-primary rounded-full animate-spin"></div>
+          <p className="text-slate-400 font-medium">보안 대시보드 데이터를 불러오는 중입니다...</p>
+          <p className="text-sm text-slate-500">잠시만 기다려주세요</p>
         </div>
       </div>
     );
@@ -162,16 +208,16 @@ export default function DashboardPage() {
           <>
             {/* 보안 점수 히어로 */}
             <SecurityScoreHero
-              score={stats.average_score}
-              previousScore={stats.average_score - 5} // Mock previous score
-              weekChange={5} // Mock week change
-              totalAssets={stats.total_assets}
-              scanCount={stats.total_scans}
+              score={stats?.average_score ?? 0}
+              previousScore={stats?.average_score - 5}
+              weekChange={5}
+              totalAssets={stats?.total_assets ?? assets.length}
+              scanCount={stats?.total_scans ?? 0}
               issues={{
-                critical: stats.critical_issues,
-                high: stats.high_issues,
-                medium: stats.medium_issues,
-                low: stats.low_issues
+                critical: stats?.critical_issues ?? 0,
+                high: stats?.high_issues ?? 0,
+                medium: stats?.medium_issues ?? 0,
+                low: stats?.low_issues ?? 0
               }}
             />
 

@@ -36,14 +36,56 @@ export interface GapAnalysis {
 
 export interface DashboardStats {
   total_assets: number;
+  active_assets?: number;
   total_scans: number;
   average_score: number;
-  critical_issues: number;
-  high_issues: number;
-  medium_issues: number;
-  low_issues: number;
-  gap_dangerous_overconfidence: number;
-  gap_balanced: number;
+  critical_issues?: number;
+  high_issues?: number;
+  medium_issues?: number;
+  low_issues?: number;
+  gap_dangerous_overconfidence?: number;
+  gap_balanced?: number;
+}
+
+export interface AssetTimeline {
+  id: string;
+  name: string;
+  type: string;
+  address: string;
+  latestScan?: {
+    timestamp: string;
+    score: number;
+    critical: number;
+    high: number;
+    medium: number;
+    low: number;
+  };
+  latestChecklist?: {
+    self_score: number;
+    timestamp: string;
+  };
+  scripts?: {
+    id: string;
+    assetType: string;
+    version: string;
+    fileName: string;
+    downloaded: boolean;
+    createdAt: string;
+  }[];
+}
+
+export interface VulnerabilityAction {
+  id: string;
+  cveId?: string;
+  title: string;
+  description: string; // 비전문가 대상 한글 설명
+  impact?: string; // 영향 설명
+  recommendation?: string; // 권장 조치
+  effort?: 'low' | 'medium' | 'high'; // 난이도
+  estimatedTime?: string; // 예상 소요 시간 (예: "30 분")
+  assets: string[]; // 영향 받는 자산 목록
+  severity: 'critical' | 'high' | 'medium' | 'low';
+  isOnboarding?: boolean;
 }
 
 export interface AssetTimeline {

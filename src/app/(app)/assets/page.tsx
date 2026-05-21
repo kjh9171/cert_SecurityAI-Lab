@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import toast from 'react-hot-toast';
 
 interface Asset {
   id: string;
@@ -49,17 +50,27 @@ export default function Assets() {
 
   useEffect(() => { loadAssets(); }, []);
 
-  const loadAssets = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/assets');
-      if (res.ok) {
-        const data = await res.json();
-        setAssets(data.assets);
+    const loadAssets = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch('/api/assets');
+        if (!res.ok) {
+          const error = await res.json().catch(() => ({ message: '자산 데이터를 불러올 수 없습니다.' }));
+          console.error('[Asset Load Error]', error);
+          // Show error state but don't crash
+          setAssets([]);
+        } else {
+          const data = await res.json();
+          setAssets(data.assets || []);
+        }
+      } catch (error) {
+        console.error('[Asset API Network Error]', error);
+        // Network error - show empty state
+        setAssets([]);
+      } finally {
+        setLoading(false);
       }
-    } catch { /* ignore */ }
-    setLoading(false);
-  };
+    };
 
   // Extract unique tags from all assets
   const getAllTags = (assets: Asset[]): string[] => {
@@ -87,7 +98,11 @@ export default function Assets() {
   const tags = getAllTags(filteredAssets);
 
   const handleSave = async () => {
-    if (!form.name || !form.address) return;
+    if (!form.name || !form.address) {
+      toast.error('자산명과 주소 (IP 또는 도메인) 는 필수 항목입니다.');
+      return;
+    }
+
     setSaving(true);
     try {
       const method = editingAsset ? 'PATCH' : 'POST';
@@ -97,14 +112,33 @@ export default function Assets() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-      if (res.ok) {
-        setShowAdd(false);
-        setEditingAsset(null);
-        setForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '' });
-        loadAssets();
+
+      if (!res.ok) {
+        const error = await res.json().catch(() => ({ message: '자산 저장에 실패했습니다.' }));
+        console.error('[Asset Save Error]', error);
+        
+        if (error.message?.includes('Free')) {
+          toast.error(error.message, { duration: 6000 });
+        } else {
+          toast.error(error.message || '자산 저장에 실패했습니다. 잠시 후 다시 시도해주세요.');
+        }
+        return;
       }
-    } catch { /* ignore */ }
-    setSaving(false);
+
+      toast.success(editingAsset ? '자산이 업데이트되었습니다.' : '자산이 등록되었습니다.', {
+        duration: 3000,
+      });
+
+      setShowAdd(false);
+      setEditingAsset(null);
+      setForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '' });
+      loadAssets();
+    } catch (error) {
+      console.error('[Asset Save Network Error]', error);
+      toast.error('네트워크 오류가 발생했습니다. 인터넷 연결을 확인해주세요.');
+    } finally {
+      setSaving(false);
+    }
   };
 
    const handleEdit = (asset: Asset) => {
@@ -121,13 +155,24 @@ export default function Assets() {
      });
    };
 
-   const handleDelete = async (id: string) => {
-     if (!confirm('정말 삭제하시겠습니까?')) return;
-     try {
-       const res = await fetch(`/api/assets?id=${id}`, { method: 'DELETE' });
-       if (res.ok) loadAssets();
-     } catch { /* ignore */ }
-   };
+  const handleDelete = async (id: string) => {
+    if (!confirm('정말 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) return;
+    
+    try {
+      const res = await fetch(`/api/assets?id=${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const error = await res.json().catch(() => ({ message: '자산 삭제에 실패했습니다.' }));
+        console.error('[Asset Delete Error]', error);
+        toast.error(error.message || '자산 삭제 중 오류가 발생했습니다.');
+      } else {
+        toast.success('자산이 삭제되었습니다.', { duration: 2500 });
+        loadAssets();
+      }
+    } catch (error) {
+      console.error('[Asset Delete Network Error]', error);
+      toast.error('네트워크 오류가 발생했습니다.');
+    }
+  };
 
    return (
      <div className="space-y-6 max-w-5xl mx-auto">
@@ -142,8 +187,11 @@ export default function Assets() {
       </div>
 
       {loading ? (
-         <div className="text-center py-12 text-neutral-textSecondary">로딩 중...</div>
-       ) : filteredAssets.length > 0 ? (
+        <div className="text-center py-12">
+          <div className="inline-block w-10 h-10 border-4 border-brand-primary/30 border-t-brand-primary rounded-full animate-spin mb-3"></div>
+          <p className="text-neutral-textSecondary">자산 목록을 불러오는 중입니다...</p>
+        </div>
+      ) : filteredAssets.length > 0 ? (
          <>
            {/* Tag Filter */}
            <div className="mb-6 flex flex-wrap gap-2">
