@@ -2,15 +2,16 @@ import React from 'react';
 
 interface VulnerabilityAction {
   id: string;
-  cveId: string;
+  cveId?: string;
   title: string;
   description: string; // 비전문가 대상 한글 설명
-  impact: string; // 영향 설명
-  recommendation: string; // 권장 조치
-  effort: 'low' | 'medium' | 'high'; // 난이도
-  estimatedTime: string; // 예상 소요 시간 (예: "30분")
+  impact?: string; // 영향 설명
+  recommendation?: string; // 권장 조치
+  effort?: 'low' | 'medium' | 'high'; // 난이도
+  estimatedTime?: string; // 예상 소요 시간 (예: "30 분")
   assets: string[]; // 영향 받는 자산 목록
   severity: 'critical' | 'high' | 'medium' | 'low';
+  isOnboarding?: boolean;
 }
 
 const getSeverityColor = (severity: string) => {
@@ -72,7 +73,7 @@ export function ImmediateActions({ actions }: { actions: VulnerabilityAction[] }
                 <span className={`text-xs font-bold px-2 py-0.5 rounded ${getSeverityBg(action.severity)} ${getSeverityColor(action.severity)}`}>
                   {action.severity.toUpperCase()}
                 </span>
-                <span className="font-mono text-sm">{action.cveId}</span>
+                <span className="font-mono text-sm">{action.cveId || '-'}</span>
               </div>
               <button 
                 onClick={() => {/* TODO: 상세 보기 모달 */}}
@@ -100,7 +101,9 @@ export function ImmediateActions({ actions }: { actions: VulnerabilityAction[] }
               </div>
               <div>
                 <span className="block text-slate-400 mb-1">난이도</span>
-                <span className={getEffortColor(action.effort)}>{action.effort}</span>
+                <span className={getEffortColor(action.effort || 'medium')}>
+                  {action.effort || 'medium'}
+                </span>
               </div>
               <div>
                 <span className="block text-slate-400 mb-1">예상 소요 시간</span>

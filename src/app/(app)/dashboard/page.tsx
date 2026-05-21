@@ -51,7 +51,7 @@ export default function DashboardPage() {
 
           // Use actual count data if available, otherwise use assets length
           const totalAssets = countData?.total_assets ?? assets.length;
-          const activeAssets = countData?.active_assets ?? assets.filter(a => a.status === 'active').length;
+          const activeAssets = countData?.active_assets ?? assets.length;
           const scanCount = countData?.total_scans ?? 0;
 
           // Calculate issues from actual scan data if available
@@ -60,10 +60,10 @@ export default function DashboardPage() {
           if (assets.length > 0) {
             // Get latest scan for each asset and aggregate issues
             const latestScans = await fetch('/api/dashboard/assets').then(res => res.json());
-            criticalIssues = latestScans.assets.reduce((sum, a) => sum + (a.latestScan?.critical || 0), 0);
-            highIssues = latestScans.assets.reduce((sum, a) => sum + (a.latestScan?.high || 0), 0);
-            mediumIssues = latestScans.assets.reduce((sum, a) => sum + (a.latestScan?.medium || 0), 0);
-            lowIssues = latestScans.assets.reduce((sum, a) => sum + (a.latestScan?.low || 0), 0);
+            criticalIssues = latestScans.assets.reduce((sum: number, a: any) => sum + (a.latestScan?.critical || 0), 0);
+            highIssues = latestScans.assets.reduce((sum: number, a: any) => sum + (a.latestScan?.high || 0), 0);
+            mediumIssues = latestScans.assets.reduce((sum: number, a: any) => sum + (a.latestScan?.medium || 0), 0);
+            lowIssues = latestScans.assets.reduce((sum: number, a: any) => sum + (a.latestScan?.low || 0), 0);
           }
 
           // Fetch immediate actions from API
@@ -135,7 +135,6 @@ export default function DashboardPage() {
           // Update stats with actual data
           if (statsData.stats) {
             statsData.stats.total_assets = totalAssets;
-            statsData.stats.active_assets = activeAssets;
             statsData.stats.total_scans = scanCount;
             statsData.stats.critical_issues = criticalIssues;
             statsData.stats.high_issues = highIssues;
