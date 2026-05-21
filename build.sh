@@ -13,12 +13,7 @@ npm install
 # Build web app
 echo ""
 echo "🌐 Building Web Application..."
-npm run build:web
-
-# Build admin app
-echo ""
-echo "⚙️  Building Admin Panel..."
-npm run build:admin
+npm run build
 
 echo ""
 echo "✅ Build completed successfully!"

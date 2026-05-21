@@ -8,11 +8,8 @@
     "packages/*"
   ],
   "scripts": {
-    "dev:web": "npm run dev --workspace=@secu-audit/web",
-    "dev:admin": "npm run dev --workspace=@secu-audit/admin",
-    "build": "npm run build --workspace=@secu-audit/web && npm run build --workspace=@secu-audit/admin",
-    "build:web": "npm run build --workspace=@secu-audit/web",
-    "build:admin": "npm run build --workspace=@secu-audit/admin"
+    "dev": "npm run dev --workspace=@secu-audit/web",
+    "build": "npm run build --workspace=@secu-audit/web"
   },
   "engines": {
     "node": ">=18.0.0"
