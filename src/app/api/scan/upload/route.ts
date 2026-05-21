@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { sendMail } from '@/lib/mailer';
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -66,7 +67,28 @@ export async function POST(req: Request) {
     });
 
     // 자동 보고서 생성
-    const asset = assetId ? await prisma.asset.findUnique({ where: { id: assetId } }) : null;
+      const asset = assetId ? await prisma.asset.findUnique({ where: { id: assetId } }) : null;
+      // Send notification emails upon scan completion
+      try {
+        const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+        if (user && user.email) {
+          await sendMail(
+            user.email,
+            `Scan Completed: ${asset?.name || target}`,
+            `<p>Your scan for <strong>${asset?.name || target}</strong> has completed.</p>`
+          );
+          if (critical > 0 || high > 0) {
+            await sendMail(
+              user.email,
+              `High/Critical Vulnerabilities Found` ,
+              `<p>Scan found ${critical} critical and ${high} high vulnerabilities on <strong>${asset?.name || target}</strong>.</p>`
+            );
+          }
+        }
+      } catch (e) {
+        // ignore but log
+        console.error('Notification send failed:', e);
+      }
     await prisma.report.create({
       data: {
         userId: session.user.id,

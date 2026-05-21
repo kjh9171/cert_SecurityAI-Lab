@@ -10,6 +10,9 @@ export async function GET() {
   const assets = await prisma.asset.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: 'desc' },
+    include: {
+      _count: {},
+    },
   });
 
   return NextResponse.json({ assets });

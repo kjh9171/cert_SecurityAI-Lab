@@ -115,7 +115,9 @@ export async function GET() {
 
   const uploads = await prisma.scanUpload.findMany({
     where: { userId: session.user.id },
-    include: { asset: { select: { name: true, type: true, address: true } } },
+    select: {
+      id: true, fileName: true, originalName: true, status: true, score: true, critical: true, high: true, medium: true, low: true, findings: true, createdAt: true,
+    },
     orderBy: { createdAt: 'desc' },
     take: 20,
   });
@@ -131,9 +133,9 @@ export async function GET() {
     medium: u.medium,
     low: u.low,
     findings: u.findings ? JSON.parse(u.findings) : [],
-    asset: u.asset,
+    asset: null,
     createdAt: u.createdAt.toISOString(),
   }));
 
-  return NextResponse.json({ scans });
+return NextResponse.json({ scans });
 }

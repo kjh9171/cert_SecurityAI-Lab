@@ -72,3 +72,16 @@ export interface AssetTimeline {
     createdAt: string;
   }[];
 }
+
+export interface VulnerabilityAction {
+  id: string;
+  cveId: string;
+  title: string;
+  description: string; // 비전문가 대상 한글 설명
+  impact: string; // 영향 설명
+  recommendation: string; // 권장 조치
+  effort: 'low' | 'medium' | 'high'; // 난이도
+  estimatedTime: string; // 예상 소요 시간 (예: "30분")
+  assets: string[]; // 영향 받는 자산 목록
+  severity: 'critical' | 'high' | 'medium' | 'low';
+}

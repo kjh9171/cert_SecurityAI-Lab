@@ -79,7 +79,6 @@ model User {
   checklistAnswers ChecklistAnswer[]
   gapAnalyses   GapAnalysis[]
   scanScripts   ScanScript[]
-  scanUploads   ScanUpload[]
   reports       Report[]
   operationManuals OperationManual[]
   inquiries     Inquiry[]
@@ -136,7 +135,6 @@ model Asset {
   updatedAt   DateTime  @updatedAt
 
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  scanUploads ScanUpload[]
   reports     Report[]
   scanScripts ScanScript[] @relation("AssetScanScripts")
 
@@ -231,28 +229,53 @@ model ScanScript {
 }
 
 model ScanUpload {
+  id           String    @id @default(uuid())
+  userId       String
+  assetId      String?
+  vulnerabilityId String?
+  fileName     String
+  originalName String
+  status       String    // raw|analyzed
+  score        Int
+  critical     Int
+  high         Int
+  medium       Int  
+  low          Int
+  rawResult    String?
+  findings     String?
+  createdAt    DateTime  @default(now())
+
+  @@map("scan_uploads")
+}
+
+model Checklist {
+  id             String   @id @default(uuid())
+  vulnerabilityId String
+  stepIndex      Int
+  description    String
+  completed      Boolean   @default(false)
+  completedAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@map("checklists")
+}
+
+model Vulnerability {
   id          String   @id @default(cuid())
-  userId      String
-  assetId     String?
-  fileName    String   // 업로드된 결과 파일명
-  originalName String  // 원본 파일명
-  status      String   // pending, analyzed, failed
-  score       Int?
-  critical    Int      @default(0)
-  high        Int      @default(0)
-  medium      Int      @default(0)
-  low         Int      @default(0)
-  rawResult   String?  @db.Text  // 분석된 원본 JSON/TXT
-  findings    String?  @db.Text  // 분석 결과 findings JSON
-  aiAnalysis  String?  @db.Text  // AI 분석 결과
+  scanUploadId String
+  cveId       String?   // CVE identifier if applicable
+  title       String    // 취약점 제목
+  description String?   // 상세 설명
+  impact      String?   // 영향 설명
+  recommendation String? // 권장 조치
+  severity    String    // critical, high, medium, low
+  effort      String?   // low, medium, high
+  estimatedTime String? // 예상 소요 시간 (예: "30분")
+  assetName   String?   // 영향 받는 자산명
   createdAt   DateTime @default(now())
   updatedAt   DateTime  @updatedAt
 
-  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  asset Asset? @relation(fields: [assetId], references: [id], onDelete: SetNull)
-
-  @@index([userId])
-  @@index([assetId])
+  @@map("vulnerabilities")
 }
 
 model Report {
@@ -341,3 +364,4 @@ model ActivityLog {
   @@index([type])
   @@index([createdAt])
 }
+

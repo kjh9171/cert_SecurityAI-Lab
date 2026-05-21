@@ -70,12 +70,11 @@ export async function GET(req: Request) {
       select: {
         id: true, name: true, email: true, role: true, plan: true,
         company: true, phone: true, createdAt: true, updatedAt: true,
-        _count: {
-          select: {
-            assets: true, scanUploads: true, checklistAnswers: true,
-            gapAnalyses: true, operationManuals: true, inquiries: true, reports: true,
-          },
+      _count: {
+        select: {
+          assets: true, checklistAnswers: true, gapAnalyses: true, operationManuals: true, inquiries: true, reports: true,
         },
+      },
       },
     });
     return NextResponse.json({ users, stats });
@@ -85,9 +84,9 @@ export async function GET(req: Request) {
     const scans = await prisma.scanUpload.findMany({
       orderBy: { createdAt: 'desc' },
       take: 100,
-      include: {
-        user: { select: { name: true, email: true } },
-        asset: { select: { name: true, type: true } },
+      select: {
+        id: true, fileName: true, originalName: true, status: true, score: true,
+        critical: true, high: true, medium: true, low: true, createdAt: true,
       },
     });
     return NextResponse.json({ scans, stats });
