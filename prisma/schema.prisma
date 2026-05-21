@@ -138,6 +138,7 @@ model Asset {
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   scanUploads ScanUpload[]
   reports     Report[]
+  scanScripts ScanScript[] @relation("AssetScanScripts")
 
   @@index([userId])
 }
@@ -218,13 +219,15 @@ model GapAnalysis {
 model ScanScript {
   id          String   @id @default(cuid())
   userId      String
+  assetId     String?
   assetType   String   // SERVER, NETWORK, etc.
-  version     String   // 스크립트 버전
-  fileName    String   // 다운로드 파일명
+  version     String   // スクリプト バージョン
+  fileName    String   // ダウンロード ファイル名
   downloaded  Boolean  @default(false)
   createdAt   DateTime @default(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset       Asset?   @relation("AssetScanScripts", fields: [assetId], references: [id])
 }
 
 model ScanUpload {

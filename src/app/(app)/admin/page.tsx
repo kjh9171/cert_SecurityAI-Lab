@@ -128,6 +128,10 @@ export default function AdminPage() {
   const [noticePinned, setNoticePinned] = useState(false);
   const [editingInquiry, setEditingInquiry] = useState<string | null>(null);
   const [inquiryAnswer, setInquiryAnswer] = useState('');
+  const [showScriptForm, setShowScriptForm] = useState(false);
+  const [scriptForm, setScriptForm] = useState({ assetType: '', fileName: '', version: '' });
+  const [editingScript, setEditingScript] = useState<string | null>(null);
+  const [editScriptForm, setEditScriptForm] = useState({ assetType: '', fileName: '', version: '' });
 
   useEffect(() => { loadData(); }, [activeTab]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -236,13 +240,60 @@ export default function AdminPage() {
     } catch { /* ignore */ }
   };
 
-  const handleDeleteManual = async (manualId: string) => {
-    if (!confirm('정말 이 운영명세서를 삭제하시겠습니까?')) return;
-    try {
-      const res = await fetch(`/api/admin?manualId=${manualId}`, { method: 'DELETE' });
-      if (res.ok) loadData();
-    } catch { /* ignore */ }
-  };
+   const handleDeleteManual = async (manualId: string) => {
+     if (!confirm('정말 이 운영명세서를 삭제하시겠습니까?')) return;
+     try {
+       const res = await fetch(`/api/admin?manualId=${manualId}`, { method: 'DELETE' });
+       if (res.ok) loadData();
+     } catch { /* ignore */ }
+   };
+
+   const handleCreateScript = async () => {
+     if (!scriptForm.assetType || !scriptForm.fileName) return;
+     try {
+       const res = await fetch('/api/admin', {
+         method: 'POST',
+         headers: { 'Content-Type': 'application/json' },
+         body: JSON.stringify({
+           action: 'createScript',
+           assetType: scriptForm.assetType,
+           fileName: scriptForm.fileName,
+           version: scriptForm.version || '1.0'
+         })
+       });
+       if (res.ok) {
+         setScriptForm({ assetType: '', fileName: '', version: '' });
+         setShowScriptForm(false);
+         loadData();
+       }
+     } catch (error) {
+       console.error('Failed to create script:', error);
+     }
+   };
+
+    const handleUpdateScript = async () => {
+      if (!editingScript || !editScriptForm) return;
+      try {
+        const res = await fetch('/api/admin', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'updateScript',
+            scriptId: editingScript,
+            assetType: editScriptForm.assetType,
+            fileName: editScriptForm.fileName,
+            version: editScriptForm.version
+          })
+        });
+        if (res.ok) {
+          setEditingScript(null);
+          setEditScriptForm({ assetType: '', fileName: '', version: '' });
+          loadData();
+        }
+      } catch (error) {
+        console.error('Failed to update script:', error);
+      }
+    };
 
   if (loading) return <div className="flex items-center justify-center h-64"><p className="text-neutral-textSecondary">로딩 중...</p></div>;
 

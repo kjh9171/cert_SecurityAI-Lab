@@ -63,4 +63,12 @@ export interface AssetTimeline {
     self_score: number;
     timestamp: string;
   };
+  scripts?: {
+    id: string;
+    assetType: string;
+    version: string;
+    fileName: string;
+    downloaded: boolean;
+    createdAt: string;
+  }[];
 }
