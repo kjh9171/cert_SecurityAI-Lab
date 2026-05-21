@@ -1,17 +1,34 @@
 {
-  "name": "audit2microsaas",
-  "version": "2.0.0",
-  "description": "CERT SecuAudit - AI 자동 취약점 진단 및 ISMS-P 갭 분석 MicroSaaS Platform",
+  "name": "temp-app",
+  "version": "0.1.0",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
   "scripts": {
-    "dev": "npm run dev --workspace=@secu-audit/web",
-    "build": "npm run build --workspace=@secu-audit/web"
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "seed:admin": "npx tsx scripts/seed-admin.ts"
   },
-  "engines": {
-    "node": ">=18.0.0"
+  "dependencies": {
+    "@auth/prisma-adapter": "^2.11.2",
+    "@prisma/client": "^5.22.0",
+    "bcryptjs": "^3.0.3",
+    "next": "14.2.35",
+    "next-auth": "^4.24.14",
+    "react": "^18",
+    "react-dom": "^18"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "eslint": "^8",
+    "eslint-config-next": "14.2.35",
+    "postcss": "^8",
+    "prisma": "^5.22.0",
+    "tailwindcss": "^3.4.1",
+    "tsx": "^4.22.3",
+    "typescript": "^5"
   }
 }

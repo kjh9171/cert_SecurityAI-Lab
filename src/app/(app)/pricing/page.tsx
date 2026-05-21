@@ -1,0 +1,135 @@
+import { Button } from '@/components/ui/Button';
+
+export default function Pricing() {
+  const plans = [
+    {
+      name: 'Free',
+      price: '₩0',
+      period: '영구 무료',
+      highlight: false,
+      features: [
+        { ok: true, text: '체크리스트 20항목' },
+        { ok: true, text: '기본 대시보드' },
+        { ok: true, text: '사용자 1명' },
+        { ok: false, text: 'AI 취약점 자동 스캔' },
+        { ok: false, text: 'ISMS-P 갭 분석' },
+        { ok: false, text: 'PDF 리포트 출력' },
+      ],
+      cta: { label: '현재 플랜', href: null, disabled: true, variant: 'outline' as const },
+    },
+    {
+      name: 'Pro',
+      price: '$69',
+      period: '/ 월',
+      highlight: true,
+      features: [
+        { ok: true, text: '체크리스트 전체 (100+ 항목)' },
+        { ok: true, text: 'AI 스캔 월 5회' },
+        { ok: true, text: 'ISMS-P 갭 분석 리포트' },
+        { ok: true, text: 'PDF 리포트 출력' },
+        { ok: true, text: '사용자 최대 3명' },
+        { ok: false, text: '화이트라벨 리포트' },
+      ],
+      cta: {
+        label: '프로로 업그레이드',
+        href: 'https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN',
+        disabled: false,
+        variant: 'primary' as const,
+      },
+    },
+    {
+      name: 'Enterprise',
+      price: '$499',
+      period: '/ 월',
+      highlight: false,
+      features: [
+        { ok: true, text: 'AI 스캔 무제한' },
+        { ok: true, text: '위협 인텔리전스 피드' },
+        { ok: true, text: '다중 조직 관리' },
+        { ok: true, text: '화이트라벨 리포트' },
+        { ok: true, text: '사용자 무제한' },
+        { ok: true, text: '전담 지원 담당자' },
+      ],
+      cta: {
+        label: '엔터프라이즈 구매',
+        href: 'https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2',
+        disabled: false,
+        variant: 'secondary' as const,
+      },
+    },
+  ];
+
+  return (
+    <div className="max-w-5xl mx-auto py-10 space-y-10">
+      <div className="text-center">
+        <h1 className="text-3xl font-bold text-brand-primary mb-3">요금제 선택</h1>
+        <p className="text-neutral-textSecondary text-lg">
+          우리 회사 규모에 맞는 플랜으로 완벽한 보안 감사를 시작하세요.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+        {plans.map((plan, i) => (
+          <div
+            key={i}
+            className={`relative flex flex-col bg-white rounded-xl border-2 shadow-sm p-8 ${
+              plan.highlight
+                ? 'border-brand-accent scale-105 shadow-xl'
+                : 'border-gray-200'
+            }`}
+          >
+            {plan.highlight && (
+              <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-brand-accent text-white text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap">
+                가장 인기
+              </div>
+            )}
+
+            <h3 className="text-xl font-bold text-neutral-textPrimary mb-1">{plan.name}</h3>
+            <div className="mb-6">
+              <span className="text-4xl font-extrabold text-brand-primary">{plan.price}</span>
+              <span className="text-neutral-textSecondary ml-1">{plan.period}</span>
+            </div>
+
+            <ul className="space-y-3 mb-8 flex-1">
+              {plan.features.map((f, j) => (
+                <li
+                  key={j}
+                  className={`flex items-start text-sm ${f.ok ? 'text-neutral-textPrimary' : 'text-gray-400'}`}
+                >
+                  <span className={`mr-2 font-bold ${f.ok ? 'text-brand-accent' : 'text-gray-300'}`}>
+                    {f.ok ? '✓' : '✗'}
+                  </span>
+                  {f.text}
+                </li>
+              ))}
+            </ul>
+
+            {plan.cta.href ? (
+              <a href={plan.cta.href} target="_blank" rel="noopener noreferrer">
+                <Button variant={plan.cta.variant} className="w-full">
+                  {plan.cta.label}
+                </Button>
+              </a>
+            ) : (
+              <Button variant={plan.cta.variant} disabled={plan.cta.disabled} className="w-full">
+                {plan.cta.label}
+              </Button>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div className="text-center bg-white border border-gray-100 rounded-xl p-8">
+        <h3 className="text-lg font-bold text-brand-primary mb-2">맞춤형 견적이 필요하신가요?</h3>
+        <p className="text-neutral-textSecondary mb-4">
+          대규모 조직 또는 특수 요구사항이 있으시면 문의해주세요.
+        </p>
+        <a href="mailto:support@certsecuaudit.com">
+          <Button variant="outline" className="bg-transparent">
+            영업팀에 문의하기
+          </Button>
+        </a>
+      </div>
+    </div>
+  );
+}

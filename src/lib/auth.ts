@@ -1,0 +1,68 @@
+import { NextAuthOptions, User } from 'next-auth';
+import CredentialsProvider from 'next-auth/providers/credentials';
+import { PrismaAdapter } from '@auth/prisma-adapter';
+import { Adapter } from 'next-auth/adapters';
+import prisma from '@/lib/prisma';
+import bcrypt from 'bcryptjs';
+
+// NextAuth 설정 파일 (route.ts 타입 충돌 방지용 분리)
+export const authOptions: NextAuthOptions = {
+  adapter: PrismaAdapter(prisma) as Adapter,
+  providers: [
+    CredentialsProvider({
+      name: 'Credentials',
+      credentials: {
+        email: { label: 'Email', type: 'text' },
+        password: { label: 'Password', type: 'password' },
+      },
+      async authorize(credentials): Promise<User | null> {
+        if (!credentials?.email || !credentials?.password) return null;
+
+        // DB에서 유저 조회
+        const user = await prisma.user.findUnique({
+          where: { email: credentials.email },
+        });
+
+        if (!user || !user.password) return null;
+
+        // 비밀번호 검증
+        const isPasswordValid = await bcrypt.compare(credentials.password, user.password);
+        if (!isPasswordValid) return null;
+
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+          plan: user.plan,
+        } as User & { role: string; plan: string };
+      },
+    }),
+  ],
+  session: { strategy: 'jwt' },
+  callbacks: {
+    // JWT에 role, plan 저장
+    async jwt({ token, user }) {
+      if (user) {
+        const u = user as User & { role: string; plan: string };
+        token.id = u.id;
+        token.role = u.role;
+        token.plan = u.plan;
+      }
+      return token;
+    },
+    // 세션에 JWT 데이터 반영
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.id = token.id as string;
+        session.user.role = token.role as string;
+        session.user.plan = token.plan as string;
+      }
+      return session;
+    },
+  },
+  pages: {
+    signIn: '/auth/login',
+  },
+  secret: process.env.NEXTAUTH_SECRET,
+};
