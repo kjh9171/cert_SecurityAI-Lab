@@ -13,7 +13,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const navigation = [
     { name: '대시보드', href: '/dashboard', icon: '🏠' },
     { name: '자가진단', href: '/checklist', icon: '📋' },
-    { name: '취약점 스캔', href: '/scan', icon: '🔍' },
+    { name: '서버진단', href: '/scan', icon: '🔍' },
+    { name: '갭 분석', href: '/gap', icon: '📊' },
+    { name: '운영명세서', href: '/manual', icon: '📄' },
     { name: '요금제', href: '/pricing', icon: '💎' },
   ];
 

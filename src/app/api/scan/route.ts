@@ -9,83 +9,64 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
 
-  const { target } = await req.json();
-  if (!target) {
-    return NextResponse.json({ message: '대상을 입력해주세요.' }, { status: 400 });
+  const formData = await req.formData();
+  const file = formData.get('file') as File;
+  if (!file) {
+    return NextResponse.json({ message: '파일이 없습니다.' }, { status: 400 });
   }
 
-  const scan = await prisma.scanHistory.create({
-    data: {
-      userId: session.user.id,
-      target,
-      status: 'PENDING',
-    },
-  });
+  if (!file.name.endsWith('.json')) {
+    return NextResponse.json({ message: 'JSON 파일만 업로드 가능합니다.' }, { status: 400 });
+  }
+
+  const fileBuffer = Buffer.from(await file.arrayBuffer());
+  let scanData: Record<string, unknown>;
 
   try {
-    const apiKey = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
-    if (!apiKey) {
-      throw new Error('API key not configured');
-    }
+    scanData = JSON.parse(fileBuffer.toString('utf-8'));
+  } catch {
+    return NextResponse.json({ message: '올바른 JSON 파일이 아닙니다.' }, { status: 400 });
+  }
 
-    const prompt = `You are a security auditor. Perform a basic security assessment for the target: ${target}.
-Return a JSON response with:
-{
-  "score": number (0-100),
-  "critical": number,
-  "high": number,
-  "medium": number,
-  "low": number,
-  "findings": [{"title": string, "severity": "critical"|"high"|"medium"|"low", "description": string, "recommendation": string}]
-}
-Consider common vulnerabilities, misconfigurations, and security best practices. Be realistic and professional.`;
+  if (!scanData.summary || !scanData.findings) {
+    return NextResponse.json({ message: '올바른 진단 결과 파일이 아닙니다. secuaudit-scan 스크립트로 생성된 파일을 업로드하세요.' }, { status: 400 });
+  }
 
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
-      body: JSON.stringify({
-        contents: [{
-          parts: [{ text: prompt }]
-        }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-        },
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`AI API error: ${response.status}`);
-    }
-
-    const aiData = await response.json();
-    const aiText = aiData.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-    const result = JSON.parse(aiText);
-
-    const updatedScan = await prisma.scanHistory.update({
-      where: { id: scan.id },
+  try {
+    const scanUpload = await prisma.scanUpload.create({
       data: {
-        status: 'COMPLETED',
-        score: result.score || 0,
-        critical: result.critical || 0,
-        high: result.high || 0,
-        medium: result.medium || 0,
-        low: result.low || 0,
-        rawResult: aiText,
+        userId: session.user.id,
+        fileName: file.name,
+        originalName: scanData.target || file.name,
+        status: 'analyzed',
+        score: scanData.summary.score || 0,
+        critical: scanData.summary.critical || 0,
+        high: scanData.summary.high || 0,
+        medium: scanData.summary.medium || 0,
+        low: scanData.summary.low || 0,
+        rawResult: JSON.stringify(scanData),
+        findings: JSON.stringify(scanData.findings),
       },
-    });
-
-    return NextResponse.json({ scan: updatedScan, findings: result.findings || [] });
-  } catch (error) {
-    await prisma.scanHistory.update({
-      where: { id: scan.id },
-      data: { status: 'FAILED' },
     });
 
     return NextResponse.json({
-      message: '스캔 중 오류가 발생했습니다.',
+      scan: {
+        id: scanUpload.id,
+        fileName: scanUpload.fileName,
+        originalName: scanUpload.originalName,
+        status: scanUpload.status,
+        score: scanUpload.score,
+        critical: scanUpload.critical,
+        high: scanUpload.high,
+        medium: scanUpload.medium,
+        low: scanUpload.low,
+        findings: scanData.findings,
+        createdAt: scanUpload.createdAt.toISOString(),
+      },
+    });
+  } catch (error) {
+    return NextResponse.json({
+      message: '업로드 중 오류가 발생했습니다.',
       error: error instanceof Error ? error.message : 'Unknown error',
     }, { status: 500 });
   }
@@ -97,11 +78,25 @@ export async function GET() {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
 
-  const scans = await prisma.scanHistory.findMany({
+  const uploads = await prisma.scanUpload.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: 'desc' },
     take: 20,
   });
+
+  const scans = uploads.map((u) => ({
+    id: u.id,
+    fileName: u.fileName,
+    originalName: u.originalName,
+    status: u.status,
+    score: u.score,
+    critical: u.critical,
+    high: u.high,
+    medium: u.medium,
+    low: u.low,
+    findings: u.findings ? JSON.parse(u.findings) : [],
+    createdAt: u.createdAt.toISOString(),
+  }));
 
   return NextResponse.json({ scans });
 }

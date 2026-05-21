@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 export default withAuth(
   function middleware(req) {
     const { pathname } = req.nextUrl;
-    const { token } = req.nextauth;
+    const token = req.nextauth?.token;
     
     // Protect /admin routes
     if (pathname.startsWith('/admin') && token?.role !== 'ADMIN') {
@@ -20,12 +20,13 @@ export default withAuth(
         if (
           pathname === '/' || 
           pathname.startsWith('/auth') || 
-          pathname.startsWith('/api/auth')
+          pathname.startsWith('/api/auth') ||
+          pathname.startsWith('/pricing')
         ) {
           return true;
         }
         
-        // Require login for everything else (dashboard, checklist, scan, pricing, etc.)
+        // Require login for everything else
         return !!token;
       },
     },
@@ -33,5 +34,5 @@ export default withAuth(
 );
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)'],
 };

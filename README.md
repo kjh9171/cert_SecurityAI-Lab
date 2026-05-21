@@ -130,3 +130,52 @@ http://localhost:3001 에서 확인하세요.
 ## 라이선스
 
 MIT
+
+## Vercel 배포 가이드
+
+### 1. Vercel 프로젝트 연결
+
+GitHub 저장소를 Vercel에 연결하거나 CLI를 사용합니다:
+
+```bash
+npm i -g vercel
+vercel
+```
+
+### 2. 환경 변수 설정
+
+Vercel 대시보드에서 다음 환경 변수를 설정하세요:
+
+| 변수 | 설명 | 예시 |
+|------|------|------|
+| `DATABASE_URL` | PostgreSQL 연결 문자열 (Neon 권장) | `postgresql://...` |
+| `NEXTAUTH_SECRET` | JWT 시크릿 키 | `openssl rand -base64 32` 결과 |
+| `NEXTAUTH_URL` | 배포 URL | `https://your-app.vercel.app` |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Google Gemini API 키 | `AIza...` |
+| `JWT_SECRET` | JWT 시크릿 (NEXTAUTH_SECRET과 동일 가능) | `your-secret` |
+| `CLIENT_URL` | 프론트엔드 URL | `https://your-app.vercel.app` |
+
+### 3. 데이터베이스 마이그레이션
+
+Vercel 배포 후 초기 데이터베이스 설정:
+
+```bash
+# 로컬에서 실행 (DATABASE_URL을 Vercel Postgres URL로 설정)
+npx prisma db push
+npm run seed:admin  # 관리자 계정 생성
+```
+
+### 4. Vercel Postgres 연동 (선택)
+
+Vercel 대시보드에서 Storage > Postgres를 생성하고 연결하면 `POSTGRES_URL` 환경 변수가 자동으로 설정됩니다. `DATABASE_URL`과 동일하게 사용하세요.
+
+### 5. 빌드 설정
+
+`vercel.json`에 이미 최적화된 설정이 포함되어 있습니다:
+- 빌드 명령어: `prisma generate && next build`
+- 리전: 서울 (icn1)
+
+### 주의사항
+
+- `.env` 파일은 git에 커밋하지 마세요
+- 프로덕션에서는 `npx prisma db push` 대신 `npx prisma migrate deploy`를 권장합니다

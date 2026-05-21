@@ -14,13 +14,19 @@ export default async function Dashboard() {
     ? await prisma.checklistAnswer.count({ where: { userId: session.user.id } })
     : 0;
 
-  const scanHistory = session?.user?.id
-    ? await prisma.scanHistory.findMany({
+  const scanUploads = session?.user?.id
+    ? await prisma.scanUpload.findMany({
         where: { userId: session.user.id },
         orderBy: { createdAt: 'desc' },
         take: 5,
       })
     : [];
+
+  const gapAnalyses = session?.user?.id
+    ? await prisma.gapAnalysis.count({
+        where: { userId: session.user.id },
+      })
+    : 0;
 
   const yesCount = session?.user?.id
     ? await prisma.checklistAnswer.count({
@@ -50,12 +56,12 @@ export default async function Dashboard() {
             <Button variant="primary">새 진단 시작</Button>
           </Link>
           <Link href="/scan">
-            <Button variant="secondary">스캔 시작</Button>
+            <Button variant="secondary">서버진단</Button>
           </Link>
         </div>
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <Card className="flex flex-col items-center justify-center py-8">
           <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">
             보안 준수율
@@ -66,7 +72,19 @@ export default async function Dashboard() {
           <p className="mt-4 text-xs text-neutral-textSecondary">체크리스트 기반 준수율</p>
         </Card>
         
-        <Card className="col-span-2">
+        <Card className="text-center">
+          <p className="text-xs text-neutral-textSecondary mb-2">서버진단</p>
+          <p className="text-3xl font-bold text-brand-primary">{scanUploads.length}</p>
+          <p className="text-xs text-neutral-textSecondary mt-1">회 실시</p>
+        </Card>
+
+        <Card className="text-center">
+          <p className="text-xs text-neutral-textSecondary mb-2">갭 분석</p>
+          <p className="text-3xl font-bold text-brand-accent">{gapAnalyses}</p>
+          <p className="text-xs text-neutral-textSecondary mt-1">항목 평가</p>
+        </Card>
+        
+        <Card className="col-span-2 md:col-span-1">
           <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">
             진단 현황
           </h3>
@@ -78,10 +96,6 @@ export default async function Dashboard() {
             <div className="text-center p-4 bg-red-50 rounded-lg flex-1 border border-red-100">
               <Badge level="critical" className="mb-2">미적합</Badge>
               <div className="text-3xl font-bold text-status-critical mt-1">{noCount}</div>
-            </div>
-            <div className="text-center p-4 bg-gray-50 rounded-lg flex-1 border border-gray-100">
-              <Badge level="neutral" className="mb-2">전체</Badge>
-              <div className="text-3xl font-bold text-neutral-textPrimary mt-1">{checklistCount}</div>
             </div>
           </div>
           <ProgressBar progress={complianceRate} label="전체 조치 진행률" />
@@ -104,28 +118,30 @@ export default async function Dashboard() {
       
       <Card>
         <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">
-          최근 스캔 이력
+          최근 서버진단 이력
         </h3>
-        {scanHistory.length > 0 ? (
+        {scanUploads.length > 0 ? (
           <div className="space-y-3">
-            {scanHistory.map((scan) => (
-              <div key={scan.id} className="flex items-center p-3 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors">
-                <span className="text-xl mr-3">🔍</span>
-                <div className="flex-1">
-                  <p className="font-medium text-sm text-neutral-textPrimary">{scan.target}</p>
-                  <p className="text-xs text-neutral-textSecondary mt-0.5">
-                    {new Date(scan.createdAt).toLocaleDateString('ko-KR')} · Score: {scan.score ?? '-'}
-                  </p>
+            {scanUploads.map((scan) => (
+              <Link href="/scan" key={scan.id}>
+                <div className="flex items-center p-3 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer">
+                  <span className="text-xl mr-3">📊</span>
+                  <div className="flex-1">
+                    <p className="font-medium text-sm text-neutral-textPrimary">{scan.originalName}</p>
+                    <p className="text-xs text-neutral-textSecondary mt-0.5">
+                      {new Date(scan.createdAt).toLocaleDateString('ko-KR')} · Score: {scan.score ?? '-'}
+                    </p>
+                  </div>
+                  <Badge level={scan.status === 'analyzed' ? 'low' : scan.status === 'failed' ? 'critical' : 'medium'}>
+                    {scan.status === 'analyzed' ? '분석완료' : scan.status === 'failed' ? '실패' : '대기중'}
+                  </Badge>
                 </div>
-                <Badge level={scan.status === 'COMPLETED' ? 'low' : scan.status === 'FAILED' ? 'critical' : 'medium'}>
-                  {scan.status}
-                </Badge>
-              </div>
+              </Link>
             ))}
           </div>
         ) : (
           <div className="text-center py-8 text-neutral-textSecondary">
-            아직 스캔 이력이 없습니다. 첫 스캔을 시작해보세요!
+            아직 서버진단 이력이 없습니다. 스크립트를 다운로드하여 실행 후 결과 파일을 업로드하세요.
           </div>
         )}
       </Card>

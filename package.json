@@ -7,7 +7,8 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
-    "seed:admin": "npx tsx scripts/seed-admin.ts"
+    "seed:admin": "npx tsx scripts/seed-admin.ts",
+    "seed:compliance": "npx tsx scripts/seed-compliance-items.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.2",

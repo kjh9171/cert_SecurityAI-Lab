@@ -19,12 +19,12 @@ export default function Pricing() {
     },
     {
       name: 'Pro',
-      price: '$69',
+      price: '₩79,000',
       period: '/ 월',
       highlight: true,
       features: [
         { ok: true, text: '체크리스트 전체 (100+ 항목)' },
-        { ok: true, text: 'AI 스캔 월 5회' },
+        { ok: true, text: '서버진단 스크립트 무제한' },
         { ok: true, text: 'ISMS-P 갭 분석 리포트' },
         { ok: true, text: 'PDF 리포트 출력' },
         { ok: true, text: '사용자 최대 3명' },
@@ -39,7 +39,7 @@ export default function Pricing() {
     },
     {
       name: 'Enterprise',
-      price: '$499',
+      price: '₩390,000',
       period: '/ 월',
       highlight: false,
       features: [
