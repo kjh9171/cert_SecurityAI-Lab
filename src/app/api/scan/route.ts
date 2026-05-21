@@ -15,25 +15,36 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: '파일이 없습니다.' }, { status: 400 });
   }
 
-  if (!file.name.endsWith('.json')) {
-    return NextResponse.json({ message: 'JSON 파일만 업로드 가능합니다.' }, { status: 400 });
+  if (!file.name.endsWith('.json') && !file.name.endsWith('.txt')) {
+    return NextResponse.json({ message: 'JSON 또는 TXT 파일만 업로드 가능합니다.' }, { status: 400 });
   }
 
   const fileBuffer = Buffer.from(await file.arrayBuffer());
+  const fileContent = fileBuffer.toString('utf-8');
+  
   let scanData: Record<string, unknown>;
+  let findings: unknown = [];
+  let target = file.name;
+  let score = 0;
+  let critical = 0;
+  let high = 0;
+  let medium = 0;
+  let low = 0;
 
   try {
-    scanData = JSON.parse(fileBuffer.toString('utf-8'));
+    scanData = JSON.parse(fileContent);
+    const summary = scanData.summary as Record<string, unknown> | undefined;
+    findings = scanData.findings || [];
+    target = (scanData.target as string) || file.name;
+    score = (summary?.score as number) || 0;
+    critical = (summary?.critical as number) || 0;
+    high = (summary?.high as number) || 0;
+    medium = (summary?.medium as number) || 0;
+    low = (summary?.low as number) || 0;
   } catch {
-    return NextResponse.json({ message: '올바른 JSON 파일이 아닙니다.' }, { status: 400 });
-  }
-
-  const summary = scanData.summary as Record<string, unknown> | undefined;
-  const findings = scanData.findings;
-  const target = scanData.target as string | undefined;
-
-  if (!summary || !findings) {
-    return NextResponse.json({ message: '올바른 진단 결과 파일이 아닙니다. secuaudit-scan 스크립트로 생성된 파일을 업로드하세요.' }, { status: 400 });
+    // JSON이 아닌 TXT 파일인 경우 텍스트를 그대로 저장
+    scanData = { raw: fileContent };
+    findings = [];
   }
 
   try {
@@ -41,13 +52,13 @@ export async function POST(req: Request) {
       data: {
         userId: session.user.id,
         fileName: file.name,
-        originalName: target || file.name,
+        originalName: target,
         status: 'analyzed',
-        score: (summary.score as number) || 0,
-        critical: (summary.critical as number) || 0,
-        high: (summary.high as number) || 0,
-        medium: (summary.medium as number) || 0,
-        low: (summary.low as number) || 0,
+        score,
+        critical,
+        high,
+        medium,
+        low,
         rawResult: JSON.stringify(scanData),
         findings: JSON.stringify(findings),
       },

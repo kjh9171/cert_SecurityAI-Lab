@@ -53,8 +53,8 @@ export default function Scan() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.name.endsWith('.json')) {
-      setError('JSON 파일만 업로드 가능합니다.');
+    if (!file.name.endsWith('.json') && !file.name.endsWith('.txt')) {
+      setError('JSON 또는 TXT 파일만 업로드 가능합니다.');
       return;
     }
 
@@ -133,13 +133,13 @@ export default function Scan() {
       <Card>
         <h3 className="text-lg font-medium mb-4 text-neutral-textPrimary">2️⃣ 결과 파일 업로드</h3>
         <p className="text-sm text-neutral-textSecondary mb-4">
-          스크립트 실행 후 생성된 <code className="bg-gray-100 px-2 py-0.5 rounded">secuaudit-result-*.json</code> 파일을 업로드하세요.
+          스크립트 실행 후 생성된 <code className="bg-gray-100 px-2 py-0.5 rounded">secuaudit-result-*.txt</code> 또는 <code className="bg-gray-100 px-2 py-0.5 rounded">.json</code> 파일을 업로드하세요.
         </p>
         <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-brand-accent transition-colors">
           <input
             ref={fileInputRef}
             type="file"
-            accept=".json"
+            accept=".json,.txt"
             onChange={handleFileUpload}
             className="hidden"
             id="scan-file-upload"
@@ -147,7 +147,7 @@ export default function Scan() {
           <label htmlFor="scan-file-upload" className="cursor-pointer">
             <div className="text-4xl mb-3">📤</div>
             <p className="text-sm text-neutral-textSecondary mb-2">
-              클릭하여 JSON 파일을 선택하거나 드래그 앤 드롭
+              클릭하여 JSON/TXT 파일을 선택하거나 드래그 앤 드롭
             </p>
             <Button variant="outline" isLoading={uploading} disabled={uploading}>
               파일 업로드

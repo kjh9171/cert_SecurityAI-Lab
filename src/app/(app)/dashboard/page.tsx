@@ -10,35 +10,53 @@ import prisma from '@/lib/prisma';
 export default async function Dashboard() {
   const session = await getServerSession(authOptions);
   
-  const checklistCount = session?.user?.id 
-    ? await prisma.checklistAnswer.count({ where: { userId: session.user.id } })
-    : 0;
+  let checklistCount = 0;
+  let scanCount = 0;
+  let gapCount = 0;
+  let yesCount = 0;
+  let noCount = 0;
+  let scanUploads: any[] = [];
 
-  const scanUploads = session?.user?.id
-    ? await prisma.scanUpload.findMany({
+  if (session?.user?.id) {
+    try {
+      checklistCount = await prisma.checklistAnswer.count({ where: { userId: session.user.id } });
+      yesCount = await prisma.checklistAnswer.count({ where: { userId: session.user.id, answer: 'yes' } });
+      noCount = await prisma.checklistAnswer.count({ where: { userId: session.user.id, answer: 'no' } });
+    } catch {
+      // 테이블이 없으면 0
+    }
+
+    try {
+      scanUploads = await prisma.scanUpload.findMany({
         where: { userId: session.user.id },
         orderBy: { createdAt: 'desc' },
         take: 5,
-      })
-    : [];
+      });
+      scanCount = scanUploads.length;
+    } catch {
+      try {
+        const legacyScans = await prisma.scanHistory.findMany({
+          where: { userId: session.user.id },
+          orderBy: { createdAt: 'desc' },
+          take: 5,
+        });
+        scanUploads = legacyScans.map((s: any) => ({
+          ...s,
+          originalName: s.target,
+          status: s.status === 'COMPLETED' ? 'analyzed' : s.status === 'FAILED' ? 'failed' : 'pending',
+        }));
+        scanCount = legacyScans.length;
+      } catch {
+        // 무시
+      }
+    }
 
-  const gapAnalyses = session?.user?.id
-    ? await prisma.gapAnalysis.count({
-        where: { userId: session.user.id },
-      })
-    : 0;
-
-  const yesCount = session?.user?.id
-    ? await prisma.checklistAnswer.count({
-        where: { userId: session.user.id, answer: 'yes' },
-      })
-    : 0;
-
-  const noCount = session?.user?.id
-    ? await prisma.checklistAnswer.count({
-        where: { userId: session.user.id, answer: 'no' },
-      })
-    : 0;
+    try {
+      gapCount = await prisma.gapAnalysis.count({ where: { userId: session.user.id } });
+    } catch {
+      // 테이블이 없으면 0
+    }
+  }
 
   const complianceRate = checklistCount > 0 ? Math.round((yesCount / checklistCount) * 100) : 0;
 
@@ -53,7 +71,7 @@ export default async function Dashboard() {
         </div>
         <div className="flex gap-2">
           <Link href="/checklist">
-            <Button variant="primary">새 진단 시작</Button>
+            <Button variant="primary">자가진단 시작</Button>
           </Link>
           <Link href="/scan">
             <Button variant="secondary">서버진단</Button>
@@ -67,20 +85,20 @@ export default async function Dashboard() {
             보안 준수율
           </h3>
           <div className="relative w-28 h-28 flex items-center justify-center rounded-full border-8 border-brand-accent bg-brand-accent/10">
-            <span className="text-3xl font-bold text-brand-primary">{complianceRate}</span>
+            <span className="text-3xl font-bold text-brand-primary">{complianceRate}%</span>
           </div>
           <p className="mt-4 text-xs text-neutral-textSecondary">체크리스트 기반 준수율</p>
         </Card>
         
         <Card className="text-center">
           <p className="text-xs text-neutral-textSecondary mb-2">서버진단</p>
-          <p className="text-3xl font-bold text-brand-primary">{scanUploads.length}</p>
+          <p className="text-3xl font-bold text-brand-primary">{scanCount}</p>
           <p className="text-xs text-neutral-textSecondary mt-1">회 실시</p>
         </Card>
 
         <Card className="text-center">
           <p className="text-xs text-neutral-textSecondary mb-2">갭 분석</p>
-          <p className="text-3xl font-bold text-brand-accent">{gapAnalyses}</p>
+          <p className="text-3xl font-bold text-brand-accent">{gapCount}</p>
           <p className="text-xs text-neutral-textSecondary mt-1">항목 평가</p>
         </Card>
         
@@ -103,17 +121,17 @@ export default async function Dashboard() {
       </div>
       
       {session?.user?.plan === 'FREE' && (
-        <div className="bg-gradient-to-r from-brand-primary to-brand-accent rounded-xl p-6 text-white flex justify-between items-center">
-          <div>
-            <h3 className="text-lg font-bold mb-1">Pro 플랜으로 업그레이드하세요</h3>
-            <p className="text-sm text-white/80">AI 자동 스캔, 무제한 체크리스트, ISMS-P 갭 분석 리포트 PDF 출력</p>
-          </div>
-          <Link href="/pricing">
+        <Link href="/pricing">
+          <div className="bg-gradient-to-r from-brand-primary to-brand-accent rounded-xl p-6 text-white flex justify-between items-center cursor-pointer hover:opacity-90 transition-opacity">
+            <div>
+              <h3 className="text-lg font-bold mb-1">Pro 플랜으로 업그레이드하세요</h3>
+              <p className="text-sm text-white/80">무제한 체크리스트, ISMS-P 갭 분석, 서버진단 스크립트</p>
+            </div>
             <Button variant="outline" className="border-white text-white hover:bg-white hover:text-brand-primary shrink-0 ml-4">
               요금제 보기 →
             </Button>
-          </Link>
-        </div>
+          </div>
+        </Link>
       )}
       
       <Card>
@@ -122,18 +140,18 @@ export default async function Dashboard() {
         </h3>
         {scanUploads.length > 0 ? (
           <div className="space-y-3">
-            {scanUploads.map((scan) => (
+            {scanUploads.map((scan: any) => (
               <Link href="/scan" key={scan.id}>
                 <div className="flex items-center p-3 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer">
                   <span className="text-xl mr-3">📊</span>
                   <div className="flex-1">
-                    <p className="font-medium text-sm text-neutral-textPrimary">{scan.originalName}</p>
+                    <p className="font-medium text-sm text-neutral-textPrimary">{scan.originalName || scan.target}</p>
                     <p className="text-xs text-neutral-textSecondary mt-0.5">
                       {new Date(scan.createdAt).toLocaleDateString('ko-KR')} · Score: {scan.score ?? '-'}
                     </p>
                   </div>
-                  <Badge level={scan.status === 'analyzed' ? 'low' : scan.status === 'failed' ? 'critical' : 'medium'}>
-                    {scan.status === 'analyzed' ? '분석완료' : scan.status === 'failed' ? '실패' : '대기중'}
+                  <Badge level={scan.status === 'analyzed' || scan.status === 'COMPLETED' ? 'low' : scan.status === 'failed' || scan.status === 'FAILED' ? 'critical' : 'medium'}>
+                    {scan.status === 'analyzed' || scan.status === 'COMPLETED' ? '분석완료' : scan.status === 'failed' || scan.status === 'FAILED' ? '실패' : '대기중'}
                   </Badge>
                 </div>
               </Link>
@@ -141,7 +159,7 @@ export default async function Dashboard() {
           </div>
         ) : (
           <div className="text-center py-8 text-neutral-textSecondary">
-            아직 서버진단 이력이 없습니다. 스크립트를 다운로드하여 실행 후 결과 파일을 업로드하세요.
+            아직 서버진단 이력이 없습니다.
           </div>
         )}
       </Card>
