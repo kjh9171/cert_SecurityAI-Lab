@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { useSession } from 'next-auth/react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -12,18 +13,28 @@ interface Inquiry {
   answer: string | null;
   createdAt: string;
   updatedAt: string;
+  user?: { name: string | null; email: string | null };
 }
 
 export default function Inquiries() {
+  const { data: session } = useSession();
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [saving, setSaving] = useState(false);
   const [selected, setSelected] = useState<Inquiry | null>(null);
 
-  useEffect(() => { loadInquiries(); }, []);
+  useEffect(() => {
+    if (session?.user) {
+      setName(session.user.name || '');
+      setEmail(session.user.email || '');
+    }
+    loadInquiries();
+  }, [session]);
 
   const loadInquiries = async () => {
     setLoading(true);
@@ -38,13 +49,13 @@ export default function Inquiries() {
   };
 
   const handleSubmit = async () => {
-    if (!title.trim() || !content.trim()) return;
+    if (!name.trim() || !email.trim() || !title.trim() || !content.trim()) return;
     setSaving(true);
     try {
       const res = await fetch('/api/inquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, content }),
+        body: JSON.stringify({ name, email, title, content }),
       });
       if (res.ok) {
         setTitle('');
@@ -137,12 +148,20 @@ export default function Inquiries() {
             <h3 className="text-lg font-bold text-brand-primary">문의하기</h3>
             <div className="space-y-3">
               <div>
+                <label className="block text-sm font-medium text-neutral-textSecondary mb-1">이름</label>
+                <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" placeholder="홍길동" required />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-neutral-textSecondary mb-1">이메일</label>
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" placeholder="example@company.com" required />
+              </div>
+              <div>
                 <label className="block text-sm font-medium text-neutral-textSecondary mb-1">제목</label>
-                <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" placeholder="문의 제목" />
+                <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" placeholder="문의 제목" required />
               </div>
               <div>
                 <label className="block text-sm font-medium text-neutral-textSecondary mb-1">내용</label>
-                <textarea value={content} onChange={(e) => setContent(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" rows={5} placeholder="문의 내용을 자세히 작성해주세요." />
+                <textarea value={content} onChange={(e) => setContent(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" rows={5} placeholder="문의 내용을 자세히 작성해주세요." required />
               </div>
             </div>
             <div className="flex gap-2 pt-2">

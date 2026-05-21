@@ -6,13 +6,12 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 
 const SCRIPT_MAP: Record<string, { file: string; contentType: string }> = {
-  SERVER: { file: 'secuaudit-scan.sh', contentType: 'text/x-sh' },
-  NETWORK: { file: 'secuaudit-scan.sh', contentType: 'text/x-sh' },
-  DATABASE: { file: 'secuaudit-scan.sh', contentType: 'text/x-sh' },
-  WEB: { file: 'secuaudit-scan.sh', contentType: 'text/x-sh' },
-  CLOUD: { file: 'secuaudit-scan.sh', contentType: 'text/x-sh' },
-  ENDPOINT: { file: 'secuaudit-scan.sh', contentType: 'text/x-sh' },
-  python: { file: 'secuaudit-scan.py', contentType: 'text/x-python' },
+  SERVER: { file: 'secuaudit-server.sh', contentType: 'text/x-sh' },
+  NETWORK: { file: 'secuaudit-network.sh', contentType: 'text/x-sh' },
+  DATABASE: { file: 'secuaudit-database.sh', contentType: 'text/x-sh' },
+  WEB: { file: 'secuaudit-web.sh', contentType: 'text/x-sh' },
+  CLOUD: { file: 'secuaudit-cloud.sh', contentType: 'text/x-sh' },
+  ENDPOINT: { file: 'secuaudit-endpoint.sh', contentType: 'text/x-sh' },
 };
 
 export async function GET(req: Request) {

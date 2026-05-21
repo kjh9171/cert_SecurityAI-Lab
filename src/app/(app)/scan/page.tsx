@@ -29,12 +29,12 @@ interface ScanResult {
 }
 
 const SCRIPTS: Record<string, { label: string; file: string; items: number }> = {
-  SERVER: { label: 'Linux Server', file: 'certlab_linux_audit_v2.3.sh', items: 647 },
-  NETWORK: { label: 'Network Device', file: 'certlab_network_audit_v1.5.sh', items: 203 },
-  DATABASE: { label: 'Database', file: 'certlab_db_audit_v1.2.sh', items: 312 },
-  WEB: { label: 'Web Server', file: 'certlab_web_audit_v1.8.sh', items: 421 },
-  CLOUD: { label: 'Cloud', file: 'certlab_cloud_audit_v1.0.sh', items: 289 },
-  ENDPOINT: { label: 'Endpoint', file: 'certlab_endpoint_audit_v1.1.sh', items: 156 },
+  SERVER: { label: 'Linux Server', file: 'secuaudit-server.sh', items: 647 },
+  NETWORK: { label: 'Network Device', file: 'secuaudit-network.sh', items: 203 },
+  DATABASE: { label: 'Database', file: 'secuaudit-database.sh', items: 312 },
+  WEB: { label: 'Web Server', file: 'secuaudit-web.sh', items: 421 },
+  CLOUD: { label: 'Cloud', file: 'secuaudit-cloud.sh', items: 289 },
+  ENDPOINT: { label: 'Endpoint', file: 'secuaudit-endpoint.sh', items: 156 },
 };
 
 const STEPS = ['자산 선택', '스크립트 다운로드', '결과 업로드', 'AI 분석', '보고서'];
@@ -255,7 +255,25 @@ export default function Scan() {
           <p className="text-sm text-neutral-textSecondary mb-4">
             스크립트 실행 후 생성된 결과 파일을 업로드하세요.
           </p>
-          <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-brand-accent transition-colors">
+          <div
+            className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-brand-accent transition-colors cursor-pointer"
+            onClick={() => fileInputRef.current?.click()}
+            onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            onDrop={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const file = e.dataTransfer.files[0];
+              if (file) {
+                const input = fileInputRef.current;
+                if (input) {
+                  const dt = new DataTransfer();
+                  dt.items.add(file);
+                  input.files = dt.files;
+                  input.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+              }
+            }}
+          >
             <input
               ref={fileInputRef}
               type="file"
@@ -264,15 +282,13 @@ export default function Scan() {
               className="hidden"
               id="scan-file-upload"
             />
-            <label htmlFor="scan-file-upload" className="cursor-pointer">
-              <div className="text-4xl mb-3">📤</div>
-              <p className="text-sm text-neutral-textSecondary mb-2">
-                클릭하여 JSON/TXT 파일 선택
-              </p>
-              <Button variant="outline" isLoading={uploading} disabled={uploading}>
-                파일 업로드
-              </Button>
-            </label>
+            <div className="text-4xl mb-3">📤</div>
+            <p className="text-sm text-neutral-textSecondary mb-2">
+              클릭하거나 파일을 드래그하여 JSON/TXT 파일 선택
+            </p>
+            <Button variant="outline" isLoading={uploading} disabled={uploading}>
+              파일 업로드
+            </Button>
           </div>
           {error && <div className="mt-4 text-sm text-red-600 bg-red-50 p-3 rounded-lg">❌ {error}</div>}
           {success && <div className="mt-4 text-sm text-green-600 bg-green-50 p-3 rounded-lg">{success}</div>}

@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
 
-  const { title, content } = await req.json();
+  const { title, content, name, email } = await req.json();
   if (!title || !content) {
     return NextResponse.json({ message: '제목과 내용 필요' }, { status: 400 });
   }
@@ -46,8 +46,9 @@ export async function POST(req: Request) {
 
   if (botToken && chatId) {
     try {
-      const user = await prisma.user.findUnique({ where: { id: session.user.id } });
-      const text = `📬 신규 문의사항\n\n👤 ${user?.name || '사용자'} (${user?.email})\n📝 제목: ${title}\n📄 내용: ${content.substring(0, 500)}`;
+      const senderName = name || session.user.name || '사용자';
+      const senderEmail = email || session.user.email || '이메일없음';
+      const text = `📬 신규 문의사항\n\n👤 ${senderName} (${senderEmail})\n📝 제목: ${title}\n📄 내용: ${content.substring(0, 500)}`;
       
       await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
         method: 'POST',

@@ -36,7 +36,7 @@ export default async function Pricing() {
         { ok: true, text: '진단 및 분석 무제한' },
         { ok: true, text: 'AI 분석 무제한' },
         { ok: true, text: '보고서 서비스 (PDF)' },
-        { ok: true, text: '사용자 최대 3명' },
+        { ok: true, text: 'ISMS-P Gap 분석' },
         { ok: false, text: '전문가 컨설팅' },
       ],
       cta: {
@@ -48,8 +48,8 @@ export default async function Pricing() {
     },
     {
       name: 'Enterprise',
-      price: '$400',
-      wonPrice: `₩${Math.round(400 * EXCHANGE_RATE).toLocaleString()}`,
+      price: '$499',
+      wonPrice: `₩${Math.round(499 * EXCHANGE_RATE).toLocaleString()}`,
       period: '/ 월',
       highlight: false,
       features: [

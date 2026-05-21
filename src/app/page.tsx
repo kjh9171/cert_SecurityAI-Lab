@@ -13,10 +13,10 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen bg-neutral-bg">
+    <div className="min-h-screen bg-neutral-bg flex flex-col">
       <Navbar />
       
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1">
         {/* 히어로 섹션 */}
         <div className="text-center py-24">
           <div className="inline-flex items-center px-4 py-2 rounded-full bg-brand-accent/10 text-brand-accent font-semibold text-sm mb-6 border border-brand-accent/20">
@@ -36,7 +36,7 @@ export default function Home() {
                 무료로 시작하기 →
               </Button>
             </Link>
-            <Link href="/pricing">
+            <Link href="/pricing-comparison">
               <Button variant="outline" className="text-lg h-14 px-10 bg-white shadow-sm">
                 요금제 보기
               </Button>
@@ -104,7 +104,7 @@ export default function Home() {
                 무료 가입
               </Button>
             </Link>
-            <Link href="/pricing">
+            <Link href="/pricing-comparison">
               <Button className="bg-white text-brand-primary hover:bg-gray-100 text-lg h-14 px-10 shadow-lg">
                 요금제 비교
               </Button>
@@ -112,6 +112,36 @@ export default function Home() {
           </div>
         </div>
       </main>
+
+      {/* 푸터 */}
+      <footer className="bg-white border-t border-gray-200 mt-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="text-center md:text-left">
+              <p className="text-sm font-bold text-brand-primary">CERT SecuAudit</p>
+              <p className="text-xs text-neutral-textSecondary mt-1">
+                KISA 기반 AI 보안 자동 진단 플랫폼
+              </p>
+            </div>
+            <div className="flex gap-6 text-xs text-neutral-textSecondary">
+              <Link href="/pricing-comparison" className="hover:text-brand-accent transition">
+                요금제
+              </Link>
+              <Link href="/terms" className="hover:text-brand-accent transition">
+                이용약관
+              </Link>
+              <Link href="/privacy" className="hover:text-brand-accent transition">
+                개인정보처리방침
+              </Link>
+            </div>
+          </div>
+          <div className="mt-6 pt-4 border-t border-gray-100 text-center">
+            <p className="text-xs text-gray-400">
+              © 2026 CERT SecuAudit. All rights reserved.
+            </p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

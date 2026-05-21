@@ -10,103 +10,180 @@ interface User {
   email: string | null;
   role: string;
   plan: string;
+  company: string | null;
+  phone: string | null;
   createdAt: string;
-  updatedAt: string;
-  _count: {
-    scanHistories: number;
-    checklistAnswers: number;
-    gapAnalyses: number;
-    scanUploads: number;
-    operationManuals: number;
-  };
+  _count: { assets: number; scanUploads: number; checklistAnswers: number; gapAnalyses: number; operationManuals: number; inquiries: number; reports: number };
+}
+
+interface ScanRecord {
+  id: string;
+  fileName: string;
+  status: string;
+  score: number | null;
+  createdAt: string;
+  user: { name: string | null; email: string | null };
+  asset: { name: string; type: string } | null;
+}
+
+interface InquiryRecord {
+  id: string;
+  title: string;
+  content: string;
+  status: string;
+  answer: string | null;
+  createdAt: string;
+  user: { name: string | null; email: string | null };
+}
+
+interface NoticeRecord {
+  id: string;
+  title: string;
+  content: string;
+  type: string;
+  pinned: boolean;
+  createdAt: string;
+}
+
+interface ManualRecord {
+  id: string;
+  title: string;
+  domain: string | null;
+  area: string | null;
+  status: string;
+  createdAt: string;
+  user: { name: string | null; email: string | null };
+}
+
+interface AssetRecord {
+  id: string;
+  name: string;
+  type: string;
+  address: string;
+  status: string;
+  createdAt: string;
+  user: { name: string | null; email: string | null };
 }
 
 interface Stats {
-  totalUsers: number;
-  freeUsers: number;
-  proUsers: number;
-  enterpriseUsers: number;
-  totalScans: number;
-  totalChecklists: number;
-  totalGapAnalyses: number;
+  totalUsers: number; freeUsers: number; proUsers: number; enterpriseUsers: number;
+  totalScans: number; totalChecklists: number; totalGapAnalyses: number;
+  totalInquiries: number; pendingInquiries: number; totalNotices: number; totalManuals: number; totalReports: number;
   mrr: number;
 }
 
+const TABS = [
+  { id: 'users', label: '회원 관리' },
+  { id: 'scans', label: '서버진단 관리' },
+  { id: 'inquiries', label: '문의사항 관리' },
+  { id: 'notices', label: '공지사항 관리' },
+  { id: 'manuals', label: '운영명세서' },
+  { id: 'assets', label: '자산 관리' },
+];
+
 export default function AdminPage() {
+  const [activeTab, setActiveTab] = useState('users');
   const [users, setUsers] = useState<User[]>([]);
+  const [scans, setScans] = useState<ScanRecord[]>([]);
+  const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
+  const [notices, setNotices] = useState<NoticeRecord[]>([]);
+  const [manuals, setManuals] = useState<ManualRecord[]>([]);
+  const [assets, setAssets] = useState<AssetRecord[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
   const [editingUser, setEditingUser] = useState<string | null>(null);
   const [editPlan, setEditPlan] = useState('');
   const [editRole, setEditRole] = useState('');
   const [saving, setSaving] = useState(false);
+  const [showNoticeForm, setShowNoticeForm] = useState(false);
+  const [noticeTitle, setNoticeTitle] = useState('');
+  const [noticeContent, setNoticeContent] = useState('');
+  const [noticePinned, setNoticePinned] = useState(false);
+  const [editingInquiry, setEditingInquiry] = useState<string | null>(null);
+  const [inquiryAnswer, setInquiryAnswer] = useState('');
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  useEffect(() => { loadData(); }, [activeTab]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadData = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/admin');
+      const res = await fetch(`/api/admin?tab=${activeTab}`);
       if (res.ok) {
         const data = await res.json();
-        setUsers(data.users);
         setStats(data.stats);
+        if (data.users) setUsers(data.users);
+        if (data.scans) setScans(data.scans);
+        if (data.inquiries) setInquiries(data.inquiries);
+        if (data.notices) setNotices(data.notices);
+        if (data.manuals) setManuals(data.manuals);
+        if (data.assets) setAssets(data.assets);
       }
-    } catch {
-      // silently fail
-    }
+    } catch { /* ignore */ }
     setLoading(false);
   };
 
-  const handleEdit = (user: User) => {
-    setEditingUser(user.id);
-    setEditPlan(user.plan);
-    setEditRole(user.role);
-  };
-
-  const handleSave = async (userId: string) => {
+  const handleSaveUser = async (userId: string) => {
     setSaving(true);
     try {
       const res = await fetch('/api/admin', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId,
-          plan: editPlan,
-          role: editRole,
-        }),
+        body: JSON.stringify({ action: 'updateUser', userId, plan: editPlan, role: editRole }),
       });
-      if (res.ok) {
-        setEditingUser(null);
-        loadData();
-      }
-    } catch {
-      // silently fail
-    }
+      if (res.ok) { setEditingUser(null); loadData(); }
+    } catch { /* ignore */ }
     setSaving(false);
   };
 
-  const handleDelete = async (userId: string) => {
-    if (!confirm('정말 이 사용자를 삭제하시겠습니까? 모든 데이터가 삭제됩니다.')) return;
+  const handleDeleteUser = async (userId: string) => {
+    if (!confirm('정말 이 사용자를 삭제하시겠습니까?')) return;
     try {
       const res = await fetch(`/api/admin?userId=${userId}`, { method: 'DELETE' });
-      if (res.ok) {
-        loadData();
-      }
-    } catch {
-      // silently fail
-    }
+      if (res.ok) loadData();
+    } catch { /* ignore */ }
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <p className="text-neutral-textSecondary">로딩 중...</p>
-      </div>
-    );
-  }
+  const handleCreateNotice = async () => {
+    if (!noticeTitle.trim() || !noticeContent.trim()) return;
+    try {
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'createNotice', title: noticeTitle, content: noticeContent, pinned: noticePinned }),
+      });
+      if (res.ok) { setNoticeTitle(''); setNoticeContent(''); setNoticePinned(false); setShowNoticeForm(false); loadData(); }
+    } catch { /* ignore */ }
+  };
+
+  const handleDeleteNotice = async (noticeId: string) => {
+    if (!confirm('정말 이 공지사항을 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/admin?noticeId=${noticeId}`, { method: 'DELETE' });
+      if (res.ok) loadData();
+    } catch { /* ignore */ }
+  };
+
+  const handleAnswerInquiry = async (inquiryId: string) => {
+    if (!inquiryAnswer.trim()) return;
+    try {
+      const res = await fetch('/api/admin', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'updateInquiry', id: inquiryId, answer: inquiryAnswer, status: 'ANSWERED' }),
+      });
+      if (res.ok) { setEditingInquiry(null); setInquiryAnswer(''); loadData(); }
+    } catch { /* ignore */ }
+  };
+
+  const handleDeleteInquiry = async (inquiryId: string) => {
+    if (!confirm('정말 이 문의사항을 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/admin?inquiryId=${inquiryId}`, { method: 'DELETE' });
+      if (res.ok) loadData();
+    } catch { /* ignore */ }
+  };
+
+  if (loading) return <div className="flex items-center justify-center h-64"><p className="text-neutral-textSecondary">로딩 중...</p></div>;
 
   return (
     <div className="space-y-6">
@@ -114,144 +191,253 @@ export default function AdminPage() {
 
       {/* 통계 */}
       {stats && (
-        <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Card className="text-center">
-              <p className="text-xs text-neutral-textSecondary mb-1">전체 회원</p>
-              <p className="text-3xl font-bold text-brand-primary">{stats.totalUsers}</p>
-            </Card>
-            <Card className="text-center">
-              <p className="text-xs text-neutral-textSecondary mb-1">Pro 구독자</p>
-              <p className="text-3xl font-bold text-brand-accent">{stats.proUsers}</p>
-            </Card>
-            <Card className="text-center">
-              <p className="text-xs text-neutral-textSecondary mb-1">Enterprise 구독자</p>
-              <p className="text-3xl font-bold text-brand-primary">{stats.enterpriseUsers}</p>
-            </Card>
-            <Card className="text-center">
-              <p className="text-xs text-neutral-textSecondary mb-1">월간 수익 (MRR)</p>
-              <p className="text-3xl font-bold text-status-low">₩{stats.mrr.toLocaleString()}</p>
-            </Card>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Card className="text-center">
-              <p className="text-xs text-neutral-textSecondary mb-1">총 스캔</p>
-              <p className="text-2xl font-bold text-neutral-textPrimary">{stats.totalScans}</p>
-            </Card>
-            <Card className="text-center">
-              <p className="text-xs text-neutral-textSecondary mb-1">총 체크리스트</p>
-              <p className="text-2xl font-bold text-neutral-textPrimary">{stats.totalChecklists}</p>
-            </Card>
-            <Card className="text-center">
-              <p className="text-xs text-neutral-textSecondary mb-1">갭 분석</p>
-              <p className="text-2xl font-bold text-neutral-textPrimary">{stats.totalGapAnalyses}</p>
-            </Card>
-            <Card className="text-center">
-              <p className="text-xs text-neutral-textSecondary mb-1">Free 사용자</p>
-              <p className="text-2xl font-bold text-neutral-textSecondary">{stats.freeUsers}</p>
-            </Card>
-          </div>
-        </>
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          <Card className="text-center p-3"><p className="text-[10px] text-neutral-textSecondary mb-1">전체 회원</p><p className="text-2xl font-bold text-brand-primary">{stats.totalUsers}</p></Card>
+          <Card className="text-center p-3"><p className="text-[10px] text-neutral-textSecondary mb-1">Pro</p><p className="text-2xl font-bold text-brand-accent">{stats.proUsers}</p></Card>
+          <Card className="text-center p-3"><p className="text-[10px] text-neutral-textSecondary mb-1">Enterprise</p><p className="text-2xl font-bold text-brand-primary">{stats.enterpriseUsers}</p></Card>
+          <Card className="text-center p-3"><p className="text-[10px] text-neutral-textSecondary mb-1">MRR</p><p className="text-lg font-bold text-status-low">₩{stats.mrr.toLocaleString()}</p></Card>
+          <Card className="text-center p-3"><p className="text-[10px] text-neutral-textSecondary mb-1">진단</p><p className="text-2xl font-bold text-neutral-textPrimary">{stats.totalScans}</p></Card>
+          <Card className="text-center p-3"><p className="text-[10px] text-neutral-textSecondary mb-1">문의(대기)</p><p className="text-2xl font-bold text-amber-500">{stats.pendingInquiries}</p></Card>
+        </div>
       )}
 
-      {/* 사용자 목록 */}
-      <Card>
-        <h3 className="text-lg font-medium mb-4 text-neutral-textSecondary">전체 회원 목록</h3>
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-sm text-left">
-            <thead className="text-xs text-neutral-textSecondary uppercase bg-gray-50 border-b">
-              <tr>
-                <th className="px-4 py-3">이름</th>
-                <th className="px-4 py-3">이메일</th>
-                <th className="px-4 py-3">권한</th>
-                <th className="px-4 py-3">플랜</th>
-                <th className="px-4 py-3">활동</th>
-                <th className="px-4 py-3">가입일</th>
-                <th className="px-4 py-3">관리</th>
-              </tr>
-            </thead>
-            <tbody>
-              {users.map((user) => (
-                <tr key={user.id} className="bg-white border-b hover:bg-gray-50 transition-colors">
-                  <td className="px-4 py-3 font-medium text-neutral-textPrimary">{user.name || '-'}</td>
-                  <td className="px-4 py-3 text-neutral-textSecondary">{user.email}</td>
-                  <td className="px-4 py-3">
-                    {editingUser === user.id ? (
-                      <select
-                        value={editRole}
-                        onChange={(e) => setEditRole(e.target.value)}
-                        className="border border-gray-300 rounded px-2 py-1 text-xs"
-                      >
-                        <option value="USER">USER</option>
-                        <option value="ADMIN">ADMIN</option>
-                      </select>
-                    ) : (
-                      <Badge level={user.role === 'ADMIN' ? 'critical' : 'neutral'}>
-                        {user.role}
-                      </Badge>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    {editingUser === user.id ? (
-                      <select
-                        value={editPlan}
-                        onChange={(e) => setEditPlan(e.target.value)}
-                        className="border border-gray-300 rounded px-2 py-1 text-xs"
-                      >
-                        <option value="FREE">FREE</option>
-                        <option value="PRO">PRO</option>
-                        <option value="ENTERPRISE">ENTERPRISE</option>
-                      </select>
-                    ) : (
-                      <Badge level={
-                        user.plan === 'ENTERPRISE' ? 'high' :
-                        user.plan === 'PRO' ? 'medium' : 'low'
-                      }>
-                        {user.plan}
-                      </Badge>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-neutral-textSecondary">
-                    <div>스캔: {user._count.scanHistories}</div>
-                    <div>체크: {user._count.checklistAnswers}</div>
-                    <div>갭: {user._count.gapAnalyses}</div>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-neutral-textSecondary">
-                    {new Date(user.createdAt).toLocaleDateString('ko-KR')}
-                  </td>
-                  <td className="px-4 py-3">
-                    {editingUser === user.id ? (
-                      <div className="flex gap-1">
-                        <Button variant="primary" className="text-xs py-1 h-auto px-2" isLoading={saving} onClick={() => handleSave(user.id)}>
-                          저장
-                        </Button>
-                        <Button variant="outline" className="text-xs py-1 h-auto px-2" onClick={() => setEditingUser(null)}>
-                          취소
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="flex gap-1">
-                        <Button variant="outline" className="text-xs py-1 h-auto px-2" onClick={() => handleEdit(user)}>
-                          수정
-                        </Button>
-                        <Button variant="outline" className="text-xs py-1 h-auto px-2 text-red-600 border-red-200 hover:bg-red-50" onClick={() => handleDelete(user.id)}>
-                          삭제
-                        </Button>
-                      </div>
-                    )}
-                  </td>
+      {/* 탭 */}
+      <div className="flex gap-2 border-b border-gray-200 pb-2 overflow-x-auto">
+        {TABS.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition ${activeTab === tab.id ? 'bg-brand-accent text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* 회원 관리 */}
+      {activeTab === 'users' && (
+        <Card>
+          <h3 className="text-sm font-bold mb-4 text-neutral-textSecondary">전체 회원 목록 ({users.length}명)</h3>
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-xs text-left">
+              <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
+                <tr>
+                  <th className="px-3 py-2">이름</th><th className="px-3 py-2">이메일</th><th className="px-3 py-2">권한</th>
+                  <th className="px-3 py-2">플랜</th><th className="px-3 py-2">자산</th><th className="px-3 py-2">진단</th>
+                  <th className="px-3 py-2">가입일</th><th className="px-3 py-2">관리</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          {users.length === 0 && (
-            <div className="text-center py-12 text-neutral-textSecondary">
-              가입된 회원이 없습니다.
-            </div>
-          )}
+              </thead>
+              <tbody>
+                {users.map((user) => (
+                  <tr key={user.id} className="bg-white border-b hover:bg-gray-50">
+                    <td className="px-3 py-2 font-medium">{user.name || '-'}</td>
+                    <td className="px-3 py-2 text-neutral-textSecondary">{user.email}</td>
+                    <td className="px-3 py-2">
+                      {editingUser === user.id ? (
+                        <select value={editRole} onChange={(e) => setEditRole(e.target.value)} className="border rounded px-1 py-0.5 text-[10px]">
+                          <option value="USER">USER</option><option value="ADMIN">ADMIN</option>
+                        </select>
+                      ) : <Badge level={user.role === 'ADMIN' ? 'critical' : 'neutral'}>{user.role}</Badge>}
+                    </td>
+                    <td className="px-3 py-2">
+                      {editingUser === user.id ? (
+                        <select value={editPlan} onChange={(e) => setEditPlan(e.target.value)} className="border rounded px-1 py-0.5 text-[10px]">
+                          <option value="FREE">FREE</option><option value="PRO">PRO</option><option value="ENTERPRISE">ENTERPRISE</option>
+                        </select>
+                      ) : <Badge level={user.plan === 'ENTERPRISE' ? 'high' : user.plan === 'PRO' ? 'medium' : 'low'}>{user.plan}</Badge>}
+                    </td>
+                    <td className="px-3 py-2">{user._count.assets}</td>
+                    <td className="px-3 py-2">{user._count.scanUploads}</td>
+                    <td className="px-3 py-2">{new Date(user.createdAt).toLocaleDateString('ko-KR')}</td>
+                    <td className="px-3 py-2">
+                      {editingUser === user.id ? (
+                        <div className="flex gap-1">
+                          <Button variant="primary" className="text-[10px] py-0.5 h-auto px-1" isLoading={saving} onClick={() => handleSaveUser(user.id)}>저장</Button>
+                          <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => setEditingUser(null)}>취소</Button>
+                        </div>
+                      ) : (
+                        <div className="flex gap-1">
+                          <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => { setEditingUser(user.id); setEditPlan(user.plan); setEditRole(user.role); }}>수정</Button>
+                          <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteUser(user.id)}>삭제</Button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {users.length === 0 && <div className="text-center py-8 text-neutral-textSecondary">가입된 회원이 없습니다.</div>}
+          </div>
+        </Card>
+      )}
+
+      {/* 서버진단 관리 */}
+      {activeTab === 'scans' && (
+        <Card>
+          <h3 className="text-sm font-bold mb-4 text-neutral-textSecondary">서버진단 이력 ({scans.length}건)</h3>
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-xs text-left">
+              <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
+                <tr><th className="px-3 py-2">파일</th><th className="px-3 py-2">사용자</th><th className="px-3 py-2">자산</th><th className="px-3 py-2">점수</th><th className="px-3 py-2">상태</th><th className="px-3 py-2">날짜</th></tr>
+              </thead>
+              <tbody>
+                {scans.map((scan) => (
+                  <tr key={scan.id} className="bg-white border-b hover:bg-gray-50">
+                    <td className="px-3 py-2 font-mono text-[10px]">{scan.fileName}</td>
+                    <td className="px-3 py-2">{scan.user.name || scan.user.email}</td>
+                    <td className="px-3 py-2">{scan.asset?.name || '-'}</td>
+                    <td className="px-3 py-2 font-bold">{scan.score !== null ? `${scan.score}점` : '-'}</td>
+                    <td className="px-3 py-2"><Badge level={scan.status === 'analyzed' ? 'low' : 'medium'}>{scan.status}</Badge></td>
+                    <td className="px-3 py-2">{new Date(scan.createdAt).toLocaleDateString('ko-KR')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {scans.length === 0 && <div className="text-center py-8 text-neutral-textSecondary">진단 이력이 없습니다.</div>}
+          </div>
+        </Card>
+      )}
+
+      {/* 문의사항 관리 */}
+      {activeTab === 'inquiries' && (
+        <div className="space-y-3">
+          {inquiries.map((inq) => (
+            <Card key={inq.id}>
+              <div className="flex justify-between items-start">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <Badge level={inq.status === 'ANSWERED' ? 'low' : inq.status === 'CLOSED' ? 'neutral' : 'medium'}>
+                      {inq.status === 'ANSWERED' ? '답변완료' : inq.status === 'CLOSED' ? '종료' : '대기중'}
+                    </Badge>
+                    <span className="text-xs font-bold">{inq.title}</span>
+                  </div>
+                  <p className="text-[10px] text-neutral-textSecondary">
+                    {inq.user.name || '사용자'} ({inq.user.email}) · {new Date(inq.createdAt).toLocaleDateString('ko-KR')}
+                  </p>
+                  <p className="text-xs text-neutral-textPrimary mt-2 whitespace-pre-wrap">{inq.content}</p>
+                  {inq.answer && (
+                    <div className="mt-3 bg-blue-50 border border-blue-200 rounded p-3">
+                      <p className="text-[10px] font-bold text-blue-800 mb-1">답변</p>
+                      <p className="text-xs text-blue-700 whitespace-pre-wrap">{inq.answer}</p>
+                    </div>
+                  )}
+                </div>
+                <div className="flex gap-1 shrink-0">
+                  {inq.status === 'PENDING' && (
+                    <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => setEditingInquiry(inq.id)}>답변</Button>
+                  )}
+                  <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteInquiry(inq.id)}>삭제</Button>
+                </div>
+              </div>
+              {editingInquiry === inq.id && (
+                <div className="mt-3 pt-3 border-t space-y-2">
+                  <textarea value={inquiryAnswer} onChange={(e) => setInquiryAnswer(e.target.value)} className="w-full border rounded-lg p-2 text-xs" rows={3} placeholder="답변 내용을 입력하세요." />
+                  <div className="flex gap-2">
+                    <Button variant="primary" className="text-xs py-1 h-auto" onClick={() => handleAnswerInquiry(inq.id)}>답변 제출</Button>
+                    <Button variant="outline" className="text-xs py-1 h-auto" onClick={() => { setEditingInquiry(null); setInquiryAnswer(''); }}>취소</Button>
+                  </div>
+                </div>
+              )}
+            </Card>
+          ))}
+          {inquiries.length === 0 && <Card className="text-center py-8 text-neutral-textSecondary">문의사항이 없습니다.</Card>}
         </div>
-      </Card>
+      )}
+
+      {/* 공지사항 관리 */}
+      {activeTab === 'notices' && (
+        <div className="space-y-3">
+          <div className="flex justify-between items-center">
+            <h3 className="text-sm font-bold text-neutral-textSecondary">공지사항 목록 ({notices.length}건)</h3>
+            <Button variant="primary" className="text-xs py-1 h-auto" onClick={() => setShowNoticeForm(true)}>+ 공지 작성</Button>
+          </div>
+          {showNoticeForm && (
+            <Card>
+              <div className="space-y-3">
+                <input type="text" value={noticeTitle} onChange={(e) => setNoticeTitle(e.target.value)} className="w-full border rounded-lg p-2 text-sm" placeholder="공지 제목" />
+                <textarea value={noticeContent} onChange={(e) => setNoticeContent(e.target.value)} className="w-full border rounded-lg p-2 text-sm" rows={4} placeholder="공지 내용" />
+                <div className="flex items-center gap-2">
+                  <input type="checkbox" checked={noticePinned} onChange={(e) => setNoticePinned(e.target.checked)} id="pin-notice" />
+                  <label htmlFor="pin-notice" className="text-xs">상단 고정</label>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="primary" className="text-xs py-1 h-auto" onClick={handleCreateNotice}>게시</Button>
+                  <Button variant="outline" className="text-xs py-1 h-auto" onClick={() => setShowNoticeForm(false)}>취소</Button>
+                </div>
+              </div>
+            </Card>
+          )}
+          {notices.map((notice) => (
+            <Card key={notice.id}>
+              <div className="flex justify-between items-start">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    {notice.pinned && <span className="text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded font-bold">고정</span>}
+                    <span className="text-xs font-bold">{notice.title}</span>
+                  </div>
+                  <p className="text-[10px] text-neutral-textSecondary">{new Date(notice.createdAt).toLocaleDateString('ko-KR')}</p>
+                </div>
+                <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteNotice(notice.id)}>삭제</Button>
+              </div>
+            </Card>
+          ))}
+          {notices.length === 0 && <Card className="text-center py-8 text-neutral-textSecondary">공지사항이 없습니다.</Card>}
+        </div>
+      )}
+
+      {/* 운영명세서 */}
+      {activeTab === 'manuals' && (
+        <Card>
+          <h3 className="text-sm font-bold mb-4 text-neutral-textSecondary">운영명세서 목록 ({manuals.length}건)</h3>
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-xs text-left">
+              <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
+                <tr><th className="px-3 py-2">제목</th><th className="px-3 py-2">도메인</th><th className="px-3 py-2">영역</th><th className="px-3 py-2">작성자</th><th className="px-3 py-2">상태</th><th className="px-3 py-2">작성일</th></tr>
+              </thead>
+              <tbody>
+                {manuals.map((m) => (
+                  <tr key={m.id} className="bg-white border-b hover:bg-gray-50">
+                    <td className="px-3 py-2 font-medium">{m.title}</td>
+                    <td className="px-3 py-2">{m.domain || '-'}</td>
+                    <td className="px-3 py-2">{m.area || '-'}</td>
+                    <td className="px-3 py-2">{m.user.name || m.user.email}</td>
+                    <td className="px-3 py-2"><Badge level={m.status === 'published' ? 'low' : 'medium'}>{m.status}</Badge></td>
+                    <td className="px-3 py-2">{new Date(m.createdAt).toLocaleDateString('ko-KR')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {manuals.length === 0 && <div className="text-center py-8 text-neutral-textSecondary">운영명세서가 없습니다.</div>}
+          </div>
+        </Card>
+      )}
+
+      {/* 자산 관리 */}
+      {activeTab === 'assets' && (
+        <Card>
+          <h3 className="text-sm font-bold mb-4 text-neutral-textSecondary">전체 자산 목록 ({assets.length}건)</h3>
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-xs text-left">
+              <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
+                <tr><th className="px-3 py-2">자산명</th><th className="px-3 py-2">유형</th><th className="px-3 py-2">주소</th><th className="px-3 py-2">소유자</th><th className="px-3 py-2">상태</th><th className="px-3 py-2">등록일</th></tr>
+              </thead>
+              <tbody>
+                {assets.map((a) => (
+                  <tr key={a.id} className="bg-white border-b hover:bg-gray-50">
+                    <td className="px-3 py-2 font-medium">{a.name}</td>
+                    <td className="px-3 py-2"><Badge level="neutral">{a.type}</Badge></td>
+                    <td className="px-3 py-2 font-mono text-[10px]">{a.address}</td>
+                    <td className="px-3 py-2">{a.user.name || a.user.email}</td>
+                    <td className="px-3 py-2"><Badge level={a.status === 'active' ? 'low' : 'neutral'}>{a.status}</Badge></td>
+                    <td className="px-3 py-2">{new Date(a.createdAt).toLocaleDateString('ko-KR')}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {assets.length === 0 && <div className="text-center py-8 text-neutral-textSecondary">등록된 자산이 없습니다.</div>}
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

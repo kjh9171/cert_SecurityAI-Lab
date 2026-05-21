@@ -89,7 +89,7 @@ export default function Register() {
         </form>
         
         <p className="text-xs text-neutral-textSecondary text-center mt-4">
-          가입 시 <span className="underline cursor-pointer">이용약관</span> 및 <span className="underline cursor-pointer">개인정보처리방침</span>에 동의합니다.
+          가입 시 <Link href="/terms" className="underline hover:text-brand-accent">이용약관</Link> 및 <Link href="/privacy" className="underline hover:text-brand-accent">개인정보처리방침</Link>에 동의합니다.
         </p>
 
         <div className="mt-4 text-center text-sm text-neutral-textSecondary">
