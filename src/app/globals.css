@@ -7,3 +7,17 @@
 body {
   font-family: 'Pretendard', sans-serif;
 }
+
+@media print {
+  .print\\:hidden {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .bg-brand-primary {
+    background: white !important;
+    color: black !important;
+  }
+}

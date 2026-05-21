@@ -16,6 +16,8 @@ interface Inquiry {
   createdAt: string;
   updatedAt: string;
   user?: { name: string | null; email: string | null };
+  guestName?: string | null;
+  guestEmail?: string | null;
 }
 
 export default function PublicInquiry() {
@@ -29,13 +31,12 @@ export default function PublicInquiry() {
   const [content, setContent] = useState('');
   const [saving, setSaving] = useState(false);
   const [selected, setSelected] = useState<Inquiry | null>(null);
-  const [emailCheckResult, setEmailCheckResult] = useState<'registered' | 'unregistered' | null>(null);
   const [successMessage, setSuccessMessage] = useState('');
 
   useEffect(() => {
     if (session?.user) {
-      setName(session.user.name || '');
-      setEmail(session.user.email || '');
+      window.location.href = '/inquiry';
+      return;
     }
     loadInquiries();
   }, [session]);
@@ -50,20 +51,6 @@ export default function PublicInquiry() {
       }
     } catch { /* ignore */ }
     setLoading(false);
-  };
-
-  const checkEmail = async (emailToCheck: string) => {
-    if (!emailToCheck || !emailToCheck.includes('@')) {
-      setEmailCheckResult(null);
-      return;
-    }
-    try {
-      const res = await fetch(`/api/auth/check-email?email=${encodeURIComponent(emailToCheck)}`);
-      if (res.ok) {
-        const data = await res.json();
-        setEmailCheckResult(data.exists ? 'registered' : 'unregistered');
-      }
-    } catch { /* ignore */ }
   };
 
   const handleSubmit = async () => {
@@ -98,6 +85,10 @@ export default function PublicInquiry() {
       default: return <Badge level="medium">대기중</Badge>;
     }
   };
+
+  if (session?.user) {
+    return null;
+  }
 
   if (selected) {
     return (
@@ -147,24 +138,6 @@ export default function PublicInquiry() {
           </div>
         )}
 
-        {!session?.user && (
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-start gap-3">
-            <span className="text-xl">💡</span>
-            <div>
-              <p className="text-sm font-bold text-blue-800">로그인하지 않았습니다</p>
-              <p className="text-xs text-blue-600 mt-1">
-                로그인하지 않아도 문의할 수 있습니다. 이름과 이메일을 입력해 주세요.
-                {emailCheckResult === 'unregistered' && (
-                  <span className="block mt-1 text-amber-600">⚠️ 회원가입하지 않은 이메일입니다. 문의 접수 후 답변은 이메일로 받아보실 수 있습니다.</span>
-                )}
-                {emailCheckResult === 'registered' && (
-                  <span className="block mt-1 text-green-600">✅ 가입된 이메일입니다. 로그인하시면 문의 내역을 확인할 수 있습니다.</span>
-                )}
-              </p>
-            </div>
-          </div>
-        )}
-
         {loading ? (
           <div className="text-center py-12 text-neutral-textSecondary">로딩 중...</div>
         ) : inquiries.length > 0 ? (
@@ -210,21 +183,11 @@ export default function PublicInquiry() {
                   <input 
                     type="email" 
                     value={email} 
-                    onChange={(e) => { setEmail(e.target.value); checkEmail(e.target.value); }} 
-                    className={`w-full border rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent ${
-                      emailCheckResult === 'unregistered' ? 'border-amber-400 bg-amber-50' : 
-                      emailCheckResult === 'registered' ? 'border-green-400 bg-green-50' : 
-                      'border-gray-300'
-                    }`} 
+                    onChange={(e) => setEmail(e.target.value)} 
+                    className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" 
                     placeholder="example@company.com" 
                     required 
                   />
-                  {emailCheckResult === 'unregistered' && (
-                    <p className="text-xs text-amber-600 mt-1">⚠️ 회원가입하지 않은 이메일입니다</p>
-                  )}
-                  {emailCheckResult === 'registered' && (
-                    <p className="text-xs text-green-600 mt-1">✅ 가입된 이메일입니다</p>
-                  )}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-neutral-textSecondary mb-1">제목</label>
@@ -243,14 +206,12 @@ export default function PublicInquiry() {
           </div>
         )}
 
-        {!session?.user && (
-          <div className="text-center pt-8">
-            <p className="text-sm text-neutral-textSecondary mb-2">이미 가입하셨나요?</p>
-            <Link href="/auth/login" className="text-sm text-brand-accent hover:underline font-medium">
-              로그인하기 →
-            </Link>
-          </div>
-        )}
+        <div className="text-center pt-8">
+          <p className="text-sm text-neutral-textSecondary mb-2">이미 가입하셨나요?</p>
+          <Link href="/auth/login" className="text-sm text-brand-accent hover:underline font-medium">
+            로그인하기 →
+          </Link>
+        </div>
       </main>
     </div>
   );

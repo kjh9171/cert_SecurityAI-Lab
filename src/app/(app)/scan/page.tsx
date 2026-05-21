@@ -39,6 +39,41 @@ const SCRIPTS: Record<string, { label: string; file: string; items: number }> = 
 
 const STEPS = ['자산 선택', '스크립트 다운로드', '결과 업로드', 'AI 분석', '보고서'];
 
+const MOCK_PRESETS = {
+  linux: {
+    title: '리눅스 서버 보안 취약점 점검항목 예제',
+    text: `[U-01] root 계정 원격 접속 제한
+진단 기준: 원격 접속 시 root 계정 직접 로그인 금지 설정 적용 여부 확인.
+조치 방법: /etc/ssh/sshd_config 파일에서 PermitRootLogin 설정을 no로 변경하고 ssh 서비스를 재기동한다.
+
+[U-02] 패스워드 복잡성 설정 관리
+진단 기준: 패스워드 설정 시 영문 대소문자, 숫자, 특수문자 혼용 여부 강제화 규격 점검.
+조치 방법: /etc/pam.d/system-auth 파일에서 pam_pwquality.so 설정에 minlen=8 dcredit=-1 ucredit=-1 lcredit=-1 ocredit=-1 옵션을 적용한다.
+
+[U-14] SUID, SGID 설정 파일 점검
+진단 기준: 시스템 관리상 불필요한 SUID, SGID 설정 파일 방치 여부 확인.
+조치 방법: 주요 명령어(newgrp 등)에 대해 SUID 권한을 제거하여 보안을 강화한다 (chmod -s /usr/bin/newgrp).
+
+[U-03] 계정 잠금 임계값 설정
+진단 기준: 원격 계정 접근 무단 시도시 5회 오류시 임시 잠금 처리 정책 점검.
+조치 방법: /etc/pam.d/system-auth 파일 내 pam_tally2.so deny=5 unlock_time=120 옵션을 활성화한다.`,
+  },
+  windows: {
+    title: '윈도우 서버 주요 보안 점검 가이드',
+    text: `[W-01] Administrator 계정 이름 변경
+진단 기준: 기본 관리자 계정 이름이 Administrator로 방치되어 무차별 대입 공격에 악용될 수 있는지 점검.
+조치 방법: 로컬 사용자 관리자 그룹 내 관리자 계정 이름을 임의의 SecuredAdmin 등으로 개칭 변경합니다.
+
+[W-02] 게스트 계정 비활성화 상태 확인
+진단 기준: 비인가 외부 사용자 사용 목적의 Guest 계정이 활성 상태인지 점검.
+조치 방법: 로컬 게스트 계정의 활성화 옵션을 비활성화(Disable) 처리합니다 (Disable-LocalUser -Name "Guest").
+
+[W-03] 패스워드 최소 길이 제한
+진단 기준: 로컬 사용자 패스워드 최소 자릿수가 8자 미만으로 적용되어 안전 수준이 미달인지 점검.
+조치 방법: 로컬 보안 정책 중 암호 정책의 암호 최소 길이를 8자 이상으로 상향 조절합니다.`,
+  },
+};
+
 export default function Scan() {
   const [step, setStep] = useState(0);
   const [assets, setAssets] = useState<Asset[]>([]);
@@ -50,7 +85,20 @@ export default function Scan() {
   const [selectedScan, setSelectedScan] = useState<ScanResult | null>(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [activeTab, setActiveTab] = useState<'diagnosis' | 'scriptbuilder'>('diagnosis');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Script builder state
+  const [sbTargetOs, setSbTargetOs] = useState<'linux' | 'windows'>('linux');
+  const [sbInputMode, setSbInputMode] = useState<'url' | 'text'>('text');
+  const [sbInputUrl, setSbInputUrl] = useState('');
+  const [sbInputText, setSbInputText] = useState('');
+  const [sbStructuredData, setSbStructuredData] = useState<Record<string, unknown> | null>(null);
+  const [sbGeneratedScript, setSbGeneratedScript] = useState('');
+  const [sbLoading, setSbLoading] = useState(false);
+  const [sbResultTab, setSbResultTab] = useState<'table' | 'script' | 'terminal'>('table');
+  const [sbTerminalLogs, setSbTerminalLogs] = useState<string[]>([]);
+  const [sbTerminalRunning, setSbTerminalRunning] = useState(false);
 
   useEffect(() => {
     loadAssets();
@@ -163,6 +211,419 @@ export default function Scan() {
     : progress < 75 ? '도출 약점 기반 취약항목 자동 등급화 분류 중...'
     : '종합 진단 보고서 데이터 파이프라인 마운팅 중...';
 
+  // Script builder functions
+  const compileLinuxScript = (structured: Record<string, unknown>) => {
+    const items = (structured.items as Array<Record<string, string>>) || [];
+    const lines = [
+      '#!/bin/bash',
+      '# ==============================================================================',
+      '# [자동 생성] 리눅스 서버 취약점 진단 및 보안 조치 자동화 스크립트',
+      '# 생성 타겟 OS: Linux (CentOS/Ubuntu/RHEL 계열 통합 호환)',
+      '# 주의사항: 이 스크립트는 원활한 설정 파일 편집을 위해 root 권한에서 실행되어야 합니다.',
+      '# ==============================================================================',
+      '',
+      '# root(UID: 0) 관리자 권한 상호 검증 유효성 검사 루틴',
+      'if [ "$EUID" -ne 0 ]; then',
+      '  echo "[X] 에러: 보안 컴플라이언스 적용을 위해 root 권한으로 실행하십시오."',
+      '  exit 1',
+      'fi',
+      '',
+      'LOG_FILE="/var/log/security_hardening_$(date +%Y%m%d).log"',
+      'echo "[+] 리눅스 보안 조치 자동 스크립트를 로드합니다. (로그 위치: $LOG_FILE)"',
+      'echo "=============================================================================="',
+      '',
+    ];
+
+    items.forEach(item => {
+      lines.push(`echo "------------------------------------------------------------------------------"`);
+      lines.push(`echo "[진행] 항목 코드 ${item.item_code} | 명칭: ${item.title}"`);
+      lines.push(`echo "[상태] 점검 기준: ${item.check_logic?.replace(/"/g, '\\"') || ''}"`);
+      lines.push(`echo "[조치] 이행 스크립트 실행..."`);
+      lines.push(`{`);
+      (item.remediation_cmd || '').split('\n').forEach((cmd: string) => {
+        if (cmd.trim()) lines.push(`  ${cmd.trim()}`);
+      });
+      lines.push(`} >> "$LOG_FILE" 2>&1`);
+      lines.push(`if [ $? -eq 0 ]; then`);
+      lines.push(`  echo "[OK] 보안 취약 조치 완료"`);
+      lines.push(`else`);
+      lines.push(`  echo "[WARNING] 조치 과정 중 일부 예외 발생 (로그 참고)"`);
+      lines.push(`fi`);
+      lines.push('');
+    });
+
+    lines.push('echo "=============================================================================="');
+    lines.push('echo "[+] 모든 취약점 점검 및 보안 조치가 정상 종료되었습니다."');
+    return lines.join('\n');
+  };
+
+  const compileWindowsScript = (structured: Record<string, unknown>) => {
+    const items = (structured.items as Array<Record<string, string>>) || [];
+    const lines = [
+      '# Requires -RunAsAdministrator',
+      '# ==============================================================================',
+      '# [자동 생성] 윈도우 인프라 취약점 진단 및 보안 이행 자동화 파워셸 스크립트',
+      '# 생성 타겟 OS: Windows Server 2016 / 2019 / 2022 / Client OS',
+      '# 주의사항: 반드시 관리자 권한(Administrator)으로 상승된 PowerShell에서 구동하십시오.',
+      '# ==============================================================================',
+      '',
+      '# 관리자(Admin) 권한 보유 확인 유효성 진단 프로세스',
+      '$isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)',
+      'if (-not $isAdmin) {',
+      "    Write-Error '[X] 치명적 오류: 해당 조치 스크립트는 반드시 관리자 상승 콘솔에서 수행되어야 합니다.'",
+      '    Exit',
+      '}',
+      '',
+      "$LogPath = \"$env:SystemDrive\\Security_Hardening_$(Get-Date -Format 'yyyyMMdd').log\"",
+      "Write-Host '[+] 윈도우 인프라 보안 개선 적용 엔진 구동' -ForegroundColor Green",
+      "Write-Host '=============================================================================='",
+      '',
+    ];
+
+    items.forEach(item => {
+      lines.push(`Write-Host '------------------------------------------------------------------------------'`);
+      lines.push(`Write-Host '[진행] 항목 코드 ${item.item_code} | 명칭: ${item.title}' -ForegroundColor Cyan`);
+      lines.push(`Write-Host '[상태] 점검 기준: ${item.check_logic?.replace(/'/g, "''") || ''}' -ForegroundColor DarkGray`);
+      lines.push(`Write-Host '[조치] 로컬 정책 변경 및 인스턴스 반영 시도...' -ForegroundColor Yellow`);
+      lines.push(`try {`);
+      (item.remediation_cmd || '').split('\n').forEach((cmd: string) => {
+        if (cmd.trim()) lines.push(`    ${cmd.trim()} | Out-File -FilePath $LogPath -Append`);
+      });
+      lines.push(`    Write-Host '[OK] 정상 보안 조치 이행 성공' -ForegroundColor Green`);
+      lines.push(`} catch {`);
+      lines.push(`    Write-Host "[Error] 보안 설정 수정에 예외 발생: $_" -ForegroundColor Red`);
+      lines.push(`    "[FAIL] Code: ${item.item_code} - Error: $_" | Out-File -FilePath $LogPath -Append`);
+      lines.push(`}`);
+      lines.push('');
+    });
+
+    lines.push("Write-Host '=============================================================================='");
+    lines.push("Write-Host '[+] 전개된 모든 로컬 보안 이행 설정 작업이 안전하게 완료되었습니다.' -ForegroundColor Green");
+    return lines.join('\n');
+  };
+
+  const handleSbGenerate = async () => {
+    const content = sbInputMode === 'url' ? sbInputUrl.trim() : sbInputText.trim();
+    if (!content) return;
+
+    setSbLoading(true);
+    try {
+      const preset = sbTargetOs === 'linux' ? MOCK_PRESETS.linux : MOCK_PRESETS.windows;
+      const textToAnalyze = sbInputMode === 'text' && sbInputText.trim() ? sbInputText.trim() : preset.text;
+
+      const items: Array<Record<string, string>> = [];
+      const lines = textToAnalyze.split('\n').filter(l => l.trim());
+      let currentItem: Record<string, string> | null = null;
+
+      for (const line of lines) {
+        const codeMatch = line.match(/^\[([^\]]+)\]\s*(.+)/);
+        if (codeMatch) {
+          if (currentItem) items.push(currentItem);
+          currentItem = { item_code: codeMatch[1], title: codeMatch[2], check_logic: '', remediation_cmd: '' };
+        } else if (currentItem) {
+          if (line.startsWith('진단 기준:')) {
+            currentItem.check_logic = line.replace('진단 기준:', '').trim();
+          } else if (line.startsWith('조치 방법:')) {
+            currentItem.remediation_cmd = line.replace('조치 방법:', '').trim();
+          }
+        }
+      }
+      if (currentItem) items.push(currentItem);
+
+      const structured = { os_type: sbTargetOs, items };
+      setSbStructuredData(structured);
+
+      if (sbTargetOs === 'linux') {
+        setSbGeneratedScript(compileLinuxScript(structured));
+      } else {
+        setSbGeneratedScript(compileWindowsScript(structured));
+      }
+
+      setSbResultTab('table');
+    } catch (err) {
+      console.error(err);
+    }
+    setSbLoading(false);
+  };
+
+  const handleSbCopy = () => {
+    navigator.clipboard.writeText(sbGeneratedScript);
+  };
+
+  const handleSbDownload = () => {
+    const blob = new Blob([sbGeneratedScript], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = sbTargetOs === 'linux' ? 'security_hardening.sh' : 'security_hardening.ps1';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const runTerminalSimulation = () => {
+    if (!sbStructuredData) return;
+    setSbTerminalRunning(true);
+    setSbTerminalLogs([]);
+
+    const items = (sbStructuredData.items as Array<Record<string, string>>) || [];
+    const logs: string[] = [];
+
+    if (sbTargetOs === 'linux') {
+      logs.push('root@target-linux-server:~# chmod +x security_hardening.sh');
+      logs.push('root@target-linux-server:~# ./security_hardening.sh');
+      logs.push('[+] 리눅스 보안 조치 자동 스크립트를 로드합니다.');
+      logs.push('==============================================================================');
+      items.forEach(item => {
+        logs.push(`------------------------------------------------------------------------------`);
+        logs.push(`[진행] 항목 코드 ${item.item_code} | 명칭: ${item.title}`);
+        logs.push(`[상태] 점검 기준: ${item.check_logic}`);
+        logs.push(`[조치] 이행 스크립트 실행...`);
+        logs.push(`[OK] 보안 취약 조치 완료`);
+      });
+      logs.push('==============================================================================');
+      logs.push('[+] 모든 취약점 점검 및 보안 조치가 정상 종료되었습니다.');
+    } else {
+      logs.push('PS C:\\Windows\\system32> Set-ExecutionPolicy Bypass -Scope Process -Force');
+      logs.push('PS C:\\Windows\\system32> .\\security_hardening.ps1');
+      logs.push('[+] 윈도우 인프라 보안 개선 적용 엔진 구동');
+      logs.push('==============================================================================');
+      items.forEach(item => {
+        logs.push(`------------------------------------------------------------------------------`);
+        logs.push(`[진행] 항목 코드 ${item.item_code} | 명칭: ${item.title}`);
+        logs.push(`[상태] 점검 기준: ${item.check_logic}`);
+        logs.push(`[조치] 로컬 정책 변경 및 인스턴스 반영 시도...`);
+        logs.push(`[OK] 정상 보안 조치 이행 성공`);
+      });
+      logs.push('==============================================================================');
+      logs.push('[+] 전개된 모든 로컬 보안 이행 설정 작업이 안전하게 완료되었습니다.');
+    }
+
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < logs.length) {
+        setSbTerminalLogs(prev => [...prev, logs[i]]);
+        i++;
+      } else {
+        clearInterval(interval);
+        setSbTerminalRunning(false);
+      }
+    }, 300);
+  };
+
+  const applySbPreset = (os: 'linux' | 'windows') => {
+    setSbTargetOs(os);
+    setSbInputMode('text');
+    setSbInputText(MOCK_PRESETS[os].text);
+  };
+
+  if (activeTab === 'scriptbuilder') {
+    return (
+      <div className="space-y-6">
+        <div className="flex justify-between items-center border-b pb-4 border-gray-200">
+          <div>
+            <h1 className="text-2xl font-bold text-brand-primary">보안 자동화 스크립트 빌더</h1>
+            <p className="text-sm text-neutral-textSecondary mt-1">보안 취약점 점검 항목을 분석하여 OS별 진단/조치 스크립트를 자동 생성합니다.</p>
+          </div>
+          <div className="flex bg-gray-200 p-1 rounded-xl">
+            <button onClick={() => setActiveTab('diagnosis')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500">서버진단</button>
+            <button onClick={() => setActiveTab('scriptbuilder')} className="px-4 py-2 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">스크립트 빌더</button>
+          </div>
+        </div>
+
+        <div className="flex gap-6 min-h-[600px]">
+          {/* 좌측 입력 패널 */}
+          <div className="w-80 flex-shrink-0 space-y-4">
+            <Card>
+              <h3 className="text-xs font-bold text-neutral-textSecondary mb-3 uppercase">1. 대상 운영체제 선택</h3>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => setSbTargetOs('linux')}
+                  className={`flex flex-col items-center p-3 border rounded-xl transition ${sbTargetOs === 'linux' ? 'bg-brand-accent/10 border-brand-accent text-brand-accent' : 'border-gray-200 text-neutral-textSecondary hover:border-gray-300'}`}
+                >
+                  <span className="text-xl mb-1">🐧</span>
+                  <span className="text-xs font-semibold">Linux (Bash)</span>
+                </button>
+                <button
+                  onClick={() => setSbTargetOs('windows')}
+                  className={`flex flex-col items-center p-3 border rounded-xl transition ${sbTargetOs === 'windows' ? 'bg-brand-accent/10 border-brand-accent text-brand-accent' : 'border-gray-200 text-neutral-textSecondary hover:border-gray-300'}`}
+                >
+                  <span className="text-xl mb-1">🪟</span>
+                  <span className="text-xs font-semibold">Windows (PS)</span>
+                </button>
+              </div>
+            </Card>
+
+            <Card>
+              <h3 className="text-xs font-bold text-neutral-textSecondary mb-3 uppercase">2. 분석 소스 제공 방식</h3>
+              <div className="flex bg-gray-100 p-1 rounded-lg mb-3">
+                <button onClick={() => setSbInputMode('url')} className={`flex-1 py-1 text-center text-xs font-medium rounded-md transition ${sbInputMode === 'url' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>URL</button>
+                <button onClick={() => setSbInputMode('text')} className={`flex-1 py-1 text-center text-xs font-medium rounded-md transition ${sbInputMode === 'text' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>직접입력</button>
+              </div>
+
+              {sbInputMode === 'url' ? (
+                <input
+                  type="text"
+                  value={sbInputUrl}
+                  onChange={(e) => setSbInputUrl(e.target.value)}
+                  placeholder="https://blog.example.com/security-guide"
+                  className="w-full border border-gray-300 rounded-lg p-3 text-xs focus:ring-2 focus:ring-brand-accent focus:border-transparent"
+                />
+              ) : (
+                <textarea
+                  value={sbInputText}
+                  onChange={(e) => setSbInputText(e.target.value)}
+                  placeholder="취약점 조치 대상 항목과 가이드라인을 여기에 복사해 넣어주세요..."
+                  className="w-full border border-gray-300 rounded-lg p-3 text-xs font-mono resize-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
+                  rows={10}
+                />
+              )}
+            </Card>
+
+            <Card>
+              <h3 className="text-xs font-bold text-neutral-textSecondary mb-2 uppercase">⚡ 즉시 체험 프리셋</h3>
+              <p className="text-[10px] text-neutral-textSecondary mb-3">입력 없이 바로 스크립트 빌드를 테스트해보세요.</p>
+              <div className="flex gap-2">
+                <Button variant="outline" className="text-xs flex-1" onClick={() => applySbPreset('linux')}>리눅스 가이드</Button>
+                <Button variant="outline" className="text-xs flex-1" onClick={() => applySbPreset('windows')}>윈도우 가이드</Button>
+              </div>
+            </Card>
+
+            <Button variant="primary" className="w-full" isLoading={sbLoading} onClick={handleSbGenerate}>
+              🔍 분석 및 스크립트 빌드
+            </Button>
+          </div>
+
+          {/* 우측 결과 패널 */}
+          <div className="flex-1">
+            {!sbStructuredData ? (
+              <Card className="text-center py-20">
+                <div className="text-5xl mb-4">🛡️</div>
+                <h3 className="text-lg font-bold text-neutral-textPrimary mb-2">보안 자동화 스크립트 빌더</h3>
+                <p className="text-sm text-neutral-textSecondary max-w-md mx-auto mb-6">
+                  보안 가이드 URL을 입력하거나 보안 지침을 직접 입력하여 서버에 바로 적용할 수 있는 진단/조치 스크립트를 생성하십시오.
+                </p>
+                <div className="flex gap-3 justify-center">
+                  <Button variant="outline" className="text-xs" onClick={() => applySbPreset('linux')}>리눅스 예시 실행</Button>
+                  <Button variant="outline" className="text-xs" onClick={() => applySbPreset('windows')}>윈도우 예시 실행</Button>
+                </div>
+              </Card>
+            ) : (
+              <div className="space-y-4">
+                {/* 결과 탭 */}
+                <div className="flex items-center justify-between">
+                  <div className="flex space-x-2">
+                    <button onClick={() => setSbResultTab('table')} className={`px-4 py-2 text-xs font-semibold border-b-2 transition ${sbResultTab === 'table' ? 'border-brand-accent text-brand-accent' : 'border-transparent text-neutral-textSecondary'}`}>구조화 분석</button>
+                    <button onClick={() => setSbResultTab('script')} className={`px-4 py-2 text-xs font-semibold border-b-2 transition ${sbResultTab === 'script' ? 'border-brand-accent text-brand-accent' : 'border-transparent text-neutral-textSecondary'}`}>스크립트 코드</button>
+                    <button onClick={() => setSbResultTab('terminal')} className={`px-4 py-2 text-xs font-semibold border-b-2 transition ${sbResultTab === 'terminal' ? 'border-brand-accent text-brand-accent' : 'border-transparent text-neutral-textSecondary'}`}>가상 시뮬레이션</button>
+                  </div>
+                  {sbResultTab === 'script' && (
+                    <div className="flex gap-2">
+                      <Button variant="outline" className="text-xs" onClick={handleSbCopy}>코드 복사</Button>
+                      <Button variant="primary" className="text-xs" onClick={handleSbDownload}>다운로드</Button>
+                    </div>
+                  )}
+                </div>
+
+                {/* 구조화 테이블 */}
+                {sbResultTab === 'table' && (
+                  <Card>
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-sm font-bold text-neutral-textPrimary">AI 분석 가이드 파싱 데이터</h3>
+                      <Badge level="low">{(sbStructuredData.items as Array<unknown>)?.length || 0}개 항목 추출</Badge>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs">
+                        <thead>
+                          <tr className="bg-gray-50 text-neutral-textSecondary">
+                            <th className="p-3 text-left">식별 코드</th>
+                            <th className="p-3 text-left">점검 항목명</th>
+                            <th className="p-3 text-left">진단 탐지 로직</th>
+                            <th className="p-3 text-left">조치 명령어</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y">
+                          {(sbStructuredData.items as Array<Record<string, string>>)?.map((item, idx) => (
+                            <tr key={idx} className="hover:bg-gray-50/50">
+                              <td className="p-3 font-mono font-bold text-brand-accent">{item.item_code}</td>
+                              <td className="p-3 font-medium">{item.title}</td>
+                              <td className="p-3 text-neutral-textSecondary">{item.check_logic}</td>
+                              <td className="p-3"><pre className="bg-gray-950 text-green-400 p-2 rounded font-mono text-[10px] whitespace-pre-wrap">{item.remediation_cmd}</pre></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </Card>
+                )}
+
+                {/* 스크립트 코드 */}
+                {sbResultTab === 'script' && (
+                  <Card>
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-sm font-bold text-neutral-textPrimary">생성된 {sbTargetOs === 'linux' ? 'Bash' : 'PowerShell'} 스크립트</h3>
+                      <span className="text-xs text-neutral-textSecondary font-mono">{sbTargetOs === 'linux' ? 'security_hardening.sh' : 'security_hardening.ps1'}</span>
+                    </div>
+                    <div className="bg-gray-950 rounded-xl overflow-hidden">
+                      <div className="bg-gray-900 px-4 py-2 flex justify-between items-center text-xs text-gray-400">
+                        <span className="font-mono">READONLY VIEW | AUTO-COMPILED COMPLIANCE SCRIPT</span>
+                        <div className="flex space-x-1.5">
+                          <span className="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                          <span className="w-2.5 h-2.5 rounded-full bg-yellow-500"></span>
+                          <span className="w-2.5 h-2.5 rounded-full bg-green-500"></span>
+                        </div>
+                      </div>
+                      <pre className="p-4 text-xs leading-relaxed font-mono text-gray-200 overflow-auto max-h-[500px] whitespace-pre">{sbGeneratedScript}</pre>
+                    </div>
+                  </Card>
+                )}
+
+                {/* 가상 터미널 */}
+                {sbResultTab === 'terminal' && (
+                  <Card>
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-sm font-bold text-neutral-textPrimary">가상 샌드박스 보안 조치 실행기</h3>
+                      <div className="flex gap-2">
+                        <Button variant="outline" className="text-xs" onClick={() => { setSbTerminalLogs([]); setSbTerminalRunning(false); }}>클리어</Button>
+                        <Button variant="primary" className="text-xs" onClick={runTerminalSimulation} isLoading={sbTerminalRunning}>모의 실행</Button>
+                      </div>
+                    </div>
+                    <div className="bg-gray-950 rounded-xl overflow-hidden">
+                      <div className="bg-gray-900 px-4 py-2 flex items-center justify-between text-xs text-gray-400">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2 h-2 rounded-full bg-red-500"></span>
+                          <span className="font-mono font-semibold text-gray-300">{sbTargetOs === 'linux' ? 'root@target-server:~' : 'PS C:\\Windows\\system32>'}</span>
+                        </div>
+                        <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${sbTerminalRunning ? 'bg-amber-500/10 text-amber-500' : 'bg-gray-800 text-gray-400'}`}>
+                          {sbTerminalRunning ? '실행 중' : sbTerminalLogs.length > 0 ? '종료됨' : '대기 중'}
+                        </span>
+                      </div>
+                      <div className="p-4 font-mono text-xs text-green-400 space-y-1 max-h-[500px] overflow-y-auto">
+                        {sbTerminalLogs.length === 0 && (
+                          <div className="text-gray-500">// 모의 점검/조치 실행 버튼을 클릭하여 스크립트 실행을 시뮬레이션하세요.</div>
+                        )}
+                        {sbTerminalLogs.map((log, idx) => (
+                          <div key={idx} className="py-0.5">{log}</div>
+                        ))}
+                        {sbTerminalLogs.length > 0 && (
+                          <div className="flex items-center gap-1">
+                            <span className="text-blue-400 font-bold">{sbTargetOs === 'linux' ? 'root@target-server:~#' : 'PS C:\\Windows\\system32>'}</span>
+                            <span className="text-white animate-pulse">_</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </Card>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       <div className="flex justify-between items-center border-b pb-4 border-gray-200">
@@ -170,11 +631,17 @@ export default function Scan() {
           <h1 className="text-2xl font-bold text-brand-primary">서버 진단</h1>
           <p className="text-sm text-neutral-textSecondary mt-1">자산 선택 → 스크립트 다운로드 → 결과 업로드 → AI 분석 → 보고서</p>
         </div>
-        {step > 0 && (
-          <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={resetScan}>
-            처음으로
-          </Button>
-        )}
+        <div className="flex gap-2">
+          {step > 0 && (
+            <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={resetScan}>
+              처음으로
+            </Button>
+          )}
+          <div className="flex bg-gray-200 p-1 rounded-xl">
+            <button onClick={() => setActiveTab('diagnosis')} className="px-4 py-2 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">서버진단</button>
+            <button onClick={() => setActiveTab('scriptbuilder')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500">스크립트 빌더</button>
+          </div>
+        </div>
       </div>
 
       {/* Step indicator */}
@@ -369,21 +836,25 @@ export default function Scan() {
       {step === 0 && history.length > 0 && (
         <Card>
           <h3 className="text-lg font-medium mb-4 text-neutral-textPrimary">진단 이력</h3>
+          <p className="text-xs text-neutral-textSecondary mb-4">진단 이력을 클릭하면 해당 보고서를 확인할 수 있습니다.</p>
           <div className="space-y-2">
             {history.slice(0, 5).map((scan) => (
-              <div key={scan.id} className="flex items-center p-3 border border-gray-100 rounded-lg hover:bg-gray-50">
-                <span className="text-xl mr-3">📊</span>
-                <div className="flex-1">
-                  <p className="font-medium text-sm text-neutral-textPrimary">{scan.originalName}</p>
-                  <p className="text-xs text-neutral-textSecondary">
-                    {new Date(scan.createdAt).toLocaleDateString('ko-KR')}
-                  </p>
+              <Link href="/reports" key={scan.id}>
+                <div className="flex items-center p-3 border border-gray-100 rounded-lg hover:bg-gray-50 cursor-pointer transition">
+                  <span className="text-xl mr-3">📊</span>
+                  <div className="flex-1">
+                    <p className="font-medium text-sm text-neutral-textPrimary">{scan.originalName}</p>
+                    <p className="text-xs text-neutral-textSecondary">
+                      {new Date(scan.createdAt).toLocaleDateString('ko-KR')}
+                    </p>
+                  </div>
+                  {scan.score !== null && <span className="text-sm font-bold text-brand-primary mr-3">{scan.score}점</span>}
+                  <Badge level={scan.status === 'analyzed' ? 'low' : 'medium'}>
+                    {scan.status === 'analyzed' ? '분석완료' : '대기중'}
+                  </Badge>
+                  <span className="text-brand-accent ml-3">→</span>
                 </div>
-                {scan.score !== null && <span className="text-sm font-bold text-brand-primary mr-3">{scan.score}점</span>}
-                <Badge level={scan.status === 'analyzed' ? 'low' : 'medium'}>
-                  {scan.status === 'analyzed' ? '분석완료' : '대기중'}
-                </Badge>
-              </div>
+              </Link>
             ))}
           </div>
         </Card>

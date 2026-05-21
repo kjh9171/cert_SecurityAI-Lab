@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-neutral-bg flex flex-col">
       <Navbar />
-      
+
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-1">
         {/* 히어로 섹션 */}
         <div className="text-center py-24">
@@ -105,7 +105,7 @@ export default function Home() {
               </Button>
             </Link>
             <Link href="/pricing-comparison">
-              <Button className="bg-white text-brand-primary hover:bg-gray-100 text-lg h-14 px-10 shadow-lg">
+              <Button className="border-white text-white hover:bg-white hover:text-brand-primary text-lg h-14 px-10">
                 요금제 비교
               </Button>
             </Link>

@@ -12,10 +12,33 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const tab = searchParams.get('tab') || 'users';
 
-  const totalUsers = await prisma.user.count();
-  const freeUsers = await prisma.user.count({ where: { plan: 'FREE' } });
-  const proUsers = await prisma.user.count({ where: { plan: 'PRO' } });
-  const enterpriseUsers = await prisma.user.count({ where: { plan: 'ENTERPRISE' } });
+  const totalUsers = await prisma.user.count({
+    where: {
+      NOT: {
+        email: {
+          startsWith: 'guest_',
+        },
+      },
+    },
+  });
+  const freeUsers = await prisma.user.count({
+    where: {
+      plan: 'FREE',
+      NOT: { email: { startsWith: 'guest_' } },
+    },
+  });
+  const proUsers = await prisma.user.count({
+    where: {
+      plan: 'PRO',
+      NOT: { email: { startsWith: 'guest_' } },
+    },
+  });
+  const enterpriseUsers = await prisma.user.count({
+    where: {
+      plan: 'ENTERPRISE',
+      NOT: { email: { startsWith: 'guest_' } },
+    },
+  });
   const totalScans = await prisma.scanUpload.count();
   const totalChecklists = await prisma.checklistAnswer.count();
   const totalGapAnalyses = await prisma.gapAnalysis.count();
@@ -36,6 +59,13 @@ export async function GET(req: Request) {
 
   if (tab === 'users') {
     const users = await prisma.user.findMany({
+      where: {
+        NOT: {
+          email: {
+            startsWith: 'guest_',
+          },
+        },
+      },
       orderBy: { createdAt: 'desc' },
       select: {
         id: true, name: true, email: true, role: true, plan: true,
@@ -68,7 +98,12 @@ export async function GET(req: Request) {
       orderBy: { createdAt: 'desc' },
       include: { user: { select: { name: true, email: true } } },
     });
-    return NextResponse.json({ inquiries, stats });
+    const formattedInquiries = inquiries.map((inq) => ({
+      ...inq,
+      displayName: inq.user?.name || inq.guestName || '알 수 없음',
+      displayEmail: inq.user?.email || inq.guestEmail || '이메일 없음',
+    }));
+    return NextResponse.json({ inquiries: formattedInquiries, stats });
   }
 
   if (tab === 'notices') {

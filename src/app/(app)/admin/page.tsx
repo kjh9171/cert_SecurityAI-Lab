@@ -34,6 +34,8 @@ interface InquiryRecord {
   answer: string | null;
   createdAt: string;
   user: { name: string | null; email: string | null };
+  displayName: string;
+  displayEmail: string;
 }
 
 interface NoticeRecord {
@@ -435,7 +437,7 @@ export default function AdminPage() {
                     <span className="text-xs font-bold">{inq.title}</span>
                   </div>
                   <p className="text-[10px] text-neutral-textSecondary">
-                    {inq.user.name || '사용자'} ({inq.user.email}) · {new Date(inq.createdAt).toLocaleDateString('ko-KR')}
+                    {inq.displayName} ({inq.displayEmail}) · {new Date(inq.createdAt).toLocaleDateString('ko-KR')}
                   </p>
                   <p className="text-xs text-neutral-textPrimary mt-2 whitespace-pre-wrap">{inq.content}</p>
                   {inq.answer && (

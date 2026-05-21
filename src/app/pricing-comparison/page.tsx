@@ -247,7 +247,7 @@ export default function PricingComparison() {
           <p className="text-neutral-textSecondary mb-4">
             대규모 조직 또는 특수 요구사항이 있으시면 문의해주세요.
           </p>
-          <Link href="/inquiry">
+          <Link href="/contact">
             <Button variant="outline">
               영업팀에 문의하기
             </Button>
