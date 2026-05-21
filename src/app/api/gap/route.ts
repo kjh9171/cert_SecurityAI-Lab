@@ -10,12 +10,11 @@ export async function GET() {
   }
 
   const items = await prisma.complianceItem.findMany({
-    orderBy: [{ category: 'asc' }, { order: 'asc' }],
+    orderBy: [{ domain: 'asc' }, { order: 'asc' }],
   });
 
   const userGaps = await prisma.gapAnalysis.findMany({
     where: { userId: session.user.id },
-    include: { complianceItem: true },
   });
 
   const gapMap = new Map<string, Record<string, unknown>>();
@@ -24,9 +23,9 @@ export async function GET() {
       id: g.id,
       status: g.status,
       evidence: g.evidence,
-      fileName: g.fileName,
-      fileUrl: g.fileUrl,
-      notes: g.notes,
+      assessment: g.assessment,
+      remediation: g.remediation,
+      score: g.score,
     });
   });
 
@@ -44,11 +43,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
 
-  const { complianceItemId, status, evidence, notes } = await req.json();
+  const { complianceItemId, status, evidence, assessment, remediation } = await req.json();
 
   if (!complianceItemId || !status) {
     return NextResponse.json({ message: '필수 항목이 누락되었습니다.' }, { status: 400 });
   }
+
+  const score = status === 'Y' ? 100 : status === 'P' ? 50 : status === 'N' ? 0 : 0;
 
   try {
     const gap = await prisma.gapAnalysis.upsert({
@@ -61,14 +62,18 @@ export async function POST(req: Request) {
       update: {
         status,
         evidence: evidence || null,
-        notes: notes || null,
+        assessment: assessment || null,
+        remediation: remediation || null,
+        score,
       },
       create: {
         userId: session.user.id,
         complianceItemId,
         status,
         evidence: evidence || null,
-        notes: notes || null,
+        assessment: assessment || null,
+        remediation: remediation || null,
+        score,
       },
     });
 

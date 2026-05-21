@@ -14,21 +14,23 @@ export async function GET() {
     where: { userId: session.user.id },
   });
 
-  const compliant = userGaps.filter((g) => g.status === 'compliant').length;
-  const partial = userGaps.filter((g) => g.status === 'partial').length;
-  const nonCompliant = userGaps.filter((g) => g.status === 'non_compliant').length;
+  const compliant = userGaps.filter((g) => g.status === 'Y').length;
+  const partial = userGaps.filter((g) => g.status === 'P').length;
+  const nonCompliant = userGaps.filter((g) => g.status === 'N').length;
+  const na = userGaps.filter((g) => g.status === 'NA').length;
   const notAssessed = totalItems - userGaps.length;
 
-  const complianceRate = totalItems > 0 ? Math.round((compliant / totalItems) * 100) : 0;
+  const validDenominator = totalItems - na > 0 ? totalItems - na : totalItems;
+  const complianceRate = validDenominator > 0 ? Math.round(((compliant * 1.0 + partial * 0.5) / validDenominator) * 100) : 0;
 
-  const categoryBreakdown = await prisma.complianceItem.groupBy({
-    by: ['category'],
+  const domainBreakdown = await prisma.complianceItem.groupBy({
+    by: ['domain'],
     _count: true,
   });
 
-  const categoryStats = categoryBreakdown.map((cat) => ({
-    category: cat.category,
-    total: cat._count,
+  const domainStats = domainBreakdown.map((d) => ({
+    domain: d.domain,
+    total: d._count,
     assessed: 0,
     compliant: 0,
   }));
@@ -39,8 +41,9 @@ export async function GET() {
     compliant,
     partial,
     nonCompliant,
+    na,
     notAssessed,
-    complianceRate,
-    categoryStats,
+    complianceRate: Math.min(complianceRate, 100),
+    domainStats,
   });
 }
