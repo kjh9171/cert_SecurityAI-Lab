@@ -362,35 +362,105 @@ export default function AdminPage() {
         </Card>
       )}
 
-      {/* 스크립트 관리 */}
-      {activeTab === 'scripts' && (
-        <Card>
-          <h3 className="text-sm font-bold mb-4 text-neutral-textSecondary">진단 스크립트 관리 ({scripts.length}건)</h3>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-xs text-left">
-              <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
-                <tr><th className="px-3 py-2">유형</th><th className="px-3 py-2">파일명</th><th className="px-3 py-2">버전</th><th className="px-3 py-2">사용자</th><th className="px-3 py-2">다운로드</th><th className="px-3 py-2">생성일</th><th className="px-3 py-2">관리</th></tr>
-              </thead>
-              <tbody>
-                {scripts.map((script) => (
-                  <tr key={script.id} className="bg-white border-b hover:bg-gray-50">
-                    <td className="px-3 py-2"><Badge level="neutral">{script.assetType}</Badge></td>
-                    <td className="px-3 py-2 font-mono text-[10px]">{script.fileName}</td>
-                    <td className="px-3 py-2">v{script.version}</td>
-                    <td className="px-3 py-2">{script.user.name || script.user.email}</td>
-                    <td className="px-3 py-2">{script.downloaded ? '✅' : '⏳'}</td>
-                    <td className="px-3 py-2">{new Date(script.createdAt).toLocaleDateString('ko-KR')}</td>
-                    <td className="px-3 py-2">
-                      <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteScript(script.id)}>삭제</Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {scripts.length === 0 && <div className="text-center py-8 text-neutral-textSecondary">스크립트 이력이 없습니다.</div>}
-          </div>
-        </Card>
-      )}
+       {/* 스크립트 관리 */}
+       {activeTab === 'scripts' && (
+         <Card>
+           <div className="mb-4">
+             <h3 className="text-sm font-bold mb-2 text-neutral-textSecondary">진단 스크립트 관리 ({scripts.length}건)</h3>
+             <Button variant="outline" className="text-xs py-1 h-auto" onClick={() => setShowScriptForm(true)}>
+               + 스크립트 추가
+             </Button>
+           </div>
+           
+           {/* Script Creation Form */}
+           {showScriptForm && (
+             <Card>
+               <div className="space-y-3">
+                 <h4 className="text-xs font-medium mb-2">새 진단 스크립트 추가</h4>
+                 <form onSubmit={handleCreateScript} className="space-y-2">
+                   <div className="space-y-1">
+                     <label className="text-xs font-medium block">자산 유형</label>
+                     <select
+                       value={scriptForm.assetType}
+                       onChange={(e) => setScriptForm({...scriptForm, assetType: e.target.value})}
+                       className="w-full border rounded px-3 py-2 text-xs"
+                       required
+                     >
+                       <option value="">선택하세요</option>
+                       <option value="SERVER">서버</option>
+                       <option value="NETWORK">네트워크</option>
+                       <option value="DATABASE">데이터베이스</option>
+                       <option value="WEB">웹 애플리케이션</option>
+                       <option value="CLOUD">클라우드</option>
+                       <option value="ENDPOINT">엔드포인트</option>
+                     </select>
+                   </div>
+                   <div className="space-y-1">
+                     <label className="text-xs font-medium block">스크립트 파일명</label>
+                     <input
+                       type="text"
+                       value={scriptForm.fileName}
+                       onChange={(e) => setScriptForm({...scriptForm, fileName: e.target.value})}
+                       className="w-full border rounded px-3 py-2 text-xs"
+                       placeholder="예: linux_security_check.sh"
+                       required
+                     />
+                   </div>
+                   <div className="space-y-1">
+                     <label className="text-xs font-medium block">버전</label>
+                     <input
+                       type="text"
+                       value={scriptForm.version}
+                       onChange={(e) => setScriptForm({...scriptForm, version: e.target.value})}
+                       className="w-full border rounded px-3 py-2 text-xs"
+                       placeholder="예: 1.0.0"
+                     />
+                   </div>
+                   <div className="flex gap-2">
+                     <Button variant="primary" className="text-xs py-2" onClick={handleCreateScript}>
+                       스크립트 추가
+                     </Button>
+                     <Button variant="outline" className="text-xs py-2" onClick={() => setShowScriptForm(false)}>
+                       취소
+                     </Button>
+                   </div>
+                 </form>
+               </div>
+             </Card>
+           )}
+           
+           <div className="overflow-x-auto">
+             <table className="min-w-full text-xs text-left">
+               <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
+                 <tr><th className="px-3 py-2">유형</th><th className="px-3 py-2">파일명</th><th className="px-3 py-2">버전</th><th className="px-3 py-2">사용자</th><th className="px-3 py-2">다운로드</th><th className="px-3 py-2">생성일</th><th className="px-3 py-2">관리</th></tr>
+               </thead>
+               <tbody>
+                 {scripts.map((script) => (
+                   <tr key={script.id} className="bg-white border-b hover:bg-gray-50">
+                     <td className="px-3 py-2"><Badge level="neutral">{script.assetType}</Badge></td>
+                     <td className="px-3 py-2 font-mono text-[10px]">{script.fileName}</td>
+                     <td className="px-3 py-2">v{script.version}</td>
+                     <td className="px-3 py-2">{script.user.name || script.user.email}</td>
+                     <td className="px-3 py-2">{script.downloaded ? '✅' : '⏳'}</td>
+                     <td className="px-3 py-2">{new Date(script.createdAt).toLocaleDateString('ko-KR')}</td>
+                     <td className="px-3 py-2">
+                       <div className="flex gap-1">
+                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => setEditingScript(script.id)}>
+                           수정
+                         </Button>
+                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteScript(script.id)}>
+                           삭제
+                         </Button>
+                       </div>
+                     </td>
+                   </tr>
+                 ))}
+               </tbody>
+             </table>
+             {scripts.length === 0 && <div className="text-center py-8 text-neutral-textSecondary">스크립트 이력이 없습니다.</div>}
+           </div>
+         </Card>
+       )}
 
       {/* 보고서 관리 */}
       {activeTab === 'reports' && (

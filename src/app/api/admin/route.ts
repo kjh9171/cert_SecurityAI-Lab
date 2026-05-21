@@ -203,22 +203,42 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ notice });
   }
 
-  if (action === 'createScript') {
-    const { userId: scriptUserId, assetType, version, fileName } = body;
-    if (!scriptUserId || !assetType || !fileName) {
-      return NextResponse.json({ message: '필수 항목 누락' }, { status: 400 });
-    }
-    const script = await prisma.scanScript.create({
-      data: {
-        userId: scriptUserId,
-        assetType,
-        version: version || '1.0',
-        fileName,
-        downloaded: false,
-      },
-    });
-    return NextResponse.json({ script });
-  }
+   if (action === 'createScript') {
+     const { userId: scriptUserId, assetType, version, fileName } = body;
+     if (!scriptUserId || !assetType || !fileName) {
+       return NextResponse.json({ message: '필수 항목 누락' }, { status: 400 });
+     }
+     const script = await prisma.scanScript.create({
+       data: {
+         userId: scriptUserId,
+         assetType,
+         version: version || '1.0',
+         fileName,
+         downloaded: false,
+       },
+     });
+     return NextResponse.json({ script });
+   }
+
+   if (action === 'updateScript') {
+     const { scriptId, assetType, version, fileName } = body;
+     if (!scriptId) return NextResponse.json({ message: '스크립트 ID 필요' }, { status: 400 });
+     
+     const updateData: Record<string, string | boolean> = {};
+     if (assetType) updateData.assetType = assetType;
+     if (version !== undefined) updateData.version = version;
+     if (fileName) updateData.fileName = fileName;
+     
+     if (Object.keys(updateData).length === 0) {
+       return NextResponse.json({ message: '변경할 내용이 없습니다.' }, { status: 400 });
+     }
+     
+     const script = await prisma.scanScript.update({
+       where: { id: scriptId },
+       data: updateData,
+     });
+     return NextResponse.json({ script });
+   }
 
   if (action === 'updateScan') {
     const { scanId, score, status } = body;

@@ -18,12 +18,16 @@ export async function GET() {
         orderBy: { createdAt: 'desc' },
         take: 1,
       },
+      scanScripts: {
+        orderBy: { createdAt: 'desc' },
+      },
     },
     orderBy: { updatedAt: 'desc' },
   });
 
   const assetsWithTimeline: AssetTimeline[] = assets.map(asset => {
     const latestScan = asset.scanUploads[0];
+    const scripts = asset.scanScripts;
     return {
       id: asset.id,
       name: asset.name,
@@ -37,6 +41,14 @@ export async function GET() {
         medium: latestScan.medium,
         low: latestScan.low,
       } : undefined,
+      scripts: scripts.map(script => ({
+        id: script.id,
+        assetType: script.assetType,
+        version: script.version,
+        fileName: script.fileName,
+        downloaded: script.downloaded,
+        createdAt: script.createdAt.toISOString(),
+      }))
     };
   });
 
