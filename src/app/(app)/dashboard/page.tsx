@@ -7,6 +7,15 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import prisma from '@/lib/prisma';
 
+interface ScanRecord {
+  id: string;
+  originalName: string;
+  target?: string;
+  status: string;
+  score: number | null;
+  createdAt: Date;
+}
+
 export default async function Dashboard() {
   const session = await getServerSession(authOptions);
   
@@ -15,7 +24,7 @@ export default async function Dashboard() {
   let gapCount = 0;
   let yesCount = 0;
   let noCount = 0;
-  let scanUploads: Array<Record<string, unknown>> = [];
+  let scanUploads: ScanRecord[] = [];
 
   if (session?.user?.id) {
     try {
@@ -27,12 +36,19 @@ export default async function Dashboard() {
     }
 
     try {
-      scanUploads = await prisma.scanUpload.findMany({
+      const scans = await prisma.scanUpload.findMany({
         where: { userId: session.user.id },
         orderBy: { createdAt: 'desc' },
         take: 5,
       });
-      scanCount = scanUploads.length;
+      scanUploads = scans.map((s) => ({
+        id: s.id,
+        originalName: s.originalName,
+        status: s.status,
+        score: s.score,
+        createdAt: s.createdAt,
+      }));
+      scanCount = scans.length;
     } catch {
       try {
         const legacyScans = await prisma.scanHistory.findMany({
@@ -40,10 +56,13 @@ export default async function Dashboard() {
           orderBy: { createdAt: 'desc' },
           take: 5,
         });
-        scanUploads = legacyScans.map((s: Record<string, unknown>) => ({
-          ...s,
+        scanUploads = legacyScans.map((s) => ({
+          id: s.id,
           originalName: s.target,
+          target: s.target,
           status: s.status === 'COMPLETED' ? 'analyzed' : s.status === 'FAILED' ? 'failed' : 'pending',
+          score: s.score,
+          createdAt: s.createdAt,
         }));
         scanCount = legacyScans.length;
       } catch {
@@ -140,7 +159,7 @@ export default async function Dashboard() {
         </h3>
         {scanUploads.length > 0 ? (
           <div className="space-y-3">
-            {scanUploads.map((scan: Record<string, unknown>) => (
+            {scanUploads.map((scan) => (
               <Link href="/scan" key={scan.id}>
                 <div className="flex items-center p-3 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer">
                   <span className="text-xl mr-3">📊</span>
