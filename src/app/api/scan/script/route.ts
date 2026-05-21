@@ -5,6 +5,16 @@ import prisma from '@/lib/prisma';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
+const SCRIPT_MAP: Record<string, { file: string; contentType: string }> = {
+  SERVER: { file: 'secuaudit-scan.sh', contentType: 'text/x-sh' },
+  NETWORK: { file: 'secuaudit-scan.sh', contentType: 'text/x-sh' },
+  DATABASE: { file: 'secuaudit-scan.sh', contentType: 'text/x-sh' },
+  WEB: { file: 'secuaudit-scan.sh', contentType: 'text/x-sh' },
+  CLOUD: { file: 'secuaudit-scan.sh', contentType: 'text/x-sh' },
+  ENDPOINT: { file: 'secuaudit-scan.sh', contentType: 'text/x-sh' },
+  python: { file: 'secuaudit-scan.py', contentType: 'text/x-python' },
+};
+
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
@@ -12,21 +22,10 @@ export async function GET(req: Request) {
   }
 
   const { searchParams } = new URL(req.url);
-  const type = searchParams.get('type');
+  const type = searchParams.get('type') || 'SERVER';
 
-  let fileName: string;
-  let contentType: string;
-  let scriptPath: string;
-
-  if (type === 'python') {
-    fileName = 'secuaudit-scan.py';
-    contentType = 'text/x-python';
-    scriptPath = join(process.cwd(), 'scripts', 'secuaudit-scan.py');
-  } else {
-    fileName = 'secuaudit-scan.sh';
-    contentType = 'text/x-sh';
-    scriptPath = join(process.cwd(), 'scripts', 'secuaudit-scan.sh');
-  }
+  const scriptInfo = SCRIPT_MAP[type] || SCRIPT_MAP.SERVER;
+  const scriptPath = join(process.cwd(), 'scripts', scriptInfo.file);
 
   try {
     const scriptContent = readFileSync(scriptPath, 'utf-8');
@@ -34,16 +33,17 @@ export async function GET(req: Request) {
     await prisma.scanScript.create({
       data: {
         userId: session.user.id,
+        assetType: type,
         version: '1.0',
-        fileName: fileName,
+        fileName: scriptInfo.file,
         downloaded: true,
       },
     });
 
     return new NextResponse(scriptContent, {
       headers: {
-        'Content-Type': contentType,
-        'Content-Disposition': `attachment; filename="${fileName}"`,
+        'Content-Type': scriptInfo.contentType,
+        'Content-Disposition': `attachment; filename="${scriptInfo.file}"`,
       },
     });
   } catch {

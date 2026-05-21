@@ -3,12 +3,21 @@ import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
 
 export default function Home() {
+  const flowSteps = [
+    { icon: '🖥️', title: '자산 선택', desc: '진단할 서버/네트워크 자산을 선택합니다.' },
+    { icon: '📥', title: '스크립트 다운로드', desc: '자산 유형별 진단 스크립트를 다운로드합니다.' },
+    { icon: '⚙️', title: '서버 실행', desc: '대상 서버에서 스크립트를 실행합니다.' },
+    { icon: '📤', title: '결과 업로드', desc: '생성된 결과 파일을 업로드합니다.' },
+    { icon: '🤖', title: 'AI 분석', desc: 'AI가 취약점을 분석하고 ISMS-P와 매핑합니다.' },
+    { icon: '📄', title: '보고서', desc: '종합 보고서를 확인하고 다운로드합니다.' },
+  ];
+
   return (
     <div className="min-h-screen bg-neutral-bg">
       <Navbar />
       
-      {/* 히어로 섹션 */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* 히어로 섹션 */}
         <div className="text-center py-24">
           <div className="inline-flex items-center px-4 py-2 rounded-full bg-brand-accent/10 text-brand-accent font-semibold text-sm mb-6 border border-brand-accent/20">
             🚀 KISA 기반 AI 보안 자동 진단 플랫폼
@@ -18,13 +27,13 @@ export default function Home() {
             <span className="text-brand-accent">신뢰를 빠르게</span>
           </h1>
           <p className="text-xl text-neutral-textSecondary mb-10 max-w-2xl mx-auto">
-            중소기업과 스타트업을 위한 ISMS-P 기반 AI 자동 보안 진단.<br />
-            단 5분 만에 회사의 보안 현황을 파악하세요.
+            자산 등록 → 스크립트 다운로드 → 결과 업로드 → AI 분석 → 보고서<br />
+            단 5단계로 회사의 보안 현황을 파악하세요.
           </p>
           <div className="flex justify-center gap-4 flex-wrap">
             <Link href="/auth/register">
               <Button variant="primary" className="text-lg h-14 px-10 shadow-lg">
-                무료로 진단 시작하기 →
+                무료로 시작하기 →
               </Button>
             </Link>
             <Link href="/pricing">
@@ -36,6 +45,23 @@ export default function Home() {
           <p className="text-sm text-neutral-textSecondary mt-4">
             신용카드 불필요 · 즉시 시작 · 무료 플랜 영구 제공
           </p>
+        </div>
+
+        {/* 핵심 흐름 */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 mb-16">
+          <h2 className="text-2xl font-bold text-brand-primary mb-8 text-center">진단 흐름</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+            {flowSteps.map((step, i) => (
+              <div key={i} className="text-center relative">
+                <div className="text-4xl mb-3">{step.icon}</div>
+                <h3 className="text-sm font-bold text-brand-primary mb-1">{step.title}</h3>
+                <p className="text-xs text-neutral-textSecondary">{step.desc}</p>
+                {i < flowSteps.length - 1 && (
+                  <div className="hidden lg:block absolute top-6 -right-3 text-brand-accent text-lg">→</div>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* 3가지 핵심 가치 */}
@@ -63,6 +89,27 @@ export default function Home() {
               <p className="text-neutral-textSecondary leading-relaxed">{item.desc}</p>
             </div>
           ))}
+        </div>
+
+        {/* 플랜 미리보기 */}
+        <div className="bg-gradient-to-r from-brand-primary to-brand-accent rounded-2xl p-10 text-white text-center mb-16">
+          <h2 className="text-2xl font-bold mb-4">지금 바로 시작하세요</h2>
+          <p className="text-white/80 mb-6 max-w-xl mx-auto">
+            Free 플랜으로 자산 1개, 진단 1회를 무료로 체험하세요.<br />
+            Pro 플랜으로 업그레이드하면 무제한 진단과 보고서 서비스를 이용할 수 있습니다.
+          </p>
+          <div className="flex justify-center gap-4 flex-wrap">
+            <Link href="/auth/register">
+              <Button variant="outline" className="border-white text-white hover:bg-white hover:text-brand-primary text-lg h-14 px-10">
+                무료 가입
+              </Button>
+            </Link>
+            <Link href="/pricing">
+              <Button className="bg-white text-brand-primary hover:bg-gray-100 text-lg h-14 px-10 shadow-lg">
+                요금제 비교
+              </Button>
+            </Link>
+          </div>
         </div>
       </main>
     </div>

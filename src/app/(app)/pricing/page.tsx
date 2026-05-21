@@ -1,34 +1,43 @@
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 import { Button } from '@/components/ui/Button';
+import Link from 'next/link';
 
-export default function Pricing() {
+const EXCHANGE_RATE = 1380;
+
+export default async function Pricing() {
+  await getServerSession(authOptions);
+
   const plans = [
     {
       name: 'Free',
-      price: '₩0',
+      price: '$0',
+      wonPrice: '₩0',
       period: '영구 무료',
       highlight: false,
       features: [
-        { ok: true, text: '체크리스트 20항목' },
+        { ok: true, text: '자산 등록 1개' },
+        { ok: true, text: '진단 1회' },
+        { ok: true, text: 'AI 분석 1회' },
         { ok: true, text: '기본 대시보드' },
-        { ok: true, text: '사용자 1명' },
-        { ok: false, text: 'AI 취약점 자동 스캔' },
-        { ok: false, text: 'ISMS-P 갭 분석' },
-        { ok: false, text: 'PDF 리포트 출력' },
+        { ok: false, text: '보고서 서비스' },
+        { ok: false, text: '전문가 컨설팅' },
       ],
       cta: { label: '현재 플랜', href: null, disabled: true, variant: 'outline' as const },
     },
     {
       name: 'Pro',
-      price: '₩79,000',
+      price: '$69',
+      wonPrice: `₩${Math.round(69 * EXCHANGE_RATE).toLocaleString()}`,
       period: '/ 월',
       highlight: true,
       features: [
-        { ok: true, text: '체크리스트 전체 (100+ 항목)' },
-        { ok: true, text: '서버진단 스크립트 무제한' },
-        { ok: true, text: 'ISMS-P 갭 분석 리포트' },
-        { ok: true, text: 'PDF 리포트 출력' },
+        { ok: true, text: '자산 등록 무제한' },
+        { ok: true, text: '진단 및 분석 무제한' },
+        { ok: true, text: 'AI 분석 무제한' },
+        { ok: true, text: '보고서 서비스 (PDF)' },
         { ok: true, text: '사용자 최대 3명' },
-        { ok: false, text: '화이트라벨 리포트' },
+        { ok: false, text: '전문가 컨설팅' },
       ],
       cta: {
         label: '프로로 업그레이드',
@@ -39,16 +48,17 @@ export default function Pricing() {
     },
     {
       name: 'Enterprise',
-      price: '₩390,000',
+      price: '$400',
+      wonPrice: `₩${Math.round(400 * EXCHANGE_RATE).toLocaleString()}`,
       period: '/ 월',
       highlight: false,
       features: [
-        { ok: true, text: 'AI 스캔 무제한' },
-        { ok: true, text: '위협 인텔리전스 피드' },
-        { ok: true, text: '다중 조직 관리' },
+        { ok: true, text: 'Pro 플랜 전체 기능' },
+        { ok: true, text: '정보보안전문가 컨설팅' },
+        { ok: true, text: '365일/24시간 기술지원' },
         { ok: true, text: '화이트라벨 리포트' },
         { ok: true, text: '사용자 무제한' },
-        { ok: true, text: '전담 지원 담당자' },
+        { ok: true, text: '전담 매니저 배정' },
       ],
       cta: {
         label: '엔터프라이즈 구매',
@@ -85,9 +95,12 @@ export default function Pricing() {
             )}
 
             <h3 className="text-xl font-bold text-neutral-textPrimary mb-1">{plan.name}</h3>
-            <div className="mb-6">
+            <div className="mb-1">
               <span className="text-4xl font-extrabold text-brand-primary">{plan.price}</span>
               <span className="text-neutral-textSecondary ml-1">{plan.period}</span>
+            </div>
+            <div className="text-sm text-neutral-textSecondary mb-6">
+              (환율 적용 약 {plan.wonPrice}/월)
             </div>
 
             <ul className="space-y-3 mb-8 flex-1">
@@ -119,16 +132,31 @@ export default function Pricing() {
         ))}
       </div>
 
+      {/* 핵심 흐름 */}
+      <div className="bg-white border border-gray-100 rounded-xl p-8">
+        <h3 className="text-lg font-bold text-brand-primary mb-4 text-center">SecuAudit 핵심 흐름</h3>
+        <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
+          {['자산선택', '스크립트 다운로드', '결과 업로드', 'AI 분석', '보고서'].map((step, i) => (
+            <div key={i} className="flex items-center gap-4">
+              <div className="bg-brand-primary text-white px-4 py-2 rounded-lg font-medium">
+                {step}
+              </div>
+              {i < 4 && <span className="text-brand-accent text-xl">→</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="text-center bg-white border border-gray-100 rounded-xl p-8">
         <h3 className="text-lg font-bold text-brand-primary mb-2">맞춤형 견적이 필요하신가요?</h3>
         <p className="text-neutral-textSecondary mb-4">
           대규모 조직 또는 특수 요구사항이 있으시면 문의해주세요.
         </p>
-        <a href="mailto:support@certsecuaudit.com">
+        <Link href="/inquiry">
           <Button variant="outline" className="bg-transparent">
             영업팀에 문의하기
           </Button>
-        </a>
+        </Link>
       </div>
     </div>
   );

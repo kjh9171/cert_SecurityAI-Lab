@@ -15,7 +15,7 @@ export default async function Dashboard() {
   let gapCount = 0;
   let yesCount = 0;
   let noCount = 0;
-  let scanUploads: any[] = [];
+  let scanUploads: Array<Record<string, unknown>> = [];
 
   if (session?.user?.id) {
     try {
@@ -40,7 +40,7 @@ export default async function Dashboard() {
           orderBy: { createdAt: 'desc' },
           take: 5,
         });
-        scanUploads = legacyScans.map((s: any) => ({
+        scanUploads = legacyScans.map((s: Record<string, unknown>) => ({
           ...s,
           originalName: s.target,
           status: s.status === 'COMPLETED' ? 'analyzed' : s.status === 'FAILED' ? 'failed' : 'pending',
@@ -140,7 +140,7 @@ export default async function Dashboard() {
         </h3>
         {scanUploads.length > 0 ? (
           <div className="space-y-3">
-            {scanUploads.map((scan: any) => (
+            {scanUploads.map((scan: Record<string, unknown>) => (
               <Link href="/scan" key={scan.id}>
                 <div className="flex items-center p-3 border border-gray-100 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer">
                   <span className="text-xl mr-3">📊</span>

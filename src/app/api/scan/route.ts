@@ -11,6 +11,7 @@ export async function POST(req: Request) {
 
   const formData = await req.formData();
   const file = formData.get('file') as File;
+  const assetId = formData.get('assetId') as string | null;
   if (!file) {
     return NextResponse.json({ message: '파일이 없습니다.' }, { status: 400 });
   }
@@ -42,7 +43,6 @@ export async function POST(req: Request) {
     medium = (summary?.medium as number) || 0;
     low = (summary?.low as number) || 0;
   } catch {
-    // JSON이 아닌 TXT 파일인 경우 텍스트를 그대로 저장
     scanData = { raw: fileContent };
     findings = [];
   }
@@ -51,6 +51,7 @@ export async function POST(req: Request) {
     const scanUpload = await prisma.scanUpload.create({
       data: {
         userId: session.user.id,
+        assetId: assetId || null,
         fileName: file.name,
         originalName: target,
         status: 'analyzed',
@@ -61,6 +62,25 @@ export async function POST(req: Request) {
         low,
         rawResult: JSON.stringify(scanData),
         findings: JSON.stringify(findings),
+      },
+    });
+
+    // 자동 보고서 생성
+    const asset = assetId ? await prisma.asset.findUnique({ where: { id: assetId } }) : null;
+    await prisma.report.create({
+      data: {
+        userId: session.user.id,
+        assetId: assetId || null,
+        title: `${asset?.name || target} 진단 보고서`,
+        type: 'summary',
+        content: JSON.stringify({
+          summary: { score, critical, high, medium, low },
+          findings,
+          target,
+          scannedAt: new Date().toISOString(),
+        }),
+        status: 'draft',
+        version: '1.0',
       },
     });
 
@@ -75,7 +95,7 @@ export async function POST(req: Request) {
         high: scanUpload.high,
         medium: scanUpload.medium,
         low: scanUpload.low,
-        findings: findings,
+        findings,
         createdAt: scanUpload.createdAt.toISOString(),
       },
     });
@@ -95,6 +115,7 @@ export async function GET() {
 
   const uploads = await prisma.scanUpload.findMany({
     where: { userId: session.user.id },
+    include: { asset: { select: { name: true, type: true, address: true } } },
     orderBy: { createdAt: 'desc' },
     take: 20,
   });
@@ -110,6 +131,7 @@ export async function GET() {
     medium: u.medium,
     low: u.low,
     findings: u.findings ? JSON.parse(u.findings) : [],
+    asset: u.asset,
     createdAt: u.createdAt.toISOString(),
   }));
 
