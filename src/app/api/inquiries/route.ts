@@ -5,7 +5,11 @@ import prisma from '@/lib/prisma';
 
 export async function GET() {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
+  
+  // 로그인하지 않은 사용자는 자신의 문의만 볼 수 없으므로 빈 배열 반환
+  if (!session?.user?.id) {
+    return NextResponse.json({ inquiries: [] });
+  }
 
   if (session.user.role === 'ADMIN') {
     const inquiries = await prisma.inquiry.findMany({
@@ -24,16 +28,52 @@ export async function GET() {
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
-
   const { title, content, name, email } = await req.json();
   if (!title || !content) {
     return NextResponse.json({ message: '제목과 내용 필요' }, { status: 400 });
   }
+  if (!name || !email) {
+    return NextResponse.json({ message: '이름과 이메일 필요' }, { status: 400 });
+  }
+
+  // 로그인한 사용자인지 확인
+  let userId = session?.user?.id;
+  let isRegisteredUser = false;
+
+  // 로그인하지 않은 경우, 이메일로 기존 사용자 확인
+  if (!userId) {
+    const existingUser = await prisma.user.findUnique({
+      where: { email },
+    });
+    if (existingUser) {
+      isRegisteredUser = true;
+      userId = existingUser.id;
+    }
+  } else {
+    isRegisteredUser = true;
+  }
+
+  // 등록된 사용자가 아니면 게스트용 임시 사용자 생성 또는 guest userId 사용
+  if (!userId) {
+    // 게스트 문의를 위해 임시 사용자 생성 (이메일 기반)
+    const guestUser = await prisma.user.upsert({
+      where: { email: `guest_${email}` },
+      create: {
+        email: `guest_${email}`,
+        name: name,
+        role: 'USER',
+        plan: 'FREE',
+      },
+      update: {
+        name: name,
+      },
+    });
+    userId = guestUser.id;
+  }
 
   const inquiry = await prisma.inquiry.create({
     data: {
-      userId: session.user.id,
+      userId,
       title,
       content,
     },
@@ -46,9 +86,10 @@ export async function POST(req: Request) {
 
   if (botToken && chatId) {
     try {
-      const senderName = name || session.user.name || '사용자';
-      const senderEmail = email || session.user.email || '이메일없음';
-      const text = `📬 신규 문의사항\n\n👤 ${senderName} (${senderEmail})\n📝 제목: ${title}\n📄 내용: ${content.substring(0, 500)}`;
+      const senderName = name || '게스트';
+      const senderEmail = email || '이메일없음';
+      const userStatus = isRegisteredUser ? '🔵 가입회원' : '⚪ 비회원';
+      const text = `📬 신규 문의사항\n\n${userStatus}\n👤 ${senderName} (${senderEmail})\n📝 제목: ${title}\n📄 내용: ${content.substring(0, 500)}`;
       
       await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
         method: 'POST',
@@ -66,7 +107,12 @@ export async function POST(req: Request) {
     }
   }
 
-  return NextResponse.json({ inquiry, telegramSent });
+  return NextResponse.json({ 
+    inquiry, 
+    telegramSent,
+    isRegisteredUser,
+    message: isRegisteredUser ? undefined : '회원가입하지 않은 이메일입니다. 문의는 정상 접수되었습니다.'
+  });
 }
 
 export async function PATCH(req: Request) {

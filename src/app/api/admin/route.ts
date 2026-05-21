@@ -95,6 +95,26 @@ export async function GET(req: Request) {
     return NextResponse.json({ assets, stats });
   }
 
+  if (tab === 'scripts') {
+    const scripts = await prisma.scanScript.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: { user: { select: { name: true, email: true } } },
+    });
+    return NextResponse.json({ scripts, stats });
+  }
+
+  if (tab === 'reports') {
+    const reports = await prisma.report.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      include: { 
+        user: { select: { name: true, email: true } },
+        asset: { select: { name: true, type: true } },
+      },
+    });
+    return NextResponse.json({ reports, stats });
+  }
+
   return NextResponse.json({ stats });
 }
 
@@ -148,6 +168,46 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ notice });
   }
 
+  if (action === 'createScript') {
+    const { userId: scriptUserId, assetType, version, fileName } = body;
+    if (!scriptUserId || !assetType || !fileName) {
+      return NextResponse.json({ message: '필수 항목 누락' }, { status: 400 });
+    }
+    const script = await prisma.scanScript.create({
+      data: {
+        userId: scriptUserId,
+        assetType,
+        version: version || '1.0',
+        fileName,
+        downloaded: false,
+      },
+    });
+    return NextResponse.json({ script });
+  }
+
+  if (action === 'updateScan') {
+    const { scanId, score, status } = body;
+    if (!scanId) return NextResponse.json({ message: '스캔 ID 필요' }, { status: 400 });
+    const updateData: Record<string, unknown> = {};
+    if (score !== undefined) updateData.score = score;
+    if (status) updateData.status = status;
+    const scan = await prisma.scanUpload.update({
+      where: { id: scanId },
+      data: updateData,
+    });
+    return NextResponse.json({ scan });
+  }
+
+  if (action === 'updateUserPlan') {
+    const { userId: planUserId, plan } = body;
+    if (!planUserId || !plan) return NextResponse.json({ message: '사용자 ID와 플랜 필요' }, { status: 400 });
+    const user = await prisma.user.update({
+      where: { id: planUserId },
+      data: { plan },
+    });
+    return NextResponse.json({ user });
+  }
+
   return NextResponse.json({ message: '알 수 없는 액션' }, { status: 400 });
 }
 
@@ -182,6 +242,10 @@ export async function DELETE(req: Request) {
   const userId = searchParams.get('userId');
   const noticeId = searchParams.get('noticeId');
   const inquiryId = searchParams.get('inquiryId');
+  const scanId = searchParams.get('scanId');
+  const scriptId = searchParams.get('scriptId');
+  const reportId = searchParams.get('reportId');
+  const manualId = searchParams.get('manualId');
 
   if (userId) {
     if (userId === session.user.id) return NextResponse.json({ message: '자기 자신은 삭제할 수 없습니다.' }, { status: 400 });
@@ -196,6 +260,26 @@ export async function DELETE(req: Request) {
 
   if (inquiryId) {
     await prisma.inquiry.delete({ where: { id: inquiryId } });
+    return NextResponse.json({ success: true });
+  }
+
+  if (scanId) {
+    await prisma.scanUpload.delete({ where: { id: scanId } });
+    return NextResponse.json({ success: true });
+  }
+
+  if (scriptId) {
+    await prisma.scanScript.delete({ where: { id: scriptId } });
+    return NextResponse.json({ success: true });
+  }
+
+  if (reportId) {
+    await prisma.report.delete({ where: { id: reportId } });
+    return NextResponse.json({ success: true });
+  }
+
+  if (manualId) {
+    await prisma.operationManual.delete({ where: { id: manualId } });
     return NextResponse.json({ success: true });
   }
 

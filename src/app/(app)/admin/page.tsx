@@ -65,6 +65,27 @@ interface AssetRecord {
   user: { name: string | null; email: string | null };
 }
 
+interface ScriptRecord {
+  id: string;
+  assetType: string;
+  version: string;
+  fileName: string;
+  downloaded: boolean;
+  createdAt: string;
+  user: { name: string | null; email: string | null };
+}
+
+interface ReportRecord {
+  id: string;
+  title: string;
+  type: string;
+  status: string;
+  version: string;
+  createdAt: string;
+  user: { name: string | null; email: string | null };
+  asset: { name: string; type: string } | null;
+}
+
 interface Stats {
   totalUsers: number; freeUsers: number; proUsers: number; enterpriseUsers: number;
   totalScans: number; totalChecklists: number; totalGapAnalyses: number;
@@ -75,6 +96,8 @@ interface Stats {
 const TABS = [
   { id: 'users', label: '회원 관리' },
   { id: 'scans', label: '서버진단 관리' },
+  { id: 'scripts', label: '스크립트 관리' },
+  { id: 'reports', label: '보고서 관리' },
   { id: 'inquiries', label: '문의사항 관리' },
   { id: 'notices', label: '공지사항 관리' },
   { id: 'manuals', label: '운영명세서' },
@@ -89,6 +112,8 @@ export default function AdminPage() {
   const [notices, setNotices] = useState<NoticeRecord[]>([]);
   const [manuals, setManuals] = useState<ManualRecord[]>([]);
   const [assets, setAssets] = useState<AssetRecord[]>([]);
+  const [scripts, setScripts] = useState<ScriptRecord[]>([]);
+  const [reports, setReports] = useState<ReportRecord[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
   const [editingUser, setEditingUser] = useState<string | null>(null);
@@ -117,6 +142,8 @@ export default function AdminPage() {
         if (data.notices) setNotices(data.notices);
         if (data.manuals) setManuals(data.manuals);
         if (data.assets) setAssets(data.assets);
+        if (data.scripts) setScripts(data.scripts);
+        if (data.reports) setReports(data.reports);
       }
     } catch { /* ignore */ }
     setLoading(false);
@@ -179,6 +206,38 @@ export default function AdminPage() {
     if (!confirm('정말 이 문의사항을 삭제하시겠습니까?')) return;
     try {
       const res = await fetch(`/api/admin?inquiryId=${inquiryId}`, { method: 'DELETE' });
+      if (res.ok) loadData();
+    } catch { /* ignore */ }
+  };
+
+  const handleDeleteScan = async (scanId: string) => {
+    if (!confirm('정말 이 진단 기록을 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/admin?scanId=${scanId}`, { method: 'DELETE' });
+      if (res.ok) loadData();
+    } catch { /* ignore */ }
+  };
+
+  const handleDeleteScript = async (scriptId: string) => {
+    if (!confirm('정말 이 스크립트를 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/admin?scriptId=${scriptId}`, { method: 'DELETE' });
+      if (res.ok) loadData();
+    } catch { /* ignore */ }
+  };
+
+  const handleDeleteReport = async (reportId: string) => {
+    if (!confirm('정말 이 보고서를 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/admin?reportId=${reportId}`, { method: 'DELETE' });
+      if (res.ok) loadData();
+    } catch { /* ignore */ }
+  };
+
+  const handleDeleteManual = async (manualId: string) => {
+    if (!confirm('정말 이 운영명세서를 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/admin?manualId=${manualId}`, { method: 'DELETE' });
       if (res.ok) loadData();
     } catch { /* ignore */ }
   };
@@ -278,7 +337,7 @@ export default function AdminPage() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-xs text-left">
               <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
-                <tr><th className="px-3 py-2">파일</th><th className="px-3 py-2">사용자</th><th className="px-3 py-2">자산</th><th className="px-3 py-2">점수</th><th className="px-3 py-2">상태</th><th className="px-3 py-2">날짜</th></tr>
+                <tr><th className="px-3 py-2">파일</th><th className="px-3 py-2">사용자</th><th className="px-3 py-2">자산</th><th className="px-3 py-2">점수</th><th className="px-3 py-2">상태</th><th className="px-3 py-2">날짜</th><th className="px-3 py-2">관리</th></tr>
               </thead>
               <tbody>
                 {scans.map((scan) => (
@@ -289,11 +348,75 @@ export default function AdminPage() {
                     <td className="px-3 py-2 font-bold">{scan.score !== null ? `${scan.score}점` : '-'}</td>
                     <td className="px-3 py-2"><Badge level={scan.status === 'analyzed' ? 'low' : 'medium'}>{scan.status}</Badge></td>
                     <td className="px-3 py-2">{new Date(scan.createdAt).toLocaleDateString('ko-KR')}</td>
+                    <td className="px-3 py-2">
+                      <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteScan(scan.id)}>삭제</Button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
             {scans.length === 0 && <div className="text-center py-8 text-neutral-textSecondary">진단 이력이 없습니다.</div>}
+          </div>
+        </Card>
+      )}
+
+      {/* 스크립트 관리 */}
+      {activeTab === 'scripts' && (
+        <Card>
+          <h3 className="text-sm font-bold mb-4 text-neutral-textSecondary">진단 스크립트 관리 ({scripts.length}건)</h3>
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-xs text-left">
+              <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
+                <tr><th className="px-3 py-2">유형</th><th className="px-3 py-2">파일명</th><th className="px-3 py-2">버전</th><th className="px-3 py-2">사용자</th><th className="px-3 py-2">다운로드</th><th className="px-3 py-2">생성일</th><th className="px-3 py-2">관리</th></tr>
+              </thead>
+              <tbody>
+                {scripts.map((script) => (
+                  <tr key={script.id} className="bg-white border-b hover:bg-gray-50">
+                    <td className="px-3 py-2"><Badge level="neutral">{script.assetType}</Badge></td>
+                    <td className="px-3 py-2 font-mono text-[10px]">{script.fileName}</td>
+                    <td className="px-3 py-2">v{script.version}</td>
+                    <td className="px-3 py-2">{script.user.name || script.user.email}</td>
+                    <td className="px-3 py-2">{script.downloaded ? '✅' : '⏳'}</td>
+                    <td className="px-3 py-2">{new Date(script.createdAt).toLocaleDateString('ko-KR')}</td>
+                    <td className="px-3 py-2">
+                      <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteScript(script.id)}>삭제</Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {scripts.length === 0 && <div className="text-center py-8 text-neutral-textSecondary">스크립트 이력이 없습니다.</div>}
+          </div>
+        </Card>
+      )}
+
+      {/* 보고서 관리 */}
+      {activeTab === 'reports' && (
+        <Card>
+          <h3 className="text-sm font-bold mb-4 text-neutral-textSecondary">보고서 관리 ({reports.length}건)</h3>
+          <div className="overflow-x-auto">
+            <table className="min-w-full text-xs text-left">
+              <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
+                <tr><th className="px-3 py-2">제목</th><th className="px-3 py-2">유형</th><th className="px-3 py-2">자산</th><th className="px-3 py-2">작성자</th><th className="px-3 py-2">상태</th><th className="px-3 py-2">버전</th><th className="px-3 py-2">작성일</th><th className="px-3 py-2">관리</th></tr>
+              </thead>
+              <tbody>
+                {reports.map((report) => (
+                  <tr key={report.id} className="bg-white border-b hover:bg-gray-50">
+                    <td className="px-3 py-2 font-medium">{report.title}</td>
+                    <td className="px-3 py-2"><Badge level="neutral">{report.type}</Badge></td>
+                    <td className="px-3 py-2">{report.asset?.name || '-'}</td>
+                    <td className="px-3 py-2">{report.user.name || report.user.email}</td>
+                    <td className="px-3 py-2"><Badge level={report.status === 'published' ? 'low' : 'medium'}>{report.status}</Badge></td>
+                    <td className="px-3 py-2">v{report.version}</td>
+                    <td className="px-3 py-2">{new Date(report.createdAt).toLocaleDateString('ko-KR')}</td>
+                    <td className="px-3 py-2">
+                      <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteReport(report.id)}>삭제</Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {reports.length === 0 && <div className="text-center py-8 text-neutral-textSecondary">보고서가 없습니다.</div>}
           </div>
         </Card>
       )}
@@ -392,7 +515,7 @@ export default function AdminPage() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-xs text-left">
               <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
-                <tr><th className="px-3 py-2">제목</th><th className="px-3 py-2">도메인</th><th className="px-3 py-2">영역</th><th className="px-3 py-2">작성자</th><th className="px-3 py-2">상태</th><th className="px-3 py-2">작성일</th></tr>
+                <tr><th className="px-3 py-2">제목</th><th className="px-3 py-2">도메인</th><th className="px-3 py-2">영역</th><th className="px-3 py-2">작성자</th><th className="px-3 py-2">상태</th><th className="px-3 py-2">작성일</th><th className="px-3 py-2">관리</th></tr>
               </thead>
               <tbody>
                 {manuals.map((m) => (
@@ -403,6 +526,9 @@ export default function AdminPage() {
                     <td className="px-3 py-2">{m.user.name || m.user.email}</td>
                     <td className="px-3 py-2"><Badge level={m.status === 'published' ? 'low' : 'medium'}>{m.status}</Badge></td>
                     <td className="px-3 py-2">{new Date(m.createdAt).toLocaleDateString('ko-KR')}</td>
+                    <td className="px-3 py-2">
+                      <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteManual(m.id)}>삭제</Button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

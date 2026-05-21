@@ -21,7 +21,11 @@ export default withAuth(
           pathname === '/' || 
           pathname.startsWith('/auth') || 
           pathname.startsWith('/api/auth') ||
-          pathname.startsWith('/pricing')
+          pathname.startsWith('/pricing') ||
+          pathname.startsWith('/inquiry') ||
+          pathname.startsWith('/terms') ||
+          pathname.startsWith('/privacy') ||
+          pathname.startsWith('/api/inquiries')
         ) {
           return true;
         }

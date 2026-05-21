@@ -1,3 +1,6 @@
+'use client';
+import { useState, useEffect } from 'react';
+import { useSession } from 'next-auth/react';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
 import { Navbar } from '@/components/layout/Navbar';
@@ -5,9 +8,19 @@ import { Navbar } from '@/components/layout/Navbar';
 const EXCHANGE_RATE = 1380;
 
 export default function PricingComparison() {
+  const { data: session } = useSession();
+  const [userPlan, setUserPlan] = useState('FREE');
+
+  useEffect(() => {
+    if (session?.user?.plan) {
+      setUserPlan(session.user.plan);
+    }
+  }, [session]);
+
   const plans = [
     {
       name: 'Free',
+      key: 'FREE',
       price: '$0',
       wonPrice: '₩0',
       period: '영구 무료',
@@ -27,6 +40,7 @@ export default function PricingComparison() {
     },
     {
       name: 'Pro',
+      key: 'PRO',
       price: '$69',
       wonPrice: `₩${Math.round(69 * EXCHANGE_RATE).toLocaleString()}`,
       period: '/ 월',
@@ -50,6 +64,7 @@ export default function PricingComparison() {
     },
     {
       name: 'Enterprise',
+      key: 'ENTERPRISE',
       price: '$499',
       wonPrice: `₩${Math.round(499 * EXCHANGE_RATE).toLocaleString()}`,
       period: '/ 월',
@@ -74,19 +89,31 @@ export default function PricingComparison() {
   ];
 
   const comparisonRows = [
-    { feature: '자산 등록', free: '1개', pro: '무제한', ent: '무제한' },
-    { feature: '진단 횟수', free: '1회', pro: '무제한', ent: '무제한' },
-    { feature: 'AI 분석', free: '1회', pro: '무제한', ent: '무제한' },
-    { feature: '보고서 (PDF)', free: '✗', pro: '✓', ent: '✓' },
-    { feature: 'ISMS-P Gap 분석', free: '✗', pro: '✓', ent: '✓' },
-    { feature: '운영명세서 관리', free: '✗', pro: '✓', ent: '✓' },
-    { feature: '전문가 컨설팅', free: '✗', pro: '✗', ent: '✓' },
-    { feature: '24/7 기술지원', free: '✗', pro: '✗', ent: '✓' },
-    { feature: '화이트라벨 리포트', free: '✗', pro: '✗', ent: '✓' },
-    { feature: '전담 매니저', free: '✗', pro: '✗', ent: '✓' },
-    { feature: 'API 연동', free: '✗', pro: '✗', ent: '✓' },
-    { feature: 'SLA 보장', free: '✗', pro: '✗', ent: '✓' },
+    { feature: '자산 등록', free: '1개', pro: '무제한', ent: '무제한', plan: 'FREE' },
+    { feature: '진단 횟수', free: '1회', pro: '무제한', ent: '무제한', plan: 'FREE' },
+    { feature: 'AI 분석', free: '1회', pro: '무제한', ent: '무제한', plan: 'FREE' },
+    { feature: '보고서 (PDF)', free: '✗', pro: '✓', ent: '✓', plan: 'PRO' },
+    { feature: 'ISMS-P Gap 분석', free: '✗', pro: '✓', ent: '✓', plan: 'PRO' },
+    { feature: '운영명세서 관리', free: '✗', pro: '✓', ent: '✓', plan: 'PRO' },
+    { feature: '스크립트 빌더', free: '✗', pro: '✓', ent: '✓', plan: 'PRO' },
+    { feature: '조치 가이드', free: '제한', pro: '전체', ent: 'API 연동', plan: 'PRO' },
+    { feature: '팀 협업', free: '✗', pro: '3인', ent: '무제한', plan: 'PRO' },
+    { feature: '정기 진단 예약', free: '✗', pro: '✓', ent: '✓', plan: 'PRO' },
+    { feature: '전문가 컨설팅', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
+    { feature: '24/7 기술지원', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
+    { feature: '화이트라벨 리포트', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
+    { feature: '전담 매니저', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
+    { feature: 'API 연동', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
+    { feature: 'SLA 보장', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
+    { feature: '위협 인텔리전스', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
   ];
+
+  const isFeatureAvailable = (requiredPlan: string) => {
+    const planOrder = ['FREE', 'PRO', 'ENTERPRISE'];
+    const userIndex = planOrder.indexOf(userPlan);
+    const requiredIndex = planOrder.indexOf(requiredPlan);
+    return userIndex >= requiredIndex;
+  };
 
   return (
     <div className="min-h-screen bg-neutral-bg">
@@ -97,64 +124,86 @@ export default function PricingComparison() {
           <p className="text-neutral-textSecondary text-lg">
             회사 규모와 요구사항에 맞는 최적의 플랜을 선택하세요.
           </p>
+          {session?.user && (
+            <div className="mt-4 inline-flex items-center px-4 py-2 rounded-full bg-brand-accent/10 text-brand-accent font-semibold text-sm border border-brand-accent/20">
+              현재 플랜: <span className="ml-1 font-bold">{userPlan === 'FREE' ? 'Free' : userPlan === 'PRO' ? 'Pro' : 'Enterprise'}</span>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
-          {plans.map((plan, i) => (
-            <div
-              key={i}
-              className={`relative flex flex-col bg-white rounded-xl border-2 shadow-sm p-8 ${
-                plan.highlight
-                  ? 'border-brand-accent scale-105 shadow-xl'
-                  : 'border-gray-200'
-              }`}
-            >
-              {plan.highlight && (
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-brand-accent text-white text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap">
-                  가장 인기
+          {plans.map((plan, i) => {
+            const isCurrentPlan = userPlan === plan.key;
+            return (
+              <div
+                key={i}
+                className={`relative flex flex-col bg-white rounded-xl border-2 shadow-sm p-8 ${
+                  plan.highlight
+                    ? 'border-brand-accent scale-105 shadow-xl'
+                    : 'border-gray-200'
+                } ${isCurrentPlan ? 'ring-4 ring-brand-accent/30' : ''}`}
+              >
+                {plan.highlight && (
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-brand-accent text-white text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap">
+                    가장 인기
+                  </div>
+                )}
+                {isCurrentPlan && (
+                  <div className="absolute -top-4 right-4 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+                    현재 플랜
+                  </div>
+                )}
+                <h3 className="text-xl font-bold text-neutral-textPrimary mb-1">{plan.name}</h3>
+                <div className="mb-1">
+                  <span className="text-4xl font-extrabold text-brand-primary">{plan.price}</span>
+                  <span className="text-neutral-textSecondary ml-1">{plan.period}</span>
                 </div>
-              )}
-              <h3 className="text-xl font-bold text-neutral-textPrimary mb-1">{plan.name}</h3>
-              <div className="mb-1">
-                <span className="text-4xl font-extrabold text-brand-primary">{plan.price}</span>
-                <span className="text-neutral-textSecondary ml-1">{plan.period}</span>
-              </div>
-              <div className="text-sm text-neutral-textSecondary mb-6">
-                (환율 적용 약 {plan.wonPrice}/월)
-              </div>
-              <ul className="space-y-3 mb-8 flex-1">
-                {plan.features.map((f, j) => (
-                  <li
-                    key={j}
-                    className={`flex items-start text-sm ${f.ok ? 'text-neutral-textPrimary' : 'text-gray-400'}`}
-                  >
-                    <span className={`mr-2 font-bold ${f.ok ? 'text-brand-accent' : 'text-gray-300'}`}>
-                      {f.ok ? '✓' : '✗'}
-                    </span>
-                    {f.text}
-                  </li>
-                ))}
-              </ul>
-              {plan.cta.href?.startsWith('http') ? (
-                <a href={plan.cta.href} target="_blank" rel="noopener noreferrer">
-                  <Button variant={plan.cta.variant} className="w-full">
-                    {plan.cta.label}
+                <div className="text-sm text-neutral-textSecondary mb-6">
+                  (환율 적용 약 {plan.wonPrice}/월)
+                </div>
+                <ul className="space-y-3 mb-8 flex-1">
+                  {plan.features.map((f, j) => (
+                    <li
+                      key={j}
+                      className={`flex items-start text-sm ${f.ok ? 'text-neutral-textPrimary' : 'text-gray-400'}`}
+                    >
+                      <span className={`mr-2 font-bold ${f.ok ? 'text-brand-accent' : 'text-gray-300'}`}>
+                        {f.ok ? '✓' : '✗'}
+                      </span>
+                      {f.text}
+                    </li>
+                  ))}
+                </ul>
+                {isCurrentPlan ? (
+                  <Button variant="outline" className="w-full" disabled>
+                    현재 사용 중
                   </Button>
-                </a>
-              ) : (
-                <Link href={plan.cta.href || '/'}>
-                  <Button variant={plan.cta.variant} className="w-full">
-                    {plan.cta.label}
-                  </Button>
-                </Link>
-              )}
-            </div>
-          ))}
+                ) : plan.cta.href?.startsWith('http') ? (
+                  <a href={plan.cta.href} target="_blank" rel="noopener noreferrer">
+                    <Button variant={plan.cta.variant} className="w-full">
+                      {plan.cta.label}
+                    </Button>
+                  </a>
+                ) : (
+                  <Link href={plan.cta.href || '/'}>
+                    <Button variant={plan.cta.variant} className="w-full">
+                      {plan.cta.label}
+                    </Button>
+                  </Link>
+                )}
+              </div>
+            );
+          })}
         </div>
 
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-          <div className="px-6 py-4 bg-gray-50 border-b">
+          <div className="px-6 py-4 bg-gray-50 border-b flex justify-between items-center">
             <h2 className="text-lg font-bold text-brand-primary">상세 기능 비교</h2>
+            {session?.user && (
+              <span className="text-xs text-neutral-textSecondary">
+                ✓ 표시는 현재 플랜에서 사용 가능한 기능입니다
+              </span>
+            )}
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -164,17 +213,30 @@ export default function PricingComparison() {
                   <th className="px-6 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Free</th>
                   <th className="px-6 py-3 text-center text-xs font-semibold text-brand-accent uppercase">Pro</th>
                   <th className="px-6 py-3 text-center text-xs font-semibold text-brand-primary uppercase">Enterprise</th>
+                  {session?.user && <th className="px-6 py-3 text-center text-xs font-semibold text-green-600 uppercase">내 플랜</th>}
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {comparisonRows.map((row, i) => (
-                  <tr key={i} className="hover:bg-gray-50/50">
-                    <td className="px-6 py-3 font-medium text-gray-800">{row.feature}</td>
-                    <td className="px-6 py-3 text-center text-gray-600">{row.free}</td>
-                    <td className="px-6 py-3 text-center font-semibold text-brand-accent">{row.pro}</td>
-                    <td className="px-6 py-3 text-center font-semibold text-brand-primary">{row.ent}</td>
-                  </tr>
-                ))}
+                {comparisonRows.map((row, i) => {
+                  const available = isFeatureAvailable(row.plan);
+                  return (
+                    <tr key={i} className={`hover:bg-gray-50/50 ${!available && session?.user ? 'bg-gray-50/30' : ''}`}>
+                      <td className="px-6 py-3 font-medium text-gray-800">{row.feature}</td>
+                      <td className="px-6 py-3 text-center text-gray-600">{row.free}</td>
+                      <td className="px-6 py-3 text-center font-semibold text-brand-accent">{row.pro}</td>
+                      <td className="px-6 py-3 text-center font-semibold text-brand-primary">{row.ent}</td>
+                      {session?.user && (
+                        <td className="px-6 py-3 text-center">
+                          {available ? (
+                            <span className="text-green-500 font-bold">✓</span>
+                          ) : (
+                            <span className="text-gray-300">✗</span>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -186,7 +248,7 @@ export default function PricingComparison() {
             대규모 조직 또는 특수 요구사항이 있으시면 문의해주세요.
           </p>
           <Link href="/inquiry">
-            <Button variant="outline" className="bg-transparent">
+            <Button variant="outline">
               영업팀에 문의하기
             </Button>
           </Link>

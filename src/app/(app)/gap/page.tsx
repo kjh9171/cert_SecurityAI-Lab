@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Legend } from 'recharts';
 
 interface ComplianceItem {
   id: string;
@@ -118,6 +119,44 @@ export default function GapAnalysis() {
     return groups;
   }, [filteredItems]);
 
+  const domainScores = useMemo(() => {
+    const scores: { domain: string; score: number; y: number; p: number; n: number; total: number }[] = [];
+    const domainMap: Record<string, ComplianceItem[]> = {};
+    items.forEach(item => {
+      if (!domainMap[item.domain]) domainMap[item.domain] = [];
+      domainMap[item.domain].push(item);
+    });
+    Object.entries(domainMap).forEach(([domain, domainItems]) => {
+      const y = domainItems.filter(i => i.gap?.status === 'Y').length;
+      const p = domainItems.filter(i => i.gap?.status === 'P').length;
+      const n = domainItems.filter(i => i.gap?.status === 'N').length;
+      const na = domainItems.filter(i => i.gap?.status === 'NA').length;
+      const total = domainItems.length - na;
+      const score = total > 0 ? Math.round(((y + p * 0.5) / total) * 100) : 0;
+      scores.push({ domain: domain.substring(0, 8), score, y, p, n, total });
+    });
+    return scores;
+  }, [items]);
+
+  const radarData = useMemo(() => {
+    return domainScores.map(d => ({
+      domain: d.domain,
+      score: d.score,
+      fullMark: 100,
+    }));
+  }, [domainScores]);
+
+  const pieData = useMemo(() => {
+    if (!summary) return [];
+    return [
+      { name: '이행(Y)', value: summary.compliant, color: '#22C55E' },
+      { name: '부분이행(P)', value: summary.partial, color: '#EAB308' },
+      { name: '미이행(N)', value: summary.nonCompliant, color: '#DC2626' },
+      { name: '해당없음(NA)', value: summary.na, color: '#9CA3AF' },
+      { name: '미평가', value: summary.notAssessed, color: '#D1D5DB' },
+    ].filter(d => d.value > 0);
+  }, [summary]);
+
   const getStatusBadge = (status: string | null) => {
     if (!status) return <Badge level="neutral">미평가</Badge>;
     switch (status) {
@@ -180,7 +219,7 @@ export default function GapAnalysis() {
               </span>
               <span className="text-[10px] text-gray-400 font-semibold uppercase">준수점수</span>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2 flex-1">
               <h3 className="text-base font-bold text-gray-950">종합 컴플라이언스 이행 스코어</h3>
               <p className="text-xs text-gray-500 leading-relaxed">
                 미이행 상태의 통제 약점은 <strong className="text-red-500 font-bold">{summary.nonCompliant}건</strong>이며,
@@ -194,6 +233,51 @@ export default function GapAnalysis() {
               </div>
             </div>
           </div>
+
+          {/* 차트 영역 */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card>
+              <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">상태 분포</h3>
+              <ResponsiveContainer width="100%" height={250}>
+                <PieChart>
+                  <Pie data={pieData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
+                    {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
+                  </Pie>
+                  <Tooltip />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            </Card>
+
+            <Card>
+              <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">도메인별 준수율</h3>
+              <ResponsiveContainer width="100%" height={250}>
+                <BarChart data={domainScores}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="domain" fontSize={10} />
+                  <YAxis domain={[0, 100]} />
+                  <Tooltip />
+                  <Bar dataKey="score" fill="#00B4D8" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </Card>
+          </div>
+
+          {/* 레이더 차트 */}
+          {radarData.length > 2 && (
+            <Card>
+              <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">도메인별 레이더 분석</h3>
+              <ResponsiveContainer width="100%" height={300}>
+                <RadarChart data={radarData}>
+                  <PolarGrid />
+                  <PolarAngleAxis dataKey="domain" fontSize={10} />
+                  <PolarRadiusAxis domain={[0, 100]} />
+                  <Radar name="준수율" dataKey="score" stroke="#00B4D8" fill="#00B4D8" fillOpacity={0.3} />
+                  <Legend />
+                </RadarChart>
+              </ResponsiveContainer>
+            </Card>
+          )}
 
           {/* 요약 표 */}
           <Card>

@@ -47,7 +47,7 @@ export default function Scan() {
   const [uploading, setUploading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [selectedScan] = useState<ScanResult | null>(null);
+  const [selectedScan, setSelectedScan] = useState<ScanResult | null>(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -65,6 +65,7 @@ export default function Scan() {
           clearInterval(timer);
           setAnalyzing(false);
           setStep(4);
+          loadHistory();
           return 100;
         }
         return p + 3;
@@ -119,10 +120,10 @@ export default function Scan() {
       const data = await res.json();
       if (res.ok) {
         setSuccess('✅ 파일이 업로드되었습니다!');
+        setSelectedScan(data.scan);
         setStep(3);
         setProgress(0);
         setAnalyzing(true);
-        loadHistory();
       } else {
         setError(data.message || '업로드 실패');
       }
@@ -147,6 +148,16 @@ export default function Scan() {
     setStep(1);
   };
 
+  const resetScan = () => {
+    setStep(0);
+    setSelectedAsset(null);
+    setSelectedScan(null);
+    setProgress(0);
+    setAnalyzing(false);
+    setError('');
+    setSuccess('');
+  };
+
   const analysisMessage = progress < 25 ? '점검 아카이브 파싱 및 정합성 검증 중...'
     : progress < 50 ? 'KISA 기술적 가이드라인 제어 통제점 대조 중...'
     : progress < 75 ? '도출 약점 기반 취약항목 자동 등급화 분류 중...'
@@ -159,6 +170,11 @@ export default function Scan() {
           <h1 className="text-2xl font-bold text-brand-primary">서버 진단</h1>
           <p className="text-sm text-neutral-textSecondary mt-1">자산 선택 → 스크립트 다운로드 → 결과 업로드 → AI 분석 → 보고서</p>
         </div>
+        {step > 0 && (
+          <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={resetScan}>
+            처음으로
+          </Button>
+        )}
       </div>
 
       {/* Step indicator */}
@@ -237,7 +253,7 @@ export default function Scan() {
               </div>
             </div>
           )}
-          <div className="flex gap-3">
+          <div className="flex gap-3 flex-wrap">
             <Button variant="primary" onClick={() => handleDownloadScript(selectedAsset.type)}>
               📥 스크립트 다운로드
             </Button>
@@ -340,9 +356,12 @@ export default function Scan() {
               <span className="text-xs text-neutral-textSecondary">낮음</span>
             </div>
           </div>
-          <Link href="/reports">
-            <Button variant="primary">📄 보고서 보기</Button>
-          </Link>
+          <div className="flex gap-3 justify-center">
+            <Link href="/reports">
+              <Button variant="primary">📄 보고서 보기</Button>
+            </Link>
+            <Button variant="outline" onClick={resetScan}>새 진단 시작</Button>
+          </div>
         </Card>
       )}
 
