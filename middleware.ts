@@ -25,7 +25,9 @@ export default withAuth(
           pathname.startsWith('/inquiry') ||
           pathname.startsWith('/terms') ||
           pathname.startsWith('/privacy') ||
-          pathname.startsWith('/api/inquiries')
+          pathname.startsWith('/api/inquiries') ||
+          pathname.startsWith('/dashboard') ||
+          pathname.startsWith('/api/dashboard')
         ) {
           return true;
         }
