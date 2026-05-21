@@ -28,7 +28,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: '올바른 JSON 파일이 아닙니다.' }, { status: 400 });
   }
 
-  if (!scanData.summary || !scanData.findings) {
+  const summary = scanData.summary as Record<string, unknown> | undefined;
+  const findings = scanData.findings;
+  const target = scanData.target as string | undefined;
+
+  if (!summary || !findings) {
     return NextResponse.json({ message: '올바른 진단 결과 파일이 아닙니다. secuaudit-scan 스크립트로 생성된 파일을 업로드하세요.' }, { status: 400 });
   }
 
@@ -37,15 +41,15 @@ export async function POST(req: Request) {
       data: {
         userId: session.user.id,
         fileName: file.name,
-        originalName: scanData.target || file.name,
+        originalName: target || file.name,
         status: 'analyzed',
-        score: scanData.summary.score || 0,
-        critical: scanData.summary.critical || 0,
-        high: scanData.summary.high || 0,
-        medium: scanData.summary.medium || 0,
-        low: scanData.summary.low || 0,
+        score: (summary.score as number) || 0,
+        critical: (summary.critical as number) || 0,
+        high: (summary.high as number) || 0,
+        medium: (summary.medium as number) || 0,
+        low: (summary.low as number) || 0,
         rawResult: JSON.stringify(scanData),
-        findings: JSON.stringify(scanData.findings),
+        findings: JSON.stringify(findings),
       },
     });
 
@@ -60,7 +64,7 @@ export async function POST(req: Request) {
         high: scanUpload.high,
         medium: scanUpload.medium,
         low: scanUpload.low,
-        findings: scanData.findings,
+        findings: findings,
         createdAt: scanUpload.createdAt.toISOString(),
       },
     });
