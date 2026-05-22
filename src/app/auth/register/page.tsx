@@ -40,14 +40,14 @@ export default function Register() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-neutral-bg px-4">
-      <div className="max-w-md w-full bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+      <div className="max-w-md w-full bg-surface border border-white/10 p-8 rounded-xl shadow-soft">
         {/* 로고 + 제목 */}
         <div className="text-center mb-8">
-          <Link href="/" className="text-2xl font-bold text-brand-primary inline-block mb-2">
+          <Link href="/" className="text-2xl font-bold text-cyan-400 inline-block mb-2">
             🔒 CERT SecuAudit
           </Link>
-          <h1 className="text-xl font-bold text-neutral-textPrimary mt-2">무료 회원가입</h1>
-          <p className="text-neutral-textSecondary text-sm mt-1">지금 가입하고 보안을 무료로 점검하세요.</p>
+          <h1 className="text-xl font-bold text-white mt-2">무료 회원가입</h1>
+          <p className="text-slate-400 text-sm mt-1">지금 가입하고 보안을 무료로 점검하세요.</p>
         </div>
         
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -78,7 +78,7 @@ export default function Register() {
           />
           
           {error && (
-            <div className="text-sm text-status-critical bg-red-50 p-3 rounded-lg border border-red-200">
+            <div className="text-sm text-red-400 bg-red-500/10 p-3 rounded-lg border border-red-500/20">
               ❌ {error}
             </div>
           )}
@@ -88,13 +88,13 @@ export default function Register() {
           </Button>
         </form>
         
-        <p className="text-xs text-neutral-textSecondary text-center mt-4">
-          가입 시 <Link href="/terms" className="underline hover:text-brand-accent">이용약관</Link> 및 <Link href="/privacy" className="underline hover:text-brand-accent">개인정보처리방침</Link>에 동의합니다.
+        <p className="text-xs text-slate-500 text-center mt-4">
+          가입 시 <Link href="/terms" className="underline hover:text-cyan-400">이용약관</Link> 및 <Link href="/privacy" className="underline hover:text-cyan-400">개인정보처리방침</Link>에 동의합니다.
         </p>
 
-        <div className="mt-4 text-center text-sm text-neutral-textSecondary">
+        <div className="mt-4 text-center text-sm text-slate-400">
           이미 계정이 있으신가요?{' '}
-          <Link href="/auth/login" className="text-brand-accent font-medium hover:underline">
+          <Link href="/auth/login" className="text-indigo-400 font-medium hover:underline">
             로그인
           </Link>
         </div>

@@ -40,15 +40,15 @@ function LoginForm() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-neutral-bg px-4">
-      <div className="max-w-md w-full bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+      <div className="max-w-md w-full bg-surface border border-white/10 p-8 rounded-xl shadow-soft">
         {/* 로고 + 제목 */}
         <div className="text-center mb-8">
-          <Link href="/" className="text-2xl font-bold text-brand-primary inline-block mb-2">
+          <Link href="/" className="text-2xl font-bold text-cyan-400 inline-block mb-2">
             🔒 CERT SecuAudit
           </Link>
-          <h1 className="text-xl font-bold text-neutral-textPrimary mt-2">로그인</h1>
+          <h1 className="text-xl font-bold text-white mt-2">로그인</h1>
           {registered && (
-            <p className="text-status-low mt-2 text-sm font-medium bg-green-50 p-2 rounded-lg">
+            <p className="text-emerald-400 mt-2 text-sm font-medium bg-emerald-500/10 p-2 rounded-lg border border-emerald-500/20">
               ✅ 회원가입 완료! 로그인해주세요.
             </p>
           )}
@@ -73,7 +73,7 @@ function LoginForm() {
           />
           
           {error && (
-            <div className="text-sm text-status-critical bg-red-50 p-3 rounded-lg border border-red-200">
+            <div className="text-sm text-red-400 bg-red-500/10 p-3 rounded-lg border border-red-500/20">
               ❌ {error}
             </div>
           )}
