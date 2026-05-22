@@ -8,12 +8,12 @@ interface CardProps {
 }
 
 export function Card({ children, className = '', onClick, selected }: CardProps) {
-  const interactiveStyles = onClick ? "cursor-pointer hover:shadow-md transition-shadow" : "";
-  const selectedStyles = selected ? "border-2 border-brand-primary" : "border border-gray-200";
+  const baseStyles = "rounded-xl bg-white shadow-soft hover:shadow-medium transition-shadow duration-200";
+  const borderStyle = selected ? "border-2 border-brand-primary" : "border border-gray-200";
 
   return (
     <div 
-      className={`p-[24px] rounded-[12px] shadow-sm bg-white ${selectedStyles} ${interactiveStyles} ${className}`}
+      className={`${baseStyles} ${borderStyle} ${className}`}
       onClick={onClick}
     >
       {children}

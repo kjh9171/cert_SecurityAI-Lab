@@ -9,10 +9,11 @@ export function Button({ variant = 'primary', isLoading, className = '', childre
   const baseStyle = "h-[44px] px-[20px] rounded-[8px] font-medium transition-all duration-200 flex items-center justify-center gap-2";
   
   const variants = {
-    primary: "bg-brand-primary text-white hover:bg-opacity-90 active:bg-opacity-100",
-    secondary: "bg-brand-accent text-white hover:bg-opacity-90 active:bg-opacity-100",
-    outline: "border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-white",
-    danger: "bg-status-critical text-white hover:bg-opacity-90",
+    primary: "bg-brand-primary text-white hover:bg-brand-primary/90 active:bg-brand-primary/85",
+    secondary: "bg-slate-800 text-white hover:bg-slate-700 active:bg-slate-600",
+    outline: "border border-brand-primary text-brand-primary hover:bg-brand-primary/10 active:bg-brand-primary/20",
+    danger: "bg-status-danger text-white hover:bg-status-danger/90",
+    ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
   };
   
   const disabledStyle = (disabled || isLoading) ? "opacity-40 cursor-not-allowed pointer-events-none" : "";

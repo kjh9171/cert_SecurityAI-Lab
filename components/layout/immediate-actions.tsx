@@ -1,4 +1,4 @@
-import { ShieldAlert, Server, Database, Globe } from 'lucide-react'
+import { ShieldAlert } from 'lucide-react'
 
 const severityColors = {
   critical: 'bg-red-100 text-red-700 border-red-300',

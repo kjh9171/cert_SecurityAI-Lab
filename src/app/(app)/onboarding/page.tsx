@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/app/(app)/ui/Button';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 

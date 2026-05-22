@@ -1,5 +1,14 @@
-import DashboardLayout from '../../components/dashboard/layout/DashboardLayout'
+'use client';
 
-export default function DashboardPage() {
-  return <DashboardLayout />
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+
+export default function HomePage() {
+  const router = useRouter();
+  
+  useEffect(() => {
+    router.push('/(app)/dashboard');
+  }, [router]);
+  
+  return null;
 }

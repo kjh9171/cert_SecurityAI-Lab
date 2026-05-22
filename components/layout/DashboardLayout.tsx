@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import { ShieldAlert } from 'lucide-react'
 import SecurityScore from './security-score'
 import StatsCards from './stats-cards'

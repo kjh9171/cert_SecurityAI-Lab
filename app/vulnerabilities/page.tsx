@@ -1,6 +1,6 @@
 'use client'
 
-import { ShieldAlert, Server, Database, Globe, CheckCircle, Clock } from 'lucide-react'
+import { ShieldAlert, CheckCircle } from 'lucide-react'
 import Link from 'next/link'
 
 export default function VulnerabilitiesPage() {

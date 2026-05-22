@@ -1,8 +1,8 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
+import { Card } from '@/app/(app)/ui/Card';
+import { Button } from '@/app/(app)/ui/Button';
+import { Badge } from '@/app/(app)/ui/Badge';
 
 interface User {
   id: string;

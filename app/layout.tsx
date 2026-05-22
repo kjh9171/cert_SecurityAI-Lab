@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import "@/styles/globals.css"
+import "./styles/globals.css"
 
 export const metadata: Metadata = {
   title: "CERT SecuAudit 2.0 - 보안 자동 진단 플랫폼",

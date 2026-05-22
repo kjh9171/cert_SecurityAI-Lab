@@ -1,6 +1,6 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { Button } from '@/components/ui/Button';
+import { Button } from '@/app/(app)/ui/Button';
 import Link from 'next/link';
 
 const EXCHANGE_RATE = 1380;

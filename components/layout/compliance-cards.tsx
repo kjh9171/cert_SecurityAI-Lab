@@ -8,13 +8,6 @@ interface ComplianceCardProps {
 }
 
 export default function ComplianceCards({ name, progress, status, nextAudit }: ComplianceCardProps) {
-  const getStatusColor = (): string => {
-    if (status === 'completed') return 'bg-emerald-500'
-    if (progress >= 80) return 'bg-indigo-500'
-    if (progress >= 50) return 'bg-yellow-500'
-    return 'bg-slate-300'
-  }
-
   const getProgressColor = (): string => {
     if (status === 'completed') return 'bg-emerald-500'
     if (progress >= 80) return 'bg-indigo-500'

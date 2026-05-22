@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/Button';
 
 export function Navbar() {
   return (
-    <nav className="bg-white border-b border-gray-200">
+    <nav className="bg-white border-b border-gray-200 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
@@ -11,12 +11,12 @@ export function Navbar() {
               CERT SecuAudit 2.0
             </Link>
           </div>
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-3">
             <Link href="/auth/login">
-              <Button variant="outline">로그인</Button>
+              <Button variant="outline" className="text-sm py-2 px-4 h-auto">로그인</Button>
             </Link>
             <Link href="/auth/register">
-              <Button variant="primary">무료 시작하기</Button>
+              <Button variant="primary" className="text-sm py-2 px-4 h-auto">무료 시작하기</Button>
             </Link>
           </div>
         </div>

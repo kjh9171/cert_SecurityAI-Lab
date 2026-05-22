@@ -1,43 +1,28 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
-export async function GET(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
-  }
-
+export async function GET() {
   try {
-    const month = new Date().getMonth();
-    const year = new Date().getFullYear();
+    const userId = process.env.USER_ID_FOR_DASHBOARD || 'default';
     
-    const monthlyScores = await prisma.scanUpload.findMany({
-      where: {
-        userId: session.user.id,
-        createdAt: {
-          gte: new Date(`${year}-${month}-01`),
-          lt: new Date(`${year}-${month + 1}-01`),
-        },
-      },
-      select: { score: true },
-    });
+    const stats = await prisma.$queryRaw`
+      SELECT 
+        COUNT(*) as total_assets,
+        COALESCE(SUM(CASE WHEN latestScan.score IS NOT NULL THEN latestScan.score ELSE NULL END), 0) as average_score,
+        COALESCE(SUM(CASE WHEN latestScan.critical > 0 THEN 1 ELSE 0 END), 0) as critical_issues,
+        COALESCE(SUM(CASE WHEN latestScan.high > 0 THEN 1 ELSE 0 END), 0) as high_issues,
+        COALESCE(SUM(CASE WHEN latestScan.medium > 0 THEN 1 ELSE 0 END), 0) as medium_issues,
+        COALESCE(SUM(CASE WHEN latestScan.low > 0 THEN 1 ELSE 0 END), 0) as low_issues
+      FROM "Asset" a
+      LEFT JOIN "ScanHistory" sh ON a.id = sh.assetId AND sh.status = 'COMPLETED'
+      WHERE a.userId = ${userId}
+    `;
 
-    const averageScore = monthlyScores.length > 0 
-      ? monthlyScores.reduce((sum, item) => sum + item.score, 0) / monthlyScores.length
-      : 100;
-
-    return NextResponse.json({
-      month,
-      year,
-      count: monthlyScores.length,
-      averageScore,
-    });
+    return NextResponse.json({ stats });
   } catch (error) {
-    console.error('[Dashboard Stats API Error]', error);
+    console.error('[Dashboard Stats Error]', error);
     return NextResponse.json(
-      { message: '데이터 조회 중 오류가 발생했습니다.' },
+      { error: '데이터를 불러오는 중 오류가 발생했습니다.' },
       { status: 500 }
     );
   }

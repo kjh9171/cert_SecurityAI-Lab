@@ -1,14 +1,4 @@
-import { Shield, CheckCircle, Clock, AlertTriangle } from 'lucide-react'
-
-interface AssetStatusProps {
-  name: string
-  type: string
-  status: 'scanned' | 'new' | 'alert'
-  lastScan: string
-  nextScan?: string
-  compliance: number
-  issues?: number
-}
+import { Shield, Clock, CheckCircle, AlertTriangle } from 'lucide-react'
 
 const statusConfig = {
   scanned: { 

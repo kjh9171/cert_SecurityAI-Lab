@@ -11,23 +11,31 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          primary: '#1E3A5F',  // 네이비 - 신뢰/보안 이미지
-          accent: '#00B4D8',   // 시안 - 기술/혁신 이미지
+          primary: '#0ea5e9',
+          secondary: '#1e293b',
+          accent: '#6366f1',
+          success: '#10b981',
+          warning: '#f59e0b',
+          danger: '#ef4444',
         },
         status: {
-          critical: '#DC2626', // 위험 레드
-          high: '#F97316',     // 고위험 오렌지
-          medium: '#EAB308',   // 중위험 옐로우
-          low: '#22C55E',      // 저위험 그린
+          critical: '#dc2626',
+          high: '#f97316',
+          medium: '#eab308',
+          low: '#22c55e',
         },
         neutral: {
-          bg: '#E8F4FD',          // 배경 라이트 블루
-          textPrimary: '#1A1A2E', // 주요 텍스트
-          textSecondary: '#6B7280', // 보조 텍스트
+          bg: '#f8fafc',
+          textPrimary: '#1e293b',
+          textSecondary: '#64748b',
         }
       },
       fontFamily: {
-        sans: ['Pretendard', 'sans-serif'], // 한국어 최적화 폰트
+        sans: ['Pretendard', 'system-ui', '-apple-system', 'sans-serif'],
+      },
+      boxShadow: {
+        'soft': '0 2px 12px rgba(0, 0, 0, 0.08)',
+        'medium': '0 4px 24px rgba(0, 0, 0, 0.12)',
       }
     },
   },

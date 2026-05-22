@@ -13,35 +13,45 @@ export async function GET() {
   try {
     const userId = session.user.id;
     
-    // Fetch active assets with optional timeline data
-    const assets = await prisma.asset.findMany({
-      where: { userId, status: 'active' },
-      orderBy: { updatedAt: 'desc' },
-      include: {
-        _count: {},
-      },
-    });
+    // Fetch active assets with real latest scan data
+    const assetsWithScans = await prisma.$queryRawUnsafe(`
+      SELECT 
+        a.id,
+        a.name,
+        a.type,
+        a.address,
+        sh.score,
+        sh.critical,
+        sh.high,
+        sh.medium,
+        sh.low,
+        sh.timestamp as scanTimestamp
+      FROM "Asset" a
+      LEFT JOIN "ScanHistory" sh ON a.id = sh.assetId AND sh.status = 'COMPLETED'
+      WHERE a.userId = ${userId}
+      ORDER BY a.updatedAt DESC
+    `);
 
-    // Convert to AssetTimeline format with mock latest scan data
-    const assetsWithTimeline: AssetTimeline[] = assets.map(asset => ({
-      id: asset.id,
-      name: asset.name,
-      type: asset.type,
-      address: asset.address,
+    // Convert to AssetTimeline format with real scan data
+    const assetsWithTimeline: AssetTimeline[] = (assetsWithScans as Array<Record<string, unknown>>).map((asset: Record<string, unknown>) => ({
+      id: asset.id as string,
+      name: asset.name as string,
+      type: asset.type as string,
+      address: asset.address as string,
       latestScan: {
-        timestamp: new Date().toISOString(),
-        score: 85, // Mock - will be replaced with real scan data
-        critical: 0,
-        high: 2,
-        medium: 5,
-        low: 10,
+        timestamp: asset.scanTimestamp ? (asset.scanTimestamp as string) : new Date().toISOString(),
+        score: Number(asset.score ?? 0),
+        critical: Number(asset.critical || 0),
+        high: Number(asset.high || 0),
+        medium: Number(asset.medium || 0),
+        low: Number(asset.low || 0),
       },
       scripts: [],
     }));
 
     return NextResponse.json({ 
       assets: assetsWithTimeline,
-      count: assets.length 
+      count: assetsWithTimeline.length 
     });
   } catch (error) {
     console.error('[Dashboard Assets API Error]', error);
