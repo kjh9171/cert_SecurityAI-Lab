@@ -1,19 +1,19 @@
 import React, { ButtonHTMLAttributes } from 'react';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'danger';
+  variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost';
   isLoading?: boolean;
 }
 
 export function Button({ variant = 'primary', isLoading, className = '', children, disabled, ...props }: ButtonProps) {
-  const baseStyle = "h-[44px] px-[20px] rounded-[8px] font-medium transition-all duration-200 flex items-center justify-center gap-2";
+  const baseStyle = "h-[44px] px-[20px] rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2 text-sm";
   
   const variants = {
-    primary: "bg-brand-primary text-white hover:bg-brand-primary/90 active:bg-brand-primary/85",
-    secondary: "bg-slate-800 text-white hover:bg-slate-700 active:bg-slate-600",
-    outline: "border border-brand-primary text-brand-primary hover:bg-brand-primary/10 active:bg-brand-primary/20",
-    danger: "bg-status-danger text-white hover:bg-status-danger/90",
-    ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+    primary: "bg-gradient-to-r from-cyan-500 to-cyan-600 text-white hover:from-cyan-400 hover:to-cyan-500 active:from-cyan-600 active:to-cyan-700 shadow-[0_0_12px_rgba(6,182,212,0.25)]",
+    secondary: "bg-slate-800 text-white hover:bg-slate-700 active:bg-slate-600 border border-white/10",
+    outline: "border border-cyan-500/40 text-cyan-400 hover:bg-cyan-500/10 active:bg-cyan-500/20",
+    danger: "bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-400 hover:to-red-500",
+    ghost: "text-slate-400 hover:bg-white/5 hover:text-white"
   };
   
   const disabledStyle = (disabled || isLoading) ? "opacity-40 cursor-not-allowed pointer-events-none" : "";

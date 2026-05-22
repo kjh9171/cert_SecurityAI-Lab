@@ -8,17 +8,17 @@ interface BadgeProps {
 
 export function Badge({ children, level = 'neutral', className = '' }: BadgeProps) {
   const colors: Record<string, string> = {
-    critical: 'bg-red-50 text-red-700 border-red-200',
-    high: 'bg-orange-50 text-orange-700 border-orange-200',
-    medium: 'bg-yellow-50 text-yellow-700 border-yellow-200',
-    low: 'bg-green-50 text-green-700 border-green-200',
-    success: 'bg-green-50 text-green-700 border-green-200',
-    warning: 'bg-amber-50 text-amber-700 border-amber-200',
-    neutral: 'bg-slate-100 text-slate-700 border-slate-200'
+    critical: 'bg-red-500/10 text-red-400 border-red-500/20',
+    high: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
+    medium: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
+    low: 'bg-green-500/10 text-green-400 border-green-500/20',
+    success: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+    warning: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+    neutral: 'bg-slate-500/10 text-slate-300 border-slate-500/20'
   };
 
   return (
-    <span className={`inline-flex items-center px-[10px] py-[6px] text-xs font-medium rounded-md border ${colors[level]} ${className}`}>
+    <span className={`inline-flex items-center px-[10px] py-[5px] text-xs font-medium rounded-md border ${colors[level]} ${className}`}>
       {children}
     </span>
   );
