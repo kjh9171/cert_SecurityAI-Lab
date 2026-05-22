@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { Button } from '@/app/(app)/ui/Button';
 import Link from 'next/link';
