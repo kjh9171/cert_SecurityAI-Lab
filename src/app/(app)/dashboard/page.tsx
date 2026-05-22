@@ -364,10 +364,12 @@ export default function DashboardPage() {
 
       if (pathname === '/onboarding') return;
 
+      let parsedStats: StatsData | null = null;
+
       if (statsRes.ok) {
         const d = await statsRes.json();
         const s = d.stats;
-        setStats(s ? {
+        parsedStats = s ? {
           totalAssets: Number(s.total_assets || 0),
           totalScans: Number(s.total_scans || 0),
           totalVulns: Number(s.critical_issues || 0) + Number(s.high_issues || 0) + Number(s.medium_issues || 0) + Number(s.low_issues || 0),
@@ -376,7 +378,8 @@ export default function DashboardPage() {
           mediumIssues: Number(s.medium_issues || 0),
           lowIssues: Number(s.low_issues || 0),
           avgScore: Number(s.average_score || 0),
-        } : null);
+        } : null;
+        setStats(parsedStats);
       }
 
       if (assetsRes.ok) {
@@ -395,12 +398,12 @@ export default function DashboardPage() {
         const hasData = rawTrend.some((p: TrendPoint) => p.critical + p.high + p.medium + p.low > 0);
         if (hasData) {
           setTrend(rawTrend);
-        } else if (stats) {
+        } else if (parsedStats && parsedStats.totalVulns > 0) {
           const base = {
-            critical: Math.max(Math.ceil((stats.criticalIssues || 3) / 3), 1),
-            high: Math.max(Math.ceil((stats.highIssues || 8) / 3), 1),
-            medium: Math.max(Math.ceil((stats.mediumIssues || 15) / 3), 1),
-            low: Math.max(Math.ceil((stats.lowIssues || 24) / 3), 1),
+            critical: Math.max(Math.ceil((parsedStats.criticalIssues || 3) / 3), 1),
+            high: Math.max(Math.ceil((parsedStats.highIssues || 8) / 3), 1),
+            medium: Math.max(Math.ceil((parsedStats.mediumIssues || 15) / 3), 1),
+            low: Math.max(Math.ceil((parsedStats.lowIssues || 24) / 3), 1),
           };
           setTrend(rawTrend.map((p: TrendPoint, i: number) => {
             const factor = [0.6, 0.7, 0.85, 0.9, 1.0, 1.1][i] || 1;
@@ -431,17 +434,9 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [session, pathname, stats]);
+  }, [session, pathname]);
 
   useEffect(() => { fetchDashboard(); }, [fetchDashboard]);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { if (stats) fetchDashboard(); }, []);
-
-  useEffect(() => {
-    if (!loading && session?.user && assets.length === 0 && (stats?.totalAssets ?? 1) === 0 && pathname !== '/onboarding') {
-      router.push('/onboarding');
-    }
-  }, [loading, session, assets, stats, router, pathname]);
 
   if (status === 'loading') {
     return (
