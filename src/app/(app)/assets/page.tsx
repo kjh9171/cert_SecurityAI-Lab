@@ -47,6 +47,17 @@ export default function Assets() {
   const [saving, setSaving] = useState(false);
 
   const [filterTag, setFilterTag] = useState<string>('');
+  const [scriptGuideAsset, setScriptGuideAsset] = useState<string | null>(null);
+  const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
+
+  const SCRIPTS: Record<string, { file: string; scp: (ip: string) => string; cmd: string; items: number; output: string }> = {
+    SERVER: { file: 'secuaudit-server.sh', scp: (ip) => `scp secuaudit-server.sh user@${ip}:/tmp/`, cmd: 'cd /tmp && sudo bash secuaudit-server.sh', items: 647, output: 'secuaudit_result.json' },
+    NETWORK: { file: 'secuaudit-network.sh', scp: (ip) => `scp secuaudit-network.sh admin@${ip}:/tmp/`, cmd: 'cd /tmp && bash secuaudit-network.sh', items: 203, output: 'secuaudit_result.json' },
+    DATABASE: { file: 'secuaudit-database.sh', scp: (ip) => `scp secuaudit-database.sh dba@${ip}:/tmp/`, cmd: 'cd /tmp && sudo bash secuaudit-database.sh', items: 312, output: 'secuaudit_result.json' },
+    WEB: { file: 'secuaudit-web.sh', scp: (ip) => `scp secuaudit-web.sh user@${ip}:/tmp/`, cmd: 'cd /tmp && sudo bash secuaudit-web.sh', items: 421, output: 'secuaudit_result.json' },
+    CLOUD: { file: 'secuaudit-cloud.sh', scp: (ip) => `scp secuaudit-cloud.sh user@${ip}:/tmp/`, cmd: 'cd /tmp && bash secuaudit-cloud.sh', items: 289, output: 'secuaudit_result.json' },
+    ENDPOINT: { file: 'secuaudit-endpoint.sh', scp: (ip) => `scp secuaudit-endpoint.sh user@${ip}:/tmp/`, cmd: 'cd /tmp && bash secuaudit-endpoint.sh', items: 156, output: 'secuaudit_result.json' },
+  };
 
   useEffect(() => { loadAssets(); }, []);
 
@@ -248,14 +259,75 @@ export default function Assets() {
                         </div>
                       </div>
                       <div className="flex gap-2 shrink-0">
-                        <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={() => handleEdit(asset)}>
+                        <Button
+                          variant="outline"
+                          className="text-xs py-1.5 h-auto"
+                          onClick={() => handleEdit(asset)}
+                        >
                           수정
+                        </Button>
+                        <Button
+                          variant="outline"
+                          className="text-xs py-1.5 h-auto"
+                          onClick={() => setScriptGuideAsset(scriptGuideAsset === asset.id ? null : asset.id)}
+                        >
+                          {scriptGuideAsset === asset.id ? '가이드 접기' : '스크립트 가이드'}
                         </Button>
                         <Button variant="outline" className="text-xs py-1.5 h-auto text-red-600 border-red-200 hover:bg-red-50" onClick={() => handleDelete(asset.id)}>
                           삭제
                         </Button>
                       </div>
                     </div>
+
+                    {scriptGuideAsset === asset.id && (
+                      <div className="mt-4 pt-4 border-t border-gray-100 space-y-4 text-xs">
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                          <div className="bg-white border border-gray-200 rounded-lg p-3 space-y-1.5 shadow-xs">
+                            <span className="text-[10px] text-blue-600 font-bold uppercase">Step 1. 스크립트 확보</span>
+                            <p className="text-gray-500 font-medium">검합 가이드 전용 파일을 로컬로 로드합니다.</p>
+                            <div className="flex items-center justify-between bg-slate-950/5 border border-slate-200 rounded p-1.5 font-mono text-[10px]">
+                              <span>{(SCRIPTS[asset.type] || SCRIPTS.SERVER).file}</span>
+                              <span className="text-brand-accent text-[10px]">📥</span>
+                            </div>
+                          </div>
+
+                          <div className="bg-white border border-gray-200 rounded-lg p-3 space-y-1.5 shadow-xs">
+                            <span className="text-[10px] text-emerald-600 font-bold uppercase">Step 2. 대상 서버 전송</span>
+                            <p className="text-gray-500 font-medium">SCP 프로토콜을 이용해 전송합니다.</p>
+                            <div className="flex items-center justify-between bg-slate-950 text-emerald-400 rounded p-1.5 font-mono text-[10px] relative">
+                              <span className="truncate pr-4">{(SCRIPTS[asset.type] || SCRIPTS.SERVER).scp(asset.address)}</span>
+                              <button
+                                onClick={() => { navigator.clipboard.writeText((SCRIPTS[asset.type] || SCRIPTS.SERVER).scp(asset.address)); setCopiedCmd('scp'); setTimeout(() => setCopiedCmd(null), 2000); }}
+                                className="text-slate-400 hover:text-white shrink-0"
+                              >
+                                {copiedCmd === 'scp' ? '✓' : '📋'}
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="bg-white border border-gray-200 rounded-lg p-3 space-y-1.5 shadow-xs">
+                            <span className="text-[10px] text-indigo-600 font-bold uppercase">Step 3. 로컬 쉘 가동</span>
+                            <p className="text-gray-500 font-medium">관리자 권한으로 자가 진단을 구동합니다.</p>
+                            <div className="flex items-center justify-between bg-slate-950 text-indigo-300 rounded p-1.5 font-mono text-[10px] relative">
+                              <span className="truncate pr-4">{(SCRIPTS[asset.type] || SCRIPTS.SERVER).cmd}</span>
+                              <button
+                                onClick={() => { navigator.clipboard.writeText((SCRIPTS[asset.type] || SCRIPTS.SERVER).cmd); setCopiedCmd('cmd'); setTimeout(() => setCopiedCmd(null), 2000); }}
+                                className="text-slate-400 hover:text-white shrink-0"
+                              >
+                                {copiedCmd === 'cmd' ? '✓' : '📋'}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 bg-blue-50/60 border border-blue-100 rounded-lg p-3 text-blue-800">
+                          <span className="text-blue-500 shrink-0">ℹ️</span>
+                          <p className="text-[11px] leading-relaxed">
+                            스크립트 점검 완료 후 생성되는 <strong>{(SCRIPTS[asset.type] || SCRIPTS.SERVER).output}</strong> JSON 파일을 <strong>서버 진단 결과 업로드</strong>에 사용하십시오.
+                          </p>
+                        </div>
+                      </div>
+                    )}
                   </Card>
                 );
               })}
