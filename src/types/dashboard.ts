@@ -86,3 +86,42 @@ export interface VulnerabilityAction {
   severity: 'critical' | 'high' | 'medium' | 'low';
   isOnboarding?: boolean;
 }
+
+export interface TrendDataPoint {
+  month: string;
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
+}
+
+export interface ComplianceStatus {
+  standard: string;
+  progress: number;
+  totalItems: number;
+  completedItems: number;
+  category: string;
+}
+
+export interface ScheduledScan {
+  id: string;
+  name: string;
+  assetGroup: string[];
+  scanType: string;
+  nextRun: string;
+}
+
+export interface ScanRecord {
+  id: string;
+  timestamp: string;
+  assetName: string;
+  assetType: string;
+  status: 'completed' | 'failed' | 'running';
+  score: number;
+  issues: {
+    critical: number;
+    high: number;
+    medium: number;
+    low: number;
+  };
+}
