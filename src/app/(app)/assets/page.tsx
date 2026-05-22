@@ -15,6 +15,8 @@ interface Asset {
   os: string | null;
   status: string;
   tags: string | null;
+  managerName: string | null;
+  responsiblePerson: string | null;
   createdAt: string;
   updatedAt: string;
   _count?: { scanUploads: number };
@@ -43,7 +45,7 @@ export default function Assets() {
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
   const [editingAsset, setEditingAsset] = useState<Asset | null>(null);
-  const [form, setForm] = useState({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '' });
+  const [form, setForm] = useState({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '' });
   const [saving, setSaving] = useState(false);
 
   const [filterTag, setFilterTag] = useState<string>('');
@@ -142,7 +144,7 @@ export default function Assets() {
 
       setShowAdd(false);
       setEditingAsset(null);
-      setForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '' });
+      setForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '' });
       loadAssets();
     } catch (error) {
       console.error('[Asset Save Network Error]', error);
@@ -163,6 +165,8 @@ export default function Assets() {
        location: asset.location || '',
        os: asset.os || '',
        tags: asset.tags || '',
+       managerName: asset.managerName || '',
+       responsiblePerson: asset.responsiblePerson || '',
      });
    };
 
@@ -192,7 +196,7 @@ export default function Assets() {
           <h1 className="text-2xl font-bold text-brand-primary">자산 관리</h1>
           <p className="text-sm text-neutral-textSecondary mt-1">진단 대상 자산을 등록하고 관리하세요.</p>
         </div>
-        <Button variant="primary" onClick={() => { setShowAdd(true); setEditingAsset(null); setForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '' }); }}>
+        <Button variant="primary" onClick={() => { setShowAdd(true); setEditingAsset(null); setForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '' }); }}>
           + 자산 등록
         </Button>
       </div>
@@ -253,6 +257,13 @@ export default function Assets() {
                             {asset.os || 'OS 미등록'} • {asset.address}
                             {asset.location && ` • ${asset.location}`}
                           </p>
+                          {(asset.managerName || asset.responsiblePerson) && (
+                            <p className="text-xs text-slate-500 mt-0.5">
+                              {asset.managerName && <span className="inline-flex items-center gap-0.5">👤 관리자: {asset.managerName}</span>}
+                              {asset.managerName && asset.responsiblePerson && <span className="mx-1">·</span>}
+                              {asset.responsiblePerson && <span className="inline-flex items-center gap-0.5">📋 책임자: {asset.responsiblePerson}</span>}
+                            </p>
+                          )}
                           {asset.description && (
                             <p className="text-xs text-neutral-textSecondary mt-1 line-clamp-1">{asset.description}</p>
                           )}
@@ -409,6 +420,29 @@ export default function Assets() {
                       onChange={(e) => setForm({ ...form, location: e.target.value })}
                       className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                       placeholder="예: AWS Seoul"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-400 mb-1.5">담당 관리자</label>
+                    <input
+                      type="text"
+                      value={form.managerName}
+                      onChange={(e) => setForm({ ...form, managerName: e.target.value })}
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
+                      placeholder="예: 김관리"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-400 mb-1.5">책임자</label>
+                    <input
+                      type="text"
+                      value={form.responsiblePerson}
+                      onChange={(e) => setForm({ ...form, responsiblePerson: e.target.value })}
+                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
+                      placeholder="예: 최책임"
                     />
                   </div>
                 </div>

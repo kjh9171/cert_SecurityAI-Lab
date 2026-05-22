@@ -129,6 +129,8 @@ model Asset {
   description String?   @db.Text
   location    String?   // 서버 위치
   os          String?   // 운영체제
+  managerName       String?   // 담당 관리자
+  responsiblePerson String?   // 책임자
   status      String    @default("active")  // active, inactive, decommissioned
   tags        String?   // comma-separated tags
   createdAt   DateTime  @default(now())
