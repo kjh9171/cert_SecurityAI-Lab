@@ -1,13 +1,6 @@
 import React, { useState } from 'react'
 import { Calendar, PlayCircle, Settings } from 'lucide-react'
 
-interface ScanLogProps {
-  date: string
-  status: 'completed' | 'failed' | 'running'
-  duration?: string
-  findings?: number
-}
-
 export default function ScanTimeline() {
   const scans = [
     {

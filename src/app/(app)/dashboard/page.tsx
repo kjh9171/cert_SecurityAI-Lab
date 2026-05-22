@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, usePathname } from 'next/navigation';
 import { SecurityScoreHero } from '@/components/dashboard/SecurityScoreHero';
@@ -19,35 +19,35 @@ export default function DashboardPage() {
   const [immediateActions, setImmediateActions] = useState<VulnerabilityAction[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      if (session?.user) {
-        try {
-          const [statsRes, assetsRes, actionsRes] = await Promise.all([
-            fetch('/api/dashboard/stats'),
-            fetch('/api/dashboard/assets'),
-            fetch('/api/dashboard/immediate-actions'),
-          ]);
+  const fetchData = useCallback(async () => {
+    if (session?.user) {
+      try {
+        const [statsRes, assetsRes, actionsRes] = await Promise.all([
+          fetch('/api/dashboard/stats'),
+          fetch('/api/dashboard/assets'),
+          fetch('/api/dashboard/immediate-actions'),
+        ]);
 
-          const statsData = statsRes.ok ? await statsRes.json() : null;
-          const assetsData = assetsRes.ok ? await assetsRes.json() : { assets: [] };
-          const actionsData = actionsRes.ok ? await actionsRes.json() : { actions: [] };
+        const statsData = statsRes.ok ? await statsRes.json() : null;
+        const assetsData = assetsRes.ok ? await assetsRes.json() : { assets: [] };
+        const actionsData = actionsRes.ok ? await actionsRes.json() : { actions: [] };
 
-          setStats(statsData?.stats || null);
-          setAssets(assetsData.assets || []);
-          setImmediateActions(actionsData.actions || []);
-        } catch (error) {
-          console.error('Failed to fetch dashboard data:', error);
-        } finally {
-          setLoading(false);
-        }
-      } else {
+        setStats(statsData?.stats || null);
+        setAssets(assetsData.assets || []);
+        setImmediateActions(actionsData.actions || []);
+      } catch (error) {
+        console.error('Failed to fetch dashboard data:', error);
+      } finally {
         setLoading(false);
       }
-    };
-
-    fetchData();
+    } else {
+      setLoading(false);
+    }
   }, [session]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   useEffect(() => {
     if (!loading && session?.user && assets.length === 0 && pathname !== '/onboarding') {

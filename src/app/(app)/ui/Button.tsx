@@ -1,3 +1,5 @@
+'use client';
+
 import React, { ButtonHTMLAttributes } from 'react';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -22,6 +24,7 @@ export function Button({ variant = 'primary', isLoading, className = '', childre
     <button 
       className={`${baseStyle} ${variants[variant]} ${disabledStyle} ${className}`}
       disabled={disabled || isLoading}
+      onClick={props.onClick}
       {...props}
     >
       {isLoading && (
