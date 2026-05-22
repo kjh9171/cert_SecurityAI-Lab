@@ -12,7 +12,7 @@ export async function GET() {
   try {
     const userId = session.user.id;
 
-    const result = await prisma.$queryRawUnsafe(`
+    const result = await prisma.$queryRaw`
       SELECT 
         COUNT(*)::int as total_assets,
         COALESCE(ROUND(AVG(sh.score)::numeric, 0), 0)::int as average_score,
@@ -23,8 +23,8 @@ export async function GET() {
         COUNT(CASE WHEN sh.id IS NOT NULL THEN 1 END)::int as total_scans
       FROM "Asset" a
       LEFT JOIN "ScanHistory" sh ON a.id = sh."assetId" AND sh."status" = 'COMPLETED'
-      WHERE a."userId" = ${userId}
-    `) as Record<string, unknown>[];
+      WHERE a."userId" = ${userId}::text
+    ` as Record<string, unknown>[];
 
     if (!result || result.length === 0) {
       return NextResponse.json({ stats: null });

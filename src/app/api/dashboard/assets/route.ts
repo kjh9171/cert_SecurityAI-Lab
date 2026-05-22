@@ -14,7 +14,7 @@ export async function GET() {
     const userId = session.user.id;
     
     // Fetch active assets with real latest scan data
-    const assetsWithScans = await prisma.$queryRawUnsafe(`
+    const assetsWithScans = await prisma.$queryRaw`
       SELECT 
         a.id,
         a.name,
@@ -25,12 +25,12 @@ export async function GET() {
         sh.high,
         sh.medium,
         sh.low,
-        sh.timestamp as scanTimestamp
+        sh.timestamp as "scanTimestamp"
       FROM "Asset" a
-      LEFT JOIN "ScanHistory" sh ON a.id = sh.assetId AND sh.status = 'COMPLETED'
-      WHERE a.userId = ${userId}
-      ORDER BY a.updatedAt DESC
-    `);
+      LEFT JOIN "ScanHistory" sh ON a.id = sh."assetId" AND sh."status" = 'COMPLETED'
+      WHERE a."userId" = ${userId}::text
+      ORDER BY a."updatedAt" DESC
+    `;
 
     // Convert to AssetTimeline format with real scan data
     const assetsWithTimeline: AssetTimeline[] = (assetsWithScans as Array<Record<string, unknown>>).map((asset: Record<string, unknown>) => ({
