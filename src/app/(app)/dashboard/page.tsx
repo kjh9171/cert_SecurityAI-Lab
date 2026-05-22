@@ -12,6 +12,8 @@ import { AssetOverview } from '@/components/dashboard/AssetOverview';
 import { ScanTimeline } from '@/components/dashboard/ScanTimeline';
 import { GapAnalysisGadget } from '@/components/dashboard/GapAnalysisGadget';
 import { EmptyState } from '@/components/dashboard/EmptyState';
+import { QuickActionCards, getQuickActions } from '@/components/dashboard/QuickActionCards';
+import { ActivityFeed, ActivityEvent } from '@/components/dashboard/ActivityFeed';
 import {
   DashboardStats,
   AssetTimeline,
@@ -32,6 +34,7 @@ export default function DashboardPage() {
   const [immediateActions, setImmediateActions] = useState<VulnerabilityAction[]>([]);
   const [trendData, setTrendData] = useState<TrendDataPoint[]>([]);
   const [compliance, setCompliance] = useState<ComplianceStatus[]>([]);
+  const [activities, setActivities] = useState<ActivityEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [gapDangerous, setGapDangerous] = useState<any[]>([]);
   const [gapBalanced, setGapBalanced] = useState<any[]>([]);
@@ -44,7 +47,7 @@ export default function DashboardPage() {
     try {
       const [
         statsRes, assetsRes, actionsRes,
-        trendRes, complianceRes, gapRes,
+        trendRes, complianceRes, gapRes, activityRes,
       ] = await Promise.all([
         fetch('/api/dashboard/stats'),
         fetch('/api/dashboard/assets'),
@@ -52,6 +55,7 @@ export default function DashboardPage() {
         fetch('/api/dashboard/trend'),
         fetch('/api/dashboard/compliance'),
         fetch('/api/dashboard/gap-analysis'),
+        fetch('/api/dashboard/activity'),
       ]);
 
       const statsData = statsRes.ok ? await statsRes.json() : null;
@@ -60,6 +64,7 @@ export default function DashboardPage() {
       const trendData_ = trendRes.ok ? await trendRes.json() : { trend: [] };
       const complianceData = complianceRes.ok ? await complianceRes.json() : { compliance: [] };
       const gapData = gapRes.ok ? await gapRes.json() : { gaps: [], dangerousOverconfidence: [] };
+      const activityData = activityRes.ok ? await activityRes.json() : { events: [] };
 
       setStats(statsData?.stats || null);
       setAssets(assetsData.assets || []);
@@ -68,6 +73,7 @@ export default function DashboardPage() {
       setCompliance(complianceData.compliance || []);
       setGapDangerous(gapData.dangerousOverconfidence || []);
       setGapBalanced(gapData.gaps || []);
+      setActivities(activityData.events || []);
     } catch (error) {
       console.error('Failed to fetch dashboard data:', error);
     } finally {
@@ -103,11 +109,12 @@ export default function DashboardPage() {
   }
 
   const hasAssets = stats && stats.total_assets > 0 && assets.length > 0;
+  const isEmpty = !stats || stats.total_assets === 0;
 
   return (
     <div className="p-6">
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* Page Header */}
+        {/* HEADER */}
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-white">보안 대시보드</h1>
@@ -121,52 +128,56 @@ export default function DashboardPage() {
           </button>
         </div>
 
-        {/* ───────────────────────────────────────────── */}
-        {/* SECTION 1: Security Score + Severity Cards    */}
-        {/* ───────────────────────────────────────────── */}
-        {stats && stats.average_score > 0 && (
-          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <div className="xl:col-span-2">
-              <SecurityScoreHero
-                score={stats.average_score}
-                previousScore={Math.max(0, stats.average_score - 5)}
-                weekChange={5}
-                totalAssets={stats.total_assets || assets.length}
-                scanCount={stats.total_scans || 0}
-                issues={{
-                  critical: stats.critical_issues || 0,
-                  high: stats.high_issues || 0,
-                  medium: stats.medium_issues || 0,
-                  low: stats.low_issues || 0,
-                }}
-              />
+        {/* EMPTY STATE */}
+        {isEmpty && <EmptyState onAction="asset" />}
+        {stats && stats.total_assets > 0 && assets.length === 0 && <EmptyState onAction="scan" />}
+
+        {/* SECTION 1: 3-열 그리드 - 좌(점수) | 중(위험) | 우(빠른액션) */}
+        {hasAssets && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-5">
+              {stats && stats.average_score > 0 && (
+                <SecurityScoreHero
+                  score={stats.average_score}
+                  previousScore={Math.max(0, stats.average_score - 5)}
+                  weekChange={5}
+                  totalAssets={stats.total_assets || assets.length}
+                  scanCount={stats.total_scans || 0}
+                  issues={{
+                    critical: stats.critical_issues || 0,
+                    high: stats.high_issues || 0,
+                    medium: stats.medium_issues || 0,
+                    low: stats.low_issues || 0,
+                  }}
+                />
+              )}
             </div>
-            <div>
-              <SeverityStatCards
-                stats={[
-                  { label: 'Critical', count: stats.critical_issues || 0, deadline: '24시간 이내', color: 'critical' },
-                  { label: 'High', count: stats.high_issues || 0, deadline: '7일 이내', color: 'high' },
-                  { label: 'Medium', count: stats.medium_issues || 0, deadline: '30일 이내', color: 'medium' },
-                  { label: 'Low', count: stats.low_issues || 0, deadline: '90일 이내', color: 'low' },
-                ]}
+            <div className="lg:col-span-4">
+              {stats && (
+                <SeverityStatCards
+                  stats={[
+                    { label: 'Critical', count: stats.critical_issues || 0, deadline: '24시간 이내', color: 'critical', delta: 0 },
+                    { label: 'High', count: stats.high_issues || 0, deadline: '7일 이내', color: 'high', delta: 0 },
+                    { label: 'Medium', count: stats.medium_issues || 0, deadline: '30일 이내', color: 'medium', delta: 0 },
+                    { label: 'Low', count: stats.low_issues || 0, deadline: '90일 이내', color: 'low', delta: 0 },
+                  ]}
+                />
+              )}
+            </div>
+            <div className="lg:col-span-3">
+              <QuickActionCards
+                actions={getQuickActions({
+                  hasAssets: assets.length > 0,
+                  hasScans: (stats?.total_scans || 0) > 0,
+                  hasActiveChecklist: false,
+                  plan: session?.user?.plan || 'FREE',
+                })}
               />
             </div>
           </div>
         )}
 
-        {/* ───────────────────────────────────────────── */}
-        {/* EMPTY STATE                                  */}
-        {/* ───────────────────────────────────────────── */}
-        {(!stats || stats.total_assets === 0) && (
-          <EmptyState onAction="asset" />
-        )}
-        {stats && stats.total_assets > 0 && assets.length === 0 && (
-          <EmptyState onAction="scan" />
-        )}
-
-        {/* ───────────────────────────────────────────── */}
-        {/* SECTION 2: Trend Chart + Immediate Actions    */}
-        {/* ───────────────────────────────────────────── */}
+        {/* SECTION 2: 취약점 추이 + 즉시 조치 */}
         {hasAssets && (
           <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
             <div className="xl:col-span-3">
@@ -178,23 +189,23 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* ───────────────────────────────────────────── */}
-        {/* SECTION 3: Asset + Compliance + Scan Timeline  */}
-        {/* ───────────────────────────────────────────── */}
+        {/* SECTION 3: 자산 + 컴플라이언스 + 활동 + 스캔 */}
         {hasAssets && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div className="xl:col-span-2 space-y-6">
               <AssetOverview assets={assets} />
-              <ComplianceProgress items={compliance} />
+              <ScanTimeline recentScans={[]} scheduledScans={[]} />
             </div>
-            <ScanTimeline recentScans={[]} scheduledScans={[]} />
-            {(gapDangerous.length > 0 || gapBalanced.length > 0) && (
-              <GapAnalysisGadget
-                gaps={gapBalanced}
-                dangerousOverconfidence={gapDangerous}
-              />
-            )}
+            <div className="space-y-6">
+              <ComplianceProgress items={compliance} />
+              <ActivityFeed events={activities} />
+            </div>
           </div>
+        )}
+
+        {/* GAP ANALYSIS */}
+        {hasAssets && (gapDangerous.length > 0 || gapBalanced.length > 0) && (
+          <GapAnalysisGadget gaps={gapBalanced} dangerousOverconfidence={gapDangerous} />
         )}
       </div>
     </div>
