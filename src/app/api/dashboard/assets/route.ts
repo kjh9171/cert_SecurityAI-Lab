@@ -25,7 +25,7 @@ export async function GET() {
         sh.high,
         sh.medium,
         sh.low,
-        sh.timestamp as "scanTimestamp"
+        sh."createdAt" as "scanTimestamp"
       FROM "Asset" a
       LEFT JOIN "ScanHistory" sh ON a.id = sh."assetId" AND sh."status" = 'COMPLETED'
       WHERE a."userId" = ${userId}::text
