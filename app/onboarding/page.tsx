@@ -1,3 +1,5 @@
+'use client'
+
 import { Shield, Settings } from 'lucide-react'
 
 export default function OnboardingPage() {
