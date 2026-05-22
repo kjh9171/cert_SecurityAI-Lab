@@ -1,24 +1,48 @@
 import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
 export async function GET() {
-  try {
-    const userId = process.env.USER_ID_FOR_DASHBOARD || 'default';
-    
-    const stats = await prisma.$queryRaw`
-      SELECT 
-        COUNT(*) as total_assets,
-        COALESCE(SUM(CASE WHEN latestScan.score IS NOT NULL THEN latestScan.score ELSE NULL END), 0) as average_score,
-        COALESCE(SUM(CASE WHEN latestScan.critical > 0 THEN 1 ELSE 0 END), 0) as critical_issues,
-        COALESCE(SUM(CASE WHEN latestScan.high > 0 THEN 1 ELSE 0 END), 0) as high_issues,
-        COALESCE(SUM(CASE WHEN latestScan.medium > 0 THEN 1 ELSE 0 END), 0) as medium_issues,
-        COALESCE(SUM(CASE WHEN latestScan.low > 0 THEN 1 ELSE 0 END), 0) as low_issues
-      FROM "Asset" a
-      LEFT JOIN "ScanHistory" sh ON a.id = sh.assetId AND sh.status = 'COMPLETED'
-      WHERE a.userId = ${userId}
-    `;
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) {
+    return NextResponse.json({ stats: null }, { status: 200 });
+  }
 
-    return NextResponse.json({ stats });
+  try {
+    const userId = session.user.id;
+
+    const result = await prisma.$queryRawUnsafe(`
+      SELECT 
+        COUNT(*)::int as total_assets,
+        COALESCE(ROUND(AVG(sh.score)::numeric, 0), 0)::int as average_score,
+        COALESCE(SUM(sh.critical), 0)::int as critical_issues,
+        COALESCE(SUM(sh.high), 0)::int as high_issues,
+        COALESCE(SUM(sh.medium), 0)::int as medium_issues,
+        COALESCE(SUM(sh.low), 0)::int as low_issues,
+        COUNT(CASE WHEN sh.id IS NOT NULL THEN 1 END)::int as total_scans
+      FROM "Asset" a
+      LEFT JOIN "ScanHistory" sh ON a.id = sh."assetId" AND sh."status" = 'COMPLETED'
+      WHERE a."userId" = ${userId}
+    `) as Record<string, unknown>[];
+
+    if (!result || result.length === 0) {
+      return NextResponse.json({ stats: null });
+    }
+
+    const row = result[0];
+    
+    return NextResponse.json({
+      stats: {
+        total_assets: Number(row.total_assets || 0),
+        total_scans: Number(row.total_scans || 0),
+        average_score: Number(row.average_score || 0),
+        critical_issues: Number(row.critical_issues || 0),
+        high_issues: Number(row.high_issues || 0),
+        medium_issues: Number(row.medium_issues || 0),
+        low_issues: Number(row.low_issues || 0),
+      }
+    });
   } catch (error) {
     console.error('[Dashboard Stats Error]', error);
     return NextResponse.json(
