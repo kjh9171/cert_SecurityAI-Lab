@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 const navigation = [
   { name: '대시보드', href: '/dashboard', icon: '🏠' },
@@ -31,15 +32,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Sidebar */}
       <div className="hidden md:flex md:flex-shrink-0">
         <div className="flex flex-col w-64 bg-[#060a13] border-r border-white/5">
-          {/* Logo */}
-          <div className="flex items-center gap-3 h-16 px-6 border-b border-white/5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-indigo-500 flex items-center justify-center text-white text-sm font-bold shadow-glow">
-              C
+          {/* Logo + Notification Bell */}
+          <div className="flex items-center justify-between h-16 px-6 border-b border-white/5">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-indigo-500 flex items-center justify-center text-white text-sm font-bold shadow-glow">
+                C
+              </div>
+              <div>
+                <span className="text-sm font-bold text-white tracking-tight">CERT</span>
+                <span className="text-[10px] text-cyan-400/80 block -mt-0.5">SecuAudit 2.0</span>
+              </div>
             </div>
-            <div>
-              <span className="text-sm font-bold text-white tracking-tight">CERT</span>
-              <span className="text-[10px] text-cyan-400/80 block -mt-0.5">SecuAudit 2.0</span>
-            </div>
+            <NotificationBell />
           </div>
 
           {/* Navigation */}

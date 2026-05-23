@@ -84,6 +84,8 @@ model User {
   operationManuals OperationManual[]
   inquiries     Inquiry[]
   activityLogs  ActivityLog[]
+  notifications Notification[]
+  subscriptions Subscription[]
 }
 
 model Account {
@@ -350,6 +352,43 @@ model Inquiry {
 
   @@index([userId])
   @@index([status])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   // diagnostic_done, spec_approved, spec_rejected, spec_submitted, payment_success, system, welcome
+  title     String
+  message   String   @db.Text
+  isRead    Boolean  @default(false)
+  link      String?  // click-through URL
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model Subscription {
+  id             String    @id @default(cuid())
+  userId         String
+  plan           String    // pro / enterprise
+  paymentId      String?   // PayPal Order/Subscription ID
+  paymentStatus  String    @default("pending") // pending / active / cancelled / expired
+  amount         Float?
+  currency       String    @default("USD")
+  startedAt      DateTime?
+  expiresAt      DateTime?
+  cancelledAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([paymentStatus])
+  @@map("subscriptions")
 }
 
 model ActivityLog {

@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
@@ -124,10 +125,12 @@ const TABS = [
   { id: 'inquiries', label: '문의사항 관리' },
   { id: 'notices', label: '공지사항 관리' },
   { id: 'manuals', label: '운영명세서' },
+  { id: 'isms-review', label: 'ISMS 검토' },
   { id: 'assets', label: '자산 관리' },
 ];
 
 export default function AdminPage() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState('users');
   const [users, setUsers] = useState<User[]>([]);
   const [scans, setScans] = useState<ScanRecord[]>([]);
@@ -985,6 +988,43 @@ export default function AdminPage() {
             </table>
             {manuals.length === 0 && <div className="text-center py-8 text-slate-500">운영명세서가 없습니다.</div>}
           </div>
+        </Card>
+      )}
+
+      {/* ISMS 검토 */}
+      {activeTab === 'isms-review' && (
+        <Card>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-bold text-slate-300">운영명세서 검토</h3>
+            <Button variant="primary" className="text-xs py-1 h-auto" onClick={() => router.push('/admin/isms-specs')}>
+              검토 페이지로 이동 →
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+            <Card className="text-center p-4">
+              <p className="text-[10px] text-slate-400 mb-1">검토대기</p>
+              <p className="text-2xl font-bold text-blue-400">{manuals.filter(m => m.status === 'submitted').length}</p>
+            </Card>
+            <Card className="text-center p-4">
+              <p className="text-[10px] text-slate-400 mb-1">승인</p>
+              <p className="text-2xl font-bold text-green-400">{manuals.filter(m => m.status === 'published').length}</p>
+            </Card>
+            <Card className="text-center p-4">
+              <p className="text-[10px] text-slate-400 mb-1">작성중</p>
+              <p className="text-2xl font-bold text-slate-300">{manuals.filter(m => m.status === 'draft').length}</p>
+            </Card>
+            <Card className="text-center p-4">
+              <p className="text-[10px] text-slate-400 mb-1">전체</p>
+              <p className="text-2xl font-bold text-white">{manuals.length}</p>
+            </Card>
+          </div>
+          {manuals.filter(m => m.status === 'submitted').length > 0 && (
+            <div className="p-3 bg-blue-900/30 border border-blue-700/50 rounded-lg">
+              <p className="text-xs text-blue-300">
+                ⏳ {manuals.filter(m => m.status === 'submitted').length}개의 운영명세서가 검토를 기다리고 있습니다.
+              </p>
+            </div>
+          )}
         </Card>
       )}
 

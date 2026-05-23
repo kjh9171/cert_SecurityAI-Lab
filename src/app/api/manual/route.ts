@@ -57,6 +57,59 @@ export async function POST(req: Request) {
   }
 }
 
+export async function PATCH(req: Request) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) {
+    return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
+  }
+
+  const { id, status, title, content, domain, area } = await req.json();
+
+  if (!id) {
+    return NextResponse.json({ message: 'ID가 필요합니다.' }, { status: 400 });
+  }
+
+  try {
+    const data: Record<string, unknown> = {};
+    if (status) data.status = status;
+    if (title) data.title = title;
+    if (content) data.content = content;
+    if (domain) data.domain = domain;
+    if (area) data.area = area;
+
+    // If submitting for review, increment version
+    if (status === 'submitted') {
+      const current = await prisma.operationManual.findUnique({ where: { id } });
+      if (current) {
+        const verParts = current.version.split('.');
+        const major = parseInt(verParts[0]) || 1;
+        const minor = parseInt(verParts[1] || '0') + 1;
+        data.version = `${major}.${minor}`;
+      }
+    }
+
+    const manual = await prisma.operationManual.update({
+      where: { id, userId: session.user.id },
+      data,
+    });
+
+    // If submitted, create notification
+    if (status === 'submitted') {
+      try {
+        const { notifySpecSubmitted } = await import('@/lib/notifications');
+        await notifySpecSubmitted(session.user.id, id, manual.title);
+      } catch { /* notification is best-effort */ }
+    }
+
+    return NextResponse.json({ manual });
+  } catch (error) {
+    return NextResponse.json({
+      message: '수정 중 오류가 발생했습니다.',
+      error: error instanceof Error ? error.message : 'Unknown error',
+    }, { status: 500 });
+  }
+}
+
 export async function DELETE(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {

@@ -417,6 +417,49 @@ function MainDashboardSection({
           </div>
         </div>
       </div>
+
+      {/* Row 4: Recent Notifications */}
+      <div className="bg-[#0b1220] rounded-2xl p-6 border border-slate-800/90 shadow-xl">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <svg className="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span>알림</span>
+          </h3>
+          <button onClick={() => router.push('/contact')} className="text-[10px] text-cyan-400 font-semibold hover:underline">
+            전체 보기 →
+          </button>
+        </div>
+        <NotificationWidget />
+      </div>
+    </div>
+  );
+}
+
+function NotificationWidget() {
+  const [notifications, setNotifications] = useState<{ id: string; title: string; message: string; read: boolean; createdAt: string }[]>([]);
+  useEffect(() => {
+    fetch('/api/notifications')
+      .then(r => r.json())
+      .then(data => {
+        if (data.notifications) setNotifications(data.notifications.slice(0, 5));
+      })
+      .catch(() => {});
+  }, []);
+  if (notifications.length === 0) return <p className="text-xs text-slate-500 text-center py-4">알림이 없습니다</p>;
+  return (
+    <div className="space-y-2">
+      {notifications.map(n => (
+        <div key={n.id} className={`flex items-start gap-3 p-3 rounded-xl border transition-all ${n.read ? 'bg-slate-900/30 border-slate-800/40' : 'bg-slate-900/60 border-cyan-500/20'}`}>
+          <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.read ? 'bg-slate-600' : 'bg-cyan-400'}`} />
+          <div className="flex-1 min-w-0">
+            <p className={`text-xs ${n.read ? 'text-slate-400' : 'text-white font-semibold'}`}>{n.title}</p>
+            <p className="text-[10px] text-slate-500 mt-0.5 line-clamp-1">{n.message}</p>
+            <p className="text-[9px] text-slate-600 mt-0.5">{new Date(n.createdAt).toLocaleDateString('ko-KR')}</p>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

@@ -148,6 +148,8 @@ export default function OperationManual() {
   const [version, setVersion] = useState('1.0');
   const [status, setStatus] = useState('draft');
   const [selectedDomain, setSelectedDomain] = useState('all');
+  const [editDomain, setEditDomain] = useState('');
+  const [editArea, setEditArea] = useState('');
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<'dashboard' | 'list' | 'control'>('dashboard');
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
@@ -193,6 +195,8 @@ export default function OperationManual() {
     setContent('');
     setVersion('1.0');
     setStatus('draft');
+    setEditDomain('');
+    setEditArea('');
   };
 
   const handleEdit = (manual: Manual) => {
@@ -201,6 +205,8 @@ export default function OperationManual() {
     setContent(manual.content);
     setVersion(manual.version);
     setStatus(manual.status);
+    setEditDomain(manual.domain || '');
+    setEditArea(manual.area || '');
   };
 
   const handleSave = async () => {
@@ -210,7 +216,24 @@ export default function OperationManual() {
       const res = await fetch('/api/manual', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: editingId, title, content, version, status }),
+        body: JSON.stringify({ id: editingId, title, content, version, status, domain: editDomain, area: editArea }),
+      });
+      if (res.ok) {
+        setEditingId(null);
+        loadManuals();
+      }
+    } catch { /* ignore */ }
+    setSaving(false);
+  };
+
+  const handleSubmitForReview = async () => {
+    if (!editingId) return;
+    setSaving(true);
+    try {
+      const res = await fetch('/api/manual', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: editingId, status: 'submitted', title, content, domain: editDomain, area: editArea }),
       });
       if (res.ok) {
         setEditingId(null);
@@ -231,6 +254,8 @@ export default function OperationManual() {
   const getStatusBadge = (s: string) => {
     switch (s) {
       case 'published': return <Badge level="low">게시됨</Badge>;
+      case 'submitted': return <Badge level="medium">검토대기</Badge>;
+      case 'rejected': return <Badge level="critical">반려</Badge>;
       case 'archived': return <Badge level="neutral">아카이브</Badge>;
       default: return <Badge level="medium">임시저장</Badge>;
     }
@@ -327,6 +352,22 @@ export default function OperationManual() {
             </div>
             <div className="flex gap-4">
               <div className="flex-1">
+                <label className="block text-sm font-medium text-neutral-textSecondary mb-1">도메인</label>
+                <select value={editDomain} onChange={(e) => setEditDomain(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent">
+                  <option value="">도메인 선택</option>
+                  {DOMAINS.map(d => <option key={d} value={d}>{d}</option>)}
+                </select>
+              </div>
+              <div className="flex-1">
+                <label className="block text-sm font-medium text-neutral-textSecondary mb-1">영역</label>
+                <select value={editArea} onChange={(e) => setEditArea(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent">
+                  <option value="">영역 선택</option>
+                  {Array.from(new Set(CONTROL_ITEMS_101.filter(c => !editDomain || c.domain === editDomain).map(c => c.area))).map(a => <option key={a} value={a}>{a}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="flex gap-4">
+              <div className="flex-1">
                 <label className="block text-sm font-medium text-neutral-textSecondary mb-1">버전</label>
                 <input type="text" value={version} onChange={(e) => setVersion(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" placeholder="1.0" />
               </div>
@@ -334,6 +375,7 @@ export default function OperationManual() {
                 <label className="block text-sm font-medium text-neutral-textSecondary mb-1">상태</label>
                 <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent">
                   <option value="draft">임시저장</option>
+                  <option value="submitted">검토요청</option>
                   <option value="published">게시</option>
                   <option value="archived">아카이브</option>
                 </select>
@@ -345,6 +387,7 @@ export default function OperationManual() {
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setEditingId(null)}>취소</Button>
+              {editingId && <Button variant="outline" className="text-blue-600 border-blue-300 hover:bg-blue-50" isLoading={saving} onClick={handleSubmitForReview}>검토 요청</Button>}
               <Button variant="primary" isLoading={saving} onClick={handleSave}>저장</Button>
             </div>
           </div>
@@ -637,6 +680,12 @@ export default function OperationManual() {
                       </div>
                     </div>
                     <div className="flex gap-2 shrink-0 ml-4">
+                      {m.status === 'draft' && (
+                        <Button variant="outline" className="text-xs py-1.5 h-auto text-blue-600 border-blue-200 hover:bg-blue-50" onClick={async () => {
+                          await fetch('/api/manual', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: m.id, status: 'submitted' }) });
+                          loadManuals();
+                        }}>검토 요청</Button>
+                      )}
                       <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={() => handleEdit(m)}>수정</Button>
                       <Button variant="outline" className="text-xs py-1.5 h-auto text-red-600 border-red-200 hover:bg-red-50" onClick={() => handleDelete(m.id)}>삭제</Button>
                     </div>

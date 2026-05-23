@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { meetsPlan } from '@/lib/plan-guard';
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -41,6 +42,10 @@ export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
+  }
+
+  if (!meetsPlan(session.user.plan, 'PRO')) {
+    return NextResponse.json({ message: 'Gap 분석은 Pro 플랜 이상만 사용 가능합니다.', upgrade: true }, { status: 403 });
   }
 
   const { complianceItemId, status, evidence, assessment, remediation } = await req.json();

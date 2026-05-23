@@ -2,11 +2,20 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { checkDiagnosticLimit } from '@/lib/plan-guard';
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
+  }
+
+  const limitCheck = await checkDiagnosticLimit(session.user.id);
+  if (!limitCheck.allowed) {
+    return NextResponse.json({
+      message: limitCheck.reason || '이용 가능한 진단 횟수를 초과했습니다.',
+      upgrade: true,
+    }, { status: 403 });
   }
 
   const formData = await req.formData();

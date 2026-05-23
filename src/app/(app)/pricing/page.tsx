@@ -6,7 +6,8 @@ import Link from 'next/link';
 const EXCHANGE_RATE = 1380;
 
 export default async function Pricing() {
-  await getServerSession(authOptions);
+  const session = await getServerSession(authOptions);
+  const currentPlan = session?.user?.plan || 'FREE';
 
   const plans = [
     {
@@ -23,7 +24,9 @@ export default async function Pricing() {
         { ok: false, text: '보고서 서비스' },
         { ok: false, text: '전문가 컨설팅' },
       ],
-      cta: { label: '현재 플랜', href: null, disabled: true, variant: 'outline' as const },
+      cta: currentPlan === 'FREE'
+        ? { label: '현재 플랜', href: null, disabled: true, variant: 'outline' as const }
+        : { label: '무료로 전환', href: null, disabled: false, variant: 'outline' as const },
     },
     {
       name: 'Pro',
@@ -39,12 +42,9 @@ export default async function Pricing() {
         { ok: true, text: 'ISMS-P Gap 분석' },
         { ok: false, text: '전문가 컨설팅' },
       ],
-      cta: {
-        label: '프로로 업그레이드',
-        href: 'https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN',
-        disabled: false,
-        variant: 'primary' as const,
-      },
+      cta: currentPlan === 'PRO'
+        ? { label: '현재 플랜', href: null, disabled: true, variant: 'outline' as const }
+        : { label: '프로로 업그레이드', href: 'https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN', disabled: false, variant: 'primary' as const },
     },
     {
       name: 'Enterprise',
@@ -60,12 +60,9 @@ export default async function Pricing() {
         { ok: true, text: '사용자 무제한' },
         { ok: true, text: '전담 매니저 배정' },
       ],
-      cta: {
-        label: '엔터프라이즈 구매',
-        href: 'https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2',
-        disabled: false,
-        variant: 'secondary' as const,
-      },
+      cta: currentPlan === 'ENTERPRISE'
+        ? { label: '현재 플랜', href: null, disabled: true, variant: 'outline' as const }
+        : { label: '엔터프라이즈 구매', href: 'https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2', disabled: false, variant: 'secondary' as const },
     },
   ];
 
