@@ -5,5 +5,7 @@
   "regions": ["icn1"],
   "env": {
     "NODE_ENV": "production"
-  }
+  },
+  // Ultraworker 로컬 모델 설정 통합
+  "trailingSlash": false,
 }
