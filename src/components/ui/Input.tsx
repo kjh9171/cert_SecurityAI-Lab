@@ -6,7 +6,7 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export function Input({ label, error, className = '', disabled, ...props }: InputProps) {
-  const errorStyles = error ? "border-status-critical" : "border-gray-600 focus:border-brand-primary focus:border-2";
+  const errorStyles = error ? "border-red-500" : "border-slate-600 focus:border-cyan-400 focus:border-2";
   const disabledStyles = disabled ? "bg-slate-800 cursor-not-allowed text-slate-500" : "bg-slate-900 text-white";
 
   return (

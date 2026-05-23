@@ -8,8 +8,8 @@ interface CardProps {
 }
 
 export function Card({ children, className = '', onClick, selected }: CardProps) {
-  const baseStyles = "rounded-xl bg-white shadow-soft hover:shadow-medium transition-shadow duration-200";
-  const borderStyle = selected ? "border-2 border-brand-primary" : "border border-gray-200";
+  const baseStyles = "rounded-xl bg-slate-900/95 shadow-soft hover:shadow-medium transition-shadow duration-200 border border-slate-700";
+  const borderStyle = selected ? "border-2 border-cyan-500" : "border border-slate-700";
 
   return (
     <div 

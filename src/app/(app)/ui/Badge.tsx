@@ -8,13 +8,13 @@ interface BadgeProps {
 
 export function Badge({ children, level = 'neutral', className = '' }: BadgeProps) {
   const colors: Record<string, string> = {
-    critical: 'bg-red-50 text-red-700 border-red-200',
-    high: 'bg-orange-50 text-orange-700 border-orange-200',
-    medium: 'bg-yellow-50 text-yellow-700 border-yellow-200',
-    low: 'bg-green-50 text-green-700 border-green-200',
-    success: 'bg-green-50 text-green-700 border-green-200',
-    warning: 'bg-amber-50 text-amber-700 border-amber-200',
-    neutral: 'bg-slate-100 text-slate-700 border-slate-200'
+    critical: 'bg-red-900/30 text-red-300 border-red-700/50',
+    high: 'bg-orange-900/30 text-orange-300 border-orange-700/50',
+    medium: 'bg-yellow-900/30 text-yellow-300 border-yellow-700/50',
+    low: 'bg-green-900/30 text-green-300 border-green-700/50',
+    success: 'bg-emerald-900/30 text-emerald-300 border-emerald-700/50',
+    warning: 'bg-amber-900/30 text-amber-300 border-amber-700/50',
+    neutral: 'bg-slate-700 text-slate-300 border-slate-600'
   };
 
   return (
