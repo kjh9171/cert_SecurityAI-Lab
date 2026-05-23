@@ -16,14 +16,23 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: '관리자 권한 필요' }, { status: 403 });
   }
 
-  const { title, content, type, pinned } = await req.json();
+  const { title, content, type, videoUrl, pinned } = await req.json();
   if (!title || !content) {
     return NextResponse.json({ message: '제목과 내용 필요' }, { status: 400 });
   }
 
-  const notice = await prisma.notice.create({
-    data: { title, content, type: type || 'GENERAL', pinned: pinned || false, createdBy: session.user.id },
-  });
+  const noticeData: any = {
+    title,
+    content,
+    type: type || 'GENERAL',
+    pinned: pinned || false,
+    createdBy: session.user.id,
+  };
+  if (type === 'VIDEO' && videoUrl) {
+    noticeData.videoUrl = videoUrl;
+  }
+
+  const notice = await prisma.notice.create({ data: noticeData });
 
   return NextResponse.json({ notice });
 }

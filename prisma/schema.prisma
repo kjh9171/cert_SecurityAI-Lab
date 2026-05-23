@@ -41,6 +41,7 @@ enum NoticeType {
   UPDATE
   SECURITY
   MAINTENANCE
+  VIDEO
 }
 
 enum LogType {
@@ -321,6 +322,7 @@ model Notice {
   title       String
   content     String     @db.Text
   type        NoticeType @default(GENERAL)
+  videoUrl    String?
   pinned      Boolean    @default(false)
   createdBy   String     // admin user id
   createdAt   DateTime   @default(now())

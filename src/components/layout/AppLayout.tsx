@@ -45,7 +45,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {/* Navigation */}
           <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
             {navItems.map((item) => {
-              const isActive = pathname.startsWith(item.href);
+              const isActive = pathname?.startsWith(item.href);
               return (
                 <Link
                   key={item.name}
@@ -101,7 +101,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               key={item.name}
               href={item.href}
               className={`flex flex-col items-center px-2 py-1 text-xs transition-colors ${
-                pathname.startsWith(item.href) ? 'text-cyan-400' : 'text-slate-500'
+                pathname?.startsWith(item.href) ? 'text-cyan-400' : 'text-slate-500'
               }`}
             >
               <span className="text-lg">{item.icon}</span>

@@ -2,12 +2,14 @@
 import { useState, useEffect } from 'react';
 import { Card } from '@/app/(app)/ui/Card';
 import { Badge } from '@/app/(app)/ui/Badge';
+import VideoViewer from '@/components/VideoViewer';
 
 interface Notice {
   id: string;
   title: string;
   content: string;
   type: string;
+  videoUrl?: string;
   pinned: boolean;
   createdAt: string;
   updatedAt: string;
@@ -18,6 +20,7 @@ const TYPE_LABELS: Record<string, string> = {
   UPDATE: '업데이트',
   SECURITY: '보안',
   MAINTENANCE: '점검',
+  VIDEO: '영상',
 };
 
 export default function Notices() {
@@ -34,6 +37,7 @@ export default function Notices() {
   }, []);
 
   if (selected) {
+    const isVideo = selected.type === 'VIDEO';
     return (
       <div className="space-y-6 max-w-4xl mx-auto">
         <button onClick={() => setSelected(null)} className="text-sm text-brand-accent hover:underline">
@@ -41,7 +45,7 @@ export default function Notices() {
         </button>
         <Card>
           <div className="flex items-center gap-2 mb-4">
-            <Badge level={selected.type === 'SECURITY' ? 'critical' : selected.type === 'UPDATE' ? 'medium' : 'neutral'}>
+            <Badge level={isVideo ? 'medium' : selected.type === 'SECURITY' ? 'critical' : selected.type === 'UPDATE' ? 'medium' : 'neutral'}>
               {TYPE_LABELS[selected.type] || '일반'}
             </Badge>
             {selected.pinned && <Badge level="high">📌 고정</Badge>}
@@ -50,9 +54,18 @@ export default function Notices() {
           <p className="text-xs text-neutral-textSecondary mb-6">
             {new Date(selected.createdAt).toLocaleDateString('ko-KR')}
           </p>
-          <div className="prose prose-sm max-w-none text-neutral-textPrimary whitespace-pre-wrap">
-            {selected.content}
-          </div>
+          {isVideo && selected.videoUrl ? (
+            <div className="max-w-2xl mx-auto">
+              <VideoViewer videoUrl={selected.videoUrl} />
+              <div className="mt-4 prose prose-sm max-w-none text-neutral-textPrimary whitespace-pre-wrap">
+                {selected.content}
+              </div>
+            </div>
+          ) : (
+            <div className="prose prose-sm max-w-none text-neutral-textPrimary whitespace-pre-wrap">
+              {selected.content}
+            </div>
+          )}
         </Card>
       </div>
     );
@@ -63,7 +76,7 @@ export default function Notices() {
       <div className="flex justify-between items-center border-b pb-4 border-gray-200">
         <div>
           <h1 className="text-2xl font-bold text-brand-primary">공지사항</h1>
-          <p className="text-sm text-neutral-textSecondary mt-1">서비스 공지 및 업데이트 정보를 확인하세요.</p>
+          <p className="text-sm text-neutral-textSecondary mt-1">서비스 공지 및 업데이트, 보안교육 영상을 확인하세요.</p>
         </div>
       </div>
 
@@ -80,8 +93,8 @@ export default function Notices() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   {n.pinned && <span className="text-red-500">📌</span>}
-                  <Badge level={n.type === 'SECURITY' ? 'critical' : n.type === 'UPDATE' ? 'medium' : 'neutral'}>
-                    {TYPE_LABELS[n.type] || '일반'}
+                  <Badge level={n.type === 'VIDEO' ? 'medium' : n.type === 'SECURITY' ? 'critical' : n.type === 'UPDATE' ? 'medium' : 'neutral'}>
+                    {n.type === 'VIDEO' ? '🎬 ' : ''}{TYPE_LABELS[n.type] || '일반'}
                   </Badge>
                   <h3 className="font-medium text-neutral-textPrimary">{n.title}</h3>
                 </div>
