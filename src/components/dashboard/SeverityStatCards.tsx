@@ -11,10 +11,10 @@ interface SeverityStat {
 }
 
 const severityConfig = {
-  critical: { bg: 'bg-red-500/10', border: 'border-red-500/30', text: 'text-red-400', dot: 'bg-red-500', icon: '🔴', bar: 'bg-red-500' },
-  high: { bg: 'bg-orange-500/10', border: 'border-orange-500/30', text: 'text-orange-400', dot: 'bg-orange-500', icon: '🟠', bar: 'bg-orange-500' },
-  medium: { bg: 'bg-yellow-500/10', border: 'border-yellow-500/30', text: 'text-yellow-400', dot: 'bg-yellow-500', icon: '🟡', bar: 'bg-yellow-500' },
-  low: { bg: 'bg-emerald-500/10', border: 'border-emerald-500/30', text: 'text-emerald-400', dot: 'bg-emerald-500', icon: '🟢', bar: 'bg-emerald-500' },
+  critical: { bg: 'bg-crit/10', border: 'border-crit/30', text: 'text-crit', dot: 'bg-crit', icon: '🔴', bar: 'bg-crit' },
+  high: { bg: 'bg-high/10', border: 'border-high/30', text: 'text-high', dot: 'bg-high', icon: '🟠', bar: 'bg-high' },
+  medium: { bg: 'bg-med/10', border: 'border-med/30', text: 'text-med', dot: 'bg-med', icon: '🟡', bar: 'bg-med' },
+  low: { bg: 'bg-low/10', border: 'border-low/30', text: 'text-low', dot: 'bg-low', icon: '🟢', bar: 'bg-low' },
 };
 
 export function SeverityStatCards({ stats }: { stats: SeverityStat[] }) {
@@ -28,7 +28,7 @@ export function SeverityStatCards({ stats }: { stats: SeverityStat[] }) {
         return (
           <div
             key={stat.label}
-            className={`${config.bg} ${config.border} border rounded-xl p-4 shadow-sm hover:shadow-md transition-all`}
+            className={`${config.bg} ${config.border} border rounded-xl p-4 shadow-sm hover:border-acc transition-all`}
           >
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-1.5">
@@ -41,9 +41,9 @@ export function SeverityStatCards({ stats }: { stats: SeverityStat[] }) {
                 </span>
               )}
             </div>
-            <div className="text-2xl font-bold text-white mb-1">{stat.count}</div>
-            <div className="text-[10px] text-slate-500 leading-tight">
-              조치 기한: <span className="text-slate-400 font-medium">{stat.deadline}</span>
+            <div className="text-2xl font-bold text-t0 mb-1">{stat.count}</div>
+            <div className="text-[10px] text-t2 leading-tight">
+              조치 기한: <span className="text-t1 font-medium">{stat.deadline}</span>
             </div>
           </div>
         );

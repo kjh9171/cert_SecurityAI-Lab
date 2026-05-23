@@ -14,7 +14,7 @@ export function ScoreTrend({ data }: ScoreTrendProps) {
 
   if (!chartData || chartData.length === 0) {
     return (
-      <div className="text-center py-8 text-neutral-textSecondary">
+      <div className="text-center py-8 text-t2">
         데이터가 없습니다.
       </div>
     );
@@ -24,16 +24,20 @@ export function ScoreTrend({ data }: ScoreTrendProps) {
     <div className="h-[300px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={chartData}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="name" />
-          <YAxis domain={[0, 100]} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#162435" />
+          <XAxis dataKey="name" tick={{ fill: '#8AA2B8' }} axisLine={{ stroke: '#1E3048' }} />
+          <YAxis domain={[0, 100]} tick={{ fill: '#8AA2B8' }} axisLine={{ stroke: '#1E3048' }} />
           <Tooltip 
-            contentStyle={{ fontSize: '12px', backgroundColor: '#fff' }}
-            itemStyle={{ fontSize: '12px' }}
+            contentStyle={{ fontSize: '12px', backgroundColor: '#0C1828', borderColor: '#162435' }}
+            itemStyle={{ fontSize: '12px', color: '#D4E6F8' }}
           />
-          <Line type="monotone" dataKey="score" stroke="#3b82f6" strokeWidth={2} name="평균 점수" />
+          <Line type="monotone" dataKey="score" stroke={C.acc} strokeWidth={2} name="평균 점수" />
         </LineChart>
       </ResponsiveContainer>
     </div>
   );
 }
+
+const C = {
+  acc: '#00D0FF',
+};

@@ -37,26 +37,29 @@ function getSeverityDot(count: number, colorClass: string) {
 export function AssetOverview({ assets }: AssetOverviewProps) {
   if (!assets || assets.length === 0) {
     return (
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
+      <div className="bg-card border border-b rounded-xl p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-bold text-white">자산 현황</h3>
-          <Link href="/assets/new" className="text-xs text-brand-accent hover:text-brand-accent/80">
+          <h3 className="text-lg font-bold text-t0">
+            자산 현황
+            <span className="ml-2 text-sm font-normal text-t2">({assets.length}개)</span>
+          </h3>
+          <Link href="/assets/new" className="text-xs text-acc hover:text-crit">
             + 자산 등록
           </Link>
         </div>
-        <p className="text-slate-500 text-sm text-center py-6">등록된 자산이 없습니다.</p>
+        <p className="text-t2 text-sm text-center py-6">등록된 자산이 없습니다.</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
+    <div className="bg-card border border-b rounded-xl p-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-bold text-white">
+        <h3 className="text-lg font-bold text-t0">
           자산 현황
-          <span className="ml-2 text-sm font-normal text-slate-400">({assets.length}개)</span>
+          <span className="ml-2 text-sm font-normal text-t2">({assets.length}개)</span>
         </h3>
-        <Link href="/assets" className="text-xs text-brand-accent hover:text-brand-accent/80">
+        <Link href="/assets" className="text-xs text-acc hover:text-crit">
           전체 보기 →
         </Link>
       </div>
@@ -67,14 +70,14 @@ export function AssetOverview({ assets }: AssetOverviewProps) {
           return (
             <div
               key={asset.id}
-              className="bg-slate-950/50 border border-slate-800 rounded-lg p-4 hover:border-slate-700 transition-colors"
+              className="bg-b border border-b1 rounded-lg p-4 hover:border-acc transition-colors"
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <span className="text-lg">{assetTypeIcons[asset.type] || '📦'}</span>
                   <div>
-                    <span className="text-sm font-semibold text-white">{asset.name}</span>
-                    <span className="text-xs text-slate-500 ml-2">{asset.address}</span>
+                    <span className="text-sm font-semibold text-t0">{asset.name}</span>
+                    <span className="text-xs text-t2 ml-2">{asset.address}</span>
                   </div>
                 </div>
                 <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${badge.bg} ${badge.color}`}>
@@ -82,35 +85,35 @@ export function AssetOverview({ assets }: AssetOverviewProps) {
                 </span>
               </div>
               {issues && (
-                <div className="flex items-center gap-3 text-xs text-slate-500">
-                  <span>점수: <span className="font-mono text-white">{issues.score}</span></span>
+                <div className="flex items-center gap-3 text-xs text-t1">
+                  <span>점수: <span className="font-mono text-t0">{issues.score}</span></span>
                   <div className="flex items-center gap-1.5">
                     {issues.critical > 0 && (
                       <span className="flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
-                        <span className="text-red-400">{issues.critical}</span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-crit" />
+                        <span className="text-crit">{issues.critical}</span>
                       </span>
                     )}
                     {issues.high > 0 && (
                       <span className="flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
-                        <span className="text-orange-400">{issues.high}</span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-high" />
+                        <span className="text-high">{issues.high}</span>
                       </span>
                     )}
                     {issues.medium > 0 && (
                       <span className="flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-yellow-500" />
-                        <span className="text-yellow-400">{issues.medium}</span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-med" />
+                        <span className="text-med">{issues.medium}</span>
                       </span>
                     )}
                   </div>
-                  <span className="ml-auto">
+                  <span className="ml-auto text-t2">
                     {issues.timestamp ? new Date(issues.timestamp).toLocaleDateString('ko-KR') : '-'}
                   </span>
                 </div>
               )}
               {!issues && (
-                <div className="text-xs text-slate-600">스캔 기록 없음</div>
+                <div className="text-xs text-t2">스캔 기록 없음</div>
               )}
             </div>
           );

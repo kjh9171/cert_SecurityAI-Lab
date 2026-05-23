@@ -61,22 +61,22 @@ export function EmptyState({ onAction }: EmptyStateProps) {
   const message = getEmptyMessage();
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-12 text-center">
+    <div className="bg-card border border-b rounded-xl p-12 text-center">
       {/* 큰 아이콘 */}
       <div className="text-9xl mb-6 animate-bounce" title={message.icon}>
         {message.icon}
       </div>
 
       {/* 제목 */}
-      <h2 className="text-xl font-bold text-white mb-3">{message.title}</h2>
+      <h2 className="text-xl font-bold text-t0 mb-3">{message.title}</h2>
 
       {/* 서브제목 */}
-      <p className="text-slate-400 mb-8 max-w-md mx-auto">{message.subtitle}</p>
+      <p className="text-t1 mb-8 max-w-md mx-auto">{message.subtitle}</p>
 
       {/* CTA 버튼 */}
       <Link 
         href={onAction === 'scan' ? '/assets/new' : onAction === 'asset' ? '/assets/new' : '/manual'}
-        className="inline-flex items-center px-8 py-3 bg-brand-primary hover:bg-brand-primary/90 text-white font-semibold rounded-lg transition-colors shadow-md"
+        className="inline-flex items-center px-8 py-3 bg-brand-primary hover:bg-brand-primary/90 text-t0 font-semibold rounded-lg transition-colors shadow-md"
       >
         {message.ctaText}
       </Link>
@@ -84,15 +84,15 @@ export function EmptyState({ onAction }: EmptyStateProps) {
       {/* 단계 가이드 */}
       <div className="mt-12 space-y-4 text-left max-w-lg mx-auto">
         <div className="flex items-start space-x-3">
-          <span className="text-sm font-bold text-slate-500">STEP</span>
-          <div className="bg-slate-950/50 rounded-lg p-4 border border-slate-800 flex-1">
+          <span className="text-sm font-bold text-t2">STEP</span>
+          <div className="bg-b rounded-lg p-4 border border-b1 flex-1">
             {message.steps.map((step, index) => (
               <Link
                 key={index}
                 href={step.link}
-                className="flex items-center space-x-2 text-sm text-slate-300 hover:text-brand-accent transition-colors"
+                className="flex items-center space-x-2 text-sm text-t1 hover:text-acc transition-colors"
               >
-                <span className="text-xs font-mono text-slate-500">→</span>
+                <span className="text-xs font-mono text-t2">→</span>
                 <span>{step.text}</span>
               </Link>
             ))}

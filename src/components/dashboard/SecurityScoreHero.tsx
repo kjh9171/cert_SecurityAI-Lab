@@ -53,9 +53,9 @@ export function SecurityScoreHero({
   const changeIcon = weekChange >= 0 ? '↑' : '↓';
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-lg h-full">
+    <div className="bg-card border border-b rounded-xl p-6 shadow-lg h-full">
       <div className="flex items-center gap-2 mb-4">
-        <span className="text-sm text-slate-400">현재 보안 점수</span>
+        <span className="text-sm text-t1">현재 보안 점수</span>
         <span className={`text-xs px-2 py-0.5 rounded-full font-medium border ${label.color} ${label.bg}`}>
           {label.text}
         </span>
@@ -69,7 +69,7 @@ export function SecurityScoreHero({
               fill="transparent"
               stroke="currentColor"
               strokeWidth="8"
-              className="text-slate-800"
+              className="text-b"
             />
             <circle
               cx="50" cy="50" r="42"
@@ -86,7 +86,7 @@ export function SecurityScoreHero({
             <span className={`text-3xl font-bold ${getScoreColor(score)}`}>
               {score}
             </span>
-            <span className="text-[10px] text-slate-500 -mt-0.5">/100</span>
+            <span className="text-[10px] text-t2 -mt-0.5">/100</span>
           </div>
         </div>
 
@@ -95,14 +95,14 @@ export function SecurityScoreHero({
             <div className={`text-lg font-bold ${changeColor}`}>
               {changeIcon}{Math.abs(weekChange)}
             </div>
-            <div className="text-xs text-slate-500">전주 대비</div>
+            <div className="text-xs text-t2">전주 대비</div>
           </div>
-          <div className="text-xs text-slate-500">
+          <div className="text-xs text-t2">
             이전: {previousScore || '-'}점
           </div>
         </div>
 
-        <div className="flex-1 bg-slate-950/50 rounded-lg p-3 border border-slate-800 space-y-1.5">
+        <div className="flex-1 bg-b border border-b rounded-lg p-3 space-y-1.5">
           {[
             { label: 'Critical', count: issues.critical, color: 'text-red-400', bar: 'bg-red-500' },
             { label: 'High', count: issues.high, color: 'text-orange-400', bar: 'bg-orange-500' },
@@ -110,15 +110,15 @@ export function SecurityScoreHero({
             { label: 'Low', count: issues.low, color: 'text-emerald-400', bar: 'bg-emerald-500' },
           ].map((item) => (
             <div key={item.label} className="flex items-center gap-2 text-xs">
-              <span className="w-1.5 h-1.5 rounded-full ${item.bar}" style={{ backgroundColor: item.bar.replace('bg-', '#') }} />
-              <span className="text-slate-400 flex-1">{item.label}</span>
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: item.bar.replace('bg-', '#') }} />
+              <span className="text-t2 flex-1">{item.label}</span>
               <span className={`font-mono font-bold ${item.color}`}>{item.count}</span>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-slate-800 flex justify-between text-xs text-slate-500">
+      <div className="mt-4 pt-3 border-t border-b flex justify-between text-xs text-t2">
         <span>자산 {totalAssets}개</span>
         <span>스캔 {scanCount}회</span>
       </div>

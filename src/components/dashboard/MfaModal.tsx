@@ -32,23 +32,23 @@ export default function MfaModal() {
     <>
       <button 
         onClick={handleDownloadReport}
-        className="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded border border-slate-700 transition-colors"
+        className="px-4 py-1.5 bg-b hover:bg-b1 text-t1 text-xs font-semibold rounded border border-b1 transition-colors"
       >
         보안 리포트 다운로드 (MFA 필요)
       </button>
 
       {isVisible && (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-slate-900 border border-slate-800 max-w-md w-full rounded-xl p-6 space-y-4">
-            <div className="flex items-center space-x-3 text-amber-400">
+        <div className="fixed inset-0 bg-card/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-card border border-b max-w-md w-full rounded-xl p-6 space-y-4">
+            <div className="flex items-center space-x-3 text-high">
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
-              <h3 className="text-base font-bold text-white">보안 리포트 다운로드 인증</h3>
+              <h3 className="text-base font-bold text-t0">보안 리포트 다운로드 인증</h3>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-t2">
               보안 리포트 다운로드는 추가 인증이 필요합니다. 
-              인증 앱에서 생성된 6자리 일회용 코드를 입력해주세요.
+              인증 앱에서 생성된 6 자리 일회용 코드를 입력해주세요.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-3">
@@ -58,13 +58,12 @@ export default function MfaModal() {
                 value={token}
                 onChange={(e) => setToken(e.target.value.replace(/[^0-9]/g, ''))}
                 placeholder="000000"
-                className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-center text-xl font-mono tracking-widest focus:outline-none focus:border-indigo-500 text-white"
+                className="w-full bg-b border border-b1 rounded px-3 py-2 text-center text-xl font-mono tracking-widest focus:outline-none focus:border-acc text-t0"
                 autoFocus
               />
               
               {status && (
-                <div className="text-xs p-2 bg-slate-950 border border-slate-800 text-center rounded font-medium">
-                  {status.includes('성공') ? 'text-emerald-300' : 'text-red-300'}
+                <div className={`text-xs p-2 bg-b/50 border border-b1 text-center rounded font-medium ${status.includes('성공') ? 'text-safe' : 'text-crit'}`}>
                   {status}
                 </div>
               )}
@@ -77,7 +76,7 @@ export default function MfaModal() {
                     setToken('');
                     setStatus(null);
                   }}
-                  className="flex-1 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-semibold rounded text-slate-300 transition-colors"
+                  className="flex-1 px-4 py-2 bg-b hover:bg-b1 text-xs font-semibold rounded text-t1 transition-colors"
                 >
                   취소
                 </button>
