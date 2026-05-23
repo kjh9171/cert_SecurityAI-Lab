@@ -1,0 +1,180 @@
+import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
+import prisma from '@/lib/prisma';
+
+export async function GET(req: Request) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id || session.user.role !== 'ADMIN') {
+    return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const assetType = searchParams.get('assetType');
+  const version = searchParams.get('version');
+  const downloaded = searchParams.get('downloaded');
+
+  const where: any = {};
+  
+  if (assetType) {
+    where.assetType = assetType;
+  }
+  
+  if (version) {
+    where.version = { contains: version, mode: 'insensitive' };
+  }
+  
+  if (downloaded !== null) {
+    where.downloaded = downloaded === 'true';
+  }
+
+  const [scripts, total] = await Promise.all([
+    prisma.scanScript.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      include: {
+        user: { select: { name: true, email: true } },
+        asset: { select: { name: true, type: true } }
+      }
+    }),
+    prisma.scanScript.count({ where })
+  ]);
+
+  // Get statistics
+  const stats = await prisma.scanScript.groupBy({
+    by: ['assetType'],
+    _count: { id: true }
+  });
+
+  return NextResponse.json({
+    scripts,
+    total,
+    stats,
+    filters: { assetType, version, downloaded }
+  });
+}
+
+export async function POST(req: Request) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id || session.user.role !== 'ADMIN') {
+    return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
+  }
+
+  const body = await req.json();
+  const { assetType, fileName, version, assetId } = body;
+
+  if (!assetType || !fileName) {
+    return NextResponse.json({ 
+      message: '필수 항목을 모두 입력해주세요: assetType, fileName' 
+    }, { status: 400 });
+  }
+
+  // Check if script with same assetType and version already exists
+  if (version) {
+    const existing = await prisma.scanScript.findFirst({
+      where: { 
+        assetType, 
+        version,
+        assetId: assetId || null
+      }
+    });
+    if (existing) {
+      return NextResponse.json({ 
+        message: '이미 존재하는 자산 유형과 버전의 스크립트입니다.' 
+      }, { status: 400 });
+    }
+  }
+
+  const script = await prisma.scanScript.create({
+    data: {
+      userId: session.user.id,
+      assetType,
+      fileName,
+      version: version || '1.0',
+      assetId: assetId || null,
+      downloaded: false,
+    },
+    include: {
+      user: { select: { name: true, email: true } },
+      asset: { select: { name: true, type: true } }
+    }
+  });
+
+  return NextResponse.json({ 
+    script, 
+    message: '스크립트가 생성되었습니다.' 
+  });
+}
+
+export async function PATCH(req: Request) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id || session.user.role !== 'ADMIN') {
+    return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
+  }
+
+  const body = await req.json();
+  const { scriptId, assetType, fileName, version, assetId, downloaded } = body;
+
+  if (!scriptId) {
+    return NextResponse.json({ message: '스크립트 ID가 필요합니다.' }, { status: 400 });
+  }
+
+  const updateData: any = {};
+  
+  if (assetType !== undefined) updateData.assetType = assetType;
+  if (fileName !== undefined) updateData.fileName = fileName;
+  if (version !== undefined) {
+    // Check if version already exists for this asset type
+    const existing = await prisma.scanScript.findFirst({
+      where: { 
+        assetType, 
+        version,
+        id: { not: scriptId }
+      }
+    });
+    if (existing) {
+      return NextResponse.json({ 
+        message: '이미 존재하는 버전입니다.' 
+      }, { status: 400 });
+    }
+    updateData.version = version;
+  }
+  if (assetId !== undefined) updateData.assetId = assetId;
+  if (downloaded !== undefined) updateData.downloaded = downloaded;
+
+  if (Object.keys(updateData).length === 0) {
+    return NextResponse.json({ message: '변경할 내용이 없습니다.' }, { status: 400 });
+  }
+
+  const script = await prisma.scanScript.update({
+    where: { id: scriptId },
+    data: updateData,
+    include: {
+      user: { select: { name: true, email: true } },
+      asset: { select: { name: true, type: true } }
+    }
+  });
+
+  return NextResponse.json({ 
+    script, 
+    message: '스크립트가 수정되었습니다.' 
+  });
+}
+
+export async function DELETE(req: Request) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id || session.user.role !== 'ADMIN') {
+    return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const scriptId = searchParams.get('scriptId');
+
+  if (!scriptId) {
+    return NextResponse.json({ message: '스크립트 ID가 필요합니다.' }, { status: 400 });
+  }
+
+  await prisma.scanScript.delete({ where: { id: scriptId } });
+
+  return NextResponse.json({ message: '스크립트가 삭제되었습니다.' });
+}

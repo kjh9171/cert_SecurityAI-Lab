@@ -4,13 +4,14 @@ import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
 export async function GET(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id || session.user.role !== 'ADMIN') {
-    return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
-  }
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id || session.user.role !== 'ADMIN') {
+      return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
+    }
 
-  const { searchParams } = new URL(req.url);
-  const tab = searchParams.get('tab') || 'users';
+    const { searchParams } = new URL(req.url);
+    const tab = searchParams.get('tab') || 'users';
 
   const totalUsers = await prisma.user.count({
     where: {
@@ -86,10 +87,23 @@ export async function GET(req: Request) {
       take: 100,
       select: {
         id: true, fileName: true, originalName: true, status: true, score: true,
-        critical: true, high: true, medium: true, low: true, createdAt: true,
+        critical: true, high: true, medium: true, low: true, createdAt: true, userId: true, assetId: true,
       },
     });
-    return NextResponse.json({ scans, stats });
+    const userIds = Array.from(new Set(scans.map(s => s.userId).filter(Boolean))) as string[];
+    const assetIds = Array.from(new Set(scans.map(s => s.assetId).filter(Boolean))) as string[];
+    const [users, assets] = await Promise.all([
+      prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, name: true, email: true } }),
+      prisma.asset.findMany({ where: { id: { in: assetIds } }, select: { id: true, name: true, type: true } }),
+    ]);
+    const userMap = new Map(users.map(u => [u.id, u]));
+    const assetMap = new Map(assets.map(a => [a.id, a]));
+    const scansWithData = scans.map(s => ({
+      ...s,
+      user: userMap.get(s.userId) || { name: null, email: null },
+      asset: s.assetId ? (assetMap.get(s.assetId) || null) : null,
+    }));
+    return NextResponse.json({ scans: scansWithData, stats });
   }
 
   if (tab === 'inquiries') {
@@ -150,13 +164,18 @@ export async function GET(req: Request) {
   }
 
   return NextResponse.json({ stats });
+  } catch (error) {
+    console.error('Admin GET error:', error);
+    return NextResponse.json({ message: '데이터를 불러오는 중 오류가 발생했습니다.' }, { status: 500 });
+  }
 }
 
 export async function PATCH(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id || session.user.role !== 'ADMIN') {
-    return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
-  }
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id || session.user.role !== 'ADMIN') {
+      return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
+    }
 
   const body = await req.json();
   const { action } = body;
@@ -263,10 +282,15 @@ export async function PATCH(req: Request) {
   }
 
   return NextResponse.json({ message: '알 수 없는 액션' }, { status: 400 });
+  } catch (error) {
+    console.error('Admin PATCH error:', error);
+    return NextResponse.json({ message: '업데이트 중 오류가 발생했습니다.' }, { status: 500 });
+  }
 }
 
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
+  try {
+    const session = await getServerSession(authOptions);
   if (!session?.user?.id || session.user.role !== 'ADMIN') {
     return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
   }
@@ -284,10 +308,15 @@ export async function POST(req: Request) {
   }
 
   return NextResponse.json({ message: '알 수 없는 액션' }, { status: 400 });
+  } catch (error) {
+    console.error('Admin POST error:', error);
+    return NextResponse.json({ message: '생성 중 오류가 발생했습니다.' }, { status: 500 });
+  }
 }
 
 export async function DELETE(req: Request) {
-  const session = await getServerSession(authOptions);
+  try {
+    const session = await getServerSession(authOptions);
   if (!session?.user?.id || session.user.role !== 'ADMIN') {
     return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
   }
@@ -338,4 +367,8 @@ export async function DELETE(req: Request) {
   }
 
   return NextResponse.json({ message: '삭제 대상 필요' }, { status: 400 });
+  } catch (error) {
+    console.error('Admin DELETE error:', error);
+    return NextResponse.json({ message: '삭제 중 오류가 발생했습니다.' }, { status: 500 });
+  }
 }

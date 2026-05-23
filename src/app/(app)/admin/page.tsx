@@ -19,8 +19,13 @@ interface User {
 interface ScanRecord {
   id: string;
   fileName: string;
+  originalName: string;
   status: string;
   score: number | null;
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
   createdAt: string;
   user: { name: string | null; email: string | null };
   asset: { name: string; type: string } | null;
@@ -67,6 +72,21 @@ interface AssetRecord {
   user: { name: string | null; email: string | null };
 }
 
+interface ComplianceItem {
+  id: string;
+  code: string;
+  domain: string;
+  area: string;
+  title: string;
+  objective?: string;
+  description?: string;
+  requirement?: string;
+  keyChecks?: string;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface ScriptRecord {
   id: string;
   assetType: string;
@@ -99,6 +119,7 @@ const TABS = [
   { id: 'users', label: '회원 관리' },
   { id: 'scans', label: '서버진단 관리' },
   { id: 'scripts', label: '스크립트 관리' },
+  { id: 'compliance', label: '통제항목 관리' },
   { id: 'reports', label: '보고서 관리' },
   { id: 'inquiries', label: '문의사항 관리' },
   { id: 'notices', label: '공지사항 관리' },
@@ -116,6 +137,12 @@ export default function AdminPage() {
   const [assets, setAssets] = useState<AssetRecord[]>([]);
   const [scripts, setScripts] = useState<ScriptRecord[]>([]);
   const [reports, setReports] = useState<ReportRecord[]>([]);
+  const [scanFilters, setScanFilters] = useState({
+    status: '',
+    startDate: '',
+    endDate: ''
+  });
+  const [selectedScans, setSelectedScans] = useState<string[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
   const [editingUser, setEditingUser] = useState<string | null>(null);
@@ -132,8 +159,18 @@ export default function AdminPage() {
   const [scriptForm, setScriptForm] = useState({ assetType: '', fileName: '', version: '' });
   const [editingScript, setEditingScript] = useState<string | null>(null);
   const [editScriptForm, setEditScriptForm] = useState({ assetType: '', fileName: '', version: '' });
+  const [complianceItems, setComplianceItems] = useState<ComplianceItem[]>([]);
+  const [compSearch, setCompSearch] = useState('');
+  const [compDomain, setCompDomain] = useState('');
+  const [compArea, setCompArea] = useState('');
+  const [showCompForm, setShowCompForm] = useState(false);
+  const [compForm, setCompForm] = useState({ code: '', domain: '', area: '', title: '', objective: '', description: '', requirement: '', keyChecks: '', order: 0 });
+  const [editingComp, setEditingComp] = useState<string | null>(null);
 
-  useEffect(() => { loadData(); }, [activeTab]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    loadData();
+    if (activeTab === 'compliance') loadCompliance();
+  }, [activeTab]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadData = async () => {
     setLoading(true);
@@ -143,16 +180,118 @@ export default function AdminPage() {
         const data = await res.json();
         setStats(data.stats);
         if (data.users) setUsers(data.users);
-        if (data.scans) setScans(data.scans);
+        if (data.scans) {
+          // Apply filters if any
+          let filteredScans = data.scans;
+          if (scanFilters.status) {
+            filteredScans = filteredScans.filter((scan: ScanRecord) => scan.status === scanFilters.status);
+          }
+          if (scanFilters.startDate) {
+            filteredScans = filteredScans.filter((scan: ScanRecord) => 
+              new Date(scan.createdAt) >= new Date(scanFilters.startDate)
+            );
+          }
+          if (scanFilters.endDate) {
+            filteredScans = filteredScans.filter((scan: ScanRecord) => 
+              new Date(scan.createdAt) <= new Date(scanFilters.endDate)
+            );
+          }
+          setScans(filteredScans);
+        }
         if (data.inquiries) setInquiries(data.inquiries);
         if (data.notices) setNotices(data.notices);
         if (data.manuals) setManuals(data.manuals);
         if (data.assets) setAssets(data.assets);
         if (data.scripts) setScripts(data.scripts);
         if (data.reports) setReports(data.reports);
+        if (data.compliance) setComplianceItems(data.compliance);
       }
     } catch { /* ignore */ }
     setLoading(false);
+  };
+
+  const loadCompliance = async () => {
+    try {
+      const params = new URLSearchParams();
+      if (compSearch) params.append('search', compSearch);
+      if (compDomain) params.append('domain', compDomain);
+      if (compArea) params.append('area', compArea);
+      const res = await fetch(`/api/compliance?${params}`);
+      if (res.ok) {
+        const data = await res.json();
+        setComplianceItems(data.items);
+      }
+    } catch { /* ignore */ }
+  };
+
+  const handleCreateCompliance = async () => {
+    if (!compForm.code || !compForm.domain || !compForm.area || !compForm.title) return;
+    try {
+      const res = await fetch('/api/compliance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(compForm),
+      });
+      if (res.ok) {
+        setShowCompForm(false);
+        setCompForm({ code: '', domain: '', area: '', title: '', objective: '', description: '', requirement: '', keyChecks: '', order: 0 });
+        loadCompliance();
+      }
+    } catch { /* ignore */ }
+  };
+
+  const handleUpdateCompliance = async (id: string) => {
+    try {
+      const res = await fetch('/api/compliance', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, ...compForm }),
+      });
+      if (res.ok) {
+        setEditingComp(null);
+        setCompForm({ code: '', domain: '', area: '', title: '', objective: '', description: '', requirement: '', keyChecks: '', order: 0 });
+        loadCompliance();
+      }
+    } catch { /* ignore */ }
+  };
+
+  const handleDeleteCompliance = async (id: string) => {
+    if (!confirm('정말 이 통제항목을 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/compliance?id=${id}`, { method: 'DELETE' });
+      if (res.ok) loadCompliance();
+    } catch { /* ignore */ }
+  };
+
+  const applyScanFilters = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/admin/bulk-delete-scans?dateRange=${scanFilters.startDate},${scanFilters.endDate}&status=${scanFilters.status}`);
+      if (res.ok) {
+        const data = await res.json();
+        setScans(data.scans);
+      }
+    } catch { /* ignore */ }
+    setLoading(false);
+  };
+
+  const handleBulkDeleteScans = async () => {
+    if (selectedScans.length === 0) return;
+    
+    if (!confirm(`${selectedScans.length}개의 진단 내역을 삭제하시겠습니까?`)) return;
+    
+    try {
+      const res = await fetch('/api/admin/bulk-delete-scans', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: selectedScans }),
+      });
+      
+      if (res.ok) {
+        setSelectedScans([]);
+        loadData();
+      }
+    } catch { /* ignore */ }
   };
 
   const handleSaveUser = async (userId: string) => {
@@ -295,31 +434,33 @@ export default function AdminPage() {
       }
     };
 
-  if (loading) return <div className="flex items-center justify-center h-64"><p className="text-neutral-textSecondary">로딩 중...</p></div>;
+  if (loading) return <div className="flex items-center justify-center h-64"><p className="text-slate-400">로딩 중...</p></div>;
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-brand-primary">관리자 대시보드</h1>
+      <h1 className="text-2xl font-bold text-cyan-400">관리자 대시보드</h1>
 
       {/* 통계 */}
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-          <Card className="text-center p-3"><p className="text-[10px] text-neutral-textSecondary mb-1">전체 회원</p><p className="text-2xl font-bold text-brand-primary">{stats.totalUsers}</p></Card>
-          <Card className="text-center p-3"><p className="text-[10px] text-neutral-textSecondary mb-1">Pro</p><p className="text-2xl font-bold text-brand-accent">{stats.proUsers}</p></Card>
-          <Card className="text-center p-3"><p className="text-[10px] text-neutral-textSecondary mb-1">Enterprise</p><p className="text-2xl font-bold text-brand-primary">{stats.enterpriseUsers}</p></Card>
-          <Card className="text-center p-3"><p className="text-[10px] text-neutral-textSecondary mb-1">MRR</p><p className="text-lg font-bold text-status-low">₩{stats.mrr.toLocaleString()}</p></Card>
-          <Card className="text-center p-3"><p className="text-[10px] text-neutral-textSecondary mb-1">진단</p><p className="text-2xl font-bold text-neutral-textPrimary">{stats.totalScans}</p></Card>
-          <Card className="text-center p-3"><p className="text-[10px] text-neutral-textSecondary mb-1">문의(대기)</p><p className="text-2xl font-bold text-amber-500">{stats.pendingInquiries}</p></Card>
+          <Card className="text-center p-3"><p className="text-[10px] text-slate-400 mb-1">전체 회원</p><p className="text-2xl font-bold text-cyan-400">{stats.totalUsers}</p></Card>
+          <Card className="text-center p-3"><p className="text-[10px] text-slate-400 mb-1">Pro</p><p className="text-2xl font-bold text-cyan-400">{stats.proUsers}</p></Card>
+          <Card className="text-center p-3"><p className="text-[10px] text-slate-400 mb-1">Enterprise</p><p className="text-2xl font-bold text-cyan-400">{stats.enterpriseUsers}</p></Card>
+          <Card className="text-center p-3"><p className="text-[10px] text-slate-400 mb-1">MRR</p><p className="text-lg font-bold text-green-400">₩{stats.mrr.toLocaleString()}</p></Card>
+          <Card className="text-center p-3"><p className="text-[10px] text-slate-400 mb-1">진단</p><p className="text-2xl font-bold text-white">{stats.totalScans}</p></Card>
+          <Card className="text-center p-3"><p className="text-[10px] text-slate-400 mb-1">문의(대기)</p><p className="text-2xl font-bold text-amber-400">{stats.pendingInquiries}</p></Card>
         </div>
       )}
 
-      {/* 탭 */}
-      <div className="flex gap-2 border-b border-gray-200 pb-2 overflow-x-auto">
+      {/* 탭 - 반응형 스크롤 */}
+      <div className="flex gap-2 border-b border-slate-700 pb-2 overflow-x-auto scrollbar-thin" role="tablist" aria-label="관리자 메뉴">
         {TABS.map((tab) => (
           <button
             key={tab.id}
+            role="tab"
+            aria-selected={activeTab === tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition ${activeTab === tab.id ? 'bg-brand-accent text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}
+            className={`px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition flex-shrink-0 ${activeTab === tab.id ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}
           >
             {tab.label}
           </button>
@@ -329,38 +470,38 @@ export default function AdminPage() {
       {/* 회원 관리 */}
       {activeTab === 'users' && (
         <Card>
-          <h3 className="text-sm font-bold mb-4 text-neutral-textSecondary">전체 회원 목록 ({users.length}명)</h3>
+          <h3 className="text-sm font-bold mb-4 text-slate-300">전체 회원 목록 ({users.length}명)</h3>
           <div className="overflow-x-auto">
             <table className="min-w-full text-xs text-left">
-              <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
+              <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
                 <tr>
-                  <th className="px-3 py-2">이름</th><th className="px-3 py-2">이메일</th><th className="px-3 py-2">권한</th>
-                  <th className="px-3 py-2">플랜</th><th className="px-3 py-2">자산</th><th className="px-3 py-2">진단</th>
-                  <th className="px-3 py-2">가입일</th><th className="px-3 py-2">관리</th>
+                  <th className="px-3 py-2 text-slate-300">이름</th><th className="px-3 py-2 text-slate-300">이메일</th><th className="px-3 py-2 text-slate-300">권한</th>
+                  <th className="px-3 py-2 text-slate-300">플랜</th><th className="px-3 py-2 text-slate-300">자산</th><th className="px-3 py-2 text-slate-300">진단</th>
+                  <th className="px-3 py-2 text-slate-300">가입일</th><th className="px-3 py-2 text-slate-300">관리</th>
                 </tr>
               </thead>
               <tbody>
                 {users.map((user) => (
-                  <tr key={user.id} className="bg-white border-b hover:bg-gray-50">
-                    <td className="px-3 py-2 font-medium">{user.name || '-'}</td>
-                    <td className="px-3 py-2 text-neutral-textSecondary">{user.email}</td>
+                  <tr key={user.id} className="border-b border-slate-700 hover:bg-slate-800/50">
+                    <td className="px-3 py-2 font-medium text-white">{user.name || '-'}</td>
+                    <td className="px-3 py-2 text-slate-400">{user.email}</td>
                     <td className="px-3 py-2">
                       {editingUser === user.id ? (
-                        <select value={editRole} onChange={(e) => setEditRole(e.target.value)} className="border rounded px-1 py-0.5 text-[10px]">
+                        <select value={editRole} onChange={(e) => setEditRole(e.target.value)} className="bg-slate-800 border border-slate-600 rounded px-1 py-0.5 text-[10px] text-white">
                           <option value="USER">USER</option><option value="ADMIN">ADMIN</option>
                         </select>
                       ) : <Badge level={user.role === 'ADMIN' ? 'critical' : 'neutral'}>{user.role}</Badge>}
                     </td>
                     <td className="px-3 py-2">
                       {editingUser === user.id ? (
-                        <select value={editPlan} onChange={(e) => setEditPlan(e.target.value)} className="border rounded px-1 py-0.5 text-[10px]">
+                        <select value={editPlan} onChange={(e) => setEditPlan(e.target.value)} className="bg-slate-800 border border-slate-600 rounded px-1 py-0.5 text-[10px] text-white">
                           <option value="FREE">FREE</option><option value="PRO">PRO</option><option value="ENTERPRISE">ENTERPRISE</option>
                         </select>
                       ) : <Badge level={user.plan === 'ENTERPRISE' ? 'high' : user.plan === 'PRO' ? 'medium' : 'low'}>{user.plan}</Badge>}
                     </td>
-                    <td className="px-3 py-2">{user._count.assets}</td>
-                    <td className="px-3 py-2">{user._count.scanUploads}</td>
-                    <td className="px-3 py-2">{new Date(user.createdAt).toLocaleDateString('ko-KR')}</td>
+                    <td className="px-3 py-2 text-slate-300">{user._count.assets}</td>
+                    <td className="px-3 py-2 text-slate-300">{user._count.scanUploads}</td>
+                    <td className="px-3 py-2 text-slate-400">{new Date(user.createdAt).toLocaleDateString('ko-KR')}</td>
                     <td className="px-3 py-2">
                       {editingUser === user.id ? (
                         <div className="flex gap-1">
@@ -370,7 +511,7 @@ export default function AdminPage() {
                       ) : (
                         <div className="flex gap-1">
                           <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => { setEditingUser(user.id); setEditPlan(user.plan); setEditRole(user.role); }}>수정</Button>
-                          <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteUser(user.id)}>삭제</Button>
+                          <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700" onClick={() => handleDeleteUser(user.id)}>삭제</Button>
                         </div>
                       )}
                     </td>
@@ -378,128 +519,125 @@ export default function AdminPage() {
                 ))}
               </tbody>
             </table>
-            {users.length === 0 && <div className="text-center py-8 text-neutral-textSecondary">가입된 회원이 없습니다.</div>}
+            {users.length === 0 && <div className="text-center py-8 text-slate-500">가입된 회원이 없습니다.</div>}
           </div>
         </Card>
       )}
 
-      {/* 서버진단 관리 */}
-      {activeTab === 'scans' && (
-        <Card>
-          <h3 className="text-sm font-bold mb-4 text-neutral-textSecondary">서버진단 이력 ({scans.length}건)</h3>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-xs text-left">
-              <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
-                <tr><th className="px-3 py-2">파일</th><th className="px-3 py-2">사용자</th><th className="px-3 py-2">자산</th><th className="px-3 py-2">점수</th><th className="px-3 py-2">상태</th><th className="px-3 py-2">날짜</th><th className="px-3 py-2">관리</th></tr>
-              </thead>
-              <tbody>
-                {scans.map((scan) => (
-                  <tr key={scan.id} className="bg-white border-b hover:bg-gray-50">
-                    <td className="px-3 py-2 font-mono text-[10px]">{scan.fileName}</td>
-                    <td className="px-3 py-2">{scan.user.name || scan.user.email}</td>
-                    <td className="px-3 py-2">{scan.asset?.name || '-'}</td>
-                    <td className="px-3 py-2 font-bold">{scan.score !== null ? `${scan.score}점` : '-'}</td>
-                    <td className="px-3 py-2"><Badge level={scan.status === 'analyzed' ? 'low' : 'medium'}>{scan.status}</Badge></td>
-                    <td className="px-3 py-2">{new Date(scan.createdAt).toLocaleDateString('ko-KR')}</td>
-                    <td className="px-3 py-2">
-                      <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteScan(scan.id)}>삭제</Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {scans.length === 0 && <div className="text-center py-8 text-neutral-textSecondary">진단 이력이 없습니다.</div>}
-          </div>
-        </Card>
-      )}
-
-       {/* 스크립트 관리 */}
-       {activeTab === 'scripts' && (
+       {/* 서버진단 관리 */}
+       {activeTab === 'scans' && (
          <Card>
-           <div className="mb-4">
-             <h3 className="text-sm font-bold mb-2 text-neutral-textSecondary">진단 스크립트 관리 ({scripts.length}건)</h3>
-             <Button variant="outline" className="text-xs py-1 h-auto" onClick={() => setShowScriptForm(true)}>
-               + 스크립트 추가
-             </Button>
+           <h3 className="text-sm font-bold mb-4 text-slate-300">서버진단 이력 ({scans.length}건)</h3>
+           
+           {/* 검색 및 필터 */}
+           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+             <select 
+               className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white"
+               value={scanFilters.status}
+               onChange={(e) => setScanFilters({...scanFilters, status: e.target.value})}
+             >
+               <option value="">모든 상태</option>
+               <option value="raw">RAW</option>
+               <option value="analyzed">분석 완료</option>
+               <option value="failed">실패</option>
+             </select>
+             <input
+               type="date"
+               className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white"
+               value={scanFilters.startDate}
+               onChange={(e) => setScanFilters({...scanFilters, startDate: e.target.value})}
+             />
+             <input
+               type="date"
+               className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white"
+               value={scanFilters.endDate}
+               onChange={(e) => setScanFilters({...scanFilters, endDate: e.target.value})}
+             />
+             <Button onClick={applyScanFilters} variant="outline">필터 적용</Button>
            </div>
-           
-           {/* Script Creation Form */}
-           {showScriptForm && (
-             <Card>
-               <div className="space-y-3">
-                 <h4 className="text-xs font-medium mb-2">새 진단 스크립트 추가</h4>
-                 <form onSubmit={handleCreateScript} className="space-y-2">
-                   <div className="space-y-1">
-                     <label className="text-xs font-medium block">자산 유형</label>
-                     <select
-                       value={scriptForm.assetType}
-                       onChange={(e) => setScriptForm({...scriptForm, assetType: e.target.value})}
-                       className="w-full border rounded px-3 py-2 text-xs"
-                       required
-                     >
-                       <option value="">선택하세요</option>
-                       <option value="SERVER">서버</option>
-                       <option value="NETWORK">네트워크</option>
-                       <option value="DATABASE">데이터베이스</option>
-                       <option value="WEB">웹 애플리케이션</option>
-                       <option value="CLOUD">클라우드</option>
-                       <option value="ENDPOINT">엔드포인트</option>
-                     </select>
-                   </div>
-                   <div className="space-y-1">
-                     <label className="text-xs font-medium block">스크립트 파일명</label>
-                     <input
-                       type="text"
-                       value={scriptForm.fileName}
-                       onChange={(e) => setScriptForm({...scriptForm, fileName: e.target.value})}
-                       className="w-full border rounded px-3 py-2 text-xs"
-                       placeholder="예: linux_security_check.sh"
-                       required
-                     />
-                   </div>
-                   <div className="space-y-1">
-                     <label className="text-xs font-medium block">버전</label>
-                     <input
-                       type="text"
-                       value={scriptForm.version}
-                       onChange={(e) => setScriptForm({...scriptForm, version: e.target.value})}
-                       className="w-full border rounded px-3 py-2 text-xs"
-                       placeholder="예: 1.0.0"
-                     />
-                   </div>
-                   <div className="flex gap-2">
-                     <Button variant="primary" className="text-xs py-2" onClick={handleCreateScript}>
-                       스크립트 추가
-                     </Button>
-                     <Button variant="outline" className="text-xs py-2" onClick={() => setShowScriptForm(false)}>
-                       취소
-                     </Button>
-                   </div>
-                 </form>
-               </div>
-             </Card>
+
+           {/* 대량 삭제 버튼 */}
+           {selectedScans.length > 0 && (
+             <div className="flex items-center gap-2 mb-4">
+               <Button 
+                 variant="danger" 
+                 onClick={handleBulkDeleteScans}
+                 size="sm"
+               >
+                 {selectedScans.length}개 삭제
+               </Button>
+               <span className="text-xs text-slate-400">
+                 {selectedScans.length}개 항목 선택됨
+               </span>
+             </div>
            )}
-           
+
            <div className="overflow-x-auto">
              <table className="min-w-full text-xs text-left">
-               <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
-                 <tr><th className="px-3 py-2">유형</th><th className="px-3 py-2">파일명</th><th className="px-3 py-2">버전</th><th className="px-3 py-2">사용자</th><th className="px-3 py-2">다운로드</th><th className="px-3 py-2">생성일</th><th className="px-3 py-2">관리</th></tr>
+               <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+                 <tr>
+                   <th className="px-3 py-2">
+                     <input 
+                       type="checkbox" 
+                       checked={selectedScans.length === scans.length && scans.length > 0}
+                       onChange={() => setSelectedScans(
+                         selectedScans.length === scans.length && scans.length > 0 
+                           ? [] 
+                           : scans.map(scan => scan.id)
+                       )}
+                     />
+                   </th>
+                   <th className="px-3 py-2 text-slate-300">파일</th>
+                   <th className="px-3 py-2 text-slate-300">사용자</th>
+                   <th className="px-3 py-2 text-slate-300">자산</th>
+                   <th className="px-3 py-2 text-slate-300">점수</th>
+                   <th className="px-3 py-2 text-slate-300">취약점</th>
+                   <th className="px-3 py-2 text-slate-300">상태</th>
+                   <th className="px-3 py-2 text-slate-300">날짜</th>
+                   <th className="px-3 py-2 text-slate-300">관리</th>
+                 </tr>
                </thead>
                <tbody>
-                 {scripts.map((script) => (
-                   <tr key={script.id} className="bg-white border-b hover:bg-gray-50">
-                     <td className="px-3 py-2"><Badge level="neutral">{script.assetType}</Badge></td>
-                     <td className="px-3 py-2 font-mono text-[10px]">{script.fileName}</td>
-                     <td className="px-3 py-2">v{script.version}</td>
-                     <td className="px-3 py-2">{script.user.name || script.user.email}</td>
-                     <td className="px-3 py-2">{script.downloaded ? '✅' : '⏳'}</td>
-                     <td className="px-3 py-2">{new Date(script.createdAt).toLocaleDateString('ko-KR')}</td>
+                 {scans.map((scan) => (
+                   <tr key={scan.id} className="border-b border-slate-700 hover:bg-slate-800/50">
+                     <td className="px-3 py-2">
+                       <input 
+                         type="checkbox" 
+                         checked={selectedScans.includes(scan.id)}
+                         onChange={() => setSelectedScans(
+                           selectedScans.includes(scan.id)
+                             ? selectedScans.filter(id => id !== scan.id)
+                             : [...selectedScans, scan.id]
+                         )}
+                       />
+                     </td>
+                     <td className="px-3 py-2 font-mono text-[10px] text-cyan-400">{scan.fileName}</td>
+                     <td className="px-3 py-2 text-slate-300">{scan.user.name || scan.user.email}</td>
+                     <td className="px-3 py-2 text-slate-400">{scan.asset?.name || '-'}</td>
+                     <td className="px-3 py-2 font-bold text-white">
+                       {scan.score !== null ? `${scan.score}점` : '-'}
+                     </td>
+                     <td className="px-3 py-2 text-xs">
+                       <div className="flex gap-1">
+                         {scan.critical > 0 && <span className="bg-red-600 text-white px-1 rounded">C:{scan.critical}</span>}
+                         {scan.high > 0 && <span className="bg-orange-600 text-white px-1 rounded">H:{scan.high}</span>}
+                         {scan.medium > 0 && <span className="bg-yellow-600 text-white px-1 rounded">M:{scan.medium}</span>}
+                         {scan.low > 0 && <span className="bg-blue-600 text-white px-1 rounded">L:{scan.low}</span>}
+                       </div>
+                     </td>
+                     <td className="px-3 py-2">
+                       <Badge level={scan.status === 'analyzed' ? 'low' : scan.status === 'failed' ? 'critical' : 'medium'}>
+                         {scan.status === 'analyzed' ? '분석 완료' : scan.status === 'failed' ? '실패' : 'RAW'}
+                       </Badge>
+                     </td>
+                     <td className="px-3 py-2 text-slate-400">{new Date(scan.createdAt).toLocaleDateString('ko-KR')}</td>
                      <td className="px-3 py-2">
                        <div className="flex gap-1">
-                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => setEditingScript(script.id)}>
-                           수정
-                         </Button>
-                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteScript(script.id)}>
+                         <Button 
+                           variant="outline" 
+                           className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700"
+                           onClick={() => handleDeleteScan(scan.id)}
+                         >
                            삭제
                          </Button>
                        </div>
@@ -508,41 +646,230 @@ export default function AdminPage() {
                  ))}
                </tbody>
              </table>
-             {scripts.length === 0 && <div className="text-center py-8 text-neutral-textSecondary">스크립트 이력이 없습니다.</div>}
+             {scans.length === 0 && <div className="text-center py-8 text-slate-500">진단 이력이 없습니다.</div>}
            </div>
          </Card>
        )}
 
-      {/* 보고서 관리 */}
-      {activeTab === 'reports' && (
-        <Card>
-          <h3 className="text-sm font-bold mb-4 text-neutral-textSecondary">보고서 관리 ({reports.length}건)</h3>
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-xs text-left">
-              <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
-                <tr><th className="px-3 py-2">제목</th><th className="px-3 py-2">유형</th><th className="px-3 py-2">자산</th><th className="px-3 py-2">작성자</th><th className="px-3 py-2">상태</th><th className="px-3 py-2">버전</th><th className="px-3 py-2">작성일</th><th className="px-3 py-2">관리</th></tr>
-              </thead>
-              <tbody>
-                {reports.map((report) => (
-                  <tr key={report.id} className="bg-white border-b hover:bg-gray-50">
-                    <td className="px-3 py-2 font-medium">{report.title}</td>
-                    <td className="px-3 py-2"><Badge level="neutral">{report.type}</Badge></td>
-                    <td className="px-3 py-2">{report.asset?.name || '-'}</td>
-                    <td className="px-3 py-2">{report.user.name || report.user.email}</td>
-                    <td className="px-3 py-2"><Badge level={report.status === 'published' ? 'low' : 'medium'}>{report.status}</Badge></td>
-                    <td className="px-3 py-2">v{report.version}</td>
-                    <td className="px-3 py-2">{new Date(report.createdAt).toLocaleDateString('ko-KR')}</td>
-                    <td className="px-3 py-2">
-                      <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteReport(report.id)}>삭제</Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {reports.length === 0 && <div className="text-center py-8 text-neutral-textSecondary">보고서가 없습니다.</div>}
-          </div>
-        </Card>
-      )}
+        {/* 스크립트 관리 */}
+        {activeTab === 'scripts' && (
+          <Card>
+            <div className="mb-4">
+              <h3 className="text-sm font-bold mb-2 text-slate-300">진단 스크립트 관리 ({scripts.length}건)</h3>
+              <Button variant="outline" className="text-xs py-1 h-auto" onClick={() => setShowScriptForm(true)}>
+                + 스크립트 추가
+              </Button>
+            </div>
+            
+            {/* Script Creation Form */}
+            {showScriptForm && (
+              <Card>
+                <div className="space-y-3">
+                  <h4 className="text-xs font-medium mb-2 text-white">새 진단 스크립트 추가</h4>
+                  <form onSubmit={handleCreateScript} className="space-y-2">
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium block text-slate-300">자산 유형</label>
+                      <select
+                        value={scriptForm.assetType}
+                        onChange={(e) => setScriptForm({...scriptForm, assetType: e.target.value})}
+                        className="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white"
+                        required
+                      >
+                        <option value="">선택하세요</option>
+                        <option value="SERVER">서버</option>
+                        <option value="NETWORK">네트워크</option>
+                        <option value="DATABASE">데이터베이스</option>
+                        <option value="WEB">웹 애플리케이션</option>
+                        <option value="CLOUD">클라우드</option>
+                        <option value="ENDPOINT">엔드포인트</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium block text-slate-300">스크립트 파일명</label>
+                      <input
+                        type="text"
+                        value={scriptForm.fileName}
+                        onChange={(e) => setScriptForm({...scriptForm, fileName: e.target.value})}
+                        className="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white"
+                        placeholder="예: linux_security_check.sh"
+                        required
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-medium block text-slate-300">버전</label>
+                      <input
+                        type="text"
+                        value={scriptForm.version}
+                        onChange={(e) => setScriptForm({...scriptForm, version: e.target.value})}
+                        className="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white"
+                        placeholder="예: 1.0.0"
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <Button variant="primary" className="text-xs py-2" onClick={handleCreateScript}>
+                        스크립트 추가
+                      </Button>
+                      <Button variant="outline" className="text-xs py-2" onClick={() => setShowScriptForm(false)}>
+                        취소
+                      </Button>
+                    </div>
+                  </form>
+                </div>
+              </Card>
+            )}
+            
+          <div className="overflow-x-auto" role="region" aria-label="회원 목록">
+            <table className="min-w-full text-xs text-left" role="table">
+              <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+                  <tr><th className="px-3 py-2 text-slate-300">유형</th><th className="px-3 py-2 text-slate-300">파일명</th><th className="px-3 py-2 text-slate-300">버전</th><th className="px-3 py-2 text-slate-300">사용자</th><th className="px-3 py-2 text-slate-300">다운로드</th><th className="px-3 py-2 text-slate-300">생성일</th><th className="px-3 py-2 text-slate-300">관리</th></tr>
+                </thead>
+                <tbody>
+                  {scripts.map((script) => (
+                    <tr key={script.id} className="border-b border-slate-700 hover:bg-slate-800/50">
+                      <td className="px-3 py-2"><Badge level="neutral">{script.assetType}</Badge></td>
+                      <td className="px-3 py-2 font-mono text-[10px] text-cyan-400">{script.fileName}</td>
+                      <td className="px-3 py-2 text-slate-300">v{script.version}</td>
+                      <td className="px-3 py-2 text-slate-400">{script.user.name || script.user.email}</td>
+                      <td className="px-3 py-2">{script.downloaded ? <span className="text-green-400">다운로드</span> : <span className="text-amber-400">대기</span>}</td>
+                      <td className="px-3 py-2 text-slate-400">{new Date(script.createdAt).toLocaleDateString('ko-KR')}</td>
+                      <td className="px-3 py-2">
+                        <div className="flex gap-1">
+                          <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => setEditingScript(script.id)}>
+                            수정
+                          </Button>
+                          <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700" onClick={() => handleDeleteScript(script.id)}>
+                            삭제
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {scripts.length === 0 && <div className="text-center py-8 text-slate-500">스크립트 이력이 없습니다.</div>}
+            </div>
+          </Card>
+        )}
+
+       {/* 통제항목 관리 */}
+       {activeTab === 'compliance' && (
+         <Card>
+           <div className="mb-4">
+             <h3 className="text-sm font-bold mb-2 text-white">ISMS 통제항목 관리 ({complianceItems.length}건)</h3>
+             <Button variant="primary" className="text-xs py-1 h-auto" onClick={() => { setShowCompForm(true); setCompForm({ code: '', domain: '', area: '', title: '', objective: '', description: '', requirement: '', keyChecks: '', order: 0 }); }}>
+               + 통제항목 추가
+             </Button>
+           </div>
+           
+           {/* Search */}
+           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+             <input className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="검색어..." value={compSearch} onChange={(e) => setCompSearch(e.target.value)} />
+             <input className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="도메인" value={compDomain} onChange={(e) => setCompDomain(e.target.value)} />
+             <input className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="영역" value={compArea} onChange={(e) => setCompArea(e.target.value)} />
+             <Button variant="outline" className="text-xs py-2" onClick={loadCompliance}>검색</Button>
+           </div>
+
+           {/* Create Form */}
+           {showCompForm && (
+             <div className="mb-4 p-4 bg-slate-800 border border-slate-600 rounded-lg">
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                 <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="코드 *" value={compForm.code} onChange={(e) => setCompForm({...compForm, code: e.target.value})} />
+                 <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="도메인 *" value={compForm.domain} onChange={(e) => setCompForm({...compForm, domain: e.target.value})} />
+                 <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="영역 *" value={compForm.area} onChange={(e) => setCompForm({...compForm, area: e.target.value})} />
+                 <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="제목 *" value={compForm.title} onChange={(e) => setCompForm({...compForm, title: e.target.value})} />
+                 <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="통제목적" value={compForm.objective} onChange={(e) => setCompForm({...compForm, objective: e.target.value})} />
+                 <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="순서" type="number" value={compForm.order} onChange={(e) => setCompForm({...compForm, order: parseInt(e.target.value) || 0})} />
+               </div>
+               <div className="flex gap-2 mt-3">
+                 <Button variant="primary" className="text-xs py-2" onClick={editingComp ? () => handleUpdateCompliance(editingComp) : handleCreateCompliance}>
+                   {editingComp ? '수정' : '생성'}
+                 </Button>
+                 <Button variant="outline" className="text-xs py-2" onClick={() => { setShowCompForm(false); setEditingComp(null); }}>취소</Button>
+               </div>
+             </div>
+           )}
+
+           <div className="overflow-x-auto">
+             <table className="min-w-full text-xs text-left">
+               <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+                 <tr>
+                   <th className="px-3 py-2">코드</th>
+                   <th className="px-3 py-2">도메인</th>
+                   <th className="px-3 py-2">영역</th>
+                   <th className="px-3 py-2">제목</th>
+                   <th className="px-3 py-2">순서</th>
+                   <th className="px-3 py-2">생성일</th>
+                   <th className="px-3 py-2">관리</th>
+                 </tr>
+               </thead>
+               <tbody>
+                 {complianceItems.map((item) => (
+                   <tr key={item.id} className="border-b border-slate-700 hover:bg-slate-800/50 text-white">
+                     <td className="px-3 py-2 font-mono text-[10px] text-cyan-400">{item.code}</td>
+                     <td className="px-3 py-2">
+                       <span className="bg-blue-900/50 text-blue-300 px-2 py-1 rounded text-xs">{item.domain}</span>
+                     </td>
+                     <td className="px-3 py-2">
+                       <span className="bg-green-900/50 text-green-300 px-2 py-1 rounded text-xs">{item.area}</span>
+                     </td>
+                     <td className="px-3 py-2 text-slate-200">{item.title}</td>
+                     <td className="px-3 py-2 text-slate-400">{item.order}</td>
+                     <td className="px-3 py-2 text-slate-400">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
+                     <td className="px-3 py-2">
+                       <div className="flex gap-1">
+                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1"
+                           onClick={() => {
+                             setEditingComp(item.id);
+                             setCompForm({ code: item.code, domain: item.domain, area: item.area, title: item.title, objective: item.objective || '', description: item.description || '', requirement: item.requirement || '', keyChecks: item.keyChecks || '', order: item.order });
+                             setShowCompForm(true);
+                           }}>
+                           수정
+                         </Button>
+                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700"
+                           onClick={() => handleDeleteCompliance(item.id)}>
+                           삭제
+                         </Button>
+                       </div>
+                     </td>
+                   </tr>
+                 ))}
+               </tbody>
+             </table>
+             {complianceItems.length === 0 && <div className="text-center py-8 text-slate-500">통제항목이 없습니다.</div>}
+           </div>
+         </Card>
+       )}
+
+       {/* 보고서 관리 */}
+       {activeTab === 'reports' && (
+         <Card>
+           <h3 className="text-sm font-bold mb-4 text-slate-300">보고서 관리 ({reports.length}건)</h3>
+           <div className="overflow-x-auto">
+             <table className="min-w-full text-xs text-left">
+               <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+                 <tr><th className="px-3 py-2 text-slate-300">제목</th><th className="px-3 py-2 text-slate-300">유형</th><th className="px-3 py-2 text-slate-300">자산</th><th className="px-3 py-2 text-slate-300">작성자</th><th className="px-3 py-2 text-slate-300">상태</th><th className="px-3 py-2 text-slate-300">버전</th><th className="px-3 py-2 text-slate-300">작성일</th><th className="px-3 py-2 text-slate-300">관리</th></tr>
+               </thead>
+               <tbody>
+                 {reports.map((report) => (
+                   <tr key={report.id} className="border-b border-slate-700 hover:bg-slate-800/50">
+                     <td className="px-3 py-2 font-medium text-white">{report.title}</td>
+                     <td className="px-3 py-2"><Badge level="neutral">{report.type}</Badge></td>
+                     <td className="px-3 py-2 text-slate-400">{report.asset?.name || '-'}</td>
+                     <td className="px-3 py-2 text-slate-300">{report.user.name || report.user.email}</td>
+                     <td className="px-3 py-2"><Badge level={report.status === 'published' ? 'low' : 'medium'}>{report.status}</Badge></td>
+                     <td className="px-3 py-2 text-slate-400">v{report.version}</td>
+                     <td className="px-3 py-2 text-slate-400">{new Date(report.createdAt).toLocaleDateString('ko-KR')}</td>
+                     <td className="px-3 py-2">
+                       <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700" onClick={() => handleDeleteReport(report.id)}>삭제</Button>
+                     </td>
+                   </tr>
+                 ))}
+               </tbody>
+             </table>
+             {reports.length === 0 && <div className="text-center py-8 text-slate-500">보고서가 없습니다.</div>}
+           </div>
+         </Card>
+       )}
 
       {/* 문의사항 관리 */}
       {activeTab === 'inquiries' && (
@@ -555,16 +882,16 @@ export default function AdminPage() {
                     <Badge level={inq.status === 'ANSWERED' ? 'low' : inq.status === 'CLOSED' ? 'neutral' : 'medium'}>
                       {inq.status === 'ANSWERED' ? '답변완료' : inq.status === 'CLOSED' ? '종료' : '대기중'}
                     </Badge>
-                    <span className="text-xs font-bold">{inq.title}</span>
+                    <span className="text-xs font-bold text-white">{inq.title}</span>
                   </div>
-                  <p className="text-[10px] text-neutral-textSecondary">
+                  <p className="text-[10px] text-slate-400">
                     {inq.displayName} ({inq.displayEmail}) · {new Date(inq.createdAt).toLocaleDateString('ko-KR')}
                   </p>
-                  <p className="text-xs text-neutral-textPrimary mt-2 whitespace-pre-wrap">{inq.content}</p>
+                  <p className="text-xs text-slate-300 mt-2 whitespace-pre-wrap">{inq.content}</p>
                   {inq.answer && (
-                    <div className="mt-3 bg-blue-50 border border-blue-200 rounded p-3">
-                      <p className="text-[10px] font-bold text-blue-800 mb-1">답변</p>
-                      <p className="text-xs text-blue-700 whitespace-pre-wrap">{inq.answer}</p>
+                    <div className="mt-3 bg-cyan-900/30 border border-cyan-700 rounded p-3">
+                      <p className="text-[10px] font-bold text-cyan-300 mb-1">답변</p>
+                      <p className="text-xs text-cyan-200 whitespace-pre-wrap">{inq.answer}</p>
                     </div>
                   )}
                 </div>
@@ -572,12 +899,12 @@ export default function AdminPage() {
                   {inq.status === 'PENDING' && (
                     <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => setEditingInquiry(inq.id)}>답변</Button>
                   )}
-                  <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteInquiry(inq.id)}>삭제</Button>
+                  <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700" onClick={() => handleDeleteInquiry(inq.id)}>삭제</Button>
                 </div>
               </div>
               {editingInquiry === inq.id && (
-                <div className="mt-3 pt-3 border-t space-y-2">
-                  <textarea value={inquiryAnswer} onChange={(e) => setInquiryAnswer(e.target.value)} className="w-full border rounded-lg p-2 text-xs" rows={3} placeholder="답변 내용을 입력하세요." />
+                <div className="mt-3 pt-3 border-t border-slate-700 space-y-2">
+                  <textarea value={inquiryAnswer} onChange={(e) => setInquiryAnswer(e.target.value)} className="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 text-xs text-white" rows={3} placeholder="답변 내용을 입력하세요." />
                   <div className="flex gap-2">
                     <Button variant="primary" className="text-xs py-1 h-auto" onClick={() => handleAnswerInquiry(inq.id)}>답변 제출</Button>
                     <Button variant="outline" className="text-xs py-1 h-auto" onClick={() => { setEditingInquiry(null); setInquiryAnswer(''); }}>취소</Button>
@@ -586,7 +913,7 @@ export default function AdminPage() {
               )}
             </Card>
           ))}
-          {inquiries.length === 0 && <Card className="text-center py-8 text-neutral-textSecondary">문의사항이 없습니다.</Card>}
+          {inquiries.length === 0 && <Card className="text-center py-8 text-slate-500">문의사항이 없습니다.</Card>}
         </div>
       )}
 
@@ -594,17 +921,17 @@ export default function AdminPage() {
       {activeTab === 'notices' && (
         <div className="space-y-3">
           <div className="flex justify-between items-center">
-            <h3 className="text-sm font-bold text-neutral-textSecondary">공지사항 목록 ({notices.length}건)</h3>
+            <h3 className="text-sm font-bold text-slate-300">공지사항 목록 ({notices.length}건)</h3>
             <Button variant="primary" className="text-xs py-1 h-auto" onClick={() => setShowNoticeForm(true)}>+ 공지 작성</Button>
           </div>
           {showNoticeForm && (
             <Card>
               <div className="space-y-3">
-                <input type="text" value={noticeTitle} onChange={(e) => setNoticeTitle(e.target.value)} className="w-full border rounded-lg p-2 text-sm" placeholder="공지 제목" />
-                <textarea value={noticeContent} onChange={(e) => setNoticeContent(e.target.value)} className="w-full border rounded-lg p-2 text-sm" rows={4} placeholder="공지 내용" />
+                <input type="text" value={noticeTitle} onChange={(e) => setNoticeTitle(e.target.value)} className="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 text-sm text-white" placeholder="공지 제목" />
+                <textarea value={noticeContent} onChange={(e) => setNoticeContent(e.target.value)} className="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 text-sm text-white" rows={4} placeholder="공지 내용" />
                 <div className="flex items-center gap-2">
                   <input type="checkbox" checked={noticePinned} onChange={(e) => setNoticePinned(e.target.checked)} id="pin-notice" />
-                  <label htmlFor="pin-notice" className="text-xs">상단 고정</label>
+                  <label htmlFor="pin-notice" className="text-xs text-slate-300">상단 고정</label>
                 </div>
                 <div className="flex gap-2">
                   <Button variant="primary" className="text-xs py-1 h-auto" onClick={handleCreateNotice}>게시</Button>
@@ -618,45 +945,45 @@ export default function AdminPage() {
               <div className="flex justify-between items-start">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    {notice.pinned && <span className="text-[10px] bg-red-100 text-red-600 px-1.5 py-0.5 rounded font-bold">고정</span>}
-                    <span className="text-xs font-bold">{notice.title}</span>
+                    {notice.pinned && <span className="text-[10px] bg-red-900/30 text-red-300 px-1.5 py-0.5 rounded font-bold">고정</span>}
+                    <span className="text-xs font-bold text-white">{notice.title}</span>
                   </div>
-                  <p className="text-[10px] text-neutral-textSecondary">{new Date(notice.createdAt).toLocaleDateString('ko-KR')}</p>
+                  <p className="text-[10px] text-slate-400">{new Date(notice.createdAt).toLocaleDateString('ko-KR')}</p>
                 </div>
-                <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteNotice(notice.id)}>삭제</Button>
+                <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700" onClick={() => handleDeleteNotice(notice.id)}>삭제</Button>
               </div>
             </Card>
           ))}
-          {notices.length === 0 && <Card className="text-center py-8 text-neutral-textSecondary">공지사항이 없습니다.</Card>}
+          {notices.length === 0 && <Card className="text-center py-8 text-slate-500">공지사항이 없습니다.</Card>}
         </div>
       )}
 
       {/* 운영명세서 */}
       {activeTab === 'manuals' && (
         <Card>
-          <h3 className="text-sm font-bold mb-4 text-neutral-textSecondary">운영명세서 목록 ({manuals.length}건)</h3>
+          <h3 className="text-sm font-bold mb-4 text-slate-300">운영명세서 목록 ({manuals.length}건)</h3>
           <div className="overflow-x-auto">
             <table className="min-w-full text-xs text-left">
-              <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
-                <tr><th className="px-3 py-2">제목</th><th className="px-3 py-2">도메인</th><th className="px-3 py-2">영역</th><th className="px-3 py-2">작성자</th><th className="px-3 py-2">상태</th><th className="px-3 py-2">작성일</th><th className="px-3 py-2">관리</th></tr>
+              <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+                <tr><th className="px-3 py-2 text-slate-300">제목</th><th className="px-3 py-2 text-slate-300">도메인</th><th className="px-3 py-2 text-slate-300">영역</th><th className="px-3 py-2 text-slate-300">작성자</th><th className="px-3 py-2 text-slate-300">상태</th><th className="px-3 py-2 text-slate-300">작성일</th><th className="px-3 py-2 text-slate-300">관리</th></tr>
               </thead>
               <tbody>
                 {manuals.map((m) => (
-                  <tr key={m.id} className="bg-white border-b hover:bg-gray-50">
-                    <td className="px-3 py-2 font-medium">{m.title}</td>
-                    <td className="px-3 py-2">{m.domain || '-'}</td>
-                    <td className="px-3 py-2">{m.area || '-'}</td>
-                    <td className="px-3 py-2">{m.user.name || m.user.email}</td>
+                  <tr key={m.id} className="border-b border-slate-700 hover:bg-slate-800/50">
+                    <td className="px-3 py-2 font-medium text-white">{m.title}</td>
+                    <td className="px-3 py-2 text-slate-400">{m.domain || '-'}</td>
+                    <td className="px-3 py-2 text-slate-400">{m.area || '-'}</td>
+                    <td className="px-3 py-2 text-slate-300">{m.user.name || m.user.email}</td>
                     <td className="px-3 py-2"><Badge level={m.status === 'published' ? 'low' : 'medium'}>{m.status}</Badge></td>
-                    <td className="px-3 py-2">{new Date(m.createdAt).toLocaleDateString('ko-KR')}</td>
+                    <td className="px-3 py-2 text-slate-400">{new Date(m.createdAt).toLocaleDateString('ko-KR')}</td>
                     <td className="px-3 py-2">
-                      <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-600 border-red-200" onClick={() => handleDeleteManual(m.id)}>삭제</Button>
+                      <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700" onClick={() => handleDeleteManual(m.id)}>삭제</Button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {manuals.length === 0 && <div className="text-center py-8 text-neutral-textSecondary">운영명세서가 없습니다.</div>}
+            {manuals.length === 0 && <div className="text-center py-8 text-slate-500">운영명세서가 없습니다.</div>}
           </div>
         </Card>
       )}
@@ -664,26 +991,26 @@ export default function AdminPage() {
       {/* 자산 관리 */}
       {activeTab === 'assets' && (
         <Card>
-          <h3 className="text-sm font-bold mb-4 text-neutral-textSecondary">전체 자산 목록 ({assets.length}건)</h3>
+          <h3 className="text-sm font-bold mb-4 text-slate-300">전체 자산 목록 ({assets.length}건)</h3>
           <div className="overflow-x-auto">
             <table className="min-w-full text-xs text-left">
-              <thead className="text-[10px] text-neutral-textSecondary uppercase bg-gray-50 border-b">
-                <tr><th className="px-3 py-2">자산명</th><th className="px-3 py-2">유형</th><th className="px-3 py-2">주소</th><th className="px-3 py-2">소유자</th><th className="px-3 py-2">상태</th><th className="px-3 py-2">등록일</th></tr>
+              <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+                <tr><th className="px-3 py-2 text-slate-300">자산명</th><th className="px-3 py-2 text-slate-300">유형</th><th className="px-3 py-2 text-slate-300">주소</th><th className="px-3 py-2 text-slate-300">소유자</th><th className="px-3 py-2 text-slate-300">상태</th><th className="px-3 py-2 text-slate-300">등록일</th></tr>
               </thead>
               <tbody>
                 {assets.map((a) => (
-                  <tr key={a.id} className="bg-white border-b hover:bg-gray-50">
-                    <td className="px-3 py-2 font-medium">{a.name}</td>
+                  <tr key={a.id} className="border-b border-slate-700 hover:bg-slate-800/50">
+                    <td className="px-3 py-2 font-medium text-white">{a.name}</td>
                     <td className="px-3 py-2"><Badge level="neutral">{a.type}</Badge></td>
-                    <td className="px-3 py-2 font-mono text-[10px]">{a.address}</td>
-                    <td className="px-3 py-2">{a.user.name || a.user.email}</td>
+                    <td className="px-3 py-2 font-mono text-[10px] text-cyan-400">{a.address}</td>
+                    <td className="px-3 py-2 text-slate-300">{a.user.name || a.user.email}</td>
                     <td className="px-3 py-2"><Badge level={a.status === 'active' ? 'low' : 'neutral'}>{a.status}</Badge></td>
-                    <td className="px-3 py-2">{new Date(a.createdAt).toLocaleDateString('ko-KR')}</td>
+                    <td className="px-3 py-2 text-slate-400">{new Date(a.createdAt).toLocaleDateString('ko-KR')}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {assets.length === 0 && <div className="text-center py-8 text-neutral-textSecondary">등록된 자산이 없습니다.</div>}
+            {assets.length === 0 && <div className="text-center py-8 text-slate-500">등록된 자산이 없습니다.</div>}
           </div>
         </Card>
       )}
