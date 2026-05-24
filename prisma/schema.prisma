@@ -202,21 +202,30 @@ model GapAnalysis {
   id               String   @id @default(cuid())
   userId           String
   complianceItemId String
-  status           String   // Y, P, N, NA
+  year             Int      @default(2026)    // 관리 연도
+  status           String   // Y, P, N, NA (gap 분석 평가)
+  operationStatus  String?  // 운영여부 (운영중/중단/계획없음/해당없음)
+  certType         String?  // 인증구분 (ISMS-P,ISO27001,GDPR 등. 쉼표 구분)
+  operationDetail  String?  @db.Text  // 운영현황 상세
+  relatedDocs      String?  @db.Text  // 관련문서 JSON [{name, url}]
+  evidenceRecords  String?  @db.Text  // 기록/증적자료 JSON [{name, desc, date}]
   evidence         String?  @db.Text  // 현황 및 문제점
   assessment       String?  @db.Text  // 평가
   remediation      String?  @db.Text  // 개선방안
   relatedEvidence  String?  @db.Text  // 관련증적
   interviewee      String?  // 인터뷰대상
   score            Int      @default(0)  // 0, 50, 100
+  managerName      String?  // 담당자
+  reviewDate       DateTime? // 확인일자
   createdAt        DateTime @default(now())
   updatedAt        DateTime  @updatedAt
 
   user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   complianceItem ComplianceItem @relation(fields: [complianceItemId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, complianceItemId])
+  @@unique([userId, complianceItemId, year])
   @@index([userId])
+  @@index([year])
 }
 
 model ScanScript {

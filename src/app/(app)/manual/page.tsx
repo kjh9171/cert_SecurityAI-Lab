@@ -338,7 +338,7 @@ export default function OperationManual() {
   if (editingId !== null) {
     return (
       <div className="space-y-6 max-w-4xl mx-auto">
-        <div className="flex justify-between items-center border-b pb-4 border-gray-200">
+        <div className="flex justify-between items-center border-b pb-4 border-[--border-default]">
           <h1 className="text-2xl font-bold text-brand-primary">
             {editingId ? '운영명세서 수정' : '새 운영명세서 작성'}
           </h1>
@@ -348,46 +348,46 @@ export default function OperationManual() {
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-text-secondary mb-1">제목</label>
-              <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" placeholder="운영명세서 제목" />
+              <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent" placeholder="운영명세서 제목" />
             </div>
             <div className="flex gap-4">
               <div className="flex-1">
                 <label className="block text-sm font-medium text-text-secondary mb-1">도메인</label>
-                <select value={editDomain} onChange={(e) => setEditDomain(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent">
-                  <option value="">도메인 선택</option>
-                  {DOMAINS.map(d => <option key={d} value={d}>{d}</option>)}
+                <select value={editDomain} onChange={(e) => setEditDomain(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent">
+                  <option value="" className="bg-[--bg-elevated]">도메인 선택</option>
+                  {DOMAINS.map(d => <option key={d} value={d} className="bg-[--bg-elevated]">{d}</option>)}
                 </select>
               </div>
               <div className="flex-1">
                 <label className="block text-sm font-medium text-text-secondary mb-1">영역</label>
-                <select value={editArea} onChange={(e) => setEditArea(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent">
-                  <option value="">영역 선택</option>
-                  {Array.from(new Set(CONTROL_ITEMS_101.filter(c => !editDomain || c.domain === editDomain).map(c => c.area))).map(a => <option key={a} value={a}>{a}</option>)}
+                <select value={editArea} onChange={(e) => setEditArea(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent">
+                  <option value="" className="bg-[--bg-elevated]">영역 선택</option>
+                  {Array.from(new Set(CONTROL_ITEMS_101.filter(c => !editDomain || c.domain === editDomain).map(c => c.area))).map(a => <option key={a} value={a} className="bg-[--bg-elevated]">{a}</option>)}
                 </select>
               </div>
             </div>
             <div className="flex gap-4">
               <div className="flex-1">
                 <label className="block text-sm font-medium text-text-secondary mb-1">버전</label>
-                <input type="text" value={version} onChange={(e) => setVersion(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" placeholder="1.0" />
+                <input type="text" value={version} onChange={(e) => setVersion(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent" placeholder="1.0" />
               </div>
               <div className="flex-1">
                 <label className="block text-sm font-medium text-text-secondary mb-1">상태</label>
-                <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent">
-                  <option value="draft">임시저장</option>
-                  <option value="submitted">검토요청</option>
-                  <option value="published">게시</option>
-                  <option value="archived">아카이브</option>
+                <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent">
+                  <option value="draft" className="bg-[--bg-elevated]">임시저장</option>
+                  <option value="submitted" className="bg-[--bg-elevated]">검토요청</option>
+                  <option value="published" className="bg-[--bg-elevated]">게시</option>
+                  <option value="archived" className="bg-[--bg-elevated]">아카이브</option>
                 </select>
               </div>
             </div>
             <div>
               <label className="block text-sm font-medium text-text-secondary mb-1">내용</label>
-              <textarea value={content} onChange={(e) => setContent(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent font-mono" rows={20} placeholder="운영명세서 내용을 입력하세요." />
+              <textarea value={content} onChange={(e) => setContent(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent font-mono" rows={20} placeholder="운영명세서 내용을 입력하세요." />
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setEditingId(null)}>취소</Button>
-              {editingId && <Button variant="outline" className="text-blue-600 border-blue-300 hover:bg-blue-50" isLoading={saving} onClick={handleSubmitForReview}>검토 요청</Button>}
+              {editingId && <Button variant="outline" className="text-[--accent-blue] border-[--accent-blue]/30 hover:bg-[--accent-blue]/10" isLoading={saving} onClick={handleSubmitForReview}>검토 요청</Button>}
               <Button variant="primary" isLoading={saving} onClick={handleSave}>저장</Button>
             </div>
           </div>
@@ -411,13 +411,13 @@ export default function OperationManual() {
           <p className="text-sm text-text-secondary mb-2">{selectedControl.domain} &gt; {selectedControl.area}</p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-            <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <p className="text-xs font-bold text-blue-800 mb-1">통제목적</p>
-              <p className="text-sm text-blue-700">{selectedControl.objective}</p>
+            <div className="p-4 bg-[--accent-blue]/10 border border-[--accent-blue]/20 rounded-lg">
+              <p className="text-xs font-bold text-[--accent-blue] mb-1">통제목적</p>
+              <p className="text-sm text-[--text-secondary]">{selectedControl.objective}</p>
             </div>
-            <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-              <p className="text-xs font-bold text-green-800 mb-1">요구사항</p>
-              <p className="text-sm text-green-700">{selectedControl.requirement}</p>
+            <div className="p-4 bg-[--accent-green]/10 border border-[--accent-green]/20 rounded-lg">
+              <p className="text-xs font-bold text-[--accent-green] mb-1">요구사항</p>
+              <p className="text-sm text-[--text-secondary]">{selectedControl.requirement}</p>
             </div>
           </div>
 
@@ -425,7 +425,7 @@ export default function OperationManual() {
             <h3 className="text-sm font-bold text-text-primary mb-3">주요 확인사항</h3>
             <div className="space-y-2">
               {selectedControl.keyChecks.map((check, idx) => (
-                <div key={idx} className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg text-sm">
+                <div key={idx} className="flex items-center gap-2 p-2 bg-[--bg-hover] rounded-lg text-sm text-[--text-secondary]">
                   <span className="text-brand-accent font-bold">{idx + 1}.</span>
                   {check}
                 </div>
@@ -433,7 +433,7 @@ export default function OperationManual() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+          <div className="flex items-center justify-between p-4 bg-[--bg-hover] rounded-lg">
             <span className="text-sm font-medium text-text-secondary">현재 평가 상태</span>
             {getControlStatusBadge(cStatus)}
           </div>
@@ -448,16 +448,16 @@ export default function OperationManual() {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      <div className="flex justify-between items-center border-b pb-4 border-gray-200">
+      <div className="flex justify-between items-center border-b pb-4 border-[--border-default]">
         <div>
           <h1 className="text-2xl font-bold text-brand-primary">운영명세서</h1>
           <p className="text-sm text-text-secondary mt-1">ISMS-P 101개 통제항목 준수 현황 및 운영명세를 관리합니다.</p>
         </div>
         <div className="flex gap-2">
-          <div className="flex bg-gray-200 p-1 rounded-xl">
-            <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'dashboard' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>대시보드</button>
-            <button onClick={() => setActiveTab('list')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'list' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>명세서 목록</button>
-            <button onClick={() => setActiveTab('control')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'control' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>통제항목 101</button>
+          <div className="flex bg-[--bg-elevated] p-1 rounded-xl">
+            <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'dashboard' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>대시보드</button>
+            <button onClick={() => setActiveTab('list')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'list' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>명세서 목록</button>
+            <button onClick={() => setActiveTab('control')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'control' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>통제항목 101</button>
           </div>
           {activeTab === 'list' && <Button variant="primary" onClick={handleNew}>+ 새 명세서</Button>}
         </div>
@@ -473,15 +473,15 @@ export default function OperationManual() {
             </Card>
             <Card className="text-center p-4">
               <p className="text-xs text-text-secondary mb-1">이행</p>
-              <p className="text-3xl font-bold text-green-500">{stats.compliant}</p>
+              <p className="text-3xl font-bold text-[--accent-green]">{stats.compliant}</p>
             </Card>
             <Card className="text-center p-4">
               <p className="text-xs text-text-secondary mb-1">부분이행</p>
-              <p className="text-3xl font-bold text-amber-500">{stats.partial}</p>
+              <p className="text-3xl font-bold text-[--accent-yellow]">{stats.partial}</p>
             </Card>
             <Card className="text-center p-4">
               <p className="text-xs text-text-secondary mb-1">미이행</p>
-              <p className="text-3xl font-bold text-red-500">{stats.nonCompliant}</p>
+              <p className="text-3xl font-bold text-[--accent-red]">{stats.nonCompliant}</p>
             </Card>
             <Card className="text-center p-4">
               <p className="text-xs text-text-secondary mb-1">준수율</p>
@@ -560,17 +560,17 @@ export default function OperationManual() {
           <Card>
             <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">운영명세서 종합 보고</h3>
             <div className="space-y-4 text-sm">
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <p className="font-bold text-blue-800 mb-2">📊 인증 준비 현황</p>
-                <p className="text-blue-700">전체 {stats.total}개 통제항목 중 {stats.compliant}개 항목이 이행되었으며, 준수율은 {stats.rate}%입니다. {stats.nonCompliant}개 항목에 대한 보완이 시급합니다.</p>
+              <div className="p-4 bg-[--accent-blue]/10 border border-[--accent-blue]/20 rounded-lg">
+                <p className="font-bold text-[--accent-blue] mb-2">📊 인증 준비 현황</p>
+                <p className="text-[--text-secondary]">전체 {stats.total}개 통제항목 중 {stats.compliant}개 항목이 이행되었으며, 준수율은 {stats.rate}%입니다. {stats.nonCompliant}개 항목에 대한 보완이 시급합니다.</p>
               </div>
-              <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
-                <p className="font-bold text-amber-800 mb-2">⚠️ 우선 보완 항목</p>
-                <p className="text-amber-700">미이행({stats.nonCompliant}개) 및 부분이행({stats.partial}개) 항목에 대한 개선조치가 필요합니다. 특히 치명적 취약점이 있는 항목은 즉시 조치해야 합니다.</p>
+              <div className="p-4 bg-[--accent-yellow]/10 border border-[--accent-yellow]/20 rounded-lg">
+                <p className="font-bold text-[--accent-yellow] mb-2">⚠️ 우선 보완 항목</p>
+                <p className="text-[--text-secondary]">미이행({stats.nonCompliant}개) 및 부분이행({stats.partial}개) 항목에 대한 개선조치가 필요합니다. 특히 치명적 취약점이 있는 항목은 즉시 조치해야 합니다.</p>
               </div>
-              <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
-                <p className="font-bold text-green-800 mb-2">✅ 권장 사항</p>
-                <p className="text-green-700">준수율 80% 이상 달성을 목표로 하며, 분기별 자체점검을 통해 지속적으로 개선하시기 바랍니다. Gap 분석 페이지에서 각 항목을 평가할 수 있습니다.</p>
+              <div className="p-4 bg-[--accent-green]/10 border border-[--accent-green]/20 rounded-lg">
+                <p className="font-bold text-[--accent-green] mb-2">✅ 권장 사항</p>
+                <p className="text-[--text-secondary]">준수율 80% 이상 달성을 목표로 하며, 분기별 자체점검을 통해 지속적으로 개선하시기 바랍니다. Gap 분석 페이지에서 각 항목을 평가할 수 있습니다.</p>
               </div>
             </div>
           </Card>
@@ -592,14 +592,14 @@ export default function OperationManual() {
 
           {/* 통제항목 목록 */}
           {Object.entries(groupedByDomain).map(([domain, areas]) => (
-            <div key={domain} className="bg-white border border-gray-200 rounded-xl shadow-xs overflow-hidden">
-              <div className="px-5 py-3.5 bg-gray-100 font-bold text-gray-800 text-xs tracking-wider uppercase border-b">{domain}</div>
+            <div key={domain} className="bg-[--bg-surface] border border-[--border-default] rounded-xl shadow-xs overflow-hidden">
+              <div className="px-5 py-3.5 bg-[--bg-elevated] font-bold text-[--text-primary] text-xs tracking-wider uppercase border-b border-[--border-default]">{domain}</div>
               {Object.entries(areas).map(([area, areaItems]) => {
                 const areaCompliant = areaItems.filter(c => controlStatus[c.code] === 'Y').length;
                 const areaTotal = areaItems.length;
                 return (
-                  <div key={area} className="divide-y">
-                    <div className="px-5 py-2 bg-gray-50 text-[10px] font-extrabold text-gray-400 uppercase tracking-widest flex justify-between">
+                  <div key={area} className="divide-y divide-[--border-default]">
+                    <div className="px-5 py-2 bg-[--bg-hover] text-[10px] font-extrabold text-[--text-muted] uppercase tracking-widest flex justify-between">
                       <span>{area}</span>
                       <span>{areaCompliant}/{areaTotal} 이행</span>
                     </div>
@@ -610,35 +610,35 @@ export default function OperationManual() {
                         <div key={item.code}>
                           <div
                             onClick={() => setSelectedControl(item)}
-                            className="px-5 py-3.5 flex items-center justify-between gap-4 cursor-pointer hover:bg-gray-50/40 transition text-xs"
+                            className="px-5 py-3.5 flex items-center justify-between gap-4 cursor-pointer hover:bg-[--bg-hover]/40 transition text-xs"
                           >
                             <div className="flex items-start gap-3">
-                              <span className="font-mono font-bold text-slate-400 w-28">{item.code}</span>
+                              <span className="font-mono font-bold text-[--text-muted] w-28">{item.code}</span>
                               <div>
-                                <span className="font-bold text-gray-900">{item.title}</span>
-                                <p className="text-[10px] text-gray-400 mt-0.5">{item.objective}</p>
+                                <span className="font-bold text-[--text-primary]">{item.title}</span>
+                                <p className="text-[10px] text-[--text-muted] mt-0.5">{item.objective}</p>
                               </div>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
                               {getControlStatusBadge(cStatus)}
-                              <span className="text-gray-400">→</span>
+                              <span className="text-[--text-muted]">→</span>
                             </div>
                           </div>
                           {isExp && (
-                            <div className="px-5 pb-5 pt-2 bg-gray-50/40 border-t border-gray-100 space-y-3 text-xs">
-                              <div className="p-3 bg-white border border-gray-100 rounded-lg">
-                                <span className="block text-[10px] font-bold text-gray-400 mb-1">통제목적</span>
-                                <p className="text-gray-600">{item.objective}</p>
+                            <div className="px-5 pb-5 pt-2 bg-[--bg-hover]/40 border-t border-[--border-default] space-y-3 text-xs">
+                              <div className="p-3 bg-[--bg-elevated] border border-[--border-default] rounded-lg">
+                                <span className="block text-[10px] font-bold text-[--text-muted] mb-1">통제목적</span>
+                                <p className="text-[--text-secondary]">{item.objective}</p>
                               </div>
-                              <div className="p-3 bg-white border border-gray-100 rounded-lg">
-                                <span className="block text-[10px] font-bold text-gray-400 mb-1">요구사항</span>
-                                <p className="text-gray-600">{item.requirement}</p>
+                              <div className="p-3 bg-[--bg-elevated] border border-[--border-default] rounded-lg">
+                                <span className="block text-[10px] font-bold text-[--text-muted] mb-1">요구사항</span>
+                                <p className="text-[--text-secondary]">{item.requirement}</p>
                               </div>
-                              <div className="p-3 bg-white border border-gray-100 rounded-lg">
-                                <span className="block text-[10px] font-bold text-gray-400 mb-1">주요 확인사항</span>
+                              <div className="p-3 bg-[--bg-elevated] border border-[--border-default] rounded-lg">
+                                <span className="block text-[10px] font-bold text-[--text-muted] mb-1">주요 확인사항</span>
                                 <div className="space-y-1 mt-1">
                                   {item.keyChecks.map((check, idx) => (
-                                    <p key={idx} className="text-gray-600">{idx + 1}. {check}</p>
+                                    <p key={idx} className="text-[--text-secondary]">{idx + 1}. {check}</p>
                                   ))}
                                 </div>
                               </div>
@@ -681,13 +681,13 @@ export default function OperationManual() {
                     </div>
                     <div className="flex gap-2 shrink-0 ml-4">
                       {m.status === 'draft' && (
-                        <Button variant="outline" className="text-xs py-1.5 h-auto text-blue-600 border-blue-200 hover:bg-blue-50" onClick={async () => {
+                        <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-blue] border-[--accent-blue]/30 hover:bg-[--accent-blue]/10" onClick={async () => {
                           await fetch('/api/manual', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: m.id, status: 'submitted' }) });
                           loadManuals();
                         }}>검토 요청</Button>
                       )}
                       <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={() => handleEdit(m)}>수정</Button>
-                      <Button variant="outline" className="text-xs py-1.5 h-auto text-red-600 border-red-200 hover:bg-red-50" onClick={() => handleDelete(m.id)}>삭제</Button>
+                      <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-red] border-[--accent-red]/30 hover:bg-[--accent-red]/10" onClick={() => handleDelete(m.id)}>삭제</Button>
                     </div>
                   </div>
                 </Card>
