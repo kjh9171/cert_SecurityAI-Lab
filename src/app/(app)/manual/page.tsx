@@ -347,19 +347,19 @@ export default function OperationManual() {
         <Card>
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-neutral-textSecondary mb-1">제목</label>
+              <label className="block text-sm font-medium text-text-secondary mb-1">제목</label>
               <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" placeholder="운영명세서 제목" />
             </div>
             <div className="flex gap-4">
               <div className="flex-1">
-                <label className="block text-sm font-medium text-neutral-textSecondary mb-1">도메인</label>
+                <label className="block text-sm font-medium text-text-secondary mb-1">도메인</label>
                 <select value={editDomain} onChange={(e) => setEditDomain(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent">
                   <option value="">도메인 선택</option>
                   {DOMAINS.map(d => <option key={d} value={d}>{d}</option>)}
                 </select>
               </div>
               <div className="flex-1">
-                <label className="block text-sm font-medium text-neutral-textSecondary mb-1">영역</label>
+                <label className="block text-sm font-medium text-text-secondary mb-1">영역</label>
                 <select value={editArea} onChange={(e) => setEditArea(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent">
                   <option value="">영역 선택</option>
                   {Array.from(new Set(CONTROL_ITEMS_101.filter(c => !editDomain || c.domain === editDomain).map(c => c.area))).map(a => <option key={a} value={a}>{a}</option>)}
@@ -368,11 +368,11 @@ export default function OperationManual() {
             </div>
             <div className="flex gap-4">
               <div className="flex-1">
-                <label className="block text-sm font-medium text-neutral-textSecondary mb-1">버전</label>
+                <label className="block text-sm font-medium text-text-secondary mb-1">버전</label>
                 <input type="text" value={version} onChange={(e) => setVersion(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" placeholder="1.0" />
               </div>
               <div className="flex-1">
-                <label className="block text-sm font-medium text-neutral-textSecondary mb-1">상태</label>
+                <label className="block text-sm font-medium text-text-secondary mb-1">상태</label>
                 <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent">
                   <option value="draft">임시저장</option>
                   <option value="submitted">검토요청</option>
@@ -382,7 +382,7 @@ export default function OperationManual() {
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-neutral-textSecondary mb-1">내용</label>
+              <label className="block text-sm font-medium text-text-secondary mb-1">내용</label>
               <textarea value={content} onChange={(e) => setContent(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent font-mono" rows={20} placeholder="운영명세서 내용을 입력하세요." />
             </div>
             <div className="flex justify-end gap-2">
@@ -408,7 +408,7 @@ export default function OperationManual() {
             <Badge level="neutral" >{selectedControl.code}</Badge>
             <h2 className="text-xl font-bold text-brand-primary">{selectedControl.title}</h2>
           </div>
-          <p className="text-sm text-neutral-textSecondary mb-2">{selectedControl.domain} &gt; {selectedControl.area}</p>
+          <p className="text-sm text-text-secondary mb-2">{selectedControl.domain} &gt; {selectedControl.area}</p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
@@ -422,7 +422,7 @@ export default function OperationManual() {
           </div>
 
           <div className="mb-6">
-            <h3 className="text-sm font-bold text-neutral-textPrimary mb-3">주요 확인사항</h3>
+            <h3 className="text-sm font-bold text-text-primary mb-3">주요 확인사항</h3>
             <div className="space-y-2">
               {selectedControl.keyChecks.map((check, idx) => (
                 <div key={idx} className="flex items-center gap-2 p-2 bg-gray-50 rounded-lg text-sm">
@@ -434,7 +434,7 @@ export default function OperationManual() {
           </div>
 
           <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
-            <span className="text-sm font-medium text-neutral-textSecondary">현재 평가 상태</span>
+            <span className="text-sm font-medium text-text-secondary">현재 평가 상태</span>
             {getControlStatusBadge(cStatus)}
           </div>
 
@@ -451,7 +451,7 @@ export default function OperationManual() {
       <div className="flex justify-between items-center border-b pb-4 border-gray-200">
         <div>
           <h1 className="text-2xl font-bold text-brand-primary">운영명세서</h1>
-          <p className="text-sm text-neutral-textSecondary mt-1">ISMS-P 101개 통제항목 준수 현황 및 운영명세를 관리합니다.</p>
+          <p className="text-sm text-text-secondary mt-1">ISMS-P 101개 통제항목 준수 현황 및 운영명세를 관리합니다.</p>
         </div>
         <div className="flex gap-2">
           <div className="flex bg-gray-200 p-1 rounded-xl">
@@ -468,23 +468,23 @@ export default function OperationManual() {
           {/* 핵심 지표 */}
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             <Card className="text-center p-4">
-              <p className="text-xs text-neutral-textSecondary mb-1">전체 항목</p>
+              <p className="text-xs text-text-secondary mb-1">전체 항목</p>
               <p className="text-3xl font-bold text-brand-primary">{stats.total}</p>
             </Card>
             <Card className="text-center p-4">
-              <p className="text-xs text-neutral-textSecondary mb-1">이행</p>
+              <p className="text-xs text-text-secondary mb-1">이행</p>
               <p className="text-3xl font-bold text-green-500">{stats.compliant}</p>
             </Card>
             <Card className="text-center p-4">
-              <p className="text-xs text-neutral-textSecondary mb-1">부분이행</p>
+              <p className="text-xs text-text-secondary mb-1">부분이행</p>
               <p className="text-3xl font-bold text-amber-500">{stats.partial}</p>
             </Card>
             <Card className="text-center p-4">
-              <p className="text-xs text-neutral-textSecondary mb-1">미이행</p>
+              <p className="text-xs text-text-secondary mb-1">미이행</p>
               <p className="text-3xl font-bold text-red-500">{stats.nonCompliant}</p>
             </Card>
             <Card className="text-center p-4">
-              <p className="text-xs text-neutral-textSecondary mb-1">준수율</p>
+              <p className="text-xs text-text-secondary mb-1">준수율</p>
               <p className="text-3xl font-bold text-brand-accent">{stats.rate}%</p>
             </Card>
           </div>
@@ -492,11 +492,11 @@ export default function OperationManual() {
           {/* 준수율 진행률 */}
           <Card>
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-bold text-neutral-textPrimary">전체 인증 준비도</h3>
+              <h3 className="font-bold text-text-primary">전체 인증 준비도</h3>
               <span className="text-2xl font-bold text-brand-accent">{stats.rate}%</span>
             </div>
             <ProgressBar progress={stats.rate} label="충족률" />
-            <p className="text-xs text-neutral-textSecondary mt-2">
+            <p className="text-xs text-text-secondary mt-2">
               {stats.rate >= 80 ? '인증 심사 준비 완료 단계입니다.' : stats.rate >= 60 ? '추가 보완이 필요한 항목이 있습니다.' : '대부분의 통제항목에 대한 보완이 필요합니다.'}
             </p>
           </Card>
@@ -504,7 +504,7 @@ export default function OperationManual() {
           {/* 차트 영역 */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <Card>
-              <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">통제항목 상태 분포</h3>
+              <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">통제항목 상태 분포</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
                   <Pie data={chartData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
@@ -515,7 +515,7 @@ export default function OperationManual() {
               </ResponsiveContainer>
             </Card>
             <Card>
-              <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">도메인별 준수 현황</h3>
+              <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">도메인별 준수 현황</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={domainStats}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -529,7 +529,7 @@ export default function OperationManual() {
               </ResponsiveContainer>
             </Card>
             <Card>
-              <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">준수율 추이</h3>
+              <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">준수율 추이</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <LineChart data={trendData}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -544,7 +544,7 @@ export default function OperationManual() {
 
           {/* 레이더 차트 */}
           <Card>
-            <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">도메인별 준수율 레이더 분석</h3>
+            <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">도메인별 준수율 레이더 분석</h3>
             <ResponsiveContainer width="100%" height={300}>
               <RadarChart data={radarData}>
                 <PolarGrid />
@@ -558,7 +558,7 @@ export default function OperationManual() {
 
           {/* 보고 내용 */}
           <Card>
-            <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">운영명세서 종합 보고</h3>
+            <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">운영명세서 종합 보고</h3>
             <div className="space-y-4 text-sm">
               <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
                 <p className="font-bold text-blue-800 mb-2">📊 인증 준비 현황</p>
@@ -661,7 +661,7 @@ export default function OperationManual() {
       {activeTab === 'list' && (
         <>
           {loading ? (
-            <div className="text-center py-12 text-neutral-textSecondary">로딩 중...</div>
+            <div className="text-center py-12 text-text-secondary">로딩 중...</div>
           ) : manuals.length > 0 ? (
             <div className="space-y-3">
               {manuals.map((m) => (
@@ -669,12 +669,12 @@ export default function OperationManual() {
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-medium text-lg text-neutral-textPrimary">{m.title}</h3>
+                        <h3 className="font-medium text-lg text-text-primary">{m.title}</h3>
                         {getStatusBadge(m.status)}
                       </div>
                       {m.domain && <p className="text-xs text-brand-accent mb-1">{m.domain} {m.area ? `> ${m.area}` : ''}</p>}
-                      <p className="text-sm text-neutral-textSecondary line-clamp-2">{m.content.substring(0, 150)}...</p>
-                      <div className="flex gap-4 mt-2 text-xs text-neutral-textSecondary">
+                      <p className="text-sm text-text-secondary line-clamp-2">{m.content.substring(0, 150)}...</p>
+                      <div className="flex gap-4 mt-2 text-xs text-text-secondary">
                         <span>v{m.version}</span>
                         <span>수정: {new Date(m.updatedAt).toLocaleDateString('ko-KR')}</span>
                       </div>
@@ -696,8 +696,8 @@ export default function OperationManual() {
           ) : (
             <Card className="text-center py-12">
               <div className="text-4xl mb-4">📄</div>
-              <h3 className="text-lg font-medium text-neutral-textPrimary mb-2">아직 운영명세서가 없습니다</h3>
-              <p className="text-sm text-neutral-textSecondary mb-6">보안 정책, 운영 절차, 조치 계획 등을 문서화하여 ISMS-P 인증에 대비하세요.</p>
+              <h3 className="text-lg font-medium text-text-primary mb-2">아직 운영명세서가 없습니다</h3>
+              <p className="text-sm text-text-secondary mb-6">보안 정책, 운영 절차, 조치 계획 등을 문서화하여 ISMS-P 인증에 대비하세요.</p>
               <Button variant="primary" onClick={handleNew}>첫 운영명세서 작성하기</Button>
             </Card>
           )}

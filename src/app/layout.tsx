@@ -15,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
-      <body className="font-sans bg-[#0b1220] text-neutral-textPrimary">
+      <body className="font-sans bg-[#0b1220] text-text-primary">
         <Providers>
           {children}
           <Toaster

@@ -334,28 +334,28 @@ export default function Reports() {
               <Badge level="neutral">{selectedControl.code}</Badge>
               <h2 className="text-xl font-bold text-brand-primary">{selectedControl.title}</h2>
             </div>
-            <p className="text-sm text-neutral-textSecondary mb-6">{selectedControl.detail}</p>
+            <p className="text-sm text-text-secondary mb-6">{selectedControl.detail}</p>
 
             <div className="grid grid-cols-4 gap-4 mb-6">
               <div className="text-center p-3 bg-green-50 rounded-lg">
                 <div className="text-2xl font-bold text-green-600">{selectedControl.y}</div>
-                <span className="text-xs text-neutral-textSecondary">적합</span>
+                <span className="text-xs text-text-secondary">적합</span>
               </div>
               <div className="text-center p-3 bg-amber-50 rounded-lg">
                 <div className="text-2xl font-bold text-amber-600">{selectedControl.p}</div>
-                <span className="text-xs text-neutral-textSecondary">부분적합</span>
+                <span className="text-xs text-text-secondary">부분적합</span>
               </div>
               <div className="text-center p-3 bg-red-50 rounded-lg">
                 <div className="text-2xl font-bold text-red-600">{selectedControl.n}</div>
-                <span className="text-xs text-neutral-textSecondary">미적합</span>
+                <span className="text-xs text-text-secondary">미적합</span>
               </div>
               <div className="text-center p-3 bg-blue-50 rounded-lg">
                 <div className="text-2xl font-bold text-blue-600">{rate}%</div>
-                <span className="text-xs text-neutral-textSecondary">준수율</span>
+                <span className="text-xs text-text-secondary">준수율</span>
               </div>
             </div>
 
-            <h3 className="text-sm font-bold text-neutral-textPrimary mb-3">진단 내역</h3>
+            <h3 className="text-sm font-bold text-text-primary mb-3">진단 내역</h3>
             <div className="space-y-2">
               {selectedControl.findings.map((finding, idx) => (
                 <div key={idx} className="p-3 bg-gray-50 border border-gray-200 rounded-lg text-sm">
@@ -380,7 +380,7 @@ export default function Reports() {
               <Badge level={selectedRemediation.severity as 'critical' | 'high' | 'medium' | 'low'}>
                 {selectedRemediation.severity === 'critical' ? '치명' : selectedRemediation.severity === 'high' ? '높음' : selectedRemediation.severity === 'medium' ? '보통' : '낮음'}
               </Badge>
-              <span className="text-neutral-textSecondary text-sm">우선순위 #{selectedRemediation.priority}</span>
+              <span className="text-text-secondary text-sm">우선순위 #{selectedRemediation.priority}</span>
               <h2 className="text-xl font-bold text-brand-primary">{selectedRemediation.title}</h2>
             </div>
 
@@ -389,14 +389,14 @@ export default function Reports() {
               <p className="text-sm text-red-700">{selectedRemediation.impact}</p>
             </div>
 
-            <h3 className="text-sm font-bold text-neutral-textPrimary mb-3 flex items-center gap-2">
+            <h3 className="text-sm font-bold text-text-primary mb-3 flex items-center gap-2">
               <span className="text-red-500">📋</span> 진단 근거 로그
             </h3>
             <div className="bg-gray-950 text-green-400 p-4 rounded-lg font-mono text-xs whitespace-pre-wrap mb-6 overflow-x-auto">
               {selectedRemediation.evidenceLog}
             </div>
 
-            <h3 className="text-sm font-bold text-neutral-textPrimary mb-3 flex items-center gap-2">
+            <h3 className="text-sm font-bold text-text-primary mb-3 flex items-center gap-2">
               <span className="text-green-500">✅</span> 조치 권고사항
             </h3>
             <div className="bg-green-50 border border-green-200 p-4 rounded-lg text-sm whitespace-pre-wrap">
@@ -425,13 +425,13 @@ export default function Reports() {
             <Badge level={selected.status === 'published' ? 'low' : selected.status === 'archived' ? 'neutral' : 'medium'}>
               {selected.status === 'published' ? '게시됨' : selected.status === 'archived' ? '아카이브' : '임시'}
             </Badge>
-            <span className="text-xs text-neutral-textSecondary">v{selected.version}</span>
-            <span className="text-xs text-neutral-textSecondary">|</span>
-            <span className="text-xs text-neutral-textSecondary">{new Date(selected.createdAt).toLocaleDateString('ko-KR')}</span>
+            <span className="text-xs text-text-secondary">v{selected.version}</span>
+            <span className="text-xs text-text-secondary">|</span>
+            <span className="text-xs text-text-secondary">{new Date(selected.createdAt).toLocaleDateString('ko-KR')}</span>
           </div>
           <h1 className="text-2xl font-bold text-brand-primary mb-2">{selected.title}</h1>
           {selected.asset && (
-            <p className="text-sm text-neutral-textSecondary">
+            <p className="text-sm text-text-secondary">
               자산: {selected.asset.name} ({selected.asset.type}) - {selected.asset.address}
             </p>
           )}
@@ -440,32 +440,32 @@ export default function Reports() {
         {/* 종합 점수 */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="flex flex-col items-center justify-center py-8">
-            <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">보안 점수</h3>
+            <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">보안 점수</h3>
             <div
               className="w-28 h-28 rounded-full flex flex-col items-center justify-center"
               style={{ border: `6px solid ${scoreColor}`, backgroundColor: `${scoreColor}10` }}
             >
               <span className="text-3xl font-extrabold" style={{ color: scoreColor }}>{score}</span>
-              <span className="text-xs text-neutral-textSecondary">/ 100</span>
+              <span className="text-xs text-text-secondary">/ 100</span>
             </div>
-            <p className="mt-4 text-xs text-neutral-textSecondary">
+            <p className="mt-4 text-xs text-text-secondary">
               {score >= 80 ? '양호' : score >= 60 ? '주의' : '위험'}
             </p>
           </Card>
 
           <Card className="col-span-2">
-            <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">취약점 분포</h3>
+            <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">취약점 분포</h3>
             {totalVulns > 0 ? (
               <div className="grid grid-cols-4 gap-4">
                 {severityData.map((d) => (
                   <div key={d.name} className="text-center p-3 rounded-lg" style={{ backgroundColor: `${d.color}10` }}>
                     <div className="text-2xl font-bold" style={{ color: d.color }}>{d.value}</div>
-                    <span className="text-xs text-neutral-textSecondary">{d.name}</span>
+                    <span className="text-xs text-text-secondary">{d.name}</span>
                   </div>
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 text-neutral-textSecondary">취약점 데이터가 없습니다.</div>
+              <div className="text-center py-8 text-text-secondary">취약점 데이터가 없습니다.</div>
             )}
           </Card>
         </div>
@@ -474,7 +474,7 @@ export default function Reports() {
         {pieData.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card>
-              <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">심각도별 분포</h3>
+              <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">심각도별 분포</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
                   <Pie
@@ -496,7 +496,7 @@ export default function Reports() {
             </Card>
 
             <Card>
-              <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">취약점 비교</h3>
+              <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">취약점 비교</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={severityData}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -516,12 +516,12 @@ export default function Reports() {
 
         {/* ISMS-P 매핑 */}
         <Card>
-          <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">ISMS-P 통제항목 매핑</h3>
-          <p className="text-xs text-neutral-textSecondary mb-4">항목 이름이나 숫자를 클릭하면 상세 진단 내역을 확인할 수 있습니다.</p>
+          <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">ISMS-P 통제항목 매핑</h3>
+          <p className="text-xs text-text-secondary mb-4">항목 이름이나 숫자를 클릭하면 상세 진단 내역을 확인할 수 있습니다.</p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="bg-gray-50 text-neutral-textSecondary">
+                <tr className="bg-gray-50 text-text-secondary">
                   <th className="px-4 py-2 text-left">통제영역</th>
                   <th className="px-4 py-2 text-center">코드</th>
                   <th className="px-4 py-2 text-center">적합</th>
@@ -563,8 +563,8 @@ export default function Reports() {
 
         {/* 조치 권고사항 */}
         <Card>
-          <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">우선 조치 권고사항</h3>
-          <p className="text-xs text-neutral-textSecondary mb-4">취약 항목을 클릭하면 진단 근거 로그와 상세 권고내용을 확인할 수 있습니다.</p>
+          <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">우선 조치 권고사항</h3>
+          <p className="text-xs text-text-secondary mb-4">취약 항목을 클릭하면 진단 근거 로그와 상세 권고내용을 확인할 수 있습니다.</p>
           <div className="space-y-3">
             {REMEDIATION_ITEMS.map((item) => (
               <div
@@ -576,11 +576,11 @@ export default function Reports() {
                   {item.severity === 'critical' ? '치명' : item.severity === 'high' ? '높음' : item.severity === 'medium' ? '보통' : '낮음'}
                 </Badge>
                 <div className="flex-1">
-                  <p className="text-sm font-bold text-neutral-textPrimary">
-                    <span className="text-neutral-textSecondary mr-2">#{item.priority}</span>
+                  <p className="text-sm font-bold text-text-primary">
+                    <span className="text-text-secondary mr-2">#{item.priority}</span>
                     {item.title}
                   </p>
-                  <p className="text-xs text-neutral-textSecondary mt-1">{item.desc}</p>
+                  <p className="text-xs text-text-secondary mt-1">{item.desc}</p>
                 </div>
                 <span className="text-brand-accent text-sm">→</span>
               </div>
@@ -596,12 +596,12 @@ export default function Reports() {
       <div className="flex justify-between items-center border-b pb-4 border-gray-200">
         <div>
           <h1 className="text-2xl font-bold text-brand-primary">보고서</h1>
-          <p className="text-sm text-neutral-textSecondary mt-1">AI 분석 결과를 기반으로 한 보안 진단 보고서입니다.</p>
+          <p className="text-sm text-text-secondary mt-1">AI 분석 결과를 기반으로 한 보안 진단 보고서입니다.</p>
         </div>
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-neutral-textSecondary">로딩 중...</div>
+        <div className="text-center py-12 text-text-secondary">로딩 중...</div>
       ) : reports.length > 0 ? (
         <div className="space-y-3">
           {reports.map((r) => {
@@ -630,18 +630,18 @@ export default function Reports() {
                         <Badge level={r.status === 'published' ? 'low' : 'medium'}>
                           {TYPE_LABELS[r.type] || r.type}
                         </Badge>
-                        <h3 className="font-medium text-neutral-textPrimary">{r.title}</h3>
+                        <h3 className="font-medium text-text-primary">{r.title}</h3>
                       </div>
                       {r.asset && (
-                        <p className="text-xs text-neutral-textSecondary mt-1">
+                        <p className="text-xs text-text-secondary mt-1">
                           {r.asset.name} • {r.asset.address}
                         </p>
                       )}
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="text-xs text-neutral-textSecondary">v{r.version}</span>
-                    <span className="text-xs text-neutral-textSecondary">
+                    <span className="text-xs text-text-secondary">v{r.version}</span>
+                    <span className="text-xs text-text-secondary">
                       {new Date(r.createdAt).toLocaleDateString('ko-KR')}
                     </span>
                     <span className="text-brand-accent">→</span>
@@ -654,8 +654,8 @@ export default function Reports() {
       ) : (
         <Card className="text-center py-12">
           <div className="text-4xl mb-4">📄</div>
-          <h3 className="text-lg font-medium text-neutral-textPrimary mb-2">보고서가 없습니다</h3>
-          <p className="text-sm text-neutral-textSecondary mb-6">서버진단 후 AI 분석을 실행하면 보고서가 자동 생성됩니다.</p>
+          <h3 className="text-lg font-medium text-text-primary mb-2">보고서가 없습니다</h3>
+          <p className="text-sm text-text-secondary mb-6">서버진단 후 AI 분석을 실행하면 보고서가 자동 생성됩니다.</p>
           <Link href="/scan">
             <Button variant="primary">서버진단 하러가기</Button>
           </Link>

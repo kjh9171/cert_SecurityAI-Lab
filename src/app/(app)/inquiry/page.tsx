@@ -90,10 +90,10 @@ export default function InquiryPage() {
             {statusBadge(selected.status)}
           </div>
           <h1 className="text-2xl font-bold text-brand-primary mb-2">{selected.title}</h1>
-          <p className="text-xs text-neutral-textSecondary mb-4">
+          <p className="text-xs text-text-secondary mb-4">
             {new Date(selected.createdAt).toLocaleDateString('ko-KR')}
           </p>
-          <div className="whitespace-pre-wrap text-neutral-textPrimary mb-6">{selected.content}</div>
+          <div className="whitespace-pre-wrap text-text-primary mb-6">{selected.content}</div>
           {selected.answer && (
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
               <p className="text-sm font-bold text-blue-800 mb-2">답변</p>
@@ -110,7 +110,7 @@ export default function InquiryPage() {
       <div className="flex justify-between items-center border-b pb-4 border-gray-200">
         <div>
           <h1 className="text-2xl font-bold text-brand-primary">문의사항</h1>
-          <p className="text-sm text-neutral-textSecondary mt-1">궁금한 점을 문의하세요.</p>
+          <p className="text-sm text-text-secondary mt-1">궁금한 점을 문의하세요.</p>
         </div>
         <Button variant="primary" onClick={() => setShowForm(true)}>+ 문의하기</Button>
       </div>
@@ -123,7 +123,7 @@ export default function InquiryPage() {
       )}
 
       {loading ? (
-        <div className="text-center py-12 text-neutral-textSecondary">로딩 중...</div>
+        <div className="text-center py-12 text-text-secondary">로딩 중...</div>
       ) : inquiries.length > 0 ? (
         <div className="space-y-3">
           {inquiries.map((inq) => (
@@ -135,9 +135,9 @@ export default function InquiryPage() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   {statusBadge(inq.status)}
-                  <h3 className="font-medium text-neutral-textPrimary">{inq.title}</h3>
+                  <h3 className="font-medium text-text-primary">{inq.title}</h3>
                 </div>
-                <span className="text-xs text-neutral-textSecondary">
+                <span className="text-xs text-text-secondary">
                   {new Date(inq.createdAt).toLocaleDateString('ko-KR')}
                 </span>
               </div>
@@ -147,8 +147,8 @@ export default function InquiryPage() {
       ) : (
         <Card className="text-center py-12">
           <div className="text-4xl mb-4">💬</div>
-          <h3 className="text-lg font-medium text-neutral-textPrimary mb-2">문의 내역이 없습니다</h3>
-          <p className="text-sm text-neutral-textSecondary mb-6">궁금한 점을 물어보세요.</p>
+          <h3 className="text-lg font-medium text-text-primary mb-2">문의 내역이 없습니다</h3>
+          <p className="text-sm text-text-secondary mb-6">궁금한 점을 물어보세요.</p>
           <Button variant="primary" onClick={() => setShowForm(true)}>첫 문의하기</Button>
         </Card>
       )}
@@ -159,11 +159,11 @@ export default function InquiryPage() {
             <h3 className="text-lg font-bold text-brand-primary">문의하기</h3>
             <div className="space-y-3">
               <div>
-                <label className="block text-sm font-medium text-neutral-textSecondary mb-1">제목</label>
+                <label className="block text-sm font-medium text-text-secondary mb-1">제목</label>
                 <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" placeholder="문의 제목" required />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neutral-textSecondary mb-1">내용</label>
+                <label className="block text-sm font-medium text-text-secondary mb-1">내용</label>
                 <textarea value={content} onChange={(e) => setContent(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" rows={5} placeholder="문의 내용을 자세히 작성해주세요." required />
               </div>
             </div>

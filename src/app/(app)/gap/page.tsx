@@ -175,7 +175,7 @@ export default function GapAnalysis() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <p className="text-neutral-textSecondary">로딩 중...</p>
+        <p className="text-text-secondary">로딩 중...</p>
       </div>
     );
   }
@@ -185,7 +185,7 @@ export default function GapAnalysis() {
       <div className="flex justify-between items-center border-b pb-4 border-gray-200">
         <div>
           <h1 className="text-2xl font-bold text-brand-primary">ISMS-P Gap 분석</h1>
-          <p className="text-sm text-neutral-textSecondary mt-1">
+          <p className="text-sm text-text-secondary mt-1">
             인증 기준 대비 격차를 분석하고 이행 상태를 관리하세요.
           </p>
         </div>
@@ -237,7 +237,7 @@ export default function GapAnalysis() {
           {/* 차트 영역 */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card>
-              <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">상태 분포</h3>
+              <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">상태 분포</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
                   <Pie data={pieData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
@@ -250,7 +250,7 @@ export default function GapAnalysis() {
             </Card>
 
             <Card>
-              <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">도메인별 준수율</h3>
+              <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">도메인별 준수율</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={domainScores}>
                   <CartesianGrid strokeDasharray="3 3" />
@@ -266,7 +266,7 @@ export default function GapAnalysis() {
           {/* 레이더 차트 */}
           {radarData.length > 2 && (
             <Card>
-              <h3 className="text-sm font-medium mb-4 text-neutral-textSecondary uppercase tracking-wide">도메인별 레이더 분석</h3>
+              <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">도메인별 레이더 분석</h3>
               <ResponsiveContainer width="100%" height={300}>
                 <RadarChart data={radarData}>
                   <PolarGrid />
@@ -281,7 +281,7 @@ export default function GapAnalysis() {
 
           {/* 요약 표 */}
           <Card>
-            <h3 className="text-sm font-bold text-neutral-textPrimary mb-3">ISMS 인증기준 대비 Gap 분석 요약 표</h3>
+            <h3 className="text-sm font-bold text-text-primary mb-3">ISMS 인증기준 대비 Gap 분석 요약 표</h3>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-center">
                 <thead>
@@ -327,11 +327,11 @@ export default function GapAnalysis() {
 
           <Card>
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-medium text-neutral-textPrimary">인증 준비도</h3>
+              <h3 className="font-medium text-text-primary">인증 준비도</h3>
               <span className="text-2xl font-bold text-brand-primary">{summary.complianceRate}%</span>
             </div>
             <ProgressBar progress={summary.complianceRate} label="충족률" />
-            <div className="mt-3 text-sm text-neutral-textSecondary">
+            <div className="mt-3 text-sm text-text-secondary">
               미평가 항목: {summary.notAssessed}개
             </div>
           </Card>

@@ -147,7 +147,7 @@ function Footer() {
 
         <div className="border-t border-[rgba(255,255,255,0.05)] mt-8 pt-8 flex flex-col md:flex-row justify-between gap-2">
           <p className="text-slate-600 text-xs">© 2026 CERT Security Lab (주서트). All rights reserved.</p>
-          <p className="text-slate-600 text-xs">사업자등록번호 000-00-00000 | 대표: [이름]</p>
+          <p className="text-slate-600 text-xs">사업자등록번호 발급 예정 | 대표: 김종환</p>
         </div>
       </div>
     </footer>

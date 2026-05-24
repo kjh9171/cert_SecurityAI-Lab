@@ -62,20 +62,20 @@ export default function ChecklistPage() {
     alert('재스캔이 시작됩니다...');
   };
 
-  if (loading) return <div className="text-center py-12 text-neutral-textSecondary">로딩 중...</div>;
+  if (loading) return <div className="text-center py-12 text-text-secondary">로딩 중...</div>;
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto p-4">
       <div className="flex justify-between items-center border-b pb-4 border-gray-200">
         <div>
           <h1 className="text-2xl font-bold text-brand-primary">조치 가이드 체크리스트</h1>
-          <p className="text-sm text-neutral-textSecondary mt-1">취약점별 단계별 조치 가이드를 완료해주세요.</p>
+          <p className="text-sm text-text-secondary mt-1">취약점별 단계별 조치 가이드를 완료해주세요.</p>
         </div>
       </div>
 
               {checklists.length === 0 ? (
                 <Card className="text-center py-12">
-                  <p className="text-neutral-textSecondary">완료된 체크리스트가 없습니다.</p>
+                  <p className="text-text-secondary">완료된 체크리스트가 없습니다.</p>
                 </Card>
               ) : (
                 checklists.map(checklist => (
@@ -83,7 +83,7 @@ export default function ChecklistPage() {
                     <div className="p-4 space-y-3">
                       <div className="flex justify-between items-start">
                         <div>
-                          <h3 className="font-bold text-neutral-textPrimary">{checklist.title || '취약점 조치 가이드'}</h3>
+                          <h3 className="font-bold text-text-primary">{checklist.title || '취약점 조치 가이드'}</h3>
                           <Badge level={(checklist.severity as any) || 'medium'}>{(checklist.severity as any) || '중등도'}</Badge>
                         </div>
                         <Button 
@@ -105,7 +105,7 @@ export default function ChecklistPage() {
                               onChange={() => toggleStep(checklist.vulnerabilityId, step.stepIndex)}
                               className="mt-1 w-4 h-4 text-brand-primary rounded border-gray-300 focus:ring-brand-primary"
                             />
-                            <span className={`flex-1 text-sm ${step.completed ? 'line-through text-neutral-textSecondary' : 'text-neutral-textPrimary'}`}>
+                            <span className={`flex-1 text-sm ${step.completed ? 'line-through text-text-secondary' : 'text-text-primary'}`}>
                               {step.description}
                             </span>
                           </label>

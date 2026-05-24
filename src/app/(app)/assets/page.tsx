@@ -194,7 +194,7 @@ export default function Assets() {
       <div className="flex justify-between items-center border-b pb-4 border-gray-200">
         <div>
           <h1 className="text-2xl font-bold text-brand-primary">자산 관리</h1>
-          <p className="text-sm text-neutral-textSecondary mt-1">진단 대상 자산을 등록하고 관리하세요.</p>
+          <p className="text-sm text-text-secondary mt-1">진단 대상 자산을 등록하고 관리하세요.</p>
         </div>
         <Button variant="primary" onClick={() => { setShowAdd(true); setEditingAsset(null); setForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '' }); }}>
           + 자산 등록
@@ -204,13 +204,13 @@ export default function Assets() {
       {loading ? (
         <div className="text-center py-12">
           <div className="inline-block w-10 h-10 border-4 border-brand-primary/30 border-t-brand-primary rounded-full animate-spin mb-3"></div>
-          <p className="text-neutral-textSecondary">자산 목록을 불러오는 중입니다...</p>
+          <p className="text-text-secondary">자산 목록을 불러오는 중입니다...</p>
         </div>
       ) : filteredAssets.length > 0 ? (
          <>
            {/* Tag Filter */}
            <div className="mb-6 flex flex-wrap gap-2">
-             <span className="text-sm font-medium text-neutral-textSecondary">태그 필터:</span>
+             <span className="text-sm font-medium text-text-secondary">태그 필터:</span>
              {tags.map((tag) => (
                <button
                  key={tag}
@@ -245,7 +245,7 @@ export default function Assets() {
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <h3 className="font-bold text-neutral-textPrimary">{asset.name}</h3>
+                            <h3 className="font-bold text-text-primary">{asset.name}</h3>
                             <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase border ${tc.bg} ${tc.text} ${tc.border}`}>
                               {TYPE_LABELS[asset.type] || asset.type}
                             </span>
@@ -253,7 +253,7 @@ export default function Assets() {
                               {asset.status === 'active' ? '활성' : asset.status === 'inactive' ? '비활성' : '폐기'}
                             </Badge>
                           </div>
-                          <p className="text-xs text-neutral-textSecondary mt-0.5">
+                          <p className="text-xs text-text-secondary mt-0.5">
                             {asset.os || 'OS 미등록'} • {asset.address}
                             {asset.location && ` • ${asset.location}`}
                           </p>
@@ -265,7 +265,7 @@ export default function Assets() {
                             </p>
                           )}
                           {asset.description && (
-                            <p className="text-xs text-neutral-textSecondary mt-1 line-clamp-1">{asset.description}</p>
+                            <p className="text-xs text-text-secondary mt-1 line-clamp-1">{asset.description}</p>
                           )}
                         </div>
                       </div>
@@ -346,7 +346,7 @@ export default function Assets() {
           </>
         ) : (
           <Card className="text-center py-12">
-            <p className="text-neutral-textSecondary">등록된 자산이 없습니다. 위에 있는 '+ 자산 등록' 버튼을 클릭하여 첫 번째 자산을 추가해주세요.</p>
+            <p className="text-text-secondary">등록된 자산이 없습니다. 위에 있는 '+ 자산 등록' 버튼을 클릭하여 첫 번째 자산을 추가해주세요.</p>
           </Card>
         )}
 
