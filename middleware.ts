@@ -28,23 +28,21 @@ export default withAuth(
       authorized: ({ req, token }) => {
         const { pathname } = req.nextUrl;
         
-        // Public routes (no login required)
-        if (
-          pathname === '/' || 
-          pathname.startsWith('/auth') || 
-          pathname.startsWith('/api/auth') ||
-          pathname.startsWith('/pricing') ||
-          pathname.startsWith('/inquiry') ||
-          pathname.startsWith('/terms') ||
-          pathname.startsWith('/privacy') ||
-          pathname.startsWith('/api/inquiries') ||
-          pathname.startsWith('/dashboard') ||
-          pathname.startsWith('/api/dashboard') ||
-          pathname.startsWith('/notices') ||
-          pathname.startsWith('/api/notices')
-        ) {
-          return true;
-        }
+     // Public routes (no login required)
+     if (
+       pathname === '/' || 
+       pathname.startsWith('/auth') || 
+       pathname.startsWith('/api/auth') ||
+       pathname.startsWith('/pricing') ||
+       pathname.startsWith('/inquiry') ||
+       pathname.startsWith('/terms') ||
+       pathname.startsWith('/privacy') ||
+       pathname.startsWith('/api/inquiries') ||
+       pathname.startsWith('/notices') ||
+       pathname.startsWith('/api/notices')
+     ) {
+       return true;
+     }
         
         // Require login for everything else
         return !!token;

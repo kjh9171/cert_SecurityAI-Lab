@@ -462,11 +462,15 @@ model Notice {
   type        NoticeType @default(GENERAL)
   videoUrl    String?
   pinned      Boolean    @default(false)
+  isPublished Boolean    @default(false)  // 게시 여부
+  startDate   DateTime?  // 공지사항 시작일
+  endDate     DateTime?  // 공지사항 종료일
   createdBy   String     // admin user id
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
   @@index([type])
+  @@index([isPublished])
 }
 
 model Inquiry {
