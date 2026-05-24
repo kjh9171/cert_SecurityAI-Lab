@@ -159,12 +159,12 @@ export default function InquiryPage() {
             <h3 className="text-lg font-bold text-brand-primary">문의하기</h3>
             <div className="space-y-3">
               <div>
-                <label className="block text-sm font-medium text-text-secondary mb-1">제목</label>
-                <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" placeholder="문의 제목" required />
+                <label className="block text-sm font-medium text-gray-600 mb-1">제목</label>
+                <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-brand-accent focus:border-transparent" placeholder="문의 제목" required />
               </div>
               <div>
-                <label className="block text-sm font-medium text-text-secondary mb-1">내용</label>
-                <textarea value={content} onChange={(e) => setContent(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" rows={5} placeholder="문의 내용을 자세히 작성해주세요." required />
+                <label className="block text-sm font-medium text-gray-600 mb-1">내용</label>
+                <textarea value={content} onChange={(e) => setContent(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-brand-accent focus:border-transparent" rows={5} placeholder="문의 내용을 자세히 작성해주세요." required />
               </div>
             </div>
             <div className="flex gap-2 pt-2">
