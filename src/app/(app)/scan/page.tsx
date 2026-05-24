@@ -452,7 +452,7 @@ export default function Scan() {
   if (activeTab === 'security_checklist') {
     return (
       <div className="space-y-6">
-        <div className="flex justify-between items-center border-b pb-4 border-gray-200">
+        <div className="flex justify-between items-center border-b pb-4 border-slate-700/50">
           <div>
             <h1 className="text-2xl font-bold text-brand-primary">Unix 서버 보안 점검 항목</h1>
             <p className="text-sm text-text-secondary mt-1">
@@ -463,37 +463,37 @@ export default function Scan() {
             <div className="flex items-center gap-2 text-xs text-text-secondary">
               <span className="inline-block w-2 h-2 rounded-full bg-green-500" /> 양호 {clStats.passed}
               <span className="inline-block w-2 h-2 rounded-full bg-red-500 ml-2" /> 미흡 {clStats.failed}
-              <span className="inline-block w-2 h-2 rounded-full bg-gray-300 ml-2" /> 해당없음 {clStats.na}
-              <span className="inline-block w-2 h-2 rounded-full bg-gray-100 border border-gray-300 ml-2" /> 미점검 {clStats.unchecked}
+              <span className="inline-block w-2 h-2 rounded-full bg-slate-600 ml-2" /> 해당없음 {clStats.na}
+              <span className="inline-block w-2 h-2 rounded-full bg-slate-700 border border-slate-600 ml-2" /> 미점검 {clStats.unchecked}
             </div>
-            <div className="flex bg-gray-200 p-1 rounded-xl">
-              <button onClick={() => setActiveTab('diagnosis')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500">서버진단</button>
-              <button onClick={() => setActiveTab('security_checklist')} className="px-4 py-2 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">보안 점검 항목</button>
-              <button onClick={() => setActiveTab('scriptbuilder')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500">스크립트 빌더</button>
+            <div className="flex bg-slate-700 p-1 rounded-xl">
+              <button onClick={() => setActiveTab('diagnosis')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-300">서버진단</button>
+              <button onClick={() => setActiveTab('security_checklist')} className="px-4 py-2 rounded-lg text-xs font-bold transition bg-bg-elevated text-text-primary shadow-sm border border-slate-600">보안 점검 항목</button>
+              <button onClick={() => setActiveTab('scriptbuilder')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-300">스크립트 빌더</button>
             </div>
           </div>
         </div>
 
         {/* 통계 요약 */}
         <div className="grid grid-cols-5 gap-3">
-          <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
+          <div className="bg-bg-elevated border border-slate-700/50 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-text-primary">{clStats.total}</p>
             <p className="text-[10px] text-text-secondary">전체 항목</p>
           </div>
-          <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-green-600">{clStats.passed}</p>
+          <div className="bg-bg-elevated border border-slate-700/50 rounded-xl p-4 text-center">
+            <p className="text-2xl font-bold text-green-400">{clStats.passed}</p>
             <p className="text-[10px] text-text-secondary">양호</p>
           </div>
-          <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-red-600">{clStats.failed}</p>
+          <div className="bg-bg-elevated border border-slate-700/50 rounded-xl p-4 text-center">
+            <p className="text-2xl font-bold text-red-400">{clStats.failed}</p>
             <p className="text-[10px] text-text-secondary">미흡</p>
           </div>
-          <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-amber-600">{clStats.unchecked}</p>
+          <div className="bg-bg-elevated border border-slate-700/50 rounded-xl p-4 text-center">
+            <p className="text-2xl font-bold text-amber-400">{clStats.unchecked}</p>
             <p className="text-[10px] text-text-secondary">미점검</p>
           </div>
-          <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-blue-600">{clStats.complianceRate}%</p>
+          <div className="bg-bg-elevated border border-slate-700/50 rounded-xl p-4 text-center">
+            <p className="text-2xl font-bold text-blue-400">{clStats.complianceRate}%</p>
             <p className="text-[10px] text-text-secondary">준수율</p>
           </div>
         </div>
@@ -503,7 +503,7 @@ export default function Scan() {
           <span className="text-xs font-semibold text-text-secondary">필터:</span>
           {(['all', '미흡', '양호', '해당없음'] as const).map(f => (
             <button key={f} onClick={() => setClFilter(f)}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition ${clFilter === f ? 'bg-brand-accent text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'}`}>
+              className={`px-3 py-1 rounded-lg text-xs font-bold transition ${clFilter === f ? 'bg-brand-accent text-white' : 'bg-slate-800 text-text-secondary hover:bg-slate-700'}`}>
               {f === 'all' ? '전체' : f}
             </button>
           ))}
@@ -512,19 +512,19 @@ export default function Scan() {
         {/* 카테고리별 항목 */}
         <div className="space-y-4">
           {filteredCategories.map(cat => (
-            <div key={cat.name} className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-              <button onClick={() => toggleCategory(cat.name)} className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition">
+            <div key={cat.name} className="bg-bg-elevated border border-slate-700/50 rounded-xl overflow-hidden shadow-card">
+              <button onClick={() => toggleCategory(cat.name)} className="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-800/50 transition">
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-bold text-text-primary">{cat.name}</span>
-                  <span className="text-[10px] bg-gray-100 text-text-secondary px-2 py-0.5 rounded-full font-bold">{cat.items.length}항목</span>
+                  <span className="text-[10px] bg-slate-800 text-text-secondary px-2 py-0.5 rounded-full font-bold">{cat.items.length}항목</span>
                 </div>
                 <span className={`text-text-secondary transition ${expandedCategories.has(cat.name) ? 'rotate-180' : ''}`}>▼</span>
               </button>
               {expandedCategories.has(cat.name) && (
-                <div className="overflow-x-auto border-t border-gray-100">
+                <div className="overflow-x-auto border-t border-slate-700/50">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="bg-gray-50 text-text-secondary">
+                      <tr className="bg-slate-800/60 text-text-secondary">
                         <th className="p-3 text-left w-12">번호</th>
                         <th className="p-3 text-left">점검 항목</th>
                         <th className="p-3 text-center w-16">중요도</th>
@@ -533,16 +533,16 @@ export default function Scan() {
                         <th className="p-3 text-center w-28">점검 결과</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-slate-700/50">
                       {cat.items.map(item => (
-                        <tr key={item.id} className="hover:bg-gray-50/50 transition">
+                        <tr key={item.id} className="hover:bg-slate-700/30 transition">
                           <td className="p-3 font-mono font-bold text-brand-accent">{item.order}</td>
                           <td className="p-3 font-medium text-text-primary">{item.checkItem}</td>
                           <td className="p-3 text-center">
                             <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              item.importance === '상' ? 'bg-red-50 text-red-600' :
-                              item.importance === '중' ? 'bg-amber-50 text-amber-600' :
-                              'bg-blue-50 text-blue-600'
+                              item.importance === '상' ? 'bg-red-900/30 text-red-300' :
+                              item.importance === '중' ? 'bg-amber-900/30 text-amber-300' :
+                              'bg-blue-900/30 text-blue-300'
                             }`}>
                               {item.importance}
                             </span>
@@ -553,7 +553,7 @@ export default function Scan() {
                             {item.checkMethod && (
                               <details className="mt-1">
                                 <summary className="text-[10px] text-brand-accent cursor-pointer hover:underline">점검 방법</summary>
-                                <p className="text-[10px] text-text-secondary mt-1 font-mono bg-gray-50 p-2 rounded">{item.checkMethod}</p>
+                                <p className="text-[10px] text-text-secondary mt-1 font-mono bg-slate-800 p-2 rounded">{item.checkMethod}</p>
                               </details>
                             )}
                           </td>
@@ -564,10 +564,10 @@ export default function Scan() {
                                   onClick={() => setCheckResult(item.id, item.result === r ? null : r)}
                                   className={`px-2 py-1 rounded text-[10px] font-bold transition ${
                                     item.result === r
-                                      ? r === 'PASS' ? 'bg-green-500 text-white'
-                                        : r === 'FAIL' ? 'bg-red-500 text-white'
-                                        : 'bg-gray-400 text-white'
-                                      : 'bg-gray-100 text-text-secondary hover:bg-gray-200'
+                                      ? r === 'PASS' ? 'bg-green-600 text-white'
+                                        : r === 'FAIL' ? 'bg-red-600 text-white'
+                                        : 'bg-slate-600 text-white'
+                                      : 'bg-slate-700/80 text-text-secondary hover:bg-slate-600'
                                   }`}
                                 >
                                   {r === 'PASS' ? '양호' : r === 'FAIL' ? '미흡' : 'N/A'}
@@ -585,7 +585,7 @@ export default function Scan() {
           ))}
         </div>
 
-        <div className="text-[10px] text-text-secondary text-center border-t border-gray-100 pt-4">
+        <div className="text-[10px] text-text-secondary text-center border-t border-slate-700/50 pt-4">
           ※ 보안 점검 항목은 주요 정보통신 기반시설 취약점 분석·평가 + 정보통신 보안업무 규정을 기준으로 선정하였습니다.
         </div>
       </div>
