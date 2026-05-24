@@ -2,23 +2,57 @@ import React from 'react';
 
 interface BadgeProps {
   children: React.ReactNode;
-  level?: 'critical' | 'high' | 'medium' | 'low' | 'success' | 'warning' | 'neutral';
+  // New state-based variants from design system
+  variant?: 'success' | 'review' | 'pending' | 'rejected' | 'error' | 'enterprise';
+  // Legacy severity levels (for backward compatibility)
+  level?: 'critical' | 'high' | 'medium' | 'low' | 'neutral';
+  size?: 'sm' | 'md' | 'lg';
   className?: string;
 }
 
-export function Badge({ children, level = 'neutral', className = '' }: BadgeProps) {
-  const colors: Record<string, string> = {
-    critical: 'bg-red-500/10 text-red-400 border-red-500/20',
-    high: 'bg-orange-500/10 text-orange-400 border-orange-500/20',
-    medium: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
-    low: 'bg-green-500/10 text-green-400 border-green-500/20',
-    success: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-    warning: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
-    neutral: 'bg-slate-500/10 text-slate-300 border-slate-500/20'
+export function Badge({ 
+  children, 
+  variant,
+  level,
+  size = 'md',
+  className = '' 
+}: BadgeProps) {
+  // Size variants for padding and text size
+  const sizeStyles = {
+    sm: "text-xs px-2.5 py-1",
+    md: "text-sm px-3 py-1.5",
+    lg: "text-base px-4 py-2"
   };
-
+  
+  // Map legacy level to new variant
+  const getVariantFromLevel = (l: string | undefined): typeof variant => {
+    switch (l) {
+      case 'low': return 'success';
+      case 'medium': return 'review';
+      case 'high': 
+      case 'critical': return 'error';
+      default: return 'pending';
+    }
+  };
+  
+  // Use variant if provided, otherwise map from level
+  const effectiveVariant = variant ?? getVariantFromLevel(level);
+  
+  // Variant styles using CSS variables from design system
+  const variantStyles = {
+    success: `bg-[--accent-green]/15 text-[--accent-green] border-[--accent-green]/30`,
+    review: `bg-[--accent-blue]/15 text-[--accent-blue] border-[--accent-blue]/30`,
+    pending: `bg-[--bg-surface]/15 text-[--text-secondary] border-[--border-default]/30`,
+    rejected: `bg-[--accent-red]/15 text-[--accent-red] border-[--accent-red]/30`,
+    error: `bg-[--accent-red]/15 text-[--accent-red] border-[--accent-red]/30`,
+    enterprise: `bg-[--accent-purple]/15 text-[--accent-purple] border-[--accent-purple]/30`
+  };
+  
+  // Rounded-full for badges as per design system
+  const baseStyles = "inline-flex items-center transition-colors duration-200 rounded-full";
+  
   return (
-    <span className={`inline-flex items-center px-[10px] py-[5px] text-xs font-medium rounded-md border ${colors[level]} ${className}`}>
+    <span className={`${baseStyles} ${sizeStyles[size]} ${variantStyles[effectiveVariant || 'pending']} ${className}`}>
       {children}
     </span>
   );

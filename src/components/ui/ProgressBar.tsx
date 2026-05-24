@@ -3,36 +3,55 @@ import React from 'react';
 interface ProgressBarProps {
   progress: number;
   label?: string;
-  variant?: 'default' | 'success' | 'warning' | 'danger';
+  // State-based variants from design system
+  variant?: 'success' | 'review' | 'pending' | 'rejected' | 'error';
+  size?: 'sm' | 'md' | 'lg';
   className?: string;
 }
 
 export function ProgressBar({ 
   progress, 
   label, 
-  variant = 'default', 
+  variant = 'pending', 
+  size = 'md',
   className = '' 
 }: ProgressBarProps) {
-  const getProgressColor = () => {
-    switch (variant) {
-      case 'success': return 'bg-brand-success';
-      case 'warning': return 'bg-brand-warning';
-      case 'danger': return 'bg-brand-danger';
-      default: return 'brand-accent';
-    }
+  const sizeStyles = {
+    sm: "h-1.5 text-xs",
+    md: "h-2.5 text-sm",
+    lg: "h-3.5 text-base"
   };
 
+  const baseStyles = "w-full flex flex-col gap-1.5 transition-all duration-200";
+  
+  const labelStyles = "flex justify-between";
+  
+  const progressTextStyles = "font-medium";
+  
+  const bgStyles = "bg-[--bg-surface]/20 rounded-full overflow-hidden";
+  const progressBarStyles = "h-full rounded-full transition-all duration-300";
+  
+  const variantColors = {
+    success: `bg-[--accent-green]`,
+    review: `bg-[--accent-blue]`,
+    pending: `bg-[--accent-cyan]`,
+    rejected: `bg-[--accent-red]`,
+    error: `bg-[--accent-red]`
+  };
+  
+  const progressColor = variantColors[variant] || `bg-[--accent-cyan]`;
+
   return (
-    <div className={`w-full ${className}`}>
+    <div className={`${baseStyles} ${className}`}>
       {label && (
-        <div className="flex justify-between mb-1">
-          <span className="text-sm font-medium text-neutral-textPrimary">{label}</span>
-          <span className="text-sm font-medium text-brand-primary">{progress}%</span>
+        <div className={labelStyles}>
+          <span className="text-[--text-secondary]">{label}</span>
+          <span className={`${progressTextStyles} text-[--text-primary]`}>{progress}%</span>
         </div>
       )}
-      <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+      <div className={`${bgStyles} ${sizeStyles[size]}`}>
         <div 
-          className={`h-2.5 rounded-full transition-all duration-300 ${getProgressColor()}`} 
+          className={`${progressBarStyles} ${sizeStyles[size]} ${progressColor}`} 
           style={{ width: `${progress}%` }}
         ></div>
       </div>

@@ -57,10 +57,10 @@ const TYPE_ICONS: Record<string, string> = {
 };
 
 const SEV_CONFIG: Record<string, { label: string; color: string; bg: string; border: string; text: string }> = {
-  critical: { label: '치명적', color: '#EF4444', bg: 'bg-red-500/10', border: 'border-red-500/20', text: 'text-red-400' },
-  high:     { label: '높음',   color: '#F59E0B', bg: 'bg-amber-500/10', border: 'border-amber-500/20', text: 'text-amber-400' },
-  medium:   { label: '보통',   color: '#3B82F6', bg: 'bg-blue-500/10', border: 'border-blue-500/20', text: 'text-blue-400' },
-  low:      { label: '낮음',   color: '#6B7280', bg: 'bg-gray-500/10', border: 'border-gray-500/20', text: 'text-gray-400' },
+  critical: { label: '치명적', color: 'var(--color-danger)', bg: 'bg-red-500/10', border: 'border-red-500/20', text: 'text-red-400' },
+  high:     { label: '높음',   color: 'var(--color-warning)', bg: 'bg-amber-500/10', border: 'border-amber-500/20', text: 'text-amber-400' },
+  medium:   { label: '보통',   color: 'var(--color-info)', bg: 'bg-blue-500/10', border: 'border-blue-500/20', text: 'text-blue-400' },
+  low:      { label: '낮음',   color: 'var(--color-muted)', bg: 'bg-gray-500/10', border: 'border-gray-500/20', text: 'text-gray-400' },
 };
 
 function scoreColor(s: number | null | undefined): string {
@@ -83,7 +83,7 @@ function ScoreRing({ score }: { score: number }) {
   return (
     <div className="relative flex items-center justify-center w-28 h-28 shrink-0">
       <svg className="w-full h-full -rotate-90" viewBox="0 0 110 110">
-        <circle cx="55" cy="55" r={r} fill="none" stroke="#141f32" strokeWidth="8" />
+        <circle cx="55" cy="55" r={r} fill="none" stroke="var(--color-bg-darker)" strokeWidth="8" />
         <circle cx="55" cy="55" r={r} fill="none" stroke={c} strokeWidth="8.5"
           strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={offset}
           className="transition-all duration-1000 ease-out"
@@ -102,7 +102,7 @@ function ScoreRing({ score }: { score: number }) {
 
 function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`bg-[#0A1628] rounded-2xl p-5 border border-slate-800/60 shadow-lg ${className}`}>
+    <div className={`bg-[--bg-base] rounded-2xl p-5 border border-[--border-primary] shadow-lg ${className}`}>
       {children}
     </div>
   );
@@ -388,18 +388,18 @@ function MainDashboardSection({
                     {c.progress}%
                   </span>
                 </div>
-                <div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden">
-                  <div className="h-full rounded-full transition-all duration-700"
-                    style={{
-                      width: `${c.progress}%`,
-                      background: c.progress >= 80
-                        ? 'linear-gradient(90deg, #10B981, #34D399)'
-                        : c.progress >= 50
-                          ? 'linear-gradient(90deg, #F59E0B, #FBBF24)'
-                          : 'linear-gradient(90deg, #EF4444, #F87171)',
-                    }}
-                  />
-                </div>
+<div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden">
+                   <div className="h-full rounded-full transition-all duration-700"
+                     style={{
+                       width: `${c.progress}%`,
+                       background: c.progress >= 80
+                         ? 'linear-gradient(90deg, var(--color-success), var(--color-success-light))'
+                         : c.progress >= 50
+                           ? 'linear-gradient(90deg, var(--color-warning), var(--color-warning-light))'
+                           : 'linear-gradient(90deg, var(--color-danger), var(--color-danger-light))',
+                     }}
+                   />
+                 </div>
                 <p className="text-[11px] text-slate-500 mt-1">{c.category} · {c.completedItems}/{c.totalItems} 항목</p>
               </div>
             )) : (
@@ -509,7 +509,7 @@ function AssetTableSection({ assets, router }: { assets: AssetRow[]; router: Ret
   );
 
   return (
-    <div className="bg-[#0A1628] rounded-2xl p-5 border border-slate-800/60 shadow-lg space-y-5">
+    <div className="bg-[--bg-base] rounded-2xl p-5 border border-[--border-primary] shadow-lg space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 className="text-base font-bold text-white">인프라 자산 현황</h3>
@@ -585,7 +585,7 @@ function AssetTableSection({ assets, router }: { assets: AssetRow[]; router: Ret
 
 function ComplianceDetailSection({ compliance }: { compliance: ComplianceItem[] }) {
   return (
-    <div className="bg-[#0A1628] rounded-2xl p-5 border border-slate-800/60 shadow-lg space-y-6">
+    <div className="bg-[--bg-base] rounded-2xl p-5 border border-[--border-primary] shadow-lg space-y-6">
       <div>
         <h3 className="text-base font-bold text-white flex items-center gap-2">
           <span className="w-1.5 h-3.5 bg-cyan-400 rounded-sm" />
@@ -604,14 +604,14 @@ function ComplianceDetailSection({ compliance }: { compliance: ComplianceItem[] 
               </span>
             </div>
             <p className="text-3xl font-black text-white">{c.completedItems} / {c.totalItems}</p>
-            <div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
-              <div className="h-full rounded-full transition-all duration-700"
-                style={{
-                  width: `${c.progress}%`,
-                  background: c.progress >= 80 ? 'linear-gradient(90deg, #10B981, #34D399)' : 'linear-gradient(90deg, #F59E0B, #FBBF24)',
-                }}
-              />
-            </div>
+<div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+               <div className="h-full rounded-full transition-all duration-700"
+                 style={{
+                   width: `${c.progress}%`,
+                   background: c.progress >= 80 ? 'linear-gradient(90deg, var(--color-success), var(--color-success-light))' : 'linear-gradient(90deg, var(--color-warning), var(--color-warning-light))',
+                 }}
+               />
+             </div>
           </div>
         )) : (
           <>
@@ -634,8 +634,6 @@ function ComplianceDetailSection({ compliance }: { compliance: ComplianceItem[] 
     </div>
   );
 }
-
-// ─── Main Page ────────────────────────────────────────────────────────────────
 
 const TABS = [
   { id: 'dashboard', label: '종합 대시보드' },
@@ -726,7 +724,7 @@ export default function DashboardPage() {
               <p className="text-sm text-slate-400 mt-0.5">인프라 취약점 진단 및 ISMS-P 준수 현황</p>
             </div>
           </div>
-          <div className="bg-[#0A1628] border border-slate-800/60 rounded-xl p-12 text-center">
+          <div className="bg-[--bg-base] border border-[--border-primary] rounded-xl p-12 text-center">
             <div className="w-20 h-20 mx-auto mb-6 bg-cyan-500/10 rounded-full flex items-center justify-center">
               <svg className="w-10 h-10 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
@@ -743,7 +741,7 @@ export default function DashboardPage() {
             <div className="mt-12 text-left max-w-lg mx-auto">
               <div className="flex items-start gap-3">
                 <span className="text-xs font-bold text-slate-500 mt-1">STEP</span>
-                <div className="bg-slate-900/50 rounded-lg p-4 border border-slate-800 flex-1 space-y-2.5">
+                <div className="bg-slate-900/50 rounded-lg p-4 border border-[--border-primary] flex-1 space-y-2.5">
                   {['자산 등록하기', '스크립트 다운로드하기', '결과 업로드하기'].map((s, i) => (
                     <div key={i} className="flex items-center gap-2 text-sm text-slate-300">
                       <span className="text-xs font-mono text-slate-600">→</span>

@@ -408,3 +408,5 @@ model ActivityLog {
   @@index([createdAt])
 }
 
+
+

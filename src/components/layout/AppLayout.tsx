@@ -28,19 +28,19 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     : navigation;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-neutral-bg">
+    <div className="flex h-screen overflow-hidden bg-[--bg-base]">
       {/* Sidebar */}
       <div className="hidden md:flex md:flex-shrink-0">
-        <div className="flex flex-col w-64 bg-[#060a13] border-r border-white/5">
+        <div className="flex flex-col w-64 bg-[--bg-surface] border-r border-[--border-default]">
           {/* Logo + Notification Bell */}
-          <div className="flex items-center justify-between h-16 px-6 border-b border-white/5">
+          <div className="flex items-center justify-between h-16 px-6 border-b border-[--border-default]">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-indigo-500 flex items-center justify-center text-white text-sm font-bold shadow-glow">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[--accent-cyan] to-[--accent-blue] flex items-center justify-center text-[--text-primary] text-sm font-bold shadow-glow">
                 C
               </div>
               <div>
-                <span className="text-sm font-bold text-white tracking-tight">CERT</span>
-                <span className="text-[10px] text-cyan-400/80 block -mt-0.5">SecuAudit 2.0</span>
+                <span className="text-xs font-bold text-[--text-primary] tracking-tight">CERT</span>
+                <span className="text-[10px] text-[--accent-cyan]/80 block -mt-0.5">SecuAudit 2.0</span>
               </div>
             </div>
             <NotificationBell />
@@ -54,16 +54,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
+                  className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-200 ${
                     isActive
-                      ? 'bg-gradient-to-r from-cyan-500/15 to-indigo-500/10 text-cyan-400 border border-cyan-500/20'
-                      : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
+                      ? 'bg-[--accent-cyan]/10 text-[--accent-cyan] border border-[--accent-cyan]/30'
+                      : 'text-[--text-secondary] hover:text-[--text-primary] hover:bg-[--bg-surface]/30 border border-transparent'
                   }`}
                 >
                   <span className={`text-base ${isActive ? '' : 'opacity-60'}`}>{item.icon}</span>
                   {item.name}
                   {isActive && (
-                    <span className="ml-auto w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_rgba(6,182,212,0.5)]" />
+                    <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[--accent-cyan]/20" />
                   )}
                 </Link>
               );
@@ -71,21 +71,21 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* User section */}
-          <div className="p-4 border-t border-white/5">
+          <div className="p-4 border-t border-[--border-default]">
             <div className="flex items-center gap-3 mb-3 px-1">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-cyan-400 to-indigo-500 flex items-center justify-center text-white text-sm font-bold shrink-0">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[--accent-cyan] to-[--accent-blue] flex items-center justify-center text-[--text-primary] text-sm font-bold shrink-0">
                 {session?.user?.name?.charAt(0) || 'U'}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-white truncate">{session?.user?.name}</p>
-                <p className="text-xs text-cyan-400/70 truncate">
+                <p className="text-sm font-semibold text-[--text-primary] truncate">{session?.user?.name}</p>
+                <p className="text-xs text-[--accent-cyan]/70 truncate">
                   {session?.user?.plan} Plan
                 </p>
               </div>
             </div>
             <Button
               variant="ghost"
-              className="w-full text-slate-400 hover:text-white hover:bg-white/5 border border-white/5"
+              className="w-full text-[--text-secondary] hover:text-[--text-primary] hover:bg-[--bg-surface]/30 border border-[--border-default]/30"
               onClick={() => signOut({ callbackUrl: '/' })}
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -98,14 +98,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Mobile navigation */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-[#0b1220] border-t border-white/10 z-50">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-[--bg-surface]/50 border-t border-[--border-default]/20 z-50">
         <div className="flex justify-around py-2">
           {navItems.slice(0, 5).map((item) => (
             <Link
               key={item.name}
               href={item.href}
               className={`flex flex-col items-center px-2 py-1 text-xs transition-colors ${
-                pathname?.startsWith(item.href) ? 'text-cyan-400' : 'text-slate-500'
+                pathname?.startsWith(item.href) ? 'text-[--accent-cyan]' : 'text-[--text-secondary]'
               }`}
             >
               <span className="text-lg">{item.icon}</span>

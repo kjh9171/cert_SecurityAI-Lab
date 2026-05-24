@@ -1,9 +1,39 @@
-@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Rajdhani:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;600&display=swap');
+
+:root {
+  /* ── 배경 계층 ── */
+  --bg-base: #0A0E1A;
+  --bg-surface: #0F1629;
+  --bg-elevated: #161E35;
+  --bg-hover: #1E2A45;
+
+  /* ── 브랜드 강조색 ── */
+  --accent-cyan: #00D4FF;
+  --accent-cyan-2: #00B8DC;
+  --accent-blue: #3B82F6;
+  --accent-green: #10B981;
+  --accent-yellow: #F59E0B;
+  --accent-red: #EF4444;
+  --accent-purple: #8B5CF6;
+
+  /* ── 텍스트 계층 ── */
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-muted: #475569;
+  --text-accent: #00D4FF;
+
+  /* ── 보더 ── */
+  --border-default: rgba(0, 212, 255, 0.12);
+  --border-focus: rgba(0, 212, 255, 0.50);
+  --border-hover: rgba(0, 212, 255, 0.30);
+
+  /* ── 그라디언트 ── */
+  --grad-hero: linear-gradient(135deg, #0A0E1A 0%, #0F1E3D 50%, #0A1628 100%);
+  --grad-card: linear-gradient(145deg, #0F1629 0%, #161E35 100%);
+  --grad-accent: linear-gradient(90deg, #00D4FF 0%, #3B82F6 100%);
+  --grad-danger: linear-gradient(90deg, #EF4444 0%, #B91C1C 100%);
+}
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-body {
-  font-family: 'Pretendard', sans-serif;
-}

@@ -4,12 +4,13 @@ import { authOptions } from '@/lib/auth';
 import { getNotifications, markAllAsRead, getUnreadCount } from '@/lib/notifications';
 
 export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    return NextResponse.json({ notifications: [], unreadCount: 0 }, { status: 200 });
-  }
-
   try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ notifications: [], unreadCount: 0 }, { status: 200 });
+    }
+
+    // Logic only runs if authenticated user is present
     const [notifications, unreadCount] = await Promise.all([
       getNotifications(session.user.id, 20),
       getUnreadCount(session.user.id),
@@ -17,6 +18,7 @@ export async function GET() {
     return NextResponse.json({ notifications, unreadCount });
   } catch (error) {
     console.error('[Notifications GET Error]', error);
+    // Always return empty/safe state on error for public consumption
     return NextResponse.json({ notifications: [], unreadCount: 0 }, { status: 200 });
   }
 }
