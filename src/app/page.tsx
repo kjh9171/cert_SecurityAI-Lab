@@ -131,11 +131,15 @@ function Footer() {
             </div>
           ))}
 
-          <div>
+            <div>
             <h4 className="text-xs text-slate-500 uppercase tracking-widest mb-3">고객지원</h4>
             <ul className="space-y-2 text-sm text-slate-400">
-              <li>📧 support@cert-secuaudit.com</li>
-              <li>💬 텔레그램 @certsecuaudit</li>
+              <li>📧 gimjonghwan319@gmail.com</li>
+              <li>
+                <Link href="/contact" className="hover:text-cyan-400 transition-colors">
+                  💬 고객센터 문의하기
+                </Link>
+              </li>
               <li>🕐 평일 09:00–18:00 (KST)</li>
             </ul>
           </div>
