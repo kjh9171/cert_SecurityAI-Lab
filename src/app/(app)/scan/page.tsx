@@ -4,6 +4,8 @@ import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
 import Link from 'next/link';
+import { getAllItems, getChecklistByCategory, getStats } from '@/data/unix-security-checklist';
+import type { SecurityCheckItem, CheckResult } from '@/data/unix-security-checklist';
 
 interface Asset {
   id: string;
@@ -85,7 +87,7 @@ export default function Scan() {
   const [selectedScan, setSelectedScan] = useState<ScanResult | null>(null);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [activeTab, setActiveTab] = useState<'diagnosis' | 'scriptbuilder'>('diagnosis');
+  const [activeTab, setActiveTab] = useState<'diagnosis' | 'scriptbuilder' | 'security_checklist'>('diagnosis');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Script builder state
@@ -99,6 +101,9 @@ export default function Scan() {
   const [sbResultTab, setSbResultTab] = useState<'table' | 'script' | 'terminal'>('table');
   const [sbTerminalLogs, setSbTerminalLogs] = useState<string[]>([]);
   const [sbTerminalRunning, setSbTerminalRunning] = useState(false);
+  const [checklistItems, setChecklistItems] = useState<SecurityCheckItem[]>(() => getAllItems());
+  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set(['계정 및 패스워드 관리']));
+  const [clFilter, setClFilter] = useState<'all' | '미흡' | '양호' | '해당없음'>('all');
 
   useEffect(() => {
     loadAssets();
@@ -418,6 +423,175 @@ export default function Scan() {
     setSbInputText(MOCK_PRESETS[os].text);
   };
 
+  // Security checklist functions
+  const toggleCategory = (name: string) => {
+    setExpandedCategories(prev => {
+      const next = new Set(prev);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
+      return next;
+    });
+  };
+
+  const setCheckResult = (id: string, result: CheckResult) => {
+    setChecklistItems(prev => prev.map(item => item.id === id ? { ...item, result } : item));
+  };
+
+  const filteredCategories = getChecklistByCategory().map(cat => ({
+    ...cat,
+    items: clFilter === 'all' ? cat.items : cat.items.filter(item => {
+      if (clFilter === '미흡') return item.result === 'FAIL' || item.result === null;
+      if (clFilter === '양호') return item.result === 'PASS';
+      if (clFilter === '해당없음') return item.result === 'NA';
+      return true;
+    })
+  })).filter(cat => cat.items.length > 0);
+
+  const clStats = getStats(checklistItems);
+
+  if (activeTab === 'security_checklist') {
+    return (
+      <div className="space-y-6">
+        <div className="flex justify-between items-center border-b pb-4 border-gray-200">
+          <div>
+            <h1 className="text-2xl font-bold text-brand-primary">Unix 서버 보안 점검 항목</h1>
+            <p className="text-sm text-text-secondary mt-1">
+              주요 정보통신 기반시설 취약점 분석·평가 + 정보통신 보안업무 규정 기준
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 text-xs text-text-secondary">
+              <span className="inline-block w-2 h-2 rounded-full bg-green-500" /> 양호 {clStats.passed}
+              <span className="inline-block w-2 h-2 rounded-full bg-red-500 ml-2" /> 미흡 {clStats.failed}
+              <span className="inline-block w-2 h-2 rounded-full bg-gray-300 ml-2" /> 해당없음 {clStats.na}
+              <span className="inline-block w-2 h-2 rounded-full bg-gray-100 border border-gray-300 ml-2" /> 미점검 {clStats.unchecked}
+            </div>
+            <div className="flex bg-gray-200 p-1 rounded-xl">
+              <button onClick={() => setActiveTab('diagnosis')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500">서버진단</button>
+              <button onClick={() => setActiveTab('security_checklist')} className="px-4 py-2 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">보안 점검 항목</button>
+              <button onClick={() => setActiveTab('scriptbuilder')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500">스크립트 빌더</button>
+            </div>
+          </div>
+        </div>
+
+        {/* 통계 요약 */}
+        <div className="grid grid-cols-5 gap-3">
+          <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
+            <p className="text-2xl font-bold text-text-primary">{clStats.total}</p>
+            <p className="text-[10px] text-text-secondary">전체 항목</p>
+          </div>
+          <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
+            <p className="text-2xl font-bold text-green-600">{clStats.passed}</p>
+            <p className="text-[10px] text-text-secondary">양호</p>
+          </div>
+          <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
+            <p className="text-2xl font-bold text-red-600">{clStats.failed}</p>
+            <p className="text-[10px] text-text-secondary">미흡</p>
+          </div>
+          <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
+            <p className="text-2xl font-bold text-amber-600">{clStats.unchecked}</p>
+            <p className="text-[10px] text-text-secondary">미점검</p>
+          </div>
+          <div className="bg-white border border-gray-200 rounded-xl p-4 text-center">
+            <p className="text-2xl font-bold text-blue-600">{clStats.complianceRate}%</p>
+            <p className="text-[10px] text-text-secondary">준수율</p>
+          </div>
+        </div>
+
+        {/* 필터 */}
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-semibold text-text-secondary">필터:</span>
+          {(['all', '미흡', '양호', '해당없음'] as const).map(f => (
+            <button key={f} onClick={() => setClFilter(f)}
+              className={`px-3 py-1 rounded-lg text-xs font-bold transition ${clFilter === f ? 'bg-brand-accent text-white' : 'bg-gray-100 text-text-secondary hover:bg-gray-200'}`}>
+              {f === 'all' ? '전체' : f}
+            </button>
+          ))}
+        </div>
+
+        {/* 카테고리별 항목 */}
+        <div className="space-y-4">
+          {filteredCategories.map(cat => (
+            <div key={cat.name} className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+              <button onClick={() => toggleCategory(cat.name)} className="w-full flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition">
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-bold text-text-primary">{cat.name}</span>
+                  <span className="text-[10px] bg-gray-100 text-text-secondary px-2 py-0.5 rounded-full font-bold">{cat.items.length}항목</span>
+                </div>
+                <span className={`text-text-secondary transition ${expandedCategories.has(cat.name) ? 'rotate-180' : ''}`}>▼</span>
+              </button>
+              {expandedCategories.has(cat.name) && (
+                <div className="overflow-x-auto border-t border-gray-100">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="bg-gray-50 text-text-secondary">
+                        <th className="p-3 text-left w-12">번호</th>
+                        <th className="p-3 text-left">점검 항목</th>
+                        <th className="p-3 text-center w-16">중요도</th>
+                        <th className="p-3 text-center w-14">점수</th>
+                        <th className="p-3 text-left">점검 기준</th>
+                        <th className="p-3 text-center w-28">점검 결과</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {cat.items.map(item => (
+                        <tr key={item.id} className="hover:bg-gray-50/50 transition">
+                          <td className="p-3 font-mono font-bold text-brand-accent">{item.order}</td>
+                          <td className="p-3 font-medium text-text-primary">{item.checkItem}</td>
+                          <td className="p-3 text-center">
+                            <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              item.importance === '상' ? 'bg-red-50 text-red-600' :
+                              item.importance === '중' ? 'bg-amber-50 text-amber-600' :
+                              'bg-blue-50 text-blue-600'
+                            }`}>
+                              {item.importance}
+                            </span>
+                          </td>
+                          <td className="p-3 text-center font-mono text-text-secondary">{item.score}</td>
+                          <td className="p-3 text-text-secondary max-w-md">
+                            <p className="leading-relaxed">{item.checkStandard}</p>
+                            {item.checkMethod && (
+                              <details className="mt-1">
+                                <summary className="text-[10px] text-brand-accent cursor-pointer hover:underline">점검 방법</summary>
+                                <p className="text-[10px] text-text-secondary mt-1 font-mono bg-gray-50 p-2 rounded">{item.checkMethod}</p>
+                              </details>
+                            )}
+                          </td>
+                          <td className="p-3 text-center">
+                            <div className="flex gap-1 justify-center">
+                              {(['PASS', 'FAIL', 'NA'] as CheckResult[]).map(r => (
+                                <button key={r}
+                                  onClick={() => setCheckResult(item.id, item.result === r ? null : r)}
+                                  className={`px-2 py-1 rounded text-[10px] font-bold transition ${
+                                    item.result === r
+                                      ? r === 'PASS' ? 'bg-green-500 text-white'
+                                        : r === 'FAIL' ? 'bg-red-500 text-white'
+                                        : 'bg-gray-400 text-white'
+                                      : 'bg-gray-100 text-text-secondary hover:bg-gray-200'
+                                  }`}
+                                >
+                                  {r === 'PASS' ? '양호' : r === 'FAIL' ? '미흡' : 'N/A'}
+                                </button>
+                              ))}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="text-[10px] text-text-secondary text-center border-t border-gray-100 pt-4">
+          ※ 보안 점검 항목은 주요 정보통신 기반시설 취약점 분석·평가 + 정보통신 보안업무 규정을 기준으로 선정하였습니다.
+        </div>
+      </div>
+    );
+  }
+
   if (activeTab === 'scriptbuilder') {
     return (
       <div className="space-y-6">
@@ -428,6 +602,7 @@ export default function Scan() {
           </div>
           <div className="flex bg-gray-200 p-1 rounded-xl">
             <button onClick={() => setActiveTab('diagnosis')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500">서버진단</button>
+            <button onClick={() => setActiveTab('security_checklist')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500">보안 점검 항목</button>
             <button onClick={() => setActiveTab('scriptbuilder')} className="px-4 py-2 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">스크립트 빌더</button>
           </div>
         </div>
@@ -639,6 +814,7 @@ export default function Scan() {
           )}
           <div className="flex bg-gray-200 p-1 rounded-xl">
             <button onClick={() => setActiveTab('diagnosis')} className="px-4 py-2 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">서버진단</button>
+            <button onClick={() => setActiveTab('security_checklist')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500">보안 점검 항목</button>
             <button onClick={() => setActiveTab('scriptbuilder')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500">스크립트 빌더</button>
           </div>
         </div>
