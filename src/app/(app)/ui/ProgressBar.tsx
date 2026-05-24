@@ -1,41 +1,23 @@
-import React from 'react';
+'use client';
 
-interface ProgressBarProps {
+import React from 'react';
+import { ProgressBar as NewProgressBar } from '@/components/ui/ProgressBar';
+
+// Old variant → new variant mapping
+const VARIANT_MAP: Record<string, 'success' | 'review' | 'pending' | 'rejected' | 'error'> = {
+  default: 'pending',
+  success: 'success',
+  warning: 'review',
+  danger: 'error',
+};
+
+interface OldProgressBarProps {
   progress: number;
   label?: string;
   variant?: 'default' | 'success' | 'warning' | 'danger';
   className?: string;
 }
 
-export function ProgressBar({ 
-  progress, 
-  label, 
-  variant = 'default', 
-  className = '' 
-}: ProgressBarProps) {
-  const getProgressColor = () => {
-    switch (variant) {
-      case 'success': return 'bg-brand-success';
-      case 'warning': return 'bg-brand-warning';
-      case 'danger': return 'bg-brand-danger';
-      default: return 'brand-accent';
-    }
-  };
-
-  return (
-    <div className={`w-full ${className}`}>
-      {label && (
-        <div className="flex justify-between mb-1">
-          <span className="text-sm font-medium text-neutral-textPrimary">{label}</span>
-          <span className="text-sm font-medium text-brand-primary">{progress}%</span>
-        </div>
-      )}
-      <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
-        <div 
-          className={`h-2.5 rounded-full transition-all duration-300 ${getProgressColor()}`} 
-          style={{ width: `${progress}%` }}
-        ></div>
-      </div>
-    </div>
-  );
+export function ProgressBar({ variant = 'default', ...props }: OldProgressBarProps) {
+  return <NewProgressBar variant={VARIANT_MAP[variant] ?? 'pending'} {...props} />;
 }
