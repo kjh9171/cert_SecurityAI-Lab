@@ -222,13 +222,13 @@ export async function PATCH(req: Request) {
   }
 
    if (action === 'createScript') {
-     const { userId: scriptUserId, assetType, version, fileName } = body;
-     if (!scriptUserId || !assetType || !fileName) {
-       return NextResponse.json({ message: '필수 항목 누락' }, { status: 400 });
+     const { assetType, version, fileName } = body;
+     if (!assetType || !fileName) {
+       return NextResponse.json({ message: '필수 항목 누락: assetType, fileName' }, { status: 400 });
      }
      const script = await prisma.scanScript.create({
        data: {
-         userId: scriptUserId,
+         userId: session.user.id,
          assetType,
          version: version || '1.0',
          fileName,
@@ -257,6 +257,37 @@ export async function PATCH(req: Request) {
      });
      return NextResponse.json({ script });
    }
+
+  if (action === 'updateAsset') {
+    const { id, name, type, address, description, location, os, tags, status, managerName, responsiblePerson } = body;
+    if (!id) return NextResponse.json({ message: '자산 ID 필요' }, { status: 400 });
+    const updateData: Record<string, unknown> = {};
+    if (name !== undefined) updateData.name = name;
+    if (type !== undefined) updateData.type = type;
+    if (address !== undefined) updateData.address = address;
+    if (description !== undefined) updateData.description = description;
+    if (location !== undefined) updateData.location = location;
+    if (os !== undefined) updateData.os = os;
+    if (tags !== undefined) updateData.tags = tags;
+    if (status !== undefined) updateData.status = status;
+    if (managerName !== undefined) updateData.managerName = managerName;
+    if (responsiblePerson !== undefined) updateData.responsiblePerson = responsiblePerson;
+    const asset = await prisma.asset.update({ where: { id }, data: updateData });
+    return NextResponse.json({ asset });
+  }
+
+  if (action === 'updateReport') {
+    const { id, title, type, content, status, version } = body;
+    if (!id) return NextResponse.json({ message: '보고서 ID 필요' }, { status: 400 });
+    const updateData: Record<string, unknown> = {};
+    if (title !== undefined) updateData.title = title;
+    if (type !== undefined) updateData.type = type;
+    if (content !== undefined) updateData.content = content;
+    if (status !== undefined) updateData.status = status;
+    if (version !== undefined) updateData.version = version;
+    const report = await prisma.report.update({ where: { id }, data: updateData });
+    return NextResponse.json({ report });
+  }
 
   if (action === 'updateScan') {
     const { scanId, score, status } = body;
@@ -307,6 +338,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ notice });
   }
 
+  if (action === 'createAsset') {
+    const { name, type, address, description, location, os, tags, managerName, responsiblePerson } = body;
+    if (!name || !type || !address) return NextResponse.json({ message: '필수 항목 누락 (name, type, address)' }, { status: 400 });
+    const asset = await prisma.asset.create({
+      data: { userId: session.user.id, name, type, address, description: description || null, location: location || null, os: os || null, tags: tags || null, managerName: managerName || null, responsiblePerson: responsiblePerson || null },
+    });
+    return NextResponse.json({ asset });
+  }
+
+  if (action === 'createReport') {
+    const { title, type, content, assetId } = body;
+    if (!title || !content) return NextResponse.json({ message: '제목과 내용 필요' }, { status: 400 });
+    const report = await prisma.report.create({
+      data: { userId: session.user.id, title, type: type || 'summary', content, assetId: assetId || null },
+    });
+    return NextResponse.json({ report });
+  }
+
   return NextResponse.json({ message: '알 수 없는 액션' }, { status: 400 });
   } catch (error) {
     console.error('Admin POST error:', error);
@@ -329,6 +378,7 @@ export async function DELETE(req: Request) {
   const scriptId = searchParams.get('scriptId');
   const reportId = searchParams.get('reportId');
   const manualId = searchParams.get('manualId');
+  const assetId = searchParams.get('assetId');
 
   if (userId) {
     if (userId === session.user.id) return NextResponse.json({ message: '자기 자신은 삭제할 수 없습니다.' }, { status: 400 });
@@ -363,6 +413,11 @@ export async function DELETE(req: Request) {
 
   if (manualId) {
     await prisma.operationManual.delete({ where: { id: manualId } });
+    return NextResponse.json({ success: true });
+  }
+
+  if (assetId) {
+    await prisma.asset.delete({ where: { id: assetId } });
     return NextResponse.json({ success: true });
   }
 
