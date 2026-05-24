@@ -20,8 +20,18 @@ const navigation = [
 ];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const pathname = usePathname();
+
+  if (status === 'unauthenticated') {
+    return (
+      <div className="min-h-screen bg-[#0A0E1A]">
+        <main className="max-w-4xl mx-auto px-4 py-10">
+          {children}
+        </main>
+      </div>
+    );
+  }
 
   const navItems = session?.user?.role === 'ADMIN'
     ? [...navigation, { name: '관리자', href: '/admin', icon: '⚙️' }]

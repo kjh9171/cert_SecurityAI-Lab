@@ -39,7 +39,10 @@ export const authOptions: NextAuthOptions = {
       },
     }),
   ],
-  session: { strategy: 'jwt' },
+  session: {
+    strategy: 'jwt',
+    maxAge: 60 * 60, // 1 hour
+  },
   callbacks: {
     // JWT에 role, plan 저장
     async jwt({ token, user }) {

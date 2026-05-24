@@ -1,6 +1,9 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 
+// ENTERPRISE 플랜 전용 페이지
+const ENTERPRISE_ROUTES = ['/gap', '/manual', '/reports'];
+
 export default withAuth(
   function middleware(req) {
     const { pathname } = req.nextUrl;
@@ -10,13 +13,22 @@ export default withAuth(
     if (pathname.startsWith('/admin') && token?.role !== 'ADMIN') {
       return NextResponse.redirect(new URL('/dashboard', req.url));
     }
+
+    // Plan-based access control
+    for (const route of ENTERPRISE_ROUTES) {
+      if (pathname === route || pathname.startsWith(route + '/')) {
+        if (token?.plan !== 'ENTERPRISE') {
+          return NextResponse.redirect(new URL('/pricing-comparison', req.url));
+        }
+      }
+    }
   },
   {
     callbacks: {
       authorized: ({ req, token }) => {
         const { pathname } = req.nextUrl;
         
-        // Always allow public routes
+        // Public routes (no login required)
         if (
           pathname === '/' || 
           pathname.startsWith('/auth') || 
@@ -27,7 +39,9 @@ export default withAuth(
           pathname.startsWith('/privacy') ||
           pathname.startsWith('/api/inquiries') ||
           pathname.startsWith('/dashboard') ||
-          pathname.startsWith('/api/dashboard')
+          pathname.startsWith('/api/dashboard') ||
+          pathname.startsWith('/notices') ||
+          pathname.startsWith('/api/notices')
         ) {
           return true;
         }
