@@ -104,6 +104,8 @@ export default function Scan() {
   const [checklistItems, setChecklistItems] = useState<SecurityCheckItem[]>(() => getAllItems());
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set(['계정 및 패스워드 관리']));
   const [clFilter, setClFilter] = useState<'all' | '미흡' | '양호' | '해당없음'>('all');
+  const [clGenerating, setClGenerating] = useState(false);
+  const [clReportResult, setClReportResult] = useState<{ score: number; reportId: string } | null>(null);
 
   useEffect(() => {
     loadAssets();
@@ -449,6 +451,35 @@ export default function Scan() {
 
   const clStats = getStats(checklistItems);
 
+  const handleGenerateReport = async () => {
+    setClGenerating(true);
+    setClReportResult(null);
+    try {
+      const evaluatedItems = checklistItems.map(item => ({
+        order: item.order,
+        checkItem: item.checkItem,
+        importance: item.importance,
+        checkStandard: item.checkStandard,
+        result: item.result,
+      }));
+
+      const res = await fetch('/api/scan/from-checklist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: evaluatedItems,
+          targetName: 'Unix 서버 보안 점검',
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setClReportResult({ score: data.scan.score, reportId: data.reportId });
+        loadHistory();
+      }
+    } catch { /* ignore */ }
+    setClGenerating(false);
+  };
+
   if (activeTab === 'security_checklist') {
     return (
       <div className="space-y-6">
@@ -495,6 +526,24 @@ export default function Scan() {
           <div className="bg-bg-elevated border border-slate-700/50 rounded-xl p-4 text-center">
             <p className="text-2xl font-bold text-blue-400">{clStats.complianceRate}%</p>
             <p className="text-[10px] text-text-secondary">준수율</p>
+          </div>
+        </div>
+
+        {/* 보고서 생성 */}
+        <div className="flex items-center justify-between bg-bg-elevated border border-slate-700/50 rounded-xl p-4">
+          <div>
+            <p className="text-sm font-bold text-text-primary">보안 점검 보고서 생성</p>
+            <p className="text-xs text-text-secondary mt-1">점검 결과를 바탕으로 진단 보고서를 생성합니다.</p>
+          </div>
+          <div className="flex items-center gap-3">
+            {clReportResult && (
+              <Link href="/reports">
+                <Button variant="outline" className="text-xs py-1.5 h-auto">📄 보고서 확인</Button>
+              </Link>
+            )}
+            <Button variant="primary" className="text-xs py-1.5 h-auto" onClick={handleGenerateReport} isLoading={clGenerating}>
+              {clGenerating ? '생성 중...' : '📋 보고서 생성'}
+            </Button>
           </div>
         </div>
 
@@ -981,21 +1030,29 @@ export default function Scan() {
           <p className="text-sm text-text-secondary mb-6">
             자산 <strong>{selectedAsset?.name}</strong> 분석이 완료되었습니다.
           </p>
+          {selectedScan.score !== null && (
+            <div className="text-center mb-4">
+              <span className="text-4xl font-bold" style={{ color: selectedScan.score >= 80 ? '#22C55E' : selectedScan.score >= 60 ? '#F59E0B' : '#EF4444' }}>
+                {selectedScan.score}
+              </span>
+              <span className="text-lg text-text-secondary ml-1">/ 100</span>
+            </div>
+          )}
           <div className="bg-slate-800 border border-slate-700/50 rounded-xl p-4 grid grid-cols-4 gap-4 max-w-md mx-auto mb-6">
             <div className="text-center">
-              <div className="text-xl font-bold text-red-500">{selectedScan.critical}</div>
+              <div className="text-xl font-bold text-red-400">{selectedScan.critical}</div>
               <span className="text-xs text-text-secondary">치명</span>
             </div>
             <div className="text-center">
-              <div className="text-xl font-bold text-orange-500">{selectedScan.high}</div>
+              <div className="text-xl font-bold text-orange-400">{selectedScan.high}</div>
               <span className="text-xs text-text-secondary">높음</span>
             </div>
             <div className="text-center">
-              <div className="text-xl font-bold text-blue-500">{selectedScan.medium}</div>
+              <div className="text-xl font-bold text-blue-400">{selectedScan.medium}</div>
               <span className="text-xs text-text-secondary">보통</span>
             </div>
             <div className="text-center">
-              <div className="text-xl font-bold text-green-500">{selectedScan.low}</div>
+              <div className="text-xl font-bold text-green-400">{selectedScan.low}</div>
               <span className="text-xs text-text-secondary">낮음</span>
             </div>
           </div>
