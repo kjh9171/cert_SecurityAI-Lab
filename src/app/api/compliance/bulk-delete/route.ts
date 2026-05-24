@@ -20,7 +20,7 @@ export async function POST(req: Request) {
 
   try {
     // Delete multiple compliance items
-    const deletedCount = await prisma.complianceItem.deleteMany({
+     const deletedCount = await prisma.iSMSControl.deleteMany({
       where: { id: { in: ids } },
     });
 

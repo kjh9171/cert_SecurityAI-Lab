@@ -11,7 +11,7 @@ export async function GET() {
 
   try {
     const userId = session.user.id;
-    const totalItems = await prisma.complianceItem.count();
+    const totalItems = await prisma.iSMSControl.count();
     const completedItems = await prisma.gapAnalysis.count({
       where: {
         userId,
@@ -20,7 +20,7 @@ export async function GET() {
     });
 
     // Calculate ISMS-P progress (items in management/protection domains)
-    const ismsTotal = await prisma.complianceItem.count({
+    const ismsTotal = await prisma.iSMSControl.count({
       where: {
         domain: { in: ['관리체계', '보호대책'] },
       },

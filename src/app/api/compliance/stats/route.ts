@@ -11,19 +11,19 @@ export async function GET(req: Request) {
 
   try {
     // Get statistics by domain
-    const domainStats = await prisma.complianceItem.groupBy({
+    const domainStats = await prisma.iSMSControl.groupBy({
       by: ['domain'],
       _count: { id: true },
     });
 
     // Get statistics by area for each domain
-    const areaStats = await prisma.complianceItem.groupBy({
+    const areaStats = await prisma.iSMSControl.groupBy({
       by: ['domain', 'area'],
       _count: { id: true },
     });
 
     // Total count
-    const totalCount = await prisma.complianceItem.count();
+    const totalCount = await prisma.iSMSControl.count();
 
     return NextResponse.json({
       domainStats,

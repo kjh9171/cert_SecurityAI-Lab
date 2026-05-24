@@ -39,7 +39,7 @@ export async function GET(req: Request) {
   }
 
   const [items, total] = await Promise.all([
-    prisma.complianceItem.findMany({
+    prisma.iSMSControl.findMany({
       where,
       orderBy: { order: 'asc' },
       skip: offset,
@@ -59,7 +59,7 @@ export async function GET(req: Request) {
         updatedAt: true,
       },
     }),
-    prisma.complianceItem.count({ where }),
+    prisma.iSMSControl.count({ where }),
   ]);
 
   return NextResponse.json({
@@ -89,14 +89,14 @@ export async function POST(req: Request) {
   }
 
   // Check if code already exists
-  const existing = await prisma.complianceItem.findUnique({ where: { code } });
+  const existing = await prisma.iSMSControl.findUnique({ where: { code } });
   if (existing) {
     return NextResponse.json({ 
       message: '이미 존재하는 통제항목 코드입니다.' 
     }, { status: 400 });
   }
 
-  const item = await prisma.complianceItem.create({
+  const item = await prisma.iSMSControl.create({
     data: {
       code,
       domain,
@@ -129,7 +129,7 @@ export async function PATCH(req: Request) {
   const updateData: any = {};
   
   if (code !== undefined) {
-    const existing = await prisma.complianceItem.findFirst({ 
+    const existing = await prisma.iSMSControl.findFirst({ 
       where: { code, id: { not: id } } 
     });
     if (existing) {
@@ -153,7 +153,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ message: '변경할 내용이 없습니다.' }, { status: 400 });
   }
 
-  const item = await prisma.complianceItem.update({
+  const item = await prisma.iSMSControl.update({
     where: { id },
     data: updateData,
   });
@@ -176,7 +176,7 @@ export async function DELETE(req: Request) {
 
   // Soft delete - mark as archived (add archived field later)
   // For now, just delete the item
-  await prisma.complianceItem.delete({ where: { id } });
+  await prisma.iSMSControl.delete({ where: { id } });
 
   return NextResponse.json({ message: '통제항목이 삭제되었습니다.' });
 }

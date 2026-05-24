@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   const year = parseInt(searchParams.get('year') || String(new Date().getFullYear()));
   const compareYear = searchParams.get('compareYear') ? parseInt(searchParams.get('compareYear')!) : null;
 
-  const items = await prisma.complianceItem.findMany({
+  const items = await prisma.iSMSControl.findMany({
     orderBy: [{ domain: 'asc' }, { order: 'asc' }],
   });
 

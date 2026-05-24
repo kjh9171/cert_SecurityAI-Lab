@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const year = parseInt(searchParams.get('year') || String(new Date().getFullYear()));
 
-  const totalItems = await prisma.complianceItem.count();
+  const totalItems = await prisma.iSMSControl.count();
   const userGaps = await prisma.gapAnalysis.findMany({
     where: { userId: session.user.id, year },
   });
@@ -27,7 +27,7 @@ export async function GET(req: Request) {
   const complianceRate = validDenominator > 0 ? Math.round(((compliant * 1.0 + partial * 0.5) / validDenominator) * 100) : 0;
 
   // 도메인별 통계
-  const allItems = await prisma.complianceItem.findMany({ orderBy: { order: 'asc' } });
+  const allItems = await prisma.iSMSControl.findMany({ orderBy: { order: 'asc' } });
   const domainMap: Record<string, { total: number; compliant: number; partial: number; nonCompliant: number; na: number; notAssessed: number }> = {};
 
   allItems.forEach((item) => {

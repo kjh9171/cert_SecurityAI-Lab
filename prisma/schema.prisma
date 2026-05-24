@@ -242,8 +242,10 @@ model ISMSControl {
   domain      String   // 관리체계 수립 및 운영 / 보호대책 요구사항
   area        String   // 하위 영역 (예: 위험관리, 접근통제)
   title       String   // 통제항목 제목
+  objective   String?  @db.Text  // 통제목적
   description String?  @db.Text  // 상세 설명
   requirement String?  @db.Text  // 요구사항
+  keyChecks   String?  @db.Text  // 주요확인사항
   order       Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime  @updatedAt

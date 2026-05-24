@@ -88,12 +88,12 @@ const complianceItems = [
 async function main() {
   console.log('🌱 ISMS-P 통제항목 Seed 시작...');
 
-  await prisma.gapAnalysis.deleteMany();
-  await prisma.complianceItem.deleteMany();
+   await prisma.gapAnalysis.deleteMany();
+   await prisma.iSMSControl.deleteMany();
   console.log('🗑️  기존 데이터 삭제 완료');
 
   for (const item of complianceItems) {
-    await prisma.complianceItem.create({ data: item });
+     await prisma.iSMSControl.create({ data: item });
   }
 
   console.log(`✅ ${complianceItems.length}개 통제항목 삽입 완료`);
