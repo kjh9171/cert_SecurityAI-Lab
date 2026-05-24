@@ -595,15 +595,15 @@ export default function Scan() {
   if (activeTab === 'scriptbuilder') {
     return (
       <div className="space-y-6">
-        <div className="flex justify-between items-center border-b pb-4 border-gray-200">
+        <div className="flex justify-between items-center border-b pb-4 border-slate-700/50">
           <div>
             <h1 className="text-2xl font-bold text-brand-primary">보안 자동화 스크립트 빌더</h1>
             <p className="text-sm text-text-secondary mt-1">보안 취약점 점검 항목을 분석하여 OS별 진단/조치 스크립트를 자동 생성합니다.</p>
           </div>
-          <div className="flex bg-gray-200 p-1 rounded-xl">
-            <button onClick={() => setActiveTab('diagnosis')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500">서버진단</button>
-            <button onClick={() => setActiveTab('security_checklist')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500">보안 점검 항목</button>
-            <button onClick={() => setActiveTab('scriptbuilder')} className="px-4 py-2 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">스크립트 빌더</button>
+          <div className="flex bg-slate-700 p-1 rounded-xl">
+            <button onClick={() => setActiveTab('diagnosis')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-300">서버진단</button>
+            <button onClick={() => setActiveTab('security_checklist')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-300">보안 점검 항목</button>
+            <button onClick={() => setActiveTab('scriptbuilder')} className="px-4 py-2 rounded-lg text-xs font-bold transition bg-bg-elevated text-text-primary shadow-sm border border-slate-600">스크립트 빌더</button>
           </div>
         </div>
 
@@ -615,14 +615,14 @@ export default function Scan() {
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={() => setSbTargetOs('linux')}
-                  className={`flex flex-col items-center p-3 border rounded-xl transition ${sbTargetOs === 'linux' ? 'bg-brand-accent/10 border-brand-accent text-brand-accent' : 'border-gray-200 text-text-secondary hover:border-gray-300'}`}
+                  className={`flex flex-col items-center p-3 border rounded-xl transition ${sbTargetOs === 'linux' ? 'bg-brand-accent/10 border-brand-accent text-brand-accent' : 'border-slate-700/50 text-text-secondary hover:border-slate-500'}`}
                 >
                   <span className="text-xl mb-1">🐧</span>
                   <span className="text-xs font-semibold">Linux (Bash)</span>
                 </button>
                 <button
                   onClick={() => setSbTargetOs('windows')}
-                  className={`flex flex-col items-center p-3 border rounded-xl transition ${sbTargetOs === 'windows' ? 'bg-brand-accent/10 border-brand-accent text-brand-accent' : 'border-gray-200 text-text-secondary hover:border-gray-300'}`}
+                  className={`flex flex-col items-center p-3 border rounded-xl transition ${sbTargetOs === 'windows' ? 'bg-brand-accent/10 border-brand-accent text-brand-accent' : 'border-slate-700/50 text-text-secondary hover:border-slate-500'}`}
                 >
                   <span className="text-xl mb-1">🪟</span>
                   <span className="text-xs font-semibold">Windows (PS)</span>
@@ -632,9 +632,9 @@ export default function Scan() {
 
             <Card>
               <h3 className="text-xs font-bold text-text-secondary mb-3 uppercase">2. 분석 소스 제공 방식</h3>
-              <div className="flex bg-gray-100 p-1 rounded-lg mb-3">
-                <button onClick={() => setSbInputMode('url')} className={`flex-1 py-1 text-center text-xs font-medium rounded-md transition ${sbInputMode === 'url' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>URL</button>
-                <button onClick={() => setSbInputMode('text')} className={`flex-1 py-1 text-center text-xs font-medium rounded-md transition ${sbInputMode === 'text' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>직접입력</button>
+              <div className="flex bg-slate-800 p-1 rounded-lg mb-3">
+                <button onClick={() => setSbInputMode('url')} className={`flex-1 py-1 text-center text-xs font-medium rounded-md transition ${sbInputMode === 'url' ? 'bg-bg-elevated text-text-primary shadow-sm border border-slate-600' : 'text-slate-400'}`}>URL</button>
+                <button onClick={() => setSbInputMode('text')} className={`flex-1 py-1 text-center text-xs font-medium rounded-md transition ${sbInputMode === 'text' ? 'bg-bg-elevated text-text-primary shadow-sm border border-slate-600' : 'text-slate-400'}`}>직접입력</button>
               </div>
 
               {sbInputMode === 'url' ? (
@@ -643,14 +643,14 @@ export default function Scan() {
                   value={sbInputUrl}
                   onChange={(e) => setSbInputUrl(e.target.value)}
                   placeholder="https://blog.example.com/security-guide"
-                  className="w-full border border-gray-300 rounded-lg p-3 text-xs focus:ring-2 focus:ring-brand-accent focus:border-transparent"
+                  className="w-full bg-slate-800 border border-slate-600 rounded-lg p-3 text-xs focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 />
               ) : (
                 <textarea
                   value={sbInputText}
                   onChange={(e) => setSbInputText(e.target.value)}
                   placeholder="취약점 조치 대상 항목과 가이드라인을 여기에 복사해 넣어주세요..."
-                  className="w-full border border-gray-300 rounded-lg p-3 text-xs font-mono resize-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
+                  className="w-full bg-slate-800 border border-slate-600 rounded-lg p-3 text-xs font-mono resize-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   rows={10}
                 />
               )}
@@ -711,7 +711,7 @@ export default function Scan() {
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs">
                         <thead>
-                          <tr className="bg-gray-50 text-text-secondary">
+                          <tr className="bg-slate-800/60 text-text-secondary">
                             <th className="p-3 text-left">식별 코드</th>
                             <th className="p-3 text-left">점검 항목명</th>
                             <th className="p-3 text-left">진단 탐지 로직</th>
@@ -720,7 +720,7 @@ export default function Scan() {
                         </thead>
                         <tbody className="divide-y">
                           {(sbStructuredData.items as Array<Record<string, string>>)?.map((item, idx) => (
-                            <tr key={idx} className="hover:bg-gray-50/50">
+                            <tr key={idx} className="hover:bg-slate-700/30">
                               <td className="p-3 font-mono font-bold text-brand-accent">{item.item_code}</td>
                               <td className="p-3 font-medium">{item.title}</td>
                               <td className="p-3 text-text-secondary">{item.check_logic}</td>
@@ -801,7 +801,7 @@ export default function Scan() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="flex justify-between items-center border-b pb-4 border-gray-200">
+      <div className="flex justify-between items-center border-b pb-4 border-slate-700/50">
         <div>
           <h1 className="text-2xl font-bold text-brand-primary">서버 진단</h1>
           <p className="text-sm text-text-secondary mt-1">자산 선택 → 스크립트 다운로드 → 결과 업로드 → AI 분석 → 보고서</p>
@@ -812,16 +812,16 @@ export default function Scan() {
               처음으로
             </Button>
           )}
-          <div className="flex bg-gray-200 p-1 rounded-xl">
-            <button onClick={() => setActiveTab('diagnosis')} className="px-4 py-2 rounded-lg text-xs font-bold transition bg-white text-slate-900 shadow-sm">서버진단</button>
-            <button onClick={() => setActiveTab('security_checklist')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500">보안 점검 항목</button>
-            <button onClick={() => setActiveTab('scriptbuilder')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-500">스크립트 빌더</button>
+          <div className="flex bg-slate-700 p-1 rounded-xl">
+            <button onClick={() => setActiveTab('diagnosis')} className="px-4 py-2 rounded-lg text-xs font-bold transition bg-bg-elevated text-text-primary shadow-sm border border-slate-600">서버진단</button>
+            <button onClick={() => setActiveTab('security_checklist')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-300">보안 점검 항목</button>
+            <button onClick={() => setActiveTab('scriptbuilder')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-300">스크립트 빌더</button>
           </div>
         </div>
       </div>
 
       {/* Step indicator */}
-      <div className="flex items-center justify-between gap-2 bg-white border border-gray-200 rounded-xl p-4 shadow-xs">
+      <div className="flex items-center justify-between gap-2 bg-bg-elevated border border-slate-700/50 rounded-xl p-4 shadow-card">
         {STEPS.map((s, idx) => {
           const isDone = idx < step;
           const isActive = idx === step;
@@ -829,15 +829,15 @@ export default function Scan() {
             <div key={idx} className="flex-1 flex items-center gap-2">
               <div className="flex flex-col items-center sm:flex-row gap-1.5">
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
-                  isDone ? 'bg-green-500 text-white' : isActive ? 'bg-brand-accent text-white ring-4 ring-brand-accent/20' : 'bg-gray-100 text-gray-400'
+                  isDone ? 'bg-green-500 text-white' : isActive ? 'bg-brand-accent text-white ring-4 ring-brand-accent/20' : 'bg-slate-700 text-slate-400'
                 }`}>
                   {isDone ? '✓' : idx + 1}
                 </div>
-                <span className={`text-xs font-bold ${isActive ? 'text-brand-accent' : isDone ? 'text-green-600' : 'text-gray-400'} hidden lg:inline`}>
+                <span className={`text-xs font-bold ${isActive ? 'text-brand-accent' : isDone ? 'text-green-400' : 'text-slate-400'} hidden lg:inline`}>
                   {s}
                 </span>
               </div>
-              {idx < STEPS.length - 1 && <div className={`flex-1 h-0.5 ${idx < step ? 'bg-green-400' : 'bg-gray-100'}`} />}
+              {idx < STEPS.length - 1 && <div className={`flex-1 h-0.5 ${idx < step ? 'bg-green-400' : 'bg-slate-700'}`} />}
             </div>
           );
         })}
@@ -853,7 +853,7 @@ export default function Scan() {
                 <button
                   key={a.id}
                   onClick={() => startDiagnosis(a)}
-                  className="w-full flex items-center justify-between p-4 border border-gray-200 rounded-xl hover:border-brand-accent hover:bg-slate-50/50 transition text-left"
+                  className="w-full flex items-center justify-between p-4 border border-slate-700/50 rounded-xl hover:border-brand-accent hover:bg-slate-800/50 transition text-left"
                 >
                   <div className="flex items-center gap-3">
                     <span className="text-2xl">🖥️</span>
@@ -885,7 +885,7 @@ export default function Scan() {
             자산 <strong>{selectedAsset.name}</strong> ({selectedAsset.address})용 진단 스크립트를 다운로드하여 서버에서 실행하세요.
           </p>
           {SCRIPTS[selectedAsset.type] && (
-            <div className="bg-slate-50 border border-gray-200 rounded-xl p-4 space-y-3 mb-4">
+            <div className="bg-slate-800 border border-slate-700/50 rounded-xl p-4 space-y-3 mb-4">
               <div className="flex justify-between text-xs">
                 <span className="font-semibold text-text-secondary">지정 파일:</span>
                 <span className="font-mono font-bold">{SCRIPTS[selectedAsset.type].file}</span>
@@ -915,7 +915,7 @@ export default function Scan() {
             스크립트 실행 후 생성된 결과 파일을 업로드하세요.
           </p>
           <div
-            className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-brand-accent transition-colors cursor-pointer"
+            className="border-2 border-dashed border-slate-600 rounded-xl p-8 text-center hover:border-brand-accent transition-colors cursor-pointer"
             onClick={() => fileInputRef.current?.click()}
             onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
             onDrop={(e) => {
@@ -949,8 +949,8 @@ export default function Scan() {
               파일 업로드
             </Button>
           </div>
-          {error && <div className="mt-4 text-sm text-red-600 bg-red-50 p-3 rounded-lg">❌ {error}</div>}
-          {success && <div className="mt-4 text-sm text-green-600 bg-green-50 p-3 rounded-lg">{success}</div>}
+          {error && <div className="mt-4 text-sm text-red-400 bg-red-900/30 p-3 rounded-lg border border-red-900/50">❌ {error}</div>}
+          {success && <div className="mt-4 text-sm text-green-400 bg-green-900/30 p-3 rounded-lg border border-green-900/50">{success}</div>}
         </Card>
       )}
 
@@ -963,7 +963,7 @@ export default function Scan() {
           <h3 className="text-lg font-bold text-text-primary mb-2">{analysisMessage}</h3>
           <p className="text-sm text-text-secondary mb-6">AI가 진단 결과를 분석하고 있습니다...</p>
           <div className="max-w-md mx-auto space-y-2">
-            <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
+            <div className="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
               <div className="bg-brand-accent h-2 rounded-full transition-all duration-100" style={{ width: `${progress}%` }} />
             </div>
             <p className="text-xs font-mono text-text-secondary text-right">{progress}%</p>
@@ -974,14 +974,14 @@ export default function Scan() {
       {/* Step 4: Report */}
       {step === 4 && selectedScan && (
         <Card className="text-center py-10">
-          <div className="w-16 h-16 rounded-full bg-green-50 text-green-500 flex items-center justify-center mx-auto mb-6">
+          <div className="w-16 h-16 rounded-full bg-green-900/30 text-green-400 flex items-center justify-center mx-auto mb-6">
             <span className="text-3xl">✅</span>
           </div>
           <h3 className="text-xl font-bold text-text-primary mb-2">AI 분석 완료</h3>
           <p className="text-sm text-text-secondary mb-6">
             자산 <strong>{selectedAsset?.name}</strong> 분석이 완료되었습니다.
           </p>
-          <div className="bg-slate-50 border border-gray-200 rounded-xl p-4 grid grid-cols-4 gap-4 max-w-md mx-auto mb-6">
+          <div className="bg-slate-800 border border-slate-700/50 rounded-xl p-4 grid grid-cols-4 gap-4 max-w-md mx-auto mb-6">
             <div className="text-center">
               <div className="text-xl font-bold text-red-500">{selectedScan.critical}</div>
               <span className="text-xs text-text-secondary">치명</span>
@@ -1016,7 +1016,7 @@ export default function Scan() {
           <div className="space-y-2">
             {history.slice(0, 5).map((scan) => (
               <Link href="/reports" key={scan.id}>
-                <div className="flex items-center p-3 border border-gray-100 rounded-lg hover:bg-gray-50 cursor-pointer transition">
+                <div className="flex items-center p-3 border border-slate-700/50 rounded-lg hover:bg-slate-800/50 cursor-pointer transition">
                   <span className="text-xl mr-3">📊</span>
                   <div className="flex-1">
                     <p className="font-medium text-sm text-text-primary">{scan.originalName}</p>
