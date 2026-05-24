@@ -21,14 +21,7 @@ enum Plan {
   ENTERPRISE
 }
 
-enum AssetType {
-  SERVER
-  NETWORK
-  DATABASE
-  WEB
-  CLOUD
-  ENDPOINT
-}
+
 
 enum InquiryStatus {
   PENDING
@@ -87,6 +80,9 @@ model User {
   activityLogs  ActivityLog[]
   notifications Notification[]
   subscriptions Subscription[]
+  diagnostics   Diagnostic[]    // 연관된 진단 결과
+  evaluations   Evaluation[]    // 연관된 취약점 평가
+  ismsspecs     ISMSSpec[]      // 연관된 운영명세서
 }
 
 model Account {
@@ -128,7 +124,7 @@ model Asset {
   id          String    @id @default(cuid())
   userId      String
   name        String
-  type        AssetType
+  type        String    // SERVER, NETWORK, DATABASE, WEB, CLOUD, ENDPOINT
   address     String    // IP or domain
   description String?   @db.Text
   location    String?   // 서버 위치
@@ -143,8 +139,69 @@ model Asset {
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   reports     Report[]
   scanScripts ScanScript[] @relation("AssetScanScripts")
+  diagnostics Diagnostic[]  // 연관된 진단 결과
 
   @@index([userId])
+}
+
+model Diagnostic {
+  id          String   @id @default(cuid())
+  userId      String
+  assetId     String?
+  ipAddress   String
+  hostname    String?
+  osInfo      String?  @db.Text
+  openPorts   String?  @db.Text  // JSON array of ports
+  services    String?  @db.Text  // JSON array of services
+  vulnerabilities String? @db.Text  // JSON array of vulnerability data
+  status      String   // PENDING, RUNNING, COMPLETED, FAILED
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset       Asset?   @relation(fields: [assetId], references: [id])
+  evaluations Evaluation[]  // 연관된 취약점 평가
+
+  @@index([userId])
+  @@index([status])
+  @@index([ipAddress])
+}
+
+model Evaluation {
+  id            String   @id @default(cuid())
+  diagnosticId  String
+  userId        String
+  checkId       String    // U-01, U-02 등
+  originalSeverity String  // HIGH | MEDIUM | LOW (AI 자동 분류)
+  adjustedSeverity String? // CRITICAL | HIGH | MEDIUM | LOW (이용자 조정)
+  confidentiality String? // HIGH | MEDIUM | LOW
+  integrity       String? // HIGH | MEDIUM | LOW
+  availability    String? // HIGH | MEDIUM | LOW
+  situationDesc   String? @db.Text  // 현황 평가 기술
+  complianceStatus String? // compliant | partial | non_compliant | accepted
+  remediationPlan String? @db.Text  // 조치 방안
+  ownerName       String?   // 담당자
+  remediationMethod String? // 조치 방법
+  dueDate         DateTime? // 조치 기한
+  verificationMethod String? // 검증 방법
+  isCompleted     Boolean   @default(false)  // 이행 완료 여부
+  completionDate  DateTime? // 완료 일자
+  isVerified      Boolean   @default(false)  // 검증 완료 여부
+  evidenceConfirmed Boolean @default(false)  // 증적 확보 여부
+  ismsControls    String? @db.Text  // 관련 ISMS-P 항목 코드 배열 (JSON string)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  diagnostic  Diagnostic @relation(fields: [diagnosticId], references: [id])
+  control     ISMSControl? @relation("EvaluationControl", fields: [checkId], references: [code]) // ISMS-P 항목 참조
+
+  @@unique([diagnosticId, checkId])
+  @@index([userId])
+  @@index([checkId])
+  @@index([complianceStatus])
 }
 
 model ScanHistory {
@@ -179,24 +236,83 @@ model ChecklistAnswer {
   @@unique([userId, question])
 }
 
-model ComplianceItem {
+model ISMSControl {
   id          String   @id @default(cuid())
-  code        String   @unique  // 통제항목 코드
-  domain      String   // 관리체계, 보호대책
-  area        String   // 하위 영역
+  code        String   @unique  // 통제항목 코드 (예: 1.1.1, 2.6.2)
+  domain      String   // 관리체계 수립 및 운영 / 보호대책 요구사항
+  area        String   // 하위 영역 (예: 위험관리, 접근통제)
   title       String   // 통제항목 제목
-  objective   String?  @db.Text  // 통제목적
   description String?  @db.Text  // 상세 설명
   requirement String?  @db.Text  // 요구사항
-  keyChecks   String?  @db.Text  // 주요확인사항
   order       Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime  @updatedAt
 
   gapAnalyses GapAnalysis[]
+  evaluations Evaluation[] @relation("EvaluationControl")  // 연관된 취약점 평가
+  ismsspecs   ISMSSpec[]  // 연관된 운영명세서
+  vulnMappings VulnISMSMapping[]  // 취약점↔ISMS 매핑
 
   @@index([domain])
   @@index([area])
+}
+
+model ISMSSpec {
+  id              String   @id @default(cuid())
+  userId          String
+  controlId       String    // ISMSControl.code 참조 (예: 2.6.2)
+  status          String    // draft | submitted | reviewing | approved | rejected
+  complianceStatus String   // compliant | partial | non_compliant | not_applicable
+  // 운영현황 본문 필드
+  situationDesc   String?   @db.Text  // 운영현황 기술
+  evidenceDesc    String?   @db.Text  // 이행 증거 및 방법
+  ownerDept       String?   // 담당 부서
+  ownerName       String?   // 담당자
+  relatedDocs     String?   @db.Text  // 관련 내부 문서 번호 배열 (JSON string)
+  reviewCycle     String?   // 검토 주기
+  lastReviewDate  DateTime? // 최근 검토일
+  nextReviewDate  DateTime? // 다음 검토일
+  improvementPlan String?   @db.Text  // 개선 계획
+  improvementDueDate DateTime? // 개선 완료 예정일
+  evidenceFiles   String?   @db.Text  // 첨부 파일 경로 배열 (JSON string)
+  // 갭분석 연동 필드
+  gapStatus       String?   // compliant / partial / non_compliant
+  gapScore        Int?      // 충족률 점수 (0~100)
+  relatedVulns    String?   @db.Text  // 연관 취약점 목록 (JSONB)
+  lastGapSync     DateTime? // 마지막 갭분석 동기화 시각
+  // 관리자 검토
+  adminComment    String?   @db.Text  // 관리자 검토 의견
+  reviewerId      String?   // 검토자 User ID
+  reviewedAt      DateTime? // 검토일
+  // 버전 관리
+  version         Int       @default(1)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  control     ISMSControl @relation(fields: [controlId], references: [code])
+
+  @@index([userId])
+  @@index([status])
+  @@index([complianceStatus])
+  @@unique([userId, controlId, version])
+}
+
+model VulnISMSMapping {
+  id           String   @id @default(cuid())
+  vulnType     String   // linux / windows / network / db
+  checkId      String   // U-01, U-02 등
+  controlId    String   // ISMSControl.code 참조 (예: 2.6.2)
+  impactLevel  String   // HIGH / MEDIUM / LOW
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  control      ISMSControl @relation(fields: [controlId], references: [code])
+
+  @@unique([vulnType, checkId, controlId])
+  @@index([vulnType])
+  @@index([checkId])
+  @@index([controlId])
 }
 
 model GapAnalysis {
@@ -222,7 +338,7 @@ model GapAnalysis {
   updatedAt        DateTime  @updatedAt
 
   user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  complianceItem ComplianceItem @relation(fields: [complianceItemId], references: [id], onDelete: Cascade)
+  complianceItem ISMSControl @relation(fields: [complianceItemId], references: [id], onDelete: Cascade)
 
   @@unique([userId, complianceItemId, year])
   @@index([userId])
