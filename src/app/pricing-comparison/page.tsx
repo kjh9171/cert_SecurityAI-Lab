@@ -10,6 +10,7 @@ const EXCHANGE_RATE = 1380;
 export default function PricingComparison() {
   const { data: session } = useSession();
   const [userPlan, setUserPlan] = useState('FREE');
+  const isAuthenticated = !!session?.user;
 
   useEffect(() => {
     if (session?.user?.plan) {
@@ -27,14 +28,13 @@ export default function PricingComparison() {
       highlight: false,
       features: [
         { ok: true, text: '자산 등록 1개' },
-        { ok: true, text: '진단 1회' },
+        { ok: true, text: '스크립트 진단 1회' },
         { ok: true, text: 'AI 분석 1회' },
         { ok: true, text: '기본 대시보드' },
-        { ok: false, text: '보고서 서비스' },
+        { ok: false, text: '팀 협업' },
         { ok: false, text: 'ISMS-P Gap 분석' },
-        { ok: false, text: '운영명세서' },
-        { ok: false, text: '전문가 컨설팅' },
-        { ok: false, text: '우선 기술지원' },
+        { ok: false, text: '운영명세서 관리' },
+        { ok: false, text: '보고서 서비스 (PDF)' },
       ],
       cta: { label: '무료로 시작하기', href: '/auth/register', variant: 'outline' as const },
     },
@@ -47,14 +47,16 @@ export default function PricingComparison() {
       highlight: true,
       features: [
         { ok: true, text: '자산 등록 무제한' },
-        { ok: true, text: '진단 및 분석 무제한' },
+        { ok: true, text: '스크립트 진단 무제한' },
         { ok: true, text: 'AI 분석 무제한' },
-        { ok: true, text: '보고서 서비스 (PDF)' },
-        { ok: true, text: 'ISMS-P Gap 분석' },
-        { ok: true, text: '운영명세서 관리' },
+        { ok: true, text: '기본 대시보드' },
+        { ok: true, text: '조치 가이드 전체' },
+        { ok: true, text: '팀 협업 (최대 3인)' },
+        { ok: true, text: '정기 진단 예약' },
+        { ok: false, text: '보고서 서비스 (PDF)' },
+        { ok: false, text: 'ISMS-P Gap 분석' },
+        { ok: false, text: '운영명세서 관리' },
         { ok: false, text: '전문가 컨설팅' },
-        { ok: false, text: '우선 기술지원' },
-        { ok: false, text: '화이트라벨 리포트' },
       ],
       cta: {
         label: '프로로 업그레이드',
@@ -71,14 +73,14 @@ export default function PricingComparison() {
       highlight: false,
       features: [
         { ok: true, text: 'Pro 플랜 전체 기능' },
+        { ok: true, text: '보고서 서비스 (PDF)' },
+        { ok: true, text: 'ISMS-P Gap 분석' },
+        { ok: true, text: '운영명세서 관리' },
         { ok: true, text: '정보보안전문가 컨설팅' },
         { ok: true, text: '365일/24시간 기술지원' },
         { ok: true, text: '화이트라벨 리포트' },
         { ok: true, text: '사용자 무제한' },
         { ok: true, text: '전담 매니저 배정' },
-        { ok: true, text: '맞춤형 보고서' },
-        { ok: true, text: 'API 연동 지원' },
-        { ok: true, text: 'SLA 보장' },
       ],
       cta: {
         label: '엔터프라이즈 구매',
@@ -90,25 +92,23 @@ export default function PricingComparison() {
 
   const comparisonRows = [
     { feature: '자산 등록', free: '1개', pro: '무제한', ent: '무제한', plan: 'FREE' },
-    { feature: '진단 횟수', free: '1회', pro: '무제한', ent: '무제한', plan: 'FREE' },
+    { feature: '스크립트 진단', free: '1회', pro: '무제한', ent: '무제한', plan: 'FREE' },
     { feature: 'AI 분석', free: '1회', pro: '무제한', ent: '무제한', plan: 'FREE' },
-    { feature: '보고서 (PDF)', free: '✗', pro: '✓', ent: '✓', plan: 'PRO' },
-    { feature: 'ISMS-P Gap 분석', free: '✗', pro: '✓', ent: '✓', plan: 'PRO' },
-    { feature: '운영명세서 관리', free: '✗', pro: '✓', ent: '✓', plan: 'PRO' },
-    { feature: '스크립트 빌더', free: '✗', pro: '✓', ent: '✓', plan: 'PRO' },
-    { feature: '조치 가이드', free: '제한', pro: '전체', ent: 'API 연동', plan: 'PRO' },
+    { feature: '기본 대시보드', free: '✓', pro: '✓', ent: '✓', plan: 'FREE' },
+    { feature: '조치 가이드', free: '제한', pro: '전체', ent: '전체', plan: 'PRO' },
     { feature: '팀 협업', free: '✗', pro: '3인', ent: '무제한', plan: 'PRO' },
     { feature: '정기 진단 예약', free: '✗', pro: '✓', ent: '✓', plan: 'PRO' },
+    { feature: '보고서 서비스 (PDF)', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
+    { feature: 'ISMS-P Gap 분석', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
+    { feature: '운영명세서 관리', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
     { feature: '전문가 컨설팅', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
     { feature: '24/7 기술지원', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
     { feature: '화이트라벨 리포트', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
     { feature: '전담 매니저', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
-    { feature: 'API 연동', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
-    { feature: 'SLA 보장', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
-    { feature: '위협 인텔리전스', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' },
   ];
 
   const isFeatureAvailable = (requiredPlan: string) => {
+    if (!isAuthenticated) return false;
     const planOrder = ['FREE', 'PRO', 'ENTERPRISE'];
     const userIndex = planOrder.indexOf(userPlan);
     const requiredIndex = planOrder.indexOf(requiredPlan);
@@ -121,10 +121,10 @@ export default function PricingComparison() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
         <div className="text-center">
           <h1 className="text-3xl font-bold text-brand-primary mb-3">요금제 비교</h1>
-          <p className="text-neutral-textSecondary text-lg">
+          <p className="text-text-secondary text-lg">
             회사 규모와 요구사항에 맞는 최적의 플랜을 선택하세요.
           </p>
-          {session?.user && (
+          {isAuthenticated && (
             <div className="mt-4 inline-flex items-center px-4 py-2 rounded-full bg-brand-accent/10 text-brand-accent font-semibold text-sm border border-brand-accent/20">
               현재 플랜: <span className="ml-1 font-bold">{userPlan === 'FREE' ? 'Free' : userPlan === 'PRO' ? 'Pro' : 'Enterprise'}</span>
             </div>
@@ -133,7 +133,7 @@ export default function PricingComparison() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
           {plans.map((plan, i) => {
-            const isCurrentPlan = userPlan === plan.key;
+            const isCurrentPlan = isAuthenticated && userPlan === plan.key;
             return (
               <div
                 key={i}
@@ -153,19 +153,19 @@ export default function PricingComparison() {
                     현재 플랜
                   </div>
                 )}
-                <h3 className="text-xl font-bold text-neutral-textPrimary mb-1">{plan.name}</h3>
+                <h3 className="text-xl font-bold text-text-primary mb-1">{plan.name}</h3>
                 <div className="mb-1">
                   <span className="text-4xl font-extrabold text-brand-primary">{plan.price}</span>
-                  <span className="text-neutral-textSecondary ml-1">{plan.period}</span>
+                  <span className="text-text-secondary ml-1">{plan.period}</span>
                 </div>
-                <div className="text-sm text-neutral-textSecondary mb-6">
+                <div className="text-sm text-text-secondary mb-6">
                   (환율 적용 약 {plan.wonPrice}/월)
                 </div>
                 <ul className="space-y-3 mb-8 flex-1">
                   {plan.features.map((f, j) => (
                     <li
                       key={j}
-                      className={`flex items-start text-sm ${f.ok ? 'text-neutral-textPrimary' : 'text-gray-400'}`}
+                      className={`flex items-start text-sm ${f.ok ? 'text-text-primary' : 'text-gray-400'}`}
                     >
                       <span className={`mr-2 font-bold ${f.ok ? 'text-brand-accent' : 'text-gray-300'}`}>
                         {f.ok ? '✓' : '✗'}
@@ -199,8 +199,8 @@ export default function PricingComparison() {
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
           <div className="px-6 py-4 bg-gray-50 border-b flex justify-between items-center">
             <h2 className="text-lg font-bold text-brand-primary">상세 기능 비교</h2>
-            {session?.user && (
-              <span className="text-xs text-neutral-textSecondary">
+            {isAuthenticated && (
+              <span className="text-xs text-text-secondary">
                 ✓ 표시는 현재 플랜에서 사용 가능한 기능입니다
               </span>
             )}
@@ -213,19 +213,19 @@ export default function PricingComparison() {
                   <th className="px-6 py-3 text-center text-xs font-semibold text-gray-500 uppercase">Free</th>
                   <th className="px-6 py-3 text-center text-xs font-semibold text-brand-accent uppercase">Pro</th>
                   <th className="px-6 py-3 text-center text-xs font-semibold text-brand-primary uppercase">Enterprise</th>
-                  {session?.user && <th className="px-6 py-3 text-center text-xs font-semibold text-green-600 uppercase">내 플랜</th>}
+                  {isAuthenticated && <th className="px-6 py-3 text-center text-xs font-semibold text-green-600 uppercase">내 플랜</th>}
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {comparisonRows.map((row, i) => {
                   const available = isFeatureAvailable(row.plan);
                   return (
-                    <tr key={i} className={`hover:bg-gray-50/50 ${!available && session?.user ? 'bg-gray-50/30' : ''}`}>
+                    <tr key={i} className={`hover:bg-gray-50/50 ${!available && isAuthenticated ? 'bg-gray-50/30' : ''}`}>
                       <td className="px-6 py-3 font-medium text-gray-800">{row.feature}</td>
                       <td className="px-6 py-3 text-center text-gray-600">{row.free}</td>
                       <td className="px-6 py-3 text-center font-semibold text-brand-accent">{row.pro}</td>
                       <td className="px-6 py-3 text-center font-semibold text-brand-primary">{row.ent}</td>
-                      {session?.user && (
+                      {isAuthenticated && (
                         <td className="px-6 py-3 text-center">
                           {available ? (
                             <span className="text-green-500 font-bold">✓</span>
@@ -242,9 +242,29 @@ export default function PricingComparison() {
           </div>
         </div>
 
+        <div className="bg-white border border-gray-100 rounded-xl p-8">
+          <h3 className="text-lg font-bold text-brand-primary mb-4 text-center">SecuAudit 이용 흐름</h3>
+          <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
+            {['자산선택', '스크립트 다운로드', '실행 후 결과 업로드', 'AI 분석', '보고서'].map((step, i) => (
+              <div key={i} className="flex items-center gap-4">
+                <div className="bg-brand-primary text-white px-4 py-2 rounded-lg font-medium">
+                  {step}
+                </div>
+                {i < 4 && <span className="text-brand-accent text-xl">→</span>}
+              </div>
+            ))}
+          </div>
+          <p className="text-center text-sm text-text-secondary mt-6 max-w-2xl mx-auto leading-relaxed">
+            담당자가 보안 진단 스크립트를 다운로드하여 대상 시스템에서 실행한 후, 
+            결과 텍스트를 업로드하면 AI가 분석하여 취약점과 조치 방안을 제공합니다. 
+            운영명세서와 Gap 분석은 이용자가 서비스에서 직접 현황을 입력하면 
+            저장 및 통계 분석하여 맞춤형 보고서로 제공합니다.
+          </p>
+        </div>
+
         <div className="text-center bg-white border border-gray-100 rounded-xl p-8">
           <h3 className="text-lg font-bold text-brand-primary mb-2">맞춤형 견적이 필요하신가요?</h3>
-          <p className="text-neutral-textSecondary mb-4">
+          <p className="text-text-secondary mb-4">
             대규모 조직 또는 특수 요구사항이 있으시면 문의해주세요.
           </p>
           <Link href="/contact">
