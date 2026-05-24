@@ -55,7 +55,7 @@ function NoticePreview() {
     fetch('/api/notices?limit=3')
       .then((r) => r.json())
       .then((data) => setNotices(Array.isArray(data) ? data : data.notices ?? []))
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   if (notices.length === 0) return null;
@@ -88,6 +88,7 @@ function NoticePreview() {
 
 /* ───────── 푸터 ───────── */
 function Footer() {
+  const [isOpen, setIsOpen] = useState(false);
   return (
     <footer className="bg-[#070B14] border-t border-[rgba(0,212,255,0.08)] py-12 px-6">
       <div className="max-w-6xl mx-auto">
@@ -105,17 +106,21 @@ function Footer() {
           </div>
 
           {[
-            { category: '서비스', links: [
-              { label: '요금제 비교', href: '/pricing-comparison' },
-              { label: '공지사항', href: '/notices' },
-              { label: '문의하기', href: '/contact' },
-              { label: '무료 시작하기', href: '/auth/register' },
-            ]},
-            { category: '법적고지', links: [
-              { label: '이용약관', href: '/terms' },
-              { label: '개인정보처리방침', href: '/privacy' },
-              { label: '보안 정책', href: '/privacy' },
-            ]},
+            {
+              category: '서비스', links: [
+                { label: '요금제 비교', href: '/pricing-comparison' },
+                { label: '공지사항', href: '/notices' },
+                { label: '문의하기', href: '/contact' },
+                { label: '무료 시작하기', href: '/auth/register' },
+              ]
+            },
+            {
+              category: '법적고지', links: [
+                { label: '이용약관', href: '/terms' },
+                { label: '개인정보처리방침', href: '/privacy' },
+                { label: '보안 정책', href: '/privacy' },
+              ]
+            },
           ].map(({ category, links }) => (
             <div key={category}>
               <h4 className="text-xs text-slate-500 uppercase tracking-widest mb-3">{category}</h4>
@@ -131,23 +136,59 @@ function Footer() {
             </div>
           ))}
 
-            <div>
-            <h4 className="text-xs text-slate-500 uppercase tracking-widest mb-3">고객지원</h4>
-            <ul className="space-y-2 text-sm text-slate-400">
-              <li>📧 gimjonghwan319@gmail.com</li>
-              <li>
-                <Link href="/contact" className="hover:text-cyan-400 transition-colors">
-                  💬 고객센터 문의하기
-                </Link>
-              </li>
-              <li>🕐 평일 09:00–18:00 (KST)</li>
-            </ul>
-          </div>
+    <div className="relative">
+                <button 
+                  onClick={() => setIsOpen(!isOpen)}
+                  className="flex w-full items-center justify-between p-2 text-left text-sm font-medium text-slate-400 bg-transparent border-0 hover:text-cyan-400 transition-colors focus:outline-none"
+                >
+                  <span>고객지원 ▾</span>
+                  <svg className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} 
+                       xmlns="http://www.w3.org/2000/svg" 
+                       fill="none" 
+                       viewBox="0 0 24 24" 
+                       stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" 
+                          d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                {isOpen && (
+                  <div className="mt-1 space-y-1 pt-2 border-t border-[rgba(255,255,255,0.1)]">
+                    <div className="flex items-center space-x-2 p-2 text-sm hover:bg-white/[0.03] transition-colors rounded">
+                      <a 
+                        href="https://certlab.gimjonghwan319.workers.dev/" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="flex items-center space-x-2 w-full text-slate-400 hover:text-cyan-400"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" 
+                                d="M3 7h18m-9 4v6m6-4V7m6 4H9m6 0H3" />
+                        </svg>
+                        <span>서트랩 홈페이지</span>
+                      </a>
+                    </div>
+                    <div className="flex items-center space-x-2 p-2 text-sm hover:bg-white/[0.03] transition-colors rounded">
+                      <a 
+                        href="https://www.youtube.com/@zerotrust-AI-Lab" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="flex items-center space-x-2 w-full text-slate-400 hover:text-cyan-400"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" 
+                                d="M10 15l5-3-5-3v6z" />
+                        </svg>
+                        <span>유튜브 채널</span>
+                      </a>
+                    </div>
+                  </div>
+                )}
+              </div>
         </div>
 
         <div className="border-t border-[rgba(255,255,255,0.05)] mt-8 pt-8 flex flex-col md:flex-row justify-between gap-2">
           <p className="text-slate-600 text-xs">© 2026 CERT Security Lab (주서트). All rights reserved.</p>
-          <p className="text-slate-600 text-xs">사업자등록번호 발급 예정 | 대표: 김종환</p>
+          <p className="text-slate-600 text-xs">사업자등록번호 :  | 대표: 김종환</p>
         </div>
       </div>
     </footer>
