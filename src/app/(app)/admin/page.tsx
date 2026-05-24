@@ -155,10 +155,12 @@ export default function AdminPage() {
   const [showNoticeForm, setShowNoticeForm] = useState(false);
   const [noticeTitle, setNoticeTitle] = useState('');
   const [noticeContent, setNoticeContent] = useState('');
+  const [noticeType, setNoticeType] = useState('GENERAL');
   const [noticePinned, setNoticePinned] = useState(false);
   const [editingNotice, setEditingNotice] = useState<string | null>(null);
   const [editNoticeTitle, setEditNoticeTitle] = useState('');
   const [editNoticeContent, setEditNoticeContent] = useState('');
+  const [editNoticeType, setEditNoticeType] = useState('GENERAL');
   const [editNoticePinned, setEditNoticePinned] = useState(false);
   const [editingInquiry, setEditingInquiry] = useState<string | null>(null);
   const [inquiryAnswer, setInquiryAnswer] = useState('');
@@ -339,9 +341,9 @@ export default function AdminPage() {
       const res = await fetch('/api/admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'createNotice', title: noticeTitle, content: noticeContent, pinned: noticePinned }),
+        body: JSON.stringify({ action: 'createNotice', title: noticeTitle, content: noticeContent, type: noticeType, pinned: noticePinned }),
       });
-      if (res.ok) { setNoticeTitle(''); setNoticeContent(''); setNoticePinned(false); setShowNoticeForm(false); loadData(); }
+      if (res.ok) { setNoticeTitle(''); setNoticeContent(''); setNoticeType('GENERAL'); setNoticePinned(false); setShowNoticeForm(false); loadData(); }
     } catch { /* ignore */ }
   };
 
@@ -351,9 +353,9 @@ export default function AdminPage() {
       const res = await fetch('/api/admin', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'updateNotice', id: editingNotice, title: editNoticeTitle, content: editNoticeContent, pinned: editNoticePinned }),
+        body: JSON.stringify({ action: 'updateNotice', id: editingNotice, title: editNoticeTitle, content: editNoticeContent, type: editNoticeType, pinned: editNoticePinned }),
       });
-      if (res.ok) { setEditingNotice(null); setEditNoticeTitle(''); setEditNoticeContent(''); setEditNoticePinned(false); loadData(); }
+      if (res.ok) { setEditingNotice(null); setEditNoticeTitle(''); setEditNoticeContent(''); setEditNoticeType('GENERAL'); setEditNoticePinned(false); loadData(); }
     } catch { /* ignore */ }
   };
 
@@ -1129,6 +1131,12 @@ export default function AdminPage() {
             <Card>
               <div className="space-y-3">
                 <input type="text" value={noticeTitle} onChange={(e) => setNoticeTitle(e.target.value)} className="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 text-sm text-white" placeholder="공지 제목" />
+                <select value={noticeType} onChange={(e) => setNoticeType(e.target.value)} className="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 text-sm text-white">
+                  <option value="GENERAL">공지</option>
+                  <option value="UPDATE">업데이트</option>
+                  <option value="SECURITY">보안</option>
+                  <option value="MAINTENANCE">점검</option>
+                </select>
                 <textarea value={noticeContent} onChange={(e) => setNoticeContent(e.target.value)} className="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 text-sm text-white" rows={4} placeholder="공지 내용" />
                 <div className="flex items-center gap-2">
                   <input type="checkbox" checked={noticePinned} onChange={(e) => setNoticePinned(e.target.checked)} id="pin-notice" />
@@ -1152,6 +1160,12 @@ export default function AdminPage() {
                     className="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 text-sm text-white"
                     placeholder="공지 제목"
                   />
+                  <select value={editNoticeType} onChange={(e) => setEditNoticeType(e.target.value)} className="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 text-sm text-white">
+                    <option value="GENERAL">공지</option>
+                    <option value="UPDATE">업데이트</option>
+                    <option value="SECURITY">보안</option>
+                    <option value="MAINTENANCE">점검</option>
+                  </select>
                   <textarea
                     value={editNoticeContent}
                     onChange={(e) => setEditNoticeContent(e.target.value)}
@@ -1170,7 +1184,7 @@ export default function AdminPage() {
                   </div>
                   <div className="flex gap-2">
                     <Button variant="primary" className="text-xs py-1 h-auto" onClick={handleUpdateNotice}>저장</Button>
-                    <Button variant="outline" className="text-xs py-1 h-auto" onClick={() => { setEditingNotice(null); setEditNoticeTitle(''); setEditNoticeContent(''); setEditNoticePinned(false); }}>취소</Button>
+                    <Button variant="outline" className="text-xs py-1 h-auto" onClick={() => { setEditingNotice(null); setEditNoticeTitle(''); setEditNoticeContent(''); setEditNoticeType('GENERAL'); setEditNoticePinned(false); }}>취소</Button>
                   </div>
                 </div>
               ) : (
@@ -1178,13 +1192,21 @@ export default function AdminPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       {notice.pinned && <span className="text-[10px] bg-red-900/30 text-red-300 px-1.5 py-0.5 rounded font-bold">고정</span>}
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                        notice.type === 'UPDATE' ? 'bg-blue-900/30 text-blue-300' :
+                        notice.type === 'SECURITY' ? 'bg-red-900/30 text-red-300' :
+                        notice.type === 'MAINTENANCE' ? 'bg-amber-900/30 text-amber-300' :
+                        'bg-slate-700 text-slate-300'
+                      }`}>
+                        {notice.type === 'UPDATE' ? '업데이트' : notice.type === 'SECURITY' ? '보안' : notice.type === 'MAINTENANCE' ? '점검' : '공지'}
+                      </span>
                       <span className="text-xs font-bold text-white">{notice.title}</span>
                     </div>
                     <p className="text-[10px] text-slate-400 mb-1">{new Date(notice.createdAt).toLocaleDateString('ko-KR')}</p>
                     <p className="text-xs text-slate-300 whitespace-pre-wrap line-clamp-2">{notice.content}</p>
                   </div>
                   <div className="flex gap-1 shrink-0 ml-3">
-                    <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => { setEditingNotice(notice.id); setEditNoticeTitle(notice.title); setEditNoticeContent(notice.content); setEditNoticePinned(notice.pinned); }}>수정</Button>
+                    <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => { setEditingNotice(notice.id); setEditNoticeTitle(notice.title); setEditNoticeContent(notice.content); setEditNoticeType(notice.type); setEditNoticePinned(notice.pinned); }}>수정</Button>
                     <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700" onClick={() => handleDeleteNotice(notice.id)}>삭제</Button>
                   </div>
                 </div>
