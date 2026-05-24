@@ -20,7 +20,7 @@ export function Input({
     lg: "h-14 px-6 text-base rounded-xl"
   };
 
-  const baseStyles = "w-full flex-1 transition-all duration-200";
+  const baseStyles = "w-full transition-all duration-200";
   
   const inputClasses = `${baseStyles} ${sizeStyles[inputSize]} bg-[#0F1629] border border-[rgba(0,212,255,0.15)] 
     text-white placeholder:text-slate-500

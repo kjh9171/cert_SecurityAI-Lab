@@ -76,51 +76,51 @@ export default function ContactPage() {
 
         {showForm && (
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-[#0F1629] border border-[rgba(0,212,255,0.12)] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-white">문의 작성</h3>
-                <button onClick={() => setShowForm(false)} className="text-slate-500 hover:text-slate-300 transition">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <div className="bg-[#0F1629] border border-[rgba(0,212,255,0.12)] rounded-2xl w-[420px] p-6 shadow-2xl">
+              <div className="flex items-center justify-between mb-5">
+                <h3 className="text-base font-bold text-white">문의 작성</h3>
+                <button onClick={() => setShowForm(false)} className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white/5 text-slate-500 hover:text-slate-300 transition">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 <div>
-                  <label className="block text-sm font-medium text-slate-400 mb-1">이름</label>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">이름</label>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all"
+                    className="w-full h-12 bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all"
                     placeholder="홍길동"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-400 mb-1">이메일</label>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">이메일</label>
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all"
+                    className="w-full h-12 bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all"
                     placeholder="example@company.com"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-400 mb-1">제목</label>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">제목</label>
                   <input
                     type="text"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="w-full bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all"
+                    className="w-full h-12 bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all"
                     placeholder="문의 제목"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-400 mb-1">내용</label>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">내용</label>
                   <textarea
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
@@ -131,9 +131,9 @@ export default function ContactPage() {
                   />
                 </div>
               </div>
-              <div className="flex gap-2 pt-2">
-                <Button variant="outline" className="flex-1" onClick={() => setShowForm(false)}>취소</Button>
-                <Button variant="primary" className="flex-1" isLoading={saving} onClick={handleSubmit}>제출</Button>
+              <div className="flex gap-3 mt-6">
+                <Button variant="outline" className="flex-1 h-12" onClick={() => setShowForm(false)}>취소</Button>
+                <Button variant="primary" className="flex-1 h-12" isLoading={saving} onClick={handleSubmit}>제출</Button>
               </div>
             </div>
           </div>
