@@ -1,57 +1,17 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { useSession } from 'next-auth/react';
-import { Card } from '@/components/ui/Card';
+import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { Navbar } from '@/components/layout/Navbar';
 import Link from 'next/link';
 
-interface Inquiry {
-  id: string;
-  title: string;
-  content: string;
-  status: string;
-  answer: string | null;
-  createdAt: string;
-  updatedAt: string;
-  user?: { name: string | null; email: string | null };
-  guestName?: string | null;
-  guestEmail?: string | null;
-}
-
-export default function PublicInquiry() {
-  const { data: session } = useSession();
-  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
-  const [loading, setLoading] = useState(true);
+export default function ContactPage() {
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [saving, setSaving] = useState(false);
-  const [selected, setSelected] = useState<Inquiry | null>(null);
   const [successMessage, setSuccessMessage] = useState('');
-
-  useEffect(() => {
-    if (session?.user) {
-      window.location.href = '/inquiry';
-      return;
-    }
-    loadInquiries();
-  }, [session]);
-
-  const loadInquiries = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/inquiries');
-      if (res.ok) {
-        const data = await res.json();
-        setInquiries(data.inquiries || []);
-      }
-    } catch { /* ignore */ }
-    setLoading(false);
-  };
 
   const handleSubmit = async () => {
     if (!name.trim() || !email.trim() || !title.trim() || !content.trim()) return;
@@ -62,14 +22,15 @@ export default function PublicInquiry() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, title, content }),
       });
-      const data = await res.json();
       if (res.ok) {
+        setName('');
+        setEmail('');
         setTitle('');
         setContent('');
         setShowForm(false);
         setSuccessMessage('✅ 문의가 정상적으로 접수되었습니다. 빠른 시일 내에 답변드리겠습니다.');
-        loadInquiries();
       } else {
+        const data = await res.json();
         alert(data.message || '문의 제출에 실패했습니다.');
       }
     } catch {
@@ -78,124 +39,96 @@ export default function PublicInquiry() {
     setSaving(false);
   };
 
-  const statusBadge = (status: string) => {
-    switch (status) {
-      case 'ANSWERED': return <Badge level="low">답변완료</Badge>;
-      case 'CLOSED': return <Badge level="neutral">종료</Badge>;
-      default: return <Badge level="medium">대기중</Badge>;
-    }
-  };
-
-  if (session?.user) {
-    return null;
-  }
-
-  if (selected) {
-    return (
-      <div className="min-h-screen bg-neutral-bg">
-        <Navbar />
-        <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-          <button onClick={() => setSelected(null)} className="text-sm text-brand-accent hover:underline">
-            ← 목록으로
-          </button>
-          <Card>
-            <div className="flex items-center gap-2 mb-4">
-              {statusBadge(selected.status)}
-            </div>
-            <h1 className="text-2xl font-bold text-brand-primary mb-2">{selected.title}</h1>
-            <p className="text-xs text-neutral-textSecondary mb-4">
-              {new Date(selected.createdAt).toLocaleDateString('ko-KR')}
-            </p>
-            <div className="whitespace-pre-wrap text-neutral-textPrimary mb-6">{selected.content}</div>
-            {selected.answer && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <p className="text-sm font-bold text-blue-800 mb-2">답변</p>
-                <div className="whitespace-pre-wrap text-sm text-blue-700">{selected.answer}</div>
-              </div>
-            )}
-          </Card>
-        </main>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-neutral-bg">
+    <div className="min-h-screen bg-[#0A0E1A]">
       <Navbar />
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-        <div className="flex justify-between items-center border-b pb-4 border-gray-200">
-          <div>
-            <h1 className="text-2xl font-bold text-brand-primary">문의사항</h1>
-            <p className="text-sm text-neutral-textSecondary mt-1">궁금한 점을 문의하세요. 로그인하지 않아도 문의할 수 있습니다.</p>
+      <main className="max-w-lg mx-auto px-4 sm:px-6 py-16 text-center">
+        <div className="mb-8">
+          <div className="w-16 h-16 rounded-full bg-cyan-500/10 border border-cyan-500/20 mx-auto flex items-center justify-center mb-4">
+            <svg className="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 9.75a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+            </svg>
           </div>
-          <Button variant="primary" onClick={() => setShowForm(true)}>+ 문의하기</Button>
+          <h1 className="text-2xl font-bold text-white">문의하기</h1>
+          <p className="text-slate-400 text-sm mt-2">
+            궁금한 점이나 문의사항이 있으시면 편하게 남겨주세요.
+          </p>
         </div>
 
-        {successMessage && (
-          <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-green-700 text-sm">
-            {successMessage}
-            <button onClick={() => setSuccessMessage('')} className="ml-2 underline">닫기</button>
-          </div>
-        )}
-
-        {loading ? (
-          <div className="text-center py-12 text-neutral-textSecondary">로딩 중...</div>
-        ) : inquiries.length > 0 ? (
-          <div className="space-y-3">
-            {inquiries.map((inq) => (
-              <Card
-                key={inq.id}
-                className="hover:shadow-md transition-shadow cursor-pointer"
-                onClick={() => setSelected(inq)}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    {statusBadge(inq.status)}
-                    <h3 className="font-medium text-neutral-textPrimary">{inq.title}</h3>
-                  </div>
-                  <span className="text-xs text-neutral-textSecondary">
-                    {new Date(inq.createdAt).toLocaleDateString('ko-KR')}
-                  </span>
-                </div>
-              </Card>
-            ))}
+        {successMessage ? (
+          <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-8 text-center">
+            <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/20 mx-auto flex items-center justify-center mb-4">
+              <svg className="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </div>
+            <p className="text-emerald-400 font-semibold mb-2">접수 완료</p>
+            <p className="text-sm text-slate-400">{successMessage.replace('✅ ', '')}</p>
+            <Button variant="outline" className="mt-6" onClick={() => setSuccessMessage('')}>
+              새로운 문의하기
+            </Button>
           </div>
         ) : (
-          <Card className="text-center py-12">
-            <div className="text-4xl mb-4">💬</div>
-            <h3 className="text-lg font-medium text-neutral-textPrimary mb-2">문의 내역이 없습니다</h3>
-            <p className="text-sm text-neutral-textSecondary mb-6">궁금한 점을 물어보세요.</p>
-            <Button variant="primary" onClick={() => setShowForm(true)}>첫 문의하기</Button>
-          </Card>
+          <Button variant="primary" className="w-full h-12 text-base" onClick={() => setShowForm(true)}>
+            문의 작성하기
+          </Button>
         )}
 
         {showForm && (
-          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 space-y-4">
-              <h3 className="text-lg font-bold text-brand-primary">문의하기</h3>
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-[#0F1629] border border-[rgba(0,212,255,0.12)] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-bold text-white">문의 작성</h3>
+                <button onClick={() => setShowForm(false)} className="text-slate-500 hover:text-slate-300 transition">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
               <div className="space-y-3">
                 <div>
-                  <label className="block text-sm font-medium text-neutral-textSecondary mb-1">이름</label>
-                  <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" placeholder="홍길동" required />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-neutral-textSecondary mb-1">이메일</label>
-                  <input 
-                    type="email" 
-                    value={email} 
-                    onChange={(e) => setEmail(e.target.value)} 
-                    className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" 
-                    placeholder="example@company.com" 
-                    required 
+                  <label className="block text-sm font-medium text-slate-400 mb-1">이름</label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all"
+                    placeholder="홍길동"
+                    required
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-neutral-textSecondary mb-1">제목</label>
-                  <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" placeholder="문의 제목" required />
+                  <label className="block text-sm font-medium text-slate-400 mb-1">이메일</label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all"
+                    placeholder="example@company.com"
+                    required
+                  />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-neutral-textSecondary mb-1">내용</label>
-                  <textarea value={content} onChange={(e) => setContent(e.target.value)} className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-brand-accent focus:border-transparent" rows={5} placeholder="문의 내용을 자세히 작성해주세요." required />
+                  <label className="block text-sm font-medium text-slate-400 mb-1">제목</label>
+                  <input
+                    type="text"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    className="w-full bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all"
+                    placeholder="문의 제목"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-400 mb-1">내용</label>
+                  <textarea
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
+                    className="w-full bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all resize-none"
+                    rows={5}
+                    placeholder="문의 내용을 자세히 작성해주세요."
+                    required
+                  />
                 </div>
               </div>
               <div className="flex gap-2 pt-2">
@@ -206,10 +139,10 @@ export default function PublicInquiry() {
           </div>
         )}
 
-        <div className="text-center pt-8">
-          <p className="text-sm text-neutral-textSecondary mb-2">이미 가입하셨나요?</p>
-          <Link href="/auth/login" className="text-sm text-brand-accent hover:underline font-medium">
-            로그인하기 →
+        <div className="mt-12 text-center">
+          <p className="text-sm text-slate-500 mb-2">이미 계정이 있으신가요?</p>
+          <Link href="/auth/login" className="text-sm text-cyan-400 hover:text-cyan-300 transition-colors font-medium">
+            로그인하여 문의 내역 확인하기 →
           </Link>
         </div>
       </main>
