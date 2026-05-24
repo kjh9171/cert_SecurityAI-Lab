@@ -68,6 +68,29 @@ function YouTubeEmbed({ url }: { url: string }) {
   );
 }
 
+function ContentWithYouTube({ text }: { text: string }) {
+  const YOUTUBE_REGEX = /(https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)[a-zA-Z0-9_-]+(?:\?[^\s]*)?)/g;
+
+  const parts = text.split(YOUTUBE_REGEX);
+  if (parts.length === 1) {
+    return <div className="text-slate-300 leading-relaxed whitespace-pre-wrap">{text}</div>;
+  }
+
+  return (
+    <div className="space-y-4">
+      {parts.map((part, i) => {
+        const videoId = extractYouTubeId(part);
+        if (videoId) {
+          return <YouTubeEmbed key={i} url={part} />;
+        }
+        return part ? (
+          <div key={i} className="text-slate-300 leading-relaxed whitespace-pre-wrap">{part}</div>
+        ) : null;
+      })}
+    </div>
+  );
+}
+
 export default function Notices() {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
@@ -131,13 +154,11 @@ export default function Notices() {
               })}
             </p>
 
-            {/* YouTube embed: videoUrl 필드가 있으면 항상 상단에 표시 */}
+            {/* YouTube embed: videoUrl 필드 또는 content 내 URL */}
             {hasVideoUrl && <YouTubeEmbed url={selected.videoUrl!} />}
 
             <div className="border-t border-[rgba(255,255,255,0.05)] pt-6">
-              <div className="text-slate-300 leading-relaxed whitespace-pre-wrap">
-                {selected.content}
-              </div>
+              <ContentWithYouTube text={selected.content} />
             </div>
           </div>
         </div>
