@@ -81,7 +81,8 @@ model User {
   gapAnalyses   GapAnalysis[]
   scanScripts   ScanScript[]
   reports       Report[]
-  operationManuals OperationManual[]
+  operationManuals    OperationManual[]     @relation("UserManuals")
+  approvedManuals     OperationManual[]     @relation("ApprovedManuals")
   inquiries     Inquiry[]
   activityLogs  ActivityLog[]
   notifications Notification[]
@@ -312,20 +313,28 @@ model Report {
 }
 
 model OperationManual {
-  id          String   @id @default(cuid())
-  userId      String
-  title       String   // 운영명세서 제목
-  domain      String?  // 관리체계, 보호대책 등
-  area        String?  // 하위 영역
-  content     String   @db.Text  // 운영명세서 내용 (JSON)
-  status      String   @default("draft")  // draft, published, archived
-  version     String   @default("1.0")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime  @updatedAt
+  id           String    @id @default(cuid())
+  userId       String
+  title        String    // 운영명세서 제목
+  domain       String?   // 관리체계, 보호대책 등
+  area         String?   // 하위 영역
+  content      String    @db.Text  // 운영명세서 내용 (JSON) - [{sectionTitle, content}]
+  status       String    @default("draft")  // draft, submitted, approved, rejected, archived
+  version      String    @default("1.0")
+  approvedBy   String?   // 승인자 이름
+  approvedAt   DateTime? // 승인일
+  approvedById String?   // 승인자 User ID
+  rejectReason String?   @db.Text // 반려 사유
+  submittedAt  DateTime? // 검토 요청일
+  signature    String?   // 서명 (전자서명 텍스트)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user     User   @relation("UserManuals", fields: [userId], references: [id], onDelete: Cascade)
+  approver User?  @relation("ApprovedManuals", fields: [approvedById], references: [id])
 
   @@index([userId])
+  @@index([status])
 }
 
 model Notice {

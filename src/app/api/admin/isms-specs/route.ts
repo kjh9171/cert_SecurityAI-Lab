@@ -15,6 +15,7 @@ export async function GET() {
       orderBy: { updatedAt: 'desc' },
       include: {
         user: { select: { id: true, name: true, email: true, company: true } },
+        approver: { select: { id: true, name: true, email: true } },
       },
     });
 
@@ -51,13 +52,22 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ message: '운영명세서를 찾을 수 없습니다.' }, { status: 404 });
     }
 
-    // Update the manual status
+    // Update the manual status (with approval/signature info)
+    const updateData: Record<string, unknown> = {
+      status,
+    };
+    if (status === 'published') {
+      updateData.approvedBy = session.user.name || session.user.email;
+      updateData.approvedById = session.user.id;
+      updateData.approvedAt = new Date();
+      updateData.signature = `${session.user.name || session.user.email} (서명)`;
+    } else if (status === 'draft') {
+      updateData.rejectReason = adminComment || '검토 결과 반려';
+    }
+
     const updated = await prisma.operationManual.update({
       where: { id },
-      data: {
-        status,
-        content: manual.content, // keep existing content
-      },
+      data: updateData,
     });
 
     // Send notification

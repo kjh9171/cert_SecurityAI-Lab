@@ -12,6 +12,9 @@ export async function GET() {
   const manuals = await prisma.operationManual.findMany({
     where: { userId: session.user.id },
     orderBy: { updatedAt: 'desc' },
+    include: {
+      approver: { select: { name: true, email: true } },
+    },
   });
 
   return NextResponse.json({ manuals });
@@ -63,7 +66,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
 
-  const { id, status, title, content, domain, area } = await req.json();
+  const { id, status, title, content, domain, area, approvedBy, approvedAt, signature } = await req.json();
 
   if (!id) {
     return NextResponse.json({ message: 'ID가 필요합니다.' }, { status: 400 });
@@ -77,15 +80,15 @@ export async function PATCH(req: Request) {
     if (domain) data.domain = domain;
     if (area) data.area = area;
 
-    // If submitting for review, increment version
-    if (status === 'submitted') {
-      const current = await prisma.operationManual.findUnique({ where: { id } });
-      if (current) {
-        const verParts = current.version.split('.');
-        const major = parseInt(verParts[0]) || 1;
-        const minor = parseInt(verParts[1] || '0') + 1;
-        data.version = `${major}.${minor}`;
-      }
+    if (status === 'published') {
+      if (approvedBy) data.approvedBy = approvedBy;
+      if (approvedAt) data.approvedAt = new Date(approvedAt);
+      if (signature) data.signature = signature;
+    }
+
+    // If returning to draft from rejected, clear rejection data
+    if (status === 'draft') {
+      data.rejectReason = null;
     }
 
     const manual = await prisma.operationManual.update({

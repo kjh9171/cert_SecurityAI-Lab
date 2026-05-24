@@ -17,6 +17,17 @@ interface Manual {
   status: string;
   createdAt: string;
   updatedAt: string;
+  submittedAt: string | null;
+  approvedBy: string | null;
+  approvedAt: string | null;
+  signature: string | null;
+  rejectReason: string | null;
+  approver: { name: string | null; email: string | null } | null;
+}
+
+interface Section {
+  sectionTitle: string;
+  content: string;
 }
 
 interface ControlItem {
@@ -144,9 +155,11 @@ export default function OperationManual() {
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
+  const [sections, setSections] = useState<Section[]>([{ sectionTitle: '', content: '' }]);
   const [version, setVersion] = useState('1.0');
   const [status, setStatus] = useState('draft');
+  const [lastSaved, setLastSaved] = useState<string | null>(null);
+  const [hasUnsaved, setHasUnsaved] = useState(false);
   const [selectedDomain, setSelectedDomain] = useState('all');
   const [editDomain, setEditDomain] = useState('');
   const [editArea, setEditArea] = useState('');
@@ -155,6 +168,9 @@ export default function OperationManual() {
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
   const [controlStatus, setControlStatus] = useState<Record<string, string>>({});
   const [selectedControl, setSelectedControl] = useState<ControlItem | null>(null);
+  const [showSignForm, setShowSignForm] = useState(false);
+  const [signerName, setSignerName] = useState('');
+  const [signDate, setSignDate] = useState(new Date().toISOString().split('T')[0]);
 
   useEffect(() => {
     loadManuals();
@@ -189,41 +205,73 @@ export default function OperationManual() {
     } catch { /* ignore */ }
   };
 
+  const parseSections = (contentStr: string): Section[] => {
+    try {
+      const parsed = JSON.parse(contentStr);
+      if (Array.isArray(parsed) && parsed.length > 0 && 'sectionTitle' in parsed[0]) {
+        return parsed;
+      }
+    } catch { /* not JSON array — treat as single section */ }
+    return [{ sectionTitle: '내용', content: contentStr }];
+  };
+
   const handleNew = () => {
     setEditingId(null);
     setTitle('');
-    setContent('');
+    setSections([{ sectionTitle: '', content: '' }]);
     setVersion('1.0');
     setStatus('draft');
     setEditDomain('');
     setEditArea('');
+    setLastSaved(null);
+    setHasUnsaved(false);
   };
 
   const handleEdit = (manual: Manual) => {
     setEditingId(manual.id);
     setTitle(manual.title);
-    setContent(manual.content);
+    setSections(parseSections(manual.content));
     setVersion(manual.version);
     setStatus(manual.status);
     setEditDomain(manual.domain || '');
     setEditArea(manual.area || '');
+    setLastSaved(null);
+    setHasUnsaved(false);
   };
 
+  const serializedContent = () => JSON.stringify(sections);
+
   const handleSave = async () => {
-    if (!title.trim() || !content.trim()) return;
+    if (!title.trim()) return;
+    if (sections.length === 0) return;
     setSaving(true);
     try {
       const res = await fetch('/api/manual', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: editingId, title, content, version, status, domain: editDomain, area: editArea }),
+        body: JSON.stringify({ id: editingId, title, content: serializedContent(), version, status: 'draft', domain: editDomain, area: editArea }),
       });
       if (res.ok) {
         setEditingId(null);
+        setLastSaved(new Date().toLocaleTimeString('ko-KR'));
+        setHasUnsaved(false);
         loadManuals();
       }
     } catch { /* ignore */ }
     setSaving(false);
+  };
+
+  const handleSaveDraft = async () => {
+    if (!title.trim() || !editingId) return;
+    try {
+      await fetch('/api/manual', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: editingId, title, content: serializedContent(), domain: editDomain, area: editArea }),
+      });
+      setLastSaved(new Date().toLocaleTimeString('ko-KR'));
+      setHasUnsaved(false);
+    } catch { /* ignore */ }
   };
 
   const handleSubmitForReview = async () => {
@@ -233,14 +281,42 @@ export default function OperationManual() {
       const res = await fetch('/api/manual', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: editingId, status: 'submitted', title, content, domain: editDomain, area: editArea }),
+        body: JSON.stringify({ id: editingId, status: 'submitted', title, content: serializedContent(), domain: editDomain, area: editArea }),
       });
       if (res.ok) {
         setEditingId(null);
+        setLastSaved(null);
         loadManuals();
       }
     } catch { /* ignore */ }
     setSaving(false);
+  };
+
+  const addSection = () => {
+    setSections([...sections, { sectionTitle: '', content: '' }]);
+    setHasUnsaved(true);
+  };
+
+  const removeSection = (idx: number) => {
+    if (sections.length <= 1) return;
+    setSections(sections.filter((_, i) => i !== idx));
+    setHasUnsaved(true);
+  };
+
+  const moveSection = (idx: number, dir: 'up' | 'down') => {
+    const newSections = [...sections];
+    const target = dir === 'up' ? idx - 1 : idx + 1;
+    if (target < 0 || target >= newSections.length) return;
+    [newSections[idx], newSections[target]] = [newSections[target], newSections[idx]];
+    setSections(newSections);
+    setHasUnsaved(true);
+  };
+
+  const updateSection = (idx: number, field: keyof Section, value: string) => {
+    const newSections = [...sections];
+    newSections[idx] = { ...newSections[idx], [field]: value };
+    setSections(newSections);
+    setHasUnsaved(true);
   };
 
   const handleDelete = async (id: string) => {
@@ -249,6 +325,34 @@ export default function OperationManual() {
       const res = await fetch(`/api/manual?id=${id}`, { method: 'DELETE' });
       if (res.ok) loadManuals();
     } catch { /* ignore */ }
+  };
+
+  const handleSignOff = async () => {
+    if (!editingId || !signerName.trim()) return;
+    setSaving(true);
+    try {
+      const res = await fetch('/api/manual', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: editingId,
+          status: 'published',
+          title,
+          content: serializedContent(),
+          domain: editDomain,
+          area: editArea,
+          approvedBy: signerName.trim(),
+          approvedAt: signDate,
+          signature: signerName.trim(),
+        }),
+      });
+      if (res.ok) {
+        setEditingId(null);
+        setShowSignForm(false);
+        loadManuals();
+      }
+    } catch { /* ignore */ }
+    setSaving(false);
   };
 
   const getStatusBadge = (s: string) => {
@@ -335,60 +439,196 @@ export default function OperationManual() {
     { month: '5월', score: stats.rate },
   ];
 
+  useEffect(() => {
+    if (!editingId || !hasUnsaved) return;
+    const timer = setTimeout(() => { handleSaveDraft(); }, 30000);
+    return () => clearTimeout(timer);
+  }, [hasUnsaved, sections, title, editDomain, editArea, editingId]);
+
   if (editingId !== null) {
+    const editingManual = editingId ? manuals.find(m => m.id === editingId) : null;
+    const approverName = editingManual?.approver?.name || editingManual?.approvedBy || null;
+    const approvedAtStr = editingManual?.approvedAt || null;
+    const signatureStr = editingManual?.signature || null;
+    const rejectReasonStr = editingManual?.rejectReason || null;
+    const isRejected = status === 'rejected';
+    const isApproved = status === 'approved' || status === 'published';
+    const isSubmitted = status === 'submitted';
+    const isReadonly = isApproved || isSubmitted;
     return (
-      <div className="space-y-6 max-w-4xl mx-auto">
+      <div className="space-y-6 max-w-5xl mx-auto">
         <div className="flex justify-between items-center border-b pb-4 border-[--border-default]">
-          <h1 className="text-2xl font-bold text-brand-primary">
-            {editingId ? '운영명세서 수정' : '새 운영명세서 작성'}
-          </h1>
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-bold text-brand-primary">
+              {editingId ? '운영명세서 수정' : '새 운영명세서 작성'}
+            </h1>
+            {isApproved && <span className="px-2.5 py-1 bg-green-900/30 border border-green-700/50 rounded-lg text-xs font-bold text-green-400">✅ 승인됨</span>}
+            {isRejected && <span className="px-2.5 py-1 bg-red-900/30 border border-red-800/50 rounded-lg text-xs font-bold text-red-400">반려</span>}
+          </div>
           <Button variant="outline" onClick={() => setEditingId(null)}>목록으로</Button>
         </div>
+
+        {/* Approval info banner */}
+        {isApproved && (
+          <div className="bg-green-900/20 border border-green-700/40 rounded-xl p-4 flex items-center justify-between">
+            <div className="text-sm">
+              <p className="text-green-400 font-bold">본 운영명세서는 책임자의 승인을 완료한 최종본입니다.</p>
+              <p className="text-green-300/70 text-xs mt-1">
+                승인자: {approverName || '-'} | 승인일: {approvedAtStr ? new Date(approvedAtStr).toLocaleDateString('ko-KR') : '-'}
+              </p>
+            </div>
+            {signatureStr && (
+              <div className="text-right">
+                <p className="text-xs text-green-400/60">서명</p>
+                <p className="text-lg font-bold text-cyan-400">{signatureStr}</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Reject reason banner */}
+        {isSubmitted && (
+          <div className="bg-blue-900/20 border border-blue-700/40 rounded-xl p-4 text-center">
+            <p className="text-sm text-blue-400 font-bold">📋 검토 요청이 접수되었습니다. 관리자가 검토 중입니다.</p>
+            <p className="text-xs text-blue-300/60 mt-1">검토가 완료될 때까지 기다려주세요.</p>
+          </div>
+        )}
+        {isRejected && rejectReasonStr && (
+          <div className="bg-red-900/20 border border-red-800/40 rounded-xl p-4">
+            <p className="text-xs font-bold text-red-400 mb-1">반려 사유</p>
+            <p className="text-sm text-red-300">{rejectReasonStr}</p>
+            <p className="text-xs text-red-400/60 mt-2">수정 후 다시 검토를 요청하세요.</p>
+          </div>
+        )}
+
         <Card>
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-text-secondary mb-1">제목</label>
-              <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent" placeholder="운영명세서 제목" />
+              <input type="text" value={title} onChange={(e) => { setTitle(e.target.value); setHasUnsaved(true); }} disabled={isReadonly} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent disabled:opacity-60" placeholder="운영명세서 제목" />
             </div>
             <div className="flex gap-4">
               <div className="flex-1">
                 <label className="block text-sm font-medium text-text-secondary mb-1">도메인</label>
-                <select value={editDomain} onChange={(e) => setEditDomain(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent">
+                <select value={editDomain} onChange={(e) => { setEditDomain(e.target.value); setHasUnsaved(true); }} disabled={isReadonly} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent disabled:opacity-60">
                   <option value="" className="bg-[--bg-elevated]">도메인 선택</option>
                   {DOMAINS.map(d => <option key={d} value={d} className="bg-[--bg-elevated]">{d}</option>)}
                 </select>
               </div>
               <div className="flex-1">
                 <label className="block text-sm font-medium text-text-secondary mb-1">영역</label>
-                <select value={editArea} onChange={(e) => setEditArea(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent">
+                <select value={editArea} onChange={(e) => { setEditArea(e.target.value); setHasUnsaved(true); }} disabled={isReadonly} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent disabled:opacity-60">
                   <option value="" className="bg-[--bg-elevated]">영역 선택</option>
                   {Array.from(new Set(CONTROL_ITEMS_101.filter(c => !editDomain || c.domain === editDomain).map(c => c.area))).map(a => <option key={a} value={a} className="bg-[--bg-elevated]">{a}</option>)}
                 </select>
               </div>
             </div>
-            <div className="flex gap-4">
-              <div className="flex-1">
-                <label className="block text-sm font-medium text-text-secondary mb-1">버전</label>
-                <input type="text" value={version} onChange={(e) => setVersion(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent" placeholder="1.0" />
-              </div>
-              <div className="flex-1">
-                <label className="block text-sm font-medium text-text-secondary mb-1">상태</label>
-                <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent">
-                  <option value="draft" className="bg-[--bg-elevated]">임시저장</option>
-                  <option value="submitted" className="bg-[--bg-elevated]">검토요청</option>
-                  <option value="published" className="bg-[--bg-elevated]">게시</option>
-                  <option value="archived" className="bg-[--bg-elevated]">아카이브</option>
-                </select>
-              </div>
-            </div>
             <div>
-              <label className="block text-sm font-medium text-text-secondary mb-1">내용</label>
-              <textarea value={content} onChange={(e) => setContent(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent font-mono" rows={20} placeholder="운영명세서 내용을 입력하세요." />
+              <label className="block text-sm font-medium text-text-secondary mb-1">버전</label>
+              <input type="text" value={version} onChange={(e) => setVersion(e.target.value)} disabled={isReadonly} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent disabled:opacity-60 w-32" placeholder="1.0" />
             </div>
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setEditingId(null)}>취소</Button>
-              {editingId && <Button variant="outline" className="text-[--accent-blue] border-[--accent-blue]/30 hover:bg-[--accent-blue]/10" isLoading={saving} onClick={handleSubmitForReview}>검토 요청</Button>}
-              <Button variant="primary" isLoading={saving} onClick={handleSave}>저장</Button>
+
+            {/* Sections */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label className="text-sm font-medium text-text-secondary">명세서 섹션</label>
+                {!isReadonly && (
+                  <div className="flex items-center gap-2">
+                    {lastSaved && <span className="text-[10px] text-green-400/70">✓ {lastSaved} 저장됨</span>}
+                    {hasUnsaved && <span className="text-[10px] text-yellow-400/70">● 저장되지 않음</span>}
+                    <Button variant="outline" className="text-xs py-1 h-auto" onClick={addSection}>+ 섹션 추가</Button>
+                  </div>
+                )}
+              </div>
+              <div className="space-y-3">
+                {sections.map((sec, idx) => (
+                  <div key={idx} className="bg-[--bg-hover] border border-[--border-default] rounded-lg overflow-hidden">
+                    <div className="flex items-center gap-2 p-2 bg-[--bg-elevated] border-b border-[--border-default]">
+                      {!isReadonly && (
+                        <div className="flex items-center gap-1 mr-1">
+                          <button onClick={() => moveSection(idx, 'up')} disabled={idx === 0} className="p-1 text-[--text-muted] hover:text-[--text-primary] disabled:opacity-30" title="위로 이동">
+                            <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" /></svg>
+                          </button>
+                          <button onClick={() => moveSection(idx, 'down')} disabled={idx === sections.length - 1} className="p-1 text-[--text-muted] hover:text-[--text-primary] disabled:opacity-30" title="아래로 이동">
+                            <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                          </button>
+                        </div>
+                      )}
+                      <span className="text-[10px] font-bold text-[--text-muted] w-6">#{idx + 1}</span>
+                      <input
+                        type="text"
+                        value={sec.sectionTitle}
+                        onChange={(e) => updateSection(idx, 'sectionTitle', e.target.value)}
+                        disabled={isReadonly}
+                        className="flex-1 bg-transparent text-sm font-medium text-[--text-primary] border-none outline-none focus:ring-0 placeholder:text-[--text-muted] disabled:opacity-60"
+                        placeholder="섹션 제목 (예: 정보보호 방침)"
+                      />
+                      {!isReadonly && sections.length > 1 && (
+                        <button onClick={() => removeSection(idx)} className="p-1 text-[--accent-red]/50 hover:text-[--accent-red]" title="섹션 삭제">
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                      )}
+                    </div>
+                    <div className="p-2">
+                      {isReadonly ? (
+                        <div className="text-sm text-[--text-secondary] whitespace-pre-wrap min-h-[80px] p-2">{sec.content || '(내용 없음)'}</div>
+                      ) : (
+                        <textarea
+                          value={sec.content}
+                          onChange={(e) => updateSection(idx, 'content', e.target.value)}
+                          className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent font-mono"
+                          rows={6}
+                          placeholder="섹션 내용을 입력하세요."
+                        />
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+               </div>
+               {/* 결제(서명) section */}
+               {!isReadonly && status === 'draft' && (
+                 <Card className="mt-4 p-4 bg-[--bg-hover] border border-[--border-default] rounded-lg">
+                   <div className="flex items-center justify-between mb-2">
+                     <h3 className="text-sm font-bold text-text-primary">최종 결제</h3>
+                     {!showSignForm && (
+                       <Button variant="outline" onClick={() => setShowSignForm(true)}>최종 결제하기</Button>
+                     )}
+                   </div>
+                   {showSignForm && (
+                     <div className="space-y-2">
+                       <div>
+                         <label className="block text-xs font-medium text-text-secondary">서명자 이름</label>
+                         <input type="text" value={signerName} onChange={e => setSignerName(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2 text-sm" placeholder="본인 이름" />
+                       </div>
+                       <div>
+                         <label className="block text-xs font-medium text-text-secondary">서명 날짜</label>
+                         <input type="date" value={signDate} onChange={e => setSignDate(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2 text-sm" />
+                       </div>
+                       <div className="flex gap-2">
+                         <Button variant="primary" isLoading={saving} onClick={handleSignOff}>결제 완료</Button>
+                         <Button variant="outline" onClick={() => setShowSignForm(false)}>취소</Button>
+                       </div>
+                     </div>
+                   )}
+                 </Card>
+               )}
+
+               <div className="flex justify-between items-center pt-2 border-t border-[--border-default]">
+              <div className="text-xs text-[--text-muted]">
+                {lastSaved && <span>✓ {lastSaved} 저장됨</span>}
+                {hasUnsaved && <span className="ml-2 text-yellow-400/70">● 저장되지 않은 변경사항 있음</span>}
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" onClick={() => { setEditingId(null); setLastSaved(null); }}>취소</Button>
+                {!isReadonly && editingId && status !== 'submitted' && (
+                  <>
+                    <Button variant="outline" className="text-xs" isLoading={saving} onClick={handleSaveDraft}>임시 저장</Button>
+                    <Button variant="outline" className="text-[--accent-blue] border-[--accent-blue]/30 hover:bg-[--accent-blue]/10" isLoading={saving} onClick={handleSubmitForReview}>검토 요청</Button>
+                  </>
+                )}
+                {!isReadonly && <Button variant="primary" isLoading={saving} onClick={handleSave}>저장</Button>}
+              </div>
             </div>
           </div>
         </Card>
@@ -457,7 +697,7 @@ export default function OperationManual() {
           <div className="flex bg-[--bg-elevated] p-1 rounded-xl">
             <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'dashboard' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>대시보드</button>
             <button onClick={() => setActiveTab('list')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'list' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>명세서 목록</button>
-            <button onClick={() => setActiveTab('control')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'control' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>통제항목 101</button>
+            <button onClick={() => setActiveTab('control')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'control' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>통제항목 평가</button>
           </div>
           {activeTab === 'list' && <Button variant="primary" onClick={handleNew}>+ 새 명세서</Button>}
         </div>
@@ -664,34 +904,64 @@ export default function OperationManual() {
             <div className="text-center py-12 text-text-secondary">로딩 중...</div>
           ) : manuals.length > 0 ? (
             <div className="space-y-3">
-              {manuals.map((m) => (
-                <Card key={m.id} className="hover:shadow-md transition-shadow">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-medium text-lg text-text-primary">{m.title}</h3>
-                        {getStatusBadge(m.status)}
+              {manuals.map((m: Manual) => {
+                const mContent = (() => {
+                  try {
+                    const parsed = JSON.parse(m.content);
+                    if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].sectionTitle !== undefined) {
+                      return parsed.map((s: Section) => s.content).join('\n').substring(0, 150);
+                    }
+                  } catch { /* fall through */ }
+                  return m.content.substring(0, 150);
+                })();
+                return (
+                  <Card key={m.id} className="hover:shadow-md transition-shadow">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="font-medium text-lg text-text-primary">{m.title}</h3>
+                          {getStatusBadge(m.status)}
+                        </div>
+                        {m.domain && <p className="text-xs text-brand-accent mb-1">{m.domain} {m.area ? `> ${m.area}` : ''}</p>}
+                        <p className="text-sm text-text-secondary line-clamp-2">{mContent}...</p>
+                        <div className="flex gap-4 mt-2 text-xs text-text-secondary">
+                          <span>v{m.version}</span>
+                          <span>수정: {new Date(m.updatedAt).toLocaleDateString('ko-KR')}</span>
+                          {m.submittedAt && <span>검토요청: {new Date(m.submittedAt).toLocaleDateString('ko-KR')}</span>}
+                        </div>
+                        {m.status === 'rejected' && m.rejectReason && (
+                          <div className="mt-2 inline-block px-2 py-1 bg-red-900/30 border border-red-800/50 rounded text-[10px] text-red-300">
+                            반려: {m.rejectReason.substring(0, 60)}
+                          </div>
+                        )}
+                        {m.status === 'published' && m.approvedBy && (
+                          <div className="mt-2 inline-block px-2 py-1 bg-green-900/30 border border-green-800/50 rounded text-[10px] text-green-300">
+                            ✅ {m.approvedBy} 승인{m.approvedAt && ` (${new Date(m.approvedAt).toLocaleDateString('ko-KR')})`}
+                            {m.signature && ` · ${m.signature}`}
+                          </div>
+                        )}
                       </div>
-                      {m.domain && <p className="text-xs text-brand-accent mb-1">{m.domain} {m.area ? `> ${m.area}` : ''}</p>}
-                      <p className="text-sm text-text-secondary line-clamp-2">{m.content.substring(0, 150)}...</p>
-                      <div className="flex gap-4 mt-2 text-xs text-text-secondary">
-                        <span>v{m.version}</span>
-                        <span>수정: {new Date(m.updatedAt).toLocaleDateString('ko-KR')}</span>
+                      <div className="flex gap-2 shrink-0 ml-4">
+                        {m.status === 'draft' && (
+                          <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-blue] border-[--accent-blue]/30 hover:bg-[--accent-blue]/10" onClick={async () => {
+                            await fetch('/api/manual', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: m.id, status: 'submitted' }) });
+                            loadManuals();
+                          }}>검토 요청</Button>
+                        )}
+                        {(m.status === 'draft' || m.status === 'rejected') && (
+                          <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={() => handleEdit(m)}>수정</Button>
+                        )}
+                        {(m.status === 'published' || m.status === 'submitted') && (
+                          <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={() => handleEdit(m)}>보기</Button>
+                        )}
+                        {m.status === 'draft' && (
+                          <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-red] border-[--accent-red]/30 hover:bg-[--accent-red]/10" onClick={() => handleDelete(m.id)}>삭제</Button>
+                        )}
                       </div>
                     </div>
-                    <div className="flex gap-2 shrink-0 ml-4">
-                      {m.status === 'draft' && (
-                        <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-blue] border-[--accent-blue]/30 hover:bg-[--accent-blue]/10" onClick={async () => {
-                          await fetch('/api/manual', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: m.id, status: 'submitted' }) });
-                          loadManuals();
-                        }}>검토 요청</Button>
-                      )}
-                      <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={() => handleEdit(m)}>수정</Button>
-                      <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-red] border-[--accent-red]/30 hover:bg-[--accent-red]/10" onClick={() => handleDelete(m.id)}>삭제</Button>
-                    </div>
-                  </div>
-                </Card>
-              ))}
+                  </Card>
+                );
+              })}
             </div>
           ) : (
             <Card className="text-center py-12">

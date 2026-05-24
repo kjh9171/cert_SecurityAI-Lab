@@ -16,7 +16,13 @@ interface ManualDetail {
   version: string;
   createdAt: string;
   updatedAt: string;
+  submittedAt: string | null;
+  approvedBy: string | null;
+  approvedAt: string | null;
+  signature: string | null;
+  rejectReason: string | null;
   user: { name: string | null; email: string | null; company: string | null };
+  approver: { name: string | null; email: string | null } | null;
 }
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
@@ -141,8 +147,17 @@ export default function ReviewIsmsSpec() {
 
               <div className="flex items-center gap-4 text-xs text-slate-400 border-t border-slate-800 pt-3">
                 <span>작성자: {manual.user.name || manual.user.email}</span>
-                <span>제출일: {new Date(manual.createdAt).toLocaleDateString('ko-KR')}</span>
+                <span>작성일: {new Date(manual.createdAt).toLocaleDateString('ko-KR')}</span>
+                {manual.submittedAt && (
+                  <span>검토요청: {new Date(manual.submittedAt).toLocaleDateString('ko-KR')}</span>
+                )}
               </div>
+              {manual.rejectReason && manual.status === 'draft' && (
+                <div className="mt-2 p-2 bg-red-900/20 border border-red-800/50 rounded-lg">
+                  <p className="text-[10px] font-bold text-red-400 uppercase mb-1">반려 사유</p>
+                  <p className="text-xs text-red-300">{manual.rejectReason}</p>
+                </div>
+              )}
 
               <div className="border-t border-slate-800 pt-4">
                 <h3 className="text-sm font-bold text-white mb-3">명세서 내용</h3>
@@ -228,8 +243,28 @@ export default function ReviewIsmsSpec() {
             )}
 
             {manual.status === 'published' && (
-              <div className="p-3 bg-green-900/30 border border-green-700/50 rounded-lg text-center">
-                <p className="text-sm text-green-400 font-bold">✅ 승인 완료</p>
+              <div className="space-y-3">
+                <div className="p-3 bg-green-900/30 border border-green-700/50 rounded-lg text-center">
+                  <p className="text-sm text-green-400 font-bold">✅ 승인 완료</p>
+                </div>
+                <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-3 space-y-2 text-xs">
+                  <p className="text-slate-400">
+                    <span className="text-slate-500">승인자:</span>{' '}
+                    <span className="text-white">{manual.approvedBy || manual.approver?.name || '-'}</span>
+                  </p>
+                  {manual.approvedAt && (
+                    <p className="text-slate-400">
+                      <span className="text-slate-500">승인일:</span>{' '}
+                      <span className="text-white">{new Date(manual.approvedAt).toLocaleDateString('ko-KR')}</span>
+                    </p>
+                  )}
+                  {manual.signature && (
+                    <p className="text-slate-400">
+                      <span className="text-slate-500">서명:</span>{' '}
+                      <span className="text-cyan-400 font-bold">{manual.signature}</span>
+                    </p>
+                  )}
+                </div>
               </div>
             )}
 
