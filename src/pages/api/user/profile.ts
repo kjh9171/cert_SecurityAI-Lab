@@ -17,19 +17,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(401).json({ message: 'Unauthenticated' });
   }
 
-  const user = await prisma.user.findUnique({
-    where: { email: session.user.email as string },
-    select: { id: true, email: true, planType: true, department: true },
-  });
+    const user = await prisma.user.findUnique({
+      where: { email: session.user.email as string },
+      select: { id: true, email: true, plan: true },
+    });
 
-  if (!user) {
-    return res.status(404).json({ message: 'User not found' });
-  }
+   if (!user) {
+     return res.status(404).json({ message: 'User not found' });
+   }
 
-  return res.status(200).json({
-    id: user.id,
-    email: user.email,
-    planType: user.planType,
-    department: user.department,
-  });
+    return res.status(200).json({
+      id: user.id,
+      email: user.email,
+      plan: user.plan,
+    });
 }

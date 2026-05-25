@@ -22,8 +22,8 @@ export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
 
-  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
-   if (user?.planType === 'FREE') {
+   const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+    if (user?.plan === 'FREE') {
     const count = await prisma.asset.count({ where: { userId: session.user.id } });
     if (count >= 1) {
       return NextResponse.json({ message: 'Free 플랜은 자산 1개까지 등록 가능합니다. 업그레이드하세요.' }, { status: 403 });

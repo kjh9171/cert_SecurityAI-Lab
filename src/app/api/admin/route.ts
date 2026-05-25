@@ -22,24 +22,24 @@ export async function GET(req: Request) {
       },
     },
   });
-    const freeUsers = await prisma.user.count({
-      where: {
-        planType: 'FREE',
-        NOT: { email: { startsWith: 'guest_' } },
-      },
-    });
-    const proUsers = await prisma.user.count({
-      where: {
-        planType: 'PRO',
-        NOT: { email: { startsWith: 'guest_' } },
-      },
-    });
-    const enterpriseUsers = await prisma.user.count({
-      where: {
-        planType: 'ENTERPRISE',
-        NOT: { email: { startsWith: 'guest_' } },
-      },
-    });
+     const freeUsers = await prisma.user.count({
+       where: {
+         plan: 'FREE',
+         NOT: { email: { startsWith: 'guest_' } },
+       },
+     });
+     const proUsers = await prisma.user.count({
+       where: {
+         plan: 'PRO',
+         NOT: { email: { startsWith: 'guest_' } },
+       },
+     });
+     const enterpriseUsers = await prisma.user.count({
+       where: {
+         plan: 'ENTERPRISE',
+         NOT: { email: { startsWith: 'guest_' } },
+       },
+     });
   const totalScans = await prisma.scanUpload.count();
   const totalChecklists = await prisma.checklistAnswer.count();
   const totalGapAnalyses = await prisma.gapAnalysis.count();
@@ -68,17 +68,17 @@ export async function GET(req: Request) {
          },
        },
        orderBy: { createdAt: 'desc' },
-       select: {
-         id: true,
-         name: true,
-         email: true,
-         role: true,
-         planType: true,
-         company: true,
-         phone: true,
-         createdAt: true,
-         updatedAt: true,
-       },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          plan: true,
+          company: true,
+          phone: true,
+          createdAt: true,
+          updatedAt: true,
+        },
      });
 
    } else if (tab === 'scans') {
@@ -217,16 +217,16 @@ export async function PATCH(req: Request) {
        data: { password: hashedPassword, mustChangePassword: true }
      });
      
-     return NextResponse.json({ 
-       message: '비밀번호가 성공적으로 초기화되었습니다. 다음 로그인 시 비밀번호를 변경해야 합니다.',
-       user: { 
-         id: user.id, 
-         email: user.email, 
-         name: user.name,
-         role: user.role,
-          planType: user.planType,
-       }
-     });
+      return NextResponse.json({ 
+        message: '비밀번호가 성공적으로 초기화되었습니다. 다음 로그인 시 비밀번호를 변경해야 합니다.',
+        user: { 
+          id: user.id, 
+          email: user.email, 
+          name: user.name,
+          role: user.role,
+           plan: user.plan,
+        }
+      });
    }
 
   if (action === 'updateInquiry') {
@@ -343,10 +343,10 @@ export async function PATCH(req: Request) {
   if (action === 'updateUserPlan') {
     const { userId: planUserId, plan } = body;
     if (!planUserId || !plan) return NextResponse.json({ message: '사용자 ID와 플랜 필요' }, { status: 400 });
-     const user = await prisma.user.update({
-       where: { id: planUserId },
-       data: { planType: plan },
-     });
+      const user = await prisma.user.update({
+        where: { id: planUserId },
+        data: { plan: plan },
+      });
     return NextResponse.json({ user });
   }
 

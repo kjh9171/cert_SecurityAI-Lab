@@ -1,10 +1,10 @@
 export interface User {
     id: string; // UUID
     email: string;
-    passwordHash: string;
-    planType: 'Basic' | 'Premium' | 'Enterprise';
-    department: string; // 신규 추가된 속성
-    isActive: boolean;
+    password: string | null;
+    plan: 'FREE' | 'PRO' | 'ENTERPRISE';
+    department: string;
+    phone: string | null;
 }
 
 // 또는 ORM 스키마 파일의 경우:

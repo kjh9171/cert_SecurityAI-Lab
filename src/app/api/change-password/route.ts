@@ -27,16 +27,16 @@ export async function PUT(req: Request) {
       },
     });
 
-    return NextResponse.json({ 
-      message: '비밀번호가 성공적으로 변경되었습니다.',
-       user: { 
-         id: user.id, 
-         email: user.email, 
-         name: user.name,
-         role: user.role,
-         planType: user.planType
-       }
-    });
+     return NextResponse.json({ 
+       message: '비밀번호가 성공적으로 변경되었습니다.',
+        user: { 
+          id: user.id, 
+          email: user.email, 
+          name: user.name,
+          role: user.role,
+          plan: user.plan
+        }
+     });
   } catch (error) {
     console.error('[Change Password Error]', error);
     return NextResponse.json({ message: '서버 오류가 발생했습니다.' }, { status: 500 });

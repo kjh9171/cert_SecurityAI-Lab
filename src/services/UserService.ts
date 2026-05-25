@@ -41,7 +41,7 @@ export class UserService {
         }
 
         // 2. 속성 매핑 및 필터링 (Mapping & Filtering)
-        const allowedFields: Array<keyof User> = ['department', 'planType']; // Whitelist fields
+         const allowedFields: Array<keyof User> = ['company', 'phone', 'plan']; // Whitelist fields
         const sensitiveFields: Set<string> = new Set(['passwordHash']); // Blacklist fields
 
         let filteredPayload: Partial<User> = {};

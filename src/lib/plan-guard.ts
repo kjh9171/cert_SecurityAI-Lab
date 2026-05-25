@@ -27,16 +27,16 @@ export async function requirePlan(minPlan: PlanLevel) {
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { planType: true },
-  });
-  if (!user || !meetsPlan(user.planType, minPlan)) {
-    return NextResponse.json(
-      { message: `${minPlan === 'PRO' ? 'Pro' : 'Enterprise'} 플랜에서만 이용 가능한 기능입니다.` },
-      { status: 403 }
-    );
-  }
+   const user = await prisma.user.findUnique({
+     where: { id: session.user.id },
+     select: { plan: true },
+   });
+   if (!user || !meetsPlan(user.plan, minPlan)) {
+     return NextResponse.json(
+       { message: `${minPlan === 'PRO' ? 'Pro' : 'Enterprise'} 플랜에서만 이용 가능한 기능입니다.` },
+       { status: 403 }
+     );
+   }
   return null; // allowed
 }
 
@@ -44,27 +44,27 @@ export async function requirePlan(minPlan: PlanLevel) {
  * Get the user's current plan and usage limits
  */
 export async function getUserLimits(userId: string) {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-     select: { planType: true, id: true },
-  });
+   const user = await prisma.user.findUnique({
+     where: { id: userId },
+      select: { plan: true },
+   });
 
   if (!user) return null;
 
-     const isFree = user.planType === 'FREE';
+      const isFree = user.plan === 'FREE';
 
-  return {
-     plan: user.planType,
-    maxAssets: isFree ? 1 : Infinity,
-    maxDiagnostics: isFree ? 1 : Infinity,
-     maxTeamMembers: user.planType === 'FREE' ? 0 : user.planType === 'PRO' ? 3 : Infinity,
+   return {
+      plan: user.plan,
+     maxAssets: isFree ? 1 : Infinity,
+     maxDiagnostics: isFree ? 1 : Infinity,
+      maxTeamMembers: user.plan === 'FREE' ? 0 : user.plan === 'PRO' ? 3 : Infinity,
     canPdfReport: !isFree,
     canGapAnalysis: !isFree,
     canOperationManual: !isFree,
-     canWhitelabel: user.planType === 'ENTERPRISE',
+     canWhitelabel: user.plan === 'ENTERPRISE',
     canScheduledDiagnostics: !isFree,
-     canConsulting: user.planType === 'ENTERPRISE',
-  };
+     canConsulting: user.plan === 'ENTERPRISE',
+   };
 }
 
 /**
@@ -73,10 +73,10 @@ export async function getUserLimits(userId: string) {
 export async function checkAssetLimit(userId: string): Promise<{ allowed: boolean; reason?: string }> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-     select: { planType: true },
+      select: { plan: true },
   });
-  if (!user) return { allowed: false, reason: 'USER_NOT_FOUND' };
-   if (user.planType !== 'FREE') return { allowed: true };
+   if (!user) return { allowed: false, reason: 'USER_NOT_FOUND' };
+    if (user.plan !== 'FREE') return { allowed: true };
 
   const count = await prisma.asset.count({ where: { userId } });
   if (count >= 1) return { allowed: false, reason: 'FREE_ASSET_LIMIT' };
@@ -87,12 +87,12 @@ export async function checkAssetLimit(userId: string): Promise<{ allowed: boolea
  * Check if user can start a new diagnostic
  */
 export async function checkDiagnosticLimit(userId: string): Promise<{ allowed: boolean; reason?: string }> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-     select: { planType: true },
-  });
-  if (!user) return { allowed: false, reason: 'USER_NOT_FOUND' };
-   if (user.planType !== 'FREE') return { allowed: true };
+   const user = await prisma.user.findUnique({
+     where: { id: userId },
+      select: { plan: true },
+   });
+   if (!user) return { allowed: false, reason: 'USER_NOT_FOUND' };
+    if (user.plan !== 'FREE') return { allowed: true };
 
   const count = await prisma.scanUpload.count({ where: { userId } });
   if (count >= 1) return { allowed: false, reason: 'FREE_DIAGNOSTIC_LIMIT' };
@@ -103,10 +103,10 @@ export async function checkDiagnosticLimit(userId: string): Promise<{ allowed: b
  * Get current usage stats for the dashboard
  */
 export async function getUsageStats(userId: string) {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-     select: { planType: true },
-  });
+   const user = await prisma.user.findUnique({
+     where: { id: userId },
+      select: { plan: true },
+   });
   if (!user) return null;
 
   const assetCount = await prisma.asset.count({ where: { userId } });
@@ -114,9 +114,9 @@ export async function getUsageStats(userId: string) {
 
   const limits = await getUserLimits(userId);
 
-     return {
-      planType: user.planType,
-     assets: { used: assetCount, max: limits?.maxAssets ?? 1 },
-     diagnostics: { used: diagnosticCount, max: limits?.maxDiagnostics ?? 1 },
-   };
+      return {
+       plan: user.plan,
+      assets: { used: assetCount, max: limits?.maxAssets ?? 1 },
+      diagnostics: { used: diagnosticCount, max: limits?.maxDiagnostics ?? 1 },
+    };
 }
