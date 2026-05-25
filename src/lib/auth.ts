@@ -45,13 +45,14 @@ export const authOptions: NextAuthOptions = {
     maxAge: 60 * 60, // 1 hour
   },
   callbacks: {
-    // JWT에 role, plan 저장
+    // JWT에 role, plan, canInitiateIsmsReview 저장
     async jwt({ token, user }) {
       if (user) {
-        const u = user as User & { role: string; plan: string };
+        const u = user as User & { role: string; plan: string; canInitiateIsmsReview?: boolean };
         token.id = u.id;
         token.role = u.role;
         token.plan = u.plan;
+        token.canInitiateIsmsReview = u.canInitiateIsmsReview ?? false;
       }
       return token;
     },
@@ -61,6 +62,7 @@ export const authOptions: NextAuthOptions = {
         session.user.id = token.id as string;
         session.user.role = token.role as string;
         session.user.plan = token.plan as string;
+        session.user.canInitiateIsmsReview = token.canInitiateIsmsReview as boolean;
       }
       return session;
     },
