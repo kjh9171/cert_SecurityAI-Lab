@@ -19,9 +19,12 @@ export default function NoticePopup() {
 
   useEffect(() => {
     fetch('/api/notices')
-      .then(res => res.json())
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then(data => setNotices(data.notices || []))
-      .catch(console.error);
+      .catch(() => setNotices([]));
   }, []);
 
   useEffect(() => {

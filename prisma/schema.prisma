@@ -554,6 +554,23 @@ model Subscription {
   @@map("subscriptions")
 }
 
+model GapAnalysisResult {
+  id             String   @id @default(cuid())
+  userId         String
+  diagnosticId   String?
+  totalControls  Int      @default(80)
+  compliantCount Int      @default(0)
+  partialCount   Int      @default(0)
+  gapCount       Int      @default(0)
+  overallScore   Float    @default(0)
+  categoryScores String?  @db.Text  // JSON: { "domain_name": score, ... }
+  controlResults String?  @db.Text  // JSON: { "control_id": { status, score, vulns }, ... }
+  createdAt      DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
 model ActivityLog {
   id        String   @id @default(cuid())
   userId    String

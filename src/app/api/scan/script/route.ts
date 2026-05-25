@@ -6,12 +6,16 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 
 const SCRIPT_MAP: Record<string, { file: string; contentType: string }> = {
+  // Legacy scripts (scripts/ directory)
   SERVER: { file: 'secuaudit-server.sh', contentType: 'text/x-sh' },
   NETWORK: { file: 'secuaudit-network.sh', contentType: 'text/x-sh' },
   DATABASE: { file: 'secuaudit-database.sh', contentType: 'text/x-sh' },
   WEB: { file: 'secuaudit-web.sh', contentType: 'text/x-sh' },
   CLOUD: { file: 'secuaudit-cloud.sh', contentType: 'text/x-sh' },
   ENDPOINT: { file: 'secuaudit-endpoint.sh', contentType: 'text/x-sh' },
+  // New KISA-compliant scripts (public/scripts/ directory)
+  LINUX: { file: 'secuaudit_linux_v2.sh', contentType: 'text/x-sh' },
+  WINDOWS: { file: 'secuaudit_windows_v2.ps1', contentType: 'text/x-powershell' },
 };
 
 export async function GET(req: Request) {
@@ -24,7 +28,11 @@ export async function GET(req: Request) {
   const type = searchParams.get('type') || 'SERVER';
 
   const scriptInfo = SCRIPT_MAP[type] || SCRIPT_MAP.SERVER;
-  const scriptPath = join(process.cwd(), 'scripts', scriptInfo.file);
+
+  // New KISA scripts are in public/scripts/, legacy scripts are in scripts/
+  const isNewScript = type === 'LINUX' || type === 'WINDOWS';
+  const scriptDir = isNewScript ? 'public/scripts' : 'scripts';
+  const scriptPath = join(process.cwd(), scriptDir, scriptInfo.file);
 
   try {
     const scriptContent = readFileSync(scriptPath, 'utf-8');

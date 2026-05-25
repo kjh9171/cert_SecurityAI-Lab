@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { signIn } from 'next-auth/react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import Link from 'next/link';
@@ -65,7 +66,16 @@ export default function Register() {
       });
 
       if (res.ok) {
-        router.push('/auth/login?registered=true');
+        const signInResult = await signIn('credentials', {
+          redirect: false,
+          email,
+          password,
+        });
+        if (signInResult?.ok) {
+          router.push('/dashboard');
+        } else {
+          router.push('/auth/login?registered=true');
+        }
       } else {
         const data = await res.json();
         setError(data.message || '회원가입에 실패했습니다.');
@@ -161,6 +171,7 @@ export default function Register() {
                 placeholder="8자 이상 입력"
                 minLength={8}
                 required
+                autoComplete="new-password"
               />
               <PasswordStrengthBar password={password} />
             </div>

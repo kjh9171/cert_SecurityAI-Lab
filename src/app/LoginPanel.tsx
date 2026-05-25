@@ -68,6 +68,7 @@ function LoginFormInner() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="example@company.com"
             required
+            autoComplete="email"
           />
         </div>
 
@@ -85,6 +86,7 @@ function LoginFormInner() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="비밀번호 입력"
               required
+              autoComplete="current-password"
             />
             <button
               type="button"

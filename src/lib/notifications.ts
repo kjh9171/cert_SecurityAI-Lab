@@ -97,3 +97,26 @@ export async function markAllAsRead(userId: string) {
     data: { isRead: true },
   });
 }
+
+export async function notifyGapDetected(userId: string, controlCode: string, controlTitle: string, vulnCount: number) {
+  return createNotification({
+    userId,
+    type: 'system',
+    title: '📊 갭분석 결과',
+    message: `${controlCode} ${controlTitle} 항목에서 ${vulnCount}건의 취약점이 발견되었습니다. 운영명세서를 작성해주세요.`,
+    link: `/dashboard/isms-specs/${controlCode}/edit`,
+  });
+}
+
+export async function notifySpecSubmittedToAdmin(userId: string, userName: string, controlCode: string, controlTitle: string) {
+  const admins = await prisma.user.findMany({ where: { role: 'ADMIN' }, select: { id: true } });
+  for (const admin of admins) {
+    await createNotification({
+      userId: admin.id,
+      type: 'spec_submitted',
+      title: '📋 운영명세서 검토 요청',
+      message: `${userName}님이 ${controlCode} ${controlTitle} 항목의 검토를 요청했습니다.`,
+      link: `/admin/isms-specs`,
+    });
+  }
+}

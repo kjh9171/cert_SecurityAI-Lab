@@ -113,6 +113,160 @@ function basicAnalyze(fileContent: string): AIAnalysisResult {
 /**
  * Generate scan/report data from security checklist evaluation results.
  */
+/**
+ * Generate an ISMS Spec draft using Gemini AI based on control info and linked vulnerabilities.
+ */
+export async function generateISMSDraft(params: {
+  controlCode: string;
+  controlTitle: string;
+  controlObjective: string;
+  controlRequirement: string;
+  relatedVulns: Array<{ checkId: string; title: string; result: string; severity: string }>;
+}): Promise<{
+  complianceStatus: string;
+  situationDraft: string;
+  evidenceSuggestion: string;
+  improvementPlanDraft: string;
+}> {
+  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    try {
+      const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+
+      const vulnContext = params.relatedVulns.length > 0
+        ? params.relatedVulns.map(v => `[${v.checkId}] ${v.title} (${v.result}/${v.severity})`).join('\n')
+        : '관련 취약점 없음 (신규 작성)';
+
+      const prompt = `당신은 ISMS-P 인증 컨설턴트입니다.
+주어진 ISMS-P 인증기준 항목 정보와 연관 취약점 진단 결과를 바탕으로 운영명세서(구현 및 운영현황 기술서)의 초안을 작성하세요.
+
+## ISMS-P 항목 정보
+- 항목 코드: ${params.controlCode}
+- 항목명: ${params.controlTitle}
+- 통제목적: ${params.controlObjective}
+- 요구사항: ${params.controlRequirement}
+
+## 연관 취약점 진단 결과
+${vulnContext}
+
+## 작성 원칙
+1. 현재 이행 현황을 객관적으로 기술 (과장 없이)
+2. 취약점 진단에서 발견된 미흡 사항을 솔직하게 포함
+3. 개선 계획은 구체적이고 실현 가능하게 작성
+4. 인증기준의 요구사항 대비 현재 수준을 명확히 표현
+5. 500자 내외로 간결하게 작성
+
+Return ONLY valid JSON (no markdown, no code fences):
+{
+  "compliance_status": "compliant|partial|non_compliant",
+  "situation_draft": "운영현황 초안 본문 (한국어)",
+  "evidence_suggestion": "추천 증적 자료 목록 (쉼표로 구분)",
+  "improvement_plan_draft": "개선 계획 초안 (한국어)"
+}`;
+
+      const result = await model.generateContent(prompt);
+      const text = result.response.text();
+      const cleaned = text.replace(/```json\s*/gi, '').replace(/```\s*$/g, '').trim();
+      const parsed = JSON.parse(cleaned);
+
+      return {
+        complianceStatus: parsed.compliance_status || 'non_compliant',
+        situationDraft: parsed.situation_draft || '',
+        evidenceSuggestion: parsed.evidence_suggestion || '',
+        improvementPlanDraft: parsed.improvement_plan_draft || '',
+      };
+    } catch (e) {
+      console.error('Gemini ISMS draft generation failed:', e);
+    }
+  }
+
+  // Fallback draft
+  const hasVulns = params.relatedVulns.length > 0;
+  return {
+    complianceStatus: hasVulns ? 'partial' : 'non_compliant',
+    situationDraft: `[${params.controlCode}] ${params.controlTitle} 항목의 운영현황입니다.\n\n현재 ${hasVulns ? '일부 취약점이 발견되어 개선이 필요한 상태' : '보안 조치가 검토 중인 상태'}입니다.\n${params.controlObjective}을(를) 달성하기 위한 구체적인 이행 방안을 수립하여 적용할 예정입니다.`,
+    evidenceSuggestion: '보안 정책 문서, 시스템 설정 파일, 로그 기록',
+    improvementPlanDraft: hasVulns
+      ? `발견된 취약점 ${params.relatedVulns.length}건에 대한 조치 계획을 수립하여 이행합니다. 각 취약점별 담당자와 완료 일정을 지정하여 관리합니다.`
+      : `항목 요구사항 충족을 위한 보안 대책을 수립하고 이행합니다.`,
+  };
+}
+
+/**
+ * Generate a full evaluation draft including compliance assessment and improvement plan.
+ * Used by /api/evaluations/ai-draft.
+ */
+export async function generateEvaluationDraft(params: {
+  diagnostic?: Record<string, unknown>;
+  spec?: Record<string, unknown>;
+}): Promise<{
+  title: string;
+  overallScore: number;
+  summary: string;
+  strengths: string[];
+  weaknesses: string[];
+  improvementPlan: string;
+  severityBreakdown: { critical: number; high: number; medium: number; low: number };
+}> {
+  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    try {
+      const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+
+      const prompt = `당신은 ISMS-P 인증 심사 평가관입니다.
+진단 결과와 ISMS-P 항목 정보를 바탕으로 평가 보고서 초안을 작성하세요.
+
+## 진단 정보
+${JSON.stringify(params.diagnostic || {}, null, 2).slice(0, 5000)}
+
+## ISMS-P 항목 정보
+${JSON.stringify(params.spec || {}, null, 2).slice(0, 3000)}
+
+Return ONLY valid JSON (no markdown, no code fences):
+{
+  "title": "보안 진단 평가 보고서",
+  "overall_score": <0-100>,
+  "summary": "전체 평가 요약 (한국어 3-5문장)",
+  "strengths": ["강점1", "강점2", "강점3"],
+  "weaknesses": ["약점1", "약점2", "약점3"],
+  "improvement_plan": "종합 개선 계획 (한국어 500자 내외)",
+  "severity_breakdown": {
+    "critical": <number>,
+    "high": <number>,
+    "medium": <number>,
+    "low": <number>
+  }
+}`;
+
+      const result = await model.generateContent(prompt);
+      const text = result.response.text();
+      const cleaned = text.replace(/```json\s*/gi, '').replace(/```\s*$/g, '').trim();
+      const parsed = JSON.parse(cleaned);
+
+      return {
+        title: parsed.title || '보안 진단 평가 보고서',
+        overallScore: parsed.overall_score || 0,
+        summary: parsed.summary || '',
+        strengths: parsed.strengths || [],
+        weaknesses: parsed.weaknesses || [],
+        improvementPlan: parsed.improvement_plan || '',
+        severityBreakdown: parsed.severity_breakdown || { critical: 0, high: 0, medium: 0, low: 0 },
+      };
+    } catch (e) {
+      console.error('Gemini evaluation draft failed:', e);
+    }
+  }
+
+  // Fallback
+  return {
+    title: '보안 진단 평가 보고서',
+    overallScore: 50,
+    summary: '진단 결과를 분석한 평가 보고서입니다.',
+    strengths: [],
+    weaknesses: ['구체적인 진단 데이터가 없습니다.'],
+    improvementPlan: '보안 진단을 먼저 수행한 후 평가를 다시 생성해주세요.',
+    severityBreakdown: { critical: 0, high: 0, medium: 0, low: 0 },
+  };
+}
+
 export function analyzeChecklistResults(
   items: Array<{
     order: number;

@@ -56,6 +56,8 @@ export default function ISMSSpecForm() {
   const [saveMessage, setSaveMessage] = useState('');
   const [showVersionHistory, setShowVersionHistory] = useState(false);
   const [versions, setVersions] = useState<ISMSSpecData[]>([]);
+  const [evidenceUploading, setEvidenceUploading] = useState(false);
+  const [evidenceFiles, setEvidenceFiles] = useState<string[]>([]);
 
   const control = CONTROL_ITEMS_101.find(c => c.code === controlId);
 
@@ -73,6 +75,20 @@ export default function ISMSSpecForm() {
     improvementDueDate: '',
     evidenceFiles: '',
   });
+
+  // Parse evidence files from spec data
+  useEffect(() => {
+    if (spec?.evidenceFiles) {
+      try {
+        const parsed = JSON.parse(spec.evidenceFiles);
+        setEvidenceFiles(Array.isArray(parsed) ? parsed : []);
+      } catch {
+        setEvidenceFiles(spec.evidenceFiles ? [spec.evidenceFiles] : []);
+      }
+    } else {
+      setEvidenceFiles([]);
+    }
+  }, [spec?.evidenceFiles]);
 
   useEffect(() => {
     if (spec) {
@@ -128,7 +144,7 @@ export default function ISMSSpecForm() {
           nextReviewDate: form.nextReviewDate || null,
           improvementPlan: form.improvementPlan || null,
           improvementDueDate: form.improvementDueDate || null,
-          evidenceFiles: form.evidenceFiles || null,
+          evidenceFiles: evidenceFiles.length > 0 ? JSON.stringify(evidenceFiles) : null,
         }),
       });
       if (res.ok) {
@@ -140,6 +156,70 @@ export default function ISMSSpecForm() {
       }
     } catch { setSaveMessage('오류 발생'); }
     setSaving(false);
+  };
+
+  const handleEvidenceUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !spec?.id) return;
+
+    setEvidenceUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('type', 'isms');
+      formData.append('recordId', spec.id);
+
+      const res = await fetch('/api/upload/evidence', { method: 'POST', body: formData });
+      if (!res.ok) {
+        const err = await res.json();
+        alert(err.error || '업로드 실패');
+        return;
+      }
+      const data = await res.json();
+      const newFiles = [...evidenceFiles, data.metadata.url];
+      setEvidenceFiles(newFiles);
+      // Save to backend
+      await fetch('/api/ismsspec', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: spec.id, evidenceFiles: JSON.stringify(newFiles) }),
+      });
+      setSaveMessage('파일 업로드 완료');
+    } catch {
+      setSaveMessage('파일 업로드 실패');
+    }
+    setEvidenceUploading(false);
+    // Reset input
+    e.target.value = '';
+  };
+
+  const handleEvidenceDelete = async (fileUrl: string) => {
+    if (!spec?.id) return;
+    try {
+      const res = await fetch(`/api/upload/evidence?url=${encodeURIComponent(fileUrl)}`, { method: 'DELETE' });
+      if (!res.ok) {
+        alert('파일 삭제 실패');
+        return;
+      }
+      const newFiles = evidenceFiles.filter(f => f !== fileUrl);
+      setEvidenceFiles(newFiles);
+      await fetch('/api/ismsspec', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: spec.id, evidenceFiles: JSON.stringify(newFiles) }),
+      });
+      setSaveMessage('파일 삭제 완료');
+    } catch {
+      setSaveMessage('파일 삭제 실패');
+    }
+  };
+
+  const getFileIcon = (url: string) => {
+    if (url.endsWith('.pdf')) return '📄';
+    if (url.endsWith('.docx')) return '📝';
+    if (url.endsWith('.xlsx')) return '📊';
+    if (url.endsWith('.png') || url.endsWith('.jpg') || url.endsWith('.jpeg')) return '🖼️';
+    return '📎';
   };
 
   const handleCreateManual = async () => {
@@ -341,6 +421,64 @@ export default function ISMSSpecForm() {
           </Card>
         </div>
       </div>
+
+      {/* Evidence Files */}
+      <Card>
+        <h3 className="font-bold text-text-primary mb-4">증적 파일 첨부</h3>
+        <p className="text-xs text-text-secondary mb-3">
+          지원 형식: PDF, DOCX, XLSX, PNG, JPG (최대 10MB/파일)
+        </p>
+
+        {/* Upload area */}
+        <label className={`flex flex-col items-center justify-center w-full h-28 border-2 border-dashed rounded-lg cursor-pointer
+          ${evidenceUploading ? 'border-brand-accent/50 bg-brand-accent/5' : 'border-[--border-default] bg-[--bg-elevated] hover:border-brand-accent/50 hover:bg-brand-accent/5'}
+          transition-colors`}>
+          <div className="flex flex-col items-center justify-center pt-4 pb-4">
+            {evidenceUploading ? (
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 border-2 border-brand-accent border-t-transparent rounded-full animate-spin" />
+                <span className="text-sm text-text-secondary">업로드 중...</span>
+              </div>
+            ) : (
+              <>
+                <svg className="w-8 h-8 mb-2 text-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+                <span className="text-sm text-text-secondary">파일을 드래그하거나 클릭하여 업로드</span>
+              </>
+            )}
+          </div>
+          <input type="file" className="hidden" accept=".pdf,.docx,.xlsx,.png,.jpg,.jpeg" onChange={handleEvidenceUpload} disabled={evidenceUploading || !spec?.id} />
+        </label>
+
+        {/* File list */}
+        {evidenceFiles.length > 0 && (
+          <div className="mt-4 space-y-2">
+            <p className="text-xs font-bold text-text-secondary">첨부된 파일 ({evidenceFiles.length}개)</p>
+            {evidenceFiles.map((fileUrl, idx) => {
+              const fileName = decodeURIComponent(fileUrl.split('/').pop() || fileUrl);
+              return (
+                <div key={idx} className="flex items-center justify-between px-3 py-2 bg-[--bg-elevated] rounded-lg border border-[--border-default]">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-base flex-shrink-0">{getFileIcon(fileName)}</span>
+                    <span className="text-sm text-text-primary truncate">{fileName.replace(/^\d+-/, '')}</span>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <a href={fileUrl} target="_blank" rel="noopener noreferrer"
+                      className="px-2 py-1 text-xs text-brand-accent hover:bg-brand-accent/10 rounded transition-colors">
+                      미리보기
+                    </a>
+                    <button onClick={() => handleEvidenceDelete(fileUrl)}
+                      className="px-2 py-1 text-xs text-red-400 hover:bg-red-900/20 rounded transition-colors">
+                      삭제
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </Card>
 
       {/* Actions */}
       <div className="flex items-center justify-between">
