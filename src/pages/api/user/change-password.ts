@@ -17,18 +17,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   try {
     const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user || !user.passwordHash) {
+    if (!user || !user.password) {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    const isMatch = await bcrypt.compare(currentPassword, user.passwordHash);
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
     if (!isMatch) {
       return res.status(401).json({ message: 'Current password is incorrect' });
     }
 
     const saltRounds = 12;
     const newHash = await bcrypt.hash(newPassword, saltRounds);
-    await prisma.user.update({ where: { id: userId }, data: { passwordHash: newHash } });
+    await prisma.user.update({ where: { id: userId }, data: { password: newHash } });
 
     return res.status(200).json({ message: 'Password updated successfully' });
   } catch (err: any) {

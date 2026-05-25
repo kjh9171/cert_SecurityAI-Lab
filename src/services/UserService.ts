@@ -1,7 +1,6 @@
 // src/services/UserService.ts
 
 import { PrismaClient, User } from '@prisma/client';
-import { PartialUserPayload } from '../types/user-payload'; // Assuming a type definition for partial user updates
 
 /**
  * Custom Error class for validation failures in the service layer.
@@ -50,18 +49,23 @@ export class UserService {
             const fieldKey = key as keyof User;
             const value = attributesPayload[fieldKey];
 
-            // Check 1: Is the field whitelisted?
-            if (!allowedFields.includes(fieldKey)) {
-                console.warn(`Attempted to update unauthorized field: ${key}`);
-                continue; // Skip unknown/unauthorized fields
-            }
+             // Check 1: Is the field whitelisted?
+             if (!allowedFields.includes(fieldKey)) {
+                 console.warn(`Attempted to update unauthorized field: ${key}`);
+                 continue; // Skip unknown/unauthorized fields
+             }
 
-            // Check 2: Is the field explicitly blacklisted (sensitive)?
-            if (sensitiveFields.has(fieldKey)) {
-                throw new ValidationException(`Cannot update sensitive field: ${key}.`);
-            }
+             // Check 2: Is the field explicitly blacklisted (sensitive)?
+             if (sensitiveFields.has(fieldKey)) {
+                 throw new ValidationException(`Cannot update sensitive field: ${key}.`);
+             }
 
-            filteredPayload[fieldKey] = value;
+             // Skip undefined values to avoid assigning undefined to DB columns
+             if (value === undefined || value === null) {
+                 continue;
+             }
+
+              filteredPayload[fieldKey] = value as any;
         }
 
         if (Object.keys(filteredPayload).length === 0) {
@@ -79,18 +83,10 @@ export class UserService {
                 }
 
                 // Perform the update within the transaction context (tx)
-                const updatedRecord = await tx.user.update({
-                    where: { id: userId },
-                    data: filteredPayload,
-                    select: { // Select all fields to return the full object
-                        id: true, 
-                        email: true, 
-                        passwordHash: true, 
-                        planType: true, 
-                        department: true, 
-                        isActive: true 
-                    }
-                });
+                 const updatedRecord = await tx.user.update({
+                     where: { id: userId },
+                     data: filteredPayload,
+                 });
 
                 return updatedRecord;
             });

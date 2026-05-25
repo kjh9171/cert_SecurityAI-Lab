@@ -20,7 +20,7 @@ async function main() {
       email,
       password: hashedPassword,
       role: 'ADMIN',
-      plan: 'ENTERPRISE',
+       planType: 'ENTERPRISE',
     },
   });
 

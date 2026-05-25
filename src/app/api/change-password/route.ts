@@ -29,13 +29,13 @@ export async function PUT(req: Request) {
 
     return NextResponse.json({ 
       message: '비밀번호가 성공적으로 변경되었습니다.',
-      user: { 
-        id: user.id, 
-        email: user.email, 
-        name: user.name,
-        role: user.role,
-        plan: user.plan
-      }
+       user: { 
+         id: user.id, 
+         email: user.email, 
+         name: user.name,
+         role: user.role,
+         planType: user.planType
+       }
     });
   } catch (error) {
     console.error('[Change Password Error]', error);

@@ -51,10 +51,10 @@ export async function POST(req: Request) {
 
         // Update user plan
         const newPlan = plan === 'enterprise' ? 'ENTERPRISE' : 'PRO';
-        await prisma.user.update({
-          where: { id: userId },
-          data: { plan: newPlan },
-        });
+         await prisma.user.update({
+           where: { id: userId },
+           data: { planType: newPlan },
+         });
 
         // Send notification
         await createNotification({

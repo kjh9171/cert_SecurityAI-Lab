@@ -46,15 +46,23 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: '로그인이 필요하거나 이름/이메일이 필요합니다' }, { status: 400 });
   }
 
-  const inquiry = await prisma.inquiry.create({
-    data: {
-      userId,
-      guestName,
-      guestEmail,
+    const inquiryData: any = {
       title,
       content,
-    },
-  });
+    };
+    if (userId !== null && userId !== undefined) {
+      inquiryData.userId = userId;
+    }
+    if (guestName !== null && guestName !== undefined) {
+      inquiryData.guestName = guestName;
+    }
+    if (guestEmail !== null && guestEmail !== undefined) {
+      inquiryData.guestEmail = guestEmail;
+    }
+
+    const inquiry = await prisma.inquiry.create({
+      data: inquiryData,
+    });
 
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;

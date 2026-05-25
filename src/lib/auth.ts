@@ -29,7 +29,7 @@ export const authOptions: NextAuthOptions = {
           email: user.email,
           name: user.name ?? '',
           role: user.role,
-          plan: user.plan,
+           planType: user.planType,
           canInitiateIsmsReview: user.can_initiate_isms_review ?? false,
           mustChangePassword: user.mustChangePassword ?? false,
         } as any;

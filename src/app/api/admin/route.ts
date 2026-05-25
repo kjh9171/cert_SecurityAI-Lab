@@ -22,24 +22,24 @@ export async function GET(req: Request) {
       },
     },
   });
-  const freeUsers = await prisma.user.count({
-    where: {
-      plan: 'FREE',
-      NOT: { email: { startsWith: 'guest_' } },
-    },
-  });
-  const proUsers = await prisma.user.count({
-    where: {
-      plan: 'PRO',
-      NOT: { email: { startsWith: 'guest_' } },
-    },
-  });
-  const enterpriseUsers = await prisma.user.count({
-    where: {
-      plan: 'ENTERPRISE',
-      NOT: { email: { startsWith: 'guest_' } },
-    },
-  });
+    const freeUsers = await prisma.user.count({
+      where: {
+        planType: 'FREE',
+        NOT: { email: { startsWith: 'guest_' } },
+      },
+    });
+    const proUsers = await prisma.user.count({
+      where: {
+        planType: 'PRO',
+        NOT: { email: { startsWith: 'guest_' } },
+      },
+    });
+    const enterpriseUsers = await prisma.user.count({
+      where: {
+        planType: 'ENTERPRISE',
+        NOT: { email: { startsWith: 'guest_' } },
+      },
+    });
   const totalScans = await prisma.scanUpload.count();
   const totalChecklists = await prisma.checklistAnswer.count();
   const totalGapAnalyses = await prisma.gapAnalysis.count();
@@ -58,30 +58,30 @@ export async function GET(req: Request) {
     mrr,
   };
 
-  if (tab === 'users') {
-    const users = await prisma.user.findMany({
-      where: {
-        NOT: {
-          email: {
-            startsWith: 'guest_',
-          },
-        },
-      },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true, name: true, email: true, role: true, plan: true,
-        company: true, phone: true, createdAt: true, updatedAt: true,
-      _count: {
-        select: {
-          assets: true, checklistAnswers: true, gapAnalyses: true, operationManuals: true, inquiries: true, reports: true,
-        },
-      },
-      },
-    });
-    return NextResponse.json({ users, stats });
-  }
+   if (tab === 'users') {
+     const users = await prisma.user.findMany({
+       where: {
+         NOT: {
+           email: {
+             startsWith: 'guest_',
+           },
+         },
+       },
+       orderBy: { createdAt: 'desc' },
+       select: {
+         id: true,
+         name: true,
+         email: true,
+         role: true,
+         planType: true,
+         company: true,
+         phone: true,
+         createdAt: true,
+         updatedAt: true,
+       },
+     });
 
-  if (tab === 'scans') {
+   } else if (tab === 'scans') {
     const scans = await prisma.scanUpload.findMany({
       orderBy: { createdAt: 'desc' },
       take: 100,
@@ -106,18 +106,29 @@ export async function GET(req: Request) {
     return NextResponse.json({ scans: scansWithData, stats });
   }
 
-  if (tab === 'inquiries') {
-    const inquiries = await prisma.inquiry.findMany({
-      orderBy: { createdAt: 'desc' },
-      include: { user: { select: { name: true, email: true } } },
-    });
-    const formattedInquiries = inquiries.map((inq) => ({
-      ...inq,
-      displayName: inq.user?.name || inq.guestName || '알 수 없음',
-      displayEmail: inq.user?.email || inq.guestEmail || '이메일 없음',
-    }));
-    return NextResponse.json({ inquiries: formattedInquiries, stats });
-  }
+    if (tab === 'inquiries') {
+      const inquiries = await prisma.inquiry.findMany({
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          title: true,
+          content: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+          userId: true,
+          guestName: true,
+          guestEmail: true,
+          user: { select: { name: true, email: true } },
+        },
+      });
+      const formattedInquiries = inquiries.map((inq) => ({
+        ...inq,
+        displayName: inq.user?.name || inq.guestName || '알 수 없음',
+        displayEmail: inq.user?.email || inq.guestEmail || '이메일 없음',
+      }));
+      return NextResponse.json({ inquiries: formattedInquiries, stats });
+    }
 
   if (tab === 'notices') {
     const notices = await prisma.notice.findMany({
@@ -213,7 +224,7 @@ export async function PATCH(req: Request) {
          email: user.email, 
          name: user.name,
          role: user.role,
-         plan: user.plan
+          planType: user.planType,
        }
      });
    }
@@ -332,10 +343,10 @@ export async function PATCH(req: Request) {
   if (action === 'updateUserPlan') {
     const { userId: planUserId, plan } = body;
     if (!planUserId || !plan) return NextResponse.json({ message: '사용자 ID와 플랜 필요' }, { status: 400 });
-    const user = await prisma.user.update({
-      where: { id: planUserId },
-      data: { plan },
-    });
+     const user = await prisma.user.update({
+       where: { id: planUserId },
+       data: { planType: plan },
+     });
     return NextResponse.json({ user });
   }
 

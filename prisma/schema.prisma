@@ -58,7 +58,8 @@ model User {
   password                 String?
   image                    String?
   role                     Role      @default(USER)
-  plan                     Plan      @default(FREE)
+  planType                 Plan      @default(FREE)
+  department               String?
   company                  String?
   phone                    String?
   can_initiate_isms_review Boolean   @default(false)
@@ -201,13 +202,19 @@ model Evaluation {
 }
 
 model Inquiry {
-  id        String          @id @default(cuid())
-  title     String
-  content   String
-  status    InquiryStatus   @default(PENDING)
-  userId    String
-  createdAt DateTime        @default(now())
-  updatedAt DateTime        @updatedAt
+  id           String          @id @default(cuid())
+  title        String
+  content      String
+  status       InquiryStatus   @default(PENDING)
+  answer       String?         @db.Text
+  answeredBy   String?
+  answeredAt   DateTime?
+  telegramSent Boolean         @default(false)
+  userId       String
+  guestName    String?
+  guestEmail   String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

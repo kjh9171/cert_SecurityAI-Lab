@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     // 비밀번호 해시화 후 유저 생성
     const hashedPassword = await bcrypt.hash(password, 10);
     await prisma.user.create({
-      data: { name, email, password: hashedPassword, role: 'USER', plan: 'FREE' },
+       data: { name, email, password: hashedPassword, role: 'USER', planType: 'FREE' },
     });
 
     return NextResponse.json(

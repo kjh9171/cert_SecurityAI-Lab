@@ -26,11 +26,11 @@ export class ValidateResetTokenService {
       throw new Error('Invalid reset token');
     }
     // Token is valid - update password hash
-    const passwordHash = await this.hashPassword(newPassword);
-    await prisma.user.update({
-      where: { id: userId },
-      data: { passwordHash },
-    });
+     const password = await this.hashPassword(newPassword);
+     await prisma.user.update({
+       where: { id: userId },
+       data: { password },
+     });
     // Invalidate token immediately
     await redis.del(`pwd-reset:${userId}`);
   }
