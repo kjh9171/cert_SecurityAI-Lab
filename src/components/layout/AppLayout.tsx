@@ -14,7 +14,7 @@ const navigation = [
   { name: '보고서', href: '/reports', icon: '📄' },
   { name: '갭분석', href: '/gap', icon: '📊' },
   { name: '운영명세서', href: '/manual', icon: '📋' },
-  { name: '공지사항', href: '/notices', icon: '📢' },
+  { name: '공지사항', href: '/dashboard/notices', icon: '📢' },
   { name: '문의사항', href: '/inquiry', icon: '💬' },
   { name: '요금제', href: '/pricing', icon: '💎' },
 ];
