@@ -171,6 +171,9 @@ export default function OperationManual() {
   const [showSignForm, setShowSignForm] = useState(false);
   const [signerName, setSignerName] = useState('');
   const [signDate, setSignDate] = useState(new Date().toISOString().split('T')[0]);
+  const [showVersionModal, setShowVersionModal] = useState(false);
+  const [versionHistory, setVersionHistory] = useState<{ id: string; version: string; title: string; content: string; changeLog: string | null; createdAt: string; status: string }[]>([]);
+  const [loadingVersions, setLoadingVersions] = useState(false);
 
   useEffect(() => {
     loadManuals();
@@ -215,8 +218,28 @@ export default function OperationManual() {
     return [{ sectionTitle: '내용', content: contentStr }];
   };
 
+  const loadVersionHistory = async (manualId: string) => {
+    setLoadingVersions(true);
+    try {
+      const res = await fetch(`/api/manual/versions?manualId=${manualId}`);
+      if (res.ok) {
+        const data = await res.json();
+        setVersionHistory(data.versions);
+      }
+    } catch { /* ignore */ }
+    setShowVersionModal(true);
+    setLoadingVersions(false);
+  };
+
+  const restoreVersion = (v: (typeof versionHistory)[0]) => {
+    setTitle(v.title);
+    setSections(parseSections(v.content));
+    setHasUnsaved(true);
+    setShowVersionModal(false);
+  };
+
   const handleNew = () => {
-    setEditingId(null);
+    setEditingId('new');
     setTitle('');
     setSections([{ sectionTitle: '', content: '' }]);
     setVersion('1.0');
@@ -460,7 +483,7 @@ export default function OperationManual() {
         <div className="flex justify-between items-center border-b pb-4 border-[--border-default]">
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold text-brand-primary">
-              {editingId ? '운영명세서 수정' : '새 운영명세서 작성'}
+              {editingId === 'new' ? '새 운영명세서 작성' : '운영명세서 수정'}
             </h1>
             {isApproved && <span className="px-2.5 py-1 bg-green-900/30 border border-green-700/50 rounded-lg text-xs font-bold text-green-400">✅ 승인됨</span>}
             {isRejected && <span className="px-2.5 py-1 bg-red-900/30 border border-red-800/50 rounded-lg text-xs font-bold text-red-400">반려</span>}
@@ -621,6 +644,9 @@ export default function OperationManual() {
               </div>
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => { setEditingId(null); setLastSaved(null); }}>취소</Button>
+                {editingId && editingId !== 'new' && (
+                  <Button variant="outline" className="text-xs" onClick={() => loadVersionHistory(editingId)}>📋 버전 이력</Button>
+                )}
                 {!isReadonly && editingId && status !== 'submitted' && (
                   <>
                     <Button variant="outline" className="text-xs" isLoading={saving} onClick={handleSaveDraft}>임시 저장</Button>
@@ -632,8 +658,47 @@ export default function OperationManual() {
             </div>
           </div>
         </Card>
+        {/* Version History Modal */}
+        {showVersionModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setShowVersionModal(false)}>
+            <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden" onClick={e => e.stopPropagation()}>
+              <div className="flex items-center justify-between p-4 border-b border-[--border-default]">
+                <h3 className="font-bold text-text-primary">버전 이력</h3>
+                <button onClick={() => setShowVersionModal(false)} className="text-text-secondary hover:text-text-primary text-xl">&times;</button>
+              </div>
+              <div className="p-4 overflow-y-auto max-h-[60vh]">
+                {loadingVersions ? (
+                  <p className="text-text-secondary text-center py-8">로딩 중...</p>
+                ) : versionHistory.length === 0 ? (
+                  <p className="text-text-secondary text-center py-8">버전 이력이 없습니다.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {versionHistory.map(v => (
+                      <div key={v.id} className="p-4 bg-[--bg-elevated] border border-[--border-default] rounded-lg">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-2">
+                            <span className="px-2 py-0.5 bg-brand-accent/10 border border-brand-accent/30 rounded text-xs font-bold text-brand-accent">v{v.version}</span>
+                            <span className="text-sm font-medium text-text-primary">{v.title}</span>
+                          </div>
+                          <span className="text-[10px] text-text-secondary">
+                            {new Date(v.createdAt).toLocaleString('ko-KR')}
+                          </span>
+                        </div>
+                        {v.changeLog && <p className="text-xs text-text-secondary mb-2">{v.changeLog}</p>}
+                        <p className="text-[10px] text-text-secondary mb-2">상태: {v.status}</p>
+                        <button onClick={() => restoreVersion(v)} className="px-3 py-1.5 text-xs font-bold bg-brand-accent/10 text-brand-accent border border-brand-accent/30 rounded-lg hover:bg-brand-accent/20 transition">
+                          이 버전으로 복원
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
-    );
+  );
   }
 
   if (selectedControl) {

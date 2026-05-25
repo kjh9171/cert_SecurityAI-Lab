@@ -73,6 +73,33 @@ export default function GapAnalysis() {
   const [year, setYear] = useState(new Date().getFullYear());
   const [compareYear, setCompareYear] = useState<number | null>(null);
   const [availableYears, setAvailableYears] = useState<number[]>([year]);
+  const [creatingManual, setCreatingManual] = useState(false);
+
+  const handleCreateManualFromGap = async () => {
+    setCreatingManual(true);
+    try {
+      const nonCompliantItems = items.filter(i => i.gap?.status === 'N' || i.gap?.status === 'P');
+      const sections = [
+        { sectionTitle: 'Gap 분석 개요', content: `${year}년 ISMS-P Gap 분석 결과\n전체: ${summary?.total || 0}항목\n준수율: ${summary?.complianceRate || 0}%` },
+        { sectionTitle: '미이행 항목', content: nonCompliantItems.length > 0 ? nonCompliantItems.map(i => `[${i.code}] ${i.title} - 상태: ${i.gap?.status === 'N' ? '미이행' : '부분이행'}`).join('\n') : '없음' },
+        { sectionTitle: '개선 계획', content: nonCompliantItems.map(i => i.gap?.remediation || `${i.title}: 개선 필요`).join('\n\n') },
+        { sectionTitle: '이행 현황', content: `이행: ${summary?.compliant || 0}항목\n부분이행: ${summary?.partial || 0}항목\n미이행: ${summary?.nonCompliant || 0}항목` },
+      ];
+      await fetch('/api/manual', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: `${year}년 ISMS-P Gap 분석 운영명세서`,
+          content: JSON.stringify(sections),
+          version: '1.0',
+          status: 'draft',
+          domain: 'Gap 분석',
+        }),
+      });
+      window.location.href = '/manual';
+    } catch { /* ignore */ }
+    setCreatingManual(false);
+  };
 
   useEffect(() => { loadData(); }, [year, compareYear]);
 
@@ -237,6 +264,15 @@ export default function GapAnalysis() {
           </p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
+          {/* 운영명세서 생성 */}
+          <Button
+            variant="outline"
+            className="text-xs"
+            isLoading={creatingManual}
+            onClick={handleCreateManualFromGap}
+          >
+            📋 운영명세서 생성
+          </Button>
           {/* 연도 선택 */}
           <div className="flex items-center gap-2">
             <label className="text-xs text-[--text-secondary] font-medium">연도</label>

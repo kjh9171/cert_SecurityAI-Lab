@@ -83,6 +83,7 @@ model User {
   diagnostics   Diagnostic[]    // 연관된 진단 결과
   evaluations   Evaluation[]    // 연관된 취약점 평가
   ismsspecs     ISMSSpec[]      // 연관된 운영명세서
+  manualVersions ManualVersion[]
 }
 
 model Account {
@@ -450,9 +451,31 @@ model OperationManual {
 
   user     User   @relation("UserManuals", fields: [userId], references: [id], onDelete: Cascade)
   approver User?  @relation("ApprovedManuals", fields: [approvedById], references: [id])
+  versions ManualVersion[]
 
   @@index([userId])
   @@index([status])
+}
+
+model ManualVersion {
+  id        String   @id @default(cuid())
+  manualId  String
+  userId    String
+  title     String
+  content   String   @db.Text
+  version   String
+  status    String
+  domain    String?
+  area      String?
+  changeLog String?  @db.Text
+  createdAt DateTime @default(now())
+
+  manual OperationManual @relation(fields: [manualId], references: [id], onDelete: Cascade)
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([manualId])
+  @@index([userId])
+  @@index([createdAt])
 }
 
 model Notice {

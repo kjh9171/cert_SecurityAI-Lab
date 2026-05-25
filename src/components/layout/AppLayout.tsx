@@ -11,6 +11,8 @@ const navigation = [
   { name: '대시보드', href: '/dashboard', icon: '🏠' },
   { name: '자산관리', href: '/assets', icon: '🖥️' },
   { name: '서버진단', href: '/scan', icon: '🔍' },
+  { name: '진단결과', href: '/dashboard/diagnostics', icon: '📋' },
+  { name: '취약점평가', href: '/dashboard/evaluations', icon: '🔬' },
   { name: '보고서', href: '/reports', icon: '📄' },
   { name: '갭분석', href: '/gap', icon: '📊' },
   { name: '운영명세서', href: '/manual', icon: '📋' },

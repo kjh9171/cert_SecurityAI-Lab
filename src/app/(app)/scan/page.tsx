@@ -1057,8 +1057,11 @@ export default function Scan() {
             </div>
           </div>
           <div className="flex gap-3 justify-center">
+            <Link href={`/dashboard/evaluations/${selectedScan.id}`}>
+              <Button variant="primary">🔍 취약점 평가</Button>
+            </Link>
             <Link href="/reports">
-              <Button variant="primary">📄 보고서 보기</Button>
+              <Button variant="outline">📄 보고서 보기</Button>
             </Link>
             <Button variant="outline" onClick={resetScan}>새 진단 시작</Button>
           </div>
@@ -1072,8 +1075,8 @@ export default function Scan() {
           <p className="text-xs text-text-secondary mb-4">진단 이력을 클릭하면 해당 보고서를 확인할 수 있습니다.</p>
           <div className="space-y-2">
             {history.slice(0, 5).map((scan) => (
-              <Link href="/reports" key={scan.id}>
-                <div className="flex items-center p-3 border border-slate-700/50 rounded-lg hover:bg-slate-800/50 cursor-pointer transition">
+              <div key={scan.id} className="flex items-center p-3 border border-slate-700/50 rounded-lg transition">
+                <Link href="/reports" className="flex items-center flex-1">
                   <span className="text-xl mr-3">📊</span>
                   <div className="flex-1">
                     <p className="font-medium text-sm text-text-primary">{scan.originalName}</p>
@@ -1085,9 +1088,9 @@ export default function Scan() {
                   <Badge level={scan.status === 'analyzed' ? 'low' : 'medium'}>
                     {scan.status === 'analyzed' ? '분석완료' : '대기중'}
                   </Badge>
-                  <span className="text-brand-accent ml-3">→</span>
-                </div>
-              </Link>
+                </Link>
+                <Link href={`/dashboard/evaluations/${scan.id}`} className="text-brand-accent text-xs hover:underline ml-2 shrink-0">평가</Link>
+              </div>
             ))}
           </div>
         </Card>

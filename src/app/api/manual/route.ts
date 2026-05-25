@@ -51,6 +51,20 @@ export async function POST(req: Request) {
       });
     }
 
+    await prisma.manualVersion.create({
+      data: {
+        manualId: manual.id,
+        userId: session.user.id,
+        title: manual.title,
+        content: manual.content,
+        version: manual.version,
+        status: manual.status,
+        domain: manual.domain,
+        area: manual.area,
+        changeLog: content !== manual.content ? `Version ${manual.version} saved` : null,
+      },
+    });
+
     return NextResponse.json({ manual });
   } catch (error) {
     return NextResponse.json({
