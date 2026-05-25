@@ -180,16 +180,43 @@ export async function PATCH(req: Request) {
   const body = await req.json();
   const { action } = body;
 
-  if (action === 'updateUser') {
-    const { userId, plan, role } = body;
-    if (!userId) return NextResponse.json({ message: '사용자 ID 필요' }, { status: 400 });
-    const updateData: Record<string, string> = {};
-    if (plan && ['FREE', 'PRO', 'ENTERPRISE'].includes(plan)) updateData.plan = plan;
-    if (role && ['USER', 'ADMIN'].includes(role)) updateData.role = role;
-    if (Object.keys(updateData).length === 0) return NextResponse.json({ message: '변경 항목 없음' }, { status: 400 });
-    const user = await prisma.user.update({ where: { id: userId }, data: updateData });
-    return NextResponse.json({ user });
-  }
+   if (action === 'updateUser') {
+     const { userId, plan, role } = body;
+     if (!userId) return NextResponse.json({ message: '사용자 ID 필요' }, { status: 400 });
+     const updateData: Record<string, string> = {};
+     if (plan && ['FREE', 'PRO', 'ENTERPRISE'].includes(plan)) updateData.plan = plan;
+     if (role && ['USER', 'ADMIN'].includes(role)) updateData.role = role;
+     if (Object.keys(updateData).length === 0) return NextResponse.json({ message: '변경 항목 없음' }, { status: 400 });
+     const user = await prisma.user.update({ where: { id: userId }, data: updateData });
+     return NextResponse.json({ user });
+   }
+
+   if (action === 'resetPassword') {
+     const { userId, newPassword } = body;
+     if (!userId) return NextResponse.json({ message: '사용자 ID 필요' }, { status: 400 });
+     if (!newPassword || newPassword.length < 8) {
+       return NextResponse.json({ message: '새 비밀번호는 8자 이상이어야 합니다.' }, { status: 400 });
+     }
+     
+     const bcrypt = require('bcryptjs');
+     const hashedPassword = await bcrypt.hash(newPassword, 10);
+     
+     const user = await prisma.user.update({
+       where: { id: userId },
+       data: { password: hashedPassword }
+     });
+     
+     return NextResponse.json({ 
+       message: '비밀번호가 성공적으로 초기화되었습니다.',
+       user: { 
+         id: user.id, 
+         email: user.email, 
+         name: user.name,
+         role: user.role,
+         plan: user.plan
+       }
+     });
+   }
 
   if (action === 'updateInquiry') {
     const { id, answer, status } = body;
