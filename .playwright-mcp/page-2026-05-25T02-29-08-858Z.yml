@@ -1,0 +1,71 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e4]:
+      - generic [ref=e6]:
+        - generic [ref=e7]: C
+        - generic [ref=e8]:
+          - text: CERT
+          - generic [ref=e9]: SecuAudit 2.0
+      - generic [ref=e10]:
+        - link "🏠 대시보드" [ref=e11] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [ref=e12]: 🏠
+          - text: 대시보드
+        - link "🖥️ 자산관리" [ref=e13] [cursor=pointer]:
+          - /url: /assets
+          - generic [ref=e14]: 🖥️
+          - text: 자산관리
+        - link "🔍 서버진단" [ref=e15] [cursor=pointer]:
+          - /url: /scan
+          - generic [ref=e16]: 🔍
+          - text: 서버진단
+        - link "📋 진단결과" [ref=e17] [cursor=pointer]:
+          - /url: /dashboard/diagnostics
+          - generic [ref=e18]: 📋
+          - text: 진단결과
+        - link "🔬 취약점평가" [ref=e19] [cursor=pointer]:
+          - /url: /dashboard/evaluations
+          - generic [ref=e20]: 🔬
+          - text: 취약점평가
+        - link "📄 보고서" [ref=e21] [cursor=pointer]:
+          - /url: /reports
+          - generic [ref=e22]: 📄
+          - text: 보고서
+        - link "📊 갭분석" [ref=e23] [cursor=pointer]:
+          - /url: /gap
+          - generic [ref=e24]: 📊
+          - text: 갭분석
+        - link "📋 운영명세서" [ref=e25] [cursor=pointer]:
+          - /url: /manual
+          - generic [ref=e26]: 📋
+          - text: 운영명세서
+        - link "📢 공지사항" [ref=e27] [cursor=pointer]:
+          - /url: /dashboard/notices
+          - generic [ref=e28]: 📢
+          - text: 공지사항
+        - link "💬 문의사항" [ref=e29] [cursor=pointer]:
+          - /url: /inquiry
+          - generic [ref=e30]: 💬
+          - text: 문의사항
+        - link "💎 요금제" [ref=e32] [cursor=pointer]:
+          - /url: /pricing
+          - generic [ref=e33]: 💎
+          - text: 요금제
+      - generic [ref=e34]:
+        - generic [ref=e35]:
+          - generic [ref=e36]: U
+          - generic [ref=e37]:
+            - paragraph
+            - paragraph [ref=e38]: Plan
+        - button "로그아웃" [ref=e39] [cursor=pointer]:
+          - img [ref=e40]
+          - text: 로그아웃
+    - main [ref=e43]:
+      - generic [ref=e44]:
+        - generic [ref=e45]:
+          - generic [ref=e46]:
+            - heading "문의사항" [level=1] [ref=e47]
+            - paragraph [ref=e48]: 궁금한 점을 문의하세요.
+          - button "+ 문의하기" [ref=e49] [cursor=pointer]
+        - generic [ref=e50]: 로딩 중...
+  - alert [ref=e51]
