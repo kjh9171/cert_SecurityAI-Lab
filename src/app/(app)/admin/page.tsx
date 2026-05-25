@@ -88,6 +88,25 @@ interface ComplianceItem {
   updatedAt: string;
 }
 
+interface SubscriptionRecord {
+  id: string;
+  userId: string;
+  plan: string;
+  paymentId: string | null;
+  paymentStatus: string;
+  amount: number | null;
+  currency: string;
+  startedAt: string | null;
+  expiresAt: string | null;
+  cancelledAt: string | null;
+  refundedAt: string | null;
+  refundReason: string | null;
+  approvedAt: string | null;
+  approvedBy: string | null;
+  createdAt: string;
+  user: { id: string; name: string | null; email: string | null; company: string | null };
+}
+
 interface ScriptRecord {
   id: string;
   assetType: string;
@@ -118,6 +137,7 @@ interface Stats {
 
 const TABS = [
   { id: 'users', label: '회원 관리' },
+  { id: 'payments', label: '결제 관리' },
   { id: 'scans', label: '서버진단 관리' },
   { id: 'scripts', label: '스크립트 관리' },
   { id: 'compliance', label: '통제항목 관리' },
@@ -186,6 +206,16 @@ export default function AdminPage() {
   const [showCompForm, setShowCompForm] = useState(false);
   const [compForm, setCompForm] = useState({ code: '', domain: '', area: '', title: '', objective: '', description: '', requirement: '', keyChecks: '', order: 0 });
   const [editingComp, setEditingComp] = useState<string | null>(null);
+  const [showResetPwModal, setShowResetPwModal] = useState(false);
+  const [resetPwUserId, setResetPwUserId] = useState<string>('');
+  const [resetPwNewPassword, setResetPwNewPassword] = useState('');
+  const [resetPwConfirmPassword, setResetPwConfirmPassword] = useState('');
+  const [resetPwError, setResetPwError] = useState('');
+  const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
+  const [paymentFilter, setPaymentFilter] = useState<string>('');
+  const [refundReason, setRefundReason] = useState('');
+  const [showRefundModal, setShowRefundModal] = useState(false);
+  const [refundSubId, setRefundSubId] = useState<string>('');
 
   useEffect(() => {
     loadData();
@@ -200,6 +230,7 @@ export default function AdminPage() {
         const data = await res.json();
         setStats(data.stats);
         if (data.users) setUsers(data.users);
+        if (data.subscriptions) setSubscriptions(data.subscriptions);
         if (data.scans) {
           // Apply filters if any
           let filteredScans = data.scans;
@@ -327,30 +358,41 @@ export default function AdminPage() {
      setSaving(false);
    };
 
-   const handleResetPassword = async (userId: string) => {
-     const newPassword = prompt('새 비밀번호를 입력하세요 (최소 8자):');
-     if (!newPassword) return;
-     if (newPassword.length < 8) {
-       alert('비밀번호는 최소 8자 이상이어야 합니다.');
+   const handleResetPasswordClick = (userId: string) => {
+     setResetPwUserId(userId);
+     setResetPwNewPassword('');
+     setResetPwConfirmPassword('');
+     setResetPwError('');
+     setShowResetPwModal(true);
+   };
+
+   const handleResetPasswordConfirm = async () => {
+     if (resetPwNewPassword.length < 8) {
+       setResetPwError('비밀번호는 최소 8자 이상이어야 합니다.');
        return;
      }
-     if (!confirm(`정말 사용자의 비밀번호를 초기화하시겠습니까?\\n새 비밀번호: ${newPassword}`)) return;
+     if (resetPwNewPassword !== resetPwConfirmPassword) {
+       setResetPwError('비밀번호가 일치하지 않습니다.');
+       return;
+     }
+     if (!confirm('정말 사용자의 비밀번호를 초기화하시겠습니까?')) return;
      
      try {
        const res = await fetch('/api/admin', {
          method: 'PATCH',
          headers: { 'Content-Type': 'application/json' },
-         body: JSON.stringify({ action: 'resetPassword', userId, newPassword }),
+         body: JSON.stringify({ action: 'resetPassword', userId: resetPwUserId, newPassword: resetPwNewPassword }),
        });
        if (res.ok) {
          alert('비밀번호가 성공적으로 초기화되었습니다.');
+         setShowResetPwModal(false);
        } else {
          const errorData = await res.json();
-         alert(errorData.message || '비밀번호 초기화에 실패했습니다.');
+         setResetPwError(errorData.message || '비밀번호 초기화에 실패했습니다.');
        }
      } catch (error) {
        console.error('Reset password error:', error);
-       alert('비밀번호 초기화 중 오류가 발생했습니다.');
+       setResetPwError('비밀번호 초기화 중 오류가 발생했습니다.');
      }
    };
 
@@ -637,7 +679,7 @@ export default function AdminPage() {
                     ) : (
                       <div className="flex gap-1">
                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => { setEditingUser(user.id); setEditPlan(user.plan); setEditRole(user.role); }}>수정</Button>
-                        <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => handleResetPassword(user.id)}>비밀번호 초기화</Button>
+                        <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => handleResetPasswordClick(user.id)}>비밀번호 초기화</Button>
                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700" onClick={() => handleDeleteUser(user.id)}>삭제</Button>
                       </div>
                     )}
@@ -651,8 +693,121 @@ export default function AdminPage() {
         </Card>
       )}
 
-       {/* 서버진단 관리 */}
-       {activeTab === 'scans' && (
+        {/* 결제 관리 */}
+        {activeTab === 'payments' && (
+          <Card>
+            <h3 className="text-sm font-bold mb-4 text-slate-300">결제 내역 관리 ({subscriptions.length}건)</h3>
+            
+            {/* 필터 */}
+            <div className="flex gap-2 mb-4">
+              <select
+                className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white"
+                value={paymentFilter}
+                onChange={(e) => setPaymentFilter(e.target.value)}
+              >
+                <option value="">전체 상태</option>
+                <option value="pending">대기</option>
+                <option value="completed">승인완료</option>
+                <option value="rejected">거절</option>
+                <option value="refunded">환불</option>
+                <option value="cancelled">취소</option>
+              </select>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-xs text-left">
+                <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+                  <tr>
+                    <th className="px-3 py-2 text-slate-300">사용자</th>
+                    <th className="px-3 py-2 text-slate-300">회사</th>
+                    <th className="px-3 py-2 text-slate-300">플랜</th>
+                    <th className="px-3 py-2 text-slate-300">금액</th>
+                    <th className="px-3 py-2 text-slate-300">결제ID</th>
+                    <th className="px-3 py-2 text-slate-300">상태</th>
+                    <th className="px-3 py-2 text-slate-300">신청일</th>
+                    <th className="px-3 py-2 text-slate-300">승인일</th>
+                    <th className="px-3 py-2 text-slate-300">관리</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {subscriptions
+                    .filter(s => !paymentFilter || s.paymentStatus === paymentFilter)
+                    .map((sub) => (
+                    <tr key={sub.id} className="border-b border-slate-700 hover:bg-slate-800/50">
+                      <td className="px-3 py-2 font-medium text-white">{sub.user.name || sub.user.email}</td>
+                      <td className="px-3 py-2 text-slate-400">{sub.user.company || '-'}</td>
+                      <td className="px-3 py-2">
+                        <Badge level={sub.plan === 'ENTERPRISE' ? 'high' : sub.plan === 'PRO' ? 'medium' : 'low'}>{sub.plan}</Badge>
+                      </td>
+                      <td className="px-3 py-2 text-white font-medium">
+                        {sub.amount ? `${sub.amount.toLocaleString()} ${sub.currency}` : '-'}
+                      </td>
+                      <td className="px-3 py-2 font-mono text-[10px] text-cyan-400">{sub.paymentId || '-'}</td>
+                      <td className="px-3 py-2">
+                        <Badge level={
+                          sub.paymentStatus === 'completed' ? 'low' :
+                          sub.paymentStatus === 'pending' ? 'medium' :
+                          sub.paymentStatus === 'refunded' ? 'high' :
+                          'critical'
+                        }>
+                          {sub.paymentStatus === 'completed' ? '승인완료' :
+                           sub.paymentStatus === 'pending' ? '대기' :
+                           sub.paymentStatus === 'rejected' ? '거절' :
+                           sub.paymentStatus === 'refunded' ? '환불' :
+                           sub.paymentStatus === 'cancelled' ? '취소' : sub.paymentStatus}
+                        </Badge>
+                      </td>
+                      <td className="px-3 py-2 text-slate-400">{new Date(sub.createdAt).toLocaleDateString('ko-KR')}</td>
+                      <td className="px-3 py-2 text-slate-400">{sub.approvedAt ? new Date(sub.approvedAt).toLocaleDateString('ko-KR') : '-'}</td>
+                      <td className="px-3 py-2">
+                        <div className="flex gap-1">
+                          {sub.paymentStatus === 'pending' && (
+                            <>
+                              <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-green-400 border-green-700"
+                                onClick={async () => {
+                                  const res = await fetch('/api/admin', {
+                                    method: 'PATCH',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ action: 'approvePayment', subscriptionId: sub.id }),
+                                  });
+                                  if (res.ok) loadData();
+                                }}
+                              >승인</Button>
+                              <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700"
+                                onClick={async () => {
+                                  if (!confirm('정말 이 결제를 거절하시겠습니까?')) return;
+                                  const res = await fetch('/api/admin', {
+                                    method: 'PATCH',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ action: 'rejectPayment', subscriptionId: sub.id }),
+                                  });
+                                  if (res.ok) loadData();
+                                }}
+                              >거절</Button>
+                            </>
+                          )}
+                          {sub.paymentStatus === 'completed' && (
+                            <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-amber-400 border-amber-700"
+                              onClick={() => {
+                                setRefundSubId(sub.id);
+                                setRefundReason('');
+                                setShowRefundModal(true);
+                              }}
+                            >환불</Button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {subscriptions.length === 0 && <div className="text-center py-8 text-slate-500">결제 내역이 없습니다.</div>}
+            </div>
+          </Card>
+        )}
+
+        {/* 서버진단 관리 */}
+        {activeTab === 'scans' && (
          <Card>
            <h3 className="text-sm font-bold mb-4 text-slate-300">서버진단 이력 ({scans.length}건)</h3>
            
@@ -1310,6 +1465,83 @@ export default function AdminPage() {
             </div>
           )}
         </Card>
+      )}
+
+      {/* 비밀번호 초기화 모달 */}
+      {showResetPwModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="bg-slate-800 border border-slate-600 rounded-xl p-6 w-full max-w-md mx-4 shadow-2xl">
+            <h3 className="text-sm font-bold text-white mb-4">비밀번호 초기화</h3>
+            <div className="space-y-3">
+              <div>
+                <label className="text-xs text-slate-300 block mb-1">새 비밀번호</label>
+                <input
+                  type="password"
+                  value={resetPwNewPassword}
+                  onChange={(e) => setResetPwNewPassword(e.target.value)}
+                  className="w-full bg-slate-900 border border-slate-600 rounded px-3 py-2 text-sm text-white"
+                  placeholder="최소 8자 이상"
+                  autoFocus
+                />
+              </div>
+              <div>
+                <label className="text-xs text-slate-300 block mb-1">비밀번호 확인</label>
+                <input
+                  type="password"
+                  value={resetPwConfirmPassword}
+                  onChange={(e) => setResetPwConfirmPassword(e.target.value)}
+                  className="w-full bg-slate-900 border border-slate-600 rounded px-3 py-2 text-sm text-white"
+                  placeholder="비밀번호 재입력"
+                />
+              </div>
+              {resetPwError && (
+                <p className="text-xs text-red-400">{resetPwError}</p>
+              )}
+              <div className="flex gap-2 pt-2">
+                <Button variant="primary" className="text-xs py-2" onClick={handleResetPasswordConfirm}>초기화</Button>
+                <Button variant="outline" className="text-xs py-2" onClick={() => setShowResetPwModal(false)}>취소</Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 환불 사유 입력 모달 */}
+      {showRefundModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="bg-slate-800 border border-slate-600 rounded-xl p-6 w-full max-w-md mx-4 shadow-2xl">
+            <h3 className="text-sm font-bold text-white mb-4">환불 처리</h3>
+            <div className="space-y-3">
+              <div>
+                <label className="text-xs text-slate-300 block mb-1">환불 사유</label>
+                <textarea
+                  value={refundReason}
+                  onChange={(e) => setRefundReason(e.target.value)}
+                  className="w-full bg-slate-900 border border-slate-600 rounded px-3 py-2 text-sm text-white"
+                  rows={3}
+                  placeholder="환불 사유를 입력하세요"
+                />
+              </div>
+              <div className="flex gap-2 pt-2">
+                <Button variant="primary" className="text-xs py-2"
+                  onClick={async () => {
+                    if (!confirm('정말 환불 처리하시겠습니까? 사용자의 플랜이 FREE로 변경됩니다.')) return;
+                    const res = await fetch('/api/admin', {
+                      method: 'PATCH',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ action: 'refundPayment', subscriptionId: refundSubId, refundReason }),
+                    });
+                    if (res.ok) {
+                      setShowRefundModal(false);
+                      loadData();
+                    }
+                  }}
+                >환불 처리</Button>
+                <Button variant="outline" className="text-xs py-2" onClick={() => setShowRefundModal(false)}>취소</Button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* 자산 관리 */}

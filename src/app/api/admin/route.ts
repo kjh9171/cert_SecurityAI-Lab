@@ -187,6 +187,17 @@ export async function GET(req: Request) {
     return NextResponse.json({ reports, stats });
   }
 
+  if (tab === 'payments') {
+    const subscriptions = await prisma.subscription.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 100,
+      include: {
+        user: { select: { id: true, name: true, email: true, company: true } },
+      },
+    });
+    return NextResponse.json({ subscriptions, stats });
+  }
+
   return NextResponse.json({ stats });
   } catch (error) {
     console.error('Admin GET error:', error);
@@ -361,6 +372,57 @@ export async function PATCH(req: Request) {
         data: { plan: plan },
       });
     return NextResponse.json({ user });
+  }
+
+  if (action === 'approvePayment') {
+    const { subscriptionId } = body;
+    if (!subscriptionId) return NextResponse.json({ message: '구독 ID 필요' }, { status: 400 });
+    const subscription = await prisma.subscription.update({
+      where: { id: subscriptionId },
+      data: {
+        paymentStatus: 'completed',
+        approvedAt: new Date(),
+        approvedBy: session.user.id,
+        startedAt: new Date(),
+        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
+      },
+      include: { user: { select: { id: true, name: true, email: true, company: true } } },
+    });
+    // Update user's plan
+    await prisma.user.update({
+      where: { id: subscription.userId },
+      data: { plan: subscription.plan as any },
+    });
+    return NextResponse.json({ subscription });
+  }
+
+  if (action === 'rejectPayment') {
+    const { subscriptionId } = body;
+    if (!subscriptionId) return NextResponse.json({ message: '구독 ID 필요' }, { status: 400 });
+    const subscription = await prisma.subscription.update({
+      where: { id: subscriptionId },
+      data: { paymentStatus: 'rejected' },
+    });
+    return NextResponse.json({ subscription });
+  }
+
+  if (action === 'refundPayment') {
+    const { subscriptionId, refundReason } = body;
+    if (!subscriptionId) return NextResponse.json({ message: '구독 ID 필요' }, { status: 400 });
+    const subscription = await prisma.subscription.update({
+      where: { id: subscriptionId },
+      data: {
+        paymentStatus: 'refunded',
+        refundedAt: new Date(),
+        refundReason: refundReason || '',
+      },
+    });
+    // Downgrade user to FREE
+    await prisma.user.update({
+      where: { id: subscription.userId },
+      data: { plan: 'FREE' },
+    });
+    return NextResponse.json({ subscription });
   }
 
   return NextResponse.json({ message: '알 수 없는 액션' }, { status: 400 });

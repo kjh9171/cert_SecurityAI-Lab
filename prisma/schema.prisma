@@ -484,6 +484,10 @@ model Subscription {
   startedAt     DateTime?
   expiresAt     DateTime?
   cancelledAt   DateTime?
+  refundedAt    DateTime?
+  refundReason  String?
+  approvedAt    DateTime?
+  approvedBy    String?
   createdAt     DateTime  @default(now())
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
