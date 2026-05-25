@@ -63,6 +63,7 @@ model User {
   plan          Plan      @default(FREE)
   company       String?
   phone         String?
+  can_initiate_isms_review Boolean @default(false)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
