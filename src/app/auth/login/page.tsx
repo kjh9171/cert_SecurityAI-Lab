@@ -22,17 +22,32 @@ function LoginFormInner() {
     setLoading(true);
     setError('');
 
-    const res = await signIn('credentials', {
-      redirect: false,
-      email,
-      password,
-    });
-
-    if (res?.error) {
-      setError('이메일 또는 비밀번호가 올바르지 않습니다.');
+    if (!password) {
+      setError('비밀번호를 입력해주세요.');
       setLoading(false);
-    } else {
-      router.push('/dashboard');
+      return;
+    }
+
+    try {
+      const res = await signIn('credentials', {
+        redirect: false,
+        email,
+        password,
+      });
+
+      if (res?.error) {
+        setError(res.error === 'CredentialsSignin' ? '이메일 또는 비밀번호가 올바르지 않습니다.' : '로그인 실패');
+        setLoading(false);
+      } else if (res?.ok) {
+        router.push('/dashboard');
+      } else {
+        setError('로그인 처리 중 오류가 발생했습니다.');
+        setLoading(false);
+      }
+    } catch (err) {
+      console.error('Login error:', err);
+      setError('서버 오류: ' + (process.env.NODE_ENV === 'development' ? String(err) : '로그인 실패'));
+      setLoading(false);
     }
   };
 
