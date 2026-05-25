@@ -58,28 +58,41 @@ export async function GET(req: Request) {
     mrr,
   };
 
-   if (tab === 'users') {
-     const users = await prisma.user.findMany({
-       where: {
-         NOT: {
-           email: {
-             startsWith: 'guest_',
-           },
-         },
-       },
-       orderBy: { createdAt: 'desc' },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          role: true,
-          plan: true,
-          company: true,
-          phone: true,
-          createdAt: true,
-          updatedAt: true,
+    if (tab === 'users') {
+      const users = await prisma.user.findMany({
+        where: {
+          NOT: {
+            email: {
+              startsWith: 'guest_',
+            },
+          },
         },
-     });
+        orderBy: { createdAt: 'desc' },
+         select: {
+           id: true,
+           name: true,
+           email: true,
+           role: true,
+           plan: true,
+           company: true,
+           phone: true,
+           createdAt: true,
+           updatedAt: true,
+           _count: {
+             select: {
+               assets: true,
+               scanUploads: true,
+               checklistAnswers: true,
+               gapAnalyses: true,
+               operationManuals: true,
+               inquiries: true,
+               reports: true
+             }
+           }
+         },
+      });
+      
+      return NextResponse.json({ users, stats });
 
    } else if (tab === 'scans') {
     const scans = await prisma.scanUpload.findMany({
