@@ -1,6 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -8,6 +5,521 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+model User {
+  id                       String            @id @default(cuid())
+  name                     String?
+  email                    String?           @unique
+  emailVerified            DateTime?
+  password                 String?
+  image                    String?
+  role                     Role              @default(USER)
+  plan                     Plan              @default(FREE)
+  company                  String?
+  phone                    String?
+  createdAt                DateTime          @default(now())
+  updatedAt                DateTime          @updatedAt
+  can_initiate_isms_review Boolean           @default(false)
+  mustChangePassword       Boolean           @default(false)
+  accounts                 Account[]
+  activityLogs             ActivityLog[]
+  assets                   Asset[]
+  checklistAnswers         ChecklistAnswer[]
+  diagnostics              Diagnostic[]
+  evaluations              Evaluation[]
+  gapAnalyses              GapAnalysis[]
+  ismsspecs                ISMSSpec[]
+  inquiries                Inquiry[]
+  manualVersions           ManualVersion[]
+  approvedManuals          OperationManual[] @relation("ApprovedManuals")
+  operationManuals         OperationManual[] @relation("UserManuals")
+  reports                  Report[]
+  scanHistories            ScanHistory[]
+  scanScripts              ScanScript[]
+  sessions                 Session[]
+  notifications            Notification[]
+  subscriptions            Subscription[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Asset {
+  id                String       @id @default(cuid())
+  userId            String
+  name              String
+  type              String
+  address           String
+  description       String?
+  location          String?
+  os                String?
+  managerName       String?
+  responsiblePerson String?
+  status            String       @default("active")
+  tags              String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  diagnostics       Diagnostic[]
+  reports           Report[]
+  scanScripts       ScanScript[] @relation("AssetScanScripts")
+
+  @@index([userId])
+}
+
+model Diagnostic {
+  id              String       @id @default(cuid())
+  userId          String
+  assetId         String?
+  ipAddress       String
+  hostname        String?
+  osInfo          String?
+  openPorts       String?
+  services        String?
+  vulnerabilities String?
+  status          String
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  asset           Asset?       @relation(fields: [assetId], references: [id])
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  evaluations     Evaluation[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([ipAddress])
+}
+
+model Evaluation {
+  id                 String      @id @default(cuid())
+  diagnosticId       String
+  userId             String
+  checkId            String
+  originalSeverity   String
+  adjustedSeverity   String?
+  confidentiality    String?
+  integrity          String?
+  availability       String?
+  situationDesc      String?
+  complianceStatus   String?
+  remediationPlan    String?
+  ownerName          String?
+  remediationMethod  String?
+  dueDate            DateTime?
+  verificationMethod String?
+  isCompleted        Boolean     @default(false)
+  completionDate     DateTime?
+  isVerified         Boolean     @default(false)
+  evidenceConfirmed  Boolean     @default(false)
+  ismsControls       String?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  control            ISMSControl @relation("EvaluationControl", fields: [checkId], references: [code])
+  diagnostic         Diagnostic  @relation(fields: [diagnosticId], references: [id])
+  user               User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([diagnosticId, checkId])
+  @@index([checkId])
+  @@index([complianceStatus])
+  @@index([userId])
+}
+
+model Inquiry {
+  id           String        @id @default(cuid())
+  userId       String?
+  guestName    String?
+  guestEmail   String?
+  title        String
+  content      String
+  status       InquiryStatus @default(PENDING)
+  answer       String?
+  answeredBy   String?
+  answeredAt   DateTime?
+  telegramSent Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([userId])
+}
+
+model ScanHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  assetId   String?
+  target    String
+  status    String
+  score     Int?
+  critical  Int      @default(0)
+  high      Int      @default(0)
+  medium    Int      @default(0)
+  low       Int      @default(0)
+  rawResult String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ChecklistAnswer {
+  id        String   @id @default(cuid())
+  userId    String
+  question  String
+  answer    String
+  category  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, question])
+}
+
+model ISMSControl {
+  id           String            @id @default(cuid())
+  code         String            @unique
+  domain       String
+  area         String
+  title        String
+  description  String?
+  requirement  String?
+  order        Int               @default(0)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  keyChecks    String?
+  objective    String?
+  evaluations  Evaluation[]      @relation("EvaluationControl")
+  gapAnalyses  GapAnalysis[]
+  ismsspecs    ISMSSpec[]
+  vulnMappings VulnISMSMapping[]
+
+  @@index([domain])
+  @@index([area])
+}
+
+model ISMSSpec {
+  id                 String      @id @default(cuid())
+  userId             String
+  controlId          String
+  status             String
+  complianceStatus   String
+  situationDesc      String?
+  evidenceDesc       String?
+  ownerDept          String?
+  ownerName          String?
+  relatedDocs        String?
+  reviewCycle        String?
+  lastReviewDate     DateTime?
+  nextReviewDate     DateTime?
+  improvementPlan    String?
+  improvementDueDate DateTime?
+  evidenceFiles      String?
+  gapStatus          String?
+  gapScore           Int?
+  relatedVulns       String?
+  lastGapSync        DateTime?
+  adminComment       String?
+  reviewerId         String?
+  reviewedAt         DateTime?
+  version            Int         @default(1)
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  control            ISMSControl @relation(fields: [controlId], references: [code])
+  user               User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, controlId, version])
+  @@index([userId])
+  @@index([status])
+  @@index([complianceStatus])
+}
+
+model VulnISMSMapping {
+  id          String      @id @default(cuid())
+  vulnType    String
+  checkId     String
+  controlId   String
+  impactLevel String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  control     ISMSControl @relation(fields: [controlId], references: [code])
+
+  @@unique([vulnType, checkId, controlId])
+  @@index([vulnType])
+  @@index([checkId])
+  @@index([controlId])
+}
+
+model GapAnalysis {
+  id               String      @id @default(cuid())
+  userId           String
+  complianceItemId String
+  year             Int         @default(2026)
+  status           String
+  operationStatus  String?
+  certType         String?
+  operationDetail  String?
+  relatedDocs      String?
+  evidenceRecords  String?
+  evidence         String?
+  assessment       String?
+  remediation      String?
+  relatedEvidence  String?
+  interviewee      String?
+  score            Int         @default(0)
+  managerName      String?
+  reviewDate       DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  complianceItem   ISMSControl @relation(fields: [complianceItemId], references: [id], onDelete: Cascade)
+  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, complianceItemId, year])
+  @@index([userId])
+  @@index([year])
+}
+
+model ScanScript {
+  id         String   @id @default(cuid())
+  userId     String
+  assetId    String?
+  assetType  String
+  version    String
+  fileName   String
+  downloaded Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  asset      Asset?   @relation("AssetScanScripts", fields: [assetId], references: [id])
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ScanUpload {
+  id              String   @id @default(uuid())
+  userId          String
+  assetId         String?
+  vulnerabilityId String?
+  fileName        String
+  originalName    String
+  status          String
+  score           Int
+  critical        Int
+  high            Int
+  medium          Int
+  low             Int
+  rawResult       String?
+  findings        String?
+  createdAt       DateTime @default(now())
+
+  @@map("scan_uploads")
+}
+
+model Checklist {
+  id              String    @id @default(uuid())
+  vulnerabilityId String
+  stepIndex       Int
+  description     String
+  completed       Boolean   @default(false)
+  completedAt     DateTime?
+  createdAt       DateTime  @default(now())
+
+  @@map("checklists")
+}
+
+model Vulnerability {
+  id             String   @id @default(cuid())
+  scanUploadId   String
+  cveId          String?
+  title          String
+  description    String?
+  impact         String?
+  recommendation String?
+  severity       String
+  effort         String?
+  estimatedTime  String?
+  assetName      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("vulnerabilities")
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  userId    String
+  assetId   String?
+  title     String
+  type      String
+  content   String
+  status    String   @default("draft")
+  version   String   @default("1.0")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  asset     Asset?   @relation(fields: [assetId], references: [id])
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([assetId])
+}
+
+model OperationManual {
+  id           String          @id @default(cuid())
+  userId       String
+  title        String
+  domain       String?
+  area         String?
+  content      String
+  status       String          @default("draft")
+  version      String          @default("1.0")
+  approvedBy   String?
+  approvedAt   DateTime?
+  approvedById String?
+  rejectReason String?
+  submittedAt  DateTime?
+  signature    String?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  versions     ManualVersion[]
+  approver     User?           @relation("ApprovedManuals", fields: [approvedById], references: [id])
+  user         User            @relation("UserManuals", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+}
+
+model ManualVersion {
+  id        String          @id @default(cuid())
+  manualId  String
+  userId    String
+  title     String
+  content   String
+  version   String
+  status    String
+  domain    String?
+  area      String?
+  changeLog String?
+  createdAt DateTime        @default(now())
+  manual    OperationManual @relation(fields: [manualId], references: [id], onDelete: Cascade)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([manualId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model Notice {
+  id          String     @id @default(cuid())
+  title       String
+  content     String
+  type        NoticeType @default(GENERAL)
+  videoUrl    String?
+  pinned      Boolean    @default(false)
+  createdBy   String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  endDate     DateTime?
+  isPublished Boolean    @default(false)
+  startDate   DateTime?
+
+  @@index([type])
+  @@index([isPublished])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+model Subscription {
+  id            String    @id @default(cuid())
+  userId        String
+  plan          String
+  paymentId     String?
+  paymentStatus String    @default("pending")
+  amount        Float?
+  currency      String    @default("USD")
+  startedAt     DateTime?
+  expiresAt     DateTime?
+  cancelledAt   DateTime?
+  createdAt     DateTime  @default(now())
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([paymentStatus])
+  @@map("subscriptions")
+}
+
+model GapAnalysisResult {
+  id             String   @id @default(cuid())
+  userId         String
+  diagnosticId   String?
+  totalControls  Int      @default(80)
+  compliantCount Int      @default(0)
+  partialCount   Int      @default(0)
+  gapCount       Int      @default(0)
+  overallScore   Float    @default(0)
+  categoryScores String?
+  controlResults String?
+  createdAt      DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String
+  type      LogType
+  action    String
+  target    String?
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([type])
+  @@index([createdAt])
 }
 
 enum Role {
@@ -48,537 +560,4 @@ enum LogType {
   MANUAL_UPDATE
   INQUIRY_CREATE
   ADMIN_ACTION
-}
-
-model User {
-  id                       String    @id @default(cuid())
-  name                     String?
-  email                    String?   @unique
-  emailVerified            DateTime?
-  password                 String?
-  image                    String?
-  role                     Role      @default(USER)
-  planType                 Plan      @default(FREE)
-  department               String?
-  company                  String?
-  phone                    String?
-  can_initiate_isms_review Boolean   @default(false)
-  mustChangePassword       Boolean   @default(false)
-  createdAt                DateTime  @default(now())
-  updatedAt                DateTime  @updatedAt
-
-  accounts         Account[]
-  sessions         Session[]
-  assets           Asset[]
-  scanHistories    ScanHistory[]
-  checklistAnswers ChecklistAnswer[]
-  gapAnalyses      GapAnalysis[]
-  scanScripts      ScanScript[]
-  reports          Report[]
-  operationManuals OperationManual[] @relation("UserManuals")
-  approvedManuals  OperationManual[] @relation("ApprovedManuals")
-  inquiries        Inquiry[]
-  activityLogs     ActivityLog[]
-  notifications    Notification[]
-  subscriptions    Subscription[]
-  diagnostics      Diagnostic[] // 연관된 진단 결과
-  evaluations      Evaluation[] // 연관된 취약점 평가
-  ismsspecs        ISMSSpec[] // 연관된 운영명세서
-  manualVersions   ManualVersion[]
-}
-
-model Account {
-  id                String  @id @default(cuid())
-  userId            String
-  type              String
-  provider          String
-  providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
-  expires_at        Int?
-  token_type        String?
-  scope             String?
-  id_token          String? @db.Text
-  session_state     String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([provider, providerAccountId])
-}
-
-model Session {
-  id           String   @id @default(cuid())
-  sessionToken String   @unique
-  userId       String
-  expires      DateTime
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model VerificationToken {
-  identifier String
-  token      String   @unique
-  expires    DateTime
-
-  @@unique([identifier, token])
-}
-
-model Asset {
-  id                String   @id @default(cuid())
-  userId            String
-  name              String
-  type              String // SERVER, NETWORK, DATABASE, WEB, CLOUD, ENDPOINT
-  address           String // IP or domain
-  description       String?  @db.Text
-  location          String? // 서버 위치
-  os                String? // 운영체제
-  managerName       String? // 담당 관리자
-  responsiblePerson String? // 책임자
-  status            String   @default("active") // active, inactive, decommissioned
-  tags              String? // comma-separated tags
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-
-  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  reports     Report[]
-  scanScripts ScanScript[] @relation("AssetScanScripts")
-  diagnostics Diagnostic[] // 연관된 진단 결과
-
-  @@index([userId])
-}
-
-model Diagnostic {
-  id              String    @id @default(cuid())
-  userId          String
-  assetId         String?
-  ipAddress       String
-  hostname        String?
-  osInfo          String?   @db.Text
-  openPorts       String?   @db.Text // JSON array of ports
-  services        String?   @db.Text // JSON array of services
-  vulnerabilities String?   @db.Text // JSON array of vulnerability data
-  status          String // PENDING, RUNNING, COMPLETED, FAILED
-  startedAt       DateTime?
-  completedAt     DateTime?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-
-  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  asset       Asset?       @relation(fields: [assetId], references: [id])
-  evaluations Evaluation[] // 연관된 취약점 평가
-
-  @@index([userId])
-  @@index([status])
-  @@index([ipAddress])
-}
-
-model Evaluation {
-  id                 String    @id @default(cuid())
-  diagnosticId       String
-  userId             String
-  checkId            String // U-01, U-02 등
-  originalSeverity   String // HIGH | MEDIUM | LOW (AI 자동 분류)
-  adjustedSeverity   String? // CRITICAL | HIGH | MEDIUM | LOW (이용자 조정)
-  confidentiality    String? // HIGH | MEDIUM | LOW
-  integrity          String? // HIGH | MEDIUM | LOW
-  availability       String? // HIGH | MEDIUM | LOW
-  situationDesc      String?   @db.Text // 현황 평가 기술
-  complianceStatus   String? // compliant | partial | non_compliant | accepted
-  remediationPlan    String?   @db.Text // 조치 방안
-  ownerName          String? // 담당자
-  remediationMethod  String? // 조치 방법
-  dueDate            DateTime? // 조치 기한
-  verificationMethod String? // 검증 방법
-  isCompleted        Boolean   @default(false) // 이행 완료 여부
-  completionDate     DateTime? // 완료 일자
-  isVerified         Boolean   @default(false) // 검증 완료 여부
-  evidenceConfirmed  Boolean   @default(false) // 증적 확보 여부
-  ismsControls       String?   @db.Text // 관련 ISMS-P 항목 코드 배열 (JSON string)
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
-
-  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  diagnostic Diagnostic   @relation(fields: [diagnosticId], references: [id])
-  control    ISMSControl? @relation("EvaluationControl", fields: [checkId], references: [code]) // ISMS-P 항목 참조
-}
-
-model Inquiry {
-  id           String          @id @default(cuid())
-  title        String
-  content      String
-  status       InquiryStatus   @default(PENDING)
-  answer       String?         @db.Text
-  answeredBy   String?
-  answeredAt   DateTime?
-  telegramSent Boolean         @default(false)
-  userId       String
-  guestName    String?
-  guestEmail   String?
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-
-model ScanHistory {
-  id        String   @id @default(cuid())
-  userId    String
-  assetId   String?
-  target    String // IP or domain
-  status    String // PENDING, COMPLETED, FAILED
-  score     Int?
-  critical  Int      @default(0)
-  high      Int      @default(0)
-  medium    Int      @default(0)
-  low       Int      @default(0)
-  rawResult String?  @db.Text
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model ChecklistAnswer {
-  id        String   @id @default(cuid())
-  userId    String
-  question  String
-  answer    String // yes, no, na
-  category  String? // optional category
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, question])
-}
-
-model ISMSControl {
-  id          String   @id @default(cuid())
-  code        String   @unique // 통제항목 코드 (예: 1.1.1, 2.6.2)
-  domain      String // 관리체계 수립 및 운영 / 보호대책 요구사항
-  area        String // 하위 영역 (예: 위험관리, 접근통제)
-  title       String // 통제항목 제목
-  objective   String?  @db.Text // 통제목적
-  description String?  @db.Text // 상세 설명
-  requirement String?  @db.Text // 요구사항
-  keyChecks   String?  @db.Text // 주요확인사항
-  order       Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  gapAnalyses  GapAnalysis[]
-  evaluations  Evaluation[]      @relation("EvaluationControl") // 연관된 취약점 평가
-  ismsspecs    ISMSSpec[] // 연관된 운영명세서
-  vulnMappings VulnISMSMapping[] // 취약점↔ISMS 매핑
-
-  @@index([domain])
-  @@index([area])
-}
-
-model ISMSSpec {
-  id                 String    @id @default(cuid())
-  userId             String
-  controlId          String // ISMSControl.code 참조 (예: 2.6.2)
-  status             String // draft | submitted | reviewing | approved | rejected
-  complianceStatus   String // compliant | partial | non_compliant | not_applicable
-  // 운영현황 본문 필드
-  situationDesc      String?   @db.Text // 운영현황 기술
-  evidenceDesc       String?   @db.Text // 이행 증거 및 방법
-  ownerDept          String? // 담당 부서
-  ownerName          String? // 담당자
-  relatedDocs        String?   @db.Text // 관련 내부 문서 번호 배열 (JSON string)
-  reviewCycle        String? // 검토 주기
-  lastReviewDate     DateTime? // 최근 검토일
-  nextReviewDate     DateTime? // 다음 검토일
-  improvementPlan    String?   @db.Text // 개선 계획
-  improvementDueDate DateTime? // 개선 완료 예정일
-  evidenceFiles      String?   @db.Text // 첨부 파일 경로 배열 (JSON string)
-  // 갭분석 연동 필드
-  gapStatus          String? // compliant / partial / non_compliant
-  gapScore           Int? // 충족률 점수 (0~100)
-  relatedVulns       String?   @db.Text // 연관 취약점 목록 (JSONB)
-  lastGapSync        DateTime? // 마지막 갭분석 동기화 시각
-  // 관리자 검토
-  adminComment       String?   @db.Text // 관리자 검토 의견
-  reviewerId         String? // 검토자 User ID
-  reviewedAt         DateTime? // 검토일
-  // 버전 관리
-  version            Int       @default(1)
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
-
-  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  control ISMSControl @relation(fields: [controlId], references: [code])
-
-  @@unique([userId, controlId, version])
-  @@index([userId])
-  @@index([status])
-  @@index([complianceStatus])
-}
-
-model VulnISMSMapping {
-  id          String   @id @default(cuid())
-  vulnType    String // linux / windows / network / db
-  checkId     String // U-01, U-02 등
-  controlId   String // ISMSControl.code 참조 (예: 2.6.2)
-  impactLevel String // HIGH / MEDIUM / LOW
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  control ISMSControl @relation(fields: [controlId], references: [code])
-
-  @@unique([vulnType, checkId, controlId])
-  @@index([vulnType])
-  @@index([checkId])
-  @@index([controlId])
-}
-
-model GapAnalysis {
-  id               String    @id @default(cuid())
-  userId           String
-  complianceItemId String
-  year             Int       @default(2026) // 관리 연도
-  status           String // Y, P, N, NA (gap 분석 평가)
-  operationStatus  String? // 운영여부 (운영중/중단/계획없음/해당없음)
-  certType         String? // 인증구분 (ISMS-P,ISO27001,GDPR 등. 쉼표 구분)
-  operationDetail  String?   @db.Text // 운영현황 상세
-  relatedDocs      String?   @db.Text // 관련문서 JSON [{name, url}]
-  evidenceRecords  String?   @db.Text // 기록/증적자료 JSON [{name, desc, date}]
-  evidence         String?   @db.Text // 현황 및 문제점
-  assessment       String?   @db.Text // 평가
-  remediation      String?   @db.Text // 개선방안
-  relatedEvidence  String?   @db.Text // 관련증적
-  interviewee      String? // 인터뷰대상
-  score            Int       @default(0) // 0, 50, 100
-  managerName      String? // 담당자
-  reviewDate       DateTime? // 확인일자
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-
-  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  complianceItem ISMSControl @relation(fields: [complianceItemId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, complianceItemId, year])
-  @@index([userId])
-  @@index([year])
-}
-
-model ScanScript {
-  id         String   @id @default(cuid())
-  userId     String
-  assetId    String?
-  assetType  String // SERVER, NETWORK, etc.
-  version    String // スクリプト バージョン
-  fileName   String // ダウンロード ファイル名
-  downloaded Boolean  @default(false)
-  createdAt  DateTime @default(now())
-
-  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  asset Asset? @relation("AssetScanScripts", fields: [assetId], references: [id])
-}
-
-model ScanUpload {
-  id              String   @id @default(uuid())
-  userId          String
-  assetId         String?
-  vulnerabilityId String?
-  fileName        String
-  originalName    String
-  status          String // raw|analyzed
-  score           Int
-  critical        Int
-  high            Int
-  medium          Int
-  low             Int
-  rawResult       String?
-  findings        String?
-  createdAt       DateTime @default(now())
-
-  @@map("scan_uploads")
-}
-
-model Checklist {
-  id              String    @id @default(uuid())
-  vulnerabilityId String
-  stepIndex       Int
-  description     String
-  completed       Boolean   @default(false)
-  completedAt     DateTime?
-  createdAt       DateTime  @default(now())
-
-  @@map("checklists")
-}
-
-model Vulnerability {
-  id             String   @id @default(cuid())
-  scanUploadId   String
-  cveId          String? // CVE identifier if applicable
-  title          String // 취약점 제목
-  description    String? // 상세 설명
-  impact         String? // 영향 설명
-  recommendation String? // 권장 조치
-  severity       String // critical, high, medium, low
-  effort         String? // low, medium, high
-  estimatedTime  String? // 예상 소요 시간 (예: "30분")
-  assetName      String? // 영향 받는 자산명
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-
-  @@map("vulnerabilities")
-}
-
-model Report {
-  id        String   @id @default(cuid())
-  userId    String
-  assetId   String?
-  title     String
-  type      String // summary, detailed, gap, compliance
-  content   String   @db.Text // 보고서 내용 (JSON/HTML)
-  status    String   @default("draft") // draft, published, archived
-  version   String   @default("1.0")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  asset Asset? @relation(fields: [assetId], references: [id], onDelete: SetNull)
-
-  @@index([userId])
-  @@index([assetId])
-}
-
-model OperationManual {
-  id           String    @id @default(cuid())
-  userId       String
-  title        String // 운영명세서 제목
-  domain       String? // 관리체계, 보호대책 등
-  area         String? // 하위 영역
-  content      String    @db.Text // 운영명세서 내용 (JSON) - [{sectionTitle, content}]
-  status       String    @default("draft") // draft, submitted, approved, rejected, archived
-  version      String    @default("1.0")
-  approvedBy   String? // 승인자 이름
-  approvedAt   DateTime? // 승인일
-  approvedById String? // 승인자 User ID
-  rejectReason String?   @db.Text // 반려 사유
-  submittedAt  DateTime? // 검토 요청일
-  signature    String? // 서명 (전자서명 텍스트)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-
-  user     User            @relation("UserManuals", fields: [userId], references: [id], onDelete: Cascade)
-  approver User?           @relation("ApprovedManuals", fields: [approvedById], references: [id])
-  versions ManualVersion[]
-
-  @@index([userId])
-  @@index([status])
-}
-
-model ManualVersion {
-  id        String   @id @default(cuid())
-  manualId  String
-  userId    String
-  title     String
-  content   String   @db.Text
-  version   String
-  status    String
-  domain    String?
-  area      String?
-  changeLog String?  @db.Text
-  createdAt DateTime @default(now())
-
-  manual OperationManual @relation(fields: [manualId], references: [id], onDelete: Cascade)
-  user   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([manualId])
-  @@index([userId])
-  @@index([createdAt])
-}
-
-model Notice {
-  id          String     @id @default(cuid())
-  title       String
-  content     String     @db.Text
-  type        NoticeType @default(GENERAL)
-  videoUrl    String?
-  pinned      Boolean    @default(false)
-  isPublished Boolean    @default(false) // 게시 여부
-  startDate   DateTime? // 공지사항 시작일
-  endDate     DateTime? // 공지사항 종료일
-  createdBy   String // admin user id
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
-
-  @@index([type])
-  @@index([isPublished])
-}
-
-
-model Notification {
-  id        String   @id @default(cuid())
-  userId    String
-  type      String // diagnostic_done, spec_approved, spec_rejected, spec_submitted, payment_success, system, welcome
-  title     String
-  message   String   @db.Text
-  isRead    Boolean  @default(false)
-  link      String? // click-through URL
-  createdAt DateTime @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId, isRead])
-  @@index([createdAt])
-  @@map("notifications")
-}
-
-model Subscription {
-  id            String    @id @default(cuid())
-  userId        String
-  plan          String // pro / enterprise
-  paymentId     String? // PayPal Order/Subscription ID
-  paymentStatus String    @default("pending") // pending / active / cancelled / expired
-  amount        Float?
-  currency      String    @default("USD")
-  startedAt     DateTime?
-  expiresAt     DateTime?
-  cancelledAt   DateTime?
-  createdAt     DateTime  @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@index([paymentStatus])
-  @@map("subscriptions")
-}
-
-model GapAnalysisResult {
-  id             String   @id @default(cuid())
-  userId         String
-  diagnosticId   String?
-  totalControls  Int      @default(80)
-  compliantCount Int      @default(0)
-  partialCount   Int      @default(0)
-  gapCount       Int      @default(0)
-  overallScore   Float    @default(0)
-  categoryScores String?  @db.Text // JSON: { "domain_name": score, ... }
-  controlResults String?  @db.Text // JSON: { "control_id": { status, score, vulns }, ... }
-  createdAt      DateTime @default(now())
-
-  @@index([userId])
-  @@index([createdAt])
-}
-
-model ActivityLog {
-  id        String   @id @default(cuid())
-  userId    String
-  type      LogType
-  action    String // 구체적인 행동 설명
-  target    String? // 대상 (자산명, 페이지 등)
-  ip        String?
-  userAgent String?
-  createdAt DateTime @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@index([type])
-  @@index([createdAt])
 }

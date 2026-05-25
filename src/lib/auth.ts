@@ -23,16 +23,16 @@ export const authOptions: NextAuthOptions = {
         const isPasswordValid = await bcrypt.compare(credentials.password, user.password);
         if (!isPasswordValid) return null;
 
-        // Return all fields required by NextAuth User type
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name ?? '',
-          role: user.role,
-           planType: user.planType,
-          canInitiateIsmsReview: user.can_initiate_isms_review ?? false,
-          mustChangePassword: user.mustChangePassword ?? false,
-        } as any;
+         // Return all fields required by NextAuth User type
+         return {
+           id: user.id,
+           email: user.email,
+           name: user.name ?? '',
+           role: user.role,
+           plan: user.plan,
+           canInitiateIsmsReview: user.can_initiate_isms_review ?? false,
+           mustChangePassword: user.mustChangePassword ?? false,
+         } as any;
       },
     }),
   ],
