@@ -203,11 +203,11 @@ export async function PATCH(req: Request) {
      
      const user = await prisma.user.update({
        where: { id: userId },
-       data: { password: hashedPassword }
+       data: { password: hashedPassword, mustChangePassword: true }
      });
      
      return NextResponse.json({ 
-       message: '비밀번호가 성공적으로 초기화되었습니다.',
+       message: '비밀번호가 성공적으로 초기화되었습니다. 다음 로그인 시 비밀번호를 변경해야 합니다.',
        user: { 
          id: user.id, 
          email: user.email, 

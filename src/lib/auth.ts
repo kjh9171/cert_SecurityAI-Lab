@@ -29,44 +29,47 @@ export const authOptions: NextAuthOptions = {
         const isPasswordValid = await bcrypt.compare(credentials.password, user.password);
         if (!isPasswordValid) return null;
 
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          plan: user.plan,
-          canInitiateIsmsReview: user.can_initiate_isms_review || false, // New permission flag
-        } as User & { role: string; plan: string; canInitiateIsmsReview?: boolean };
-      },
+         return {
+           id: user.id,
+           email: user.email,
+           name: user.name,
+           role: user.role,
+           plan: user.plan,
+           canInitiateIsmsReview: user.can_initiate_isms_review || false, // New permission flag
+           mustChangePassword: user.mustChangePassword || false,
+         } as User & { role: string; plan: string; canInitiateIsmsReview?: boolean; mustChangePassword?: boolean };
+       },
     }),
   ],
   session: {
     strategy: 'jwt',
     maxAge: 60 * 60, // 1 hour
   },
-  callbacks: {
-    // JWT에 role, plan, canInitiateIsmsReview 저장
-    async jwt({ token, user }) {
-      if (user) {
-        const u = user as User & { role: string; plan: string; canInitiateIsmsReview?: boolean };
-        token.id = u.id;
-        token.role = u.role;
-        token.plan = u.plan;
-        token.canInitiateIsmsReview = u.canInitiateIsmsReview ?? false;
-      }
-      return token;
-    },
-    // 세션에 JWT 데이터 반영
-    async session({ session, token }) {
-      if (session.user) {
-        session.user.id = token.id as string;
-        session.user.role = token.role as string;
-        session.user.plan = token.plan as string;
-        session.user.canInitiateIsmsReview = token.canInitiateIsmsReview as boolean;
-      }
-      return session;
-    },
-  },
+   callbacks: {
+     // JWT에 role, plan, canInitiateIsmsReview, mustChangePassword 저장
+     async jwt({ token, user }) {
+       if (user) {
+         const u = user as User & { role: string; plan: string; canInitiateIsmsReview?: boolean; mustChangePassword?: boolean };
+         token.id = u.id;
+         token.role = u.role;
+         token.plan = u.plan;
+         token.canInitiateIsmsReview = u.canInitiateIsmsReview ?? false;
+         token.mustChangePassword = u.mustChangePassword ?? false;
+       }
+       return token;
+     },
+     // 세션에 JWT 데이터 반영
+     async session({ session, token }) {
+       if (session.user) {
+         session.user.id = token.id as string;
+         session.user.role = token.role as string;
+         session.user.plan = token.plan as string;
+         session.user.canInitiateIsmsReview = token.canInitiateIsmsReview as boolean;
+         session.user.mustChangePassword = token.mustChangePassword as boolean;
+       }
+       return session;
+     },
+   },
   pages: {
     signIn: '/auth/login',
   },

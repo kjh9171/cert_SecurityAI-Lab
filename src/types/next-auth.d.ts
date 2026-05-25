@@ -1,4 +1,4 @@
-// NextAuth 세션/토큰에 커스텀 필드(role, plan, canInitiateIsmsReview) 타입 선언
+// NextAuth 세션/토큰에 커스텀 필드(role, plan, canInitiateIsmsReview, mustChangePassword) 타입 선언
 import { DefaultSession, DefaultUser } from "next-auth";
 import { DefaultJWT } from "next-auth/jwt";
 
@@ -9,6 +9,7 @@ declare module "next-auth" {
       role: string;
       plan: string;
       canInitiateIsmsReview: boolean;
+      mustChangePassword: boolean;
     } & DefaultSession["user"];
   }
 
@@ -16,6 +17,7 @@ declare module "next-auth" {
     role: string;
     plan: string;
     canInitiateIsmsReview: boolean;
+    mustChangePassword: boolean;
   }
 }
 
@@ -25,5 +27,6 @@ declare module "next-auth/jwt" {
     role: string;
     plan: string;
     canInitiateIsmsReview: boolean;
+    mustChangePassword: boolean;
   }
 }

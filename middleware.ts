@@ -9,6 +9,14 @@ export default withAuth(
     const { pathname } = req.nextUrl;
     const token = req.nextauth?.token;
     
+    // Redirect to change password if mustChangePassword is true and not already on auth or change password page
+    if (token?.mustChangePassword === true && 
+        !pathname.startsWith('/auth') && 
+        pathname !== '/auth/update-password' &&
+        !pathname.startsWith('/api/auth')) {
+      return NextResponse.redirect(new URL('/auth/update-password', req.url));
+    }
+    
     // Protect ISMS review and admin routes (Requires ADMIN role OR specific permission)
     const requiresAdminOrIsmsReview = pathname.startsWith('/admin/isms-specs') || pathname.startsWith('/admin');
 
@@ -30,22 +38,22 @@ export default withAuth(
       authorized: ({ req, token }) => {
         const { pathname } = req.nextUrl;
         
-     // Public routes (no login required)
-     if (
-       pathname === '/' || 
-       pathname.startsWith('/auth') || 
-       pathname.startsWith('/api/auth') ||
-       pathname.startsWith('/pricing') ||
-       pathname.startsWith('/inquiry') ||
-       pathname.startsWith('/terms') ||
-       pathname.startsWith('/privacy') ||
-       pathname.startsWith('/api/inquiries') ||
-       pathname.startsWith('/notices') ||
-       pathname.startsWith('/api/notices')
-     ) {
-       return true;
-     }
-        
+      // Public routes (no login required)
+      if (
+        pathname === '/' || 
+        pathname.startsWith('/auth') || 
+        pathname.startsWith('/api/auth') ||
+        pathname.startsWith('/pricing') ||
+        pathname.startsWith('/inquiry') ||
+        pathname.startsWith('/terms') ||
+        pathname.startsWith('/privacy') ||
+        pathname.startsWith('/api/inquiries') ||
+        pathname.startsWith('/notices') ||
+        pathname.startsWith('/api/notices')
+      ) {
+        return true;
+      }
+         
         // Require login for everything else
         return !!token;
       },
