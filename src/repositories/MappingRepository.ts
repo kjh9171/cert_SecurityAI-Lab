@@ -7,7 +7,6 @@
  */
 
 import { PrismaClient } from '@prisma/client';
-import { Map, Set } from 'immutable'; // Assuming immutable or standard JS Map/Set usage
 
 // Placeholder for the actual Prisma Client initialization
 const prisma = new PrismaClient(); 
@@ -55,7 +54,7 @@ export async function findMappingsByFindings(vulnerabilityIds: string[]): Promis
     const mapping: Map<string, Set<string>> = new Map();
     const controls: Set<string> = new Set();
 
-    for (const record of records) {
+    for (const record of records as any[]) {
         const vulnerabilityId = record.vulnerabilityId;
         const controlId = record.controlId;
 

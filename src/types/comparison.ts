@@ -17,7 +17,7 @@ export interface Discrepancy {
     sourceBValue: any;       // Value from Source B (Target/Desired)
     severity: Severity;      // Calculated severity of this difference
     description: string;     // Human-readable explanation of the difference
-    recommendedAction: string;// Action to resolve the discrepancy
+    recommendation: string; // Action to resolve the discrepancy
 }
 
 /**

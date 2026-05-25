@@ -1,20 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ComparisonAnalysisService } from '@/services/ComparisonAnalysisService';
-// Assuming these types are defined in src/types/comparison.ts or similar
+import { ComparisonReport } from '@/types/comparison';
+
 interface SourcePayload {
     [key: string]: any; // Represents the structure of sourceA and sourceB
-}
-
-export interface ComparisonReport {
-    isCompatible: boolean;
-    totalDiscrepancies: number;
-    discrepancies: Array<{
-        path: string;
-        severity: 'Info' | 'Minor' | 'Major' | 'Critical'; // Matching the enum used in service
-        description: string;
-        recommendation: string;
-        // Add other fields as needed by the report structure
-    }>;
 }
 
 export async function POST(request: NextRequest) {
