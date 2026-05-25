@@ -35,7 +35,8 @@ export const authOptions: NextAuthOptions = {
           name: user.name,
           role: user.role,
           plan: user.plan,
-        } as User & { role: string; plan: string };
+          canInitiateIsmsReview: user.can_initiate_isms_review || false, // New permission flag
+        } as User & { role: string; plan: string; canInitiateIsmsReview?: boolean };
       },
     }),
   ],

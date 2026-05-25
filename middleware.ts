@@ -9,8 +9,10 @@ export default withAuth(
     const { pathname } = req.nextUrl;
     const token = req.nextauth?.token;
     
-    // Protect /admin routes
-    if (pathname.startsWith('/admin') && token?.role !== 'ADMIN') {
+    // Protect ISMS review and admin routes (Requires ADMIN role OR specific permission)
+    const requiresAdminOrIsmsReview = pathname.startsWith('/admin/isms-specs') || pathname.startsWith('/admin');
+
+    if (requiresAdminOrIsmsReview && (!token?.role === 'ADMIN' && token?.canInitiateIsmsReview !== true)) {
       return NextResponse.redirect(new URL('/dashboard', req.url));
     }
 
