@@ -1,15 +1,75 @@
+// ============================================================
+// 보고서 API
+//
+// 진단 결과를 기반으로 한 통합 취약점 진단 결과(평가) 보고서를
+// 생성, 조회, 관리합니다.
+//
+// GET  /api/reports          - 보고서 목록 조회
+// GET  /api/reports?id=X     - 특정 보고서 상세 조회 (+ includeDetails=true 로 파싱된 내용 반환)
+// POST /api/reports          - 새 보고서 생성 (diagnosticId로 통합 보고서 생성 지원)
+// ============================================================
+
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+// ============================================================
+// 통합 취약점 진단 결과 보고서 생성 서비스
+// 진단 데이터 → 보안 점수, 취약점 분포, ISMS-P 매핑, 권고사항
+// ============================================================
+import { generateUnifiedReport } from '@/lib/services/report-generator';
 
+/**
+ * GET /api/reports
+ * 
+ * 보고서 목록 또는 특정 보고서 상세 정보를 조회합니다.
+ * includeDetails=true 파라미터로 content JSON을 파싱하여 반환합니다.
+ * 
+ * @param assetId - 특정 자산의 보고서만 필터링
+ * @param id - 특정 보고서 ID 조회
+ * @param includeDetails - content JSON 파싱 포함 여부
+ */
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
 
   const { searchParams } = new URL(req.url);
   const assetId = searchParams.get('assetId');
+  const id = searchParams.get('id');
+  const includeDetails = searchParams.get('includeDetails') === 'true';
 
+  // ============================================================
+  // 특정 보고서 상세 조회
+  // id 파라미터가 제공되면 단일 보고서의 상세 정보를 반환합니다.
+  // ============================================================
+  if (id) {
+    const report = await prisma.report.findFirst({
+      where: { id, userId: session.user.id },
+      include: { asset: { select: { name: true, type: true, address: true } } },
+    });
+    if (!report) {
+      return NextResponse.json({ message: '보고서를 찾을 수 없습니다.' }, { status: 404 });
+    }
+
+    // includeDetails=true 시 content JSON을 파싱하여 반환
+    if (includeDetails) {
+      let parsedContent = null;
+      try {
+        parsedContent = JSON.parse(report.content);
+      } catch {
+        parsedContent = { raw: report.content };
+      }
+      return NextResponse.json({ report: { ...report, parsedContent } });
+    }
+
+    return NextResponse.json({ report });
+  }
+
+  // ============================================================
+  // 보고서 목록 조회
+  // 모든 보고서를 최신순으로 반환합니다.
+  // includeDetails=true 시 각 보고서의 content도 파싱하여 포함
+  // ============================================================
   const where: Record<string, unknown> = { userId: session.user.id };
   if (assetId) where.assetId = assetId;
 
@@ -19,16 +79,88 @@ export async function GET(req: Request) {
     orderBy: { createdAt: 'desc' },
   });
 
+  // includeDetails=true 시 content 파싱하여 각 보고서에 포함
+  if (includeDetails) {
+    const reportsWithParsed = reports.map(report => {
+      let parsedContent = null;
+      try {
+        parsedContent = JSON.parse(report.content);
+      } catch {
+        parsedContent = null;
+      }
+      return { ...report, parsedContent };
+    });
+    return NextResponse.json({ reports: reportsWithParsed });
+  }
+
   return NextResponse.json({ reports });
 }
 
+/**
+ * POST /api/reports
+ * 
+ * 새 보고서를 생성합니다.
+ * diagnosticId가 제공되면 통합 취약점 진단 결과 보고서를 자동 생성합니다.
+ * (보안 점수, 취약점 분포, ISMS-P 매핑, 우선 조치 권고사항 포함)
+ */
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
 
-  const { title, type, content, assetId, status, version } = await req.json();
+  const body = await req.json();
+  const { title, type, content, assetId, status, version, diagnosticId, assetType: bodyAssetType } = body;
+
+  // ============================================================
+  // diagnosticId가 제공된 경우 통합 보고서 자동 생성
+  // generateUnifiedReport()를 통해 모든 진단 데이터를 집계하여
+  // 보안 점수, 취약점 분포, ISMS-P 매핑, 권고사항을 생성합니다.
+  // ============================================================
+  if (diagnosticId) {
+    // 진단 정보 조회
+    const diagnostic = await prisma.diagnostic.findUnique({
+      where: { id: diagnosticId, userId: session.user.id },
+      include: { asset: { select: { name: true, type: true, address: true } } },
+    });
+
+    if (!diagnostic) {
+      return NextResponse.json({ message: '진단 정보를 찾을 수 없습니다.' }, { status: 404 });
+    }
+
+    // 통합 보고서 생성
+    const unifiedReport = await generateUnifiedReport({
+      diagnosticId,
+      targetName: diagnostic.asset?.name || diagnostic.hostname || diagnostic.ipAddress,
+      assetType: bodyAssetType || diagnostic.asset?.type || 'SERVER',
+      assetAddress: diagnostic.asset?.address || diagnostic.ipAddress,
+    });
+
+    // 생성된 통합 보고서를 JSON 문자열로 변환하여 content 필드에 저장
+    const reportContent = JSON.stringify(unifiedReport);
+
+    const report = await prisma.report.create({
+      data: {
+        userId: session.user.id,
+        assetId: assetId || diagnostic.assetId || null,
+        title: title || unifiedReport.title,
+        type: type || 'vulnerability_assessment',
+        content: reportContent,
+        status: status || 'draft',
+        version: version || '1.0',
+      },
+      include: { asset: { select: { name: true, type: true, address: true } } },
+    });
+
+    return NextResponse.json({ 
+      report: { ...report, parsedContent: unifiedReport },
+      message: '통합 취약점 진단 결과 보고서가 생성되었습니다.',
+    });
+  }
+
+  // ============================================================
+  // 일반 보고서 생성 (직접 content 제공)
+  // ============================================================
   if (!title || !content) {
-    return NextResponse.json({ message: '제목과 내용 필요' }, { status: 400 });
+    return NextResponse.json({ message: '제목과 내용이 필요합니다.' }, { status: 400 });
   }
 
   const report = await prisma.report.create({

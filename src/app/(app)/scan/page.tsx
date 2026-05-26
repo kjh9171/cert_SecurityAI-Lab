@@ -8,36 +8,32 @@ import { getAllItems, getChecklistByCategory, getStats } from '@/data/unix-secur
 import type { SecurityCheckItem, CheckResult } from '@/data/unix-security-checklist';
 import PaywallModal from '@/components/plan/PaywallModal';
 
-interface Asset {
-  id: string;
-  name: string;
-  type: string;
-  address: string;
-  os: string | null;
-}
+// ============================================================
+// 자산 유형별 스크립트 메타데이터 조회
+// DB(ScanScript 모델)에서 해당 자산 유형의 진단 스크립트 정보를 조회합니다.
+// 기존 하드코딩된 SCRIPTS 객체를 대체하는 동적 방식입니다.
+// ============================================================
+const ASSET_TYPES = ['SERVER', 'NETWORK', 'DATABASE', 'WEB', 'CLOUD', 'ENDPOINT'] as const;
+type AssetTypeLabel = typeof ASSET_TYPES[number];
 
-interface ScanResult {
-  id: string;
-  fileName: string;
-  originalName: string;
-  status: string;
-  score: number | null;
-  critical: number;
-  high: number;
-  medium: number;
-  low: number;
-  findings: Record<string, unknown>[];
-  aiAnalysis: string | null;
-  createdAt: string;
-}
+/** 자산 유형별 한글 레이블 매핑 */
+const ASSET_TYPE_LABELS: Record<string, string> = {
+  SERVER: '서버 (OS)',
+  NETWORK: '네트워크',
+  DATABASE: '데이터베이스',
+  WEB: '웹/WAS',
+  CLOUD: '클라우드',
+  ENDPOINT: '엔드포인트',
+};
 
-const SCRIPTS: Record<string, { label: string; file: string; items: number }> = {
-  SERVER: { label: 'Linux Server', file: 'secuaudit-server.sh', items: 647 },
-  NETWORK: { label: 'Network Device', file: 'secuaudit-network.sh', items: 203 },
-  DATABASE: { label: 'Database', file: 'secuaudit-database.sh', items: 312 },
-  WEB: { label: 'Web Server', file: 'secuaudit-web.sh', items: 421 },
-  CLOUD: { label: 'Cloud', file: 'secuaudit-cloud.sh', items: 289 },
-  ENDPOINT: { label: 'Endpoint', file: 'secuaudit-endpoint.sh', items: 156 },
+/** 자산 유형별 아이콘 매핑 */
+const ASSET_TYPE_ICONS: Record<string, string> = {
+  SERVER: '🖥️',
+  NETWORK: '🌐',
+  DATABASE: '🗄️',
+  WEB: '🌍',
+  CLOUD: '☁️',
+  ENDPOINT: '💻',
 };
 
 const STEPS = ['자산 선택', '스크립트 다운로드', '결과 업로드', 'AI 분석', '보고서'];
@@ -105,12 +101,49 @@ export default function Scan() {
   const [scriptMeta, setScriptMeta] = useState<{ checksumSha256: string; version: string; osVersions: string; description: string; fileSize: number } | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadProgressText, setUploadProgressText] = useState('');
+  // ============================================================
+  // 보안 점검 항목 상태 (자산 유형별 지원)
+  // ============================================================
+  // Unix 체크리스트 (기본, 하위 호환성 유지)
   const [checklistItems, setChecklistItems] = useState<SecurityCheckItem[]>(() => getAllItems());
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set(['계정 및 패스워드 관리']));
   const [clFilter, setClFilter] = useState<'all' | '미흡' | '양호' | '해당없음'>('all');
   const [clGenerating, setClGenerating] = useState(false);
   const [clReportResult, setClReportResult] = useState<{ score: number; reportId: string } | null>(null);
   const [showPaywall, setShowPaywall] = useState(false);
+  
+  // ============================================================
+  // 자산 유형별 점검 항목 상태 (DB 기반)
+  // 사용자가 선택한 자산 유형에 따라 API에서 점검 항목을 동적으로 로드합니다.
+  // ============================================================
+  const [checklistAssetType, setChecklistAssetType] = useState<string>('SERVER');
+  const [checklistDbItems, setChecklistDbItems] = useState<Array<{
+    category: string;
+    items: Array<{
+      id: string;
+      checkName: string;
+      description: string | null;
+      command: string | null;
+      expectedResult: string | null;
+      severity: string;
+      remediation: string | null;
+      order: number;
+      result?: 'PASS' | 'FAIL' | 'NA';
+    }>;
+  }>>([]);
+  const [checklistDbLoading, setChecklistDbLoading] = useState(false);
+  
+  // ============================================================
+  // 스크립트 메타데이터 상태 (동적 로드)
+  // ============================================================
+  const [scriptInfoCache, setScriptInfoCache] = useState<Record<string, {
+    fileName: string;
+    version: string;
+    checksumSha256?: string;
+    description?: string;
+    fileSize?: number;
+    itemCount?: number;
+  }>>({});
 
   useEffect(() => {
     loadAssets();
@@ -134,6 +167,17 @@ export default function Scan() {
     return () => clearInterval(timer);
   }, [analyzing]);
 
+  // ============================================================
+  // 자산 선택 시 스크립트 메타데이터 자동 로드
+  // 사용자가 진단할 자산을 선택하면 해당 자산 유형의 스크립트 정보를
+  // DB(ScanScript)에서 조회하여 화면에 표시합니다.
+  // ============================================================
+  useEffect(() => {
+    if (selectedAsset) {
+      loadScriptMeta(selectedAsset.type);
+    }
+  }, [selectedAsset]);
+
   const loadAssets = async () => {
     try {
       const res = await fetch('/api/assets');
@@ -153,6 +197,64 @@ export default function Scan() {
       }
     } catch { /* ignore */ }
   };
+
+  // ============================================================
+  // 자산 유형별 보안 점검 항목 로드
+  // 사용자가 선택한 자산 유형에 따라 DB에서 점검 항목을 조회합니다.
+  // ============================================================
+  const loadChecklistByAssetType = async (assetType: string) => {
+    setChecklistDbLoading(true);
+    try {
+      const res = await fetch(`/api/checklist/by-asset-type?assetType=${assetType}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.checklistItems) {
+          setChecklistDbItems(data.checklistItems);
+        }
+      }
+    } catch {
+      console.error('[Checklist] Failed to load items for:', assetType);
+    }
+    setChecklistDbLoading(false);
+  };
+
+  // ============================================================
+  // 스크립트 메타데이터 로드
+  // 선택한 자산 유형의 진단 스크립트 정보를 API에서 조회합니다.
+  // ============================================================
+  const loadScriptMeta = async (assetType: string) => {
+    if (scriptInfoCache[assetType]) return scriptInfoCache[assetType];
+    try {
+      const res = await fetch(`/api/scan/script?type=${assetType}&meta=true`);
+      if (res.ok) {
+        const meta = await res.json();
+        const info = {
+          fileName: meta.fileName || `${assetType.toLowerCase()}_security_check.sh`,
+          version: meta.version || '1.0.0',
+          checksumSha256: meta.checksumSha256,
+          description: meta.description || `${ASSET_TYPE_LABELS[assetType] || assetType} 보안 진단 스크립트`,
+          fileSize: meta.fileSize,
+          itemCount: meta.itemCount || 0,
+        };
+        setScriptInfoCache(prev => ({ ...prev, [assetType]: info }));
+        return info;
+      }
+    } catch {
+      console.error('[ScriptMeta] Failed to load for:', assetType);
+    }
+    return null;
+  };
+
+  // ============================================================
+  // 자산 유형 변경 시 점검 항목 자동 로드
+  // security_checklist 탭에서 자산 유형을 선택하면 해당 유형의
+  // 보안 점검 항목을 DB에서 조회하여 표시합니다.
+  // ============================================================
+  useEffect(() => {
+    if (activeTab === 'security_checklist') {
+      loadChecklistByAssetType(checklistAssetType);
+    }
+  }, [activeTab, checklistAssetType]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -222,22 +324,42 @@ export default function Scan() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  const handleDownloadScript = async (assetType: string) => {
-    try {
-      const metaRes = await fetch(`/api/scan/script?type=${assetType}&meta=true`);
-      if (metaRes.ok) {
-        const meta = await metaRes.json();
-        setScriptMeta(meta);
-      }
-    } catch { /* empty */ }
+const handleDownloadScript = async (assetType: string) => {
+    // ============================================================
+    // 1. DB 기반 스크립트 메타데이터 로드
+    // loadScriptMeta()를 통해 ScanScript 테이블에서 해당 자산 유형의
+    // 스크립트 정보(버전, 파일명, 설명 등)를 조회합니다.
+    // ============================================================
+    const meta = await loadScriptMeta(assetType);
 
+    if (!meta) {
+      alert(`[${ASSET_TYPE_LABELS[assetType] || assetType}] 자산 유형에 대한 스크립트 정보를 찾을 수 없습니다.`);
+      return;
+    }
+
+    // ============================================================
+    // 2. 스크립트 파일 다운로드
+    // /api/scan/script API를 통해 서버에서 스크립트 파일을 다운로드합니다.
+    // ============================================================
     const link = document.createElement('a');
     link.href = `/api/scan/script?type=${assetType}`;
-    link.download = SCRIPTS[assetType]?.file || 'secuaudit-scan.sh';
+    link.download = meta.fileName;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-  };
+
+    // ============================================================
+    // 3. 다운로드 기록 및 UI 업데이트
+    // 다운로드된 스크립트의 메타데이터를 화면에 표시합니다.
+    // ============================================================
+    setScriptMeta({
+      checksumSha256: meta.checksumSha256 || '',
+      version: meta.version,
+      osVersions: '',
+      description: meta.description || '',
+      fileSize: meta.fileSize || 0,
+    });
+};
 
   const startDiagnosis = (asset: Asset) => {
     setSelectedAsset(asset);
@@ -521,22 +643,47 @@ export default function Scan() {
     setClGenerating(false);
   };
 
+  // ============================================================
+  // 보안 점검 항목 탭 (자산 유형별)
+  // 자산 유형을 선택하면 해당 유형의 보안 점검 항목을 DB에서 조회하여 표시합니다.
+  // 기본값은 SERVER(Unix 서버)이며, 하위 호환성을 위해 기존 unix-security-checklist 데이터를 함께 표시합니다.
+  // ============================================================
   if (activeTab === 'security_checklist') {
+    // DB 기반 또는 Unix 체크리스트 중 어느 데이터를 표시할지 결정
+    const isAssetChecklist = checklistAssetType !== 'SERVER' || (checklistDbItems.length > 0 && checklistAssetType === 'SERVER');
+    const displayItems = isAssetChecklist && checklistDbItems.length > 0
+      ? checklistDbItems
+      : getChecklistByCategory().filter(cat => {
+          if (clFilter === 'all') return true;
+          const filteredItems = cat.items.filter(item => {
+            if (clFilter === '미흡') return item.result === 'FAIL' || item.result === null;
+            if (clFilter === '양호') return item.result === 'PASS';
+            if (clFilter === '해당없음') return item.result === 'NA';
+            return true;
+          });
+          return filteredItems.length > 0;
+        });
+    
+    // 통계 계산 (Unix 체크리스트 기반 - 기존 유지)
+    const statsForDisplay = getStats(checklistItems);
+
     return (
       <div className="space-y-6">
+        {/* 헤더: 자산 유형 선택 + 탭 네비게이션 */}
         <div className="flex justify-between items-center border-b pb-4 border-slate-700/50">
           <div>
-            <h1 className="text-2xl font-bold text-brand-primary">Unix 서버 보안 점검 항목</h1>
+            <h1 className="text-2xl font-bold text-brand-primary">보안 점검 항목</h1>
             <p className="text-sm text-text-secondary mt-1">
-              주요 정보통신 기반시설 취약점 분석·평가 + 정보통신 보안업무 규정 기준
+              자산 유형별 보안 취약점 점검 항목을 확인하고 진단 결과를 입력합니다.
             </p>
           </div>
           <div className="flex items-center gap-3">
+            {/* 통계 요약 */}
             <div className="flex items-center gap-2 text-xs text-text-secondary">
-              <span className="inline-block w-2 h-2 rounded-full bg-green-500" /> 양호 {clStats.passed}
-              <span className="inline-block w-2 h-2 rounded-full bg-red-500 ml-2" /> 미흡 {clStats.failed}
-              <span className="inline-block w-2 h-2 rounded-full bg-slate-600 ml-2" /> 해당없음 {clStats.na}
-              <span className="inline-block w-2 h-2 rounded-full bg-slate-700 border border-slate-600 ml-2" /> 미점검 {clStats.unchecked}
+              <span className="inline-block w-2 h-2 rounded-full bg-green-500" /> 양호 {statsForDisplay.passed}
+              <span className="inline-block w-2 h-2 rounded-full bg-red-500 ml-2" /> 미흡 {statsForDisplay.failed}
+              <span className="inline-block w-2 h-2 rounded-full bg-slate-600 ml-2" /> 해당없음 {statsForDisplay.na}
+              <span className="inline-block w-2 h-2 rounded-full bg-slate-700 border border-slate-600 ml-2" /> 미점검 {statsForDisplay.unchecked}
             </div>
             <div className="flex bg-slate-700 p-1 rounded-xl">
               <button onClick={() => setActiveTab('diagnosis')} className="px-4 py-2 rounded-lg text-xs font-bold transition text-slate-300">서버진단</button>
@@ -546,26 +693,43 @@ export default function Scan() {
           </div>
         </div>
 
-        {/* 통계 요약 */}
+        {/* 자산 유형 선택 탭 */}
+        <div>
+          <p className="text-xs font-semibold text-text-secondary mb-2">자산 유형 선택</p>
+          <div className="flex flex-wrap gap-2">
+            {ASSET_TYPES.map(type => (
+              <button key={type} onClick={() => setChecklistAssetType(type)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition 
+                  ${checklistAssetType === type 
+                    ? 'bg-brand-accent text-white shadow-sm' 
+                    : 'bg-slate-800 text-text-secondary hover:bg-slate-700 border border-slate-700/50'}`}>
+                <span>{ASSET_TYPE_ICONS[type]}</span>
+                <span>{ASSET_TYPE_LABELS[type]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 통계 요약 (Unix 체크리스트 기준) */}
         <div className="grid grid-cols-5 gap-3">
           <div className="bg-bg-elevated border border-slate-700/50 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-text-primary">{clStats.total}</p>
+            <p className="text-2xl font-bold text-text-primary">{statsForDisplay.total}</p>
             <p className="text-[10px] text-text-secondary">전체 항목</p>
           </div>
           <div className="bg-bg-elevated border border-slate-700/50 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-green-400">{clStats.passed}</p>
+            <p className="text-2xl font-bold text-green-400">{statsForDisplay.passed}</p>
             <p className="text-[10px] text-text-secondary">양호</p>
           </div>
           <div className="bg-bg-elevated border border-slate-700/50 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-red-400">{clStats.failed}</p>
+            <p className="text-2xl font-bold text-red-400">{statsForDisplay.failed}</p>
             <p className="text-[10px] text-text-secondary">미흡</p>
           </div>
           <div className="bg-bg-elevated border border-slate-700/50 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-amber-400">{clStats.unchecked}</p>
+            <p className="text-2xl font-bold text-amber-400">{statsForDisplay.unchecked}</p>
             <p className="text-[10px] text-text-secondary">미점검</p>
           </div>
           <div className="bg-bg-elevated border border-slate-700/50 rounded-xl p-4 text-center">
-            <p className="text-2xl font-bold text-blue-400">{clStats.complianceRate}%</p>
+            <p className="text-2xl font-bold text-blue-400">{statsForDisplay.complianceRate}%</p>
             <p className="text-[10px] text-text-secondary">준수율</p>
           </div>
         </div>
@@ -597,86 +761,182 @@ export default function Scan() {
               {f === 'all' ? '전체' : f}
             </button>
           ))}
+          {checklistDbLoading && <span className="text-xs text-text-secondary ml-2">로딩 중...</span>}
         </div>
 
-        {/* 카테고리별 항목 */}
-        <div className="space-y-4">
-          {filteredCategories.map(cat => (
-            <div key={cat.name} className="bg-bg-elevated border border-slate-700/50 rounded-xl overflow-hidden shadow-card">
-              <button onClick={() => toggleCategory(cat.name)} className="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-800/50 transition">
-                <div className="flex items-center gap-3">
-                  <span className="text-sm font-bold text-text-primary">{cat.name}</span>
-                  <span className="text-[10px] bg-slate-800 text-text-secondary px-2 py-0.5 rounded-full font-bold">{cat.items.length}항목</span>
-                </div>
-                <span className={`text-text-secondary transition ${expandedCategories.has(cat.name) ? 'rotate-180' : ''}`}>▼</span>
-              </button>
-              {expandedCategories.has(cat.name) && (
-                <div className="overflow-x-auto border-t border-slate-700/50">
-                  <table className="w-full text-xs">
-                    <thead>
-                      <tr className="bg-slate-800/60 text-text-secondary">
-                        <th className="p-3 text-left w-12">번호</th>
-                        <th className="p-3 text-left">점검 항목</th>
-                        <th className="p-3 text-center w-16">중요도</th>
-                        <th className="p-3 text-center w-14">점수</th>
-                        <th className="p-3 text-left">점검 기준</th>
-                        <th className="p-3 text-center w-28">점검 결과</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-700/50">
-                      {cat.items.map(item => (
-                        <tr key={item.id} className="hover:bg-slate-700/30 transition">
-                          <td className="p-3 font-mono font-bold text-brand-accent">{item.order}</td>
-                          <td className="p-3 font-medium text-text-primary">{item.checkItem}</td>
-                          <td className="p-3 text-center">
-                            <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              item.importance === '상' ? 'bg-red-900/30 text-red-300' :
-                              item.importance === '중' ? 'bg-amber-900/30 text-amber-300' :
-                              'bg-blue-900/30 text-blue-300'
-                            }`}>
-                              {item.importance}
-                            </span>
-                          </td>
-                          <td className="p-3 text-center font-mono text-text-secondary">{item.score}</td>
-                          <td className="p-3 text-text-secondary max-w-md">
-                            <p className="leading-relaxed">{item.checkStandard}</p>
-                            {item.checkMethod && (
-                              <details className="mt-1">
-                                <summary className="text-[10px] text-brand-accent cursor-pointer hover:underline">점검 방법</summary>
-                                <p className="text-[10px] text-text-secondary mt-1 font-mono bg-slate-800 p-2 rounded">{item.checkMethod}</p>
-                              </details>
-                            )}
-                          </td>
-                          <td className="p-3 text-center">
-                            <div className="flex gap-1 justify-center">
-                              {(['PASS', 'FAIL', 'NA'] as CheckResult[]).map(r => (
-                                <button key={r}
-                                  onClick={() => setCheckResult(item.id, item.result === r ? null : r)}
-                                  className={`px-2 py-1 rounded text-[10px] font-bold transition ${
-                                    item.result === r
-                                      ? r === 'PASS' ? 'bg-green-600 text-white'
-                                        : r === 'FAIL' ? 'bg-red-600 text-white'
-                                        : 'bg-slate-600 text-white'
-                                      : 'bg-slate-700/80 text-text-secondary hover:bg-slate-600'
-                                  }`}
-                                >
-                                  {r === 'PASS' ? '양호' : r === 'FAIL' ? '미흡' : 'N/A'}
-                                </button>
-                              ))}
-                            </div>
-                          </td>
+        {/* ============================================================
+             카테고리별 점검 항목 목록
+             - SERVER 유형: 기존 Unix 체크리스트 데이터 사용 (filteredCategories)
+             - 기타 자산 유형: DB에서 조회한 ScriptCheckItem 데이터 사용 (checklistDbItems)
+             ============================================================ */}
+        {checklistDbItems.length > 0 && isAssetChecklist ? (
+          /* DB 기반 자산 유형별 점검 항목 */
+          <div className="space-y-4">
+            {checklistDbItems.map(cat => (
+              <div key={cat.category} className="bg-bg-elevated border border-slate-700/50 rounded-xl overflow-hidden shadow-card">
+                <button onClick={() => {
+                  const newSet = new Set(expandedCategories);
+                  if (newSet.has(cat.category)) newSet.delete(cat.category);
+                  else newSet.add(cat.category);
+                  setExpandedCategories(newSet);
+                }} className="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-800/50 transition">
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-bold text-text-primary">{cat.category}</span>
+                    <span className="text-[10px] bg-slate-800 text-text-secondary px-2 py-0.5 rounded-full font-bold">{cat.items.length}항목</span>
+                  </div>
+                  <span className={`text-text-secondary transition ${expandedCategories.has(cat.category) ? 'rotate-180' : ''}`}>▼</span>
+                </button>
+                {expandedCategories.has(cat.category) && (
+                  <div className="overflow-x-auto border-t border-slate-700/50">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="bg-slate-800/60 text-text-secondary">
+                          <th className="p-3 text-left w-12">번호</th>
+                          <th className="p-3 text-left">점검 항목</th>
+                          <th className="p-3 text-center w-16">중요도</th>
+                          <th className="p-3 text-left">점검 기준</th>
+                          <th className="p-3 text-center w-28">점검 결과</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-slate-700/50">
+                        {cat.items.map(item => (
+                          <tr key={item.id} className="hover:bg-slate-700/30 transition">
+                            <td className="p-3 font-mono font-bold text-brand-accent">{item.order}</td>
+                            <td className="p-3 font-medium text-text-primary">{item.checkName}</td>
+                            <td className="p-3 text-center">
+                              <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                item.severity === 'FAIL' ? 'bg-red-900/30 text-red-300' :
+                                item.severity === 'CHECK' ? 'bg-amber-900/30 text-amber-300' :
+                                'bg-blue-900/30 text-blue-300'
+                              }`}>
+                                {item.severity === 'FAIL' ? '상' : item.severity === 'CHECK' ? '중' : '하'}
+                              </span>
+                            </td>
+                            <td className="p-3 text-text-secondary max-w-md">
+                              <p className="leading-relaxed">{item.description || item.expectedResult || '-'}</p>
+                              {item.command && (
+                                <details className="mt-1">
+                                  <summary className="text-[10px] text-brand-accent cursor-pointer hover:underline">진단 명령어</summary>
+                                  <p className="text-[10px] text-text-secondary mt-1 font-mono bg-slate-800 p-2 rounded">{item.command}</p>
+                                </details>
+                              )}
+                            </td>
+                            <td className="p-3 text-center">
+                              <div className="flex gap-1 justify-center">
+                                {(['PASS', 'FAIL', 'NA'] as Array<'PASS' | 'FAIL' | 'NA'>).map(r => (
+                                  <button key={r}
+                                    onClick={() => {
+                                      setChecklistDbItems(prev => prev.map(c => ({
+                                        ...c,
+                                        items: c.items.map(i => i.id === item.id ? { ...i, result: i.result === r ? undefined : r } : i)
+                                      })));
+                                    }}
+                                    className={`px-2 py-1 rounded text-[10px] font-bold transition ${
+                                      item.result === r
+                                        ? r === 'PASS' ? 'bg-green-600 text-white'
+                                          : r === 'FAIL' ? 'bg-red-600 text-white'
+                                          : 'bg-slate-600 text-white'
+                                        : 'bg-slate-700/80 text-text-secondary hover:bg-slate-600'
+                                    }`}
+                                  >
+                                    {r === 'PASS' ? '양호' : r === 'FAIL' ? '미흡' : 'N/A'}
+                                  </button>
+                                ))}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          /* Unix 체크리스트 기반 점검 항목 (기존, 하위 호환) */
+          <div className="space-y-4">
+            {checklistDbLoading ? (
+              <div className="text-center py-8 text-text-secondary text-sm">자산 유형별 점검 항목을 불러오는 중...</div>
+            ) : (
+              filteredCategories.map(cat => (
+                <div key={cat.name} className="bg-bg-elevated border border-slate-700/50 rounded-xl overflow-hidden shadow-card">
+                  <button onClick={() => toggleCategory(cat.name)} className="w-full flex items-center justify-between px-5 py-4 hover:bg-slate-800/50 transition">
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-bold text-text-primary">{cat.name}</span>
+                      <span className="text-[10px] bg-slate-800 text-text-secondary px-2 py-0.5 rounded-full font-bold">{cat.items.length}항목</span>
+                    </div>
+                    <span className={`text-text-secondary transition ${expandedCategories.has(cat.name) ? 'rotate-180' : ''}`}>▼</span>
+                  </button>
+                  {expandedCategories.has(cat.name) && (
+                    <div className="overflow-x-auto border-t border-slate-700/50">
+                      <table className="w-full text-xs">
+                        <thead>
+                          <tr className="bg-slate-800/60 text-text-secondary">
+                            <th className="p-3 text-left w-12">번호</th>
+                            <th className="p-3 text-left">점검 항목</th>
+                            <th className="p-3 text-center w-16">중요도</th>
+                            <th className="p-3 text-center w-14">점수</th>
+                            <th className="p-3 text-left">점검 기준</th>
+                            <th className="p-3 text-center w-28">점검 결과</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-700/50">
+                          {cat.items.map(item => (
+                            <tr key={item.id} className="hover:bg-slate-700/30 transition">
+                              <td className="p-3 font-mono font-bold text-brand-accent">{item.order}</td>
+                              <td className="p-3 font-medium text-text-primary">{item.checkItem}</td>
+                              <td className="p-3 text-center">
+                                <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                  item.importance === '상' ? 'bg-red-900/30 text-red-300' :
+                                  item.importance === '중' ? 'bg-amber-900/30 text-amber-300' :
+                                  'bg-blue-900/30 text-blue-300'
+                                }`}>
+                                  {item.importance}
+                                </span>
+                              </td>
+                              <td className="p-3 text-center font-mono text-text-secondary">{item.score}</td>
+                              <td className="p-3 text-text-secondary max-w-md">
+                                <p className="leading-relaxed">{item.checkStandard}</p>
+                                {item.checkMethod && (
+                                  <details className="mt-1">
+                                    <summary className="text-[10px] text-brand-accent cursor-pointer hover:underline">점검 방법</summary>
+                                    <p className="text-[10px] text-text-secondary mt-1 font-mono bg-slate-800 p-2 rounded">{item.checkMethod}</p>
+                                  </details>
+                                )}
+                              </td>
+                              <td className="p-3 text-center">
+                                <div className="flex gap-1 justify-center">
+                                  {(['PASS', 'FAIL', 'NA'] as CheckResult[]).map(r => (
+                                    <button key={r}
+                                      onClick={() => setCheckResult(item.id, item.result === r ? null : r)}
+                                      className={`px-2 py-1 rounded text-[10px] font-bold transition ${
+                                        item.result === r
+                                          ? r === 'PASS' ? 'bg-green-600 text-white'
+                                            : r === 'FAIL' ? 'bg-red-600 text-white'
+                                            : 'bg-slate-600 text-white'
+                                          : 'bg-slate-700/80 text-text-secondary hover:bg-slate-600'
+                                      }`}
+                                    >
+                                      {r === 'PASS' ? '양호' : r === 'FAIL' ? '미흡' : 'N/A'}
+                                    </button>
+                                  ))}
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          ))}
-        </div>
+              ))
+            )}
+          </div>
+        )}
 
         <div className="text-[10px] text-text-secondary text-center border-t border-slate-700/50 pt-4">
-          ※ 보안 점검 항목은 주요 정보통신 기반시설 취약점 분석·평가 + 정보통신 보안업무 규정을 기준으로 선정하였습니다.
+          ※ 보안 점검 항목은 KISMA/ISMS-P 기준을 기반으로 자산 유형별로 선정되었습니다.
         </div>
       </div>
     );
@@ -967,25 +1227,43 @@ export default function Scan() {
         </Card>
       )}
 
-      {/* Step 1: Script download */}
+      {/* ============================================================
+           Step 1: 스크립트 다운로드
+           자산 유형에 따라 동적으로 스크립트 정보를 표시하고 다운로드합니다.
+           ============================================================ */}
       {step === 1 && selectedAsset && (
         <Card>
           <h3 className="text-lg font-medium mb-2 text-text-primary">스크립트 다운로드</h3>
           <p className="text-sm text-text-secondary mb-4">
             자산 <strong>{selectedAsset.name}</strong> ({selectedAsset.address})용 진단 스크립트를 다운로드하여 서버에서 실행하세요.
           </p>
-          {SCRIPTS[selectedAsset.type] && (
-            <div className="bg-slate-800 border border-slate-700/50 rounded-xl p-4 space-y-3 mb-4">
-              <div className="flex justify-between text-xs">
-                <span className="font-semibold text-text-secondary">지정 파일:</span>
-                <span className="font-mono font-bold">{SCRIPTS[selectedAsset.type].file}</span>
-              </div>
-              <div className="flex justify-between text-xs">
-                <span className="font-semibold text-text-secondary">점검 항목:</span>
-                <span className="bg-brand-accent/10 text-brand-accent px-2 py-0.5 rounded font-bold">{SCRIPTS[selectedAsset.type].items}개</span>
-              </div>
+          {/* 동적 스크립트 정보 표시 */}
+          <div className="bg-slate-800 border border-slate-700/50 rounded-xl p-4 space-y-3 mb-4">
+            <div className="flex justify-between text-xs">
+              <span className="font-semibold text-text-secondary">자산 유형:</span>
+              <span className="font-bold text-brand-accent">{ASSET_TYPE_LABELS[selectedAsset.type] || selectedAsset.type}</span>
             </div>
-          )}
+            {scriptInfoCache[selectedAsset.type] ? (
+              <>
+                <div className="flex justify-between text-xs">
+                  <span className="font-semibold text-text-secondary">지정 파일:</span>
+                  <span className="font-mono font-bold">{scriptInfoCache[selectedAsset.type].fileName}</span>
+                </div>
+                {scriptInfoCache[selectedAsset.type].itemCount !== undefined && (
+                  <div className="flex justify-between text-xs">
+                    <span className="font-semibold text-text-secondary">점검 항목:</span>
+                    <span className="bg-brand-accent/10 text-brand-accent px-2 py-0.5 rounded font-bold">{scriptInfoCache[selectedAsset.type].itemCount}개</span>
+                  </div>
+                )}
+                <div className="flex justify-between text-xs">
+                  <span className="font-semibold text-text-secondary">버전:</span>
+                  <span className="font-mono">{scriptInfoCache[selectedAsset.type].version}</span>
+                </div>
+              </>
+            ) : (
+              <div className="text-xs text-text-secondary text-center py-2">스크립트 정보를 불러오는 중...</div>
+            )}
+          </div>
           <div className="flex gap-3 flex-wrap mb-4">
             <Button variant="primary" onClick={() => handleDownloadScript(selectedAsset.type)}>
               📥 스크립트 다운로드
@@ -1003,21 +1281,21 @@ export default function Scan() {
                 <span className="text-[10px] text-blue-400 font-bold uppercase">Step 1. 서버 전송</span>
                 <p className="text-[10px] text-text-secondary mt-1 mb-2">SCP로 스크립트를 대상 서버에 복사합니다.</p>
                 <div className="bg-gray-950 text-emerald-400 rounded p-2 font-mono text-[10px] break-all">
-                  scp {SCRIPTS[selectedAsset.type]?.file || 'script.sh'} user@{selectedAsset.address}:/tmp/
+                  scp {scriptInfoCache[selectedAsset.type]?.fileName || `${selectedAsset.type.toLowerCase()}_security_check.sh`} user@{selectedAsset.address}:/tmp/
                 </div>
               </div>
               <div className="bg-slate-900/60 border border-slate-700/50 rounded-lg p-3">
                 <span className="text-[10px] text-emerald-400 font-bold uppercase">Step 2. 실행 권한 부여</span>
                 <p className="text-[10px] text-text-secondary mt-1 mb-2">root 권한으로 실행 파일 권한을 설정합니다.</p>
                 <div className="bg-gray-950 text-emerald-400 rounded p-2 font-mono text-[10px]">
-                  ssh user@{selectedAsset.address} "sudo chmod +x /tmp/{SCRIPTS[selectedAsset.type]?.file || 'script.sh'}"
+                  ssh user@{selectedAsset.address} "sudo chmod +x /tmp/{scriptInfoCache[selectedAsset.type]?.fileName || `${selectedAsset.type.toLowerCase()}_security_check.sh`}"
                 </div>
               </div>
               <div className="bg-slate-900/60 border border-slate-700/50 rounded-lg p-3">
                 <span className="text-[10px] text-amber-400 font-bold uppercase">Step 3. 진단 실행</span>
                 <p className="text-[10px] text-text-secondary mt-1 mb-2">root 권한으로 스크립트를 실행합니다.</p>
                 <div className="bg-gray-950 text-emerald-400 rounded p-2 font-mono text-[10px]">
-                  ssh user@{selectedAsset.address} "sudo bash /tmp/{SCRIPTS[selectedAsset.type]?.file || 'script.sh'}"
+                  ssh user@{selectedAsset.address} "sudo bash /tmp/{scriptInfoCache[selectedAsset.type]?.fileName || `${selectedAsset.type.toLowerCase()}_security_check.sh`}"
                 </div>
               </div>
             </div>

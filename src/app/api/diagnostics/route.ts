@@ -4,6 +4,12 @@ import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { checkDiagnosticLimit } from '@/lib/plan-guard';
 import { logActivity } from '@/lib/activity';
+// ============================================================
+// 통합 취약점 진단 결과 보고서 생성 서비스 임포트
+// 진단 데이터를 기반으로 보안 점수, 취약점 분포, ISMS-P 매핑,
+// 우선 조치 권고사항이 포함된 통합 보고서를 생성합니다.
+// ============================================================
+import { generateUnifiedReport } from '@/lib/services/report-generator';
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -27,14 +33,40 @@ export async function GET(req: Request) {
       if (!diagnostic) {
         return NextResponse.json({ message: '진단을 찾을 수 없습니다.' }, { status: 404 });
       }
+      
+      // ============================================================
+      // 취약점 진단 결과 데이터 파싱
+      // DB에 JSON 문자열로 저장된 vulnerabilities 필드를 파싱합니다.
+      // ============================================================
+      const parsedVulns = diagnostic.vulnerabilities 
+        ? JSON.parse(diagnostic.vulnerabilities) 
+        : [];
+      
+      // ============================================================
+      // 통합 취약점 진단 결과(평가) 보고서 생성
+      // generateUnifiedReport()를 통해 보안 점수, 취약점 분포,
+      // ISMS-P 통제항목 매핑, 우선 조치 권고사항을 자동 생성합니다.
+      // ============================================================
+      const unifiedReport = await generateUnifiedReport({
+        diagnosticId: id,
+        targetName: diagnostic.asset?.name || diagnostic.hostname || diagnostic.ipAddress,
+        assetType: diagnostic.asset?.type || 'SERVER',
+        assetAddress: diagnostic.asset?.address || diagnostic.ipAddress,
+      });
+      
       // Parse JSON fields for the response
       return NextResponse.json({
         diagnostic: {
           ...diagnostic,
           openPorts: diagnostic.openPorts ? JSON.parse(diagnostic.openPorts) : null,
           services: diagnostic.services ? JSON.parse(diagnostic.services) : null,
-          vulnerabilities: diagnostic.vulnerabilities ? JSON.parse(diagnostic.vulnerabilities) : [],
+          vulnerabilities: parsedVulns,
         },
+        // ============================================================
+        // 통합 보고서 응답에 포함
+        // 프론트엔드에서 별도 API 호출 없이 바로 사용 가능
+        // ============================================================
+        unifiedReport,
       });
     }
 
