@@ -310,16 +310,44 @@ model GapAnalysis {
 }
 
 model ScanScript {
-  id         String   @id @default(cuid())
-  userId     String
-  assetId    String?
-  assetType  String
-  version    String
-  fileName   String
-  downloaded Boolean  @default(false)
-  createdAt  DateTime @default(now())
-  asset      Asset?   @relation("AssetScanScripts", fields: [assetId], references: [id])
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id          String            @id @default(cuid())
+  userId      String
+  assetId     String?
+  assetType   String
+  version     String
+  fileName    String
+  description String?
+  downloaded  Boolean           @default(false)
+  isActive    Boolean           @default(true)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  asset       Asset?            @relation("AssetScanScripts", fields: [assetId], references: [id])
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checkItems  ScriptCheckItem[]
+
+  @@index([assetType])
+  @@index([isActive])
+}
+
+model ScriptCheckItem {
+  id             String     @id @default(cuid())
+  scriptId       String
+  category       String     // e.g., "계정관리", "패치관리", "로그관리"
+  checkName      String     // e.g., "root 계정 원격 접속 제한"
+  description    String?    // 설명/근거
+  command        String?    // 실제 점검 명령어
+  expectedResult String?    // 기대 결과값
+  severity       String     @default("medium") // critical, high, medium, low
+  remediation    String?    // 조치 방법
+  order          Int        @default(0)
+  isActive       Boolean    @default(true)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  script         ScanScript @relation(fields: [scriptId], references: [id], onDelete: Cascade)
+
+  @@index([scriptId])
+  @@index([category])
+  @@index([severity])
 }
 
 model ScanUpload {

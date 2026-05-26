@@ -403,7 +403,7 @@ export async function PATCH(req: Request) {
   }
 
    if (action === 'createScript') {
-     const { assetType, version, fileName } = body;
+     const { assetType, version, fileName, description } = body;
      if (!assetType || !fileName) {
        return NextResponse.json({ message: '필수 항목 누락: assetType, fileName' }, { status: 400 });
      }
@@ -413,6 +413,7 @@ export async function PATCH(req: Request) {
          assetType,
          version: version || '1.0',
          fileName,
+         description: description || null,
          downloaded: false,
        },
      });
@@ -420,13 +421,15 @@ export async function PATCH(req: Request) {
    }
 
    if (action === 'updateScript') {
-     const { scriptId, assetType, version, fileName } = body;
+     const { scriptId, assetType, version, fileName, description, isActive } = body;
      if (!scriptId) return NextResponse.json({ message: '스크립트 ID 필요' }, { status: 400 });
      
-     const updateData: Record<string, string | boolean> = {};
+     const updateData: Record<string, unknown> = {};
      if (assetType) updateData.assetType = assetType;
      if (version !== undefined) updateData.version = version;
      if (fileName) updateData.fileName = fileName;
+     if (description !== undefined) updateData.description = description;
+     if (isActive !== undefined) updateData.isActive = isActive;
      
      if (Object.keys(updateData).length === 0) {
        return NextResponse.json({ message: '변경할 내용이 없습니다.' }, { status: 400 });

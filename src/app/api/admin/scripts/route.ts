@@ -24,7 +24,7 @@ export async function GET(req: Request) {
     where.version = { contains: version, mode: 'insensitive' };
   }
   
-  if (downloaded !== null) {
+  if (downloaded !== null && downloaded !== '') {
     where.downloaded = downloaded === 'true';
   }
 
@@ -34,22 +34,44 @@ export async function GET(req: Request) {
       orderBy: { createdAt: 'desc' },
       include: {
         user: { select: { name: true, email: true } },
-        asset: { select: { name: true, type: true } }
+        asset: { select: { name: true, type: true } },
+        _count: { select: { checkItems: true } },
       }
     }),
     prisma.scanScript.count({ where })
   ]);
 
   // Get statistics
-  const stats = await prisma.scanScript.groupBy({
+  const assetTypeStats = await prisma.scanScript.groupBy({
     by: ['assetType'],
-    _count: { id: true }
+    _count: { id: true },
   });
 
+  // Get check item stats per script
+  const scriptIds = scripts.map(s => s.id);
+  const itemStats = await prisma.scriptCheckItem.groupBy({
+    by: ['scriptId', 'severity'],
+    where: { scriptId: { in: scriptIds } },
+    _count: { id: true },
+  });
+
+  const itemStatsMap = new Map<string, Record<string, number>>();
+  itemStats.forEach((stat) => {
+    if (!itemStatsMap.has(stat.scriptId)) {
+      itemStatsMap.set(stat.scriptId, {});
+    }
+    itemStatsMap.get(stat.scriptId)![stat.severity] = stat._count.id;
+  });
+
+  const scriptsWithStats = scripts.map(s => ({
+    ...s,
+    itemStats: itemStatsMap.get(s.id) || {},
+  }));
+
   return NextResponse.json({
-    scripts,
+    scripts: scriptsWithStats,
     total,
-    stats,
+    stats: assetTypeStats,
     filters: { assetType, version, downloaded }
   });
 }
@@ -61,7 +83,7 @@ export async function POST(req: Request) {
   }
 
   const body = await req.json();
-  const { assetType, fileName, version, assetId } = body;
+  const { assetType, fileName, version, assetId, description } = body;
 
   if (!assetType || !fileName) {
     return NextResponse.json({ 
@@ -92,6 +114,7 @@ export async function POST(req: Request) {
       fileName,
       version: version || '1.0',
       assetId: assetId || null,
+      description: description || null,
       downloaded: false,
     },
     include: {
@@ -113,7 +136,7 @@ export async function PATCH(req: Request) {
   }
 
   const body = await req.json();
-  const { scriptId, assetType, fileName, version, assetId, downloaded } = body;
+  const { scriptId, assetType, fileName, version, assetId, downloaded, description, isActive } = body;
 
   if (!scriptId) {
     return NextResponse.json({ message: '스크립트 ID가 필요합니다.' }, { status: 400 });
@@ -123,11 +146,14 @@ export async function PATCH(req: Request) {
   
   if (assetType !== undefined) updateData.assetType = assetType;
   if (fileName !== undefined) updateData.fileName = fileName;
+  if (description !== undefined) updateData.description = description;
+  if (isActive !== undefined) updateData.isActive = isActive;
   if (version !== undefined) {
+    const script = await prisma.scanScript.findUnique({ where: { id: scriptId } });
     // Check if version already exists for this asset type
     const existing = await prisma.scanScript.findFirst({
       where: { 
-        assetType, 
+        assetType: assetType || script?.assetType,
         version,
         id: { not: scriptId }
       }
@@ -174,6 +200,7 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ message: '스크립트 ID가 필요합니다.' }, { status: 400 });
   }
 
+  // Cascade delete will handle check items
   await prisma.scanScript.delete({ where: { id: scriptId } });
 
   return NextResponse.json({ message: '스크립트가 삭제되었습니다.' });
