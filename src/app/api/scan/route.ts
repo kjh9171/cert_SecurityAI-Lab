@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { checkDiagnosticLimit } from '@/lib/plan-guard';
+import { basicAnalyze } from '@/lib/ai';
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -32,29 +33,28 @@ export async function POST(req: Request) {
   const fileBuffer = Buffer.from(await file.arrayBuffer());
   const fileContent = fileBuffer.toString('utf-8');
   
-  let scanData: Record<string, unknown>;
-  let findings: unknown = [];
-  let target = file.name;
-  let score = 0;
-  let critical = 0;
-  let high = 0;
-  let medium = 0;
-  let low = 0;
+  const analysis = basicAnalyze(fileContent);
 
+  if (analysis.isValid === false || analysis.summary === 'INVALID_FILE_TYPE') {
+    return NextResponse.json({
+      message: analysis.errorMessage || '올바른 서버 점검 결과 또는 시스템 설정 파일이 아닙니다. 서버 점검을 수행한 결과를 업로드해 주세요.',
+    }, { status: 400 });
+  }
+
+  let scanData: Record<string, unknown>;
   try {
     scanData = JSON.parse(fileContent);
-    const summary = scanData.summary as Record<string, unknown> | undefined;
-    findings = scanData.findings || [];
-    target = (scanData.target as string) || file.name;
-    score = (summary?.score as number) || 0;
-    critical = (summary?.critical as number) || 0;
-    high = (summary?.high as number) || 0;
-    medium = (summary?.medium as number) || 0;
-    low = (summary?.low as number) || 0;
   } catch {
     scanData = { raw: fileContent };
-    findings = [];
   }
+
+  const findings = analysis.findings;
+  const target = (scanData.target as string) || file.name;
+  const score = analysis.score;
+  const critical = analysis.critical;
+  const high = analysis.high;
+  const medium = analysis.medium;
+  const low = analysis.low;
 
   try {
     const scanUpload = await prisma.scanUpload.create({

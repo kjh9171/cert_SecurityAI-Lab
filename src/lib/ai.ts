@@ -3,6 +3,9 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GENERATIVE_AI_API_KEY || '');
 
 export interface AIAnalysisResult {
+  isValid?: boolean;
+  errorCode?: 'INVALID_FILE_TYPE' | null;
+  errorMessage?: string | null;
   score: number;
   critical: number;
   high: number;
@@ -44,32 +47,57 @@ async function aiAnalyze(
 ): Promise<AIAnalysisResult> {
   const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
 
-  const prompt = `You are a security vulnerability analyzer. Analyze the following server diagnostic scan result and provide a structured vulnerability assessment.
+  const prompt = `You are a professional security vulnerability analyzer. 
+Your task is to analyze the provided content, which MUST be a valid server diagnostic scan result, a command output log from security checks, a security audit report, or a system/network configuration file (e.g., SSH configuration, firewall settings, user accounts list).
+
+First, perform validation on the file content:
+- If the content is an unrelated document (e.g., general plain text, personal diary, business proposal, news article, marketing copy, generic programming tutorial, non-technical essay, or general conversation that has nothing to do with system security, server diagnostics, or network config), you MUST immediately flag it as invalid.
+- To flag it as invalid, return ONLY valid JSON with:
+  {
+    "isValid": false,
+    "errorCode": "INVALID_FILE_TYPE",
+    "errorMessage": "올바른 서버 점검 결과 또는 시스템 설정 파일이 아닙니다. 서버 점검을 수행한 결과를 업로드해 주세요.",
+    "score": 0,
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "summary": "INVALID_FILE_TYPE",
+    "findings": []
+  }
+
+If the file content is a valid server diagnostic scan result or system configuration:
+- Perform a thorough vulnerability analysis.
+- Identify actual vulnerabilities (failed check items) and extract them. DO NOT include passed/healthy items as vulnerabilities.
+- For each vulnerability, provide a title, a detailed description, its severity (critical/high/medium/low), and specific actionable remediation advice.
+- Calculate an overall security score (0-100) based on the severity of the findings (e.g., start at 100, deduct 20 per critical, 10 per high, 5 per medium, 2 per low, down to a minimum of 0).
+- Return ONLY valid JSON (no markdown, no code fences) with this exact structure:
+  {
+    "isValid": true,
+    "errorCode": null,
+    "errorMessage": null,
+    "score": <0-100 overall security score>,
+    "critical": <count of critical severity findings>,
+    "high": <count of high severity findings>,
+    "medium": <count of medium severity findings>,
+    "low": <count of low severity findings>,
+    "summary": "<2-3 sentence Korean summary of overall security posture and key highlights>",
+    "findings": [
+      {
+        "title": "<finding title in Korean>",
+        "description": "<detailed description in Korean of why it is vulnerable>",
+        "severity": "critical|high|medium|low",
+        "recommendation": "<remediation advice in Korean>"
+      }
+    ]
+  }
 
 File name: ${fileName}
 
-Content:
+Content to analyze:
 ${fileContent.slice(0, 15000)}
 
-Return ONLY valid JSON (no markdown, no code fences) with this exact structure:
-{
-  "score": <0-100 overall security score>,
-  "critical": <count of critical severity findings>,
-  "high": <count of high severity findings>,
-  "medium": <count of medium severity findings>,
-  "low": <count of low severity findings>,
-  "summary": "<2-3 sentence Korean summary of overall security posture>",
-  "findings": [
-    {
-      "title": "<finding title in Korean>",
-      "description": "<detailed description in Korean>",
-      "severity": "critical|high|medium|low",
-      "recommendation": "<remediation advice in Korean>"
-    }
-  ]
-}
-
-Analyze thoroughly. If no vulnerabilities found, return score: 100, all counts 0, and findings as empty array.`;
+Analyze thoroughly. Remember, return ONLY the raw JSON output.`;
 
   const result = await model.generateContent(prompt);
   const text = result.response.text();
@@ -77,13 +105,76 @@ Analyze thoroughly. If no vulnerabilities found, return score: 100, all counts 0
   return JSON.parse(cleaned) as AIAnalysisResult;
 }
 
-function basicAnalyze(fileContent: string): AIAnalysisResult {
+export function basicAnalyze(fileContent: string): AIAnalysisResult {
   try {
     const data = JSON.parse(fileContent);
+
+    // Check if the JSON is completely unrelated
+    const hasDiagnosticKeys = 
+      ('findings' in data && Array.isArray(data.findings)) || 
+      ('summary' in data && typeof data.summary === 'object') || 
+      'target' in data || 
+      'hostname' in data || 
+      'assetType' in data;
+      
+    if (!hasDiagnosticKeys) {
+      return {
+        isValid: false,
+        errorCode: 'INVALID_FILE_TYPE',
+        errorMessage: '올바른 서버 점검 결과 또는 시스템 설정 파일이 아닙니다. 서버 점검을 수행한 결과를 업로드해 주세요.',
+        score: 0,
+        critical: 0,
+        high: 0,
+        medium: 0,
+        low: 0,
+        summary: 'INVALID_FILE_TYPE',
+        findings: [],
+      };
+    }
+
+    // Check if it is a result from our dynamic script (which has findings with checkResult)
+    const isDynamicScriptResult = Array.isArray(data.findings) && data.findings.some((f: any) => 'checkResult' in f);
+
+    if (isDynamicScriptResult) {
+      const allFindings = (data.findings || []) as Array<Record<string, unknown>>;
+      const failedFindings = allFindings.filter(f => f.checkResult === 'FAIL' || f.checkResult === 'ERROR');
+
+      const total = allFindings.length;
+      const passed = allFindings.filter(f => f.checkResult === 'PASS').length;
+      const score = total > 0 ? Math.round((passed / total) * 100) : 100;
+
+      const critical = failedFindings.filter(f => f.severity === 'critical').length;
+      const high = failedFindings.filter(f => f.severity === 'high').length;
+      const medium = failedFindings.filter(f => f.severity === 'medium').length;
+      const low = failedFindings.filter(f => f.severity === 'low').length;
+
+      return {
+        isValid: true,
+        errorCode: null,
+        errorMessage: null,
+        score,
+        critical,
+        high,
+        medium,
+        low,
+        summary: `보안 진단 스크립트 실행 결과 분석 완료. 총 ${total}개 점검 항목 중 ${passed}개 항목 양호, ${failedFindings.length}개 항목 취약점 발견.`,
+        findings: failedFindings.map((f) => ({
+          title: `[${f.code || 'VULN'}] ${f.title || '점검 항목'}`,
+          description: `진단 실행 결과: ${f.actualValue || '검증 실패'}`,
+          severity: (f.severity as 'critical' | 'high' | 'medium' | 'low') || 'medium',
+          recommendation: (f.remediation as string) || (f.recommendation as string) || '보안 설정 조치 권고',
+        })),
+      };
+    }
+
+    // Traditional format (e.g. test-scan-result.json)
     const summary = data.summary as Record<string, unknown> | undefined;
     const findingsRaw = (data.findings || []) as Array<Record<string, unknown>>;
 
     return {
+      isValid: true,
+      errorCode: null,
+      errorMessage: null,
       score: (summary?.score as number) || 0,
       critical: (summary?.critical as number) || 0,
       high: (summary?.high as number) || 0,
@@ -99,12 +190,15 @@ function basicAnalyze(fileContent: string): AIAnalysisResult {
     };
   } catch {
     return {
+      isValid: false,
+      errorCode: 'INVALID_FILE_TYPE',
+      errorMessage: '올바른 서버 점검 결과 또는 시스템 설정 파일이 아닙니다. 서버 점검을 수행한 결과를 업로드해 주세요.',
       score: 0,
       critical: 0,
       high: 0,
       medium: 0,
       low: 0,
-      summary: '분석할 수 없는 파일 형식입니다.',
+      summary: 'INVALID_FILE_TYPE',
       findings: [],
     };
   }

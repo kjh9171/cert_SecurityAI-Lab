@@ -72,6 +72,13 @@ export async function POST(req: Request) {
   // Analyze the file content using AI (falls back to basic parsing)
   const analysis = await analyzeScanContent(fileContent, file.name);
 
+  if (analysis.isValid === false || analysis.summary === 'INVALID_FILE_TYPE') {
+    return NextResponse.json({
+      message: analysis.errorMessage || '올바른 서버 점검 결과 또는 시스템 설정 파일이 아닙니다. 서버 점검을 수행한 결과를 업로드해 주세요.',
+      code: 'INVALID_FILE_TYPE',
+    }, { status: 400 });
+  }
+
   try {
     const scanUpload = await prisma.scanUpload.create({
       data: {
