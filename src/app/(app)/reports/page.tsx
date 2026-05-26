@@ -337,20 +337,20 @@ export default function Reports() {
             <p className="text-sm text-text-secondary mb-6">{selectedControl.detail}</p>
 
             <div className="grid grid-cols-4 gap-4 mb-6">
-              <div className="text-center p-3 bg-green-50 rounded-lg">
-                <div className="text-2xl font-bold text-green-600">{selectedControl.y}</div>
+              <div className="text-center p-3 bg-[--accent-green]/10 rounded-lg">
+                <div className="text-2xl font-bold text-green-400">{selectedControl.y}</div>
                 <span className="text-xs text-text-secondary">적합</span>
               </div>
-              <div className="text-center p-3 bg-amber-50 rounded-lg">
-                <div className="text-2xl font-bold text-amber-600">{selectedControl.p}</div>
+              <div className="text-center p-3 bg-[--accent-yellow]/10 rounded-lg">
+                <div className="text-2xl font-bold text-amber-400">{selectedControl.p}</div>
                 <span className="text-xs text-text-secondary">부분적합</span>
               </div>
-              <div className="text-center p-3 bg-red-50 rounded-lg">
-                <div className="text-2xl font-bold text-red-600">{selectedControl.n}</div>
+              <div className="text-center p-3 bg-[--accent-red]/10 rounded-lg">
+                <div className="text-2xl font-bold text-red-400">{selectedControl.n}</div>
                 <span className="text-xs text-text-secondary">미적합</span>
               </div>
-              <div className="text-center p-3 bg-blue-50 rounded-lg">
-                <div className="text-2xl font-bold text-blue-600">{rate}%</div>
+              <div className="text-center p-3 bg-[--accent-cyan]/10 rounded-lg">
+                <div className="text-2xl font-bold text-cyan-400">{rate}%</div>
                 <span className="text-xs text-text-secondary">준수율</span>
               </div>
             </div>
@@ -358,7 +358,7 @@ export default function Reports() {
             <h3 className="text-sm font-bold text-text-primary mb-3">진단 내역</h3>
             <div className="space-y-2">
               {selectedControl.findings.map((finding, idx) => (
-                <div key={idx} className="p-3 bg-gray-50 border border-gray-200 rounded-lg text-sm">
+                <div key={idx} className="p-3 bg-[--bg-elevated] border border-[--border-default] rounded-lg text-sm">
                   <span className="text-brand-accent font-bold mr-2">#{idx + 1}</span>
                   {finding}
                 </div>
@@ -384,9 +384,9 @@ export default function Reports() {
               <h2 className="text-xl font-bold text-brand-primary">{selectedRemediation.title}</h2>
             </div>
 
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-sm font-bold text-red-800 mb-1">영향도</p>
-              <p className="text-sm text-red-700">{selectedRemediation.impact}</p>
+            <div className="mb-6 p-4 bg-[--accent-red]/10 border border-[--accent-red]/30 rounded-lg">
+              <p className="text-sm font-bold text-red-400 mb-1">영향도</p>
+              <p className="text-sm text-red-300">{selectedRemediation.impact}</p>
             </div>
 
             <h3 className="text-sm font-bold text-text-primary mb-3 flex items-center gap-2">
@@ -399,7 +399,7 @@ export default function Reports() {
             <h3 className="text-sm font-bold text-text-primary mb-3 flex items-center gap-2">
               <span className="text-green-500">✅</span> 조치 권고사항
             </h3>
-            <div className="bg-green-50 border border-green-200 p-4 rounded-lg text-sm whitespace-pre-wrap">
+            <div className="bg-[--accent-green]/10 border border-[--accent-green]/30 p-4 rounded-lg text-sm whitespace-pre-wrap">
               {selectedRemediation.recommendation}
             </div>
           </Card>
@@ -420,7 +420,7 @@ export default function Reports() {
         </div>
 
         {/* 보고서 헤더 */}
-        <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+        <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-6">
           <div className="flex items-center gap-3 mb-4">
             <Badge level={selected.status === 'published' ? 'low' : selected.status === 'archived' ? 'neutral' : 'medium'}>
               {selected.status === 'published' ? '게시됨' : selected.status === 'archived' ? '아카이브' : '임시'}
@@ -521,7 +521,7 @@ export default function Reports() {
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="bg-gray-50 text-text-secondary">
+                <tr className="bg-[--bg-elevated] text-text-secondary">
                   <th className="px-4 py-2 text-left">통제영역</th>
                   <th className="px-4 py-2 text-center">코드</th>
                   <th className="px-4 py-2 text-center">적합</th>
@@ -537,7 +537,7 @@ export default function Reports() {
                   return (
                     <tr
                       key={row.area}
-                      className="hover:bg-gray-50/50 cursor-pointer transition"
+                      className="hover:bg-[--bg-hover] cursor-pointer transition"
                       onClick={() => setSelectedControl(row)}
                     >
                       <td className="px-4 py-2 font-medium text-brand-accent hover:underline">{row.area}</td>
@@ -547,7 +547,7 @@ export default function Reports() {
                       <td className="px-4 py-2 text-center text-red-500 font-bold">{row.n}</td>
                       <td className="px-4 py-2 text-center">
                         <div className="flex items-center gap-2">
-                          <div className="flex-1 bg-gray-100 rounded-full h-1.5">
+                          <div className="flex-1 bg-[--bg-elevated] rounded-full h-1.5">
                             <div className="h-1.5 rounded-full" style={{ width: `${rate}%`, backgroundColor: rate >= 80 ? '#22C55E' : rate >= 60 ? '#F59E0B' : '#EF4444' }} />
                           </div>
                           <span className="text-xs font-bold">{rate}%</span>
@@ -569,7 +569,7 @@ export default function Reports() {
             {REMEDIATION_ITEMS.map((item) => (
               <div
                 key={item.priority}
-                className="flex items-start gap-3 p-3 border border-gray-100 rounded-lg hover:bg-gray-50 cursor-pointer transition"
+                className="flex items-start gap-3 p-3 border border-[--border-default] rounded-lg hover:bg-[--bg-hover] cursor-pointer transition"
                 onClick={() => setSelectedRemediation(item)}
               >
                 <Badge level={item.severity as 'critical' | 'high' | 'medium' | 'low'}>
@@ -593,7 +593,7 @@ export default function Reports() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="flex justify-between items-center border-b pb-4 border-gray-200">
+      <div className="flex justify-between items-center border-b pb-4 border-[--border-default]">
         <div>
           <h1 className="text-2xl font-bold text-brand-primary">보고서</h1>
           <p className="text-sm text-text-secondary mt-1">AI 분석 결과를 기반으로 한 보안 진단 보고서입니다.</p>

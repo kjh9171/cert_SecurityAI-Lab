@@ -74,6 +74,7 @@ export default function GapAnalysis() {
   const [compareYear, setCompareYear] = useState<number | null>(null);
   const [availableYears, setAvailableYears] = useState<number[]>([year]);
   const [creatingManual, setCreatingManual] = useState(false);
+  const [creatingYear, setCreatingYear] = useState(false);
 
   const handleCreateManualFromGap = async () => {
     setCreatingManual(true);
@@ -99,6 +100,38 @@ export default function GapAnalysis() {
       window.location.href = '/manual';
     } catch { /* ignore */ }
     setCreatingManual(false);
+  };
+
+  const handleCreateYear = async () => {
+    const nextYear = new Date().getFullYear() + 1;
+    const targetYear = window.prompt(`추가할 연도를 입력하세요 (최대: ${nextYear}년)`, String(nextYear));
+    if (!targetYear) return;
+
+    const yearNum = parseInt(targetYear);
+    if (isNaN(yearNum) || yearNum < 2020 || yearNum > nextYear) {
+      alert(`${2020} ~ ${nextYear} 사이의 연도를 입력해주세요.`);
+      return;
+    }
+
+    setCreatingYear(true);
+    try {
+      const res = await fetch('/api/gap/create-year', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ year: yearNum }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        alert(data.message);
+        setYear(yearNum);
+        loadData();
+      } else {
+        alert(data.message || '연도 생성에 실패했습니다.');
+      }
+    } catch {
+      alert('연도 생성 중 오류가 발생했습니다.');
+    }
+    setCreatingYear(false);
   };
 
   useEffect(() => { loadData(); }, [year, compareYear]);
@@ -288,6 +321,13 @@ export default function GapAnalysis() {
                 <option value={year} className="bg-[--bg-elevated]">{year}년</option>
               )}
             </select>
+            <button
+              onClick={handleCreateYear}
+              disabled={creatingYear}
+              className="px-2.5 py-1.5 text-[10px] font-bold bg-[--accent-cyan]/10 text-[--accent-cyan] border border-[--accent-cyan]/30 rounded-lg hover:bg-[--accent-cyan]/20 transition disabled:opacity-50"
+            >
+              {creatingYear ? '생성 중...' : '+ 연도 추가'}
+            </button>
           </div>
           {/* 비교 연도 토글 */}
           {availableYears.length > 1 && (

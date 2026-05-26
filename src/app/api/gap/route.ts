@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { meetsPlan } from '@/lib/plan-guard';
+import { logActivity } from '@/lib/activity';
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -139,6 +140,13 @@ export async function POST(req: Request) {
         },
       });
     }
+
+    await logActivity({
+      userId: session.user.id,
+      type: 'GAP_UPDATE',
+      action: existing ? '갭분석 업데이트' : '갭분석 생성',
+      target: `${gap.complianceItemId} (${targetYear}년)`,
+    });
 
     return NextResponse.json({ gap });
   } catch (error) {

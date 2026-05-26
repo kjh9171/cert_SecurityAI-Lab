@@ -167,7 +167,12 @@ export default function OperationManual() {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'list' | 'control'>('dashboard');
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
   const [controlStatus, setControlStatus] = useState<Record<string, string>>({});
+  const [controlItemIdMap, setControlItemIdMap] = useState<Record<string, string>>({});
   const [selectedControl, setSelectedControl] = useState<ControlItem | null>(null);
+  const [year, setYear] = useState(new Date().getFullYear());
+  const [availableYears, setAvailableYears] = useState<number[]>([new Date().getFullYear()]);
+  const [editingCode, setEditingCode] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState({ status: 'Y', operationStatus: '', certType: '', operationDetail: '', relatedDocs: '', evidenceRecords: '', evidence: '', assessment: '', remediation: '', managerName: '' });
   const [showSignForm, setShowSignForm] = useState(false);
   const [signerName, setSignerName] = useState('');
   const [signDate, setSignDate] = useState(new Date().toISOString().split('T')[0]);
@@ -178,6 +183,7 @@ export default function OperationManual() {
   useEffect(() => {
     loadManuals();
     loadControlStatus();
+    loadYears();
   }, []);
 
   const loadManuals = async () => {
@@ -192,18 +198,37 @@ export default function OperationManual() {
     setLoading(false);
   };
 
+  useEffect(() => {
+    loadControlStatus();
+  }, [year]);
+
+  const loadYears = async () => {
+    try {
+      const res = await fetch('/api/gap/summary');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.years?.length > 0) {
+          setAvailableYears(data.years);
+        }
+      }
+    } catch { /* ignore */ }
+  };
+
   const loadControlStatus = async () => {
     try {
-      const res = await fetch('/api/gap');
+      const res = await fetch(`/api/gap?year=${year}`);
       if (res.ok) {
         const data = await res.json();
         const statusMap: Record<string, string> = {};
-        data.items?.forEach((item: { code: string; gap: { status: string } | null }) => {
+        const idMap: Record<string, string> = {};
+        data.items?.forEach((item: { id: string; code: string; gap: any | null }) => {
+          idMap[item.code] = item.id;
           if (item.gap?.status) {
             statusMap[item.code] = item.gap.status;
           }
         });
         setControlStatus(statusMap);
+        setControlItemIdMap(idMap);
       }
     } catch { /* ignore */ }
   };
@@ -467,6 +492,86 @@ export default function OperationManual() {
     const timer = setTimeout(() => { handleSaveDraft(); }, 30000);
     return () => clearTimeout(timer);
   }, [hasUnsaved, sections, title, editDomain, editArea, editingId]);
+
+  const handleEditControl = (item: ControlItem) => {
+    const g = controlStatus[item.code] || '';
+    setEditingCode(item.code);
+    setEditForm({
+      status: g || 'Y',
+      operationStatus: '',
+      certType: '',
+      operationDetail: '',
+      relatedDocs: '',
+      evidenceRecords: '',
+      evidence: '',
+      assessment: '',
+      remediation: '',
+      managerName: '',
+    });
+  };
+
+  const handleSaveControl = async (item: ControlItem) => {
+    const dbId = controlItemIdMap[item.code];
+    if (!dbId) {
+      alert('통제항목 ID를 찾을 수 없습니다. 데이터를 다시 로드해주세요.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await fetch('/api/gap', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          complianceItemId: dbId,
+          year,
+          status: editForm.status,
+          operationStatus: editForm.operationStatus || null,
+          certType: editForm.certType || null,
+          operationDetail: editForm.operationDetail || null,
+          relatedDocs: editForm.relatedDocs || null,
+          evidenceRecords: editForm.evidenceRecords || null,
+          evidence: editForm.evidence || null,
+          assessment: editForm.assessment || null,
+          remediation: editForm.remediation || null,
+          managerName: editForm.managerName || null,
+        }),
+      });
+      if (res.ok) {
+        setEditingCode(null);
+        loadControlStatus();
+      }
+    } catch { /* ignore */ }
+    setSaving(false);
+  };
+
+  const handleCreateYear = async () => {
+    const nextYear = new Date().getFullYear() + 1;
+    const targetYear = window.prompt(`추가할 연도를 입력하세요 (최대: ${nextYear}년)`, String(nextYear));
+    if (!targetYear) return;
+    const yearNum = parseInt(targetYear);
+    if (isNaN(yearNum) || yearNum < 2020 || yearNum > nextYear) {
+      alert(`${2020} ~ ${nextYear} 사이의 연도를 입력해주세요.`);
+      return;
+    }
+    try {
+      const res = await fetch('/api/gap/create-year', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ year: yearNum }),
+      });
+      if (res.ok) {
+        alert(`${yearNum}년이 생성되었습니다.`);
+        setYear(yearNum);
+        loadControlStatus();
+        loadYears();
+      } else {
+        const data = await res.json();
+        alert(data.message || '연도 생성에 실패했습니다.');
+      }
+    } catch {
+      alert('연도 생성 중 오류가 발생했습니다.');
+    }
+  };
 
   if (editingId !== null) {
     const editingManual = editingId ? manuals.find(m => m.id === editingId) : null;
@@ -884,6 +989,29 @@ export default function OperationManual() {
 
       {activeTab === 'control' && (
         <div className="space-y-6">
+          {/* 연도 선택 */}
+          <div className="flex items-center gap-3">
+            <label className="text-xs text-[--text-secondary] font-medium">연도</label>
+            <select
+              value={year}
+              onChange={(e) => { setYear(parseInt(e.target.value)); setEditingCode(null); }}
+              className="bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg px-3 py-1.5 text-xs font-medium outline-none focus:border-[--accent-cyan]"
+            >
+              {availableYears.map((y) => (
+                <option key={y} value={y} className="bg-[--bg-elevated]">{y}년</option>
+              ))}
+              {!availableYears.includes(year) && (
+                <option value={year} className="bg-[--bg-elevated]">{year}년</option>
+              )}
+            </select>
+            <button
+              onClick={handleCreateYear}
+              className="px-2.5 py-1.5 text-[10px] font-bold bg-[--accent-cyan]/10 text-[--accent-cyan] border border-[--accent-cyan]/30 rounded-lg hover:bg-[--accent-cyan]/20 transition"
+            >
+              + 연도 추가
+            </button>
+          </div>
+
           {/* 도메인 필터 */}
           <div className="flex gap-2 flex-wrap">
             <Button variant={selectedDomain === 'all' ? 'primary' : 'outline'} onClick={() => setSelectedDomain('all')} className="text-xs">전체 ({CONTROL_ITEMS_101.length})</Button>
@@ -911,10 +1039,11 @@ export default function OperationManual() {
                     {areaItems.map((item) => {
                       const isExp = expandedItems[item.code];
                       const cStatus = controlStatus[item.code] || '';
+                      const isEditing = editingCode === item.code;
                       return (
                         <div key={item.code}>
                           <div
-                            onClick={() => setSelectedControl(item)}
+                            onClick={() => { if (!isEditing) setExpandedItems({ ...expandedItems, [item.code]: !isExp }); }}
                             className="px-5 py-3.5 flex items-center justify-between gap-4 cursor-pointer hover:bg-[--bg-hover]/40 transition text-xs"
                           >
                             <div className="flex items-start gap-3">
@@ -926,30 +1055,164 @@ export default function OperationManual() {
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
                               {getControlStatusBadge(cStatus)}
-                              <span className="text-[--text-muted]">→</span>
+                              <span className="text-[--text-muted]">{isExp ? '▲' : '▼'}</span>
                             </div>
                           </div>
                           {isExp && (
-                            <div className="px-5 pb-5 pt-2 bg-[--bg-hover]/40 border-t border-[--border-default] space-y-3 text-xs">
-                              <div className="p-3 bg-[--bg-elevated] border border-[--border-default] rounded-lg">
-                                <span className="block text-[10px] font-bold text-[--text-muted] mb-1">통제목적</span>
-                                <p className="text-[--text-secondary]">{item.objective}</p>
-                              </div>
-                              <div className="p-3 bg-[--bg-elevated] border border-[--border-default] rounded-lg">
-                                <span className="block text-[10px] font-bold text-[--text-muted] mb-1">요구사항</span>
-                                <p className="text-[--text-secondary]">{item.requirement}</p>
-                              </div>
-                              <div className="p-3 bg-[--bg-elevated] border border-[--border-default] rounded-lg">
-                                <span className="block text-[10px] font-bold text-[--text-muted] mb-1">주요 확인사항</span>
-                                <div className="space-y-1 mt-1">
-                                  {item.keyChecks.map((check, idx) => (
-                                    <p key={idx} className="text-[--text-secondary]">{idx + 1}. {check}</p>
-                                  ))}
-                                </div>
-                              </div>
-                              <div className="flex justify-end">
-                                <Link href={`/gap`} className="text-brand-accent hover:underline">Gap 분석에서 평가하기 →</Link>
-                              </div>
+                            <div className="px-5 pb-5 pt-2 bg-[--bg-hover]/40 border-t border-[--border-default] space-y-4 text-xs">
+                              {isEditing ? (
+                                <>
+                                  {/* 평가 */}
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="font-semibold text-[--text-muted]">평가:</span>
+                                    {[
+                                      { value: 'Y', label: '이행(Y)', cls: 'bg-emerald-500 text-white' },
+                                      { value: 'P', label: '부분이행(P)', cls: 'bg-amber-500 text-white' },
+                                      { value: 'N', label: '미이행(N)', cls: 'bg-red-500 text-white' },
+                                      { value: 'NA', label: '해당없음', cls: 'bg-gray-500 text-white' },
+                                    ].map((opt) => (
+                                      <button
+                                        key={opt.value}
+                                        onClick={() => setEditForm({ ...editForm, status: opt.value })}
+                                        className={`px-3 py-1.5 rounded-lg text-[10px] font-bold transition ${
+                                          editForm.status === opt.value ? opt.cls : 'bg-[--bg-elevated] text-[--text-secondary] border border-[--border-default]'
+                                        }`}
+                                      >
+                                        {opt.label}
+                                      </button>
+                                    ))}
+                                  </div>
+
+                                  {/* 운영 정보 */}
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                      <span className="block text-[10px] font-bold text-[--text-muted] mb-1">운영여부</span>
+                                      <select
+                                        value={editForm.operationStatus}
+                                        onChange={(e) => setEditForm({ ...editForm, operationStatus: e.target.value })}
+                                        className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-xs outline-none focus:border-[--accent-cyan]"
+                                      >
+                                        <option value="" className="bg-[--bg-elevated]">선택</option>
+                                        <option value="운영중" className="bg-[--bg-elevated]">운영중</option>
+                                        <option value="중단" className="bg-[--bg-elevated]">중단</option>
+                                        <option value="계획없음" className="bg-[--bg-elevated]">계획없음</option>
+                                        <option value="해당없음" className="bg-[--bg-elevated]">해당없음</option>
+                                      </select>
+                                    </div>
+                                    <div>
+                                      <span className="block text-[10px] font-bold text-[--text-muted] mb-1">인증구분</span>
+                                      <input
+                                        type="text"
+                                        value={editForm.certType}
+                                        onChange={(e) => setEditForm({ ...editForm, certType: e.target.value })}
+                                        className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-xs outline-none focus:border-[--accent-cyan]"
+                                        placeholder="ISMS-P,ISO27001,GDPR"
+                                      />
+                                    </div>
+                                  </div>
+
+                                  <div>
+                                    <span className="block text-[10px] font-bold text-[--text-muted] mb-1">운영현황</span>
+                                    <textarea
+                                      value={editForm.operationDetail}
+                                      onChange={(e) => setEditForm({ ...editForm, operationDetail: e.target.value })}
+                                      className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-elevated] text-[--text-primary] outline-none focus:border-[--accent-cyan]"
+                                      rows={2} placeholder="운영 현황을 상세히 기재하세요."
+                                    />
+                                  </div>
+
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                      <span className="block text-[10px] font-bold text-[--text-muted] mb-1">관련문서</span>
+                                      <textarea
+                                        value={editForm.relatedDocs}
+                                        onChange={(e) => setEditForm({ ...editForm, relatedDocs: e.target.value })}
+                                        className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-elevated] text-[--text-primary] outline-none focus:border-[--accent-cyan] font-mono text-[10px]"
+                                        rows={3} placeholder='[{"name":"정책서", "url":"/docs/policy.pdf"}]'
+                                      />
+                                    </div>
+                                    <div>
+                                      <span className="block text-[10px] font-bold text-[--text-muted] mb-1">기록/증적자료</span>
+                                      <textarea
+                                        value={editForm.evidenceRecords}
+                                        onChange={(e) => setEditForm({ ...editForm, evidenceRecords: e.target.value })}
+                                        className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-elevated] text-[--text-primary] outline-none focus:border-[--accent-cyan] font-mono text-[10px]"
+                                        rows={3} placeholder='[{"name":"회의록", "desc":"위원회", "date":"2024-03-15"}]'
+                                      />
+                                    </div>
+                                  </div>
+
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                      <span className="block text-[10px] font-bold text-[--text-muted] mb-1">담당자</span>
+                                      <input
+                                        type="text"
+                                        value={editForm.managerName}
+                                        onChange={(e) => setEditForm({ ...editForm, managerName: e.target.value })}
+                                        className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-xs outline-none focus:border-[--accent-cyan]"
+                                        placeholder="담당자 이름"
+                                      />
+                                    </div>
+                                    <div>
+                                      <span className="block text-[10px] font-bold text-[--text-muted] mb-1">현황 및 문제점</span>
+                                      <textarea
+                                        value={editForm.evidence}
+                                        onChange={(e) => setEditForm({ ...editForm, evidence: e.target.value })}
+                                        className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-elevated] text-[--text-primary] outline-none focus:border-[--accent-cyan]"
+                                        rows={2} placeholder="현황 및 문제점"
+                                      />
+                                    </div>
+                                  </div>
+
+                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                      <span className="block text-[10px] font-bold text-[--text-muted] mb-1">개선방안</span>
+                                      <textarea
+                                        value={editForm.remediation}
+                                        onChange={(e) => setEditForm({ ...editForm, remediation: e.target.value })}
+                                        className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-elevated] text-[--text-primary] outline-none focus:border-[--accent-cyan]"
+                                        rows={2} placeholder="개선 방안"
+                                      />
+                                    </div>
+                                    <div>
+                                      <span className="block text-[10px] font-bold text-[--text-muted] mb-1">평가</span>
+                                      <textarea
+                                        value={editForm.assessment}
+                                        onChange={(e) => setEditForm({ ...editForm, assessment: e.target.value })}
+                                        className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-elevated] text-[--text-primary] outline-none focus:border-[--accent-cyan]"
+                                        rows={2} placeholder="종합 평가"
+                                      />
+                                    </div>
+                                  </div>
+
+                                  <div className="flex justify-end gap-2">
+                                    <Button variant="outline" className="text-xs py-1 h-auto" onClick={() => setEditingCode(null)}>취소</Button>
+                                    <Button variant="primary" className="text-xs py-1 h-auto" isLoading={saving} onClick={() => handleSaveControl(item)}>저장</Button>
+                                  </div>
+                                </>
+                              ) : (
+                                <>
+                                  <div className="p-3 bg-[--bg-elevated] border border-[--border-default] rounded-lg">
+                                    <span className="block text-[10px] font-bold text-[--text-muted] mb-1">통제목적</span>
+                                    <p className="text-[--text-secondary]">{item.objective}</p>
+                                  </div>
+                                  <div className="p-3 bg-[--bg-elevated] border border-[--border-default] rounded-lg">
+                                    <span className="block text-[10px] font-bold text-[--text-muted] mb-1">요구사항</span>
+                                    <p className="text-[--text-secondary]">{item.requirement}</p>
+                                  </div>
+                                  <div className="p-3 bg-[--bg-elevated] border border-[--border-default] rounded-lg">
+                                    <span className="block text-[10px] font-bold text-[--text-muted] mb-1">주요 확인사항</span>
+                                    <div className="space-y-1 mt-1">
+                                      {item.keyChecks.map((check, idx) => (
+                                        <p key={idx} className="text-[--text-secondary]">{idx + 1}. {check}</p>
+                                      ))}
+                                    </div>
+                                  </div>
+                                  <div className="flex justify-end">
+                                    <Button variant="outline" className="text-xs py-1 h-auto" onClick={() => handleEditControl(item)}>운영 현황 입력</Button>
+                                  </div>
+                                </>
+                              )}
                             </div>
                           )}
                         </div>

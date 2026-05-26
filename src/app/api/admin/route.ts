@@ -58,6 +58,125 @@ export async function GET(req: Request) {
     mrr,
   };
 
+    if (tab === 'overview') {
+      const [
+        totalAssets,
+        totalDiagnostics,
+        totalGapAnalyses,
+        totalManuals,
+        totalReports,
+        totalUsers,
+        freeUsers,
+        proUsers,
+        enterpriseUsers,
+        totalScans,
+        totalInquiries,
+        pendingInquiries,
+        totalNotices,
+        totalSubscriptions,
+      ] = await Promise.all([
+        prisma.asset.count(),
+        prisma.diagnostic.count(),
+        prisma.gapAnalysis.count(),
+        prisma.operationManual.count(),
+        prisma.report.count(),
+        prisma.user.count({ where: { NOT: { email: { startsWith: 'guest_' } } } }),
+        prisma.user.count({ where: { plan: 'FREE', NOT: { email: { startsWith: 'guest_' } } } }),
+        prisma.user.count({ where: { plan: 'PRO', NOT: { email: { startsWith: 'guest_' } } } }),
+        prisma.user.count({ where: { plan: 'ENTERPRISE', NOT: { email: { startsWith: 'guest_' } } } }),
+        prisma.scanUpload.count(),
+        prisma.inquiry.count(),
+        prisma.inquiry.count({ where: { status: 'PENDING' } }),
+        prisma.notice.count(),
+        prisma.subscription.count({ where: { paymentStatus: 'completed' } }),
+      ]);
+
+      const recentLogs = await prisma.activityLog.findMany({
+        where: { createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+        include: { user: { select: { name: true, email: true } } },
+      });
+
+      const mrr = proUsers * 95220 + enterpriseUsers * 688620;
+
+      return NextResponse.json({
+        overview: {
+          totalAssets,
+          totalDiagnostics,
+          totalGapAnalyses,
+          totalManuals,
+          totalReports,
+          totalUsers,
+          freeUsers,
+          proUsers,
+          enterpriseUsers,
+          totalScans,
+          totalInquiries,
+          pendingInquiries,
+          totalNotices,
+          totalSubscriptions,
+          mrr,
+          recentActivity: recentLogs,
+        },
+      });
+    }
+
+    if (tab === 'compliance-stats') {
+      const controls = await prisma.iSMSControl.findMany({
+        orderBy: [{ domain: 'asc' }, { order: 'asc' }],
+      });
+
+      const allGaps = await prisma.gapAnalysis.groupBy({
+        by: ['complianceItemId', 'status'],
+        _count: { id: true },
+      });
+
+      const gapMap = new Map<string, { Y: number; P: number; N: number; NA: number; total: number }>();
+      allGaps.forEach((g) => {
+        const entry = gapMap.get(g.complianceItemId) || { Y: 0, P: 0, N: 0, NA: 0, total: 0 };
+        if (g.status === 'Y') entry.Y += g._count.id;
+        else if (g.status === 'P') entry.P += g._count.id;
+        else if (g.status === 'N') entry.N += g._count.id;
+        else if (g.status === 'NA') entry.NA += g._count.id;
+        entry.total += g._count.id;
+        gapMap.set(g.complianceItemId, entry);
+      });
+
+      const items = controls.map((c) => ({
+        id: c.id,
+        code: c.code,
+        domain: c.domain,
+        area: c.area,
+        title: c.title,
+        assessments: gapMap.get(c.id) || { Y: 0, P: 0, N: 0, NA: 0, total: 0 },
+      }));
+
+      return NextResponse.json({ items });
+    }
+
+    if (tab === 'scan-stats') {
+      const scanStatuses = await prisma.scanUpload.groupBy({
+        by: ['status'],
+        _count: { id: true },
+      });
+      const avgScore = await prisma.scanUpload.aggregate({ _avg: { score: true } });
+      const vulnSums = await prisma.scanUpload.aggregate({
+        _sum: { critical: true, high: true, medium: true, low: true },
+      });
+
+      return NextResponse.json({
+        scanStats: {
+          byStatus: scanStatuses,
+          avgScore: avgScore._avg.score || 0,
+          totalCritical: vulnSums._sum.critical || 0,
+          totalHigh: vulnSums._sum.high || 0,
+          totalMedium: vulnSums._sum.medium || 0,
+          totalLow: vulnSums._sum.low || 0,
+        },
+      });
+    }
+
     if (tab === 'users') {
       const users = await prisma.user.findMany({
         where: {

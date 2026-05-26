@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { checkDiagnosticLimit } from '@/lib/plan-guard';
+import { logActivity } from '@/lib/activity';
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -97,6 +98,14 @@ export async function POST(req: Request) {
         startedAt: startedAt ? new Date(startedAt) : null,
         completedAt: completedAt ? new Date(completedAt) : null,
       },
+    });
+
+    // 활동 로그 기록
+    await logActivity({
+      userId: session.user.id,
+      type: 'SCAN_ANALYZE',
+      action: '서버 진단 생성',
+      target: `IP: ${ipAddress}${hostname ? ` (${hostname})` : ''}`,
     });
 
     return NextResponse.json({ diagnostic }, { status: 201 });

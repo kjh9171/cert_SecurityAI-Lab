@@ -136,6 +136,7 @@ interface Stats {
 }
 
 const TABS = [
+  { id: 'overview', label: '통합 통계' },
   { id: 'users', label: '회원 관리' },
   { id: 'payments', label: '결제 관리' },
   { id: 'scans', label: '서버진단 관리' },
@@ -216,6 +217,9 @@ export default function AdminPage() {
   const [refundReason, setRefundReason] = useState('');
   const [showRefundModal, setShowRefundModal] = useState(false);
   const [refundSubId, setRefundSubId] = useState<string>('');
+  const [overviewData, setOverviewData] = useState<any>(null);
+  const [complianceStats, setComplianceStats] = useState<any[]>([]);
+  const [scanStats, setScanStats] = useState<any>(null);
 
   useEffect(() => {
     loadData();
@@ -256,9 +260,43 @@ export default function AdminPage() {
         if (data.scripts) setScripts(data.scripts);
         if (data.reports) setReports(data.reports);
         if (data.compliance) setComplianceItems(data.compliance);
+        if (data.overview) setOverviewData(data.overview);
       }
     } catch { /* ignore */ }
     setLoading(false);
+    if (activeTab === 'overview') loadOverview();
+    if (activeTab === 'compliance') loadComplianceStats();
+    if (activeTab === 'scans') loadScanStats();
+  };
+
+  const loadOverview = async () => {
+    try {
+      const res = await fetch('/api/admin?tab=overview');
+      if (res.ok) {
+        const data = await res.json();
+        setOverviewData(data.overview);
+      }
+    } catch { /* ignore */ }
+  };
+
+  const loadComplianceStats = async () => {
+    try {
+      const res = await fetch('/api/admin?tab=compliance-stats');
+      if (res.ok) {
+        const data = await res.json();
+        setComplianceStats(data.items || []);
+      }
+    } catch { /* ignore */ }
+  };
+
+  const loadScanStats = async () => {
+    try {
+      const res = await fetch('/api/admin?tab=scan-stats');
+      if (res.ok) {
+        const data = await res.json();
+        setScanStats(data.scanStats);
+      }
+    } catch { /* ignore */ }
   };
 
   const loadCompliance = async () => {
@@ -635,6 +673,91 @@ export default function AdminPage() {
         ))}
       </div>
 
+      {/* 통합 통계 */}
+      {activeTab === 'overview' && (
+        <div className="space-y-6">
+          {overviewData ? (
+            <>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <Card className="text-center p-4">
+                  <p className="text-[10px] text-slate-400 mb-1">전체 사용자</p>
+                  <p className="text-2xl font-bold text-white">{overviewData.totalUsers}</p>
+                  <p className="text-[10px] text-slate-500">FREE {overviewData.freeUsers} / PRO {overviewData.proUsers} / ENTERPRISE {overviewData.enterpriseUsers}</p>
+                </Card>
+                <Card className="text-center p-4">
+                  <p className="text-[10px] text-slate-400 mb-1">자산 / 진단</p>
+                  <p className="text-2xl font-bold text-cyan-400">{overviewData.totalAssets} / {overviewData.totalDiagnostics}</p>
+                </Card>
+                <Card className="text-center p-4">
+                  <p className="text-[10px] text-slate-400 mb-1">서버 진단</p>
+                  <p className="text-2xl font-bold text-emerald-400">{overviewData.totalScans}</p>
+                </Card>
+                <Card className="text-center p-4">
+                  <p className="text-[10px] text-slate-400 mb-1">월간 반복 수익(MRR)</p>
+                  <p className="text-2xl font-bold text-amber-400">₩{(overviewData.mrr || 0).toLocaleString()}</p>
+                </Card>
+                <Card className="text-center p-4">
+                  <p className="text-[10px] text-slate-400 mb-1">갭 분석</p>
+                  <p className="text-2xl font-bold text-purple-400">{overviewData.totalGapAnalyses}</p>
+                </Card>
+                <Card className="text-center p-4">
+                  <p className="text-[10px] text-slate-400 mb-1">운영명세서</p>
+                  <p className="text-2xl font-bold text-blue-400">{overviewData.totalManuals}</p>
+                </Card>
+                <Card className="text-center p-4">
+                  <p className="text-[10px] text-slate-400 mb-1">보고서</p>
+                  <p className="text-2xl font-bold text-rose-400">{overviewData.totalReports}</p>
+                </Card>
+                <Card className="text-center p-4">
+                  <p className="text-[10px] text-slate-400 mb-1">문의 / 공지</p>
+                  <p className="text-2xl font-bold text-white">{overviewData.totalInquiries} / {overviewData.totalNotices}</p>
+                  {overviewData.pendingInquiries > 0 && (
+                    <p className="text-[10px] text-red-400 mt-1">미답변 {overviewData.pendingInquiries}건</p>
+                  )}
+                </Card>
+              </div>
+
+              {/* Recent Activity */}
+              <Card>
+                <h3 className="text-sm font-bold mb-4 text-slate-300">최근 활동 (30일)</h3>
+                {overviewData.recentActivity && overviewData.recentActivity.length > 0 ? (
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full text-xs text-left">
+                      <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+                        <tr>
+                          <th className="px-3 py-2">사용자</th>
+                          <th className="px-3 py-2">유형</th>
+                          <th className="px-3 py-2">대상</th>
+                          <th className="px-3 py-2">일시</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {overviewData.recentActivity.slice(0, 20).map((log: any, idx: number) => (
+                          <tr key={idx} className="border-b border-slate-700 hover:bg-slate-800/50 text-white">
+                            <td className="px-3 py-2 text-slate-300">{log.user?.name || log.user?.email || '-'}</td>
+                            <td className="px-3 py-2">
+                              <Badge level={log.type === 'LOGIN' ? 'low' : log.type === 'GAP_UPDATE' ? 'medium' : log.type === 'SCAN_UPLOAD' ? 'high' : 'neutral'}>{log.type}</Badge>
+                            </td>
+                            <td className="px-3 py-2 text-slate-400">{log.action || '-'}</td>
+                            <td className="px-3 py-2 text-slate-500">{new Date(log.createdAt).toLocaleString('ko-KR')}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="text-sm text-slate-500 text-center py-4">최근 활동이 없습니다.</p>
+                )}
+              </Card>
+            </>
+          ) : (
+            <Card className="text-center py-12">
+              <p className="text-slate-500">데이터를 불러오는 중...</p>
+            </Card>
+          )}
+        </div>
+      )}
+
       {/* 회원 관리 */}
       {activeTab === 'users' && (
         <Card>
@@ -808,10 +931,36 @@ export default function AdminPage() {
 
         {/* 서버진단 관리 */}
         {activeTab === 'scans' && (
-         <Card>
-           <h3 className="text-sm font-bold mb-4 text-slate-300">서버진단 이력 ({scans.length}건)</h3>
-           
-           {/* 검색 및 필터 */}
+          <Card>
+            <h3 className="text-sm font-bold mb-4 text-slate-300">서버진단 이력 ({scans.length}건)</h3>
+
+            {/* 진단 통계 요약 */}
+            {scanStats && (
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
+                <div className="p-3 bg-slate-800 border border-slate-700 rounded-lg text-center">
+                  <p className="text-[10px] text-slate-400">평균 점수</p>
+                  <p className="text-lg font-bold text-cyan-400">{scanStats.avgScore}점</p>
+                </div>
+                <div className="p-3 bg-slate-800 border border-slate-700 rounded-lg text-center">
+                  <p className="text-[10px] text-slate-400">치명적</p>
+                  <p className="text-lg font-bold text-red-400">{scanStats.totalCritical}</p>
+                </div>
+                <div className="p-3 bg-slate-800 border border-slate-700 rounded-lg text-center">
+                  <p className="text-[10px] text-slate-400">높음</p>
+                  <p className="text-lg font-bold text-orange-400">{scanStats.totalHigh}</p>
+                </div>
+                <div className="p-3 bg-slate-800 border border-slate-700 rounded-lg text-center">
+                  <p className="text-[10px] text-slate-400">중간</p>
+                  <p className="text-lg font-bold text-amber-400">{scanStats.totalMedium}</p>
+                </div>
+                <div className="p-3 bg-slate-800 border border-slate-700 rounded-lg text-center">
+                  <p className="text-[10px] text-slate-400">낮음</p>
+                  <p className="text-lg font-bold text-emerald-400">{scanStats.totalLow}</p>
+                </div>
+              </div>
+            )}
+
+            {/* 검색 및 필터 */}
            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
              <select 
                className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white"
@@ -1088,93 +1237,135 @@ export default function AdminPage() {
         )}
 
        {/* 통제항목 관리 */}
-       {activeTab === 'compliance' && (
-         <Card>
-           <div className="mb-4">
-             <h3 className="text-sm font-bold mb-2 text-white">ISMS 통제항목 관리 ({complianceItems.length}건)</h3>
-             <Button variant="primary" className="text-xs py-1 h-auto" onClick={() => { setShowCompForm(true); setCompForm({ code: '', domain: '', area: '', title: '', objective: '', description: '', requirement: '', keyChecks: '', order: 0 }); }}>
-               + 통제항목 추가
-             </Button>
-           </div>
-           
-           {/* Search */}
-           <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
-             <input className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="검색어..." value={compSearch} onChange={(e) => setCompSearch(e.target.value)} />
-             <input className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="도메인" value={compDomain} onChange={(e) => setCompDomain(e.target.value)} />
-             <input className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="영역" value={compArea} onChange={(e) => setCompArea(e.target.value)} />
-             <Button variant="outline" className="text-xs py-2" onClick={loadCompliance}>검색</Button>
-           </div>
+        {activeTab === 'compliance' && (
+          <>
+          <Card>
+            <div className="mb-4">
+              <h3 className="text-sm font-bold mb-2 text-white">ISMS 통제항목 관리 ({complianceItems.length}건)</h3>
+              <Button variant="primary" className="text-xs py-1 h-auto" onClick={() => { setShowCompForm(true); setCompForm({ code: '', domain: '', area: '', title: '', objective: '', description: '', requirement: '', keyChecks: '', order: 0 }); }}>
+                + 통제항목 추가
+              </Button>
+            </div>
 
-           {/* Create Form */}
-           {showCompForm && (
-             <div className="mb-4 p-4 bg-slate-800 border border-slate-600 rounded-lg">
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                 <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="코드 *" value={compForm.code} onChange={(e) => setCompForm({...compForm, code: e.target.value})} />
-                 <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="도메인 *" value={compForm.domain} onChange={(e) => setCompForm({...compForm, domain: e.target.value})} />
-                 <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="영역 *" value={compForm.area} onChange={(e) => setCompForm({...compForm, area: e.target.value})} />
-                 <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="제목 *" value={compForm.title} onChange={(e) => setCompForm({...compForm, title: e.target.value})} />
-                 <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="통제목적" value={compForm.objective} onChange={(e) => setCompForm({...compForm, objective: e.target.value})} />
-                 <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="순서" type="number" value={compForm.order} onChange={(e) => setCompForm({...compForm, order: parseInt(e.target.value) || 0})} />
-               </div>
-               <div className="flex gap-2 mt-3">
-                 <Button variant="primary" className="text-xs py-2" onClick={editingComp ? () => handleUpdateCompliance(editingComp) : handleCreateCompliance}>
-                   {editingComp ? '수정' : '생성'}
-                 </Button>
-                 <Button variant="outline" className="text-xs py-2" onClick={() => { setShowCompForm(false); setEditingComp(null); }}>취소</Button>
-               </div>
-             </div>
-           )}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+              <input className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="검색어..." value={compSearch} onChange={(e) => setCompSearch(e.target.value)} />
+              <input className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="도메인" value={compDomain} onChange={(e) => setCompDomain(e.target.value)} />
+              <input className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="영역" value={compArea} onChange={(e) => setCompArea(e.target.value)} />
+              <Button variant="outline" className="text-xs py-2" onClick={loadCompliance}>검색</Button>
+            </div>
 
-           <div className="overflow-x-auto">
-             <table className="min-w-full text-xs text-left">
-               <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
-                 <tr>
-                   <th className="px-3 py-2">코드</th>
-                   <th className="px-3 py-2">도메인</th>
-                   <th className="px-3 py-2">영역</th>
-                   <th className="px-3 py-2">제목</th>
-                   <th className="px-3 py-2">순서</th>
-                   <th className="px-3 py-2">생성일</th>
-                   <th className="px-3 py-2">관리</th>
-                 </tr>
-               </thead>
-               <tbody>
-                 {complianceItems.map((item) => (
-                   <tr key={item.id} className="border-b border-slate-700 hover:bg-slate-800/50 text-white">
-                     <td className="px-3 py-2 font-mono text-[10px] text-cyan-400">{item.code}</td>
-                     <td className="px-3 py-2">
-                       <span className="bg-blue-900/50 text-blue-300 px-2 py-1 rounded text-xs">{item.domain}</span>
-                     </td>
-                     <td className="px-3 py-2">
-                       <span className="bg-green-900/50 text-green-300 px-2 py-1 rounded text-xs">{item.area}</span>
-                     </td>
-                     <td className="px-3 py-2 text-slate-200">{item.title}</td>
-                     <td className="px-3 py-2 text-slate-400">{item.order}</td>
-                     <td className="px-3 py-2 text-slate-400">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
-                     <td className="px-3 py-2">
-                       <div className="flex gap-1">
-                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1"
-                           onClick={() => {
-                             setEditingComp(item.id);
-                             setCompForm({ code: item.code, domain: item.domain, area: item.area, title: item.title, objective: item.objective || '', description: item.description || '', requirement: item.requirement || '', keyChecks: item.keyChecks || '', order: item.order });
-                             setShowCompForm(true);
-                           }}>
-                           수정
-                         </Button>
-                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700"
-                           onClick={() => handleDeleteCompliance(item.id)}>
-                           삭제
-                         </Button>
-                       </div>
-                     </td>
-                   </tr>
-                 ))}
-               </tbody>
-             </table>
-             {complianceItems.length === 0 && <div className="text-center py-8 text-slate-500">통제항목이 없습니다.</div>}
-           </div>
-         </Card>
-       )}
+            {showCompForm && (
+              <div className="mb-4 p-4 bg-slate-800 border border-slate-600 rounded-lg">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="코드 *" value={compForm.code} onChange={(e) => setCompForm({...compForm, code: e.target.value})} />
+                  <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="도메인 *" value={compForm.domain} onChange={(e) => setCompForm({...compForm, domain: e.target.value})} />
+                  <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="영역 *" value={compForm.area} onChange={(e) => setCompForm({...compForm, area: e.target.value})} />
+                  <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="제목 *" value={compForm.title} onChange={(e) => setCompForm({...compForm, title: e.target.value})} />
+                  <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="통제목적" value={compForm.objective} onChange={(e) => setCompForm({...compForm, objective: e.target.value})} />
+                  <input className="bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="순서" type="number" value={compForm.order} onChange={(e) => setCompForm({...compForm, order: parseInt(e.target.value) || 0})} />
+                </div>
+                <div className="flex gap-2 mt-3">
+                  <Button variant="primary" className="text-xs py-2" onClick={editingComp ? () => handleUpdateCompliance(editingComp) : handleCreateCompliance}>
+                    {editingComp ? '수정' : '생성'}
+                  </Button>
+                  <Button variant="outline" className="text-xs py-2" onClick={() => { setShowCompForm(false); setEditingComp(null); }}>취소</Button>
+                </div>
+              </div>
+            )}
+
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-xs text-left">
+                <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+                  <tr>
+                    <th className="px-3 py-2">코드</th>
+                    <th className="px-3 py-2">도메인</th>
+                    <th className="px-3 py-2">영역</th>
+                    <th className="px-3 py-2">제목</th>
+                    <th className="px-3 py-2">순서</th>
+                    <th className="px-3 py-2">생성일</th>
+                    <th className="px-3 py-2">관리</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {complianceItems.map((item) => (
+                    <tr key={item.id} className="border-b border-slate-700 hover:bg-slate-800/50 text-white">
+                      <td className="px-3 py-2 font-mono text-[10px] text-cyan-400">{item.code}</td>
+                      <td className="px-3 py-2">
+                        <span className="bg-blue-900/50 text-blue-300 px-2 py-1 rounded text-xs">{item.domain}</span>
+                      </td>
+                      <td className="px-3 py-2">
+                        <span className="bg-green-900/50 text-green-300 px-2 py-1 rounded text-xs">{item.area}</span>
+                      </td>
+                      <td className="px-3 py-2 text-slate-200">{item.title}</td>
+                      <td className="px-3 py-2 text-slate-400">{item.order}</td>
+                      <td className="px-3 py-2 text-slate-400">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
+                      <td className="px-3 py-2">
+                        <div className="flex gap-1">
+                          <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1"
+                            onClick={() => {
+                              setEditingComp(item.id);
+                              setCompForm({ code: item.code, domain: item.domain, area: item.area, title: item.title, objective: item.objective || '', description: item.description || '', requirement: item.requirement || '', keyChecks: item.keyChecks || '', order: item.order });
+                              setShowCompForm(true);
+                            }}>
+                            수정
+                          </Button>
+                          <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700"
+                            onClick={() => handleDeleteCompliance(item.id)}>
+                            삭제
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+               {complianceItems.length === 0 && <div className="text-center py-8 text-slate-500">통제항목이 없습니다.</div>}
+            </div>
+          </Card>
+
+          <Card>
+            <h3 className="text-sm font-bold mb-4 text-slate-300">사용자 평가 현황 ({complianceStats.length}개 항목)</h3>
+            <div className="overflow-x-auto max-h-96 overflow-y-auto">
+              <table className="min-w-full text-xs text-left">
+                <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700 sticky top-0">
+                  <tr>
+                    <th className="px-3 py-2">코드</th>
+                    <th className="px-3 py-2">도메인</th>
+                    <th className="px-3 py-2">영역</th>
+                    <th className="px-3 py-2">제목</th>
+                    <th className="px-3 py-2 text-emerald-400">Y</th>
+                    <th className="px-3 py-2 text-amber-400">P</th>
+                    <th className="px-3 py-2 text-red-400">N</th>
+                    <th className="px-3 py-2 text-slate-500">NA</th>
+                    <th className="px-3 py-2">합계</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {complianceStats.length > 0 ? complianceStats.map((item: any) => (
+                    <tr key={item.id} className="border-b border-slate-700 hover:bg-slate-800/50 text-white">
+                      <td className="px-3 py-2 font-mono text-[10px] text-cyan-400">{item.code}</td>
+                      <td className="px-3 py-2">
+                        <span className="bg-blue-900/50 text-blue-300 px-2 py-1 rounded text-xs">{item.domain}</span>
+                      </td>
+                      <td className="px-3 py-2">
+                        <span className="bg-green-900/50 text-green-300 px-2 py-1 rounded text-xs">{item.area}</span>
+                      </td>
+                      <td className="px-3 py-2 text-slate-200 max-w-[200px] truncate">{item.title}</td>
+                      <td className="px-3 py-2 text-emerald-400 font-bold">{item.assessments.Y}</td>
+                      <td className="px-3 py-2 text-amber-400 font-bold">{item.assessments.P}</td>
+                      <td className="px-3 py-2 text-red-400 font-bold">{item.assessments.N}</td>
+                      <td className="px-3 py-2 text-slate-500">{item.assessments.NA}</td>
+                      <td className="px-3 py-2 font-medium">{item.assessments.total}</td>
+                    </tr>
+                  )) : (
+                    <tr><td colSpan={9} className="text-center py-8 text-slate-500">사용자 평가 데이터가 없습니다.</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+          </>
+        )}
 
         {/* 보고서 관리 */}
         {activeTab === 'reports' && (

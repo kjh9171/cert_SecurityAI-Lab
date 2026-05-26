@@ -51,6 +51,7 @@ export interface AssetTimeline {
   name: string;
   type: string;
   address: string;
+  os?: string;
   latestScan?: {
     timestamp: string;
     score: number;

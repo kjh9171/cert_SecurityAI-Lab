@@ -12,35 +12,73 @@ export async function GET() {
   try {
     const userId = session.user.id;
 
-    const result = await prisma.$queryRaw`
-      SELECT 
-        COUNT(*)::int as total_assets,
-        COALESCE(ROUND(AVG(sh.score)::numeric, 0), 0)::int as average_score,
-        COALESCE(SUM(sh.critical), 0)::int as critical_issues,
-        COALESCE(SUM(sh.high), 0)::int as high_issues,
-        COALESCE(SUM(sh.medium), 0)::int as medium_issues,
-        COALESCE(SUM(sh.low), 0)::int as low_issues,
-        COUNT(CASE WHEN sh.id IS NOT NULL THEN 1 END)::int as total_scans
-      FROM "Asset" a
-      LEFT JOIN "ScanHistory" sh ON a.id = sh."assetId" AND sh."status" = 'COMPLETED'
-      WHERE a."userId" = ${userId}::text
-    ` as Record<string, unknown>[];
+    // 총 자산 수
+    const totalAssets = await prisma.asset.count({ where: { userId } });
 
-    if (!result || result.length === 0) {
-      return NextResponse.json({ stats: null });
-    }
+    // ScanUpload 기반 통계 (실제 진단 데이터)
+    const scanAgg = await prisma.scanUpload.aggregate({
+      where: { userId },
+      _avg: { score: true },
+      _sum: { critical: true, high: true, medium: true, low: true },
+      _count: { id: true },
+    });
 
-    const row = result[0];
-    
+    const totalScans = scanAgg._count.id;
+    const avgScore = Math.round(scanAgg._avg.score ?? 0);
+    const criticalIssues = scanAgg._sum.critical ?? 0;
+    const highIssues = scanAgg._sum.high ?? 0;
+    const mediumIssues = scanAgg._sum.medium ?? 0;
+    const lowIssues = scanAgg._sum.low ?? 0;
+
+    // 진단(Diagnostic) 건수
+    const totalDiagnostics = await prisma.diagnostic.count({ where: { userId } });
+
+    // Gap 분석 통계
+    const gapTotal = await prisma.iSMSControl.count();
+    const gapCompliant = await prisma.gapAnalysis.count({
+      where: { userId, status: 'Y' },
+    });
+    const gapPartial = await prisma.gapAnalysis.count({
+      where: { userId, status: 'P' },
+    });
+    const gapNonCompliant = await prisma.gapAnalysis.count({
+      where: { userId, status: 'N' },
+    });
+    const gapNa = await prisma.gapAnalysis.count({
+      where: { userId, status: 'NA' },
+    });
+    const gapAssessed = gapCompliant + gapPartial + gapNonCompliant + gapNa;
+    const gapNotAssessed = gapTotal > 0 ? gapTotal - gapAssessed : 0;
+    const validDenominator = gapTotal - gapNa > 0 ? gapTotal - gapNa : gapTotal;
+    const complianceRate = validDenominator > 0
+      ? Math.round(((gapCompliant * 1.0 + gapPartial * 0.5) / validDenominator) * 100)
+      : 0;
+
+    // Vulnerability 통계 (취약점)
+    const vulnCritical = await prisma.vulnerability.count({ where: { severity: 'critical' } });
+    const vulnHigh = await prisma.vulnerability.count({ where: { severity: 'high' } });
+    const vulnMedium = await prisma.vulnerability.count({ where: { severity: 'medium' } });
+    const vulnLow = await prisma.vulnerability.count({ where: { severity: 'low' } });
+
     return NextResponse.json({
       stats: {
-        total_assets: Number(row.total_assets || 0),
-        total_scans: Number(row.total_scans || 0),
-        average_score: Number(row.average_score || 0),
-        critical_issues: Number(row.critical_issues || 0),
-        high_issues: Number(row.high_issues || 0),
-        medium_issues: Number(row.medium_issues || 0),
-        low_issues: Number(row.low_issues || 0),
+        total_assets: totalAssets,
+        total_scans: totalScans,
+        total_diagnostics: totalDiagnostics,
+        average_score: avgScore,
+        critical_issues: criticalIssues + vulnCritical,
+        high_issues: highIssues + vulnHigh,
+        medium_issues: mediumIssues + vulnMedium,
+        low_issues: lowIssues + vulnLow,
+        // Gap 분석 통계
+        gap_total: gapTotal,
+        gap_assessed: gapAssessed,
+        gap_compliant: gapCompliant,
+        gap_partial: gapPartial,
+        gap_non_compliant: gapNonCompliant,
+        gap_na: gapNa,
+        gap_not_assessed: gapNotAssessed,
+        compliance_rate: complianceRate,
       }
     });
   } catch (error) {

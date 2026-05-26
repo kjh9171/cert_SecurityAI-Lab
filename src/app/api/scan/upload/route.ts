@@ -5,6 +5,7 @@ import prisma from '@/lib/prisma';
 import { sendMail } from '@/lib/mailer';
 import { analyzeScanContent } from '@/lib/ai';
 import { checkDiagnosticLimit } from '@/lib/plan-guard';
+import { logActivity } from '@/lib/activity';
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ['application/json', 'text/plain', 'application/octet-stream'];
@@ -112,6 +113,14 @@ export async function POST(req: Request) {
     } catch (e) {
       console.error('Notification send failed:', e);
     }
+
+    // 활동 로그 기록
+    await logActivity({
+      userId: session.user.id,
+      type: 'SCAN_UPLOAD',
+      action: '진단 결과 업로드',
+      target: `점수: ${analysis.score}점, 치명: ${analysis.critical}, 높음: ${analysis.high}`,
+    });
 
     await prisma.report.create({
       data: {
