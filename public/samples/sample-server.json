@@ -1,0 +1,44 @@
+{
+  "reportId": "sample-SERVER-a1b2c3d4",
+  "title": "서버(OS) 보안취약점 진단결과 보고서",
+  "targetName": "Sample Linux Web Server",
+  "assetType": "SERVER",
+  "score": 72,
+  "complianceRate": 72,
+  "severityCounts": { "critical": 1, "high": 2, "medium": 3, "low": 1 },
+  "checkResults": [
+    { "id": "check-01", "code": "SRV-001", "category": "계정관리", "checkName": "root 계정 원격접속 제한", "severity": "CRITICAL", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "/etc/ssh/sshd_config에서 PermitRootLogin yes로 설정되어 있어 root 원격접속이 허용됨" },
+    { "id": "check-02", "code": "SRV-002", "category": "계정관리", "checkName": "패스워드 복잡도 설정", "severity": "HIGH", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "/etc/pam.d/system-auth에서 minlen=4로 설정되어 복잡도 기준 미달" },
+    { "id": "check-03", "code": "SRV-003", "category": "계정관리", "checkName": "계정 잠금 임계값 설정", "severity": "HIGH", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "deny 옵션이 설정되지 않아 무제한 로그인 시도 가능" },
+    { "id": "check-04", "code": "SRV-004", "category": "세션관리", "checkName": "세션 타임아웃 설정", "severity": "MEDIUM", "result": "FAIL", "score": 0, "maxScore": 8, "detail": "/etc/profile에 TMOUT 환경변수가 설정되지 않음" },
+    { "id": "check-05", "code": "SRV-005", "category": "세션관리", "checkName": "불필요한 계정 존재 여부", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "불필요한 계정이 발견되지 않음" },
+    { "id": "check-06", "code": "SRV-006", "category": "파일권한", "checkName": "/etc/passwd 파일 권한 설정", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "/etc/passwd 권한이 644로 적절히 설정됨" },
+    { "id": "check-07", "code": "SRV-007", "category": "파일권한", "checkName": "/etc/shadow 파일 권한 설정", "severity": "CRITICAL", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "/etc/shadow 권한이 644로 설정되어 일반 사용자에게 노출됨" },
+    { "id": "check-08", "code": "SRV-008", "category": "서비스관리", "checkName": "불필요한 서비스 제거", "severity": "MEDIUM", "result": "FAIL", "score": 0, "maxScore": 8, "detail": "telnet, rsh, rlogin 서비스가 활성화되어 있음" },
+    { "id": "check-09", "code": "SRV-009", "category": "서비스관리", "checkName": "SSH 프로토콜 버전 설정", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "SSH Protocol 2로 설정되어 안전함" },
+    { "id": "check-10", "code": "SRV-010", "category": "패치관리", "checkName": "OS 보안 패치 적용 현황", "severity": "HIGH", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "최근 3개월간 커널 보안 패치 2건 미적용" },
+    { "id": "check-11", "code": "SRV-011", "category": "패치관리", "checkName": "불필요한 계정 및 그룹 존재 여부", "severity": "LOW", "result": "PASS", "score": 6, "maxScore": 6, "detail": "의심스러운 계정 발견되지 않음" },
+    { "id": "check-12", "code": "SRV-012", "category": "로깅/감사", "checkName": "시스템 로그 설정", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "rsyslog 서비스가 활성화되어 있고 /var/log에 정상 로깅 중" },
+    { "id": "check-13", "code": "SRV-013", "category": "로깅/감사", "checkName": "auditd 실행 여부", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "auditd 서비스가 정상 실행 중이며 감사 로그 기록 중" },
+    { "id": "check-14", "code": "SRV-014", "category": "파일권한", "checkName": "SUID/SGID 파일 권한 설정", "severity": "HIGH", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "불필요한 SUID 설정 파일 3건 발견 (dump, mount, ping)" }
+  ],
+  "unifiedMappings": [
+    { "controlId": "2.1.1", "domain": "정보보호정책", "title": "정보보호 정책 수립 및 관리", "checkItemCode": "SRV-001", "checkItemName": "root 계정 원격접속 제한", "result": "FAIL", "impactLevel": "CRITICAL" },
+    { "controlId": "2.4.1", "domain": "비밀번호 관리", "title": "비밀번호 변경 및 관리절차 수립·이행", "checkItemCode": "SRV-002", "checkItemName": "패스워드 복잡도 설정", "result": "FAIL", "impactLevel": "HIGH" },
+    { "controlId": "2.4.2", "domain": "비밀번호 관리", "title": "비밀번호 변경 및 관리절차 수립·이행", "checkItemCode": "SRV-003", "checkItemName": "계정 잠금 임계값 설정", "result": "FAIL", "impactLevel": "HIGH" },
+    { "controlId": "2.4.3", "domain": "세션관리", "title": "세션 타임아웃 설정", "checkItemCode": "SRV-004", "checkItemName": "세션 타임아웃 설정", "result": "FAIL", "impactLevel": "MEDIUM" },
+    { "controlId": "2.6.1", "domain": "파일/데이터 보안", "title": "파일 및 데이터 접근 통제", "checkItemCode": "SRV-007", "checkItemName": "/etc/shadow 파일 권한 설정", "result": "FAIL", "impactLevel": "CRITICAL" },
+    { "controlId": "2.7.1", "domain": "서비스 관리", "title": "불필요한 서비스 및 프로세스 관리", "checkItemCode": "SRV-008", "checkItemName": "불필요한 서비스 제거", "result": "FAIL", "impactLevel": "MEDIUM" },
+    { "controlId": "2.8.1", "domain": "패치관리", "title": "보안 패치 및 취약점 관리", "checkItemCode": "SRV-010", "checkItemName": "OS 보안 패치 적용 현황", "result": "FAIL", "impactLevel": "HIGH" },
+    { "controlId": "2.9.1", "domain": "로깅/감사", "title": "로그 기록 및 관리", "checkItemCode": "SRV-012", "checkItemName": "시스템 로그 설정", "result": "PASS", "impactLevel": "MEDIUM" },
+    { "controlId": "2.6.2", "domain": "파일/데이터 보안", "title": "권한 설정 관리", "checkItemCode": "SRV-014", "checkItemName": "SUID/SGID 파일 권한 설정", "result": "FAIL", "impactLevel": "HIGH" }
+  ],
+  "unifiedRemediations": [
+    { "priority": 1, "checkItemCode": "SRV-001", "checkItemName": "root 계정 원격접속 제한", "severity": "CRITICAL", "category": "계정관리", "description": "root 계정으로 SSH 원격접속이 허용되어 있어 무차별 대입 공격에 취약함", "remediation": "/etc/ssh/sshd_config에서 PermitRootLogin 값을 no로 변경하고 sshd 서비스 재시작", "impact": "root 직접 접속이 차단되며, 일반 계정 로그인 후 su 명령어로 권한 상승 필요" },
+    { "priority": 2, "checkItemCode": "SRV-002", "checkItemName": "패스워드 복잡도 설정", "severity": "HIGH", "category": "계정관리", "description": "패스워드 최소 길이가 4자로 설정되어 추측 위험", "remediation": "/etc/pam.d/system-auth에서 minlen=8, ucredit=-1, lcredit=-1, dcredit=-1, ocredit=-1 설정", "impact": "사용자 패스워드 변경 정책이 강화되어 초기 불편이 있을 수 있음" },
+    { "priority": 3, "checkItemCode": "SRV-003", "checkItemName": "계정 잠금 임계값 설정", "severity": "HIGH", "category": "계정관리", "description": "로그인 실패 시 계정잠금이 설정되지 않아 무차별 대입 공격 가능", "remediation": "/etc/pam.d/password-auth와 system-auth에 pam_tally2 또는 pam_faillock 모듈 추가 설정", "impact": "5회 실패 시 30분간 계정 잠금으로 무차별 대입 공격 방어 가능" },
+    { "priority": 4, "checkItemCode": "SRV-007", "checkItemName": "/etc/shadow 파일 권한 설정", "severity": "CRITICAL", "category": "파일권한", "description": "/etc/shadow 권한이 644로 설정되어 일반 사용자가 패스워드 해시 조회 가능", "remediation": "chmod 400 /etc/shadow 또는 chmod 600 /etc/shadow 실행", "impact": "일반 사용자의 shadow 파일 읽기 차단" },
+    { "priority": 5, "checkItemCode": "SRV-010", "checkItemName": "OS 보안 패치 적용 현황", "severity": "HIGH", "category": "패치관리", "description": "최신 커널 보안 패치가 적용되지 않아 알려진 취약점에 노출", "remediation": "yum update 또는 apt update && apt upgrade로 최신 보안 패치 적용", "impact": "시스템 재부팅이 필요할 수 있으나 서비스 안정성 향상" },
+    { "priority": 6, "checkItemCode": "SRV-014", "checkItemName": "SUID/SGID 파일 권한 설정", "severity": "HIGH", "category": "파일권한", "description": "불필요한 SUID 바이너리를 통해 권한 상승 공격 가능", "remediation": "불필요한 SUID 파일의 setuid 비트 제거 (chmod u-s)", "impact": "권한 상승 경로 차단" }
+  ]
+}

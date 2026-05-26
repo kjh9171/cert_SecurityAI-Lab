@@ -1,0 +1,40 @@
+{
+  "reportId": "sample-ENDPOINT-u1v2w3x4",
+  "title": "엔드포인트 보안취약점 진단결과 보고서",
+  "targetName": "Sample Corporate Windows Endpoints",
+  "assetType": "ENDPOINT",
+  "score": 66,
+  "complianceRate": 66,
+  "severityCounts": { "critical": 1, "high": 2, "medium": 3, "low": 1 },
+  "checkResults": [
+    { "id": "check-01", "code": "EPT-001", "category": "맬웨어방지", "checkName": "백신 프로그램 설치 및 업데이트", "severity": "CRITICAL", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "전체 단말의 15%에서 백신 실시간 감시가 비활성화되어 있음" },
+    { "id": "check-02", "code": "EPT-002", "category": "맬웨어방지", "checkName": "Windows Defender 최신 정의 업데이트", "severity": "HIGH", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "30% 단말에서 Defender 정의 파일이 7일 이상 업데이트되지 않음" },
+    { "id": "check-03", "code": "EPT-003", "category": "디바이스암호화", "checkName": "BitLocker 드라이브 암호화", "severity": "HIGH", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "노트북 단말의 25%에서 BitLocker 암호화 미적용" },
+    { "id": "check-04", "code": "EPT-004", "category": "디바이스암호화", "checkName": "화면 보호기 및 잠금 설정", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "화면 보호기 10분 자동 실행 및 복구 시 암호 필요 설정 완료" },
+    { "id": "check-05", "code": "EPT-005", "category": "패치관리", "checkName": "OS 보안 업데이트 적용", "severity": "HIGH", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "최신 Windows 보안 업데이트가 20% 단말에 미적용" },
+    { "id": "check-06", "code": "EPT-006", "category": "패치관리", "checkName": "서드파티 소프트웨어 패치", "severity": "MEDIUM", "result": "FAIL", "score": 0, "maxScore": 8, "detail": "Adobe Reader, Java, Chrome 등 서드파티 소프트웨어 패치 미적용 15% 단말 존재" },
+    { "id": "check-07", "code": "EPT-007", "category": "USB제어", "checkName": "USB 저장장치 사용 제한", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "그룹 정책을 통해 USB 대용량 저장장치 읽기 전용 정책 적용됨" },
+    { "id": "check-08", "code": "EPT-008", "category": "USB제어", "checkName": "이동식 미디어 자동 실행 차단", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "AutoRun, AutoPlay 기능이 그룹 정책으로 비활성화됨" },
+    { "id": "check-09", "code": "EPT-009", "category": "원격접근통제", "checkName": "RDP(원격데스크톱) 보안 설정", "severity": "HIGH", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "RDP에 NLA(Network Level Authentication)가 일부 단말에서 비활성화됨" },
+    { "id": "check-10", "code": "EPT-010", "category": "원격접근통제", "checkName": "원격 접속 로깅", "severity": "LOW", "result": "PASS", "score": 6, "maxScore": 6, "detail": "Windows 이벤트 로그에 원격 로그온 이벤트가 정상 기록됨" },
+    { "id": "check-11", "code": "EPT-011", "category": "백업", "checkName": "사용자 데이터 백업", "severity": "MEDIUM", "result": "FAIL", "score": 0, "maxScore": 8, "detail": "OneDrive/백업 정책이 40% 단말에서 미설정되어 로컬 데이터 백업 안 됨" },
+    { "id": "check-12", "code": "EPT-012", "category": "백업", "checkName": "복구 테스트 수행", "severity": "LOW", "result": "PASS", "score": 6, "maxScore": 6, "detail": "분기별 1회 복구 테스트 수행 절차 수립 및 이행 중" },
+    { "id": "check-13", "code": "EPT-013", "category": "맬웨어방지", "checkName": "Exploit Guard 설정", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "Windows Defender Exploit Guard가 기본 보호 수준으로 활성화됨" }
+  ],
+  "unifiedMappings": [
+    { "controlId": "2.14.1", "domain": "엔드포인트 보안", "title": "악성코드 탐지 및 방지", "checkItemCode": "EPT-001", "checkItemName": "백신 프로그램 설치 및 업데이트", "result": "FAIL", "impactLevel": "CRITICAL" },
+    { "controlId": "2.14.2", "domain": "엔드포인트 보안", "title": "엔드포인트 암호화", "checkItemCode": "EPT-003", "checkItemName": "BitLocker 드라이브 암호화", "result": "FAIL", "impactLevel": "HIGH" },
+    { "controlId": "2.8.1", "domain": "패치관리", "title": "보안 패치 및 취약점 관리", "checkItemCode": "EPT-005", "checkItemName": "OS 보안 업데이트 적용", "result": "FAIL", "impactLevel": "HIGH" },
+    { "controlId": "2.14.3", "domain": "엔드포인트 보안", "title": "이동식 저장매체 관리", "checkItemCode": "EPT-007", "checkItemName": "USB 저장장치 사용 제한", "result": "PASS", "impactLevel": "MEDIUM" },
+    { "controlId": "2.14.4", "domain": "엔드포인트 보안", "title": "원격 접근 통제", "checkItemCode": "EPT-009", "checkItemName": "RDP 보안 설정", "result": "FAIL", "impactLevel": "HIGH" },
+    { "controlId": "2.11.1", "domain": "백업/복구", "title": "백업 및 복구 정책 수립", "checkItemCode": "EPT-011", "checkItemName": "사용자 데이터 백업", "result": "FAIL", "impactLevel": "MEDIUM" }
+  ],
+  "unifiedRemediations": [
+    { "priority": 1, "checkItemCode": "EPT-001", "checkItemName": "백신 프로그램 설치 및 업데이트", "severity": "CRITICAL", "category": "맬웨어방지", "description": "15% 단말에서 백신 실시간 감시 비활성화로 악성코드 감염 위험", "remediation": "중앙 관리 콘솔(EDR)에서 실시간 감시 강제 활성화 정책 적용 및 준수율 모니터링", "impact": "단말 성능에 일부 영향이 있을 수 있으나 보안성 확보 필수" },
+    { "priority": 2, "checkItemCode": "EPT-005", "checkItemName": "OS 보안 업데이트 적용", "severity": "HIGH", "category": "패치관리", "description": "20% 단말에 최신 보안 업데이트 미적용으로 알려진 취약점 노출", "remediation": "WSUS/SCCM을 통한 강제 업데이트 정책 설정 및 주간 패치 준수율 점검", "impact": "업데이트 후 재부팅으로 인한 업무 중단 최소화 필요" },
+    { "priority": 3, "checkItemCode": "EPT-003", "checkItemName": "BitLocker 드라이브 암호화", "severity": "HIGH", "category": "디바이스암호화", "description": "25% 노트북 단말에서 BitLocker 미적용으로 분실 시 데이터 유출 위험", "remediation": "Intune/GPO를 통해 BitLocker 정책 강제 적용 및 TPM 칩 활성화", "impact": "초기 암호화 과정에서 CPU 부하 및 시간 소요" },
+    { "priority": 4, "checkItemCode": "EPT-009", "checkItemName": "RDP 보안 설정", "severity": "HIGH", "category": "원격접근통제", "description": "NLA 미적용 단말로 중간자 공격 및 무단 원격 접속 위험", "remediation": "GPO를 통해 '네트워크 수준 인증을 사용하여 원격 연결에 사용자 인증 요구' 정책 활성화", "impact": "일부 레거시 RDP 클라이언트 호환성 이슈 확인 필요" },
+    { "priority": 5, "checkItemCode": "EPT-002", "checkItemName": "Windows Defender 최신 정의 업데이트", "severity": "HIGH", "category": "맬웨어방지", "description": "30% 단말에서 Defender 정의 파일이 구버전으로 신규 악성코드 미탐지", "remediation": "Microsoft 업데이트 서버에서 자동 정의 업데이트 정책 설정 및 강제 업데이트 배포", "impact": "네트워크 대역폭 사용 증가할 수 있으나 무시할 수준" },
+    { "priority": 6, "checkItemCode": "EPT-011", "checkItemName": "사용자 데이터 백업", "severity": "MEDIUM", "category": "백업", "description": "40% 단말에서 사용자 데이터 백업 미설정으로 데이터 유실 위험", "remediation": "OneDrive KFM(Known Folder Move) 정책을 GPO로 배포하여 바탕화면/문서/사진 자동 백업", "impact": "초기 동기화 시 네트워크 부하 및 저장공간 사용 증가" }
+  ]
+}

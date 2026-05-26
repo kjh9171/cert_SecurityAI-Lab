@@ -36,6 +36,43 @@ interface RemediationItem {
   evidenceLog: string;
   recommendation: string;
   impact: string;
+  checkItemCode: string;
+  checkItemName: string;
+  description: string;
+  remediation: string;
+}
+
+interface CheckItemResult {
+  id: string;
+  code: string;
+  category: string;
+  checkName: string;
+  severity: string;
+  result: 'PASS' | 'FAIL' | 'N/A';
+  score: number;
+  maxScore: number;
+  detail?: string;
+}
+
+interface ISMSControlMapping {
+  controlId: string;
+  domain: string;
+  title: string;
+  checkItemCode: string;
+  checkItemName: string;
+  result: string;
+  impactLevel: string;
+}
+
+interface RemediationRecommendation {
+  priority: number;
+  checkItemCode: string;
+  checkItemName: string;
+  severity: string;
+  category: string;
+  description: string;
+  remediation: string;
+  impact: string;
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -100,12 +137,16 @@ const REMEDIATION_ITEMS: RemediationItem[] = [
 [진단점] root 계정의 직접 SSH 로그인 12건 확인 (최근 30일)
 [위험도] 무단 접근 시 전체 시스템 제어 가능`,
     recommendation: `1. /etc/ssh/sshd_config 파일 수정
-   PermitRootLogin no
-   PasswordAuthentication no
-2. SSH 서비스 재시작: systemctl restart sshd
-3. 일반 계정으로 sudo 권한 부여
-4. 변경 후 접속 테스트 필수`,
-    impact: '치명적 - 공격자가 root 계정 무차별 대입 시 전체 시스템 장악 가능',
+    PermitRootLogin no
+    PasswordAuthentication no
+    2. SSH 서비스 재시작: systemctl restart sshd
+    3. 일반 계정으로 sudo 권한 부여
+    4. 변경 후 접속 테스트 필수`,
+    impact: '치명적 - 공격자가 root 계정 무차별 대입 시 전체 시스템 제어 가능',
+    checkItemCode: 'SRV-001',
+    checkItemName: 'root 계정 원격접속 제한',
+    description: 'root 계정으로 SSH 원격접속이 허용되어 있어 무차별 대입 공격에 취약함',
+    remediation: '/etc/ssh/sshd_config에서 PermitRootLogin 값을 no로 변경하고 sshd 서비스 재시작',
   },
   {
     priority: '2',
@@ -125,14 +166,18 @@ PORT      STATE  SERVICE
 [진단점] 9개 포트 개방 중 4개 불필요/위험 포트 확인
 [위험도] 데이터베이스 직접 접근 가능, 원격 제어 노출`,
     recommendation: `1. firewalld 설치 및 활성화: yum install firewalld && systemctl enable firewalld
-2. 필수 포트만 허용:
-   firewall-cmd --permanent --add-service=ssh
-   firewall-cmd --permanent --add-service=http
-   firewall-cmd --permanent --add-service=https
-3. 기본 정책 차단: firewall-cmd --set-default-zone=drop
-4. 방화벽 재시작: firewall-cmd --reload
-5. nmap으로 개방 포트 재확인`,
+    2. 필수 포트만 허용:
+       firewall-cmd --permanent --add-service=ssh
+       firewall-cmd --permanent --add-service=http
+       firewall-cmd --permanent --add-service=https
+    3. 기본 정책 차단: firewall-cmd --set-default-zone=drop
+    4. 방화벽 재시작: firewall-cmd --reload
+    5. nmap으로 개방 포트 재확인`,
     impact: '치명적 - 외부에서 DB 직접 접근, 원격 제어 등 다양한 공격 경로 노출',
+    checkItemCode: 'NET-001',
+    checkItemName: '네트워크 접근통제 정책 존재 여부',
+    description: 'ANY-ANY 허용 정책이 존재하여 내부망 불법 접근 위험',
+    remediation: 'ANY-ANY 정책 제거 및 최소권한 원칙에 따른 정책 재수립',
   },
   {
     priority: '3',
@@ -153,14 +198,18 @@ pam_pwquality.so 설정 없음 <-- 복잡성 검사 미구현
 복잡성 검사 미구현
 [위험도] 약한 패스워드 무제한 사용 가능`,
     recommendation: `1. /etc/login.defs 수정:
-   PASS_MAX_DAYS   90
-   PASS_MIN_DAYS   7
-   PASS_MIN_LEN    8
-   PASS_WARN_AGE   14
-2. /etc/pam.d/system-auth 수정:
-   password requisite pam_pwquality.so minlen=8 dcredit=-1 ucredit=-1 lcredit=-1 ocredit=-1
-3. 기존 사용자 패스워드 강제 변경: chage -d 0 <username>`,
+    PASS_MAX_DAYS   90
+    PASS_MIN_DAYS   7
+    PASS_MIN_LEN    8
+    PASS_WARN_AGE   14
+    2. /etc/pam.d/system-auth 수정:
+    password requisite pam_pwquality.so minlen=8 dcredit=-1 ucredit=-1 lcredit=-1 ocredit=-1
+    3. 기존 사용자 패스워드 강제 변경: chage -d 0 <username>`,
     impact: '높음 - 약한 패스워드로 무차별 대입 공격에 취약',
+    checkItemCode: 'SRV-002',
+    checkItemName: '패스워드 복잡도 설정',
+    description: '패스워드 최소 길이가 4자로 설정되어 추측 위험',
+    remediation: '/etc/pam.d/system-auth에서 minlen=8, ucredit=-1, lcredit=-1, dcredit=-1, ocredit=-1 설정',
   },
   {
     priority: '4',
@@ -177,14 +226,18 @@ pam_pwquality.so 설정 없음 <-- 복잡성 검사 미구현
 [진단점] 5개 불필요/위험 서비스 활성화 확인
 [위험도] 각 서비스별 취약점 공격 표면 확대`,
     recommendation: `1. 불필요 서비스 중지 및 비활성화:
-   systemctl stop telnet.socket && systemctl disable telnet.socket
-   systemctl stop cups.service && systemctl disable cups.service
-   systemctl stop avahi-daemon && systemctl disable avahi-daemon
-   systemctl stop rpcbind && systemctl disable rpcbind
-   systemctl stop vsftpd && systemctl disable vsftpd
-2. 대체 수단 검토 (SFTP, SCP 등)
-3. 필요 서비스만 남기고 재확인: systemctl list-unit-files --state=enabled`,
+    systemctl stop telnet.socket && systemctl disable telnet.socket
+    systemctl stop cups.service && systemctl disable cups.service
+    systemctl stop avahi-daemon && systemctl disable avahi-daemon
+    systemctl stop rpcbind && systemctl disable rpcbind
+    systemctl stop vsftpd && systemctl disable vsftpd
+    2. 대체 수단 검토 (SFTP, SCP 등)
+    3. 필요 서비스만 남기고 재확인: systemctl list-unit-files --state=enabled`,
     impact: '높음 - 불필요 서비스별 취약점 공격 가능',
+    checkItemCode: 'SRV-008',
+    checkItemName: '불필요한 서비스 제거',
+    description: 'telnet, rsh, rlogin 서비스가 활성화되어 있음',
+    remediation: '불필요한 서비스 중지 및 비활성화: systemctl stop [service] && systemctl disable [service]',
   },
   {
     priority: '5',
@@ -203,8 +256,7 @@ pam_pwquality.so 설정 없음 <-- 복잡성 검사 미구현
 
 [진단점] 로그 파일 용량 과다 (총 16.9GB)
 logrotate 설정 미비로 로그 무제한 증가
-법정 보관 기간(6개월) 미준수
-[위험도] 디스크 부족으로 서비스 장애 가능`,
+법정 보관 기간(6개월) 미준수`,
     recommendation: `1. /etc/logrotate.d/custom-servers 생성:
 /var/log/messages
 /var/log/secure
@@ -221,7 +273,11 @@ logrotate 설정 미비로 로그 무제한 증가
 }
 2. 즉시 적용: logrotate -f /etc/logrotate.d/custom-servers
 3. 감사로그 별도 설정: /etc/logrotate.d/audit`,
-    impact: '보통 - 디스크 부족 시 서비스 장애, 로그 유실 가능',
+    impact: '보통 - 디스크 부족으로 서비스 장애, 로그 유실 가능',
+    checkItemCode: 'SRV-013',
+    checkItemName: '시스템 로그 설정',
+    description: '시스템 로그 설정이 적절하지 않아 로그 관리 미흡',
+    remediation: '적절한 logrotate 설정으로 로그 용량 관리 및 정기적 로그 회전',
   },
 ];
 
@@ -307,7 +363,29 @@ export default function Reports() {
       reportData = JSON.parse(selected.content);
     } catch { /* ignore */ }
 
-    const summary = reportData?.summary as Record<string, number> | undefined;
+    // Detect format: UnifiedReport vs old format
+    const isUnified = reportData?.reportId && reportData?.checkResults;
+    
+    // Extract data based on format
+    const summary = isUnified
+      ? { 
+          score: (reportData?.score as number) || 0,
+          critical: ((reportData as any)?.severityCounts?.critical) || 0,
+          high: ((reportData as any)?.severityCounts?.high) || 0,
+          medium: ((reportData as any)?.severityCounts?.medium) || 0,
+          low: ((reportData as any)?.severityCounts?.low) || 0,
+          complianceRate: (reportData?.complianceRate as number) || 0,
+          totalItems: (reportData?.totalItems as number) || 0,
+          passedItems: (reportData?.passedItems as number) || 0,
+          failedItems: (reportData?.failedItems as number) || 0,
+          naItems: (reportData?.naItems as number) || 0,
+        } as Record<string, number>
+      : (reportData?.summary as Record<string, number>) || {};
+
+    const unifiedMappings = isUnified ? (reportData as any)?.ismsMappings || [] : [];
+    const unifiedRemediations = isUnified ? (reportData as any)?.remediationList || [] : [];
+    const checkResults = isUnified ? (reportData as any)?.checkResults || [] : [];
+
     const totalVulns = (summary?.critical || 0) + (summary?.high || 0) + (summary?.medium || 0) + (summary?.low || 0);
     const score = summary?.score || 0;
     const scoreColor = score >= 80 ? '#22C55E' : score >= 60 ? '#F59E0B' : '#EF4444';
@@ -321,6 +399,7 @@ export default function Reports() {
 
     const pieData = severityData.filter(d => d.value > 0);
 
+    // ISMS-P mapping detail view
     if (selectedControl) {
       const total = selectedControl.y + selectedControl.p + selectedControl.n;
       const rate = total > 0 ? Math.round(((selectedControl.y + selectedControl.p * 0.5) / total) * 100) : 0;
@@ -335,7 +414,6 @@ export default function Reports() {
               <h2 className="text-xl font-bold text-brand-primary">{selectedControl.title}</h2>
             </div>
             <p className="text-sm text-text-secondary mb-6">{selectedControl.detail}</p>
-
             <div className="grid grid-cols-4 gap-4 mb-6">
               <div className="text-center p-3 bg-[--accent-green]/10 rounded-lg">
                 <div className="text-2xl font-bold text-green-400">{selectedControl.y}</div>
@@ -354,21 +432,24 @@ export default function Reports() {
                 <span className="text-xs text-text-secondary">준수율</span>
               </div>
             </div>
-
             <h3 className="text-sm font-bold text-text-primary mb-3">진단 내역</h3>
             <div className="space-y-2">
-              {selectedControl.findings.map((finding, idx) => (
+              {(selectedControl.findings || []).map((finding: string, idx: number) => (
                 <div key={idx} className="p-3 bg-[--bg-elevated] border border-[--border-default] rounded-lg text-sm">
                   <span className="text-brand-accent font-bold mr-2">#{idx + 1}</span>
                   {finding}
                 </div>
               ))}
+              {(!selectedControl.findings || selectedControl.findings.length === 0) && (
+                <p className="text-sm text-text-secondary text-center py-4">상세 진단 내역이 없습니다.</p>
+              )}
             </div>
           </Card>
         </div>
       );
     }
 
+    // Remediation detail view
     if (selectedRemediation) {
       return (
         <div className="space-y-6 max-w-5xl mx-auto">
@@ -380,33 +461,27 @@ export default function Reports() {
               <Badge level={selectedRemediation.severity as 'critical' | 'high' | 'medium' | 'low'}>
                 {selectedRemediation.severity === 'critical' ? '치명' : selectedRemediation.severity === 'high' ? '높음' : selectedRemediation.severity === 'medium' ? '보통' : '낮음'}
               </Badge>
-              <span className="text-text-secondary text-sm">우선순위 #{selectedRemediation.priority}</span>
-              <h2 className="text-xl font-bold text-brand-primary">{selectedRemediation.title}</h2>
+              <span className="text-text-secondary text-sm">#{selectedRemediation.priority}</span>
+              <h2 className="text-xl font-bold text-brand-primary">{selectedRemediation.checkItemName || selectedRemediation.title}</h2>
             </div>
-
             <div className="mb-6 p-4 bg-[--accent-red]/10 border border-[--accent-red]/30 rounded-lg">
               <p className="text-sm font-bold text-red-400 mb-1">영향도</p>
               <p className="text-sm text-red-300">{selectedRemediation.impact}</p>
             </div>
-
-            <h3 className="text-sm font-bold text-text-primary mb-3 flex items-center gap-2">
-              <span className="text-red-500">📋</span> 진단 근거 로그
-            </h3>
-            <div className="bg-gray-950 text-green-400 p-4 rounded-lg font-mono text-xs whitespace-pre-wrap mb-6 overflow-x-auto">
-              {selectedRemediation.evidenceLog}
-            </div>
-
+            <h3 className="text-sm font-bold text-text-primary mb-3">취약점 설명</h3>
+            <p className="text-sm text-text-secondary mb-6">{selectedRemediation.description || selectedRemediation.desc}</p>
             <h3 className="text-sm font-bold text-text-primary mb-3 flex items-center gap-2">
               <span className="text-green-500">✅</span> 조치 권고사항
             </h3>
             <div className="bg-[--accent-green]/10 border border-[--accent-green]/30 p-4 rounded-lg text-sm whitespace-pre-wrap">
-              {selectedRemediation.recommendation}
+              {selectedRemediation.remediation || selectedRemediation.recommendation}
             </div>
           </Card>
         </div>
       );
     }
 
+    // Main report view
     return (
       <div ref={reportRef} className="space-y-6 max-w-5xl mx-auto print:space-y-4">
         <div className="flex justify-between items-center print:hidden">
@@ -435,9 +510,40 @@ export default function Reports() {
               자산: {selected.asset.name} ({selected.asset.type}) - {selected.asset.address}
             </p>
           )}
+          {isUnified && (reportData as any)?.targetName && (
+            <p className="text-xs text-text-secondary mt-1">
+              진단 대상: {(reportData as any)?.targetName} ({(reportData as any)?.assetType})
+            </p>
+          )}
         </div>
 
-        {/* 종합 점수 */}
+        {/* Quick Stats Row */}
+        {(summary?.totalItems !== undefined || summary?.passedItems !== undefined) && (
+          <div className="grid grid-cols-5 gap-3">
+            <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
+              <p className="text-2xl font-bold text-text-primary">{summary?.totalItems || 0}</p>
+              <p className="text-[10px] text-text-secondary">전체 항목</p>
+            </div>
+            <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
+              <p className="text-2xl font-bold text-green-400">{summary?.passedItems || 0}</p>
+              <p className="text-[10px] text-text-secondary">양호</p>
+            </div>
+            <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
+              <p className="text-2xl font-bold text-red-400">{summary?.failedItems || 0}</p>
+              <p className="text-[10px] text-text-secondary">취약</p>
+            </div>
+            <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
+              <p className="text-2xl font-bold text-amber-400">{summary?.naItems || 0}</p>
+              <p className="text-[10px] text-text-secondary">N/A</p>
+            </div>
+            <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
+              <p className="text-2xl font-bold text-cyan-400">{summary?.complianceRate || score}%</p>
+              <p className="text-[10px] text-text-secondary">준수율</p>
+            </div>
+          </div>
+        )}
+
+        {/* 종합 점수 + 취약점 분포 */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="flex flex-col items-center justify-center py-8">
             <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">보안 점수</h3>
@@ -451,12 +557,17 @@ export default function Reports() {
             <p className="mt-4 text-xs text-text-secondary">
               {score >= 80 ? '양호' : score >= 60 ? '주의' : '위험'}
             </p>
+            {isUnified && (
+              <p className="mt-2 text-[10px] text-text-secondary">
+                준수율: {summary?.complianceRate || score}%
+              </p>
+            )}
           </Card>
 
           <Card className="col-span-2">
             <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">취약점 분포</h3>
             {totalVulns > 0 ? (
-              <div className="grid grid-cols-4 gap-4">
+              <div className="grid grid-cols-4 gap-4 mb-4">
                 {severityData.map((d) => (
                   <div key={d.name} className="text-center p-3 rounded-lg" style={{ backgroundColor: `${d.color}10` }}>
                     <div className="text-2xl font-bold" style={{ color: d.color }}>{d.value}</div>
@@ -464,8 +575,21 @@ export default function Reports() {
                   </div>
                 ))}
               </div>
+            ) : isUnified && summary?.totalItems ? (
+              <div className="text-center py-8 text-text-secondary">
+                모든 항목이 양호합니다. (취약점 없음)
+              </div>
             ) : (
               <div className="text-center py-8 text-text-secondary">취약점 데이터가 없습니다.</div>
+            )}
+            {/* 항목별 통계 */}
+            {isUnified && summary?.totalItems && (
+              <div className="border-t border-[--border-default] pt-3 mt-2">
+                <div className="flex items-center justify-between text-xs text-text-secondary">
+                  <span>점검 항목: {summary?.totalItems}개</span>
+                  <span>획득 점수: {summary?.passedItems || 0}/{summary?.totalItems || 0}</span>
+                </div>
+              </div>
             )}
           </Card>
         </div>
@@ -514,78 +638,221 @@ export default function Reports() {
           </div>
         )}
 
-        {/* ISMS-P 매핑 */}
+        {/* 점검 항목 상세 결과 (UnifiedReport) */}
+        {isUnified && checkResults.length > 0 && (
+          <Card>
+            <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">점검 항목별 진단 결과</h3>
+            <p className="text-xs text-text-secondary mb-4">각 항목의 코드, 점검명, 중요도, 결과, 점수를 확인할 수 있습니다.</p>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="bg-[--bg-elevated] text-text-secondary">
+                    <th className="px-3 py-2 text-left">코드</th>
+                    <th className="px-3 py-2 text-left">카테고리</th>
+                    <th className="px-3 py-2 text-left">점검 항목</th>
+                    <th className="px-3 py-2 text-center">중요도</th>
+                    <th className="px-3 py-2 text-center">결과</th>
+                    <th className="px-3 py-2 text-center">점수</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[--border-default]">
+                  {checkResults.map((item: any, idx: number) => {
+                    const resultColor = item.result === 'PASS' ? 'text-green-400' : item.result === 'FAIL' ? 'text-red-400' : 'text-slate-400';
+                    const bgColor = item.result === 'PASS' ? 'bg-green-900/20' : item.result === 'FAIL' ? 'bg-red-900/20' : 'bg-slate-900/20';
+                    return (
+                      <tr key={idx} className="hover:bg-[--bg-hover] transition">
+                        <td className="px-3 py-2 font-mono text-brand-accent text-[10px]">{item.code}</td>
+                        <td className="px-3 py-2">
+                          <span className="text-[10px] bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded">{item.category}</span>
+                        </td>
+                        <td className="px-3 py-2 text-text-primary">{item.checkName}</td>
+                        <td className="px-3 py-2 text-center">
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded ${
+                            item.importance === '상' ? 'bg-red-900/30 text-red-300' :
+                            item.importance === '중' ? 'bg-amber-900/30 text-amber-300' : 'bg-blue-900/30 text-blue-300'
+                          }`}>
+                            {item.importance}
+                          </span>
+                        </td>
+                        <td className={`px-3 py-2 text-center font-bold ${resultColor}`}>
+                          <span className={`px-2 py-0.5 rounded ${bgColor}`}>
+                            {item.result === 'PASS' ? '양호' : item.result === 'FAIL' ? '취약' : 'N/A'}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 text-center text-text-secondary font-mono text-[10px]">
+                          {item.score}/{item.maxScore}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        )}
+
+        {/* ISMS-P 매핑 (UnifiedReport: 실제 매핑 데이터 사용) */}
         <Card>
           <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">ISMS-P 통제항목 매핑</h3>
-          <p className="text-xs text-text-secondary mb-4">항목 이름이나 숫자를 클릭하면 상세 진단 내역을 확인할 수 있습니다.</p>
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="bg-[--bg-elevated] text-text-secondary">
-                  <th className="px-4 py-2 text-left">통제영역</th>
-                  <th className="px-4 py-2 text-center">코드</th>
-                  <th className="px-4 py-2 text-center">적합</th>
-                  <th className="px-4 py-2 text-center">부분적합</th>
-                  <th className="px-4 py-2 text-center">미적합</th>
-                  <th className="px-4 py-2 text-center">준수율</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {CONTROL_MAPPINGS.map((row) => {
-                  const total = row.y + row.p + row.n;
-                  const rate = total > 0 ? Math.round(((row.y + row.p * 0.5) / total) * 100) : 0;
-                  return (
-                    <tr
-                      key={row.area}
-                      className="hover:bg-[--bg-hover] cursor-pointer transition"
-                      onClick={() => setSelectedControl(row)}
-                    >
-                      <td className="px-4 py-2 font-medium text-brand-accent hover:underline">{row.area}</td>
-                      <td className="px-4 py-2 text-center font-mono text-brand-accent">{row.code}</td>
-                      <td className="px-4 py-2 text-center text-green-600 font-bold">{row.y}</td>
-                      <td className="px-4 py-2 text-center text-amber-500 font-bold">{row.p}</td>
-                      <td className="px-4 py-2 text-center text-red-500 font-bold">{row.n}</td>
-                      <td className="px-4 py-2 text-center">
-                        <div className="flex items-center gap-2">
-                          <div className="flex-1 bg-[--bg-elevated] rounded-full h-1.5">
-                            <div className="h-1.5 rounded-full" style={{ width: `${rate}%`, backgroundColor: rate >= 80 ? '#22C55E' : rate >= 60 ? '#F59E0B' : '#EF4444' }} />
-                          </div>
-                          <span className="text-xs font-bold">{rate}%</span>
-                        </div>
-                      </td>
+          {isUnified && unifiedMappings.length > 0 ? (
+            <>
+              <p className="text-xs text-text-secondary mb-4">
+                진단 결과에 매핑된 ISMS-P 통제항목만 표시됩니다. (총 {unifiedMappings.length}개 항목)
+              </p>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="bg-[--bg-elevated] text-text-secondary">
+                      <th className="px-3 py-2 text-left">통제영역</th>
+                      <th className="px-3 py-2 text-center">통제코드</th>
+                      <th className="px-3 py-2 text-left">통제항목명</th>
+                      <th className="px-3 py-2 text-left">매핑 점검항목</th>
+                      <th className="px-3 py-2 text-center">진단결과</th>
+                      <th className="px-3 py-2 text-center">영향도</th>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                  </thead>
+                  <tbody className="divide-y divide-[--border-default]">
+                    {unifiedMappings.map((m: any, idx: number) => (
+                      <tr key={idx} className="hover:bg-[--bg-hover] transition">
+                        <td className="px-3 py-2 font-medium text-brand-accent text-[10px]">{m.domain}</td>
+                        <td className="px-3 py-2 text-center font-mono text-brand-accent text-[10px]">{m.controlId}</td>
+                        <td className="px-3 py-2 text-text-primary">{m.title}</td>
+                        <td className="px-3 py-2 text-text-secondary text-[10px] font-mono">
+                          {m.checkItemCode} - {m.checkItemName}
+                        </td>
+                        <td className="px-3 py-2 text-center">
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                            m.result === '양호' ? 'text-green-400 bg-green-900/20' :
+                            m.result === '취약' ? 'text-red-400 bg-red-900/20' :
+                            'text-slate-400 bg-slate-900/20'
+                          }`}>
+                            {m.result}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 text-center">
+                          <span className={`text-[10px] ${
+                            m.impactLevel === 'High' ? 'text-red-400' :
+                            m.impactLevel === 'Medium' ? 'text-amber-400' : 'text-blue-400'
+                          }`}>
+                            {m.impactLevel}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-xs text-text-secondary mb-4">항목을 클릭하면 상세 매핑 정보를 확인할 수 있습니다.</p>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="bg-[--bg-elevated] text-text-secondary">
+                      <th className="px-4 py-2 text-left">통제영역</th>
+                      <th className="px-4 py-2 text-center">코드</th>
+                      <th className="px-4 py-2 text-center">적합</th>
+                      <th className="px-4 py-2 text-center">부분적합</th>
+                      <th className="px-4 py-2 text-center">미적합</th>
+                      <th className="px-4 py-2 text-center">준수율</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {CONTROL_MAPPINGS.map((row) => {
+                      const total = row.y + row.p + row.n;
+                      const rate = total > 0 ? Math.round(((row.y + row.p * 0.5) / total) * 100) : 0;
+                      return (
+                        <tr
+                          key={row.area}
+                          className="hover:bg-[--bg-hover] cursor-pointer transition"
+                          onClick={() => setSelectedControl(row)}
+                        >
+                          <td className="px-4 py-2 font-medium text-brand-accent hover:underline">{row.area}</td>
+                          <td className="px-4 py-2 text-center font-mono text-brand-accent">{row.code}</td>
+                          <td className="px-4 py-2 text-center text-green-600 font-bold">{row.y}</td>
+                          <td className="px-4 py-2 text-center text-amber-500 font-bold">{row.p}</td>
+                          <td className="px-4 py-2 text-center text-red-500 font-bold">{row.n}</td>
+                          <td className="px-4 py-2 text-center">
+                            <div className="flex items-center gap-2">
+                              <div className="flex-1 bg-[--bg-elevated] rounded-full h-1.5">
+                                <div className="h-1.5 rounded-full" style={{ width: `${rate}%`, backgroundColor: rate >= 80 ? '#22C55E' : rate >= 60 ? '#F59E0B' : '#EF4444' }} />
+                              </div>
+                              <span className="text-xs font-bold">{rate}%</span>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </Card>
 
-        {/* 조치 권고사항 */}
+        {/* 우선 조치 권고사항 (UnifiedReport: 실제 데이터 사용) */}
         <Card>
           <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">우선 조치 권고사항</h3>
-          <p className="text-xs text-text-secondary mb-4">취약 항목을 클릭하면 진단 근거 로그와 상세 권고내용을 확인할 수 있습니다.</p>
-          <div className="space-y-3">
-            {REMEDIATION_ITEMS.map((item) => (
-              <div
-                key={item.priority}
-                className="flex items-start gap-3 p-3 border border-[--border-default] rounded-lg hover:bg-[--bg-hover] cursor-pointer transition"
-                onClick={() => setSelectedRemediation(item)}
-              >
-                <Badge level={item.severity as 'critical' | 'high' | 'medium' | 'low'}>
-                  {item.severity === 'critical' ? '치명' : item.severity === 'high' ? '높음' : item.severity === 'medium' ? '보통' : '낮음'}
-                </Badge>
-                <div className="flex-1">
-                  <p className="text-sm font-bold text-text-primary">
-                    <span className="text-text-secondary mr-2">#{item.priority}</span>
-                    {item.title}
-                  </p>
-                  <p className="text-xs text-text-secondary mt-1">{item.desc}</p>
-                </div>
-                <span className="text-brand-accent text-sm">→</span>
+          {isUnified && unifiedRemediations.length > 0 ? (
+            <>
+              <p className="text-xs text-text-secondary mb-4">
+                취약 항목별 우선순위에 따라 정렬되었습니다. 항목을 클릭하면 상세 조치 방법을 확인할 수 있습니다.
+              </p>
+              <div className="space-y-3">
+                {unifiedRemediations.map((item: any) => (
+                  <div
+                    key={item.priority}
+                    className="flex items-start gap-3 p-3 border border-[--border-default] rounded-lg hover:bg-[--bg-hover] cursor-pointer transition"
+                    onClick={() => setSelectedRemediation(item)}
+                  >
+                    <Badge level={item.severity as 'critical' | 'high' | 'medium' | 'low'}>
+                      {item.severity === 'critical' ? '치명' : item.severity === 'high' ? '높음' : item.severity === 'medium' ? '보통' : '낮음'}
+                    </Badge>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-text-secondary text-xs">#{item.priority}</span>
+                        <span className="text-[10px] text-brand-accent font-mono">{item.checkItemCode}</span>
+                        <p className="text-sm font-bold text-text-primary truncate">{item.checkItemName}</p>
+                      </div>
+                      <p className="text-xs text-text-secondary mt-1 line-clamp-2">{item.description}</p>
+                      {item.category && (
+                        <span className="text-[10px] text-slate-500 mt-1 inline-block">
+                          카테고리: {item.category}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-brand-accent text-sm shrink-0">→</span>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </>
+          ) : (
+            <>
+              <p className="text-xs text-text-secondary mb-4">취약 항목을 클릭하면 상세 조치 방법을 확인할 수 있습니다.</p>
+              <div className="space-y-3">
+                {REMEDIATION_ITEMS.map((item) => (
+                  <div
+                    key={item.priority}
+                    className="flex items-start gap-3 p-3 border border-[--border-default] rounded-lg hover:bg-[--bg-hover] cursor-pointer transition"
+                    onClick={() => setSelectedRemediation(item)}
+                  >
+                    <Badge level={item.severity as 'critical' | 'high' | 'medium' | 'low'}>
+                      {item.severity === 'critical' ? '치명' : item.severity === 'high' ? '높음' : item.severity === 'medium' ? '보통' : '낮음'}
+                    </Badge>
+                    <div className="flex-1">
+                      <p className="text-sm font-bold text-text-primary">
+                        <span className="text-text-secondary mr-2">#{item.priority}</span>
+                        {item.title}
+                      </p>
+                      <p className="text-xs text-text-secondary mt-1">{item.desc}</p>
+                    </div>
+                    <span className="text-brand-accent text-sm">→</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </Card>
       </div>
     );

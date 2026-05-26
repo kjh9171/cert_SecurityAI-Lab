@@ -1,74 +1,20 @@
+// ============================================================
+// 자산 유형별 진단 스크립트 다운로드 API
+//
+// 관리자 대시보드에서 등록한 ScriptCheckItem(보안 점검 항목)을
+// 기반으로 실제 실행 가능한 진단 스크립트를 동적으로 생성하여
+// 제공합니다.
+//
+// GET /api/scan/script?type=SERVER
+//   - 해당 자산 유형의 진단 스크립트 파일을 다운로드
+// GET /api/scan/script?type=SERVER&meta=true
+//   - 스크립트 메타데이터만 반환 (파일 내용 제외)
+// ============================================================
+
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import prisma from '@/lib/prisma';
-import { createHash } from 'crypto';
-import { readFileSync } from 'fs';
-import { join } from 'path';
-
-const SCRIPT_VERSION = '2.1.0';
-
-interface ScriptInfo {
-  file: string;
-  contentType: string;
-  osVersions: string;
-  description: string;
-}
-
-const SCRIPT_MAP: Record<string, ScriptInfo> = {
-  SERVER: {
-    file: 'secuaudit-server.sh',
-    contentType: 'text/x-sh',
-    osVersions: 'RHEL 7/8/9, CentOS 7/8, Ubuntu 20.04/22.04, Debian 11/12',
-    description: 'Linux 서버 종합 보안 진단',
-  },
-  NETWORK: {
-    file: 'secuaudit-network.sh',
-    contentType: 'text/x-sh',
-    osVersions: 'RHEL 7/8/9, CentOS 7/8, Ubuntu 20.04/22.04',
-    description: '네트워크 장비 보안 진단',
-  },
-  DATABASE: {
-    file: 'secuaudit-database.sh',
-    contentType: 'text/x-sh',
-    osVersions: 'RHEL 7/8/9, CentOS 7/8, Ubuntu 20.04/22.04',
-    description: '데이터베이스 서버 보안 진단',
-  },
-  WEB: {
-    file: 'secuaudit-web.sh',
-    contentType: 'text/x-sh',
-    osVersions: 'RHEL 7/8/9, CentOS 7/8, Ubuntu 20.04/22.04, Debian 11/12',
-    description: '웹 서버 보안 진단',
-  },
-  CLOUD: {
-    file: 'secuaudit-cloud.sh',
-    contentType: 'text/x-sh',
-    osVersions: 'RHEL 8/9, Ubuntu 22.04',
-    description: '클라우드 인스턴스 보안 진단',
-  },
-  ENDPOINT: {
-    file: 'secuaudit-endpoint.sh',
-    contentType: 'text/x-sh',
-    osVersions: 'RHEL 7/8/9, CentOS 7/8, Ubuntu 20.04/22.04',
-    description: '엔드포인트 보안 진단',
-  },
-  LINUX: {
-    file: 'secuaudit_linux_v2.sh',
-    contentType: 'text/x-sh',
-    osVersions: 'RHEL 6/7/8/9, CentOS 7/8, Ubuntu 18.04/20.04/22.04, Debian 10/11/12, Amazon Linux 2/2023',
-    description: 'KISA 기반 Linux 통합 보안 진단 v2',
-  },
-  WINDOWS: {
-    file: 'secuaudit_windows_v2.ps1',
-    contentType: 'text/x-powershell',
-    osVersions: 'Windows Server 2016/2019/2022, Windows 10/11',
-    description: 'KISA 기반 Windows 보안 진단 v2',
-  },
-};
-
-function computeSha256(content: string): string {
-  return createHash('sha256').update(content, 'utf-8').digest('hex');
-}
+import { generateScriptForAssetType, getAllScriptMeta } from '@/lib/services/script-generator';
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -79,49 +25,48 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const type = searchParams.get('type') || 'SERVER';
   const metaOnly = searchParams.get('meta') === 'true';
+  const allMeta = searchParams.get('all') === 'true';
 
-  const scriptInfo = SCRIPT_MAP[type] || SCRIPT_MAP.SERVER;
-
-  const isNewScript = type === 'LINUX' || type === 'WINDOWS';
-  const scriptDir = isNewScript ? 'public/scripts' : 'scripts';
-  const scriptPath = join(process.cwd(), scriptDir, scriptInfo.file);
-
-  try {
-    const scriptContent = readFileSync(scriptPath, 'utf-8');
-    const checksum = computeSha256(scriptContent);
-
-    await prisma.scanScript.create({
-      data: {
-        userId: session.user.id,
-        assetType: type,
-        version: SCRIPT_VERSION,
-        fileName: scriptInfo.file,
-        downloaded: true,
-      },
-    });
-
-    if (metaOnly) {
-      return NextResponse.json({
-        fileName: scriptInfo.file,
-        version: SCRIPT_VERSION,
-        checksumSha256: checksum,
-        contentType: scriptInfo.contentType,
-        osVersions: scriptInfo.osVersions,
-        description: scriptInfo.description,
-        fileSize: Buffer.byteLength(scriptContent, 'utf-8'),
-      });
-    }
-
-    return new NextResponse(scriptContent, {
-      headers: {
-        'Content-Type': scriptInfo.contentType,
-        'Content-Disposition': `attachment; filename="${scriptInfo.file}"`,
-        'X-Script-Version': SCRIPT_VERSION,
-        'X-Script-Checksum-Sha256': checksum,
-        'X-Script-OS-Versions': scriptInfo.osVersions,
-      },
-    });
-  } catch {
-    return NextResponse.json({ message: '스크립트 파일을 찾을 수 없습니다.' }, { status: 404 });
+  // 모든 스크립트 메타데이터 조회
+  if (allMeta) {
+    const allScripts = await getAllScriptMeta();
+    return NextResponse.json(allScripts);
   }
+
+  // DB 기반 스크립트 동적 생성
+  const script = await generateScriptForAssetType(type);
+
+  if (!script) {
+    // 폴백: 기존 정적 파일 기반 스크립트 정보 반환
+    // (DB에 스크립트가 없을 경우를 대비한 하위 호환)
+    return NextResponse.json({
+      message: `[${type}] 자산 유형에 대한 활성 스크립트가 없습니다. 관리자 대시보드에서 스크립트를 등록해주세요.`,
+      fallback: true,
+    }, { status: 404 });
+  }
+
+  // 메타데이터만 요청한 경우
+  if (metaOnly) {
+    return NextResponse.json({
+      fileName: script.fileName,
+      version: script.version,
+      checksumSha256: script.checksumSha256,
+      description: script.description,
+      fileSize: script.fileSize,
+      itemCount: script.itemCount,
+    });
+  }
+
+  // 스크립트 파일 다운로드 응답
+  const contentType = type === 'ENDPOINT' ? 'text/x-powershell' : 'text/x-sh';
+  return new NextResponse(script.content, {
+    headers: {
+      'Content-Type': contentType,
+      'Content-Disposition': `attachment; filename="${script.fileName}"`,
+      'X-Script-Version': script.version,
+      'X-Script-Checksum-Sha256': script.checksumSha256,
+      'X-Script-Item-Count': String(script.itemCount),
+      'X-Script-Description': encodeURIComponent(script.description),
+    },
+  });
 }

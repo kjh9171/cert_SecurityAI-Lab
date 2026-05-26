@@ -1,0 +1,40 @@
+{
+  "reportId": "sample-NETWORK-e5f6g7h8",
+  "title": "네트워크 보안취약점 진단결과 보고서",
+  "targetName": "Sample Core Switch & Firewall",
+  "assetType": "NETWORK",
+  "score": 68,
+  "complianceRate": 68,
+  "severityCounts": { "critical": 1, "high": 3, "medium": 2, "low": 1 },
+  "checkResults": [
+    { "id": "check-01", "code": "NET-001", "category": "네트워크접근통제", "checkName": "네트워크 접근통제 정책 존재 여부", "severity": "CRITICAL", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "방화벽에 ANY-ANY 허용 정책이 다수 존재하여 접근통제 정책 미흡" },
+    { "id": "check-02", "code": "NET-002", "category": "네트워크접근통제", "checkName": "관리자 인터페이스 접근 제한", "severity": "HIGH", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "SNMP, SSH, HTTPS 관리 인터페이스가 전체 인터페이스에 오픈되어 있음" },
+    { "id": "check-03", "code": "NET-003", "category": "라우팅보안", "checkName": "라우팅 프로토콜 인증 설정", "severity": "HIGH", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "OSPF 라우팅 인증(MD5)이 설정되지 않아 라우팅 위변조 위험" },
+    { "id": "check-04", "code": "NET-004", "category": "라우팅보안", "checkName": "불필요한 라우팅 프로토콜 비활성화", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "RIP, IGRP 등 불필요한 라우팅 프로토콜이 비활성화되어 있음" },
+    { "id": "check-05", "code": "NET-005", "category": "VPN/터널링", "checkName": "VPN 암호화 프로토콜 설정", "severity": "HIGH", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "IPsec VPN에 weak encryption (DES/MD5) 사용 중" },
+    { "id": "check-06", "code": "NET-006", "category": "ACL관리", "checkName": "ACL 정책 주기적 검토", "severity": "MEDIUM", "result": "FAIL", "score": 0, "maxScore": 8, "detail": "ACL 정책이 1년 이상 검토되지 않았으며 미사용 정책 12건 존재" },
+    { "id": "check-07", "code": "NET-007", "category": "ACL관리", "checkName": "불필요한 포트 차단", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "비정상 포트에 대한 ACL 차단 정책이 적절히 설정됨" },
+    { "id": "check-08", "code": "NET-008", "category": "침입차단", "checkName": "IPS/IDS 탐지 정책 활성화", "severity": "HIGH", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "IPS 장비에 최신 탐지 시그니처가 업데이트되지 않음 (3개월 경과)" },
+    { "id": "check-09", "code": "NET-009", "category": "침입차단", "checkName": "DDoS 대응 설정", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "DDoS 방어 임계치 및 차단 정책이 적절히 설정됨" },
+    { "id": "check-10", "code": "NET-010", "category": "네트워크모니터링", "checkName": "네트워크 장비 로깅 설정", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "syslog 서버로 장비 로그가 정상 전송되고 있음" },
+    { "id": "check-11", "code": "NET-011", "category": "네트워크모니터링", "checkName": "SNMP 커뮤니티 스트링 설정", "severity": "CRITICAL", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "SNMP v2c에 default public 커뮤니티 스트링 사용 중" },
+    { "id": "check-12", "code": "NET-012", "category": "네트워크접근통제", "checkName": "VLAN 간 접근통제", "severity": "LOW", "result": "PASS", "score": 6, "maxScore": 6, "detail": "VLAN 간 라우팅이 제한적으로 허용되어 있음" },
+    { "id": "check-13", "code": "NET-013", "category": "네트워크모니터링", "checkName": "NTP 동기화 설정", "severity": "LOW", "result": "FAIL", "score": 0, "maxScore": 6, "detail": "일부 장비의 NTP 서버가 상이하여 로그 시간 불일치 발생" }
+  ],
+  "unifiedMappings": [
+    { "controlId": "2.2.1", "domain": "네트워크 보안", "title": "네트워크 접근통제 정책 수립", "checkItemCode": "NET-001", "checkItemName": "네트워크 접근통제 정책 존재 여부", "result": "FAIL", "impactLevel": "CRITICAL" },
+    { "controlId": "2.2.2", "domain": "네트워크 보안", "title": "관리자 인터페이스 접근 제한", "checkItemCode": "NET-002", "checkItemName": "관리자 인터페이스 접근 제한", "result": "FAIL", "impactLevel": "HIGH" },
+    { "controlId": "2.2.3", "domain": "네트워크 보안", "title": "라우팅 프로토콜 보안", "checkItemCode": "NET-003", "checkItemName": "라우팅 프로토콜 인증 설정", "result": "FAIL", "impactLevel": "HIGH" },
+    { "controlId": "2.2.4", "domain": "네트워크 보안", "title": "VPN 암호화 통신", "checkItemCode": "NET-005", "checkItemName": "VPN 암호화 프로토콜 설정", "result": "FAIL", "impactLevel": "HIGH" },
+    { "controlId": "2.2.5", "domain": "네트워크 보안", "title": "네트워크 장비 접근통제", "checkItemCode": "NET-011", "checkItemName": "SNMP 커뮤니티 스트링 설정", "result": "FAIL", "impactLevel": "CRITICAL" },
+    { "controlId": "2.10.1", "domain": "침입탐지/차단", "title": "침입 탐지 및 차단 시스템 운영", "checkItemCode": "NET-008", "checkItemName": "IPS/IDS 탐지 정책 활성화", "result": "FAIL", "impactLevel": "HIGH" }
+  ],
+  "unifiedRemediations": [
+    { "priority": 1, "checkItemCode": "NET-001", "checkItemName": "네트워크 접근통제 정책 존재 여부", "severity": "CRITICAL", "category": "네트워크접근통제", "description": "ANY-ANY 허용 정책이 존재하여 내부망 불법 접근 위험", "remediation": "ANY-ANY 정책 제거 및 최소권한 원칙에 따른 정책 재수립", "impact": "정상 트래픽에 대한 영향 분석 후 정책 변경 필요" },
+    { "priority": 2, "checkItemCode": "NET-011", "checkItemName": "SNMP 커뮤니티 스트링 설정", "severity": "CRITICAL", "category": "네트워크모니터링", "description": "기본 SNMP 커뮤니티 스트링(public)으로 장비 정보 노출 위험", "remediation": "SNMP v3로 업그레이드하거나 복잡한 커뮤니티 스트링으로 변경", "impact": "모니터링 시스템 연동 설정 변경 필요" },
+    { "priority": 3, "checkItemCode": "NET-002", "checkItemName": "관리자 인터페이스 접근 제한", "severity": "HIGH", "category": "네트워크접근통제", "description": "관리 인터페이스가 전체 네트워크에 노출됨", "remediation": "ACL을 적용하여 관리 IP 대역에서만 접근 허용", "impact": "관리자 IP 대역 외 접근 차단" },
+    { "priority": 4, "checkItemCode": "NET-003", "checkItemName": "라우팅 프로토콜 인증 설정", "severity": "HIGH", "category": "라우팅보안", "description": "라우팅 인증 없이 위조된 라우팅 정보 주입 가능", "remediation": "OSPF에 MD5 인증 설정 (area 0 authentication message-digest)", "impact": "라우팅 정보 무결성 보장" },
+    { "priority": 5, "checkItemCode": "NET-005", "checkItemName": "VPN 암호화 프로토콜 설정", "severity": "HIGH", "category": "VPN/터널링", "description": "약한 암호화 알고리즘(DES/MD5) 사용으로 도청 위험", "remediation": "IPsec VPN에 AES-256, SHA-256 강력한 암호화 알고리즘 적용", "impact": "VPN 성능이 일부 저하될 수 있으나 보안성 대폭 향상" },
+    { "priority": 6, "checkItemCode": "NET-008", "checkItemName": "IPS/IDS 탐지 정책 활성화", "severity": "HIGH", "category": "침입차단", "description": "IPS 시그니처가 구버전으로 신규 공격 탐지 불가", "remediation": "IPS 장비 벤더사의 최신 시그니처 업데이트 적용", "impact": "점검 시간 동안 탐지 공백이 발생할 수 있음" }
+  ]
+}

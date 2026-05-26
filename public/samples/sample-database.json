@@ -1,0 +1,41 @@
+{
+  "reportId": "sample-DATABASE-i9j0k1l2",
+  "title": "데이터베이스 보안취약점 진단결과 보고서",
+  "targetName": "Sample Oracle DB Server",
+  "assetType": "DATABASE",
+  "score": 65,
+  "complianceRate": 65,
+  "severityCounts": { "critical": 2, "high": 2, "medium": 2, "low": 1 },
+  "checkResults": [
+    { "id": "check-01", "code": "DB-001", "category": "접근제어", "checkName": "데이터베이스 접근 IP 제한", "severity": "CRITICAL", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "DB 리스너가 모든 IP에서 접근 가능 (tcp.validnode_checking 미설정)" },
+    { "id": "check-02", "code": "DB-002", "category": "접근제어", "checkName": "Default 계정 잠금 및 삭제", "severity": "MEDIUM", "result": "FAIL", "score": 0, "maxScore": 8, "detail": "SCOTT, HR 등 기본 샘플 계정이 잠금되지 않음" },
+    { "id": "check-03", "code": "DB-003", "category": "인증관리", "checkName": "패스워드 만료 정책 설정", "severity": "HIGH", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "DEFAULT 프로파일에 PASSWORD_LIFE_TIME이 UNLIMITED로 설정됨" },
+    { "id": "check-04", "code": "DB-004", "category": "인증관리", "checkName": "패스워드 복잡도 함수 설정", "severity": "HIGH", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "PASSWORD_VERIFY_FUNCTION이 설정되지 않아 패스워드 복잡도 검사 미수행" },
+    { "id": "check-05", "code": "DB-005", "category": "인증관리", "checkName": "계정 잠금 정책 설정", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "FAILED_LOGIN_ATTEMPTS=5, PASSWORD_LOCK_TIME=1로 설정됨" },
+    { "id": "check-06", "code": "DB-006", "category": "암호화", "checkName": "데이터 암호화 적용 여부", "severity": "MEDIUM", "result": "FAIL", "score": 0, "maxScore": 8, "detail": "개인정보 저장 컬럼에 TDE(Transparent Data Encryption) 미적용" },
+    { "id": "check-07", "code": "DB-007", "category": "암호화", "checkName": "통신 구간 암호화 설정", "severity": "CRITICAL", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "sqlnet.ora에 SQLNET.ENCRYPTION_SERVER가 REQUIRED로 설정되지 않음" },
+    { "id": "check-08", "code": "DB-008", "category": "감사로그", "checkName": "DB 감사 로깅 활성화", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "AUDIT_TRAIL=DB로 설정되어 감사 로깅 활성화됨" },
+    { "id": "check-09", "code": "DB-009", "category": "감사로그", "checkName": "민감 데이터 액세스 로깅", "severity": "HIGH", "result": "PASS", "score": 10, "maxScore": 10, "detail": "Fine-Grained Auditing(FGA)이 개인정보 테이블에 설정됨" },
+    { "id": "check-10", "code": "DB-010", "category": "백업관리", "checkName": "데이터베이스 백업 수행 여부", "severity": "HIGH", "result": "FAIL", "score": 0, "maxScore": 10, "detail": "RMAN 백업이 주 1회 수행 중이나 복구 테스트가 6개월간 미수행" },
+    { "id": "check-11", "code": "DB-011", "category": "백업관리", "checkName": "백업 데이터 암호화", "severity": "MEDIUM", "result": "PASS", "score": 8, "maxScore": 8, "detail": "RMAN 백업에 AES-256 암호화 설정됨" },
+    { "id": "check-12", "code": "DB-012", "category": "패치관리", "checkName": "DBMS 보안 패치 적용", "severity": "LOW", "result": "PASS", "score": 6, "maxScore": 6, "detail": "최신 CPU(Critical Patch Update) 적용 완료" },
+    { "id": "check-13", "code": "DB-013", "category": "접근제어", "checkName": "불필요한 DB 계정 및 롤 부여 여부", "severity": "MEDIUM", "result": "FAIL", "score": 0, "maxScore": 8, "detail": "DBA 롤이 개발자 계정 2건에 불필요하게 부여됨" }
+  ],
+  "unifiedMappings": [
+    { "controlId": "2.3.1", "domain": "데이터베이스 보안", "title": "데이터베이스 접근통제", "checkItemCode": "DB-001", "checkItemName": "데이터베이스 접근 IP 제한", "result": "FAIL", "impactLevel": "CRITICAL" },
+    { "controlId": "2.3.2", "domain": "데이터베이스 보안", "title": "계정 및 권한 관리", "checkItemCode": "DB-002", "checkItemName": "Default 계정 잠금 및 삭제", "result": "FAIL", "impactLevel": "MEDIUM" },
+    { "controlId": "2.4.1", "domain": "비밀번호 관리", "title": "비밀번호 변경 및 관리절차 수립·이행", "checkItemCode": "DB-003", "checkItemName": "패스워드 만료 정책 설정", "result": "FAIL", "impactLevel": "HIGH" },
+    { "controlId": "2.5.1", "domain": "암호화", "title": "개인정보 암호화", "checkItemCode": "DB-006", "checkItemName": "데이터 암호화 적용 여부", "result": "FAIL", "impactLevel": "MEDIUM" },
+    { "controlId": "2.5.2", "domain": "암호화", "title": "통신 구간 암호화", "checkItemCode": "DB-007", "checkItemName": "통신 구간 암호화 설정", "result": "FAIL", "impactLevel": "CRITICAL" },
+    { "controlId": "2.9.1", "domain": "로깅/감사", "title": "로그 기록 및 관리", "checkItemCode": "DB-008", "checkItemName": "DB 감사 로깅 활성화", "result": "PASS", "impactLevel": "MEDIUM" },
+    { "controlId": "2.11.1", "domain": "백업/복구", "title": "백업 및 복구 정책 수립", "checkItemCode": "DB-010", "checkItemName": "데이터베이스 백업 수행 여부", "result": "FAIL", "impactLevel": "HIGH" }
+  ],
+  "unifiedRemediations": [
+    { "priority": 1, "checkItemCode": "DB-001", "checkItemName": "데이터베이스 접근 IP 제한", "severity": "CRITICAL", "category": "접근제어", "description": "DB 리스너가 모든 IP에서 접근 가능하여 무단 접근 위험", "remediation": "sqlnet.ora에 tcp.validnode_checking을 활성화하고 허용 IP 리스트 등록", "impact": "허용된 IP 외 접근 차단으로 DB 접근성 제한" },
+    { "priority": 2, "checkItemCode": "DB-007", "checkItemName": "통신 구간 암호화 설정", "severity": "CRITICAL", "category": "암호화", "description": "DB 통신 구간이 평문으로 전송되어 데이터 노출 위험", "remediation": "sqlnet.ora에 SQLNET.ENCRYPTION_SERVER=REQUIRED, SQLNET.ENCRYPTION_TYPES_SERVER=(AES256) 설정", "impact": "DB 통신 성능이 약 5-10% 저하될 수 있으나 데이터 기밀성 확보" },
+    { "priority": 3, "checkItemCode": "DB-003", "checkItemName": "패스워드 만료 정책 설정", "severity": "HIGH", "category": "인증관리", "description": "패스워드 변경 기한이 무제한으로 설정되어 침해 위험 증가", "remediation": "ALTER PROFILE DEFAULT LIMIT PASSWORD_LIFE_TIME 90;", "impact": "사용자가 90일마다 패스워드 변경 필요" },
+    { "priority": 4, "checkItemCode": "DB-004", "checkItemName": "패스워드 복잡도 함수 설정", "severity": "HIGH", "category": "인증관리", "description": "패스워드 복잡도 검사가 없어 취약한 패스워드 사용 가능", "remediation": "CREATE OR REPLACE FUNCTION verify_function... 후 ALTER PROFILE DEFAULT LIMIT PASSWORD_VERIFY_FUNCTION verify_function;", "impact": "새 패스워드 설정 시 복잡도 기준 충족 필요" },
+    { "priority": 5, "checkItemCode": "DB-010", "checkItemName": "데이터베이스 백업 수행 여부", "severity": "HIGH", "category": "백업관리", "description": "복구 테스트가 6개월간 미수행되어 백업 복구 가능성 미검증", "remediation": "분기별 1회 이상 복구 테스트(RMAN restore/recover) 수행 절차 수립", "impact": "복구 소요 시간 및 정확성 검증 가능" },
+    { "priority": 6, "checkItemCode": "DB-013", "checkItemName": "불필요한 DB 계정 및 롤 부여 여부", "severity": "MEDIUM", "category": "접근제어", "description": "개발자 계정에 불필요한 DBA 롤 부여로 권한 남용 위험", "remediation": "DBA 롤 회수하고 필요한 권한만 개별 부여 (최소권한 원칙)", "impact": "개발 업무에 필요한 권한 재검토 및 부여 필요" }
+  ]
+}

@@ -1299,10 +1299,32 @@ const handleDownloadScript = async (assetType: string) => {
             <Button variant="primary" onClick={() => handleDownloadScript(selectedAsset.type)}>
               📥 스크립트 다운로드
             </Button>
-            <Button variant="secondary" onClick={() => setStep(2)}>
-              결과 파일 업로드 →
-            </Button>
-          </div>
+              <Button variant="secondary" onClick={() => setStep(2)}>
+                결과 파일 업로드 →
+              </Button>
+            </div>
+
+            {/* 샘플 결과 파일 다운로드 */}
+            <div className="flex items-start gap-2 bg-emerald-900/20 border border-emerald-500/20 rounded-lg p-3 mb-4">
+              <span className="text-emerald-400 shrink-0 mt-0.5">🧪</span>
+              <div className="flex-1">
+                <p className="text-xs font-semibold text-emerald-300 mb-1">테스트용 샘플 결과 파일</p>
+                <p className="text-[10px] text-emerald-300/80 mb-2">실제 서버 진단 없이 샘플 데이터로 테스트하려면 아래 파일을 다운로드하여 업로드하세요.</p>
+                <a
+                  href={`/samples/sample-${selectedAsset.type.toLowerCase()}.json`}
+                  download
+                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition"
+                  onClick={(e) => {
+                    // 샘플 파일이 없을 경우 기본 샘플로 폴백
+                    const assetType = selectedAsset.type.toLowerCase();
+                    const samplePath = `/samples/sample-${assetType}.json`;
+                    e.currentTarget.href = samplePath;
+                  }}
+                >
+                  📥 샘플 JSON 다운로드 ({ASSET_TYPE_LABELS[selectedAsset.type] || selectedAsset.type})
+                </a>
+              </div>
+            </div>
 
           {/* Script execution guide */}
           <div className="bg-slate-800/80 border border-brand-accent/20 rounded-xl p-4 space-y-3">
@@ -1508,14 +1530,17 @@ const handleDownloadScript = async (assetType: string) => {
                 <span className="text-xs text-text-secondary">낮음</span>
               </div>
             </div>
-            <div className="flex gap-3 justify-center">
+            <div className="flex gap-3 justify-center flex-wrap">
+              <Link href={`/diagnostics/${selectedScan.id}`}>
+                <Button variant="primary">📊 통합 진단 결과</Button>
+              </Link>
               <Link href={`/dashboard/evaluations/${selectedScan.id}`}>
-                <Button variant="primary">🔍 취약점 평가</Button>
+                <Button variant="outline">🔍 취약점 평가</Button>
               </Link>
               <Link href="/reports">
                 <Button variant="outline">📄 보고서 보기</Button>
               </Link>
-              <Button variant="outline" onClick={resetScan}>새 진단 시작</Button>
+              <Button variant="outline" onClick={resetScan}>🔄 새 진단 시작</Button>
             </div>
           </Card>
 
