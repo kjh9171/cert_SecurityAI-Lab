@@ -8,6 +8,37 @@ import { getAllItems, getChecklistByCategory, getStats } from '@/data/unix-secur
 import type { SecurityCheckItem, CheckResult } from '@/data/unix-security-checklist';
 import PaywallModal from '@/components/plan/PaywallModal';
 
+interface Asset {
+  id: string;
+  name: string;
+  type: string;
+  address: string;
+  description: string | null;
+  location: string | null;
+  os: string | null;
+  status: string;
+  tags: string | null;
+  managerName: string | null;
+  responsiblePerson: string | null;
+  createdAt: string;
+  updatedAt: string;
+  _count?: { scanUploads: number };
+}
+
+interface ScanResult {
+  id: string;
+  fileName: string;
+  originalName: string;
+  status: string;
+  score: number | null;
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
+  findings: unknown[];
+  createdAt: string;
+}
+
 // ============================================================
 // 자산 유형별 스크립트 메타데이터 조회
 // DB(ScanScript 모델)에서 해당 자산 유형의 진단 스크립트 정보를 조회합니다.
