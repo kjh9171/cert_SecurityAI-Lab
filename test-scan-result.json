@@ -1,0 +1,106 @@
+{
+  "target": "192.168.1.100",
+  "hostname": "test-server-01",
+  "os": "Ubuntu 22.04",
+  "scanDate": "2026-05-26T09:00:00Z",
+  "summary": {
+    "score": 72,
+    "critical": 1,
+    "high": 3,
+    "medium": 6,
+    "low": 10,
+    "total": 20
+  },
+  "findings": [
+    {
+      "id": "VULN-001",
+      "title": "SSH Root Login Enabled",
+      "severity": "critical",
+      "description": "SSH root login is permitted, allowing direct root access via SSH.",
+      "impact": "An attacker who gains SSH access can authenticate as root directly.",
+      "recommendation": "Set PermitRootLogin no in /etc/ssh/sshd_config",
+      "category": "Access Control"
+    },
+    {
+      "id": "VULN-002",
+      "title": "Unused Open Port: 3306 (MySQL)",
+      "severity": "high",
+      "description": "Port 3306 is open but MySQL is not installed or not in use.",
+      "impact": "Unnecessary open ports increase the attack surface.",
+      "recommendation": "Close unused ports via iptables or firewall rules.",
+      "category": "Network Security"
+    },
+    {
+      "id": "VULN-003",
+      "title": "Missing Security Updates",
+      "severity": "high",
+      "description": "12 security updates are available but not installed.",
+      "impact": "Known vulnerabilities remain unpatched, exposing the system to exploits.",
+      "recommendation": "Run 'apt update && apt upgrade' to install all pending security updates.",
+      "category": "Patch Management"
+    },
+    {
+      "id": "VULN-004",
+      "title": "Weak Password Policy",
+      "severity": "high",
+      "description": "Password minimum length is set to 6 characters, below the recommended 12.",
+      "impact": "Weak passwords are more susceptible to brute-force attacks.",
+      "recommendation": "Set minlen to 12 in /etc/security/pwquality.conf",
+      "category": "Authentication"
+    },
+    {
+      "id": "VULN-005",
+      "title": "Firewall Not Active",
+      "severity": "medium",
+      "description": "UFW firewall is inactive on the system.",
+      "impact": "No network-level filtering is in place, exposing all services.",
+      "recommendation": "Enable UFW with 'ufw enable' and configure appropriate rules.",
+      "category": "Network Security"
+    },
+    {
+      "id": "VULN-006",
+      "title": "Audit Logging Not Configured",
+      "severity": "medium",
+      "description": "auditd service is not running or not installed.",
+      "impact": "System events and security-relevant actions are not being logged.",
+      "recommendation": "Install and configure auditd for comprehensive system auditing.",
+      "category": "Logging & Monitoring"
+    },
+    {
+      "id": "VULN-007",
+      "title": "World-Writable Files Found",
+      "severity": "medium",
+      "description": "5 world-writable files were found in critical directories.",
+      "impact": "Any user on the system can modify these files, potentially leading to privilege escalation.",
+      "recommendation": "Restrict permissions on world-writable files using chmod.",
+      "category": "File System Security"
+    },
+    {
+      "id": "VULN-008",
+      "title": "SELinux Not Enforcing",
+      "severity": "low",
+      "description": "SELinux is in permissive mode or disabled.",
+      "impact": "Mandatory access control is not enforced, reducing defense in depth.",
+      "recommendation": "Enable SELinux enforcing mode in /etc/selinux/config.",
+      "category": "Access Control"
+    },
+    {
+      "id": "VULN-009",
+      "title": "/tmp Not Mounted as Noexec",
+      "severity": "low",
+      "description": "The /tmp partition is not mounted with the noexec option.",
+      "impact": "Attackers can execute binaries from the /tmp directory.",
+      "recommendation": "Add 'noexec' option to /tmp mount entry in /etc/fstab.",
+      "category": "File System Security"
+    },
+    {
+      "id": "VULN-010",
+      "title": "Core Dumps Not Restricted",
+      "severity": "low",
+      "description": "Core dumps are not restricted for setuid programs.",
+      "impact": "Sensitive information from privileged processes may be exposed in core dumps.",
+      "recommendation": "Set fs.suid_dumpable to 0 in /etc/sysctl.conf.",
+      "category": "System Hardening"
+    }
+  ]
+}

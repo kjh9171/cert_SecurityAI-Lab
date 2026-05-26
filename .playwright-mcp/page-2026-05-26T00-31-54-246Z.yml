@@ -1,0 +1,303 @@
+- generic [ref=e1]:
+  - generic [ref=e178]:
+    - generic [ref=e180]:
+      - generic [ref=e181]:
+        - generic [ref=e182]:
+          - generic [ref=e183]: C
+          - generic [ref=e184]:
+            - text: CERT
+            - generic [ref=e185]: SecuAudit 2.0
+        - button "알림" [ref=e187] [cursor=pointer]:
+          - img [ref=e188]
+      - generic [ref=e190]:
+        - link "🏠 대시보드" [ref=e191] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [ref=e192]: 🏠
+          - text: 대시보드
+        - link "🖥️ 자산관리" [ref=e194] [cursor=pointer]:
+          - /url: /assets
+          - generic [ref=e195]: 🖥️
+          - text: 자산관리
+        - link "🔍 서버진단" [ref=e196] [cursor=pointer]:
+          - /url: /scan
+          - generic [ref=e197]: 🔍
+          - text: 서버진단
+        - link "📋 진단결과" [ref=e198] [cursor=pointer]:
+          - /url: /dashboard/diagnostics
+          - generic [ref=e199]: 📋
+          - text: 진단결과
+        - link "🔬 취약점평가" [ref=e200] [cursor=pointer]:
+          - /url: /dashboard/evaluations
+          - generic [ref=e201]: 🔬
+          - text: 취약점평가
+        - link "📄 보고서" [ref=e202] [cursor=pointer]:
+          - /url: /reports
+          - generic [ref=e203]: 📄
+          - text: 보고서
+        - link "📊 갭분석" [ref=e204] [cursor=pointer]:
+          - /url: /gap
+          - generic [ref=e205]: 📊
+          - text: 갭분석
+        - link "📋 운영명세서" [ref=e206] [cursor=pointer]:
+          - /url: /manual
+          - generic [ref=e207]: 📋
+          - text: 운영명세서
+        - link "📢 공지사항" [ref=e208] [cursor=pointer]:
+          - /url: /dashboard/notices
+          - generic [ref=e209]: 📢
+          - text: 공지사항
+        - link "💬 문의사항" [ref=e210] [cursor=pointer]:
+          - /url: /inquiry
+          - generic [ref=e211]: 💬
+          - text: 문의사항
+        - link "💎 요금제" [ref=e212] [cursor=pointer]:
+          - /url: /pricing
+          - generic [ref=e213]: 💎
+          - text: 요금제
+        - link "⚙️ 관리자" [ref=e214] [cursor=pointer]:
+          - /url: /admin
+          - generic [ref=e215]: ⚙️
+          - text: 관리자
+      - generic [ref=e216]:
+        - button "관 관리자 ENTERPRISE Plan" [ref=e217] [cursor=pointer]:
+          - generic [ref=e218]:
+            - generic [ref=e219]: 관
+            - generic [ref=e220]:
+              - paragraph [ref=e221]: 관리자
+              - paragraph [ref=e222]: ENTERPRISE Plan
+            - img [ref=e223]
+        - button "로그아웃" [ref=e225] [cursor=pointer]:
+          - img [ref=e226]
+          - text: 로그아웃
+    - main [ref=e229]:
+      - generic [ref=e463]:
+        - generic [ref=e464]:
+          - generic [ref=e465]:
+            - heading "Unix 서버 보안 점검 항목" [level=1] [ref=e552]
+            - paragraph [ref=e467]: 주요 정보통신 기반시설 취약점 분석·평가 + 정보통신 보안업무 규정 기준
+          - generic [ref=e468]:
+            - generic [ref=e553]:
+              - text: 양호 0
+              - text: 미흡 0
+              - text: 해당없음 0
+              - text: 미점검 30
+            - generic [ref=e469]:
+              - button "서버진단" [ref=e470] [cursor=pointer]
+              - button "보안 점검 항목" [active] [ref=e471] [cursor=pointer]
+              - button "스크립트 빌더" [ref=e472] [cursor=pointer]
+        - generic [ref=e473]:
+          - generic [ref=e558]:
+            - paragraph [ref=e559]: "30"
+            - paragraph [ref=e560]: 전체 항목
+          - generic [ref=e561]:
+            - paragraph [ref=e562]: "0"
+            - paragraph [ref=e563]: 양호
+          - generic [ref=e564]:
+            - paragraph [ref=e565]: "0"
+            - paragraph [ref=e566]: 미흡
+          - generic [ref=e567]:
+            - paragraph [ref=e568]: "30"
+            - paragraph [ref=e569]: 미점검
+          - generic [ref=e570]:
+            - paragraph [ref=e571]: 0%
+            - paragraph [ref=e572]: 준수율
+        - generic [ref=e573]:
+          - generic [ref=e574]:
+            - paragraph [ref=e575]: 보안 점검 보고서 생성
+            - paragraph [ref=e576]: 점검 결과를 바탕으로 진단 보고서를 생성합니다.
+          - button "📋 보고서 생성" [ref=e578] [cursor=pointer]
+        - generic [ref=e579]:
+          - generic [ref=e580]: "필터:"
+          - button "전체" [ref=e581] [cursor=pointer]
+          - button "미흡" [ref=e582] [cursor=pointer]
+          - button "양호" [ref=e583] [cursor=pointer]
+          - button "해당없음" [ref=e584] [cursor=pointer]
+        - generic [ref=e585]:
+          - generic [ref=e586]:
+            - button "계정 및 패스워드 관리 10항목 ▼" [ref=e587] [cursor=pointer]:
+              - generic [ref=e588]:
+                - generic [ref=e589]: 계정 및 패스워드 관리
+                - generic [ref=e590]: 10항목
+              - generic [ref=e591]: ▼
+            - table [ref=e593]:
+              - rowgroup [ref=e594]:
+                - row "번호 점검 항목 중요도 점수 점검 기준 점검 결과" [ref=e595]:
+                  - columnheader "번호" [ref=e596]
+                  - columnheader "점검 항목" [ref=e597]
+                  - columnheader "중요도" [ref=e598]
+                  - columnheader "점수" [ref=e599]
+                  - columnheader "점검 기준" [ref=e600]
+                  - columnheader "점검 결과" [ref=e601]
+              - rowgroup [ref=e602]:
+                - row "1.1 로그인 설정 상 3 원격 터미널(Telnet, SSH 등) 서비스의 로그인 설정이 적절하게 구성되어 있는지 점검한다. 불필요한 원격 접속 서비스가 구동 중이거나, root 계정 직접 로그인이 허용되어서는 안 된다. 양호 미흡 N/A" [ref=e603]:
+                  - cell "1.1" [ref=e604]
+                  - cell "로그인 설정" [ref=e605]
+                  - cell "상" [ref=e606]:
+                    - generic [ref=e607]: 상
+                  - cell "3" [ref=e608]
+                  - cell "원격 터미널(Telnet, SSH 등) 서비스의 로그인 설정이 적절하게 구성되어 있는지 점검한다. 불필요한 원격 접속 서비스가 구동 중이거나, root 계정 직접 로그인이 허용되어서는 안 된다." [ref=e609]:
+                    - paragraph [ref=e610]: 원격 터미널(Telnet, SSH 등) 서비스의 로그인 설정이 적절하게 구성되어 있는지 점검한다. 불필요한 원격 접속 서비스가 구동 중이거나, root 계정 직접 로그인이 허용되어서는 안 된다.
+                    - group [ref=e611]:
+                      - generic "점검 방법" [ref=e612] [cursor=pointer]
+                  - cell "양호 미흡 N/A" [ref=e613]:
+                    - generic [ref=e614]:
+                      - button "양호" [ref=e615] [cursor=pointer]
+                      - button "미흡" [ref=e616] [cursor=pointer]
+                      - button "N/A" [ref=e617] [cursor=pointer]
+                - row "1.2 root 이외의 UID가 0인 계정 존재여부 상 3 root 계정(UID 0)과 동일한 UID를 가진 다른 계정이 존재해서는 안 된다. UID 0은 오직 root 계정만 소유해야 한다. 양호 미흡 N/A" [ref=e618]:
+                  - cell "1.2" [ref=e619]
+                  - cell "root 이외의 UID가 0인 계정 존재여부" [ref=e620]
+                  - cell "상" [ref=e621]:
+                    - generic [ref=e622]: 상
+                  - cell "3" [ref=e623]
+                  - cell "root 계정(UID 0)과 동일한 UID를 가진 다른 계정이 존재해서는 안 된다. UID 0은 오직 root 계정만 소유해야 한다." [ref=e624]:
+                    - paragraph [ref=e625]: root 계정(UID 0)과 동일한 UID를 가진 다른 계정이 존재해서는 안 된다. UID 0은 오직 root 계정만 소유해야 한다.
+                    - group [ref=e626]:
+                      - generic "점검 방법" [ref=e627] [cursor=pointer]
+                  - cell "양호 미흡 N/A" [ref=e628]:
+                    - generic [ref=e629]:
+                      - button "양호" [ref=e630] [cursor=pointer]
+                      - button "미흡" [ref=e631] [cursor=pointer]
+                      - button "N/A" [ref=e632] [cursor=pointer]
+                - row "1.3 불필요 계정 존재여부(Default 계정) 중 2 시스템 설치 시 기본으로 생성되는 불필요한 계정(daemon, bin, sys, games, lp, uucp 등)이 존재할 경우 해당 계정을 삭제 또는 잠금 처리하여야 한다. 양호 미흡 N/A" [ref=e633]:
+                  - cell "1.3" [ref=e634]
+                  - cell "불필요 계정 존재여부(Default 계정)" [ref=e635]
+                  - cell "중" [ref=e636]:
+                    - generic [ref=e637]: 중
+                  - cell "2" [ref=e638]
+                  - cell "시스템 설치 시 기본으로 생성되는 불필요한 계정(daemon, bin, sys, games, lp, uucp 등)이 존재할 경우 해당 계정을 삭제 또는 잠금 처리하여야 한다." [ref=e639]:
+                    - paragraph [ref=e640]: 시스템 설치 시 기본으로 생성되는 불필요한 계정(daemon, bin, sys, games, lp, uucp 등)이 존재할 경우 해당 계정을 삭제 또는 잠금 처리하여야 한다.
+                    - group [ref=e641]:
+                      - generic "점검 방법" [ref=e642] [cursor=pointer]
+                  - cell "양호 미흡 N/A" [ref=e643]:
+                    - generic [ref=e644]:
+                      - button "양호" [ref=e645] [cursor=pointer]
+                      - button "미흡" [ref=e646] [cursor=pointer]
+                      - button "N/A" [ref=e647] [cursor=pointer]
+                - row "1.4 Shell 제한 상 3 로그인이 필요하지 않은 시스템 계정(daemon, bin, sys 등)에 shell이 부여되어 있어서는 안 된다. 해당 계정의 shell은 /bin/false 또는 /sbin/nologin으로 설정되어야 한다. 양호 미흡 N/A" [ref=e648]:
+                  - cell "1.4" [ref=e649]
+                  - cell "Shell 제한" [ref=e650]
+                  - cell "상" [ref=e651]:
+                    - generic [ref=e652]: 상
+                  - cell "3" [ref=e653]
+                  - cell "로그인이 필요하지 않은 시스템 계정(daemon, bin, sys 등)에 shell이 부여되어 있어서는 안 된다. 해당 계정의 shell은 /bin/false 또는 /sbin/nologin으로 설정되어야 한다." [ref=e654]:
+                    - paragraph [ref=e655]: 로그인이 필요하지 않은 시스템 계정(daemon, bin, sys 등)에 shell이 부여되어 있어서는 안 된다. 해당 계정의 shell은 /bin/false 또는 /sbin/nologin으로 설정되어야 한다.
+                    - group [ref=e656]:
+                      - generic "점검 방법" [ref=e657] [cursor=pointer]
+                  - cell "양호 미흡 N/A" [ref=e658]:
+                    - generic [ref=e659]:
+                      - button "양호" [ref=e660] [cursor=pointer]
+                      - button "미흡" [ref=e661] [cursor=pointer]
+                      - button "N/A" [ref=e662] [cursor=pointer]
+                - row "1.5 passwd 파일 권한 설정 중 2 /etc/passwd 파일은 시스템 계정 정보를 포함하므로 권한이 적절히 설정되어야 한다. 소유자는 root이고 권한은 644 이하로 설정되어야 한다. 양호 미흡 N/A" [ref=e663]:
+                  - cell "1.5" [ref=e664]
+                  - cell "passwd 파일 권한 설정" [ref=e665]
+                  - cell "중" [ref=e666]:
+                    - generic [ref=e667]: 중
+                  - cell "2" [ref=e668]
+                  - cell "/etc/passwd 파일은 시스템 계정 정보를 포함하므로 권한이 적절히 설정되어야 한다. 소유자는 root이고 권한은 644 이하로 설정되어야 한다." [ref=e669]:
+                    - paragraph [ref=e670]: /etc/passwd 파일은 시스템 계정 정보를 포함하므로 권한이 적절히 설정되어야 한다. 소유자는 root이고 권한은 644 이하로 설정되어야 한다.
+                    - group [ref=e671]:
+                      - generic "점검 방법" [ref=e672] [cursor=pointer]
+                  - cell "양호 미흡 N/A" [ref=e673]:
+                    - generic [ref=e674]:
+                      - button "양호" [ref=e675] [cursor=pointer]
+                      - button "미흡" [ref=e676] [cursor=pointer]
+                      - button "N/A" [ref=e677] [cursor=pointer]
+                - row "1.6 group 파일 권한 설정 중 2 /etc/group 파일은 그룹 정보를 포함하므로 권한이 적절히 설정되어야 한다. 소유자는 root이고 권한은 644 이하로 설정되어야 한다. 양호 미흡 N/A" [ref=e678]:
+                  - cell "1.6" [ref=e679]
+                  - cell "group 파일 권한 설정" [ref=e680]
+                  - cell "중" [ref=e681]:
+                    - generic [ref=e682]: 중
+                  - cell "2" [ref=e683]
+                  - cell "/etc/group 파일은 그룹 정보를 포함하므로 권한이 적절히 설정되어야 한다. 소유자는 root이고 권한은 644 이하로 설정되어야 한다." [ref=e684]:
+                    - paragraph [ref=e685]: /etc/group 파일은 그룹 정보를 포함하므로 권한이 적절히 설정되어야 한다. 소유자는 root이고 권한은 644 이하로 설정되어야 한다.
+                    - group [ref=e686]:
+                      - generic "점검 방법" [ref=e687] [cursor=pointer]
+                  - cell "양호 미흡 N/A" [ref=e688]:
+                    - generic [ref=e689]:
+                      - button "양호" [ref=e690] [cursor=pointer]
+                      - button "미흡" [ref=e691] [cursor=pointer]
+                      - button "N/A" [ref=e692] [cursor=pointer]
+                - row "1.7 shadow 파일 권한 설정 중 2 /etc/shadow 파일은 암호화된 패스워드 정보를 포함하므로 반드시 root만 읽을 수 있어야 한다. 권한은 400 또는 600으로 설정되어야 한다. 양호 미흡 N/A" [ref=e693]:
+                  - cell "1.7" [ref=e694]
+                  - cell "shadow 파일 권한 설정" [ref=e695]
+                  - cell "중" [ref=e696]:
+                    - generic [ref=e697]: 중
+                  - cell "2" [ref=e698]
+                  - cell "/etc/shadow 파일은 암호화된 패스워드 정보를 포함하므로 반드시 root만 읽을 수 있어야 한다. 권한은 400 또는 600으로 설정되어야 한다." [ref=e699]:
+                    - paragraph [ref=e700]: /etc/shadow 파일은 암호화된 패스워드 정보를 포함하므로 반드시 root만 읽을 수 있어야 한다. 권한은 400 또는 600으로 설정되어야 한다.
+                    - group [ref=e701]:
+                      - generic "점검 방법" [ref=e702] [cursor=pointer]
+                  - cell "양호 미흡 N/A" [ref=e703]:
+                    - generic [ref=e704]:
+                      - button "양호" [ref=e705] [cursor=pointer]
+                      - button "미흡" [ref=e706] [cursor=pointer]
+                      - button "N/A" [ref=e707] [cursor=pointer]
+                - row "1.8 패스워드의 최소 길이 제한 설정 중 2 패스워드 최소 길이는 8자 이상으로 설정되어야 한다. /etc/pam.d/system-auth 또는 /etc/security/pwquality.conf에서 minlen 값이 8 이상이어야 한다. 양호 미흡 N/A" [ref=e708]:
+                  - cell "1.8" [ref=e709]
+                  - cell "패스워드의 최소 길이 제한 설정" [ref=e710]
+                  - cell "중" [ref=e711]:
+                    - generic [ref=e712]: 중
+                  - cell "2" [ref=e713]
+                  - cell "패스워드 최소 길이는 8자 이상으로 설정되어야 한다. /etc/pam.d/system-auth 또는 /etc/security/pwquality.conf에서 minlen 값이 8 이상이어야 한다." [ref=e714]:
+                    - paragraph [ref=e715]: 패스워드 최소 길이는 8자 이상으로 설정되어야 한다. /etc/pam.d/system-auth 또는 /etc/security/pwquality.conf에서 minlen 값이 8 이상이어야 한다.
+                    - group [ref=e716]:
+                      - generic "점검 방법" [ref=e717] [cursor=pointer]
+                  - cell "양호 미흡 N/A" [ref=e718]:
+                    - generic [ref=e719]:
+                      - button "양호" [ref=e720] [cursor=pointer]
+                      - button "미흡" [ref=e721] [cursor=pointer]
+                      - button "N/A" [ref=e722] [cursor=pointer]
+                - row "1.9 패스워드의 최대 사용 기간 설정 상 3 패스워드 최대 사용 기간은 90일 이하로 설정되어야 한다. /etc/login.defs 파일에서 PASS_MAX_DAYS 값이 90 이하이어야 한다. 양호 미흡 N/A" [ref=e723]:
+                  - cell "1.9" [ref=e724]
+                  - cell "패스워드의 최대 사용 기간 설정" [ref=e725]
+                  - cell "상" [ref=e726]:
+                    - generic [ref=e727]: 상
+                  - cell "3" [ref=e728]
+                  - cell "패스워드 최대 사용 기간은 90일 이하로 설정되어야 한다. /etc/login.defs 파일에서 PASS_MAX_DAYS 값이 90 이하이어야 한다." [ref=e729]:
+                    - paragraph [ref=e730]: 패스워드 최대 사용 기간은 90일 이하로 설정되어야 한다. /etc/login.defs 파일에서 PASS_MAX_DAYS 값이 90 이하이어야 한다.
+                    - group [ref=e731]:
+                      - generic "점검 방법" [ref=e732] [cursor=pointer]
+                  - cell "양호 미흡 N/A" [ref=e733]:
+                    - generic [ref=e734]:
+                      - button "양호" [ref=e735] [cursor=pointer]
+                      - button "미흡" [ref=e736] [cursor=pointer]
+                      - button "N/A" [ref=e737] [cursor=pointer]
+                - row "1.10 취약한 패스워드 존재여부 상 3 사전 기반 공격에 취약한 패스워드를 사용하는 계정이 존재해서는 안 된다. 패스워드 복잡도(영문, 숫자, 특수문자 혼용) 설정이 적용되어야 한다. 양호 미흡 N/A" [ref=e738]:
+                  - cell "1.10" [ref=e739]
+                  - cell "취약한 패스워드 존재여부" [ref=e740]
+                  - cell "상" [ref=e741]:
+                    - generic [ref=e742]: 상
+                  - cell "3" [ref=e743]
+                  - cell "사전 기반 공격에 취약한 패스워드를 사용하는 계정이 존재해서는 안 된다. 패스워드 복잡도(영문, 숫자, 특수문자 혼용) 설정이 적용되어야 한다." [ref=e744]:
+                    - paragraph [ref=e745]: 사전 기반 공격에 취약한 패스워드를 사용하는 계정이 존재해서는 안 된다. 패스워드 복잡도(영문, 숫자, 특수문자 혼용) 설정이 적용되어야 한다.
+                    - group [ref=e746]:
+                      - generic "점검 방법" [ref=e747] [cursor=pointer]
+                  - cell "양호 미흡 N/A" [ref=e748]:
+                    - generic [ref=e749]:
+                      - button "양호" [ref=e750] [cursor=pointer]
+                      - button "미흡" [ref=e751] [cursor=pointer]
+                      - button "N/A" [ref=e752] [cursor=pointer]
+          - button "접근제어 7항목 ▼" [ref=e754] [cursor=pointer]:
+            - generic [ref=e755]:
+              - generic [ref=e756]: 접근제어
+              - generic [ref=e757]: 7항목
+            - generic [ref=e758]: ▼
+          - button "시스템 보안 6항목 ▼" [ref=e760] [cursor=pointer]:
+            - generic [ref=e761]:
+              - generic [ref=e762]: 시스템 보안
+              - generic [ref=e763]: 6항목
+            - generic [ref=e764]: ▼
+          - button "서비스 보안 4항목 ▼" [ref=e766] [cursor=pointer]:
+            - generic [ref=e767]:
+              - generic [ref=e768]: 서비스 보안
+              - generic [ref=e769]: 4항목
+            - generic [ref=e770]: ▼
+          - button "로그관리 및 보안패치 3항목 ▼" [ref=e772] [cursor=pointer]:
+            - generic [ref=e773]:
+              - generic [ref=e774]: 로그관리 및 보안패치
+              - generic [ref=e775]: 3항목
+            - generic [ref=e776]: ▼
+        - generic [ref=e777]: ※ 보안 점검 항목은 주요 정보통신 기반시설 취약점 분석·평가 + 정보통신 보안업무 규정을 기준으로 선정하였습니다.
+  - alert [ref=e153]

@@ -1,0 +1,130 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - generic [ref=e7]: C
+          - generic [ref=e8]:
+            - text: CERT
+            - generic [ref=e9]: SecuAudit 2.0
+        - button "알림" [ref=e11] [cursor=pointer]:
+          - img [ref=e12]
+      - generic [ref=e14]:
+        - link "🏠 대시보드" [ref=e15] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [ref=e16]: 🏠
+          - text: 대시보드
+        - link "🖥️ 자산관리" [ref=e17] [cursor=pointer]:
+          - /url: /assets
+          - generic [ref=e18]: 🖥️
+          - text: 자산관리
+        - link "🔍 서버진단" [ref=e19] [cursor=pointer]:
+          - /url: /scan
+          - generic [ref=e20]: 🔍
+          - text: 서버진단
+        - link "📋 진단결과" [ref=e21] [cursor=pointer]:
+          - /url: /dashboard/diagnostics
+          - generic [ref=e22]: 📋
+          - text: 진단결과
+        - link "🔬 취약점평가" [ref=e23] [cursor=pointer]:
+          - /url: /dashboard/evaluations
+          - generic [ref=e24]: 🔬
+          - text: 취약점평가
+        - link "📄 보고서" [ref=e25] [cursor=pointer]:
+          - /url: /reports
+          - generic [ref=e26]: 📄
+          - text: 보고서
+        - link "📊 갭분석" [ref=e27] [cursor=pointer]:
+          - /url: /gap
+          - generic [ref=e28]: 📊
+          - text: 갭분석
+        - link "📋 운영명세서" [ref=e29] [cursor=pointer]:
+          - /url: /manual
+          - generic [ref=e30]: 📋
+          - text: 운영명세서
+        - link "📢 공지사항" [ref=e31] [cursor=pointer]:
+          - /url: /dashboard/notices
+          - generic [ref=e32]: 📢
+          - text: 공지사항
+        - link "💬 문의사항" [ref=e33] [cursor=pointer]:
+          - /url: /inquiry
+          - generic [ref=e34]: 💬
+          - text: 문의사항
+        - link "💎 요금제" [ref=e35] [cursor=pointer]:
+          - /url: /pricing
+          - generic [ref=e36]: 💎
+          - text: 요금제
+        - link "⚙️ 관리자" [ref=e37] [cursor=pointer]:
+          - /url: /admin
+          - generic [ref=e38]: ⚙️
+          - text: 관리자
+      - generic [ref=e40]:
+        - button "관 관리자 ENTERPRISE Plan" [ref=e41] [cursor=pointer]:
+          - generic [ref=e42]:
+            - generic [ref=e43]: 관
+            - generic [ref=e44]:
+              - paragraph [ref=e45]: 관리자
+              - paragraph [ref=e46]: ENTERPRISE Plan
+            - img [ref=e47]
+        - button "로그아웃" [ref=e49] [cursor=pointer]:
+          - img [ref=e50]
+          - text: 로그아웃
+    - main [ref=e53]:
+      - generic [ref=e54]:
+        - heading "관리자 대시보드" [level=1] [ref=e55]
+        - generic [ref=e56]:
+          - generic [ref=e57]:
+            - paragraph [ref=e58]: 전체 회원
+            - paragraph [ref=e59]: "2"
+          - generic [ref=e60]:
+            - paragraph [ref=e61]: Pro
+            - paragraph [ref=e62]: "0"
+          - generic [ref=e63]:
+            - paragraph [ref=e64]: Enterprise
+            - paragraph [ref=e65]: "2"
+          - generic [ref=e66]:
+            - paragraph [ref=e67]: MRR
+            - paragraph [ref=e68]: ₩1,377,240
+          - generic [ref=e69]:
+            - paragraph [ref=e70]: 진단
+            - paragraph [ref=e71]: "1"
+          - generic [ref=e72]:
+            - paragraph [ref=e73]: 문의(대기)
+            - paragraph [ref=e74]: "0"
+        - tablist "관리자 메뉴" [ref=e75]:
+          - tab "회원 관리" [ref=e76] [cursor=pointer]
+          - tab "결제 관리" [selected] [ref=e77] [cursor=pointer]
+          - tab "서버진단 관리" [ref=e78] [cursor=pointer]
+          - tab "스크립트 관리" [ref=e79] [cursor=pointer]
+          - tab "통제항목 관리" [ref=e80] [cursor=pointer]
+          - tab "보고서 관리" [ref=e81] [cursor=pointer]
+          - tab "문의사항 관리" [ref=e82] [cursor=pointer]
+          - tab "공지사항 관리" [ref=e83] [cursor=pointer]
+          - tab "운영명세서" [ref=e84] [cursor=pointer]
+          - tab "ISMS 검토" [ref=e85] [cursor=pointer]
+          - tab "자산 관리" [ref=e86] [cursor=pointer]
+        - generic [ref=e87]:
+          - heading "결제 내역 관리 (0건)" [level=3] [ref=e88]
+          - combobox [ref=e90]:
+            - option "전체 상태" [selected]
+            - option "대기"
+            - option "승인완료"
+            - option "거절"
+            - option "환불"
+            - option "취소"
+          - generic [ref=e91]:
+            - table [ref=e92]:
+              - rowgroup [ref=e93]:
+                - row "사용자 회사 플랜 금액 결제ID 상태 신청일 승인일 관리" [ref=e94]:
+                  - columnheader "사용자" [ref=e95]
+                  - columnheader "회사" [ref=e96]
+                  - columnheader "플랜" [ref=e97]
+                  - columnheader "금액" [ref=e98]
+                  - columnheader "결제ID" [ref=e99]
+                  - columnheader "상태" [ref=e100]
+                  - columnheader "신청일" [ref=e101]
+                  - columnheader "승인일" [ref=e102]
+                  - columnheader "관리" [ref=e103]
+              - rowgroup
+            - generic [ref=e104]: 결제 내역이 없습니다.
+  - alert [ref=e105]

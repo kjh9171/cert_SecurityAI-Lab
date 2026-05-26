@@ -1,0 +1,150 @@
+- generic [ref=e1]:
+  - generic [ref=e178]:
+    - generic [ref=e180]:
+      - generic [ref=e181]:
+        - generic [ref=e182]:
+          - generic [ref=e183]: C
+          - generic [ref=e184]:
+            - text: CERT
+            - generic [ref=e185]: SecuAudit 2.0
+        - button "알림" [ref=e187] [cursor=pointer]:
+          - img [ref=e188]
+      - generic [ref=e190]:
+        - link "🏠 대시보드" [ref=e191] [cursor=pointer]:
+          - /url: /dashboard
+          - generic [ref=e192]: 🏠
+          - text: 대시보드
+        - link "🖥️ 자산관리" [ref=e194] [cursor=pointer]:
+          - /url: /assets
+          - generic [ref=e195]: 🖥️
+          - text: 자산관리
+        - link "🔍 서버진단" [ref=e196] [cursor=pointer]:
+          - /url: /scan
+          - generic [ref=e197]: 🔍
+          - text: 서버진단
+        - link "📋 진단결과" [ref=e198] [cursor=pointer]:
+          - /url: /dashboard/diagnostics
+          - generic [ref=e199]: 📋
+          - text: 진단결과
+        - link "🔬 취약점평가" [ref=e200] [cursor=pointer]:
+          - /url: /dashboard/evaluations
+          - generic [ref=e201]: 🔬
+          - text: 취약점평가
+        - link "📄 보고서" [ref=e202] [cursor=pointer]:
+          - /url: /reports
+          - generic [ref=e203]: 📄
+          - text: 보고서
+        - link "📊 갭분석" [ref=e204] [cursor=pointer]:
+          - /url: /gap
+          - generic [ref=e205]: 📊
+          - text: 갭분석
+        - link "📋 운영명세서" [ref=e206] [cursor=pointer]:
+          - /url: /manual
+          - generic [ref=e207]: 📋
+          - text: 운영명세서
+        - link "📢 공지사항" [ref=e208] [cursor=pointer]:
+          - /url: /dashboard/notices
+          - generic [ref=e209]: 📢
+          - text: 공지사항
+        - link "💬 문의사항" [ref=e210] [cursor=pointer]:
+          - /url: /inquiry
+          - generic [ref=e211]: 💬
+          - text: 문의사항
+        - link "💎 요금제" [ref=e212] [cursor=pointer]:
+          - /url: /pricing
+          - generic [ref=e213]: 💎
+          - text: 요금제
+        - link "⚙️ 관리자" [active] [ref=e214] [cursor=pointer]:
+          - /url: /admin
+          - generic [ref=e215]: ⚙️
+          - text: 관리자
+      - generic [ref=e216]:
+        - button "관 관리자 ENTERPRISE Plan" [ref=e217] [cursor=pointer]:
+          - generic [ref=e218]:
+            - generic [ref=e219]: 관
+            - generic [ref=e220]:
+              - paragraph [ref=e221]: 관리자
+              - paragraph [ref=e222]: ENTERPRISE Plan
+            - img [ref=e223]
+        - button "로그아웃" [ref=e225] [cursor=pointer]:
+          - img [ref=e226]
+          - text: 로그아웃
+    - main [ref=e229]:
+      - generic [ref=e257]:
+        - heading "관리자 대시보드" [level=1] [ref=e258]
+        - generic [ref=e259]:
+          - generic [ref=e260]:
+            - paragraph [ref=e261]: 전체 회원
+            - paragraph [ref=e262]: "2"
+          - generic [ref=e263]:
+            - paragraph [ref=e264]: Pro
+            - paragraph [ref=e265]: "0"
+          - generic [ref=e266]:
+            - paragraph [ref=e267]: Enterprise
+            - paragraph [ref=e268]: "2"
+          - generic [ref=e269]:
+            - paragraph [ref=e270]: MRR
+            - paragraph [ref=e271]: ₩1,377,240
+          - generic [ref=e272]:
+            - paragraph [ref=e273]: 진단
+            - paragraph [ref=e274]: "1"
+          - generic [ref=e275]:
+            - paragraph [ref=e276]: 문의(대기)
+            - paragraph [ref=e277]: "0"
+        - tablist "관리자 메뉴" [ref=e278]:
+          - tab "회원 관리" [selected] [ref=e279] [cursor=pointer]
+          - tab "결제 관리" [ref=e280] [cursor=pointer]
+          - tab "서버진단 관리" [ref=e281] [cursor=pointer]
+          - tab "스크립트 관리" [ref=e282] [cursor=pointer]
+          - tab "통제항목 관리" [ref=e283] [cursor=pointer]
+          - tab "보고서 관리" [ref=e284] [cursor=pointer]
+          - tab "문의사항 관리" [ref=e285] [cursor=pointer]
+          - tab "공지사항 관리" [ref=e286] [cursor=pointer]
+          - tab "운영명세서" [ref=e287] [cursor=pointer]
+          - tab "ISMS 검토" [ref=e288] [cursor=pointer]
+          - tab "자산 관리" [ref=e289] [cursor=pointer]
+        - generic [ref=e290]:
+          - heading "전체 회원 목록 (2명)" [level=3] [ref=e291]
+          - table [ref=e293]:
+            - rowgroup [ref=e294]:
+              - row "이름 이메일 권한 플랜 자산 진단 가입일 관리" [ref=e295]:
+                - columnheader "이름" [ref=e296]
+                - columnheader "이메일" [ref=e297]
+                - columnheader "권한" [ref=e298]
+                - columnheader "플랜" [ref=e299]
+                - columnheader "자산" [ref=e300]
+                - columnheader "진단" [ref=e301]
+                - columnheader "가입일" [ref=e302]
+                - columnheader "관리" [ref=e303]
+            - rowgroup [ref=e304]:
+              - row "관리자 admin@certsecuaudit.com ADMIN ENTERPRISE 0 0 2026. 5. 25. 수정 비밀번호 초기화 삭제" [ref=e305]:
+                - cell "관리자" [ref=e306]
+                - cell "admin@certsecuaudit.com" [ref=e307]
+                - cell "ADMIN" [ref=e308]:
+                  - generic [ref=e309]: ADMIN
+                - cell "ENTERPRISE" [ref=e310]:
+                  - generic [ref=e311]: ENTERPRISE
+                - cell "0" [ref=e312]
+                - cell "0" [ref=e313]
+                - cell "2026. 5. 25." [ref=e314]
+                - cell "수정 비밀번호 초기화 삭제" [ref=e315]:
+                  - generic [ref=e316]:
+                    - button "수정" [ref=e317] [cursor=pointer]
+                    - button "비밀번호 초기화" [ref=e318] [cursor=pointer]
+                    - button "삭제" [ref=e319] [cursor=pointer]
+              - row "김종환 gimjonghwan319@gmail.com ADMIN ENTERPRISE 1 1 2026. 5. 25. 수정 비밀번호 초기화 삭제" [ref=e320]:
+                - cell "김종환" [ref=e321]
+                - cell "gimjonghwan319@gmail.com" [ref=e322]
+                - cell "ADMIN" [ref=e323]:
+                  - generic [ref=e324]: ADMIN
+                - cell "ENTERPRISE" [ref=e325]:
+                  - generic [ref=e326]: ENTERPRISE
+                - cell "1" [ref=e327]
+                - cell "1" [ref=e328]
+                - cell "2026. 5. 25." [ref=e329]
+                - cell "수정 비밀번호 초기화 삭제" [ref=e330]:
+                  - generic [ref=e331]:
+                    - button "수정" [ref=e332] [cursor=pointer]
+                    - button "비밀번호 초기화" [ref=e333] [cursor=pointer]
+                    - button "삭제" [ref=e334] [cursor=pointer]
+  - alert [ref=e153]
