@@ -4,11 +4,24 @@ import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { sendMail } from '@/lib/mailer';
 import { analyzeScanContent } from '@/lib/ai';
+import { checkDiagnosticLimit } from '@/lib/plan-guard';
+
+const MAX_FILE_SIZE = 20 * 1024 * 1024;
+const ALLOWED_MIME_TYPES = ['application/json', 'text/plain', 'application/octet-stream'];
+const ALLOWED_EXTENSIONS = ['.json', '.txt'];
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
+  }
+
+  const limitCheck = await checkDiagnosticLimit(session.user.id);
+  if (!limitCheck.allowed) {
+    return NextResponse.json({
+      message: 'Free 플랜은 진단 1회까지 가능합니다. Pro 플랜으로 업그레이드하세요.',
+      code: 'PLAN_LIMIT',
+    }, { status: 403 });
   }
 
   const formData = await req.formData();
@@ -18,11 +31,41 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: '파일이 없습니다.' }, { status: 400 });
   }
 
-  if (!file.name.endsWith('.json') && !file.name.endsWith('.txt')) {
-    return NextResponse.json({ message: 'JSON 또는 TXT 파일만 업로드 가능합니다.' }, { status: 400 });
+  const fileName = file.name.toLowerCase();
+  const hasValidExtension = ALLOWED_EXTENSIONS.some(ext => fileName.endsWith(ext));
+  if (!hasValidExtension) {
+    return NextResponse.json({
+      message: `허용되지 않는 파일 형식입니다. ${ALLOWED_EXTENSIONS.join(', ')} 파일만 업로드 가능합니다.`,
+    }, { status: 400 });
+  }
+
+  if (file.type && !ALLOWED_MIME_TYPES.includes(file.type)) {
+    return NextResponse.json({
+      message: '파일 형식이 올바르지 않습니다. 텍스트 또는 JSON 파일만 업로드 가능합니다.',
+    }, { status: 400 });
+  }
+
+  if (file.size > MAX_FILE_SIZE) {
+    return NextResponse.json({
+      message: `파일 크기가 너무 큽니다. 최대 ${MAX_FILE_SIZE / 1024 / 1024}MB까지 업로드 가능합니다. (현재: ${(file.size / 1024 / 1024).toFixed(1)}MB)`,
+    }, { status: 400 });
   }
 
   const fileBuffer = Buffer.from(await file.arrayBuffer());
+  if (fileName.endsWith('.json')) {
+    try {
+      const preview = fileBuffer.toString('utf-8').trim();
+      if (preview.length === 0) {
+        return NextResponse.json({ message: '파일이 비어 있습니다.' }, { status: 400 });
+      }
+      JSON.parse(preview);
+    } catch {
+      return NextResponse.json({
+        message: 'JSON 파일 형식이 올바르지 않습니다. 유효한 JSON 형식의 파일을 업로드해주세요.',
+      }, { status: 400 });
+    }
+  }
+
   const fileContent = fileBuffer.toString('utf-8');
 
   // Analyze the file content using AI (falls back to basic parsing)

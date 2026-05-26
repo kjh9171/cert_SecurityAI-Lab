@@ -6,6 +6,7 @@ import { Badge } from '@/app/(app)/ui/Badge';
 import Link from 'next/link';
 import { getAllItems, getChecklistByCategory, getStats } from '@/data/unix-security-checklist';
 import type { SecurityCheckItem, CheckResult } from '@/data/unix-security-checklist';
+import PaywallModal from '@/components/plan/PaywallModal';
 
 interface Asset {
   id: string;
@@ -101,11 +102,15 @@ export default function Scan() {
   const [sbResultTab, setSbResultTab] = useState<'table' | 'script' | 'terminal'>('table');
   const [sbTerminalLogs, setSbTerminalLogs] = useState<string[]>([]);
   const [sbTerminalRunning, setSbTerminalRunning] = useState(false);
+  const [scriptMeta, setScriptMeta] = useState<{ checksumSha256: string; version: string; osVersions: string; description: string; fileSize: number } | null>(null);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadProgressText, setUploadProgressText] = useState('');
   const [checklistItems, setChecklistItems] = useState<SecurityCheckItem[]>(() => getAllItems());
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set(['계정 및 패스워드 관리']));
   const [clFilter, setClFilter] = useState<'all' | '미흡' | '양호' | '해당없음'>('all');
   const [clGenerating, setClGenerating] = useState(false);
   const [clReportResult, setClReportResult] = useState<{ score: number; reportId: string } | null>(null);
+  const [showPaywall, setShowPaywall] = useState(false);
 
   useEffect(() => {
     loadAssets();
@@ -161,35 +166,71 @@ export default function Scan() {
     setUploading(true);
     setError('');
     setSuccess('');
+    setUploadProgress(0);
+    setUploadProgressText('업로드 준비 중...');
 
     try {
       const formData = new FormData();
       formData.append('file', file);
       if (selectedAsset) formData.append('assetId', selectedAsset.id);
 
-      const res = await fetch('/api/scan/upload', {
-        method: 'POST',
-        body: formData,
+      const xhr = new XMLHttpRequest();
+      xhr.upload.addEventListener('progress', (event) => {
+        if (event.lengthComputable) {
+          const pct = Math.round((event.loaded / event.total) * 100);
+          setUploadProgress(pct);
+          setUploadProgressText(`업로드 중... ${pct}% (${(event.loaded / 1024 / 1024).toFixed(1)}MB / ${(event.total / 1024 / 1024).toFixed(1)}MB)`);
+        }
       });
 
-      const data = await res.json();
-      if (res.ok) {
+      const result = await new Promise<{ ok: boolean; data: Record<string, unknown> }>((resolve, reject) => {
+        xhr.addEventListener('load', () => {
+          try {
+            const data = JSON.parse(xhr.responseText);
+            resolve({ ok: xhr.status >= 200 && xhr.status < 300, data });
+          } catch {
+            reject(new Error('응답 파싱 실패'));
+          }
+        });
+        xhr.addEventListener('error', () => reject(new Error('네트워크 오류')));
+        xhr.addEventListener('abort', () => reject(new Error('업로드 취소됨')));
+        xhr.open('POST', '/api/scan/upload');
+        xhr.send(formData);
+      });
+
+      if (result.ok) {
+        setUploadProgressText('업로드 완료! AI 분석을 시작합니다...');
         setSuccess('✅ 파일이 업로드되었습니다!');
-        setSelectedScan(data.scan);
-        setStep(3);
-        setProgress(0);
-        setAnalyzing(true);
+        setSelectedScan(result.data.scan as ScanResult);
+        setTimeout(() => {
+          setStep(3);
+          setProgress(0);
+          setAnalyzing(true);
+        }, 500);
       } else {
-        setError(data.message || '업로드 실패');
+        if ((result.data.code as string) === 'PLAN_LIMIT') {
+          setShowPaywall(true);
+        } else {
+          setError((result.data.message as string) || '업로드 실패');
+        }
       }
-    } catch {
-      setError('서버 오류');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '서버 오류');
     }
     setUploading(false);
+    setUploadProgress(0);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  const handleDownloadScript = (assetType: string) => {
+  const handleDownloadScript = async (assetType: string) => {
+    try {
+      const metaRes = await fetch(`/api/scan/script?type=${assetType}&meta=true`);
+      if (metaRes.ok) {
+        const meta = await metaRes.json();
+        setScriptMeta(meta);
+      }
+    } catch { /* empty */ }
+
     const link = document.createElement('a');
     link.href = `/api/scan/script?type=${assetType}`;
     link.download = SCRIPTS[assetType]?.file || 'secuaudit-scan.sh';
@@ -945,13 +986,65 @@ export default function Scan() {
               </div>
             </div>
           )}
-          <div className="flex gap-3 flex-wrap">
+          <div className="flex gap-3 flex-wrap mb-4">
             <Button variant="primary" onClick={() => handleDownloadScript(selectedAsset.type)}>
               📥 스크립트 다운로드
             </Button>
             <Button variant="secondary" onClick={() => setStep(2)}>
               결과 파일 업로드 →
             </Button>
+          </div>
+
+          {/* Script execution guide */}
+          <div className="bg-slate-800/80 border border-brand-accent/20 rounded-xl p-4 space-y-3">
+            <h4 className="text-xs font-bold text-brand-accent uppercase tracking-wider">📋 스크립트 실행 가이드</h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="bg-slate-900/60 border border-slate-700/50 rounded-lg p-3">
+                <span className="text-[10px] text-blue-400 font-bold uppercase">Step 1. 서버 전송</span>
+                <p className="text-[10px] text-text-secondary mt-1 mb-2">SCP로 스크립트를 대상 서버에 복사합니다.</p>
+                <div className="bg-gray-950 text-emerald-400 rounded p-2 font-mono text-[10px] break-all">
+                  scp {SCRIPTS[selectedAsset.type]?.file || 'script.sh'} user@{selectedAsset.address}:/tmp/
+                </div>
+              </div>
+              <div className="bg-slate-900/60 border border-slate-700/50 rounded-lg p-3">
+                <span className="text-[10px] text-emerald-400 font-bold uppercase">Step 2. 실행 권한 부여</span>
+                <p className="text-[10px] text-text-secondary mt-1 mb-2">root 권한으로 실행 파일 권한을 설정합니다.</p>
+                <div className="bg-gray-950 text-emerald-400 rounded p-2 font-mono text-[10px]">
+                  ssh user@{selectedAsset.address} "sudo chmod +x /tmp/{SCRIPTS[selectedAsset.type]?.file || 'script.sh'}"
+                </div>
+              </div>
+              <div className="bg-slate-900/60 border border-slate-700/50 rounded-lg p-3">
+                <span className="text-[10px] text-amber-400 font-bold uppercase">Step 3. 진단 실행</span>
+                <p className="text-[10px] text-text-secondary mt-1 mb-2">root 권한으로 스크립트를 실행합니다.</p>
+                <div className="bg-gray-950 text-emerald-400 rounded p-2 font-mono text-[10px]">
+                  ssh user@{selectedAsset.address} "sudo bash /tmp/{SCRIPTS[selectedAsset.type]?.file || 'script.sh'}"
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-2 bg-blue-900/20 border border-blue-500/20 rounded-lg p-3 text-blue-300 text-[10px]">
+              <span className="text-blue-400 shrink-0 mt-0.5">ℹ️</span>
+              <div>
+                <p className="font-semibold mb-1">⚠️ 필수 주의사항</p>
+                <ul className="list-disc list-inside space-y-0.5 text-blue-300/80">
+                  <li>스크립트는 <strong>root 권한(sudo)</strong>으로 실행해야 모든 항목을 정확히 진단할 수 있습니다.</li>
+                  <li>실행 완료 후 <strong className="text-emerald-400">secuaudit_result.json</strong> 파일이 /tmp/ 디렉토리에 생성됩니다.</li>
+                  <li>생성된 결과 파일을 아래 "결과 파일 업로드" 단계에서 업로드해주세요.</li>
+                  <li>진단 시간은 서버 사양에 따라 1~5분 소요됩니다.</li>
+                </ul>
+              </div>
+            </div>
+
+            {scriptMeta && (
+              <div className="flex flex-wrap gap-4 text-[10px] text-text-secondary border-t border-slate-700/50 pt-3">
+                <span>버전: <strong className="text-text-primary">v{scriptMeta.version}</strong></span>
+                <span>SHA-256: <code className="text-emerald-400 font-mono">{scriptMeta.checksumSha256.slice(0, 16)}...<button
+                  onClick={() => { navigator.clipboard.writeText(scriptMeta.checksumSha256); }}
+                  className="text-brand-accent hover:underline ml-1"
+                >복사</button></code></span>
+                <span>크기: <strong className="text-text-primary">{(scriptMeta.fileSize / 1024).toFixed(1)}KB</strong></span>
+              </div>
+            )}
           </div>
         </Card>
       )}
@@ -963,11 +1056,31 @@ export default function Scan() {
           <p className="text-sm text-text-secondary mb-4">
             스크립트 실행 후 생성된 결과 파일을 업로드하세요.
           </p>
+
+          {/* Upload progress bar */}
+          {uploading && uploadProgress > 0 && (
+            <div className="mb-4 bg-slate-800 border border-slate-700/50 rounded-xl p-4">
+              <div className="flex justify-between text-xs text-text-secondary mb-1">
+                <span>{uploadProgressText}</span>
+                <span className="font-mono font-bold">{uploadProgress}%</span>
+              </div>
+              <div className="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
+                <div
+                  className="bg-brand-accent h-2 rounded-full transition-all duration-200"
+                  style={{ width: `${uploadProgress}%` }}
+                />
+              </div>
+            </div>
+          )}
+
           <div
-            className="border-2 border-dashed border-slate-600 rounded-xl p-8 text-center hover:border-brand-accent transition-colors cursor-pointer"
-            onClick={() => fileInputRef.current?.click()}
-            onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
+            className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors cursor-pointer ${
+              uploading ? 'border-brand-accent/50 bg-brand-accent/5 pointer-events-none opacity-60' : 'border-slate-600 hover:border-brand-accent'
+            }`}
+            onClick={() => !uploading && fileInputRef.current?.click()}
+            onDragOver={(e) => { if (!uploading) { e.preventDefault(); e.stopPropagation(); } }}
             onDrop={(e) => {
+              if (uploading) return;
               e.preventDefault();
               e.stopPropagation();
               const file = e.dataTransfer.files[0];
@@ -989,13 +1102,14 @@ export default function Scan() {
               onChange={handleFileUpload}
               className="hidden"
               id="scan-file-upload"
+              disabled={uploading}
             />
-            <div className="text-4xl mb-3">📤</div>
+            <div className="text-4xl mb-3">{uploading ? '⏳' : '📤'}</div>
             <p className="text-sm text-text-secondary mb-2">
-              클릭하거나 파일을 드래그하여 JSON/TXT 파일 선택
+              {uploading ? '파일 업로드 중...' : '클릭하거나 파일을 드래그하여 JSON/TXT 파일 선택'}
             </p>
             <Button variant="outline" isLoading={uploading} disabled={uploading}>
-              파일 업로드
+              {uploading ? '업로드 중...' : '파일 업로드'}
             </Button>
           </div>
           {error && <div className="mt-4 text-sm text-red-400 bg-red-900/30 p-3 rounded-lg border border-red-900/50">❌ {error}</div>}
@@ -1022,50 +1136,146 @@ export default function Scan() {
 
       {/* Step 4: Report */}
       {step === 4 && selectedScan && (
-        <Card className="text-center py-10">
-          <div className="w-16 h-16 rounded-full bg-green-900/30 text-green-400 flex items-center justify-center mx-auto mb-6">
-            <span className="text-3xl">✅</span>
-          </div>
-          <h3 className="text-xl font-bold text-text-primary mb-2">AI 분석 완료</h3>
-          <p className="text-sm text-text-secondary mb-6">
-            자산 <strong>{selectedAsset?.name}</strong> 분석이 완료되었습니다.
-          </p>
-          {selectedScan.score !== null && (
-            <div className="text-center mb-4">
-              <span className="text-4xl font-bold" style={{ color: selectedScan.score >= 80 ? '#22C55E' : selectedScan.score >= 60 ? '#F59E0B' : '#EF4444' }}>
-                {selectedScan.score}
-              </span>
-              <span className="text-lg text-text-secondary ml-1">/ 100</span>
+        <div className="space-y-4">
+          <Card className="text-center py-8">
+            <div className="w-16 h-16 rounded-full bg-green-900/30 text-green-400 flex items-center justify-center mx-auto mb-6">
+              <span className="text-3xl">✅</span>
             </div>
+            <h3 className="text-xl font-bold text-text-primary mb-2">AI 분석 완료</h3>
+            <p className="text-sm text-text-secondary mb-4">
+              자산 <strong>{selectedAsset?.name}</strong> 분석이 완료되었습니다.
+            </p>
+            {selectedScan.score !== null && (
+              <div className="text-center mb-3 relative group">
+                <div className="inline-flex items-center cursor-help">
+                  <span className="text-4xl font-bold" style={{ color: selectedScan.score >= 80 ? '#22C55E' : selectedScan.score >= 60 ? '#F59E0B' : '#EF4444' }}
+                    onClick={() => {
+                      const el = document.getElementById('score-popover');
+                      if (el) el.classList.toggle('hidden');
+                    }}
+                  >
+                    {selectedScan.score}
+                  </span>
+                  <span className="text-lg text-text-secondary ml-1">/ 100</span>
+                  <span className="text-[10px] text-brand-accent ml-2 cursor-pointer hover:underline">ⓘ 산출근거</span>
+                </div>
+                <div id="score-popover" className="hidden absolute z-50 left-1/2 -translate-x-1/2 mt-2 w-72 bg-slate-900 border border-slate-700 rounded-xl p-4 text-left shadow-xl">
+                  <div className="text-[10px] font-bold text-brand-accent mb-2 uppercase tracking-wider">보안 점수 산출식</div>
+                  <div className="text-xs text-text-secondary space-y-1">
+                    <p>점수 = (취득점수 합계 ÷ N/A 제외 총 가중점수) × 100</p>
+                    <div className="border-t border-slate-700 my-2" />
+                    <p>항목별 점수 = 중요도 가중치 × 진단 결과</p>
+                    <ul className="list-disc list-inside text-[10px]">
+                      <li>중요도 상(3): 치명/높음 취약점</li>
+                      <li>중요도 중(2): 보통 취약점</li>
+                      <li>중요도 하(1): 낮음 취약점</li>
+                      <li>N/A 항목: 분모/분자 모두 제외</li>
+                    </ul>
+                    <div className="border-t border-slate-700 my-2" />
+                    <p className="text-[10px] text-text-muted">
+                      양호: 가중치만큼 점수 취득<br />
+                      취약: 0점<br />
+                      N/A: 계산에서 제외
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+            <div className="bg-slate-800 border border-slate-700/50 rounded-xl p-4 grid grid-cols-4 gap-4 max-w-md mx-auto mb-4">
+              <div className="text-center">
+                <div className="text-xl font-bold text-red-400">{selectedScan.critical}</div>
+                <span className="text-xs text-text-secondary">치명</span>
+              </div>
+              <div className="text-center">
+                <div className="text-xl font-bold text-orange-400">{selectedScan.high}</div>
+                <span className="text-xs text-text-secondary">높음</span>
+              </div>
+              <div className="text-center">
+                <div className="text-xl font-bold text-blue-400">{selectedScan.medium}</div>
+                <span className="text-xs text-text-secondary">보통</span>
+              </div>
+              <div className="text-center">
+                <div className="text-xl font-bold text-green-400">{selectedScan.low}</div>
+                <span className="text-xs text-text-secondary">낮음</span>
+              </div>
+            </div>
+            <div className="flex gap-3 justify-center">
+              <Link href={`/dashboard/evaluations/${selectedScan.id}`}>
+                <Button variant="primary">🔍 취약점 평가</Button>
+              </Link>
+              <Link href="/reports">
+                <Button variant="outline">📄 보고서 보기</Button>
+              </Link>
+              <Button variant="outline" onClick={resetScan}>새 진단 시작</Button>
+            </div>
+          </Card>
+
+          {selectedScan.findings && (selectedScan.findings as Array<Record<string, unknown>>).length > 0 && (
+            <Card>
+              <h3 className="text-sm font-bold text-text-primary mb-3 flex items-center gap-2">
+                <span>🔍 발견된 취약점</span>
+                <span className="text-[10px] bg-slate-700 text-text-secondary px-2 py-0.5 rounded-full">
+                  {(selectedScan.findings as Array<Record<string, unknown>>).length}건
+                </span>
+              </h3>
+              <div className="space-y-2">
+                {(selectedScan.findings as Array<{
+                  title?: string;
+                  description?: string;
+                  severity?: string;
+                  recommendation?: string;
+                  evidence?: string;
+                }>).map((finding, idx) => {
+                  const severityColor = finding.severity === 'critical' ? 'text-red-400 bg-red-900/30 border-red-900/50'
+                    : finding.severity === 'high' ? 'text-orange-400 bg-orange-900/30 border-orange-900/50'
+                    : finding.severity === 'medium' ? 'text-yellow-400 bg-yellow-900/30 border-yellow-900/50'
+                    : 'text-green-400 bg-green-900/30 border-green-900/50';
+                  const evidenceId = `evidence-${idx}`;
+                  return (
+                    <div key={idx} className={`border rounded-lg p-3 ${severityColor}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-[10px] font-bold uppercase">{finding.severity}</span>
+                            <span className="text-xs font-bold">{finding.title || '미분류 취약점'}</span>
+                          </div>
+                          {finding.description && (
+                            <p className="text-xs text-text-secondary">{finding.description}</p>
+                          )}
+                        </div>
+                        <button
+                          onClick={() => {
+                            const el = document.getElementById(evidenceId);
+                            if (el) el.classList.toggle('hidden');
+                          }}
+                          className="text-[10px] text-brand-accent hover:underline shrink-0"
+                        >
+                          근거 보기
+                        </button>
+                      </div>
+                      <div id={evidenceId} className="hidden mt-3 bg-gray-950 rounded-lg p-3">
+                        <div className="text-[10px] text-gray-400 font-mono whitespace-pre-wrap">
+                          {finding.evidence || finding.recommendation || `[${finding.title}] 취약점 진단 상세 내역입니다.\n조치 권고: ${finding.recommendation || '해당 취약점에 대한 조치가 필요합니다.'}`}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </Card>
           )}
-          <div className="bg-slate-800 border border-slate-700/50 rounded-xl p-4 grid grid-cols-4 gap-4 max-w-md mx-auto mb-6">
-            <div className="text-center">
-              <div className="text-xl font-bold text-red-400">{selectedScan.critical}</div>
-              <span className="text-xs text-text-secondary">치명</span>
+
+          <Card className="py-4">
+            <div className="flex items-start gap-3">
+              <span className="text-slate-500 text-lg">ℹ️</span>
+              <div className="text-xs text-text-secondary">
+                <p className="font-semibold text-text-primary mb-1">N/A (해당없음) 처리 안내</p>
+                <p>해당 서버에 적용되지 않는 점검 항목은 N/A로 처리되어 점수 산출에서 제외됩니다.
+                  (분모와 분자에서 모두 제외) N/A 항목은 전체 보안 점수에 영향을 미치지 않습니다.</p>
+              </div>
             </div>
-            <div className="text-center">
-              <div className="text-xl font-bold text-orange-400">{selectedScan.high}</div>
-              <span className="text-xs text-text-secondary">높음</span>
-            </div>
-            <div className="text-center">
-              <div className="text-xl font-bold text-blue-400">{selectedScan.medium}</div>
-              <span className="text-xs text-text-secondary">보통</span>
-            </div>
-            <div className="text-center">
-              <div className="text-xl font-bold text-green-400">{selectedScan.low}</div>
-              <span className="text-xs text-text-secondary">낮음</span>
-            </div>
-          </div>
-          <div className="flex gap-3 justify-center">
-            <Link href={`/dashboard/evaluations/${selectedScan.id}`}>
-              <Button variant="primary">🔍 취약점 평가</Button>
-            </Link>
-            <Link href="/reports">
-              <Button variant="outline">📄 보고서 보기</Button>
-            </Link>
-            <Button variant="outline" onClick={resetScan}>새 진단 시작</Button>
-          </div>
-        </Card>
+          </Card>
+        </div>
       )}
 
       {/* History */}
@@ -1095,6 +1305,13 @@ export default function Scan() {
           </div>
         </Card>
       )}
+      <PaywallModal
+        isOpen={showPaywall}
+        onClose={() => setShowPaywall(false)}
+        feature="취약점 스캔"
+        title="진단 횟수 제한"
+        description="Free 플랜은 진단 1회까지 가능합니다. Pro 플랜으로 업그레이드하여 무제한 진단을 이용하세요."
+      />
     </div>
   );
 }

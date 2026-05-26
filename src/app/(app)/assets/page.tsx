@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
+import PaywallModal from '@/components/plan/PaywallModal';
 import toast from 'react-hot-toast';
 
 interface Asset {
@@ -47,8 +48,11 @@ export default function Assets() {
   const [editingAsset, setEditingAsset] = useState<Asset | null>(null);
   const [form, setForm] = useState({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '' });
   const [saving, setSaving] = useState(false);
+  const [addressError, setAddressError] = useState('');
 
   const [filterTag, setFilterTag] = useState<string>('');
+  const [showPaywall, setShowPaywall] = useState(false);
+  const [paywallFeature, setPaywallFeature] = useState('');
   const [scriptGuideAsset, setScriptGuideAsset] = useState<string | null>(null);
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
 
@@ -110,9 +114,19 @@ export default function Assets() {
   // Get tags for filtered assets
   const tags = getAllTags(filteredAssets);
 
+  const isValidIp = (value: string): boolean => {
+    const ipv4Regex = /^(\d{1,3}\.){3}\d{1,3}$/;
+    const domainRegex = /^[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
+    return ipv4Regex.test(value) || domainRegex.test(value);
+  };
+
   const handleSave = async () => {
     if (!form.name || !form.address) {
       toast.error('자산명과 주소 (IP 또는 도메인) 는 필수 항목입니다.');
+      return;
+    }
+    if (!isValidIp(form.address)) {
+      setAddressError('올바른 IP 주소 (예: 192.168.1.100) 또는 도메인 (예: example.com) 형식이 아닙니다.');
       return;
     }
 
@@ -130,8 +144,9 @@ export default function Assets() {
         const error = await res.json().catch(() => ({ message: '자산 저장에 실패했습니다.' }));
         console.error('[Asset Save Error]', error);
         
-        if (error.message?.includes('Free')) {
-          toast.error(error.message, { duration: 6000 });
+        if (error.message?.includes('Free') || error.message?.includes('플랜')) {
+          setPaywallFeature('자산 등록');
+          setShowPaywall(true);
         } else {
           toast.error(error.message || '자산 저장에 실패했습니다. 잠시 후 다시 시도해주세요.');
         }
@@ -196,7 +211,7 @@ export default function Assets() {
           <h1 className="text-2xl font-bold text-brand-primary">자산 관리</h1>
           <p className="text-sm text-text-secondary mt-1">진단 대상 자산을 등록하고 관리하세요.</p>
         </div>
-        <Button variant="primary" onClick={() => { setShowAdd(true); setEditingAsset(null); setForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '' }); }}>
+        <Button variant="primary" onClick={() => { setShowAdd(true); setEditingAsset(null); setAddressError(''); setForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '' }); }}>
           + 자산 등록
         </Button>
       </div>
@@ -358,7 +373,7 @@ export default function Assets() {
                   {editingAsset ? '자산 수정' : '새 자산 등록'}
                 </h2>
                 <button
-                  onClick={() => { setShowAdd(false); setEditingAsset(null); }}
+                  onClick={() => { setShowAdd(false); setEditingAsset(null); setAddressError(''); }}
                   className="text-slate-400 hover:text-white transition-colors text-xl leading-none"
                 >
                   ✕
@@ -395,10 +410,18 @@ export default function Assets() {
                   <input
                     type="text"
                     value={form.address}
-                    onChange={(e) => setForm({ ...form, address: e.target.value })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
+                    onChange={(e) => {
+                      setForm({ ...form, address: e.target.value });
+                      setAddressError('');
+                    }}
+                    className={`w-full bg-slate-800 border rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent ${
+                      addressError ? 'border-red-500' : 'border-slate-700'
+                    }`}
                     placeholder="예: 192.168.1.100"
                   />
+                  {addressError && (
+                    <p className="text-red-400 text-[10px] mt-1">{addressError}</p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -472,7 +495,7 @@ export default function Assets() {
 
               <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-800">
                 <button
-                  onClick={() => { setShowAdd(false); setEditingAsset(null); }}
+                  onClick={() => { setShowAdd(false); setEditingAsset(null); setAddressError(''); }}
                   className="px-4 py-2 text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors"
                 >
                   취소
@@ -488,6 +511,13 @@ export default function Assets() {
             </div>
           </div>
         )}
+      <PaywallModal
+        isOpen={showPaywall}
+        onClose={() => setShowPaywall(false)}
+        feature={paywallFeature}
+        title="자산 등록 제한"
+        description={`Free 플랜은 자산 1개까지 등록 가능합니다. "${paywallFeature}" 기능을 이용하려면 Pro 플랜으로 업그레이드하세요.`}
+      />
       </div>
     );
   }
