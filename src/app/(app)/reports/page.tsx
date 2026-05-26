@@ -364,10 +364,10 @@ export default function Reports() {
     } catch { /* ignore */ }
 
     // Detect format: UnifiedReport vs old format
-    const isUnified = reportData?.reportId && reportData?.checkResults;
+    const isUnified = !!(reportData?.reportId && reportData?.checkResults);
     
     // Extract data based on format
-    const summary = isUnified
+    const summary: Record<string, number> = isUnified
       ? { 
           score: (reportData?.score as number) || 0,
           critical: ((reportData as any)?.severityCounts?.critical) || 0,
@@ -379,8 +379,8 @@ export default function Reports() {
           passedItems: (reportData?.passedItems as number) || 0,
           failedItems: (reportData?.failedItems as number) || 0,
           naItems: (reportData?.naItems as number) || 0,
-        } as Record<string, number>
-      : (reportData?.summary as Record<string, number>) || {};
+        }
+      : ((reportData?.summary as Record<string, number>) || ({} as Record<string, number>));
 
     const unifiedMappings = isUnified ? (reportData as any)?.ismsMappings || [] : [];
     const unifiedRemediations = isUnified ? (reportData as any)?.remediationList || [] : [];
