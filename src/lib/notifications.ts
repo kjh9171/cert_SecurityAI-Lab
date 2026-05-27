@@ -1,6 +1,6 @@
 import prisma from '@/lib/prisma';
 
-type NotificationType = 'welcome' | 'diagnostic_done' | 'spec_submitted' | 'spec_approved' | 'spec_rejected' | 'payment_success' | 'payment_expiring' | 'system';
+type NotificationType = 'welcome' | 'diagnostic_done' | 'spec_submitted' | 'spec_approved' | 'spec_rejected' | 'payment_success' | 'payment_expiring' | 'system' | 'upgrade_request' | 'payment_complete_admin';
 
 export async function createNotification(params: {
   userId: string;
@@ -117,6 +117,56 @@ export async function notifySpecSubmittedToAdmin(userId: string, userName: strin
       title: '📋 운영명세서 검토 요청',
       message: `${userName}님이 ${controlCode} ${controlTitle} 항목의 검토를 요청했습니다.`,
       link: `/admin/isms-specs`,
+    });
+  }
+}
+
+// ============================================================
+// 관리자에게 플랜 업그레이드 요청 알림 전송
+// 사용자가 결제 버튼 클릭 시 모든 관리자에게 알림
+// ============================================================
+export async function notifyAdminUpgradeRequest(
+  userName: string,
+  userEmail: string,
+  plan: string
+): Promise<void> {
+  const admins = await prisma.user.findMany({
+    where: { role: 'ADMIN' },
+    select: { id: true },
+  });
+  const planLabel = plan === 'PRO' ? 'Pro' : 'Enterprise';
+  for (const admin of admins) {
+    await createNotification({
+      userId: admin.id,
+      type: 'upgrade_request',
+      title: '💳 플랜 업그레이드 요청',
+      message: `${userName}(${userEmail})님이 ${planLabel} 플랜 업그레이드를 요청했습니다. 관리자 대시보드에서 승인해주세요.`,
+      link: '/admin',
+    });
+  }
+}
+
+// ============================================================
+// 관리자에게 결제 완료 알림 전송 (웹훅 수신 시점)
+// ============================================================
+export async function notifyAdminPaymentComplete(
+  userId: string,
+  userName: string,
+  plan: string,
+  amount: number
+): Promise<void> {
+  const admins = await prisma.user.findMany({
+    where: { role: 'ADMIN' },
+    select: { id: true },
+  });
+  const planLabel = plan === 'PRO' ? 'Pro' : 'Enterprise';
+  for (const admin of admins) {
+    await createNotification({
+      userId: admin.id,
+      type: 'payment_complete_admin',
+      title: '✅ 결제 완료 알림',
+      message: `${userName} 회원이 ${planLabel} 플랜 결제를 완료했습니다. (금액: $${amount})`,
+      link: '/admin',
     });
   }
 }

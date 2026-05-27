@@ -40,6 +40,7 @@ model User {
   scanUploads              ScanUpload[]
   sessions                 Session[]
   notifications            Notification[]
+  pageAccessOverrides      PageAccessOverride[]
   subscriptions            Subscription[]
 }
 
@@ -537,6 +538,27 @@ model GapAnalysisResult {
 
   @@index([userId])
   @@index([createdAt])
+}
+
+// ============================================================
+// PageAccessOverride: 관리자 동적 페이지 접근 제어 모델
+// 기본 플랜 정책보다 우선하는 커스텀 접근 권한 저장
+// 예: Free 사용자에게 /reports 페이지를 1일간 허용
+// ============================================================
+model PageAccessOverride {
+  id        String   @id @default(cuid())
+  userId    String   // 대상 사용자 ID
+  pagePath  String   // 대상 페이지 경로 (예: '/reports', '/gap', '/manual')
+  access    String   // 'ALLOW' | 'DENY' — 기본 정책 대신 적용할 접근 권한
+  reason    String?  // 설정 사유 (예: "1일간 체험 허용", "정책 위반 차단")
+  expiresAt DateTime? // 권한 만료 일시 (null=영구)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, pagePath])
+  @@index([userId])
+  @@index([pagePath])
+  @@map("page_access_overrides")
 }
 
 model ActivityLog {
