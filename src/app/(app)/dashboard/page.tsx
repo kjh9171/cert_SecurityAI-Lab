@@ -142,26 +142,7 @@ function MainDashboardSection({
   const s = stats;
   const activeActions = actions.filter(a => !a.isOnboarding && !resolvedIds.has(a.id));
 
-  const trendData = trend.length > 0 ? trend : (() => {
-    const base = {
-      critical: Math.max(Math.ceil((s?.criticalIssues ?? 3) / 3), 1),
-      high: Math.max(Math.ceil((s?.highIssues ?? 8) / 3), 1),
-      medium: Math.max(Math.ceil((s?.mediumIssues ?? 15) / 3), 1),
-      low: Math.max(Math.ceil((s?.lowIssues ?? 24) / 3), 1),
-    };
-    const now = new Date();
-    return Array.from({ length: 6 }, (_, i) => {
-      const d = new Date(now.getFullYear(), now.getMonth() - 5 + i, 1);
-      const factor = [0.6, 0.7, 0.85, 0.9, 1.0, 1.1][i] || 1;
-      return {
-        month: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
-        critical: Math.round(base.critical * factor),
-        high: Math.round(base.high * factor),
-        medium: Math.round(base.medium * factor),
-        low: Math.round(base.low * factor),
-      };
-    });
-  })();
+  const trendData = trend;
 
   const EmptySection = ({ msg }: { msg: string }) => (
     <p className="text-xs text-slate-500 text-center py-6">{msg}</p>
@@ -194,7 +175,11 @@ function MainDashboardSection({
             const count = s ? s[`${sev}Issues` as keyof StatsData] as number : 0;
             const cfg = SEV_CONFIG[sev];
             return (
-              <div key={sev} className={`${cfg.bg} ${cfg.border} border rounded-2xl p-4 flex flex-col justify-between shadow-lg`}>
+              <button
+                key={sev}
+                onClick={() => router.push('/scan')}
+                className={`${cfg.bg} ${cfg.border} border rounded-2xl p-4 flex flex-col justify-between shadow-lg hover:bg-opacity-80 transition-colors cursor-pointer`}
+              >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[11px] font-bold tracking-wider uppercase" style={{ color: cfg.color }}>
                     {cfg.label}
@@ -206,7 +191,7 @@ function MainDashboardSection({
                 <div className="text-[10px] text-slate-500 pt-2 border-t border-white/[0.06]">
                   {sev === 'critical' ? '즉시 조치 필요' : sev === 'high' ? '당일 처리 권장' : sev === 'medium' ? '정기 점검 대상' : '참고 사항'}
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
@@ -232,11 +217,17 @@ function MainDashboardSection({
               const month = d.month.split('-')[1] + '월';
               const isCurrent = i === trendData.length - 1;
               return (
-                <div key={d.month} className="flex items-center gap-3">
+                <div
+                  key={d.month}
+                  className="flex items-center gap-3 group"
+                  onClick={() => router.push('/scan')}
+                >
                   <span className={`text-[11px] font-bold w-10 text-right shrink-0 ${isCurrent ? 'text-cyan-400' : 'text-slate-500'}`}>
                     {month}
                   </span>
-                  <div className="flex-1 bg-slate-900 h-5 rounded-md overflow-hidden flex">
+                  <div
+                    className="flex-1 bg-slate-900 h-5 rounded-md overflow-hidden flex cursor-pointer hover:bg-slate-800/60 transition-colors"
+                  >
                     {d.critical > 0 && <div style={{ width: `${(d.critical / maxVal) * 100}%` }} className="bg-red-500 h-full transition-all" />}
                     {d.high > 0 && <div style={{ width: `${(d.high / maxVal) * 100}%` }} className="bg-amber-500 h-full transition-all" />}
                     {d.medium > 0 && <div style={{ width: `${(d.medium / maxVal) * 100}%` }} className="bg-blue-500 h-full transition-all" />}
@@ -289,7 +280,11 @@ function MainDashboardSection({
               activeActions.slice(0, 6).map((a) => {
                 const cfg = SEV_CONFIG[a.severity];
                 return (
-                  <div key={a.id} className="flex items-start gap-3 p-3.5 bg-slate-900/50 rounded-xl border border-slate-800/80 hover:border-slate-700/60 transition-all group">
+                  <button
+                    key={a.id}
+                    onClick={() => router.push('/scan')}
+                    className="flex items-start gap-3 p-3.5 bg-slate-900/50 rounded-xl border border-slate-800/80 hover:border-slate-700/60 transition-all group cursor-pointer"
+                  >
                     <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0`} style={{ backgroundColor: cfg.color }} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -301,12 +296,12 @@ function MainDashboardSection({
                       <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-2">{a.description}</p>
                     </div>
                     <button
-                      onClick={() => onResolve(a.id)}
+                      onClick={(e) => { e.stopPropagation(); onResolve(a.id); }}
                       className="shrink-0 bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-cyan-400 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all border border-cyan-500/20 opacity-0 group-hover:opacity-100"
                     >
                       조치
                     </button>
-                  </div>
+                  </button>
                 );
               })
             )}
@@ -340,7 +335,11 @@ function MainDashboardSection({
               const scan = a.latestScan;
               const hasScan = scan && scan.score > 0;
               return (
-                <div key={a.id} className="flex items-center justify-between gap-2 py-2.5 border-b border-slate-800/50 last:border-0">
+                <button
+                  key={a.id}
+                  onClick={() => router.push('/assets')}
+                  className="flex items-center justify-between gap-2 py-2.5 border-b border-slate-800/50 last:border-0 hover:bg-slate-900/30 rounded-lg cursor-pointer transition-colors"
+                >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="text-base shrink-0">{TYPE_ICONS[a.type] || '🖥️'}</span>
                     <div className="min-w-0">
@@ -355,7 +354,7 @@ function MainDashboardSection({
                   ) : (
                     <span className="text-[10px] text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded font-medium">미진단</span>
                   )}
-                </div>
+                </button>
               );
             })}
             {assets.length === 0 && <EmptySection msg="등록된 자산이 없습니다" />}
@@ -380,29 +379,33 @@ function MainDashboardSection({
             action={<SectionLink onClick={() => router.push('/gap')} label="상세 보기" />}
           />
           <div className="space-y-5">
-            {compliance.length > 0 ? compliance.map((c) => (
-              <div key={c.standard}>
-                <div className="flex justify-between text-xs font-bold mb-1.5">
-                  <span className="text-slate-200">{c.standard}</span>
-                  <span className={c.progress >= 80 ? 'text-emerald-400' : c.progress >= 50 ? 'text-amber-400' : 'text-red-400'}>
-                    {c.progress}%
-                  </span>
-                </div>
+              {compliance.length > 0 ? compliance.map((c) => (
+                <button
+                  key={c.standard}
+                  onClick={() => router.push('/gap')}
+                  className="w-full text-left group"
+                >
+                  <div className="flex justify-between text-xs font-bold mb-1.5">
+                    <span className="text-slate-200">{c.standard}</span>
+                    <span className={c.progress >= 80 ? 'text-emerald-400' : c.progress >= 50 ? 'text-amber-400' : 'text-red-400'}>
+                      {c.progress}%
+                    </span>
+                  </div>
 <div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden">
-                   <div className="h-full rounded-full transition-all duration-700"
-                     style={{
-                       width: `${c.progress}%`,
-                       background: c.progress >= 80
-                         ? 'linear-gradient(90deg, var(--color-success), var(--color-success-light))'
-                         : c.progress >= 50
-                           ? 'linear-gradient(90deg, var(--color-warning), var(--color-warning-light))'
-                           : 'linear-gradient(90deg, var(--color-danger), var(--color-danger-light))',
-                     }}
-                   />
-                 </div>
-                <p className="text-[11px] text-slate-500 mt-1">{c.category} · {c.completedItems}/{c.totalItems} 항목</p>
-              </div>
-            )) : (
+                    <div className="h-full rounded-full transition-all duration-700"
+                      style={{
+                        width: `${c.progress}%`,
+                        background: c.progress >= 80
+                          ? 'linear-gradient(90deg, var(--color-success), var(--color-success-light))'
+                          : c.progress >= 50
+                            ? 'linear-gradient(90deg, var(--color-warning), var(--color-warning-light))'
+                            : 'linear-gradient(90deg, var(--color-danger), var(--color-danger-light))',
+                      }}
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1">{c.category} · {c.completedItems}/{c.totalItems} 항목</p>
+                </button>
+              )) : (
               <EmptySection msg="컴플라이언스 데이터가 없습니다. Gap 분석을 먼저 진행해주세요." />
             )}
           </div>

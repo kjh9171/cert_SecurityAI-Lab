@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { sendPaymentAlert } from '@/lib/telegram';
+import { logActivity } from '@/lib/activity';
 
 export async function GET(req: Request) {
   try {
@@ -515,6 +517,21 @@ export async function PATCH(req: Request) {
       where: { id: subscription.userId },
       data: { plan: subscription.plan as any },
     });
+    // Log admin activity
+    await logActivity({
+      userId: session.user.id,
+      type: 'ADMIN_ACTION',
+      action: `결제 승인: ${subscription.plan} 플랜 - ${subscription.user.name || subscription.user.email}`,
+      target: subscriptionId,
+    });
+    // Send Telegram alert
+    sendPaymentAlert({
+      action: 'approved',
+      user: { name: subscription.user.name, email: subscription.user.email },
+      plan: subscription.plan,
+      amount: subscription.amount,
+      adminName: session.user.name || undefined,
+    }).catch(() => {});
     return NextResponse.json({ subscription });
   }
 
@@ -524,7 +541,22 @@ export async function PATCH(req: Request) {
     const subscription = await prisma.subscription.update({
       where: { id: subscriptionId },
       data: { paymentStatus: 'rejected' },
+      include: { user: { select: { id: true, name: true, email: true, company: true } } },
     });
+    // Log admin activity
+    await logActivity({
+      userId: session.user.id,
+      type: 'ADMIN_ACTION',
+      action: `결제 거절: ${subscription.plan} 플랜 - ${subscription.user.name || subscription.user.email}`,
+      target: subscriptionId,
+    });
+    // Send Telegram alert
+    sendPaymentAlert({
+      action: 'rejected',
+      user: { name: subscription.user.name, email: subscription.user.email },
+      plan: subscription.plan,
+      adminName: session.user.name || undefined,
+    }).catch(() => {});
     return NextResponse.json({ subscription });
   }
 
@@ -538,12 +570,28 @@ export async function PATCH(req: Request) {
         refundedAt: new Date(),
         refundReason: refundReason || '',
       },
+      include: { user: { select: { id: true, name: true, email: true, company: true } } },
     });
     // Downgrade user to FREE
     await prisma.user.update({
       where: { id: subscription.userId },
       data: { plan: 'FREE' },
     });
+    // Log admin activity
+    await logActivity({
+      userId: session.user.id,
+      type: 'ADMIN_ACTION',
+      action: `환불 처리: ${subscription.plan} 플랜 - ${subscription.user.name || subscription.user.email}`,
+      target: subscriptionId,
+    });
+    // Send Telegram alert
+    sendPaymentAlert({
+      action: 'refunded',
+      user: { name: subscription.user.name, email: subscription.user.email },
+      plan: subscription.plan,
+      adminName: session.user.name || undefined,
+      reason: refundReason || undefined,
+    }).catch(() => {});
     return NextResponse.json({ subscription });
   }
 

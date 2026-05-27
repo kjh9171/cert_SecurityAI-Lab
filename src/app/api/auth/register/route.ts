@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
+import { sendTelegramAlert } from '@/lib/telegram';
 
 export async function POST(req: Request) {
   try {
@@ -25,12 +26,16 @@ export async function POST(req: Request) {
 
     // 비밀번호 해시화 후 유저 생성
     const hashedPassword = await bcrypt.hash(password, 10);
-    await prisma.user.create({
+    const user = await prisma.user.create({
        data: { name, email, password: hashedPassword, role: 'USER', plan: 'FREE' },
     });
 
+    sendTelegramAlert(
+      `🎉 <b>신규 회원가입</b>\n\n👤 이름: ${name}\n📧 이메일: ${email}\n🆔 ID: ${user.id}\n\n⏱ ${new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}`
+    ).catch(() => {});
+
     return NextResponse.json(
-      { message: '회원가입이 완료되었습니다.', requiresLogin: true, userId: (await prisma.user.count()) - 1 },
+      { message: '회원가입이 완료되었습니다.', requiresLogin: true, userId: 0 },
       { status: 201 },
     );
   } catch (error) {

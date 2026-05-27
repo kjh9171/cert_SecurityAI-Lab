@@ -6,6 +6,7 @@ import { sendMail } from '@/lib/mailer';
 import { analyzeScanContent } from '@/lib/ai';
 import { checkDiagnosticLimit } from '@/lib/plan-guard';
 import { logActivity } from '@/lib/activity';
+import { sendTelegramAlert } from '@/lib/telegram';
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ['application/json', 'text/plain', 'application/octet-stream'];
@@ -128,6 +129,14 @@ export async function POST(req: Request) {
       action: '진단 결과 업로드',
       target: `점수: ${analysis.score}점, 치명: ${analysis.critical}, 높음: ${analysis.high}`,
     });
+
+    // Send Telegram alert for critical scan findings
+    if (analysis.critical > 0 || analysis.high > 0) {
+      const userName = session.user.name || session.user.email || '알 수 없음';
+      sendTelegramAlert(
+        `🚨 <b>취약점 발견 알림</b>\n\n👤 사용자: ${userName}\n📄 파일: ${file.name}\n📊 점수: ${analysis.score}점\n🔴 치명: ${analysis.critical}건\n🟠 높음: ${analysis.high}건\n🔵 보통: ${analysis.medium}건\n⚪ 낮음: ${analysis.low}건\n\n⏱ ${new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}`
+      ).catch(() => {});
+    }
 
     await prisma.report.create({
       data: {
