@@ -85,6 +85,18 @@ export async function POST(req: Request) {
       amount,
     });
 
+    // Create in-app notification for all admin users
+    const admins = await prisma.user.findMany({ where: { role: 'ADMIN' }, select: { id: true } });
+    for (const admin of admins) {
+      await createNotification({
+        userId: admin.id,
+        type: 'payment_success',
+        title: '💳 플랜 업그레이드 요청',
+        message: `${user.name || user.email}님이 ${plan === 'PRO' ? 'Pro' : 'Enterprise'} 플랜 업그레이드를 요청했습니다.`,
+        link: '/admin',
+      });
+    }
+
     return NextResponse.json({
       subscription,
       paypalUrl: paypalLinks[plan],

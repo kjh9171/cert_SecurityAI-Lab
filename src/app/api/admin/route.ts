@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { sendPaymentAlert } from '@/lib/telegram';
 import { logActivity } from '@/lib/activity';
+import { createNotification } from '@/lib/notifications';
 
 export async function GET(req: Request) {
   try {
@@ -517,6 +518,13 @@ export async function PATCH(req: Request) {
       where: { id: subscription.userId },
       data: { plan: subscription.plan as any },
     });
+    await createNotification({
+      userId: subscription.userId,
+      type: 'payment_success',
+      title: '🎉 플랜 업그레이드 승인',
+      message: `${subscription.plan === 'PRO' ? 'Pro' : 'Enterprise'} 플랜 업그레이드가 승인되었습니다. 모든 프리미엄 기능을 이용하세요.`,
+      link: '/dashboard',
+    });
     // Log admin activity
     await logActivity({
       userId: session.user.id,
@@ -542,6 +550,13 @@ export async function PATCH(req: Request) {
       where: { id: subscriptionId },
       data: { paymentStatus: 'rejected' },
       include: { user: { select: { id: true, name: true, email: true, company: true } } },
+    });
+    await createNotification({
+      userId: subscription.userId,
+      type: 'payment_success',
+      title: '❌ 플랜 업그레이드 거절',
+      message: `${subscription.plan === 'PRO' ? 'Pro' : 'Enterprise'} 플랜 업그레이드 요청이 거절되었습니다. 문의사항이 있으면 관리자에게 연락해주세요.`,
+      link: '/pricing',
     });
     // Log admin activity
     await logActivity({
