@@ -6,6 +6,7 @@ import { Badge } from '@/app/(app)/ui/Badge';
 import { ProgressBar } from '@/app/(app)/ui/ProgressBar';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Legend, LineChart, Line } from 'recharts';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 interface Manual {
   id: string;
@@ -39,6 +40,27 @@ interface ControlItem {
   requirement: string;
   keyChecks: string[];
 }
+
+// 검토 탭용 인터페이스
+interface ManualRecord {
+  id: string;
+  title: string;
+  domain: string | null;
+  area: string | null;
+  status: string;
+  version: string;
+  createdAt: string;
+  updatedAt: string;
+  user: { id: string; name: string | null; email: string | null; company: string | null };
+}
+
+// 검토 상태 스타일 매핑
+const REVIEW_STATUS_STYLES: Record<string, { label: string; color: string }> = {
+  draft: { label: '작성중', color: 'bg-slate-600' },
+  submitted: { label: '검토대기', color: 'bg-blue-500' },
+  published: { label: '승인', color: 'bg-green-500' },
+  archived: { label: '보관', color: 'bg-gray-500' },
+};
 
 const DOMAINS = [
   '관리체계 수립', '보안운영 관리', '접근통제 관리', '정보보호 교육',
@@ -164,7 +186,12 @@ export default function OperationManual() {
   const [editDomain, setEditDomain] = useState('');
   const [editArea, setEditArea] = useState('');
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'list' | 'control'>('dashboard');
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'list' | 'control' | 'review'>('dashboard');
+  // 검토 탭 전용 상태
+  const [reviewManuals, setReviewManuals] = useState<ManualRecord[]>([]);
+  const [reviewLoading, setReviewLoading] = useState(false);
+  const [reviewStatusFilter, setReviewStatusFilter] = useState('submitted');
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
   const [controlStatus, setControlStatus] = useState<Record<string, string>>({});
   const [controlItemIdMap, setControlItemIdMap] = useState<Record<string, string>>({});
@@ -185,6 +212,34 @@ export default function OperationManual() {
     loadControlStatus();
     loadYears();
   }, []);
+
+  // 검토 탭 진입 시 데이터 로드
+  useEffect(() => {
+    if (activeTab === 'review') {
+      loadReviewManuals();
+    }
+  }, [activeTab]);
+
+  // 운영명세서 검토 목록 불러오기
+  const loadReviewManuals = async () => {
+    setReviewLoading(true);
+    try {
+      const res = await fetch('/api/manual/review');
+      if (res.ok) {
+        const data = await res.json();
+        let filtered = data.manuals || [];
+        if (reviewStatusFilter) {
+          filtered = filtered.filter((m: ManualRecord) => m.status === reviewStatusFilter);
+        }
+        setReviewManuals(filtered);
+      } else if (res.status === 403) {
+        setReviewManuals([]);
+      }
+    } catch (error) {
+      console.error('[Review List Load Error]', error);
+    }
+    setReviewLoading(false);
+  };
 
   const loadManuals = async () => {
     setLoading(true);
@@ -868,6 +923,7 @@ export default function OperationManual() {
             <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'dashboard' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>대시보드</button>
             <button onClick={() => setActiveTab('list')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'list' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>명세서 목록</button>
             <button onClick={() => setActiveTab('control')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'control' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>통제항목 평가</button>
+            <button onClick={() => setActiveTab('review')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'review' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>운영명세서 검토</button>
           </div>
           {activeTab === 'list' && <Button variant="primary" onClick={handleNew}>+ 새 명세서</Button>}
         </div>
@@ -1300,6 +1356,86 @@ export default function OperationManual() {
             </Card>
           )}
         </>
+      )}
+
+      {/* ─── 운영명세서 검토 탭 ─── */}
+      {activeTab === 'review' && (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-bold text-text-primary">운영명세서 검토</h2>
+              <p className="text-xs text-text-secondary mt-1">정보보호책임자 권한으로 제출된 운영명세서를 검토합니다.</p>
+            </div>
+            <button
+              onClick={loadReviewManuals}
+              className="px-3 py-1.5 text-xs font-bold bg-[--accent-cyan]/10 text-[--accent-cyan] border border-[--accent-cyan]/30 rounded-lg hover:bg-[--accent-cyan]/20 transition"
+            >
+              새로고침
+            </button>
+          </div>
+
+          <Card>
+            {reviewLoading ? (
+              <div className="text-center py-8 text-slate-400">로딩 중...</div>
+            ) : reviewManuals.length === 0 ? (
+              <div className="text-center py-12">
+                <div className="text-4xl mb-4">📋</div>
+                <h3 className="text-lg font-medium text-text-primary mb-2">검토할 운영명세서가 없습니다</h3>
+                <p className="text-sm text-text-secondary">검토 대기 중인 운영명세서가 없습니다.</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-xs text-left">
+                  <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+                    <tr>
+                      <th className="px-3 py-2 text-slate-300">작성자</th>
+                      <th className="px-3 py-2 text-slate-300">회사</th>
+                      <th className="px-3 py-2 text-slate-300">제목</th>
+                      <th className="px-3 py-2 text-slate-300">도메인</th>
+                      <th className="px-3 py-2 text-slate-300">상태</th>
+                      <th className="px-3 py-2 text-slate-300">버전</th>
+                      <th className="px-3 py-2 text-slate-300">제출일</th>
+                      <th className="px-3 py-2 text-slate-300">액션</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {reviewManuals.map((m) => {
+                      const st = REVIEW_STATUS_STYLES[m.status] || { label: m.status, color: 'bg-gray-500' };
+                      return (
+                        <tr key={m.id} className="border-b border-slate-700 hover:bg-slate-800/50">
+                          <td className="px-3 py-2">
+                            <p className="font-medium text-white">{m.user.name || '-'}</p>
+                            <p className="text-[10px] text-slate-400">{m.user.email}</p>
+                          </td>
+                          <td className="px-3 py-2 text-slate-400">{m.user.company || '-'}</td>
+                          <td className="px-3 py-2 font-medium text-white">{m.title}</td>
+                          <td className="px-3 py-2 text-slate-400">{m.domain || '-'}</td>
+                          <td className="px-3 py-2">
+                            <span className={`inline-block w-2 h-2 rounded-full ${st.color} mr-1.5`} />
+                            <span className="text-slate-300">{st.label}</span>
+                          </td>
+                          <td className="px-3 py-2 text-slate-400">v{m.version}</td>
+                          <td className="px-3 py-2 text-slate-400">
+                            {new Date(m.createdAt).toLocaleDateString('ko-KR')}
+                          </td>
+                          <td className="px-3 py-2">
+                            <Button
+                              variant="outline"
+                              className="text-[10px] py-1 h-auto"
+                              onClick={() => router.push(`/manual/review/${m.id}`)}
+                            >
+                              검토하기
+                            </Button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+        </div>
       )}
     </div>
   );
