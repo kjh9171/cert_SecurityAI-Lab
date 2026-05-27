@@ -791,6 +791,23 @@ export default function Reports() {
           )}
         </Card>
 
+        {/* 총평 (Overall Assessment) */}
+        {isUnified && (reportData as any)?.overallAssessment && (
+          <Card>
+            <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">총평</h3>
+            <div className="p-4 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-slate-700/50 rounded-xl">
+              <p className="text-sm text-text-primary leading-relaxed whitespace-pre-wrap">
+                {(reportData as any)?.overallAssessment}
+              </p>
+            </div>
+            {(reportData as any)?.assessmentDate && (
+              <p className="text-[10px] text-text-secondary mt-3 text-right">
+                평가일: {(reportData as any)?.assessmentDate}
+              </p>
+            )}
+          </Card>
+        )}
+
         {/* 우선 조치 권고사항 (UnifiedReport: 실제 데이터 사용) */}
         <Card>
           <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">우선 조치 권고사항</h3>
