@@ -94,12 +94,35 @@ export async function GET(req: Request) {
         prisma.subscription.count({ where: { paymentStatus: 'completed' } }),
       ]);
 
-      const recentLogs = await prisma.activityLog.findMany({
-        where: { createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } },
-        orderBy: { createdAt: 'desc' },
-        take: 50,
-        include: { user: { select: { name: true, email: true } } },
-      });
+      const [recentLogs, recentNotifications, adminLogs] = await Promise.all([
+        /* 최근 30일 전체 활동 로그 */
+        prisma.activityLog.findMany({
+          where: { createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+          include: { user: { select: { id: true, name: true, email: true, role: true } } },
+        }),
+        /* 최근 30일 전체 알림 내역 */
+        prisma.notification.findMany({
+          where: { createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+          include: { user: { select: { id: true, name: true, email: true, role: true } } },
+        }),
+        /* 최근 30일 관리자 활동 로그 (ADMIN 사용자 + ADMIN_ACTION 타입) */
+        prisma.activityLog.findMany({
+          where: {
+            createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
+            OR: [
+              { type: 'ADMIN_ACTION' },
+              { user: { role: 'ADMIN' } },
+            ],
+          },
+          orderBy: { createdAt: 'desc' },
+          take: 50,
+          include: { user: { select: { id: true, name: true, email: true, role: true } } },
+        }),
+      ]);
 
       const mrr = proUsers * 95220 + enterpriseUsers * 688620;
 
@@ -121,6 +144,8 @@ export async function GET(req: Request) {
           totalSubscriptions,
           mrr,
           recentActivity: recentLogs,
+          recentNotifications,
+          adminActivities: adminLogs,
         },
       });
     }
