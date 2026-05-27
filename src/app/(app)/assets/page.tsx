@@ -276,10 +276,6 @@ export default function Assets() {
                       >
                         수정
                       </Button>
-                      <div className="flex items-center gap-1 px-3 py-1.5 text-xs bg-slate-100 text-slate-600 rounded border border-slate-200">
-                        🔒 삭제 불가
-                        <span className="text-[10px] text-slate-400">관리자 문의 필요</span>
-                      </div>
                     </div>
                   </div>
                 </Card>
