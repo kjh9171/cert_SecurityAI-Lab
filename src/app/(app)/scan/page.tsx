@@ -1299,88 +1299,14 @@ const handleDownloadScript = async (assetType: string) => {
             <Button variant="primary" onClick={() => handleDownloadScript(selectedAsset.type)}>
               📥 스크립트 다운로드
             </Button>
-              <Button variant="secondary" onClick={() => setStep(2)}>
+<Button variant="secondary" onClick={() => setStep(2)}>
                 결과 파일 업로드 →
               </Button>
             </div>
+          </Card>
+        )}
 
-            {/* 샘플 결과 파일 다운로드 */}
-            <div className="flex items-start gap-2 bg-emerald-900/20 border border-emerald-500/20 rounded-lg p-3 mb-4">
-              <span className="text-emerald-400 shrink-0 mt-0.5">🧪</span>
-              <div className="flex-1">
-                <p className="text-xs font-semibold text-emerald-300 mb-1">테스트용 샘플 결과 파일</p>
-                <p className="text-[10px] text-emerald-300/80 mb-2">실제 서버 진단 없이 샘플 데이터로 테스트하려면 아래 파일을 다운로드하여 업로드하세요.</p>
-                <a
-                  href={`/samples/sample-${selectedAsset.type.toLowerCase()}.json`}
-                  download
-                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg text-xs font-bold transition"
-                  onClick={(e) => {
-                    // 샘플 파일이 없을 경우 기본 샘플로 폴백
-                    const assetType = selectedAsset.type.toLowerCase();
-                    const samplePath = `/samples/sample-${assetType}.json`;
-                    e.currentTarget.href = samplePath;
-                  }}
-                >
-                  📥 샘플 JSON 다운로드 ({ASSET_TYPE_LABELS[selectedAsset.type] || selectedAsset.type})
-                </a>
-              </div>
-            </div>
-
-          {/* Script execution guide */}
-          <div className="bg-slate-800/80 border border-brand-accent/20 rounded-xl p-4 space-y-3">
-            <h4 className="text-xs font-bold text-brand-accent uppercase tracking-wider">📋 스크립트 실행 가이드</h4>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div className="bg-slate-900/60 border border-slate-700/50 rounded-lg p-3">
-                <span className="text-[10px] text-blue-400 font-bold uppercase">Step 1. 서버 전송</span>
-                <p className="text-[10px] text-text-secondary mt-1 mb-2">SCP로 스크립트를 대상 서버에 복사합니다.</p>
-                <div className="bg-gray-950 text-emerald-400 rounded p-2 font-mono text-[10px] break-all">
-                  scp {scriptInfoCache[selectedAsset.type]?.fileName || `${selectedAsset.type.toLowerCase()}_security_check.sh`} user@{selectedAsset.address}:/tmp/
-                </div>
-              </div>
-              <div className="bg-slate-900/60 border border-slate-700/50 rounded-lg p-3">
-                <span className="text-[10px] text-emerald-400 font-bold uppercase">Step 2. 실행 권한 부여</span>
-                <p className="text-[10px] text-text-secondary mt-1 mb-2">root 권한으로 실행 파일 권한을 설정합니다.</p>
-                <div className="bg-gray-950 text-emerald-400 rounded p-2 font-mono text-[10px]">
-                  ssh user@{selectedAsset.address} "sudo chmod +x /tmp/{scriptInfoCache[selectedAsset.type]?.fileName || `${selectedAsset.type.toLowerCase()}_security_check.sh`}"
-                </div>
-              </div>
-              <div className="bg-slate-900/60 border border-slate-700/50 rounded-lg p-3">
-                <span className="text-[10px] text-amber-400 font-bold uppercase">Step 3. 진단 실행</span>
-                <p className="text-[10px] text-text-secondary mt-1 mb-2">root 권한으로 스크립트를 실행합니다.</p>
-                <div className="bg-gray-950 text-emerald-400 rounded p-2 font-mono text-[10px]">
-                  ssh user@{selectedAsset.address} "sudo bash /tmp/{scriptInfoCache[selectedAsset.type]?.fileName || `${selectedAsset.type.toLowerCase()}_security_check.sh`}"
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-2 bg-blue-900/20 border border-blue-500/20 rounded-lg p-3 text-blue-300 text-[10px]">
-              <span className="text-blue-400 shrink-0 mt-0.5">ℹ️</span>
-              <div>
-                <p className="font-semibold mb-1">⚠️ 필수 주의사항</p>
-                <ul className="list-disc list-inside space-y-0.5 text-blue-300/80">
-                  <li>스크립트는 <strong>root 권한(sudo)</strong>으로 실행해야 모든 항목을 정확히 진단할 수 있습니다.</li>
-                  <li>실행 완료 후 <strong className="text-emerald-400">secuaudit_result.json</strong> 파일이 /tmp/ 디렉토리에 생성됩니다.</li>
-                  <li>생성된 결과 파일을 아래 "결과 파일 업로드" 단계에서 업로드해주세요.</li>
-                  <li>진단 시간은 서버 사양에 따라 1~5분 소요됩니다.</li>
-                </ul>
-              </div>
-            </div>
-
-            {scriptMeta && (
-              <div className="flex flex-wrap gap-4 text-[10px] text-text-secondary border-t border-slate-700/50 pt-3">
-                <span>버전: <strong className="text-text-primary">v{scriptMeta.version}</strong></span>
-                <span>SHA-256: <code className="text-emerald-400 font-mono">{scriptMeta.checksumSha256.slice(0, 16)}...<button
-                  onClick={() => { navigator.clipboard.writeText(scriptMeta.checksumSha256); }}
-                  className="text-brand-accent hover:underline ml-1"
-                >복사</button></code></span>
-                <span>크기: <strong className="text-text-primary">{(scriptMeta.fileSize / 1024).toFixed(1)}KB</strong></span>
-              </div>
-            )}
-          </div>
-        </Card>
-      )}
-
-      {/* Step 2: Upload result */}
+        {/* Step 2: Upload result */}
       {step === 2 && (
         <Card>
           <h3 className="text-lg font-medium mb-2 text-text-primary">진단 결과 파일 업로드</h3>
@@ -1534,8 +1460,8 @@ const handleDownloadScript = async (assetType: string) => {
               <Link href={`/diagnostics/${selectedScan.id}`}>
                 <Button variant="primary">📊 통합 진단 결과</Button>
               </Link>
-              <Link href={`/dashboard/evaluations/${selectedScan.id}`}>
-                <Button variant="outline">🔍 취약점 평가</Button>
+              <Link href="/reports">
+                <Button variant="outline">📄 통합 보고서</Button>
               </Link>
               <Link href="/reports">
                 <Button variant="outline">📄 보고서 보기</Button>
@@ -1633,7 +1559,7 @@ const handleDownloadScript = async (assetType: string) => {
                     {scan.status === 'analyzed' ? '분석완료' : '대기중'}
                   </Badge>
                 </Link>
-                <Link href={`/dashboard/evaluations/${scan.id}`} className="text-brand-accent text-xs hover:underline ml-2 shrink-0">평가</Link>
+                <Link href="/reports" className="text-brand-accent text-xs hover:underline ml-2 shrink-0">보고서</Link>
               </div>
             ))}
           </div>

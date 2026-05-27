@@ -37,7 +37,7 @@ const TYPE_COLORS: Record<string, { bg: string; text: string; border: string }> 
   NETWORK: { bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200' },
   DATABASE: { bg: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-200' },
   WEB: { bg: 'bg-purple-50', text: 'text-purple-700', border: 'border-purple-200' },
-  CLOUD: { bg: 'bg-cyan-50', text: 'text-cyan-700', border: 'border-cyan-200' },
+  CLOUD: { bg: 'bg-cyan-50', text: 'text-cyan-700', border: 'border-cyan-50' },
   ENDPOINT: { bg: 'bg-gray-50', text: 'text-gray-700', border: 'border-gray-200' },
 };
 
@@ -56,29 +56,26 @@ export default function Assets() {
 
   useEffect(() => { loadAssets(); }, []);
 
-    const loadAssets = async () => {
-      setLoading(true);
-      try {
-        const res = await fetch('/api/assets');
-        if (!res.ok) {
-          const error = await res.json().catch(() => ({ message: '자산 데이터를 불러올 수 없습니다.' }));
-          console.error('[Asset Load Error]', error);
-          // Show error state but don't crash
-          setAssets([]);
-        } else {
-          const data = await res.json();
-          setAssets(data.assets || []);
-        }
-      } catch (error) {
-        console.error('[Asset API Network Error]', error);
-        // Network error - show empty state
+  const loadAssets = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/assets');
+      if (!res.ok) {
+        const error = await res.json().catch(() => ({ message: '자산 데이터를 불러올 수 없습니다.' }));
+        console.error('[Asset Load Error]', error);
         setAssets([]);
-      } finally {
-        setLoading(false);
+      } else {
+        const data = await res.json();
+        setAssets(data.assets || []);
       }
-    };
+    } catch (error) {
+      console.error('[Asset API Network Error]', error);
+      setAssets([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  // Extract unique tags from all assets
   const getAllTags = (assets: Asset[]): string[] => {
     const tagsSet = new Set<string>();
     assets.forEach(asset => {
@@ -92,7 +89,6 @@ export default function Assets() {
     return Array.from(tagsSet).sort();
   };
 
-  // Filter assets by selected tag
   const filteredAssets = filterTag 
     ? assets.filter(asset => {
         if (!asset.tags) return false;
@@ -100,7 +96,6 @@ export default function Assets() {
       })
     : assets;
 
-  // Get tags for filtered assets
   const tags = getAllTags(filteredAssets);
 
   const isValidIp = (value: string): boolean => {
@@ -158,21 +153,21 @@ export default function Assets() {
     }
   };
 
-   const handleEdit = (asset: Asset) => {
-     setEditingAsset(asset);
-     setShowAdd(true);
-     setForm({
-       name: asset.name,
-       type: asset.type,
-       address: asset.address,
-       description: asset.description || '',
-       location: asset.location || '',
-       os: asset.os || '',
-       tags: asset.tags || '',
-       managerName: asset.managerName || '',
-       responsiblePerson: asset.responsiblePerson || '',
-     });
-   };
+  const handleEdit = (asset: Asset) => {
+    setEditingAsset(asset);
+    setShowAdd(true);
+    setForm({
+      name: asset.name,
+      type: asset.type,
+      address: asset.address,
+      description: asset.description || '',
+      location: asset.location || '',
+      os: asset.os || '',
+      tags: asset.tags || '',
+      managerName: asset.managerName || '',
+      responsiblePerson: asset.responsiblePerson || '',
+    });
+  };
 
   const handleDelete = async (id: string) => {
     if (!confirm('정말 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) return;
@@ -193,8 +188,8 @@ export default function Assets() {
     }
   };
 
-   return (
-     <div className="space-y-6 max-w-5xl mx-auto">
+  return (
+    <div className="space-y-6 max-w-5xl mx-auto">
       <div className="flex justify-between items-center border-b pb-4 border-gray-200">
         <div>
           <h1 className="text-2xl font-bold text-brand-primary">자산 관리</h1>
@@ -211,244 +206,247 @@ export default function Assets() {
           <p className="text-text-secondary">자산 목록을 불러오는 중입니다...</p>
         </div>
       ) : filteredAssets.length > 0 ? (
-          <>
-            {/* Tag Filter */}
-            <div className="mb-6 flex flex-wrap gap-2">
-              <span className="text-sm font-medium text-text-secondary">태그 필터:</span>
-              {tags.map((tag) => (
-                <button
-                  key={tag}
-                  onClick={() => setFilterTag(tag)}
-                  className={`px-3 py-1 text-xs rounded ${
-                    filterTag === tag
-                      ? 'bg-brand-accent text-white'
-                      : 'bg-slate-900/50 text-slate-300 hover:bg-slate-900/70'
-                  }`}
-                >
-                  #{tag}
-                </button>
-              ))}
+        <>
+          {/* Tag Filter */}
+          <div className="mb-6 flex flex-wrap gap-2">
+            <span className="text-sm font-medium text-text-secondary">태그 필터:</span>
+            {tags.map((tag) => (
               <button
-                onClick={() => setFilterTag('')}
-                className="px-3 py-1 text-xs rounded bg-slate-900/50 text-slate-300 hover:bg-slate-900/70"
+                key={tag}
+                onClick={() => setFilterTag(tag)}
+                className={`px-3 py-1 text-xs rounded ${
+                  filterTag === tag
+                    ? 'bg-brand-accent text-white'
+                    : 'bg-slate-900/50 text-slate-300 hover:bg-slate-900/70'
+                }`}
               >
-                전체 보기
+                #{tag}
+              </button>
+            ))}
+            <button
+              onClick={() => setFilterTag('')}
+              className="px-3 py-1 text-xs rounded bg-slate-900/50 text-slate-300 hover:bg-slate-900/70"
+            >
+              전체 보기
+            </button>
+          </div>
+
+          {/* Asset List */}
+          <div className="space-y-4">
+            {filteredAssets.map((asset) => {
+              const tc = TYPE_COLORS[asset.type] || TYPE_COLORS.SERVER;
+              return (
+                <Card key={asset.id} className="hover:shadow-md transition-shadow">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className={`p-3 rounded-xl border ${tc.bg} ${tc.text} ${tc.border}`}>
+                        <span className="text-lg">🖥️</span>
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-bold text-text-primary">{asset.name}</h3>
+                          <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase border ${tc.bg} ${tc.text} ${tc.border}`}>
+                            {TYPE_LABELS[asset.type] || asset.type}
+                          </span>
+                          <Badge level={asset.status === 'active' ? 'low' : 'neutral'}>
+                            {asset.status === 'active' ? '활성' : asset.status === 'inactive' ? '비활성' : '폐기'}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-text-secondary mt-0.5">
+                          {asset.os || 'OS 미등록'} • {asset.address}
+                          {asset.location && ` • ${asset.location}`}
+                        </p>
+                        {(asset.managerName || asset.responsiblePerson) && (
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            {asset.managerName && <span className="inline-flex items-center gap-0.5">👤 관리자: {asset.managerName}</span>}
+                            {asset.managerName && asset.responsiblePerson && <span className="mx-1">·</span>}
+                            {asset.responsiblePerson && <span className="inline-flex items-center gap-0.5">📋 책임자: {asset.responsiblePerson}</span>}
+                          </p>
+                        )}
+                        {asset.description && (
+                          <p className="text-xs text-text-secondary mt-1 line-clamp-1">{asset.description}</p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      <Button
+                        variant="outline"
+                        className="text-xs py-1.5 h-auto"
+                        onClick={() => handleEdit(asset)}
+                      >
+                        수정
+                      </Button>
+                      <div className="flex items-center gap-1 px-3 py-1.5 text-xs bg-slate-100 text-slate-600 rounded border border-slate-200">
+                        🔒 삭제 불가
+                        <span className="text-[10px] text-slate-400">관리자 문의 필요</span>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </>
+      ) : (
+        <Card className="text-center py-12">
+          <p className="text-text-secondary">등록된 자산이 없습니다. 위에 있는 '+ 자산 등록' 버튼을 클릭하여 첫 번째 자산을 추가해주세요.</p>
+        </Card>
+      )}
+
+      {showAdd && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg mx-4 p-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center mb-5">
+              <h2 className="text-lg font-bold text-white">
+                {editingAsset ? '자산 수정' : '새 자산 등록'}
+              </h2>
+              <button
+                onClick={() => { setShowAdd(false); setEditingAsset(null); setAddressError(''); }}
+                className="text-slate-400 hover:text-white transition-colors text-xl leading-none"
+              >
+                ✕
               </button>
             </div>
 
-             {/* Asset List */}
-             <div className="space-y-4">
-               {filteredAssets.map((asset) => {
-                 const tc = TYPE_COLORS[asset.type] || TYPE_COLORS.SERVER;
-                 return (
-                   <Card key={asset.id} className="hover:shadow-md transition-shadow">
-                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                       <div className="flex items-center gap-4">
-                         <div className={`p-3 rounded-xl border ${tc.bg} ${tc.text} ${tc.border}`}>
-                           <span className="text-lg">🖥️</span>
-                         </div>
-                         <div>
-                           <div className="flex items-center gap-2">
-                             <h3 className="font-bold text-text-primary">{asset.name}</h3>
-                             <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase border ${tc.bg} ${tc.text} ${tc.border}`}>
-                               {TYPE_LABELS[asset.type] || asset.type}
-                             </span>
-                             <Badge level={asset.status === 'active' ? 'low' : 'neutral'}>
-                               {asset.status === 'active' ? '활성' : asset.status === 'inactive' ? '비활성' : '폐기'}
-                             </Badge>
-                           </div>
-                           <p className="text-xs text-text-secondary mt-0.5">
-                             {asset.os || 'OS 미등록'} • {asset.address}
-                             {asset.location && ` • ${asset.location}`}
-                           </p>
-                           {(asset.managerName || asset.responsiblePerson) && (
-                             <p className="text-xs text-slate-500 mt-0.5">
-                               {asset.managerName && <span className="inline-flex items-center gap-0.5">👤 관리자: {asset.managerName}</span>}
-                               {asset.managerName && asset.responsiblePerson && <span className="mx-1">·</span>}
-                               {asset.responsiblePerson && <span className="inline-flex items-center gap-0.5">📋 책임자: {asset.responsiblePerson}</span>}
-                             </p>
-                           )}
-                           {asset.description && (
-                             <p className="text-xs text-text-secondary mt-1 line-clamp-1">{asset.description}</p>
-                           )}
-                         </div>
-                       </div>
-                       <div className="flex gap-2 shrink-0">
-                         <Button
-                           variant="outline"
-                           className="text-xs py-1.5 h-auto"
-                           onClick={() => handleEdit(asset)}
-                         >
-                           수정
-                         </Button>
-                         <Button variant="outline" className="text-xs py-1.5 h-auto text-gray-400 border-gray-300 cursor-not-allowed" disabled>
-                           삭제 (보호됨)
-                         </Button>
-                       </div>
-                     </div>
-                   </Card>
-                 );
-               })}
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-400 mb-1.5">자산명 *</label>
+                <input
+                  type="text"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
+                  placeholder="예：WebServer-01"
+                />
               </div>
-            </>
-          ) : (
-           <Card className="text-center py-12">
-             <p className="text-text-secondary">등록된 자산이 없습니다. 위에 있는 '+ 자산 등록' 버튼을 클릭하여 첫 번째 자산을 추가해주세요.</p>
-           </Card>
-         )}
 
-         {showAdd && (
-            <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg mx-4 p-6 max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between items-center mb-5">
-                <h2 className="text-lg font-bold text-white">
-                  {editingAsset ? '자산 수정' : '새 자산 등록'}
-                </h2>
-                <button
-                  onClick={() => { setShowAdd(false); setEditingAsset(null); setAddressError(''); }}
-                  className="text-slate-400 hover:text-white transition-colors text-xl leading-none"
+              <div>
+                <label className="block text-xs font-semibold text-slate-400 mb-1.5">유형 *</label>
+                <select
+                  value={form.type}
+                  onChange={(e) => setForm({ ...form, type: e.target.value })}
+                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                 >
-                  ✕
-                </button>
+                  {Object.entries(TYPE_LABELS).map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
               </div>
 
-              <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-400 mb-1.5">주소 (IP 또는 도메인) *</label>
+                <input
+                  type="text"
+                  value={form.address}
+                  onChange={(e) => {
+                    setForm({ ...form, address: e.target.value });
+                    setAddressError('');
+                  }}
+                  className={`w-full bg-slate-800 border rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent ${
+                    addressError ? 'border-red-500' : 'border-slate-700'
+                  }`}
+                  placeholder="예：192.168.1.100"
+                />
+                {addressError && (
+                  <p className="text-red-400 text-[10px] mt-1">{addressError}</p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">자산명 *</label>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">운영체제</label>
                   <input
                     type="text"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    value={form.os}
+                    onChange={(e) => setForm({ ...form, os: e.target.value })}
                     className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
-                    placeholder="예: WebServer-01"
+                    placeholder="예：Ubuntu 22.04"
                   />
                 </div>
-
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">유형 *</label>
-                  <select
-                    value={form.type}
-                    onChange={(e) => setForm({ ...form, type: e.target.value })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
-                  >
-                    {Object.entries(TYPE_LABELS).map(([value, label]) => (
-                      <option key={value} value={value}>{label}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">주소 (IP 또는 도메인) *</label>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">위치</label>
                   <input
                     type="text"
-                    value={form.address}
-                    onChange={(e) => {
-                      setForm({ ...form, address: e.target.value });
-                      setAddressError('');
-                    }}
-                    className={`w-full bg-slate-800 border rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent ${
-                      addressError ? 'border-red-500' : 'border-slate-700'
-                    }`}
-                    placeholder="예: 192.168.1.100"
-                  />
-                  {addressError && (
-                    <p className="text-red-400 text-[10px] mt-1">{addressError}</p>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1.5">운영체제</label>
-                    <input
-                      type="text"
-                      value={form.os}
-                      onChange={(e) => setForm({ ...form, os: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
-                      placeholder="예: Ubuntu 22.04"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1.5">위치</label>
-                    <input
-                      type="text"
-                      value={form.location}
-                      onChange={(e) => setForm({ ...form, location: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
-                      placeholder="예: AWS Seoul"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1.5">담당 관리자</label>
-                    <input
-                      type="text"
-                      value={form.managerName}
-                      onChange={(e) => setForm({ ...form, managerName: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
-                      placeholder="예: 김관리"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1.5">책임자</label>
-                    <input
-                      type="text"
-                      value={form.responsiblePerson}
-                      onChange={(e) => setForm({ ...form, responsiblePerson: e.target.value })}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
-                      placeholder="예: 최책임"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">설명</label>
-                  <textarea
-                    value={form.description}
-                    onChange={(e) => setForm({ ...form, description: e.target.value })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
-                    rows={2}
-                    placeholder="자산에 대한 설명을 입력하세요."
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">태그 (쉼표로 구분)</label>
-                  <input
-                    type="text"
-                    value={form.tags}
-                    onChange={(e) => setForm({ ...form, tags: e.target.value })}
+                    value={form.location}
+                    onChange={(e) => setForm({ ...form, location: e.target.value })}
                     className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
-                    placeholder="예: 운영,웹서버,프로덕션"
+                    placeholder="예：AWS Seoul"
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-800">
-                <button
-                  onClick={() => { setShowAdd(false); setEditingAsset(null); setAddressError(''); }}
-                  className="px-4 py-2 text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors"
-                >
-                  취소
-                </button>
-                <button
-                  onClick={handleSave}
-                  disabled={saving}
-                  className="px-5 py-2 text-sm font-semibold text-white bg-brand-accent hover:bg-brand-accent/80 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors shadow-md"
-                >
-                  {saving ? '저장 중...' : editingAsset ? '수정 완료' : '등록하기'}
-                </button>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">담당 관리자</label>
+                  <input
+                    type="text"
+                    value={form.managerName}
+                    onChange={(e) => setForm({ ...form, managerName: e.target.value })}
+                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
+                    placeholder="예：김관리"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">책임자</label>
+                  <input
+                    type="text"
+                    value={form.responsiblePerson}
+                    onChange={(e) => setForm({ ...form, responsiblePerson: e.target.value })}
+                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
+                    placeholder="예：최책임"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-400 mb-1.5">설명</label>
+                <textarea
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent resize-none"
+                  rows={2}
+                  placeholder="자산에 대한 설명을 입력하세요."
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-400 mb-1.5">태그 (쉼표로 구분)</label>
+                <input
+                  type="text"
+                  value={form.tags}
+                  onChange={(e) => setForm({ ...form, tags: e.target.value })}
+                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
+                  placeholder="예：운영，웹서버，프로덕션"
+                />
               </div>
             </div>
+
+            <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-800">
+              <button
+                onClick={() => { setShowAdd(false); setEditingAsset(null); setAddressError(''); }}
+                className="px-4 py-2 text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors"
+              >
+                취소
+              </button>
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className="px-5 py-2 text-sm font-semibold text-white bg-brand-accent hover:bg-brand-accent/80 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors shadow-md"
+              >
+                {saving ? '저장 중...' : editingAsset ? '수정 완료' : '등록하기'}
+              </button>
+            </div>
           </div>
-         )}
-       <PaywallModal
-         isOpen={showPaywall}
-         onClose={() => setShowPaywall(false)}
-         feature={paywallFeature}
-         title="자산 등록 제한"
-         description={`Free 플랜은 자산 1 개까지 등록 가능합니다. "${paywallFeature}" 기능을 이용하려면 Pro 플랜으로 업그레이드하세요.`}
-       />
-      </div>
-    );
-  }
+        </div>
+      )}
+
+      <PaywallModal
+        isOpen={showPaywall}
+        onClose={() => setShowPaywall(false)}
+        feature={paywallFeature}
+        title="자산 등록 제한"
+        description={`Free 플랜은 자산 1 개까지 등록 가능합니다. "${paywallFeature}" 기능을 이용하려면 Pro 플랜으로 업그레이드하세요.`}
+      />
+    </div>
+  );
+}

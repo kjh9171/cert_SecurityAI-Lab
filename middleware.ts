@@ -2,7 +2,7 @@ import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 
 // Custom middleware for resource restriction (e.g., asset deletion)
-function restrictDelete(req) {
+function restrictDelete(req: any) {
   const { pathname } = req.nextUrl;
   // Check if the request is a DELETE method targeting an asset management endpoint
   if (pathname.includes('/api/assets') && req.method === 'DELETE') {

@@ -1,4 +1,7 @@
-import { ParsedFinding } from './types'; // Assuming ParsedFinding type is available or defined nearby
+export interface ParsedFinding {
+  severity: 'High' | 'Medium' | 'Low';
+  findingId?: string;
+}
 
 /**
  * Calculates a composite security score (0-100) based on an array of parsed findings.
