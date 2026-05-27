@@ -104,7 +104,8 @@ export function NotificationBell() {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-[#0b1220] border border-slate-700 rounded-xl shadow-2xl z-50 overflow-hidden">
+        /* 알림 팝업 위치: absolute→fixed로 변경, 사이드바 밖으로 나가는 문제 해결 */
+        <div className="fixed right-4 top-16 w-80 max-w-[calc(100vw-2rem)] bg-[#0b1220] border border-slate-700 rounded-xl shadow-2xl z-50 overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800">
             <h3 className="text-sm font-bold text-white">알림</h3>
             {unreadCount > 0 && (

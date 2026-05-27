@@ -88,6 +88,20 @@ interface ComplianceItem {
   updatedAt: string;
 }
 
+// ============================================================
+// PageAccessOverrideRecord — 관리자 동적 페이지 접근 제어 레코드
+// ============================================================
+interface PageAccessOverrideRecord {
+  id: string;
+  userId: string;
+  pagePath: string;
+  access: string;
+  reason: string | null;
+  expiresAt: string | null;
+  createdAt: string;
+  user: { id: string; name: string | null; email: string | null; plan: string };
+}
+
 interface SubscriptionRecord {
   id: string;
   userId: string;
@@ -169,6 +183,7 @@ const TABS = [
   { id: 'manuals', label: '운영명세서' },
   { id: 'isms-review', label: 'ISMS 검토' },
   { id: 'assets', label: '자산 관리' },
+  { id: 'page-access', label: '페이지 접근 제어' },
 ];
 
 export default function AdminPage() {
@@ -245,9 +260,19 @@ export default function AdminPage() {
   const [refundReason, setRefundReason] = useState('');
   const [showRefundModal, setShowRefundModal] = useState(false);
   const [refundSubId, setRefundSubId] = useState<string>('');
+  // 페이지 접근 오버라이드 상태
+  const [pageAccessOverrides, setPageAccessOverrides] = useState<PageAccessOverrideRecord[]>([]);
+  const [showPageAccessForm, setShowPageAccessForm] = useState(false);
+  const [paUsers, setPaUsers] = useState<{ id: string; name: string | null; email: string | null; plan: string }[]>([]);
+  const [paFormUserId, setPaFormUserId] = useState('');
+  const [paFormPagePath, setPaFormPagePath] = useState('/reports');
+  const [paFormAccess, setPaFormAccess] = useState<'ALLOW' | 'DENY'>('ALLOW');
+  const [paFormReason, setPaFormReason] = useState('');
+  const [paFormExpiresAt, setPaFormExpiresAt] = useState('');
   const [overviewData, setOverviewData] = useState<any>(null);
   const [complianceStats, setComplianceStats] = useState<any[]>([]);
   const [scanStats, setScanStats] = useState<any>(null);
+  const [activitySubTab, setActivitySubTab] = useState('all');
 
   useEffect(() => {
     loadData();
@@ -256,6 +281,29 @@ export default function AdminPage() {
 
   const loadData = async () => {
     setLoading(true);
+
+    // ============================================================
+    // 페이지 접근 제어 탭은 별도 API로 데이터 로드
+    // ============================================================
+    if (activeTab === 'page-access') {
+      try {
+        const [overridesRes, usersRes] = await Promise.all([
+          fetch('/api/admin/page-access'),
+          fetch('/api/admin?tab=users'),
+        ]);
+        if (overridesRes.ok) {
+          const data = await overridesRes.json();
+          setPageAccessOverrides(data.overrides || []);
+        }
+        if (usersRes.ok) {
+          const data = await usersRes.json();
+          setPaUsers((data.users || []).map((u: any) => ({ id: u.id, name: u.name, email: u.email, plan: u.plan })));
+        }
+      } catch { /* ignore */ }
+      setLoading(false);
+      return;
+    }
+
     try {
       const res = await fetch(`/api/admin?tab=${activeTab}`);
       if (res.ok) {
@@ -739,6 +787,72 @@ export default function AdminPage() {
     } catch { /* ignore */ }
   };
 
+  // ============================================================
+  // 페이지 접근 오버라이드 핸들러
+  // ============================================================
+
+  /**
+   * 새 페이지 접근 오버라이드 저장
+   */
+  const handleCreatePageAccessOverride = async () => {
+    if (!paFormUserId || !paFormPagePath) {
+      alert('사용자와 페이지를 선택해주세요.');
+      return;
+    }
+    try {
+      const res = await fetch('/api/admin/page-access', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: paFormUserId,
+          pagePath: paFormPagePath,
+          access: paFormAccess,
+          reason: paFormReason || null,
+          expiresAt: paFormExpiresAt ? new Date(paFormExpiresAt).toISOString() : null,
+        }),
+      });
+      if (res.ok) {
+        setShowPageAccessForm(false);
+        setPaFormUserId('');
+        setPaFormPagePath('/reports');
+        setPaFormAccess('ALLOW');
+        setPaFormReason('');
+        setPaFormExpiresAt('');
+        loadPageAccessOverrides();
+      } else {
+        const err = await res.json();
+        alert(err.message || '저장에 실패했습니다.');
+      }
+    } catch (error) {
+      console.error('[PageAccess Create Error]', error);
+      alert('오류가 발생했습니다.');
+    }
+  };
+
+  /**
+   * 오버라이드 목록 다시 불러오기
+   */
+  const loadPageAccessOverrides = async () => {
+    try {
+      const res = await fetch('/api/admin/page-access');
+      if (res.ok) {
+        const data = await res.json();
+        setPageAccessOverrides(data.overrides || []);
+      }
+    } catch { /* ignore */ }
+  };
+
+  /**
+   * 오버라이드 삭제
+   */
+  const handleDeletePageAccessOverride = async (id: string) => {
+    if (!confirm('정말 이 접근 제어 설정을 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/admin/page-access?id=${id}`, { method: 'DELETE' });
+      if (res.ok) loadPageAccessOverrides();
+    } catch { /* ignore */ }
+  };
+
   if (loading) return <div className="flex items-center justify-center h-64"><p className="text-slate-400">로딩 중...</p></div>;
 
   return (
@@ -777,6 +891,7 @@ export default function AdminPage() {
         <div className="space-y-6">
           {overviewData ? (
             <>
+              {/* 상단 통계 카드 */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <Card className="text-center p-4">
                   <p className="text-[10px] text-slate-400 mb-1">전체 사용자</p>
@@ -816,37 +931,155 @@ export default function AdminPage() {
                 </Card>
               </div>
 
-              {/* Recent Activity */}
+              {/* 최근 활동 내역 서브 탭 */}
               <Card>
-                <h3 className="text-sm font-bold mb-4 text-slate-300">최근 활동 (30일)</h3>
-                {overviewData.recentActivity && overviewData.recentActivity.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="min-w-full text-xs text-left">
-                      <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
-                        <tr>
-                          <th className="px-3 py-2">사용자</th>
-                          <th className="px-3 py-2">유형</th>
-                          <th className="px-3 py-2">대상</th>
-                          <th className="px-3 py-2">일시</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {overviewData.recentActivity.slice(0, 20).map((log: any, idx: number) => (
-                          <tr key={idx} className="border-b border-slate-700 hover:bg-slate-800/50 text-white">
-                            <td className="px-3 py-2 text-slate-300">{log.user?.name || log.user?.email || '-'}</td>
-                            <td className="px-3 py-2">
-                              <Badge level={log.type === 'LOGIN' ? 'low' : log.type === 'GAP_UPDATE' ? 'medium' : log.type === 'SCAN_UPLOAD' ? 'high' : 'neutral'}>{log.type}</Badge>
-                            </td>
-                            <td className="px-3 py-2 text-slate-400">{log.action || '-'}</td>
-                            <td className="px-3 py-2 text-slate-500">{new Date(log.createdAt).toLocaleString('ko-KR')}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                <h3 className="text-sm font-bold mb-3 text-slate-300">최근 활동 내역 (30일)</h3>
+                <>
+                  <div className="flex gap-1 mb-4 border-b border-slate-700 pb-2">
+                    {[
+                      { id: 'all', label: '전체 활동', count: (overviewData.recentActivity || []).length },
+                      { id: 'notifications', label: '알림 내역', count: (overviewData.recentNotifications || []).length },
+                      { id: 'admin', label: '관리자 활동', count: (overviewData.adminActivities || []).length },
+                    ].map((sub) => (
+                      <button
+                        key={sub.id}
+                        onClick={() => setActivitySubTab(sub.id)}
+                        className={`px-3 py-1.5 rounded text-[11px] font-bold transition flex-shrink-0 ${activitySubTab === sub.id ? 'bg-cyan-500/20 text-cyan-300 border-b-2 border-cyan-400' : 'text-slate-400 hover:text-slate-200'}`}
+                      >
+                        {sub.label} ({sub.count})
+                      </button>
+                    ))}
                   </div>
-                ) : (
-                  <p className="text-sm text-slate-500 text-center py-4">최근 활동이 없습니다.</p>
-                )}
+
+                      {activitySubTab === 'all' && (
+                        overviewData.recentActivity && overviewData.recentActivity.length > 0 ? (
+                          <div className="overflow-x-auto">
+                            <table className="min-w-full text-xs text-left">
+                              <thead className="text-[10px] text-slate-400 uppercase bg-slate-800/50 border-b border-slate-700">
+                                <tr>
+                                  <th className="px-3 py-2">사용자</th>
+                                  <th className="px-3 py-2">권한</th>
+                                  <th className="px-3 py-2">유형</th>
+                                  <th className="px-3 py-2">내용</th>
+                                  <th className="px-3 py-2">대상</th>
+                                  <th className="px-3 py-2">IP</th>
+                                  <th className="px-3 py-2">일시</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {overviewData.recentActivity.slice(0, 30).map((log: any, idx: number) => (
+                                  <tr key={idx} className="border-b border-slate-700/50 hover:bg-slate-800/30 text-white">
+                                    <td className="px-3 py-2 text-slate-300 whitespace-nowrap">{log.user?.name || log.user?.email || '-'}</td>
+                                    <td className="px-3 py-2">
+                                      {log.user?.role === 'ADMIN' ? (
+                                        <span className="text-[10px] bg-red-500/20 text-red-400 px-1.5 py-0.5 rounded">ADMIN</span>
+                                      ) : (
+                                        <span className="text-[10px] bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded">USER</span>
+                                      )}
+                                    </td>
+                                    <td className="px-3 py-2">
+                                      <Badge level={log.type === 'LOGIN' ? 'low' : log.type === 'ADMIN_ACTION' ? 'high' : log.type === 'GAP_UPDATE' ? 'medium' : log.type === 'SCAN_UPLOAD' ? 'high' : 'neutral'}>{log.type}</Badge>
+                                    </td>
+                                    <td className="px-3 py-2 text-slate-400 max-w-[200px] truncate" title={log.action || ''}>{log.action || '-'}</td>
+                                    <td className="px-3 py-2 text-slate-500 max-w-[120px] truncate" title={log.target || ''}>{log.target || '-'}</td>
+                                    <td className="px-3 py-2 text-slate-600 text-[10px] font-mono">{log.ip || '-'}</td>
+                                    <td className="px-3 py-2 text-slate-500 whitespace-nowrap">{new Date(log.createdAt).toLocaleString('ko-KR')}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-slate-500 text-center py-4">최근 활동이 없습니다.</p>
+                        )
+                      )}
+
+                      {activitySubTab === 'notifications' && (
+                        overviewData.recentNotifications && overviewData.recentNotifications.length > 0 ? (
+                          <div className="overflow-x-auto">
+                            <table className="min-w-full text-xs text-left">
+                              <thead className="text-[10px] text-slate-400 uppercase bg-slate-800/50 border-b border-slate-700">
+                                <tr>
+                                  <th className="px-3 py-2">수신자</th>
+                                  <th className="px-3 py-2">권한</th>
+                                  <th className="px-3 py-2">유형</th>
+                                  <th className="px-3 py-2">제목</th>
+                                  <th className="px-3 py-2">메시지</th>
+                                  <th className="px-3 py-2">읽음</th>
+                                  <th className="px-3 py-2">일시</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {overviewData.recentNotifications.slice(0, 30).map((n: any, idx: number) => (
+                                  <tr key={idx} className="border-b border-slate-700/50 hover:bg-slate-800/30 text-white">
+                                    <td className="px-3 py-2 text-slate-300 whitespace-nowrap">{n.user?.name || n.user?.email || '-'}</td>
+                                    <td className="px-3 py-2">
+                                      {n.user?.role === 'ADMIN' ? (
+                                        <span className="text-[10px] bg-red-500/20 text-red-400 px-1.5 py-0.5 rounded">ADMIN</span>
+                                      ) : (
+                                        <span className="text-[10px] bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded">USER</span>
+                                      )}
+                                    </td>
+                                    <td className="px-3 py-2">
+                                      <Badge level={n.type === 'upgrade_request' || n.type === 'payment_complete_admin' ? 'high' : n.type === 'PAYMENT' ? 'medium' : 'neutral'}>{n.type}</Badge>
+                                    </td>
+                                    <td className="px-3 py-2 text-slate-200 max-w-[150px] truncate font-medium" title={n.title || ''}>{n.title || '-'}</td>
+                                    <td className="px-3 py-2 text-slate-400 max-w-[250px] truncate" title={n.message || ''}>{n.message || '-'}</td>
+                                    <td className="px-3 py-2">
+                                      {n.isRead ? (
+                                        <span className="text-[10px] text-green-400">읽음</span>
+                                      ) : (
+                                        <span className="text-[10px] text-amber-400 font-bold">안읽음</span>
+                                      )}
+                                    </td>
+                                    <td className="px-3 py-2 text-slate-500 whitespace-nowrap">{new Date(n.createdAt).toLocaleString('ko-KR')}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-slate-500 text-center py-4">알림 내역이 없습니다.</p>
+                        )
+                      )}
+
+                      {activitySubTab === 'admin' && (
+                        overviewData.adminActivities && overviewData.adminActivities.length > 0 ? (
+                          <div className="overflow-x-auto">
+                            <table className="min-w-full text-xs text-left">
+                              <thead className="text-[10px] text-slate-400 uppercase bg-slate-800/50 border-b border-slate-700">
+                                <tr>
+                                  <th className="px-3 py-2">관리자</th>
+                                  <th className="px-3 py-2">유형</th>
+                                  <th className="px-3 py-2">내용</th>
+                                  <th className="px-3 py-2">대상</th>
+                                  <th className="px-3 py-2">IP</th>
+                                  <th className="px-3 py-2">User-Agent</th>
+                                  <th className="px-3 py-2">일시</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {overviewData.adminActivities.slice(0, 30).map((log: any, idx: number) => (
+                                  <tr key={idx} className="border-b border-slate-700/50 hover:bg-slate-800/30 text-white">
+                                    <td className="px-3 py-2 text-red-300 whitespace-nowrap font-medium">{log.user?.name || log.user?.email || '-'}</td>
+                                    <td className="px-3 py-2">
+                                      <Badge level={log.type === 'ADMIN_ACTION' ? 'high' : log.type === 'LOGIN' ? 'low' : 'medium'}>{log.type}</Badge>
+                                    </td>
+                                    <td className="px-3 py-2 text-slate-200 max-w-[200px] truncate" title={log.action || ''}>{log.action || '-'}</td>
+                                    <td className="px-3 py-2 text-slate-400 max-w-[120px] truncate" title={log.target || ''}>{log.target || '-'}</td>
+                                    <td className="px-3 py-2 text-slate-500 text-[10px] font-mono">{log.ip || '-'}</td>
+                                    <td className="px-3 py-2 text-slate-600 max-w-[150px] truncate text-[10px]" title={log.userAgent || ''}>{log.userAgent || '-'}</td>
+                                    <td className="px-3 py-2 text-slate-500 whitespace-nowrap">{new Date(log.createdAt).toLocaleString('ko-KR')}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-slate-500 text-center py-4">관리자 활동 내역이 없습니다.</p>
+                        )
+                      )}
+                  </>
               </Card>
             </>
           ) : (
@@ -2190,6 +2423,198 @@ export default function AdminPage() {
             {assets.length === 0 && <div className="text-center py-8 text-slate-500">등록된 자산이 없습니다.</div>}
           </div>
         </Card>
+      )}
+
+      {/* ============================================================ */}
+      {/* 페이지 접근 제어 — 관리자 동적 페이지 권한 오버라이드 */}
+      {/* ============================================================ */}
+      {activeTab === 'page-access' && (
+        <div className="space-y-4">
+          <Card>
+            {/* 헤더: 타이틀 + 추가 버튼 */}
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-bold text-slate-300">페이지 접근 오버라이드 관리</h3>
+              <Button variant="primary" className="text-xs py-1 h-auto"
+                onClick={() => setShowPageAccessForm(!showPageAccessForm)}
+              >
+                {showPageAccessForm ? '취소' : '+ 오버라이드 추가'}
+              </Button>
+            </div>
+
+            {/* ============================================================ */}
+            {/* 새 오버라이드 등록 폼 */}
+            {/* ============================================================ */}
+            {showPageAccessForm && (
+              <div className="mb-4 p-4 bg-slate-800/50 border border-slate-600 rounded-lg space-y-3">
+                <h4 className="text-xs font-bold text-white">새 페이지 접근 오버라이드</h4>
+
+                {/* 대상 사용자 선택 */}
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-1">대상 사용자 *</label>
+                  <select
+                    value={paFormUserId}
+                    onChange={(e) => setPaFormUserId(e.target.value)}
+                    className="w-full bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white"
+                  >
+                    <option value="">사용자 선택</option>
+                    {paUsers.map((u) => (
+                      <option key={u.id} value={u.id}>
+                        {u.name || u.email} (플랜: {u.plan})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* 대상 페이지 경로 선택 */}
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-1">대상 페이지 *</label>
+                  <select
+                    value={paFormPagePath}
+                    onChange={(e) => setPaFormPagePath(e.target.value)}
+                    className="w-full bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white"
+                  >
+                    <option value="/reports">📋 보고서 서비스 (/reports)</option>
+                    <option value="/gap">📊 ISMS-P Gap 분석 (/gap)</option>
+                    <option value="/manual">📑 운영명세서 관리 (/manual)</option>
+                    <option value="/consulting">💬 전문가 컨설팅 (/consulting)</option>
+                  </select>
+                </div>
+
+                {/* 접근 권한 (허용/차단) */}
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-1">접근 권한 *</label>
+                  <select
+                    value={paFormAccess}
+                    onChange={(e) => setPaFormAccess(e.target.value as 'ALLOW' | 'DENY')}
+                    className="w-full bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white"
+                  >
+                    <option value="ALLOW">✅ 허용 (ALLOW) — 플랜과 무관하게 접근 허용</option>
+                    <option value="DENY">🚫 차단 (DENY) — 플랜과 무관하게 접근 차단</option>
+                  </select>
+                </div>
+
+                {/* 설정 사유 */}
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-1">사유 (선택)</label>
+                  <input
+                    type="text"
+                    value={paFormReason}
+                    onChange={(e) => setPaFormReason(e.target.value)}
+                    className="w-full bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white"
+                    placeholder="예: 1일간 체험 허용, 정책 위반으로 차단"
+                  />
+                </div>
+
+                {/* 만료 일시 */}
+                <div>
+                  <label className="text-[10px] text-slate-400 block mb-1">만료일시 (선택, 비우면 영구 적용)</label>
+                  <input
+                    type="datetime-local"
+                    value={paFormExpiresAt}
+                    onChange={(e) => setPaFormExpiresAt(e.target.value)}
+                    className="w-full bg-slate-900 border border-slate-600 rounded px-3 py-2 text-xs text-white"
+                  />
+                </div>
+
+                {/* 저장/취소 버튼 */}
+                <div className="flex gap-2 pt-2">
+                  <Button variant="primary" className="text-xs py-2" onClick={handleCreatePageAccessOverride}>
+                    저장
+                  </Button>
+                  <Button variant="outline" className="text-xs py-2" onClick={() => {
+                    setShowPageAccessForm(false);
+                    setPaFormUserId('');
+                    setPaFormPagePath('/reports');
+                    setPaFormAccess('ALLOW');
+                    setPaFormReason('');
+                    setPaFormExpiresAt('');
+                  }}>
+                    취소
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* ============================================================ */}
+            {/* 오버라이드 목록 테이블 */}
+            {/* ============================================================ */}
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-xs text-left">
+                <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+                  <tr>
+                    <th className="px-3 py-2">사용자</th>
+                    <th className="px-3 py-2">플랜</th>
+                    <th className="px-3 py-2">페이지</th>
+                    <th className="px-3 py-2">권한</th>
+                    <th className="px-3 py-2">사유</th>
+                    <th className="px-3 py-2">만료일</th>
+                    <th className="px-3 py-2">생성일</th>
+                    <th className="px-3 py-2">관리</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageAccessOverrides.map((override) => {
+                    const isExpired = override.expiresAt && new Date(override.expiresAt) < new Date();
+                    return (
+                      <tr key={override.id} className="border-b border-slate-700 hover:bg-slate-800/50 text-white">
+                        <td className="px-3 py-2 font-medium">{override.user.name || override.user.email}</td>
+                        <td className="px-3 py-2">
+                          <Badge level={
+                            override.user.plan === 'ENTERPRISE' ? 'high' :
+                            override.user.plan === 'PRO' ? 'medium' : 'low'
+                          }>{override.user.plan}</Badge>
+                        </td>
+                        <td className="px-3 py-2 font-mono text-[10px] text-cyan-400">{override.pagePath}</td>
+                        <td className="px-3 py-2">
+                          {override.access === 'ALLOW' ? (
+                            <span className="bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded text-[10px] font-bold">✅ 허용</span>
+                          ) : (
+                            <span className="bg-red-500/20 text-red-300 px-2 py-0.5 rounded text-[10px] font-bold">🚫 차단</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-2 text-slate-400 max-w-[150px] truncate">{override.reason || '-'}</td>
+                        <td className="px-3 py-2">
+                          {override.expiresAt ? (
+                            <span className={isExpired ? 'text-red-400' : 'text-amber-400'}>
+                              {isExpired ? '만료됨' : new Date(override.expiresAt).toLocaleDateString('ko-KR')}
+                            </span>
+                          ) : (
+                            <span className="text-slate-500">영구</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-2 text-slate-400">{new Date(override.createdAt).toLocaleDateString('ko-KR')}</td>
+                        <td className="px-3 py-2">
+                          <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700"
+                            onClick={() => handleDeletePageAccessOverride(override.id)}>
+                            삭제
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              {pageAccessOverrides.length === 0 && (
+                <div className="text-center py-8 text-slate-500">
+                  등록된 페이지 접근 오버라이드가 없습니다.
+                </div>
+              )}
+            </div>
+          </Card>
+
+          {/* ============================================================ */}
+          {/* 사용 방법 안내 카드 */}
+          {/* ============================================================ */}
+          <Card className="p-4">
+            <h4 className="text-xs font-bold text-cyan-400 mb-2">💡 페이지 접근 오버라이드 사용 방법</h4>
+            <ul className="text-[10px] text-slate-400 space-y-1 list-disc list-inside">
+              <li>사용자의 플랜과 관계없이 <strong className="text-white">특정 페이지 접근을 허용</strong>하거나 <strong className="text-white">차단</strong>할 수 있습니다.</li>
+              <li>예: Free 사용자에게 보고서 페이지를 1일간 체험 허용, 또는 Enterprise 사용자의 특정 페이지 차단</li>
+              <li>만료일시를 설정하면 해당 시간 이후 자동으로 오버라이드가 해제됩니다.</li>
+              <li>오버라이드는 기본 플랜 정책보다 <strong className="text-amber-400">항상 우선 적용</strong>됩니다.</li>
+            </ul>
+          </Card>
+        </div>
       )}
     </div>
   );
