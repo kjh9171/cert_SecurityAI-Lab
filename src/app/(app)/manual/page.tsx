@@ -921,7 +921,7 @@ export default function OperationManual() {
         <div className="flex gap-2">
           <div className="flex bg-[--bg-elevated] p-1 rounded-xl">
             <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'dashboard' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>대시보드</button>
-            <button onClick={() => setActiveTab('list')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'list' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>명세서 목록</button>
+            <button onClick={() => setActiveTab('list')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'list' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>운영명세서 현황</button>
             <button onClick={() => setActiveTab('control')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'control' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>통제항목 평가</button>
             <button onClick={() => setActiveTab('review')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'review' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>운영명세서 검토</button>
           </div>
@@ -1326,21 +1326,43 @@ export default function OperationManual() {
                         )}
                       </div>
                       <div className="flex gap-2 shrink-0 ml-4">
-                        {m.status === 'draft' && (
-                          <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-blue] border-[--accent-blue]/30 hover:bg-[--accent-blue]/10" onClick={async () => {
-                            await fetch('/api/manual', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: m.id, status: 'submitted' }) });
-                            loadManuals();
-                          }}>검토 요청</Button>
-                        )}
-                        {(m.status === 'draft' || m.status === 'rejected') && (
-                          <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={() => handleEdit(m)}>수정</Button>
-                        )}
-                        {(m.status === 'published' || m.status === 'submitted') && (
-                          <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={() => handleEdit(m)}>보기</Button>
-                        )}
-                        {m.status === 'draft' && (
-                          <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-red] border-[--accent-red]/30 hover:bg-[--accent-red]/10" onClick={() => handleDelete(m.id)}>삭제</Button>
-                        )}
+{m.status === 'draft' && (
+          <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-blue] border-[--accent-blue]/30 hover:bg-[--accent-blue]/10" onClick={async () => {
+            await fetch('/api/manual', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: m.id, status: 'submitted' }) });
+            loadManuals();
+          }}>검토 요청</Button>
+        )}
+        {(m.status === 'draft' || m.status === 'rejected') && (
+          <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={() => handleEdit(m)}>수정</Button>
+        )}
+        {(m.status === 'published' || m.status === 'submitted') && (
+          <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={() => handleEdit(m)}>보기</Button>
+        )}
+        {m.status === 'draft' && (
+          <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-red] border-[--accent-red]/30 hover:bg-[--accent-red]/10" onClick={() => handleDelete(m.id)}>삭제</Button>
+        )}
+        {m.status === 'submitted' && (
+          <>
+            <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-blue] border-[--accent-blue]/30 hover:bg-[--accent-blue]/10" onClick={async () => {
+              await fetch('/api/manual/review', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: m.id, status: 'published', adminComment: '' })
+              });
+              loadManuals();
+            }}>승인</Button>
+            <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-red] border-[--accent-red]/30 hover:bg-[--accent-red]/10" onClick={() => {
+              const reason = window.prompt('반려 사유를 입력해주세요.');
+              if (reason) {
+                fetch('/api/manual/review', {
+                  method: 'PATCH',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ id: m.id, status: 'draft', adminComment: reason })
+                }).then(() => loadManuals());
+              }
+            }}>반려</Button>
+          </>
+        )}
                       </div>
                     </div>
                   </Card>

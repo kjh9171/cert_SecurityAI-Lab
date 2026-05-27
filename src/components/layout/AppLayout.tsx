@@ -52,9 +52,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const canReview = session?.user?.role === 'ADMIN' || session?.user?.canInitiateIsmsReview === true;
   const navItems = session?.user?.role === 'ADMIN'
-    ? [...navigation, { name: '검토항목', href: '/manual/review', icon: '📋' }, { name: '관리자', href: '/admin', icon: '⚙️' }]
+    ? [...navigation, { name: '관리자', href: '/admin', icon: '⚙️' }]
     : canReview
-      ? [...navigation, { name: '검토항목', href: '/manual/review', icon: '📋' }]
+      ? [...navigation]
       : navigation;
 
   const openProfileModal = async () => {
