@@ -1,7 +1,28 @@
+'use client';
+
 import Link from 'next/link';
+import { useSession, signOut } from 'next-auth/react';
 import { Button } from '@/components/ui/Button';
 
 export function Navbar() {
+  const { data: session } = useSession();
+  const user = session?.user;
+  const isAuthenticated = !!user;
+
+  const planLabel =
+    user?.plan === 'ENTERPRISE'
+      ? 'Enterprise'
+      : user?.plan === 'PRO'
+        ? 'Pro'
+        : 'Free';
+
+  const planBadgeColor =
+    user?.plan === 'ENTERPRISE'
+      ? 'bg-purple-500/20 text-purple-400 border-purple-500/30'
+      : user?.plan === 'PRO'
+        ? 'bg-brand-accent/10 text-brand-accent border-brand-accent/20'
+        : 'bg-slate-500/20 text-slate-400 border-slate-500/30';
+
   return (
     <nav className="bg-[#060D1C] border-b border-white/[0.06]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -23,12 +44,41 @@ export function Navbar() {
             <Link href="/contact" className="text-xs text-slate-400 hover:text-white transition hidden sm:block mr-2">
               문의
             </Link>
-            <Link href="/auth/login">
-              <Button variant="outline" className="text-xs py-2 px-4 h-auto">로그인</Button>
-            </Link>
-            <Link href="/auth/register">
-              <Button variant="primary" className="text-xs py-2 px-4 h-auto">무료 시작하기</Button>
-            </Link>
+
+            {isAuthenticated ? (
+              <>
+                <div className="hidden sm:flex items-center gap-2 mr-1">
+                  <span className="text-xs text-slate-400">{user?.name || user?.email}</span>
+                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${planBadgeColor}`}>
+                    {planLabel}
+                  </span>
+                </div>
+                <Link href="/dashboard">
+                  <Button variant="outline" className="text-xs py-2 px-4 h-auto">
+                    대시보드
+                  </Button>
+                </Link>
+                <button
+                  onClick={() => signOut({ callbackUrl: '/' })}
+                  className="text-xs text-slate-400 hover:text-white transition px-2"
+                >
+                  로그아웃
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/auth/login">
+                  <Button variant="outline" className="text-xs py-2 px-4 h-auto">
+                    로그인
+                  </Button>
+                </Link>
+                <Link href="/auth/register">
+                  <Button variant="primary" className="text-xs py-2 px-4 h-auto">
+                    무료 시작하기
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>
