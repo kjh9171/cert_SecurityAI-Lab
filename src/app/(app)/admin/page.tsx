@@ -59,6 +59,7 @@ interface ManualRecord {
   domain: string | null;
   area: string | null;
   status: string;
+  approvedBy: string | null;
   createdAt: string;
   user: { name: string | null; email: string | null };
 }
@@ -260,6 +261,9 @@ export default function AdminPage() {
   const [refundReason, setRefundReason] = useState('');
   const [showRefundModal, setShowRefundModal] = useState(false);
   const [refundSubId, setRefundSubId] = useState<string>('');
+  const [editingManualId, setEditingManualId] = useState<string | null>(null);
+  const [editingManualStatus, setEditingManualStatus] = useState<string>('');
+  const [editingManualStatusFilter, setEditingManualStatusFilter] = useState<string>('');
   // 페이지 접근 오버라이드 상태
   const [pageAccessOverrides, setPageAccessOverrides] = useState<PageAccessOverrideRecord[]>([]);
   const [showPageAccessForm, setShowPageAccessForm] = useState(false);
@@ -2198,26 +2202,107 @@ export default function AdminPage() {
       {/* 운영명세서 */}
       {activeTab === 'manuals' && (
         <Card>
-          <h3 className="text-sm font-bold mb-4 text-slate-300">운영명세서 목록 ({manuals.length}건)</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-bold text-slate-300">운영명세서 목록 ({manuals.length}건)</h3>
+            <div className="flex gap-2">
+              <select
+                className="bg-slate-800 border border-slate-600 rounded px-2 py-1 text-[10px] text-white"
+                value={editingManualStatusFilter || ''}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setEditingManualStatusFilter(val || '');
+                  setManuals(prev => {
+                    if (!val) return prev;
+                    return prev.filter(m => m.status === val);
+                  });
+                }}
+              >
+                <option value="">전체 상태</option>
+                <option value="draft">작성중</option>
+                <option value="submitted">검토대기</option>
+                <option value="published">승인</option>
+                <option value="archived">보관</option>
+              </select>
+            </div>
+          </div>
           <div className="overflow-x-auto">
             <table className="min-w-full text-xs text-left">
               <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
-                <tr><th className="px-3 py-2 text-slate-300">제목</th><th className="px-3 py-2 text-slate-300">도메인</th><th className="px-3 py-2 text-slate-300">영역</th><th className="px-3 py-2 text-slate-300">작성자</th><th className="px-3 py-2 text-slate-300">상태</th><th className="px-3 py-2 text-slate-300">작성일</th><th className="px-3 py-2 text-slate-300">관리</th></tr>
+                <tr>
+                  <th className="px-3 py-2 text-slate-300">제목</th>
+                  <th className="px-3 py-2 text-slate-300">도메인</th>
+                  <th className="px-3 py-2 text-slate-300">영역</th>
+                  <th className="px-3 py-2 text-slate-300">작성자</th>
+                  <th className="px-3 py-2 text-slate-300">상태</th>
+                  <th className="px-3 py-2 text-slate-300">승인자</th>
+                  <th className="px-3 py-2 text-slate-300">작성일</th>
+                  <th className="px-3 py-2 text-slate-300">관리</th>
+                </tr>
               </thead>
               <tbody>
-                {manuals.map((m) => (
-                  <tr key={m.id} className="border-b border-slate-700 hover:bg-slate-800/50">
-                    <td className="px-3 py-2 font-medium text-white">{m.title}</td>
-                    <td className="px-3 py-2 text-slate-400">{m.domain || '-'}</td>
-                    <td className="px-3 py-2 text-slate-400">{m.area || '-'}</td>
-                    <td className="px-3 py-2 text-slate-300">{m.user.name || m.user.email}</td>
-                    <td className="px-3 py-2"><Badge level={m.status === 'published' ? 'low' : 'medium'}>{m.status}</Badge></td>
-                    <td className="px-3 py-2 text-slate-400">{new Date(m.createdAt).toLocaleDateString('ko-KR')}</td>
-                    <td className="px-3 py-2">
-                      <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700" onClick={() => handleDeleteManual(m.id)}>삭제</Button>
-                    </td>
-                  </tr>
-                ))}
+                {manuals.map((m) => {
+                  const isEditingStatus = editingManualId === m.id;
+                  return (
+                    <tr key={m.id} className="border-b border-slate-700 hover:bg-slate-800/50">
+                      <td className="px-3 py-2 font-medium text-white">{m.title}</td>
+                      <td className="px-3 py-2 text-slate-400">{m.domain || '-'}</td>
+                      <td className="px-3 py-2 text-slate-400">{m.area || '-'}</td>
+                      <td className="px-3 py-2 text-slate-300">{m.user.name || m.user.email}</td>
+                      <td className="px-3 py-2">
+                        {isEditingStatus ? (
+                          <select
+                            value={editingManualStatus}
+                            onChange={(e) => setEditingManualStatus(e.target.value)}
+                            className="bg-slate-800 border border-slate-600 rounded px-1 py-0.5 text-[10px] text-white"
+                          >
+                            <option value="draft">작성중</option>
+                            <option value="submitted">검토대기</option>
+                            <option value="published">승인</option>
+                            <option value="archived">보관</option>
+                          </select>
+                        ) : (
+                          <Badge level={m.status === 'published' ? 'low' : m.status === 'submitted' ? 'medium' : 'neutral'}>{m.status}</Badge>
+                        )}
+                      </td>
+                      <td className="px-3 py-2 text-slate-400">{m.approvedBy || '-'}</td>
+                      <td className="px-3 py-2 text-slate-400">{new Date(m.createdAt).toLocaleDateString('ko-KR')}</td>
+                      <td className="px-3 py-2">
+                        <div className="flex gap-1">
+                          {isEditingStatus ? (
+                            <>
+                              <Button variant="primary" className="text-[10px] py-0.5 h-auto px-1"
+                                onClick={async () => {
+                                  try {
+                                    await fetch('/api/admin', {
+                                      method: 'PATCH',
+                                      headers: { 'Content-Type': 'application/json' },
+                                      body: JSON.stringify({
+                                        action: 'updateManualStatus',
+                                        manualId: m.id,
+                                        status: editingManualStatus,
+                                      }),
+                                    });
+                                  } catch { /* ignore */ }
+                                  setEditingManualId(null);
+                                  loadData();
+                                }}
+                              >저장</Button>
+                              <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => setEditingManualId(null)}>취소</Button>
+                            </>
+                          ) : (
+                            <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1"
+                              onClick={() => {
+                                setEditingManualId(m.id);
+                                setEditingManualStatus(m.status);
+                              }}
+                            >수정</Button>
+                          )}
+                          <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700" onClick={() => handleDeleteManual(m.id)}>삭제</Button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
             {manuals.length === 0 && <div className="text-center py-8 text-slate-500">운영명세서가 없습니다.</div>}

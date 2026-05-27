@@ -30,9 +30,10 @@ export const authOptions: NextAuthOptions = {
            name: user.name ?? '',
            role: user.role,
            plan: user.plan,
-           canInitiateIsmsReview: user.can_initiate_isms_review ?? false,
-           mustChangePassword: user.mustChangePassword ?? false,
-         } as any;
+            canInitiateIsmsReview: user.can_initiate_isms_review ?? false,
+            mustChangePassword: user.mustChangePassword ?? false,
+            isSecurityOfficer: user.isSecurityOfficer ?? false,
+          } as any;
       },
     }),
   ],
@@ -49,6 +50,7 @@ export const authOptions: NextAuthOptions = {
         token.plan = u.plan;
         token.canInitiateIsmsReview = u.canInitiateIsmsReview ?? false;
         token.mustChangePassword = u.mustChangePassword ?? false;
+        token.isSecurityOfficer = u.isSecurityOfficer ?? false;
       }
       return token;
     },
@@ -59,6 +61,7 @@ export const authOptions: NextAuthOptions = {
         session.user.plan = token.plan as string;
         session.user.canInitiateIsmsReview = token.canInitiateIsmsReview as boolean;
         session.user.mustChangePassword = token.mustChangePassword as boolean;
+        session.user.isSecurityOfficer = token.isSecurityOfficer as boolean;
       }
       return session;
     },

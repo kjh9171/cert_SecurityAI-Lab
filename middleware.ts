@@ -72,9 +72,16 @@ export default withAuth(
     // -------------------------------------------------------
     // 4. 플랜 기반 페이지 접근 제어
     // ENTERPRISE 전용 페이지는 ENTERPRISE 플랜 사용자만 접근 가능
+    // 단, /manual/review 경로는 보안담당자(ADMIN/canInitiateIsmsReview) 접근 허용
     // -------------------------------------------------------
     for (const route of ENTERPRISE_ROUTES) {
       if (pathname === route || pathname.startsWith(route + '/')) {
+        // 보안담당자 예외: /manual/review 경로는 ADMIN 또는 보안담당자 접근 허용
+        if (route === '/manual' && pathname.startsWith('/manual/review')) {
+          if (token?.role === 'ADMIN' || token?.canInitiateIsmsReview === true) {
+            continue; // Allow access
+          }
+        }
         if (token?.plan !== 'ENTERPRISE') {
           // TODO: 추후 토스트 메시지 시스템과 연동하여
           // '권한 없음/업그레이드 필요' 메시지를 표시하도록 개선

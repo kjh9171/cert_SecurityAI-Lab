@@ -524,6 +524,25 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ user });
   }
 
+  if (action === 'updateManualStatus') {
+    const { manualId, status } = body;
+    if (!manualId || !status) return NextResponse.json({ message: '명세서 ID와 상태 필요' }, { status: 400 });
+    if (!['draft', 'submitted', 'published', 'archived'].includes(status)) {
+      return NextResponse.json({ message: '유효하지 않은 상태입니다.' }, { status: 400 });
+    }
+    const manual = await prisma.operationManual.update({
+      where: { id: manualId },
+      data: {
+        status,
+        ...(status === 'published' ? {
+          approvedBy: session.user.name || session.user.email,
+          approvedAt: new Date(),
+        } : {}),
+      },
+    });
+    return NextResponse.json({ manual });
+  }
+
   if (action === 'approvePayment') {
     const { subscriptionId } = body;
     if (!subscriptionId) return NextResponse.json({ message: '구독 ID 필요' }, { status: 400 });

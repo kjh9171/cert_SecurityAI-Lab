@@ -22,6 +22,7 @@ model User {
   updatedAt                DateTime          @updatedAt
   can_initiate_isms_review Boolean           @default(false)
   mustChangePassword       Boolean           @default(false)
+  isSecurityOfficer        Boolean           @default(false)
   accounts                 Account[]
   activityLogs             ActivityLog[]
   assets                   Asset[]

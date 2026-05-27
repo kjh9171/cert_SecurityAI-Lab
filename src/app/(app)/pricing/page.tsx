@@ -24,7 +24,18 @@ interface Subscription {
   paymentStatus: 'pending' | 'completed' | 'rejected';
   amount?: number;
   createdAt: string;
+  startedAt?: string | null;
+  approvedAt?: string | null;
+  expiresAt?: string | null;
 }
+
+// ============================================================
+// PayPal 결제 링크 매핑 (플랜별 고정 링크)
+// ============================================================
+const PAYPAL_LINKS: Record<string, string> = {
+  PRO: 'https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN',
+  ENTERPRISE: 'https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2',
+};
 
 // ============================================================
 // 플랜별 요금 및 기능 정의
@@ -153,58 +164,61 @@ export default function Pricing() {
     Enterprise: 'ENTERPRISE',
   };
 
-  // ============================================================
-  // 업그레이드 요청 처리 핸들러
-  // 1. 백엔드에 업그레이드 신청 API 호출
-  // 2. PayPal 결제 링크를 새 탭으로 오픈
-  // 3. 성공 메시지를 인라인으로 표시 (alert 대체)
-  // ============================================================
-  const handleUpgradeRequest = async (planName: string) => {
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [pendingPlan, setPendingPlan] = useState<{ name: string; planKey: 'PRO' | 'ENTERPRISE' } | null>(null);
+
+  const handleUpgradeClick = async (planName: string) => {
     if (!session?.user.id) {
       router.push('/auth/login');
       return;
     }
-
-    const plan = planNameMap[planName];
-    if (!plan) {
+    const planKey = planNameMap[planName];
+    if (!planKey) {
       setError('유효하지 않은 플랜입니다.');
       return;
     }
-
+    const existingPending = subscriptions.find(
+      (s) => s.plan === planKey && s.paymentStatus === 'pending'
+    );
+    if (existingPending) {
+      setPendingPlan({ name: planName, planKey });
+      setShowPaymentModal(true);
+      return;
+    }
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      setSuccessMessage(null);
-
-      const response = await fetch('/api/payments/subscriptions', {
+      const res = await fetch('/api/payments/subscriptions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan }),
+        body: JSON.stringify({ plan: planKey }),
       });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.message || '신청 처리 중 오류가 발생했습니다.');
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || '신청 처리 중 오류');
       }
-
-      const { paypalUrl, message } = await response.json();
-
-      // PayPal 결제 페이지를 새 탭으로 오픈 (비동기)
-      window.open(paypalUrl, '_blank');
-
-      // 인라인 성공 메시지 표시 (alert 대체)
-      setSuccessMessage(
-        message || '업그레이드 신청이 완료되었습니다. 결제 후 관리자 승인이 필요합니다.'
-      );
-
-      // 구독 목록 갱신 (pending 상태 반영)
       await fetchSubscriptions();
+      setPendingPlan({ name: planName, planKey });
+      setShowPaymentModal(true);
     } catch (err: any) {
-      console.error('[Upgrade Request Error]', err);
-      setError(err.message || '신청 처리 중 오류가 발생했습니다.');
+      setError(err.message);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handlePayNow = () => {
+    if (!pendingPlan) return;
+    window.open(PAYPAL_LINKS[pendingPlan.planKey], '_blank');
+    setShowPaymentModal(false);
+    setSuccessMessage(
+      `${pendingPlan.name} 플랜 결제가 진행 중입니다. 결제 완료 후 관리자 승인을 기다려주세요.`
+    );
+  };
+
+  const handleClosePaymentModal = () => {
+    setShowPaymentModal(false);
+    setPendingPlan(null);
   };
 
   // ============================================================
@@ -213,6 +227,13 @@ export default function Pricing() {
   // 버튼 라벨, 비활성화 여부, 스타일을 결정한다.
   // ============================================================
   const getPlanCTA = (planData: typeof plans[0]): PlanCTA => {
+    /* ============================================================ */
+    /* 현재 사용자의 플랜과 동일한 플랜이면 '현재 플랜' 버튼 표시 */
+    /* 비활성화 상태로 설정하여 추가 업그레이드가 불가능함을 나타냄 */
+    /* ============================================================ */
+    if (currentPlan === planData.name) {
+      return { label: '현재 플랜', href: undefined, disabled: true, variant: 'outline' };
+    }
     if (currentPlan === planData.name) {
       return { label: '현재 플랜', href: undefined, disabled: true, variant: 'outline' };
     }
@@ -244,6 +265,7 @@ export default function Pricing() {
   // ============================================================
   // 구독 상태 뱃지 생성
   // 대비를 높여 어두운 배경에서도 잘 보이도록 스타일링
+  // completed: 완료됨, pending: 승인 대기 중, rejected: 거절됨
   // ============================================================
   const getStatusBadge = (status?: string) => {
     if (!status || status === 'completed') {
@@ -272,7 +294,11 @@ export default function Pricing() {
 
   // ============================================================
   // 업그레이드 버튼 렌더링
-  // 비활성/링크/클릭 핸들러 버튼을 상황에 맞게 표시
+  // 현재 플랜에 따라 다음 중 하나를 반환:
+  // - 비활성화 버튼 ('현재 사용 중')
+  // - PayPal 링크 (Pro/Enterprise 구매)
+  // - 문의하기 버튼
+  // 클릭 핸들러로 handleUpgradeRequest 호출 (alert 제거, successMessage 대신 인라인 표시) 
   // ============================================================
   const renderUpgradeButton = (plan: typeof plans[0]) => {
     const cta = getPlanCTA(plan);
@@ -291,7 +317,7 @@ export default function Pricing() {
 
     return (
       <Button
-        onClick={() => handleUpgradeRequest(plan.name)}
+        onClick={() => handleUpgradeClick(plan.name)}
         variant={cta.variant === 'primary' ? 'primary' : cta.variant}
         className="w-full"
         isLoading={loading}
@@ -333,20 +359,44 @@ export default function Pricing() {
         </div>
       )}
 
-      {/* ============================================================ */}
-      {/* 구독 현황 섹션 — 사용자의 현재 구독/신청 상태 표시 */}
-      {/* 대비를 높여 어두운 배경에서도 가독성 확보 */}
-      {/* ============================================================ */}
       {subscriptions.length > 0 && (
         <div className="bg-slate-800/80 border border-cyan-500/30 rounded-xl p-4">
-          <h3 className="text-lg font-semibold text-white mb-2">구독 현황</h3>
+          <h3 className="text-lg font-semibold text-white mb-3">구독 현황</h3>
           {subscriptions.map((sub) => (
-            <div key={sub.id} className="flex items-center justify-between py-2 border-b border-slate-700 last:border-0">
-              <span className="font-medium text-white">
-              {/* 플랜명 표시: 현재 구독 중인 플랜을 보여줌 */}
-              {sub.plan === 'PRO' ? 'Pro' : sub.plan === 'ENTERPRISE' ? 'Enterprise' : ''}
-            </span>
-              {getStatusBadge(sub.paymentStatus)}
+            <div key={sub.id} className="py-3 border-b border-slate-700 last:border-0">
+              <div className="flex items-center justify-between mb-2">
+                <span className="font-medium text-white text-base">
+                  {sub.plan === 'PRO' ? 'Pro' : sub.plan === 'ENTERPRISE' ? 'Enterprise' : ''}
+                </span>
+                {getStatusBadge(sub.paymentStatus)}
+              </div>
+              <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-400">
+                <span>신청일: {new Date(sub.createdAt).toLocaleDateString('ko-KR')}</span>
+                {sub.approvedAt && (
+                  <span>승인일: {new Date(sub.approvedAt).toLocaleDateString('ko-KR')}</span>
+                )}
+                {sub.startedAt && (
+                  <span>구독 시작: {new Date(sub.startedAt).toLocaleDateString('ko-KR')}</span>
+                )}
+                {sub.expiresAt && (
+                  <span>만료일: {new Date(sub.expiresAt).toLocaleDateString('ko-KR')}</span>
+                )}
+                {sub.amount && (
+                  <span>금액: ${sub.amount}/월</span>
+                )}
+              </div>
+              {sub.paymentStatus === 'pending' && (
+                <div className="mt-2">
+                  <a
+                    href={PAYPAL_LINKS[sub.plan]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/30 transition"
+                  >
+                    결제하기
+                  </a>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -428,19 +478,62 @@ export default function Pricing() {
         </p>
       </div>
 
-      {/* ============================================================ */}
-      {/* 맞춤형 견적 섹션 — 기업 맞춤 요금제 안내 */}
-      {/* 대규모 조직 또는 특수 요구사항이 있는 경우 문의 유도 */}
-      {/* ============================================================ */}
-      <div className="bg-gradient-to-r from-slate-800 to-slate-900 border border-cyan-500/20 rounded-xl p-8 text-center">
-        <h3 className="text-lg font-bold text-white mb-2">맞춤형 견적이 필요하신가요?</h3>
-        <p className="text-slate-400 mb-6 max-w-xl mx-auto leading-relaxed">
-          대규모 조직 또는 특수 요구사항이 있으시면 문의해주세요. 전담 매니저가 맞춤형 솔루션을 제안해드립니다.
-        </p>
-        <a href="/inquiry">
-          <Button variant="primary" className="px-8">문의하기</Button>
-        </a>
-      </div>
-    </div>
-  );
-}
+       {/* ============================================================ */}
+       {/* 맞춤형 견적 섹션 — 기업 맞춤 요금제 안내 */}
+       {/* 대규모 조직 또는 특수 요구사항이 있는 경우 문의 유도 */}
+       {/* ============================================================ */}
+       <div className="bg-gradient-to-r from-slate-800 to-slate-900 border border-cyan-500/20 rounded-xl p-8 text-center">
+         <h3 className="text-lg font-bold text-white mb-2">맞춤형 견적이 필요하신가요?</h3>
+         <p className="text-slate-400 mb-6 max-w-xl mx-auto leading-relaxed">
+           대규모 조직 또는 특수 요구사항이 있으시면 문의해주세요. 전담 매니저가 맞춤형 솔루션을 제안해드립니다.
+         </p>
+         <a href="/inquiry">
+           <Button variant="primary" className="px-8">문의하기</Button>
+         </a>
+       </div>
+       
+       {/* 결제 모달 */}
+       {showPaymentModal && (
+         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+           <div className="bg-slate-800 border border-slate-600 rounded-xl p-6 w-full max-w-md mx-4 shadow-2xl">
+             <h3 className="text-sm font-bold text-white mb-4">결제 확인</h3>
+             <div className="space-y-4">
+               <div className="text-sm text-white">
+                 {pendingPlan?.name && (
+                   <>
+                     <p className="mb-2">선택 플랜: <span className="font-semibold">{pendingPlan.name}</span></p>
+                     <p className="mb-2">
+                       결제 금액:
+                       <span className="font-semibold text-cyan-400">
+                         {pendingPlan.name === 'Pro' ? '$69/월' : '$499/월'}
+                       </span>
+                     </p>
+                     <p className="text-sm text-slate-400">
+                       결제를 진행하시려면 아래 버튼을 클릭해주세요.
+                     </p>
+                   </>
+                 )}
+               </div>
+               <div className="flex flex-col sm:flex-row gap-3">
+                 <Button
+                   variant="outline"
+                   className="w-full sm:w-auto"
+                   onClick={handleClosePaymentModal}
+                 >
+                   취소
+                 </Button>
+                 <Button
+                   variant="primary"
+                   className="w-full sm:w-auto"
+                   onClick={handlePayNow}
+                 >
+                   PayPal로 결제하기
+                 </Button>
+               </div>
+             </div>
+           </div>
+         </div>
+       )}
+     </div>
+   );
+ }
