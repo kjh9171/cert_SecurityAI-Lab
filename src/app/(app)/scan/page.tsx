@@ -149,6 +149,15 @@ export default function Scan() {
   const [reportGenerated, setReportGenerated] = useState(false);
   
   // ============================================================
+  // 진단 결과 → 보안 점검 항목 연동 상태
+  // ============================================================
+  const [autoPopulating, setAutoPopulating] = useState(false);
+  const [autoPopulateMessage, setAutoPopulateMessage] = useState('');
+  const [savingEval, setSavingEval] = useState(false);
+  const [evalSaveMessage, setEvalSaveMessage] = useState('');
+  const [clLastSaved, setClLastSaved] = useState<number>(0);
+  
+  // ============================================================
   // 자산 유형별 점검 항목 상태 (DB 기반)
   // 사용자가 선택한 자산 유형에 따라 API에서 점검 항목을 동적으로 로드합니다.
   // ============================================================
@@ -290,7 +299,14 @@ export default function Scan() {
     if (activeTab === 'security_checklist') {
       loadChecklistByAssetType(checklistAssetType);
     }
-  }, [activeTab, checklistAssetType]);
+  }, [activeTab, checklistAssetType, clLastSaved]);
+
+  // 보안 점검 항목 탭 활성화 시 저장된 평가 로드
+  useEffect(() => {
+    if (activeTab === 'security_checklist' && checklistDbItems.length > 0) {
+      loadSavedEvaluations(checklistAssetType);
+    }
+  }, [activeTab, clLastSaved]);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -693,6 +709,113 @@ const handleScanReport = async (scan: ScanResult) => {
   };
 
   // ============================================================
+  // 진단 결과 → 보안 점검 항목 자동 매핑
+  // ============================================================
+  const handleAutoPopulateChecklist = async () => {
+    if (!selectedScan || !selectedAsset) return;
+    setAutoPopulating(true);
+    setAutoPopulateMessage('');
+    try {
+      const res = await fetch('/api/checklist/auto-populate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          scanUploadId: selectedScan.id,
+          assetType: selectedAsset.type,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.items.length > 0) {
+        // auto-populated items → checklistDbItems에 반영
+        setChecklistDbItems(data.items);
+        setChecklistAssetType(selectedAsset.type);
+        setAutoPopulateMessage(data.message || `${data.mappingStats.matched}개 항목 매핑됨`);
+        // 보안 점검 항목 탭으로 전환
+        setActiveTab('security_checklist');
+      } else {
+        setAutoPopulateMessage(data.message || '매핑된 항목이 없습니다.');
+      }
+    } catch {
+      setAutoPopulateMessage('자동 매핑 중 오류가 발생했습니다.');
+    }
+    setAutoPopulating(false);
+  };
+
+  // ============================================================
+  // 보안 점검 항목 평가 저장 (DB)
+  // ============================================================
+  const handleSaveEvaluations = async () => {
+    setSavingEval(true);
+    setEvalSaveMessage('');
+    try {
+      // checklistDbItems 우선, 없으면 Unix checklistItems 사용
+      const items = checklistDbItems.length > 0
+        ? checklistDbItems.flatMap(cat =>
+            cat.items
+              .filter(i => i.result !== undefined)
+              .map(i => ({ itemId: i.id, result: i.result! }))
+          )
+        : checklistItems
+            .filter(i => i.result !== undefined)
+            .map(i => ({ itemId: i.id, result: i.result! }));
+
+      if (items.length === 0) {
+        setEvalSaveMessage('저장할 평가 결과가 없습니다.');
+        setSavingEval(false);
+        return;
+      }
+
+      const res = await fetch('/api/checklist/save-evaluations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          assetType: checklistAssetType,
+          items,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setEvalSaveMessage(`${data.savedCount}개 항목 저장 완료`);
+        setClLastSaved(Date.now());
+      } else {
+        setEvalSaveMessage(data.message || '저장 실패');
+      }
+    } catch {
+      setEvalSaveMessage('저장 중 오류 발생');
+    }
+    setSavingEval(false);
+  };
+
+  // ============================================================
+  // 저장된 보안 점검 항목 평가 로드
+  // ============================================================
+  const loadSavedEvaluations = async (assetType: string) => {
+    try {
+      const res = await fetch(`/api/checklist/save-evaluations?assetType=${assetType}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.items.length > 0) {
+          // DB items에 저장된 결과 적용
+          setChecklistDbItems(prev => prev.map(cat => ({
+            ...cat,
+            items: cat.items.map(item => {
+              const saved = data.items.find((i: { itemId: string }) => i.itemId === item.id);
+              return saved ? { ...item, result: saved.result as 'PASS' | 'FAIL' | 'NA' } : item;
+            }),
+          })));
+          // Unix checklist items에 저장된 결과 적용
+          setChecklistItems(prev => prev.map(item => {
+            const saved = data.items.find((i: { itemId: string }) => i.itemId === item.id);
+            return saved ? { ...item, result: saved.result as 'PASS' | 'FAIL' | 'NA' | null } : item;
+          }));
+        }
+      }
+    } catch {
+      // 조회 실패는 무시
+    }
+  };
+
+  // ============================================================
   // 보안 점검 항목 탭 (자산 유형별)
   // 자산 유형을 선택하면 해당 유형의 보안 점검 항목을 DB에서 조회하여 표시합니다.
   // 기본값은 SERVER(Unix 서버)이며, 하위 호환성을 위해 기존 unix-security-checklist 데이터를 함께 표시합니다.
@@ -783,11 +906,16 @@ const handleScanReport = async (scan: ScanResult) => {
           </div>
         </div>
 
-        {/* 보고서 생성 */}
+        {/* 보고서 생성 + 평가 저장 */}
         <div className="flex items-center justify-between bg-bg-elevated border border-slate-700/50 rounded-xl p-4">
           <div>
             <p className="text-sm font-bold text-text-primary">보안 점검 보고서 생성</p>
             <p className="text-xs text-text-secondary mt-1">점검 결과를 바탕으로 진단 보고서를 생성합니다.</p>
+            {evalSaveMessage && (
+              <p className={`text-xs mt-1 ${evalSaveMessage.includes('완료') ? 'text-green-400' : 'text-amber-400'}`}>
+                {evalSaveMessage}
+              </p>
+            )}
           </div>
           <div className="flex items-center gap-3">
             {clReportResult && (
@@ -795,6 +923,9 @@ const handleScanReport = async (scan: ScanResult) => {
                 <Button variant="outline" className="text-xs py-1.5 h-auto">📄 보고서 확인</Button>
               </Link>
             )}
+            <Button variant="secondary" className="text-xs py-1.5 h-auto" onClick={handleSaveEvaluations} isLoading={savingEval}>
+              {savingEval ? '저장 중...' : '💾 평가 저장'}
+            </Button>
             <Button variant="primary" className="text-xs py-1.5 h-auto" onClick={handleGenerateReport} isLoading={clGenerating}>
               {clGenerating ? '생성 중...' : '📋 보고서 생성'}
             </Button>
@@ -1525,8 +1656,16 @@ const handleScanReport = async (scan: ScanResult) => {
               <Link href="/reports">
                 <Button variant="outline">📊 보고서 보기</Button>
               </Link>
+              <Button variant="secondary" onClick={handleAutoPopulateChecklist} isLoading={autoPopulating}>
+                📋 보안 점검 항목에 반영
+              </Button>
               <Button variant="outline" onClick={resetScan}>🔄 새 진단 시작</Button>
             </div>
+            {autoPopulateMessage && (
+              <div className="mt-3 text-xs text-brand-accent bg-brand-accent/10 border border-brand-accent/20 rounded-lg p-3">
+                {autoPopulateMessage}
+              </div>
+            )}
             {reportGenerated && (
               <div className="mt-3 text-xs text-green-400 bg-green-900/20 border border-green-900/50 rounded-lg p-3">
                 ✅ 보고서가 생성되었습니다. <Link href="/reports" className="text-brand-accent hover:underline">보고서 페이지에서 확인하세요.</Link>
@@ -1605,8 +1744,15 @@ const handleScanReport = async (scan: ScanResult) => {
       {/* History */}
       {step === 0 && history.length > 0 && (
         <Card>
-          <h3 className="text-lg font-medium mb-4 text-text-primary">진단 이력</h3>
-          <p className="text-xs text-text-secondary mb-4">진단 이력을 클릭하면 해당 보고서를 확인할 수 있습니다.</p>
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-lg font-medium text-text-primary">진단 이력</h3>
+              <p className="text-xs text-text-secondary">진단 이력을 클릭하면 해당 보고서를 확인할 수 있습니다.</p>
+            </div>
+            <Link href="/scan/results">
+              <Button variant="outline" className="text-xs py-1.5 h-auto">📋 결과 내역</Button>
+            </Link>
+          </div>
           <div className="space-y-2">
             {history.slice(0, 5).map((scan) => (
               <div key={scan.id} className="flex items-center p-3 border border-slate-700/50 rounded-lg transition">
@@ -1623,6 +1769,7 @@ const handleScanReport = async (scan: ScanResult) => {
                     {scan.status === 'analyzed' ? '분석완료' : '대기중'}
                   </Badge>
                 </Link>
+                <Link href="/scan/results" className="text-brand-accent text-xs hover:underline ml-2 shrink-0">결과</Link>
                 <Link href="/reports" className="text-brand-accent text-xs hover:underline ml-2 shrink-0">보고서</Link>
               </div>
             ))}
