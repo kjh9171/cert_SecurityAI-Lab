@@ -115,9 +115,20 @@ export default function Pricing() {
     }
   };
 
-  const handleUpgradeRequest = async (plan: 'PRO' | 'ENTERPRISE') => {
+  const planNameMap: Record<string, 'PRO' | 'ENTERPRISE'> = {
+    Pro: 'PRO',
+    Enterprise: 'ENTERPRISE',
+  };
+
+  const handleUpgradeRequest = async (planName: string) => {
     if (!session?.user.id) {
       router.push('/auth/login');
+      return;
+    }
+
+    const plan = planNameMap[planName];
+    if (!plan) {
+      setError('유효하지 않은 플랜입니다.');
       return;
     }
 
@@ -141,7 +152,7 @@ export default function Pricing() {
       // Open PayPal in new tab
       window.open(paypalUrl, '_blank');
 
-      // Show success message (could be a toast or inline)
+      // Show success message
       alert(message || '업그레이드 신청이 완료되었습니다. 결제 후 관리자 승인이 필요합니다.');
 
       // Refresh subscriptions list to show new pending status
@@ -213,7 +224,7 @@ export default function Pricing() {
 
     return (
       <Button
-        onClick={() => handleUpgradeRequest(plan.name as 'PRO' | 'ENTERPRISE')}
+        onClick={() => handleUpgradeRequest(plan.name)}
         variant={cta.variant === 'primary' ? 'primary' : cta.variant}
         className="w-full"
         isLoading={loading}
@@ -231,6 +242,13 @@ export default function Pricing() {
           우리 회사 규모에 맞는 플랜으로 완벽한 보안 감사를 시작하세요.
         </p>
       </div>
+
+      {/* Error / Success Message */}
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-red-700 text-sm">
+          {error}
+        </div>
+      )}
 
       {/* Subscription Status Banner */}
       {subscriptions.length > 0 && (
