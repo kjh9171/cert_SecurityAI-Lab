@@ -142,6 +142,11 @@ export default function Scan() {
   const [clGenerating, setClGenerating] = useState(false);
   const [clReportResult, setClReportResult] = useState<{ score: number; reportId: string } | null>(null);
   const [showPaywall, setShowPaywall] = useState(false);
+  const [showDlOptions, setShowDlOptions] = useState(false);
+  const [dlOsType, setDlOsType] = useState<'linux' | 'windows' | 'auto'>('auto');
+  const [dlFormat, setDlFormat] = useState<'full' | 'minimal' | 'remediation'>('full');
+  const [dlIncludeSample, setDlIncludeSample] = useState(false);
+  const [reportGenerated, setReportGenerated] = useState(false);
   
   // ============================================================
   // 자산 유형별 점검 항목 상태 (DB 기반)
@@ -355,34 +360,27 @@ export default function Scan() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-const handleDownloadScript = async (assetType: string) => {
-    // ============================================================
-    // 1. DB 기반 스크립트 메타데이터 로드
-    // loadScriptMeta()를 통해 ScanScript 테이블에서 해당 자산 유형의
-    // 스크립트 정보(버전, 파일명, 설명 등)를 조회합니다.
-    // ============================================================
+const handleDownloadScript = async (assetType: string, options?: { osType?: string; format?: string; includeSample?: boolean }) => {
     const meta = await loadScriptMeta(assetType);
-
     if (!meta) {
       alert(`[${ASSET_TYPE_LABELS[assetType] || assetType}] 자산 유형에 대한 스크립트 정보를 찾을 수 없습니다.`);
       return;
     }
 
-    // ============================================================
-    // 2. 스크립트 파일 다운로드
-    // /api/scan/script API를 통해 서버에서 스크립트 파일을 다운로드합니다.
-    // ============================================================
+    let url = `/api/scan/script?type=${assetType}`;
+    if (options) {
+      if (options.osType && options.osType !== 'auto') url += `&os=${options.osType}`;
+      if (options.format) url += `&format=${options.format}`;
+      if (options.includeSample) url += `&sample=true`;
+    }
+
     const link = document.createElement('a');
-    link.href = `/api/scan/script?type=${assetType}`;
+    link.href = url;
     link.download = meta.fileName;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
 
-    // ============================================================
-    // 3. 다운로드 기록 및 UI 업데이트
-    // 다운로드된 스크립트의 메타데이터를 화면에 표시합니다.
-    // ============================================================
     setScriptMeta({
       checksumSha256: meta.checksumSha256 || '',
       version: meta.version,
@@ -390,6 +388,26 @@ const handleDownloadScript = async (assetType: string) => {
       description: meta.description || '',
       fileSize: meta.fileSize || 0,
     });
+    setShowDlOptions(false);
+};
+
+const handleScanReport = async (scan: ScanResult) => {
+  try {
+    const res = await fetch('/api/reports/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scanId: scan.id }),
+    });
+    if (res.ok) {
+      setReportGenerated(true);
+      setTimeout(() => setReportGenerated(false), 5000);
+    } else {
+      const data = await res.json();
+      alert(data.message || '보고서 생성에 실패했습니다.');
+    }
+  } catch {
+    alert('보고서 생성 중 오류가 발생했습니다.');
+  }
 };
 
   const startDiagnosis = (asset: Asset) => {
@@ -1296,10 +1314,54 @@ const handleDownloadScript = async (assetType: string) => {
             )}
           </div>
           <div className="flex gap-3 flex-wrap mb-4">
-            <Button variant="primary" onClick={() => handleDownloadScript(selectedAsset.type)}>
+            <Button variant="primary" onClick={() => setShowDlOptions(!showDlOptions)}>
               📥 스크립트 다운로드
             </Button>
-<Button variant="secondary" onClick={() => setStep(2)}>
+            {showDlOptions && (
+              <div className="w-full bg-slate-800 border border-slate-700/60 rounded-xl p-4 mt-2 space-y-3 animate-fadeIn">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-text-secondary uppercase tracking-wider">다운로드 옵션</span>
+                  <button onClick={() => setShowDlOptions(false)} className="text-slate-500 hover:text-white text-sm">✕</button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="text-[10px] font-bold text-text-secondary block mb-1.5">OS 유형</label>
+                    <select value={dlOsType} onChange={(e) => setDlOsType(e.target.value as any)}
+                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-accent">
+                      <option value="auto">자산 OS 자동</option>
+                      <option value="linux">Linux (Bash)</option>
+                      <option value="windows">Windows (PowerShell)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold text-text-secondary block mb-1.5">스크립트 형식</label>
+                    <select value={dlFormat} onChange={(e) => setDlFormat(e.target.value as any)}
+                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-accent">
+                      <option value="full">전체 진단 스크립트</option>
+                      <option value="minimal">최소 스크립트</option>
+                      <option value="remediation">조치 포함 스크립트</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-bold text-text-secondary block mb-1.5">샘플 출력 포함</label>
+                    <div className="flex items-center gap-3 h-full pt-1">
+                      <label className="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" checked={dlIncludeSample} onChange={(e) => setDlIncludeSample(e.target.checked)}
+                          className="accent-brand-accent w-4 h-4" />
+                        <span className="text-xs text-text-secondary">샘플 출력 포함</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2 pt-2 border-t border-slate-700/50">
+                  <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={() => setShowDlOptions(false)}>취소</Button>
+                  <Button variant="primary" className="text-xs py-1.5 h-auto" onClick={() => handleDownloadScript(selectedAsset.type, { osType: dlOsType, format: dlFormat, includeSample: dlIncludeSample })}>
+                    📥 다운로드
+                  </Button>
+                </div>
+              </div>
+            )}
+            <Button variant="secondary" onClick={() => setStep(2)}>
                 결과 파일 업로드 →
               </Button>
             </div>
@@ -1456,18 +1518,20 @@ const handleDownloadScript = async (assetType: string) => {
                 <span className="text-xs text-text-secondary">낮음</span>
               </div>
             </div>
-            <div className="flex gap-3 justify-center flex-wrap">
-              <Link href={`/diagnostics/${selectedScan.id}`}>
-                <Button variant="primary">📊 통합 진단 결과</Button>
-              </Link>
+            <div className="flex gap-3 justify-center flex-wrap items-center">
+              <Button variant="primary" onClick={() => handleScanReport(selectedScan)}>
+                📄 보고서 생성
+              </Button>
               <Link href="/reports">
-                <Button variant="outline">📄 통합 보고서</Button>
-              </Link>
-              <Link href="/reports">
-                <Button variant="outline">📄 보고서 보기</Button>
+                <Button variant="outline">📊 보고서 보기</Button>
               </Link>
               <Button variant="outline" onClick={resetScan}>🔄 새 진단 시작</Button>
             </div>
+            {reportGenerated && (
+              <div className="mt-3 text-xs text-green-400 bg-green-900/20 border border-green-900/50 rounded-lg p-3">
+                ✅ 보고서가 생성되었습니다. <Link href="/reports" className="text-brand-accent hover:underline">보고서 페이지에서 확인하세요.</Link>
+              </div>
+            )}
           </Card>
 
           {selectedScan.findings && (selectedScan.findings as Array<Record<string, unknown>>).length > 0 && (
