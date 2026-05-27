@@ -53,17 +53,6 @@ export default function Assets() {
   const [filterTag, setFilterTag] = useState<string>('');
   const [showPaywall, setShowPaywall] = useState(false);
   const [paywallFeature, setPaywallFeature] = useState('');
-  const [scriptGuideAsset, setScriptGuideAsset] = useState<string | null>(null);
-  const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
-
-  const SCRIPTS: Record<string, { file: string; scp: (ip: string) => string; cmd: string; items: number; output: string }> = {
-    SERVER: { file: 'secuaudit-server.sh', scp: (ip) => `scp secuaudit-server.sh user@${ip}:/tmp/`, cmd: 'cd /tmp && sudo bash secuaudit-server.sh', items: 647, output: 'secuaudit_result.json' },
-    NETWORK: { file: 'secuaudit-network.sh', scp: (ip) => `scp secuaudit-network.sh admin@${ip}:/tmp/`, cmd: 'cd /tmp && bash secuaudit-network.sh', items: 203, output: 'secuaudit_result.json' },
-    DATABASE: { file: 'secuaudit-database.sh', scp: (ip) => `scp secuaudit-database.sh dba@${ip}:/tmp/`, cmd: 'cd /tmp && sudo bash secuaudit-database.sh', items: 312, output: 'secuaudit_result.json' },
-    WEB: { file: 'secuaudit-web.sh', scp: (ip) => `scp secuaudit-web.sh user@${ip}:/tmp/`, cmd: 'cd /tmp && sudo bash secuaudit-web.sh', items: 421, output: 'secuaudit_result.json' },
-    CLOUD: { file: 'secuaudit-cloud.sh', scp: (ip) => `scp secuaudit-cloud.sh user@${ip}:/tmp/`, cmd: 'cd /tmp && bash secuaudit-cloud.sh', items: 289, output: 'secuaudit_result.json' },
-    ENDPOINT: { file: 'secuaudit-endpoint.sh', scp: (ip) => `scp secuaudit-endpoint.sh user@${ip}:/tmp/`, cmd: 'cd /tmp && bash secuaudit-endpoint.sh', items: 156, output: 'secuaudit_result.json' },
-  };
 
   useEffect(() => { loadAssets(); }, []);
 
@@ -222,151 +211,93 @@ export default function Assets() {
           <p className="text-text-secondary">자산 목록을 불러오는 중입니다...</p>
         </div>
       ) : filteredAssets.length > 0 ? (
-         <>
-           {/* Tag Filter */}
-           <div className="mb-6 flex flex-wrap gap-2">
-             <span className="text-sm font-medium text-text-secondary">태그 필터:</span>
-             {tags.map((tag) => (
-               <button
-                 key={tag}
-                 onClick={() => setFilterTag(tag)}
-                 className={`px-3 py-1 text-xs rounded ${
-                   filterTag === tag
-                     ? 'bg-brand-accent text-white'
-                     : 'bg-slate-900/50 text-slate-300 hover:bg-slate-900/70'
-                 }`}
-               >
-                 #{tag}
-               </button>
-             ))}
-             <button
-               onClick={() => setFilterTag('')}
-               className="px-3 py-1 text-xs rounded bg-slate-900/50 text-slate-300 hover:bg-slate-900/70"
-             >
-               전체 보기
-             </button>
-           </div>
-
-            {/* Asset List */}
-            <div className="space-y-4">
-              {filteredAssets.map((asset) => {
-                const tc = TYPE_COLORS[asset.type] || TYPE_COLORS.SERVER;
-                return (
-                  <Card key={asset.id} className="hover:shadow-md transition-shadow">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                      <div className="flex items-center gap-4">
-                        <div className={`p-3 rounded-xl border ${tc.bg} ${tc.text} ${tc.border}`}>
-                          <span className="text-lg">🖥️</span>
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h3 className="font-bold text-text-primary">{asset.name}</h3>
-                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase border ${tc.bg} ${tc.text} ${tc.border}`}>
-                              {TYPE_LABELS[asset.type] || asset.type}
-                            </span>
-                            <Badge level={asset.status === 'active' ? 'low' : 'neutral'}>
-                              {asset.status === 'active' ? '활성' : asset.status === 'inactive' ? '비활성' : '폐기'}
-                            </Badge>
-                          </div>
-                          <p className="text-xs text-text-secondary mt-0.5">
-                            {asset.os || 'OS 미등록'} • {asset.address}
-                            {asset.location && ` • ${asset.location}`}
-                          </p>
-                          {(asset.managerName || asset.responsiblePerson) && (
-                            <p className="text-xs text-slate-500 mt-0.5">
-                              {asset.managerName && <span className="inline-flex items-center gap-0.5">👤 관리자: {asset.managerName}</span>}
-                              {asset.managerName && asset.responsiblePerson && <span className="mx-1">·</span>}
-                              {asset.responsiblePerson && <span className="inline-flex items-center gap-0.5">📋 책임자: {asset.responsiblePerson}</span>}
-                            </p>
-                          )}
-                          {asset.description && (
-                            <p className="text-xs text-text-secondary mt-1 line-clamp-1">{asset.description}</p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex gap-2 shrink-0">
-                        <Button
-                          variant="outline"
-                          className="text-xs py-1.5 h-auto"
-                          onClick={() => handleEdit(asset)}
-                        >
-                          수정
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="text-xs py-1.5 h-auto"
-                          onClick={() => setScriptGuideAsset(scriptGuideAsset === asset.id ? null : asset.id)}
-                        >
-                          {scriptGuideAsset === asset.id ? '가이드 접기' : '스크립트 가이드'}
-                        </Button>
-                        <Button variant="outline" className="text-xs py-1.5 h-auto text-red-600 border-red-200 hover:bg-red-50" onClick={() => handleDelete(asset.id)}>
-                          삭제
-                        </Button>
-                      </div>
-                    </div>
-
-                    {scriptGuideAsset === asset.id && (
-                      <div className="mt-4 pt-4 border-t border-gray-100 space-y-4 text-xs">
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                          <div className="bg-white border border-gray-200 rounded-lg p-3 space-y-1.5 shadow-xs">
-                            <span className="text-[10px] text-blue-600 font-bold uppercase">Step 1. 스크립트 확보</span>
-                            <p className="text-gray-500 font-medium">검합 가이드 전용 파일을 로컬로 로드합니다.</p>
-                            <div className="flex items-center justify-between bg-slate-950/5 border border-slate-200 rounded p-1.5 font-mono text-[10px]">
-                              <span>{(SCRIPTS[asset.type] || SCRIPTS.SERVER).file}</span>
-                              <span className="text-brand-accent text-[10px]">📥</span>
-                            </div>
-                          </div>
-
-                          <div className="bg-white border border-gray-200 rounded-lg p-3 space-y-1.5 shadow-xs">
-                            <span className="text-[10px] text-emerald-600 font-bold uppercase">Step 2. 대상 서버 전송</span>
-                            <p className="text-gray-500 font-medium">SCP 프로토콜을 이용해 전송합니다.</p>
-                            <div className="flex items-center justify-between bg-slate-950 text-emerald-400 rounded p-1.5 font-mono text-[10px] relative">
-                              <span className="truncate pr-4">{(SCRIPTS[asset.type] || SCRIPTS.SERVER).scp(asset.address)}</span>
-                              <button
-                                onClick={() => { navigator.clipboard.writeText((SCRIPTS[asset.type] || SCRIPTS.SERVER).scp(asset.address)); setCopiedCmd('scp'); setTimeout(() => setCopiedCmd(null), 2000); }}
-                                className="text-slate-400 hover:text-white shrink-0"
-                              >
-                                {copiedCmd === 'scp' ? '✓' : '📋'}
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="bg-white border border-gray-200 rounded-lg p-3 space-y-1.5 shadow-xs">
-                            <span className="text-[10px] text-indigo-600 font-bold uppercase">Step 3. 로컬 쉘 가동</span>
-                            <p className="text-gray-500 font-medium">관리자 권한으로 자가 진단을 구동합니다.</p>
-                            <div className="flex items-center justify-between bg-slate-950 text-indigo-300 rounded p-1.5 font-mono text-[10px] relative">
-                              <span className="truncate pr-4">{(SCRIPTS[asset.type] || SCRIPTS.SERVER).cmd}</span>
-                              <button
-                                onClick={() => { navigator.clipboard.writeText((SCRIPTS[asset.type] || SCRIPTS.SERVER).cmd); setCopiedCmd('cmd'); setTimeout(() => setCopiedCmd(null), 2000); }}
-                                className="text-slate-400 hover:text-white shrink-0"
-                              >
-                                {copiedCmd === 'cmd' ? '✓' : '📋'}
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 bg-blue-50/60 border border-blue-100 rounded-lg p-3 text-blue-800">
-                          <span className="text-blue-500 shrink-0">ℹ️</span>
-                          <p className="text-[11px] leading-relaxed">
-                            스크립트 점검 완료 후 생성되는 <strong>{(SCRIPTS[asset.type] || SCRIPTS.SERVER).output}</strong> JSON 파일을 <strong>서버 진단 결과 업로드</strong>에 사용하십시오.
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </Card>
-                );
-              })}
+          <>
+            {/* Tag Filter */}
+            <div className="mb-6 flex flex-wrap gap-2">
+              <span className="text-sm font-medium text-text-secondary">태그 필터:</span>
+              {tags.map((tag) => (
+                <button
+                  key={tag}
+                  onClick={() => setFilterTag(tag)}
+                  className={`px-3 py-1 text-xs rounded ${
+                    filterTag === tag
+                      ? 'bg-brand-accent text-white'
+                      : 'bg-slate-900/50 text-slate-300 hover:bg-slate-900/70'
+                  }`}
+                >
+                  #{tag}
+                </button>
+              ))}
+              <button
+                onClick={() => setFilterTag('')}
+                className="px-3 py-1 text-xs rounded bg-slate-900/50 text-slate-300 hover:bg-slate-900/70"
+              >
+                전체 보기
+              </button>
             </div>
-          </>
-        ) : (
-          <Card className="text-center py-12">
-            <p className="text-text-secondary">등록된 자산이 없습니다. 위에 있는 '+ 자산 등록' 버튼을 클릭하여 첫 번째 자산을 추가해주세요.</p>
-          </Card>
-        )}
 
-        {showAdd && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+             {/* Asset List */}
+             <div className="space-y-4">
+               {filteredAssets.map((asset) => {
+                 const tc = TYPE_COLORS[asset.type] || TYPE_COLORS.SERVER;
+                 return (
+                   <Card key={asset.id} className="hover:shadow-md transition-shadow">
+                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                       <div className="flex items-center gap-4">
+                         <div className={`p-3 rounded-xl border ${tc.bg} ${tc.text} ${tc.border}`}>
+                           <span className="text-lg">🖥️</span>
+                         </div>
+                         <div>
+                           <div className="flex items-center gap-2">
+                             <h3 className="font-bold text-text-primary">{asset.name}</h3>
+                             <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase border ${tc.bg} ${tc.text} ${tc.border}`}>
+                               {TYPE_LABELS[asset.type] || asset.type}
+                             </span>
+                             <Badge level={asset.status === 'active' ? 'low' : 'neutral'}>
+                               {asset.status === 'active' ? '활성' : asset.status === 'inactive' ? '비활성' : '폐기'}
+                             </Badge>
+                           </div>
+                           <p className="text-xs text-text-secondary mt-0.5">
+                             {asset.os || 'OS 미등록'} • {asset.address}
+                             {asset.location && ` • ${asset.location}`}
+                           </p>
+                           {(asset.managerName || asset.responsiblePerson) && (
+                             <p className="text-xs text-slate-500 mt-0.5">
+                               {asset.managerName && <span className="inline-flex items-center gap-0.5">👤 관리자: {asset.managerName}</span>}
+                               {asset.managerName && asset.responsiblePerson && <span className="mx-1">·</span>}
+                               {asset.responsiblePerson && <span className="inline-flex items-center gap-0.5">📋 책임자: {asset.responsiblePerson}</span>}
+                             </p>
+                           )}
+                           {asset.description && (
+                             <p className="text-xs text-text-secondary mt-1 line-clamp-1">{asset.description}</p>
+                           )}
+                         </div>
+                       </div>
+                       <div className="flex gap-2 shrink-0">
+                         <Button
+                           variant="outline"
+                           className="text-xs py-1.5 h-auto"
+                           onClick={() => handleEdit(asset)}
+                         >
+                           수정
+                         </Button>
+                         <Button variant="outline" className="text-xs py-1.5 h-auto text-gray-400 border-gray-300 cursor-not-allowed" disabled>
+                           삭제 (보호됨)
+                         </Button>
+                       </div>
+                     </div>
+                   </Card>
+                 );
+               })}
+              </div>
+            </>
+          ) : (
+           <Card className="text-center py-12">
+             <p className="text-text-secondary">등록된 자산이 없습니다. 위에 있는 '+ 자산 등록' 버튼을 클릭하여 첫 번째 자산을 추가해주세요.</p>
+           </Card>
+         )}
+
+         {showAdd && (
             <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg mx-4 p-6 max-h-[90vh] overflow-y-auto">
               <div className="flex justify-between items-center mb-5">
                 <h2 className="text-lg font-bold text-white">
@@ -510,14 +441,14 @@ export default function Assets() {
               </div>
             </div>
           </div>
-        )}
-      <PaywallModal
-        isOpen={showPaywall}
-        onClose={() => setShowPaywall(false)}
-        feature={paywallFeature}
-        title="자산 등록 제한"
-        description={`Free 플랜은 자산 1개까지 등록 가능합니다. "${paywallFeature}" 기능을 이용하려면 Pro 플랜으로 업그레이드하세요.`}
-      />
+         )}
+       <PaywallModal
+         isOpen={showPaywall}
+         onClose={() => setShowPaywall(false)}
+         feature={paywallFeature}
+         title="자산 등록 제한"
+         description={`Free 플랜은 자산 1 개까지 등록 가능합니다. "${paywallFeature}" 기능을 이용하려면 Pro 플랜으로 업그레이드하세요.`}
+       />
       </div>
     );
   }
