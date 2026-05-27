@@ -59,7 +59,7 @@ export default function PricingComparison() {
         { ok: false, text: '전문가 컨설팅' },
       ],
       cta: {
-        label: '프로로 업그레이드',
+        label: '프로(Pro)업그레이드',
         href: 'https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN',
         variant: 'primary' as const,
       },
