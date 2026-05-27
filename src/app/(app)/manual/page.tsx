@@ -1338,6 +1338,23 @@ export default function OperationManual() {
         {(m.status === 'published' || m.status === 'submitted') && (
           <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={() => handleEdit(m)}>보기</Button>
         )}
+        {(m.status === 'published' || m.status === 'rejected') && (
+          <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-blue] border-[--accent-blue]/30 hover:bg-[--accent-blue]/10" onClick={() => {
+            // Create a new version based on this manual for continued editing
+            const manual = manuals.find((manual: Manual) => manual.id === m.id);
+            if (manual) {
+              setEditingId('new');
+              setTitle(manual.title + ' (수정본)');
+              setSections(parseSections(manual.content));
+              setVersion('1.0');
+              setStatus('draft');
+              setEditDomain(manual.domain || '');
+              setEditArea(manual.area || '');
+              setLastSaved(null);
+              setHasUnsaved(false);
+            }}
+          }}>새 버전 만들기</Button>
+        )}
         {m.status === 'draft' && (
           <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-red] border-[--accent-red]/30 hover:bg-[--accent-red]/10" onClick={() => handleDelete(m.id)}>삭제</Button>
         )}
