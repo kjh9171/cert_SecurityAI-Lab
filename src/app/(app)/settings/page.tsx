@@ -27,7 +27,7 @@ interface SubscriptionData {
   createdAt: string;
 }
 
-const PLAN_BADGES: Record<string, { level: string; label: string }> = {
+const PLAN_BADGES: Record<string, { level: 'critical' | 'high' | 'medium' | 'low' | 'neutral'; label: string }> = {
   FREE: { level: 'low', label: 'Free' },
   PRO: { level: 'medium', label: 'Pro ($69/월)' },
   ENTERPRISE: { level: 'high', label: 'Enterprise ($499/월)' },

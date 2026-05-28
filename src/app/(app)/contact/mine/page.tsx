@@ -14,7 +14,7 @@ interface Inquiry {
   createdAt: string;
 }
 
-const STATUS_CONFIG: Record<string, { label: string; level: string }> = {
+const STATUS_CONFIG: Record<string, { label: string; level: 'critical' | 'high' | 'medium' | 'low' | 'neutral' }> = {
   PENDING: { label: '대기중', level: 'low' },
   ANSWERED: { label: '답변완료', level: 'medium' },
   CLOSED: { label: '종료', level: 'neutral' },
