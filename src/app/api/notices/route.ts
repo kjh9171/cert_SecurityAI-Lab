@@ -4,9 +4,23 @@ import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
 export async function GET() {
+  const now = new Date();
   const notices = await prisma.notice.findMany({
     where: {
       isPublished: true,
+      deletedAt: null,
+      OR: [
+        { startDate: null },
+        { startDate: { lte: now } },
+      ],
+      AND: [
+        {
+          OR: [
+            { endDate: null },
+            { endDate: { gte: now } },
+          ],
+        },
+      ],
     },
     orderBy: [{ pinned: 'desc' }, { createdAt: 'desc' }],
   });
@@ -19,7 +33,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: '관리자 권한 필요' }, { status: 403 });
   }
 
-  const { title, content, type, videoUrl, pinned } = await req.json();
+  const { title, content, type, videoUrl, pinned, startDate, endDate, isPublished } = await req.json();
   if (!title || !content) {
     return NextResponse.json({ message: '제목과 내용 필요' }, { status: 400 });
   }
@@ -30,10 +44,13 @@ export async function POST(req: Request) {
     type: type || 'GENERAL',
     pinned: pinned || false,
     createdBy: session.user.id,
+    isPublished: isPublished !== undefined ? isPublished : true,
   };
   if (type === 'VIDEO' && videoUrl) {
     noticeData.videoUrl = videoUrl;
   }
+  if (startDate) noticeData.startDate = new Date(startDate);
+  if (endDate) noticeData.endDate = new Date(endDate);
 
   const notice = await prisma.notice.create({ data: noticeData });
 

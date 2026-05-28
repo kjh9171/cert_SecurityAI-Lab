@@ -888,6 +888,12 @@ export default function AdminPage() {
             {tab.label}
           </button>
         ))}
+        <a href="/admin/logs" className="px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition flex-shrink-0 bg-slate-700 text-slate-300 hover:bg-slate-600">
+          로그 관리
+        </a>
+        <a href="/admin/cve" className="px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition flex-shrink-0 bg-slate-700 text-slate-300 hover:bg-slate-600">
+          CVE/CWE 관리
+        </a>
       </div>
 
       {/* 통합 통계 */}

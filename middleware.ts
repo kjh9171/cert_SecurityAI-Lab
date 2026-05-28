@@ -105,9 +105,11 @@ export default withAuth(
           pathname.startsWith('/api/auth') ||
           pathname.startsWith('/pricing') ||
           pathname.startsWith('/inquiry') ||
+          pathname.startsWith('/contact') ||
           pathname.startsWith('/terms') ||
           pathname.startsWith('/privacy') ||
           pathname.startsWith('/api/inquiries') ||
+          pathname.startsWith('/api/contact') ||
           pathname.startsWith('/notices') ||
           pathname.startsWith('/api/notices')
         ) {
