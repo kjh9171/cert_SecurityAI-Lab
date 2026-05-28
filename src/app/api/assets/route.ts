@@ -30,7 +30,20 @@ export async function POST(req: Request) {
     }
   }
 
-  const { name, type, address, description, location, os, tags, managerName, responsiblePerson } = await req.json();
+  const {
+    name,
+    type,
+    address,
+    description,
+    location,
+    os,
+    tags,
+    managerName,
+    responsiblePerson,
+    serverAdmin,
+    ipAddresses,
+    networkZone,
+  } = await req.json();
   if (!name || !type || !address) {
     return NextResponse.json({ message: '필수 항목이 누락되었습니다.' }, { status: 400 });
   }
@@ -47,6 +60,9 @@ export async function POST(req: Request) {
       tags: tags || null,
       managerName: managerName || null,
       responsiblePerson: responsiblePerson || null,
+      serverAdmin: serverAdmin || null,
+      ipAddresses: ipAddresses || null,
+      networkZone: networkZone || null,
     },
   });
 
@@ -57,12 +73,41 @@ export async function PATCH(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
 
-  const { id, name, type, address, description, location, os, tags, status, managerName, responsiblePerson } = await req.json();
+  const {
+    id,
+    name,
+    type,
+    address,
+    description,
+    location,
+    os,
+    tags,
+    status,
+    managerName,
+    responsiblePerson,
+    serverAdmin,
+    ipAddresses,
+    networkZone,
+  } = await req.json();
   if (!id) return NextResponse.json({ message: 'ID 필요' }, { status: 400 });
 
   const asset = await prisma.asset.update({
     where: { id, userId: session.user.id },
-    data: { name, type, address, description, location, os, tags, status, managerName, responsiblePerson },
+    data: {
+      name,
+      type,
+      address,
+      description,
+      location,
+      os,
+      tags,
+      status,
+      managerName,
+      responsiblePerson,
+      serverAdmin,
+      ipAddresses,
+      networkZone,
+    },
   });
 
   return NextResponse.json({ asset });

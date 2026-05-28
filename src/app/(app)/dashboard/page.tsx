@@ -3,6 +3,8 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, usePathname } from 'next/navigation';
+import OperationalSpecStatusTab from '@/components/dashboard/OperationalSpecStatusTab';
+import ControlItemEvaluationTab from '@/components/dashboard/ControlItemEvaluationTab';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -652,8 +654,8 @@ function ComplianceDetailSection({ compliance }: { compliance: ComplianceItem[] 
 
 const TABS = [
   { id: 'dashboard', label: '종합 대시보드' },
-  { id: 'assets', label: '자산 현황' },
-  { id: 'compliance', label: '컴플라이언스' },
+  { id: 'operational-spec', label: '운영명세서 현황' },
+  { id: 'control-evaluation', label: '통제항목 평가' },
 ];
 
 export default function DashboardPage() {
@@ -813,8 +815,8 @@ export default function DashboardPage() {
                 router={router} resolvedIds={resolvedIds} onResolve={handleResolve}
               />
             )}
-            {activeTab === 'assets' && <AssetTableSection assets={assets} router={router} />}
-            {activeTab === 'compliance' && <ComplianceDetailSection compliance={compliance} />}
+            {activeTab === 'operational-spec' && <OperationalSpecStatusTab />}
+            {activeTab === 'control-evaluation' && <ControlItemEvaluationTab />}
           </>
         )}
       </div>
