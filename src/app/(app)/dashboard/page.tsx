@@ -683,7 +683,7 @@ function SecurityAlertLog() {
           <div key={alert.id} className={`flex items-start gap-3 p-3 rounded-xl border transition-all ${
             alert.resolved ? 'bg-slate-900/30 border-slate-800/40' : `${cfg.bg} ${cfg.border}`
           }`}>
-            <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${alert.resolved ? 'bg-slate-600' : `bg-${cfg.color}`} />}>
+            <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${alert.resolved ? 'bg-slate-600' : cfg.color === '#EF4444' ? 'bg-red-400' : cfg.color === '#F59E0B' ? 'bg-amber-400' : cfg.color === '#3B82F6' ? 'bg-blue-400' : 'bg-gray-400'}`} />
             <div className="flex-1 min-w-0">
               <p className={alert.resolved ? 'text-xs text-slate-300' : 'text-white font-semibold'}>{alert.title}</p>
               <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">{alert.message}</p>
