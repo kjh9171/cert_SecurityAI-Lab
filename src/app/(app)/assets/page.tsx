@@ -18,9 +18,12 @@ interface Asset {
   tags: string | null;
   managerName: string | null;
   responsiblePerson: string | null;
+  serverAdmin: string | null;
+  ipAddresses: string[];
+  networkZone: string | null;
   createdAt: string;
   updatedAt: string;
-  _count?: { scanUploads: number };
+  _count?: { diagnostics: number; reports: number; scanScripts: number };
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -46,7 +49,7 @@ export default function Assets() {
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
   const [editingAsset, setEditingAsset] = useState<Asset | null>(null);
-  const [form, setForm] = useState({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '' });
+  const [form, setForm] = useState({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '', ipAddresses: '' });
   const [saving, setSaving] = useState(false);
   const [addressError, setAddressError] = useState('');
 
@@ -117,7 +120,10 @@ export default function Assets() {
     setSaving(true);
     try {
       const method = editingAsset ? 'PATCH' : 'POST';
-      const body = editingAsset ? { ...form, id: editingAsset.id } : form;
+      const ipArray = form.ipAddresses ? form.ipAddresses.split(',').map(ip => ip.trim()).filter(ip => ip) : [];
+      const body = editingAsset
+        ? { ...form, id: editingAsset.id, ipAddresses: ipArray }
+        : { ...form, ipAddresses: ipArray };
       const res = await fetch('/api/assets', {
         method,
         headers: { 'Content-Type': 'application/json' },
@@ -143,7 +149,7 @@ export default function Assets() {
 
       setShowAdd(false);
       setEditingAsset(null);
-      setForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '' });
+      setForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '', ipAddresses: '' });
       loadAssets();
     } catch (error) {
       console.error('[Asset Save Network Error]', error);
@@ -166,6 +172,7 @@ export default function Assets() {
       tags: asset.tags || '',
       managerName: asset.managerName || '',
       responsiblePerson: asset.responsiblePerson || '',
+      ipAddresses: asset.ipAddresses?.join(', ') || '',
     });
   };
 
@@ -195,7 +202,7 @@ export default function Assets() {
           <h1 className="text-2xl font-bold text-brand-primary">자산 관리</h1>
           <p className="text-sm text-text-secondary mt-1">진단 대상 자산을 등록하고 관리하세요.</p>
         </div>
-        <Button variant="primary" onClick={() => { setShowAdd(true); setEditingAsset(null); setAddressError(''); setForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '' }); }}>
+        <Button variant="primary" onClick={() => { setShowAdd(true); setEditingAsset(null); setAddressError(''); setForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '', ipAddresses: '' }); }}>
           + 자산 등록
         </Button>
       </div>
@@ -413,6 +420,17 @@ export default function Assets() {
                   onChange={(e) => setForm({ ...form, tags: e.target.value })}
                   className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
                   placeholder="예：운영，웹서버，프로덕션"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-400 mb-1.5">IP 주소 (쉼표로 구분)</label>
+                <input
+                  type="text"
+                  value={form.ipAddresses}
+                  onChange={(e) => setForm({ ...form, ipAddresses: e.target.value })}
+                  className="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-accent focus:border-transparent"
+                  placeholder="예：192.168.1.10, 10.0.0.1"
                 />
               </div>
             </div>
