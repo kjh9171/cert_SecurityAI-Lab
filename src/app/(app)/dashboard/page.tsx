@@ -3,8 +3,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, usePathname } from 'next/navigation';
-import OperationalSpecStatusTab from '@/components/dashboard/OperationalSpecStatusTab';
-import ControlItemEvaluationTab from '@/components/dashboard/ControlItemEvaluationTab';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -652,18 +650,11 @@ function ComplianceDetailSection({ compliance }: { compliance: ComplianceItem[] 
   );
 }
 
-const TABS = [
-  { id: 'dashboard', label: '종합 대시보드' },
-  { id: 'operational-spec', label: '운영명세서 현황' },
-  { id: 'control-evaluation', label: '통제항목 평가' },
-];
-
 export default function DashboardPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
   const pathname = usePathname();
 
-  const [activeTab, setActiveTab] = useState('dashboard');
   const [stats, setStats] = useState<StatsData | null>(null);
   const [assets, setAssets] = useState<AssetRow[]>([]);
   const [actions, setActions] = useState<ImmediateAction[]>([]);
@@ -805,37 +796,17 @@ export default function DashboardPage() {
           </span>
         </div>
 
-        <div className="flex gap-1 bg-slate-900/60 p-1.5 rounded-xl border border-slate-800/80 overflow-x-auto">
-          {TABS.map(tab => (
-            <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-              className={`px-5 py-2.5 rounded-lg text-xs font-bold transition-all duration-300 whitespace-nowrap ${
-                activeTab === tab.id
-                  ? 'bg-slate-800 text-cyan-400 shadow-md border border-slate-700/50'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-800/30'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
         {loading ? (
           <div className="text-center py-20">
             <div className="inline-block w-10 h-10 border-4 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
             <p className="text-slate-400 mt-4 text-sm">데이터를 불러오는 중입니다...</p>
           </div>
         ) : (
-          <>
-            {activeTab === 'dashboard' && (
-              <MainDashboardSection
-                stats={stats} assets={assets} actions={actions}
-                trend={trend} activity={activity} compliance={compliance}
-                router={router} resolvedIds={resolvedIds} onResolve={handleResolve}
-              />
-            )}
-            {activeTab === 'operational-spec' && <OperationalSpecStatusTab />}
-            {activeTab === 'control-evaluation' && <ControlItemEvaluationTab />}
-          </>
+          <MainDashboardSection
+            stats={stats} assets={assets} actions={actions}
+            trend={trend} activity={activity} compliance={compliance}
+            router={router} resolvedIds={resolvedIds} onResolve={handleResolve}
+          />
         )}
       </div>
     </div>
