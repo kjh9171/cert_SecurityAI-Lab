@@ -633,6 +633,69 @@ function NotificationWidget() {
   );
 }
 
+// ─── Real-Time Security Control Alert Log ──────────────────────────────────────────
+
+function SecurityAlertLog() {
+  const [alerts, setAlerts] = useState<Array<{ id: string; severity: 'critical' | 'high' | 'medium' | 'low'; title: string; message: string; timestamp: string; resolved?: boolean }>>([]);
+  
+  useEffect(() => {
+    // Fetch real-time security alerts
+    fetch('/api/security/alerts')
+      .then(r => r.json())
+      .then(data => {
+        if (data.alerts) setAlerts(data.alerts.slice(0, 10));
+      })
+      .catch(() => {});
+    
+    // Poll for real-time updates every 5 seconds
+    const interval = setInterval(() => {
+      fetch('/api/security/alerts')
+        .then(r => r.json())
+        .then(data => {
+          if (data.alerts) setAlerts(prev => [...prev, ...data.alerts].slice(0, 10));
+        })
+        .catch(() => {});
+    }, 5000);
+    
+    return () => clearInterval(interval);
+  }, []);
+
+  if (alerts.length === 0) {
+    return (
+      <div className="space-y-2">
+        <p className="text-xs text-slate-500 text-center py-4">실시간 보안 통제 알림이 없습니다</p>
+      </div>
+    );
+  }
+
+  const SEV_CONFIG: Record<string, { label: string; color: string; bg: string; border: string; text: string }> = {
+    critical: { label: '치명적', color: '#EF4444', bg: 'bg-red-500/10', border: 'border-red-500/20', text: 'text-red-400' },
+    high:     { label: '높음',   color: '#F59E0B', bg: 'bg-amber-500/10', border: 'border-amber-500/20', text: 'text-amber-400' },
+    medium:   { label: '보통',   color: '#3B82F6', bg: 'bg-blue-500/10', border: 'border-blue-500/20', text: 'text-blue-400' },
+    low:      { label: '낮음',   color: '#9CA3AF', bg: 'bg-gray-500/10', border: 'border-gray-500/20', text: 'text-gray-400' },
+  };
+
+  return (
+    <div className="space-y-2">
+      {alerts.map(alert => {
+        const cfg = SEV_CONFIG[alert.severity];
+        return (
+          <div key={alert.id} className={`flex items-start gap-3 p-3 rounded-xl border transition-all ${
+            alert.resolved ? 'bg-slate-900/30 border-slate-800/40' : `${cfg.bg} ${cfg.border}`
+          }`}>
+            <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${alert.resolved ? 'bg-slate-600' : `bg-${cfg.color}`} />}>
+            <div className="flex-1 min-w-0">
+              <p className={alert.resolved ? 'text-xs text-slate-300' : 'text-white font-semibold'}>{alert.title}</p>
+              <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">{alert.message}</p>
+              <p className="text-[10px] text-slate-600 mt-0.5">{new Date(alert.timestamp).toLocaleString('ko-KR')}</p>
+            </div>
+          </div>
+        );
+      })}
+    </div>  
+  );
+}
+
 // ─── Tab2: Asset Table ────────────────────────────────────────────────────────
 
 function AssetTableSection({ assets, router }: { assets: AssetRow[]; router: ReturnType<typeof useRouter> }) {

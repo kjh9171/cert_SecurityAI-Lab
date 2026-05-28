@@ -176,18 +176,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             })}
           </div>
 
-          <div className="px-4 py-4 border-t border-gray-800">
-            <div className="bg-[#111827] border border-gray-800 rounded-lg p-3 mb-3">
-              <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="text-gray-400">인프라 동기화</span>
-                <span className="text-emerald-400 font-semibold flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />정상
-                </span>
-              </div>
-              <div className="w-full bg-gray-800 h-1 rounded-full overflow-hidden">
-                <div className="bg-emerald-400 w-full h-full" />
-              </div>
-            </div>
+
 
             <button
               onClick={openProfileModal}
