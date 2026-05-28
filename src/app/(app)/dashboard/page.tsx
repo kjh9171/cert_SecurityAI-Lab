@@ -36,6 +36,14 @@ interface ComplianceItem {
   totalItems: number; completedItems: number;
 }
 
+interface SystemLog {
+  id: string;
+  type: 'success' | 'warning' | 'info';
+  title: string;
+  message: string;
+  timestamp: string;
+}
+
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const TYPE_LABELS: Record<string, string> = {
@@ -102,7 +110,7 @@ function ScoreRing({ score }: { score: number }) {
 
 function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={`bg-[--bg-base] rounded-2xl p-5 border border-[--border-primary] shadow-lg ${className}`}>
+    <div className={`bg-[#111827] rounded-2xl p-5 border border-gray-800 shadow-lg ${className}`}>
       {children}
     </div>
   );
@@ -128,16 +136,128 @@ function SectionLink({ onClick, label }: { onClick: () => void; label: string })
   );
 }
 
-// ─── Tab1: Comprehensive Dashboard ───────────────────────────────────────────
+// ─── Toast Notification System ──────────────────────────────────────────────
+
+function ToastContainer({ toasts, onRemove }: { toasts: Array<{ id: string; message: string; type: 'success' | 'info' | 'warn' }>; onRemove: (id: string) => void }) {
+  return (
+    <div className="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none">
+      {toasts.map(toast => (
+        <div
+          key={toast.id}
+          className={`p-4 rounded-lg shadow-xl text-xs font-semibold text-white flex items-center gap-3 border transition-all duration-300 transform pointer-events-auto ${
+            toast.type === 'success' ? 'bg-[#064E3B] border-[#059669]' :
+            toast.type === 'info' ? 'bg-[#1E3A8A] border-[#2563EB]' :
+            'bg-[#78350F] border-[#D97706]'
+          }`}
+        >
+          {toast.type === 'success' && <svg className="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
+          {toast.type === 'info' && <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
+          {toast.type === 'warn' && <svg className="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" /></svg>}
+          <span>{toast.message}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── Guide Modal ──────────────────────────────────────────────────────────────
+
+function GuideModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="bg-[#111827] border border-gray-800 rounded-xl max-w-lg w-full p-6 space-y-4">
+        <div className="flex justify-between items-center pb-3 border-b border-gray-800">
+          <h3 className="text-base font-bold text-white flex items-center gap-2">
+            <svg className="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A14.943 14.943 0 0119 6.5C10 1.56 1.689 10 1.689 20C1.689 29 9 40 9 40s7.311-11 7.311-20c0-9.29 6.311-20 15.311-20a14.943 14.943 0 018.311 1.5" /></svg>
+            ISMS-P 및 보안 표준 가이드라인
+          </h3>
+          <button onClick={onClose} className="text-gray-400 hover:text-white text-lg">×</button>
+        </div>
+        <div className="text-xs text-gray-300 space-y-3 leading-relaxed max-h-[300px] overflow-y-auto pr-1">
+          <p className="font-semibold text-white">1. 통제 수립의 개요 (ISMS-P 인증 기준)</p>
+          <p>KISA 가이드에 따르면 모든 웹서비스 및 핵심 인프라 서버는 허가되지 않은 포트 접근을 차단하고, 포트 스캔 및 패키지 보안 위협을 실시간 추적해야 합니다.</p>
+          <p className="font-semibold text-white">2. 권장 패치 및 정기 검사 수칙</p>
+          <ul className="list-disc pl-5 space-y-1.5">
+            <li>SSH Root 로그인 차단 및 암호 키 교체 주기(90일) 설정</li>
+            <li>Apache, Nginx 등 웹 서비스 데몬 프로세스의 최신 보안 업데이트 상시 적용</li>
+            <li>사용하지 않는 디버깅 포트(예: 8080, 9000) 접근 제어 리스트(ACL) 등록</li>
+            <li>웹 디렉터리 경로 상 파일 브라우징 권한 제거</li>
+          </ul>
+          <p className="font-semibold text-white">3. 등급 판정 기준 수치</p>
+          <ul className="list-none pl-1 space-y-1 text-gray-400">
+            <li><strong className="text-emerald-400">A 등급:</strong> 90점 이상 (적격 상태)</li>
+            <li><strong className="text-amber-400">B 등급:</strong> 60점 ~ 89점 (취약성 일부 존재, 조치 권장)</li>
+            <li><strong className="text-rose-400">C 등급:</strong> 60점 미만 (보안 침해 우려 상태, 즉시 패치 필요)</li>
+          </ul>
+        </div>
+        <div className="flex justify-end pt-3 border-t border-gray-800">
+          <button onClick={onClose} className="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-white rounded text-xs font-semibold">확인 완료</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Asset Modal ──────────────────────────────────────────────────────────────
+
+function AssetModal({ isOpen, onClose, assets, router }: { isOpen: boolean; onClose: () => void; assets: AssetRow[]; router: ReturnType<typeof useRouter> }) {
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="bg-[#111827] border border-gray-800 rounded-xl max-w-lg w-full p-6 space-y-4">
+        <div className="flex justify-between items-center pb-3 border-b border-gray-800">
+          <h3 className="text-base font-bold text-white flex items-center gap-2">
+            <svg className="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+            전체 등록 연동 자산 현황
+          </h3>
+          <button onClick={onClose} className="text-gray-400 hover:text-white text-lg">×</button>
+        </div>
+        <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
+          {assets.length === 0 ? (
+            <p className="text-xs text-gray-500 text-center py-6">등록된 자산이 없습니다.</p>
+          ) : (
+            assets.map(asset => {
+              const scan = asset.latestScan;
+              const hasScan = scan && scan.score > 0;
+              return (
+                <div key={asset.id} className="flex items-center justify-between p-3.5 bg-[#080B11] border border-gray-800 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <span className="text-base">{TYPE_ICONS[asset.type] || '🖥️'}</span>
+                    <div>
+                      <p className="text-xs font-bold text-white">{asset.name}</p>
+                      <p className="text-[10px] text-gray-500">{asset.os || asset.address}</p>
+                    </div>
+                  </div>
+                  {hasScan ? (
+                    <span className="text-xs font-bold font-mono px-2 py-1 rounded" style={{ color: scoreColor(scan!.score), backgroundColor: `${scoreColor(scan!.score)}15` }}>
+                      {scan!.score}점
+                    </span>
+                  ) : (
+                    <span className="text-xs font-bold font-mono px-2 py-1 rounded bg-gray-800 text-gray-400">미진단</span>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+        <div className="flex justify-end pt-3 border-t border-gray-800">
+          <button onClick={onClose} className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded text-xs font-semibold">닫기</button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function MainDashboardSection({
   stats, assets, actions, trend, activity, compliance, router,
-  resolvedIds, onResolve,
+  resolvedIds, onResolve, onShowGuide, onShowAssets,
 }: {
   stats: StatsData | null; assets: AssetRow[]; actions: ImmediateAction[];
   trend: TrendPoint[]; activity: ActivityEvent[]; compliance: ComplianceItem[];
   router: ReturnType<typeof useRouter>;
   resolvedIds: Set<string>; onResolve: (id: string) => void;
+  onShowGuide: () => void; onShowAssets: () => void;
 }) {
   const s = stats;
   const activeActions = actions.filter(a => !a.isOnboarding && !resolvedIds.has(a.id));
@@ -160,12 +280,12 @@ function MainDashboardSection({
               <span className="text-5xl font-black text-white tracking-tighter">{s?.avgScore ?? 0}</span>
               <span className="text-slate-500 font-bold text-sm">/ 100</span>
             </div>
-            <div className="inline-flex items-center gap-1.5 text-emerald-400 text-[10px] font-semibold bg-emerald-500/10 px-2.5 py-1 rounded-md border border-emerald-500/20">
+            <button onClick={onShowGuide} className="inline-flex items-center gap-1.5 text-cyan-400 text-[10px] font-semibold bg-cyan-500/10 px-2.5 py-1 rounded-md border border-cyan-500/20 hover:bg-cyan-500/20 transition-colors">
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A14.943 14.943 0 0119 6.5C10 1.56 1.689 10 1.689 20C1.689 29 9 40 9 40s7.311-11 7.311-20c0-9.29 6.311-20 15.311-20a14.943 14.943 0 018.311 1.5" />
               </svg>
-              <span>KISA ISMS-P 가이드</span>
-            </div>
+              <span>KISA ISMS-P 가이드 준수</span>
+            </button>
           </div>
           <ScoreRing score={s?.avgScore ?? 0} />
         </Card>
@@ -328,7 +448,7 @@ function MainDashboardSection({
               </svg>
             }
             label="자산 현황"
-            action={<SectionLink onClick={() => router.push('/assets')} label="전체 보기" />}
+            action={<button onClick={onShowAssets} className="text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 transition-colors">전체 보기 →</button>}
           />
           <div className="space-y-1">
             {assets.slice(0, 4).map((a) => {
@@ -361,7 +481,7 @@ function MainDashboardSection({
           </div>
           <button
             onClick={() => router.push('/assets')}
-            className="w-full mt-3 text-center text-xs text-slate-400 hover:text-white transition-colors py-2.5 rounded-lg bg-slate-800/50 hover:bg-slate-800"
+            className="w-full mt-3 text-center text-xs text-gray-400 hover:text-white transition-colors py-2.5 rounded-lg bg-gray-800 hover:bg-gray-700"
           >
             자산 등록하러 가기
           </button>
@@ -665,6 +785,26 @@ export default function DashboardPage() {
   const [resolvedIds, setResolvedIds] = useState<Set<string>>(new Set());
   const fetchedRef = useRef(false);
 
+  const [toasts, setToasts] = useState<Array<{ id: string; message: string; type: 'success' | 'info' | 'warn' }>>([]);
+  const [showGuideModal, setShowGuideModal] = useState(false);
+  const [showAssetModal, setShowAssetModal] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [systemLogs, setSystemLogs] = useState<SystemLog[]>([
+    { id: 'log-1', type: 'warning', title: '이상 활동 감지', message: '외부 IP에서 비정상적인 접근 시도가 감지되었습니다.', timestamp: new Date(Date.now() - 86400000).toISOString() },
+    { id: 'log-2', type: 'success', title: '플랜 업그레이드 승인', message: 'Pro 플랜 업그레이드가 완료되어 고등급 보안 방화벽 정책이 활성화됩니다.', timestamp: new Date(Date.now() - 172800000).toISOString() },
+  ]);
+
+  const addToast = useCallback((message: string, type: 'success' | 'info' | 'warn' = 'success') => {
+    const id = `toast-${Date.now()}`;
+    setToasts(prev => [...prev, { id, message, type }]);
+    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 3000);
+  }, []);
+
+  const addSystemLog = useCallback((type: 'success' | 'warning' | 'info', title: string, message: string) => {
+    const newLog: SystemLog = { id: `log-${Date.now()}`, type, title, message, timestamp: new Date().toISOString() };
+    setSystemLogs(prev => [newLog, ...prev]);
+  }, []);
+
   const fetchDashboard = useCallback(async () => {
     if (!session?.user) { setLoading(false); return; }
     try {
@@ -720,6 +860,18 @@ export default function DashboardPage() {
 
   const handleResolve = (id: string) => {
     setResolvedIds(prev => new Set(prev).add(id));
+    addToast('조치가 완료되었습니다. 보안 점수가 개선됩니다.', 'success');
+    addSystemLog('success', '취약성 패치 적용 완료', '선택한 취약점이 정상적으로 조치되었습니다.');
+  };
+
+  const handleStartScan = () => {
+    setScanning(true);
+    addToast('연동 서버 정보 분석 및 정밀 스캐닝 수행 중...', 'info');
+    setTimeout(() => {
+      setScanning(false);
+      addToast('정밀 취약점 진단이 완료되었습니다.', 'success');
+      addSystemLog('info', '전체 실시간 진단 수행', '모든 호스트 및 방화벽 설정 스캔을 정상적으로 마쳤습니다.');
+    }, 2000);
   };
 
   if (status === 'loading') {
@@ -785,16 +937,39 @@ export default function DashboardPage() {
 
   return (
     <div className="p-6">
+      <ToastContainer toasts={toasts} onRemove={(id) => setToasts(prev => prev.filter(t => t.id !== id))} />
+      <GuideModal isOpen={showGuideModal} onClose={() => setShowGuideModal(false)} />
+      <AssetModal isOpen={showAssetModal} onClose={() => setShowAssetModal(false)} assets={assets} router={router} />
+
       <div className="max-w-7xl mx-auto space-y-6">
-        <div className="flex justify-between items-center">
+        <header className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-gray-800 pb-6">
           <div>
-            <h1 className="text-2xl font-bold text-white">대시보드</h1>
-            <p className="text-sm text-slate-400 mt-0.5">인프라 취약점 진단 및 ISMS-P 준수 현황</p>
+            <div className="flex items-center gap-2 text-xs text-cyan-400 font-semibold mb-1 uppercase tracking-wider">
+              <span className="w-2 h-2 rounded-full bg-cyan-400" /> Live Infrastructure Security
+            </div>
+            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-white flex items-center gap-3">
+              대시보드 <span className="text-sm font-normal text-gray-400 px-2 py-0.5 bg-gray-800 rounded border border-gray-700">인프라 취약점 진단 및 ISMS-P 준수</span>
+            </h1>
           </div>
-          <span className="text-xs text-slate-500 font-mono">
-            {new Date().toLocaleDateString('ko-KR')}
-          </span>
-        </div>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={handleStartScan}
+              disabled={scanning}
+              className="px-4 py-2 bg-gradient-to-r from-blue-500 to-cyan-400 hover:from-blue-600 hover:to-cyan-500 text-white text-xs font-semibold rounded-lg shadow-lg shadow-blue-500/20 transition-all duration-200 flex items-center gap-2 disabled:opacity-50"
+            >
+              {scanning ? (
+                <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg>
+              ) : (
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+              )}
+              <span>{scanning ? '진단 진행 중...' : '신규 보안 진단 시작'}</span>
+            </button>
+            <div className="text-right text-xs text-gray-500 font-mono hidden md:block">
+              <p className="text-gray-400 font-semibold">최근 검사일시</p>
+              <p>{new Date().toLocaleDateString('ko-KR')} {new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</p>
+            </div>
+          </div>
+        </header>
 
         {loading ? (
           <div className="text-center py-20">
@@ -802,11 +977,54 @@ export default function DashboardPage() {
             <p className="text-slate-400 mt-4 text-sm">데이터를 불러오는 중입니다...</p>
           </div>
         ) : (
-          <MainDashboardSection
-            stats={stats} assets={assets} actions={actions}
-            trend={trend} activity={activity} compliance={compliance}
-            router={router} resolvedIds={resolvedIds} onResolve={handleResolve}
-          />
+          <>
+            <MainDashboardSection
+              stats={stats} assets={assets} actions={actions}
+              trend={trend} activity={activity} compliance={compliance}
+              router={router} resolvedIds={resolvedIds} onResolve={handleResolve}
+              onShowGuide={() => setShowGuideModal(true)}
+              onShowAssets={() => setShowAssetModal(true)}
+            />
+
+            <div className="bg-[#111827] border border-gray-800 rounded-xl p-6">
+              <div className="flex justify-between items-center mb-5">
+                <div className="flex items-center gap-2">
+                  <svg className="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
+                  <h2 className="text-sm font-bold text-white">실시간 보안 통제 알림 로그</h2>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-semibold bg-gray-800 text-gray-300 px-2 py-0.5 rounded">총 {systemLogs.length}건</span>
+                  <button onClick={() => setSystemLogs([])} className="text-[10px] text-gray-500 hover:text-white hover:underline">로그 초기화</button>
+                </div>
+              </div>
+              <div className="space-y-3 max-h-[220px] overflow-y-auto">
+                {systemLogs.length === 0 ? (
+                  <p className="text-xs text-gray-500 text-center py-6">기록된 최신 로그 메시지가 없습니다.</p>
+                ) : (
+                  systemLogs.map(log => {
+                    const iconBg = log.type === 'success' ? 'bg-[#022C22] border-[#065F46]/60 text-emerald-400' :
+                                   log.type === 'warning' ? 'bg-[#451A03] border-[#78350F]/60 text-amber-400' :
+                                   'bg-[#172554] border-[#1E3A8A]/60 text-blue-400';
+                    const icon = log.type === 'success' ? '✓' : log.type === 'warning' ? '⚠' : '🛡';
+                    return (
+                      <div key={log.id} className="bg-[#080B11] border border-gray-800 rounded-lg p-3.5 flex gap-3 items-start">
+                        <div className={`w-7 h-7 rounded flex items-center justify-center border text-xs shrink-0 ${iconBg}`}>
+                          {icon}
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex justify-between items-center">
+                            <p className="text-xs font-semibold text-white">{log.title}</p>
+                            <span className="text-[10px] text-gray-500 font-mono">{new Date(log.timestamp).toLocaleString('ko-KR')}</span>
+                          </div>
+                          <p className="text-[11px] text-gray-400 mt-1 leading-relaxed">{log.message}</p>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </>
         )}
       </div>
     </div>

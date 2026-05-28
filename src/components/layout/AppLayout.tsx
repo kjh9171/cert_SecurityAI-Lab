@@ -8,15 +8,15 @@ import { Button } from '@/components/ui/Button';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 
 const navigation = [
-  { name: '대시보드', href: '/dashboard', icon: '🏠' },
-  { name: '자산관리', href: '/assets', icon: '🖥️' },
-  { name: '서버진단', href: '/scan', icon: '🔍' },
-  { name: '진단&보고서', href: '/reports', icon: '📋' },
-  { name: '갭분석', href: '/gap', icon: '📊' },
-  { name: '운영명세서', href: '/manual', icon: '📋' },
-  { name: '공지사항', href: '/dashboard/notices', icon: '📢' },
-  { name: '문의사항', href: '/inquiry', icon: '💬' },
-  { name: '요금제', href: '/pricing', icon: '💎' },
+  { name: '대시보드', href: '/dashboard', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg> },
+  { name: '자산관리', href: '/assets', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg> },
+  { name: '서버진단', href: '/scan', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg> },
+  { name: '진단&보고서', href: '/reports', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg> },
+  { name: '갭분석', href: '/gap', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 12l3-3 0 6 0-9 5 5h-2a2 2 0 01-2 2H7z"/></svg> },
+  { name: '운영명세서', href: '/manual', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg> },
+  { name: '공지사항', href: '/dashboard/notices', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.878 6.182 5.637 8.321 4.5 11L3 21h18l-1.5-10.32c-.763-2.338-3.59-3.934-6.436-3.168A2.032 2.032 0 018 13v1a1 1 0 01-1 1H3z"/></svg> },
+  { name: '문의사항', href: '/inquiry', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg> },
+  { name: '요금제', href: '/pricing', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> },
 ];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
@@ -33,7 +33,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [pwSuccess, setPwSuccess] = useState('');
   const [pwSaving, setPwSaving] = useState(false);
 
-  // Profile editing
   const [editName, setEditName] = useState('');
   const [editCompany, setEditCompany] = useState('');
   const [editPhone, setEditPhone] = useState('');
@@ -42,7 +41,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (status === 'unauthenticated') {
     return (
-      <div className="min-h-screen bg-[#0A0E1A]">
+      <div className="min-h-screen bg-[#080B11]">
         <main className="max-w-4xl mx-auto px-4 py-10">
           {children}
         </main>
@@ -52,7 +51,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const canReview = session?.user?.role === 'ADMIN' || session?.user?.canInitiateIsmsReview === true;
   const navItems = session?.user?.role === 'ADMIN'
-    ? [...navigation, { name: '관리자', href: '/admin', icon: '⚙️' }]
+    ? [...navigation, { name: '관리자', href: '/admin', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg> }]
     : canReview
       ? [...navigation]
       : navigation;
@@ -141,25 +140,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[--bg-base]">
-      {/* Sidebar */}
+    <div className="flex h-screen overflow-hidden bg-[#080B11]">
       <div className="hidden md:flex md:flex-shrink-0">
-        <div className="flex flex-col w-64 bg-[--bg-surface] border-r border-[--border-default]">
-          {/* Logo + Notification Bell */}
-          <div className="flex items-center justify-between h-16 px-6 border-b border-[--border-default]">
+        <div className="flex flex-col w-64 bg-[#0D1321] border-r border-gray-800">
+          <div className="flex items-center justify-between h-16 px-6 border-b border-gray-800">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[--accent-cyan] to-[--accent-blue] flex items-center justify-center text-[--text-primary] text-sm font-bold shadow-glow">
-                C
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white shadow-lg">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m5.618-4.016A14.943 14.943 0 0119 6.5C10 1.56 1.689 10 1.689 20C1.689 29 9 40 9 40s7.311-11 7.311-20c0-9.29 6.311-20 15.311-20a14.943 14.943 0 018.311 1.5"/></svg>
               </div>
               <div>
-                <span className="text-xs font-bold text-[--text-primary] tracking-tight">CERT</span>
-                <span className="text-[10px] text-[--accent-cyan]/80 block -mt-0.5">SecuAudit 2.0</span>
+                <span className="text-xs font-bold text-white tracking-tight block">AUDIT SHIELD</span>
+                <span className="text-[10px] text-cyan-400/80">Security Management</span>
               </div>
             </div>
             <NotificationBell />
           </div>
 
-          {/* Navigation */}
           <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
             {navItems.map((item) => {
               const isActive = pathname?.startsWith(item.href);
@@ -169,48 +165,52 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-200 ${
                     isActive
-                      ? 'bg-[--accent-cyan]/10 text-[--accent-cyan] border border-[--accent-cyan]/30'
-                      : 'text-[--text-secondary] hover:text-[--text-primary] hover:bg-[--bg-surface]/30 border border-transparent'
+                      ? 'bg-cyan-500/10 text-cyan-400 border-l-4 border-cyan-500'
+                      : 'text-gray-400 hover:text-white hover:bg-white/5 border border-transparent'
                   }`}
                 >
-                  <span className={`text-base ${isActive ? '' : 'opacity-60'}`}>{item.icon}</span>
+                  <span className={isActive ? '' : 'opacity-60'}>{item.icon}</span>
                   {item.name}
-                  {isActive && (
-                    <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[--accent-cyan]/20" />
-                  )}
                 </Link>
               );
             })}
           </div>
 
-          {/* User section - clickable */}
-          <div className="p-4 border-t border-[--border-default]">
+          <div className="px-4 py-4 border-t border-gray-800">
+            <div className="bg-[#111827] border border-gray-800 rounded-lg p-3 mb-3">
+              <div className="flex items-center justify-between text-xs mb-1.5">
+                <span className="text-gray-400">인프라 동기화</span>
+                <span className="text-emerald-400 font-semibold flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />정상
+                </span>
+              </div>
+              <div className="w-full bg-gray-800 h-1 rounded-full overflow-hidden">
+                <div className="bg-emerald-400 w-full h-full" />
+              </div>
+            </div>
+
             <button
               onClick={openProfileModal}
-              className="w-full text-left mb-3 px-1 hover:bg-[--bg-elevated]/50 rounded-lg transition-colors py-2"
+              className="w-full text-left p-2 hover:bg-white/5 rounded-lg transition-colors"
             >
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[--accent-cyan] to-[--accent-blue] flex items-center justify-center text-[--text-primary] text-sm font-bold shrink-0">
+                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-white text-sm font-bold shrink-0">
                   {session?.user?.name?.charAt(0) || 'U'}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-[--text-primary] truncate">{session?.user?.name}</p>
-                  <p className="text-xs text-[--accent-cyan]/70 truncate">
-                    {session?.user?.plan} Plan
-                  </p>
+                  <p className="text-sm font-semibold text-white truncate">{session?.user?.name}</p>
+                  <p className="text-[10px] text-gray-500">{session?.user?.plan} PLAN USER</p>
                 </div>
-                <svg className="w-4 h-4 text-[--text-secondary] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
+                <svg className="w-4 h-4 text-gray-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7"/></svg>
               </div>
             </button>
             <Button
               variant="ghost"
-              className="w-full text-[--text-secondary] hover:text-[--text-primary] hover:bg-[--bg-surface]/30 border border-[--border-default]/30"
+              className="w-full mt-2 text-gray-500 hover:text-white hover:bg-white/5 border border-gray-800/30"
               onClick={() => signOut({ callbackUrl: '/' })}
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
               </svg>
               로그아웃
             </Button>
@@ -218,13 +218,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      {/* Profile Modal */}
       {showProfileModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="bg-slate-800 border border-slate-600 rounded-xl w-full max-w-lg mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between p-6 border-b border-slate-700">
+          <div className="bg-[#111827] border border-gray-800 rounded-xl w-full max-w-lg mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-6 border-b border-gray-800">
               <h3 className="text-lg font-bold text-white">내 프로필</h3>
-              <button onClick={() => setShowProfileModal(false)} className="text-slate-400 hover:text-white transition-colors">
+              <button onClick={() => setShowProfileModal(false)} className="text-gray-400 hover:text-white transition-colors">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -234,121 +233,75 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             {profileLoading ? (
               <div className="p-12 text-center">
                 <div className="inline-block w-8 h-8 border-4 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
-                <p className="text-slate-400 mt-3 text-sm">로딩 중...</p>
+                <p className="text-gray-400 mt-3 text-sm">로딩 중...</p>
               </div>
             ) : profileData && (
               <div className="p-6 space-y-6">
-                {/* Profile Info Section */}
                 <div>
-                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">기본 정보</h4>
+                  <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">기본 정보</h4>
                   <div className="space-y-3">
                     <div>
-                      <label className="text-xs text-slate-400 block mb-1">이름</label>
-                      <input
-                        type="text"
-                        value={editName}
-                        onChange={(e) => setEditName(e.target.value)}
-                        className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white"
-                      />
+                      <label className="text-xs text-gray-400 block mb-1">이름</label>
+                      <input type="text" value={editName} onChange={(e) => setEditName(e.target.value)}
+                        className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
                     </div>
                     <div>
-                      <label className="text-xs text-slate-400 block mb-1">이메일</label>
-                      <input
-                        type="text"
-                        value={profileData.email || ''}
-                        className="w-full bg-slate-900/50 border border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-400"
-                        disabled
-                      />
+                      <label className="text-xs text-gray-400 block mb-1">이메일</label>
+                      <input type="text" value={profileData.email || ''} disabled
+                        className="w-full bg-[#080B11]/50 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-400" />
                     </div>
                     <div>
-                      <label className="text-xs text-slate-400 block mb-1">회사</label>
-                      <input
-                        type="text"
-                        value={editCompany}
-                        onChange={(e) => setEditCompany(e.target.value)}
-                        className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white"
-                      />
+                      <label className="text-xs text-gray-400 block mb-1">회사</label>
+                      <input type="text" value={editCompany} onChange={(e) => setEditCompany(e.target.value)}
+                        className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
                     </div>
                     <div>
-                      <label className="text-xs text-slate-400 block mb-1">연락처</label>
-                      <input
-                        type="text"
-                        value={editPhone}
-                        onChange={(e) => setEditPhone(e.target.value)}
-                        className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white"
-                      />
+                      <label className="text-xs text-gray-400 block mb-1">연락처</label>
+                      <input type="text" value={editPhone} onChange={(e) => setEditPhone(e.target.value)}
+                        className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-xs text-slate-400 block mb-1">플랜</label>
+                        <label className="text-xs text-gray-400 block mb-1">플랜</label>
                         <p className="text-sm font-semibold text-cyan-400">{profileData.plan}</p>
                       </div>
                       <div>
-                        <label className="text-xs text-slate-400 block mb-1">권한</label>
-                        <p className="text-sm font-semibold text-slate-200">{profileData.role}</p>
+                        <label className="text-xs text-gray-400 block mb-1">권한</label>
+                        <p className="text-sm font-semibold text-gray-200">{profileData.role}</p>
                       </div>
                     </div>
                     <div>
-                      <label className="text-xs text-slate-400 block mb-1">가입일</label>
-                      <p className="text-sm text-slate-300">
-                        {new Date(profileData.createdAt).toLocaleDateString('ko-KR')}
-                      </p>
+                      <label className="text-xs text-gray-400 block mb-1">가입일</label>
+                      <p className="text-sm text-gray-300">{new Date(profileData.createdAt).toLocaleDateString('ko-KR')}</p>
                     </div>
                   </div>
-                  {profileSuccess && (
-                    <p className="text-xs text-green-400 mt-2">{profileSuccess}</p>
-                  )}
-                  <Button
-                    variant="primary"
-                    className="mt-4 text-xs py-2 w-full"
-                    isLoading={profileSaving}
-                    onClick={handleUpdateProfile}
-                  >
+                  {profileSuccess && <p className="text-xs text-emerald-400 mt-2">{profileSuccess}</p>}
+                  <Button variant="primary" className="mt-4 text-xs py-2 w-full" isLoading={profileSaving} onClick={handleUpdateProfile}>
                     프로필 저장
                   </Button>
                 </div>
 
-                <div className="border-t border-slate-700 pt-6">
-                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">비밀번호 변경</h4>
+                <div className="border-t border-gray-800 pt-6">
+                  <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">비밀번호 변경</h4>
                   <div className="space-y-3">
                     <div>
-                      <label className="text-xs text-slate-400 block mb-1">현재 비밀번호</label>
-                      <input
-                        type="password"
-                        value={currentPassword}
-                        onChange={(e) => setCurrentPassword(e.target.value)}
-                        className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white"
-                        placeholder="현재 비밀번호 입력"
-                      />
+                      <label className="text-xs text-gray-400 block mb-1">현재 비밀번호</label>
+                      <input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)}
+                        className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" placeholder="현재 비밀번호 입력" />
                     </div>
                     <div>
-                      <label className="text-xs text-slate-400 block mb-1">새 비밀번호</label>
-                      <input
-                        type="password"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white"
-                        placeholder="최소 8자 이상"
-                      />
+                      <label className="text-xs text-gray-400 block mb-1">새 비밀번호</label>
+                      <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
+                        className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" placeholder="최소 8자 이상" />
                     </div>
                     <div>
-                      <label className="text-xs text-slate-400 block mb-1">새 비밀번호 확인</label>
-                      <input
-                        type="password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white"
-                        placeholder="비밀번호 재입력"
-                      />
+                      <label className="text-xs text-gray-400 block mb-1">새 비밀번호 확인</label>
+                      <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" placeholder="비밀번호 재입력" />
                     </div>
                     {pwError && <p className="text-xs text-red-400">{pwError}</p>}
-                    {pwSuccess && <p className="text-xs text-green-400">{pwSuccess}</p>}
-                    <Button
-                      variant="outline"
-                      className="text-xs py-2 w-full"
-                      isLoading={pwSaving}
-                      onClick={handleChangePassword}
-                    >
+                    {pwSuccess && <p className="text-xs text-emerald-400">{pwSuccess}</p>}
+                    <Button variant="outline" className="text-xs py-2 w-full" isLoading={pwSaving} onClick={handleChangePassword}>
                       비밀번호 변경
                     </Button>
                   </div>
@@ -359,15 +312,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Mobile navigation */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-[--bg-surface]/50 border-t border-[--border-default]/20 z-50">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-[#0D1321]/90 border-t border-gray-800 z-50">
         <div className="flex justify-around py-2">
           {navItems.slice(0, 5).map((item) => (
             <Link
               key={item.name}
               href={item.href}
               className={`flex flex-col items-center px-2 py-1 text-xs transition-colors ${
-                pathname?.startsWith(item.href) ? 'text-[--accent-cyan]' : 'text-[--text-secondary]'
+                pathname?.startsWith(item.href) ? 'text-cyan-400' : 'text-gray-400'
               }`}
             >
               <span className="text-lg">{item.icon}</span>
@@ -377,7 +329,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      {/* Main content */}
       <div className="flex flex-col flex-1 w-0 overflow-hidden">
         <main className="flex-1 relative z-0 overflow-y-auto focus:outline-none p-6 md:p-10 pb-20 md:pb-10">
           {children}

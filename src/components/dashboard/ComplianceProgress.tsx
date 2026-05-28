@@ -18,7 +18,7 @@ const standardColors: Record<string, string> = {
 export function ComplianceProgress({ items }: { items: ComplianceItem[] }) {
   if (!items || items.length === 0) {
     return (
-      <div className="bg-card border border-b rounded-xl p-6">
+      <div className="bg-[#111827] border border-gray-800 rounded-xl p-6">
         <h3 className="text-lg font-bold text-t0 mb-4">컴플라이언스 준수 현황</h3>
         <p className="text-t2 text-sm">컴플라이언스 데이터가 없습니다.</p>
       </div>
@@ -26,7 +26,7 @@ export function ComplianceProgress({ items }: { items: ComplianceItem[] }) {
   }
 
   return (
-    <div className="bg-card border border-b rounded-xl p-6">
+    <div className="bg-[#111827] border border-gray-800 rounded-xl p-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-bold text-t0">컴플라이언스 준수 현황</h3>
         <span className="text-xs text-t2">ISMS-P · ISO 27001</span>

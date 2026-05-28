@@ -10,6 +10,16 @@ interface SeverityStat {
   delta?: number;
 }
 
+const getSeverityDescription = (color: string) => {
+  switch (color) {
+    case 'critical': return '즉시 조치 필요';
+    case 'high': return '당일 조치 대상';
+    case 'medium': return '정기 점검 권고';
+    case 'low': return '권고안 참고';
+    default: return '';
+  }
+};
+
 const severityConfig = {
   critical: { bg: 'bg-crit/10', border: 'border-crit/30', text: 'text-crit', dot: 'bg-crit', icon: '🔴', bar: 'bg-crit' },
   high: { bg: 'bg-high/10', border: 'border-high/30', text: 'text-high', dot: 'bg-high', icon: '🟠', bar: 'bg-high' },
@@ -28,12 +38,15 @@ export function SeverityStatCards({ stats }: { stats: SeverityStat[] }) {
         return (
           <div
             key={stat.label}
-            className={`${config.bg} ${config.border} border rounded-xl p-4 shadow-sm hover:border-acc transition-all`}
+            className={`${config.bg} ${config.border} border bg-[#111827] border-gray-800 rounded-xl h-28 p-4 shadow-sm hover:border-cyan-500/50 transition-all`}
           >
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-1.5">
                 <span className="text-base">{config.icon}</span>
-                <span className={`text-xs font-bold ${config.text} uppercase tracking-wide`}>{stat.label}</span>
+                <div className="space-y-0.5">
+                  <span className={`text-xs font-bold ${config.text} uppercase tracking-wide`}>{stat.label}</span>
+                  <span className="text-[10px] text-t2/70 leading-none">{getSeverityDescription(stat.color)}</span>
+                </div>
               </div>
               {hasDelta && (
                 <span className={`text-[10px] font-mono font-bold ${deltaColor}`}>

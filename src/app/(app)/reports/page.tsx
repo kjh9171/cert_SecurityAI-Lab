@@ -3,8 +3,8 @@ import { useState, useEffect, useRef } from 'react';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import Link from 'next/link';
+import { generateReportHtml } from './reportHtmlTemplate';
 
 interface Report {
   id: string;
@@ -29,39 +29,6 @@ interface RemediationItem {
   checkItemName: string;
   description: string;
   remediation: string;
-}
-
-interface CheckItemResult {
-  id: string;
-  code: string;
-  category: string;
-  checkName: string;
-  severity: string;
-  result: 'PASS' | 'FAIL' | 'N/A';
-  score: number;
-  maxScore: number;
-  detail?: string;
-}
-
-interface ISMSControlMapping {
-  controlId: string;
-  domain: string;
-  title: string;
-  checkItemCode: string;
-  checkItemName: string;
-  result: string;
-  impactLevel: string;
-}
-
-interface RemediationRecommendation {
-  priority: number;
-  checkItemCode: string;
-  checkItemName: string;
-  severity: string;
-  category: string;
-  description: string;
-  remediation: string;
-  impact: string;
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -253,53 +220,63 @@ export default function Reports() {
   };
 
   const handleDownloadPDF = () => {
-    const printWindow = window.open('', '_blank');
-    if (!printWindow || !reportRef.current) return;
+    if (!reportRef.current) return;
 
-    const content = reportRef.current.innerHTML;
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>보안 진단 보고서</title>
-        <style>
-          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 40px; color: #1a1a2e; }
-          h1 { color: #00B4D8; font-size: 24px; border-bottom: 2px solid #00B4D8; padding-bottom: 10px; }
-          h2 { color: #00B4D8; font-size: 18px; margin-top: 30px; }
-          h3 { font-size: 14px; color: #666; text-transform: uppercase; }
-          .score-circle { width: 100px; height: 100px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 20px auto; }
-          .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
-          .badge-critical { background: #FEE2E2; color: #DC2626; }
-          .badge-high { background: #FFF7ED; color: #F97316; }
-          .badge-medium { background: #FEF9C3; color: #EAB308; }
-          .badge-low { background: #DCFCE7; color: #22C55E; }
-          table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 12px; }
-          th { background: #f3f4f6; padding: 8px; text-align: left; font-weight: 600; }
-          td { padding: 8px; border-bottom: 1px solid #e5e7eb; }
-          .finding { background: #f9fafb; padding: 8px; margin: 4px 0; border-left: 3px solid #00B4D8; font-size: 11px; }
-          .recommendation { background: #f0fdf4; padding: 10px; margin: 8px 0; border-left: 3px solid #22C55E; font-size: 11px; white-space: pre-wrap; }
-          .evidence { background: #1e1e1e; color: #d4d4d4; padding: 10px; margin: 8px 0; font-family: monospace; font-size: 10px; white-space: pre-wrap; border-radius: 4px; }
-          @media print { body { padding: 20px; } }
-        </style>
-      </head>
-      <body>
-        <div style="text-align: center; margin-bottom: 30px;">
-          <h1 style="border: none; font-size: 28px;">CERT SecuAudit 2.0</h1>
-          <p style="color: #666; font-size: 14px;">보안 진단 보고서</p>
-          <p style="color: #999; font-size: 12px;">생성일: ${new Date().toLocaleDateString('ko-KR')}</p>
-        </div>
-        ${content}
-        <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #e5e7eb; text-align: center; color: #999; font-size: 10px;">
-          <p>© 2026 CERT SecuAudit 2.0 - AI 기반 보안 자동 진단 플랫폼</p>
-          <p>본 보고서는 자동 생성된 것이며, 최종 판단은 보안 전문가의 검토를 권장합니다.</p>
-        </div>
-      </body>
-      </html>
-    `);
-    printWindow.document.close();
-    setTimeout(() => {
-      printWindow.print();
-    }, 500);
+    let reportData: Record<string, unknown> | null = null;
+    try {
+      reportData = JSON.parse(selected?.content || '{}');
+    } catch { /* ignore */ }
+
+    const isUnified = !!(reportData?.reportId && reportData?.checkResults);
+    const summary: Record<string, number> = isUnified
+      ? { 
+          score: (reportData?.score as number) || 0,
+          critical: ((reportData as any)?.severityCounts?.critical) || 0,
+          high: ((reportData as any)?.severityCounts?.high) || 0,
+          medium: ((reportData as any)?.severityCounts?.medium) || 0,
+          low: ((reportData as any)?.severityCounts?.low) || 0,
+        }
+      : ((reportData?.summary as Record<string, number>) || ({} as Record<string, number>));
+
+    const targetName = isUnified ? (reportData as any)?.targetName : selected?.title || '서버';
+    const unifiedRemediations = isUnified ? (reportData as any)?.remediationList || [] : [];
+
+    const actionItems = unifiedRemediations.length > 0 
+      ? unifiedRemediations.map((item: any, idx: number) => ({
+          priority: String(item.priority || idx + 1),
+          severity: item.severity || 'medium',
+          title: item.checkItemName || item.title || '',
+          desc: item.description || '',
+          recommendation: item.remediation || '',
+          checkItemCode: item.checkItemCode || '',
+          checkItemName: item.checkItemName || '',
+          description: item.description || '',
+          remediation: item.remediation || '',
+        }))
+      : REMEDIATION_ITEMS;
+
+    const html = generateReportHtml({
+      targetName,
+      version: selected?.version || '1.0',
+      score: summary?.score || 0,
+      severityCounts: {
+        critical: summary?.critical || 0,
+        high: summary?.high || 0,
+        medium: summary?.medium || 0,
+        low: summary?.low || 0,
+      },
+      actionItems,
+    });
+
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `보안진단보고서_${targetName}_${new Date().toISOString().split('T')[0]}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   if (selected) {
@@ -344,8 +321,6 @@ export default function Reports() {
       { name: '낮음', value: summary?.low || 0, color: '#22C55E' },
     ];
 
-    const pieData = severityData.filter(d => d.value > 0);
-
     // Remediation detail view
     if (selectedRemediation) {
       return (
@@ -385,32 +360,49 @@ export default function Reports() {
           <button onClick={() => setSelected(null)} className="text-sm text-brand-accent hover:underline">
             ← 목록으로
           </button>
-        </div>
-
-        {/* 보고서 헤더 */}
-        <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-6">
-          <div className="flex items-center gap-3 mb-4">
-            <Badge level={selected.status === 'published' ? 'low' : selected.status === 'archived' ? 'neutral' : 'medium'}>
-              {selected.status === 'published' ? '게시됨' : selected.status === 'archived' ? '아카이브' : '임시'}
-            </Badge>
-            <span className="text-xs text-text-secondary">v{selected.version}</span>
-            <span className="text-xs text-text-secondary">|</span>
-            <span className="text-xs text-text-secondary">{new Date(selected.createdAt).toLocaleDateString('ko-KR')}</span>
+          <div className="flex gap-2">
+            <button onClick={handlePrint} className="text-sm px-3 py-1.5 bg-[--bg-elevated] border border-[--border-default] rounded-lg text-text-secondary hover:text-text-primary transition">
+              인쇄
+            </button>
+            <button onClick={handleDownloadPDF} className="text-sm px-3 py-1.5 bg-brand-accent text-white rounded-lg hover:opacity-90 transition">
+              PDF 저장
+            </button>
           </div>
-          <h1 className="text-2xl font-bold text-brand-primary mb-2">{selected.title}</h1>
-          {selected.asset && (
-            <p className="text-sm text-text-secondary">
-              자산: {selected.asset.name} ({selected.asset.type}) - {selected.asset.address}
-            </p>
-          )}
-          {isUnified && (reportData as any)?.targetName && (
-            <p className="text-xs text-text-secondary mt-1">
-              진단 대상: {(reportData as any)?.targetName} ({(reportData as any)?.assetType})
-            </p>
-          )}
         </div>
 
-        {/* Quick Stats Row */}
+        <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6 md:p-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 className="text-3xl md:text-4xl font-bold text-text-primary tracking-tight">통합 서버 보안 진단 보고서</h1>
+              <p className="text-text-secondary mt-2 text-lg">
+                {isUnified && (reportData as any)?.targetName 
+                  ? `${(reportData as any).targetName} 시스템 안정성 및 취약점 평가 결과`
+                  : selected.title}
+              </p>
+            </div>
+            <div className="bg-[--bg-elevated] rounded-xl p-4 grid grid-cols-2 gap-x-8 gap-y-2 text-sm border border-[--border-default]">
+              <div className="text-text-secondary">진단 대상</div>
+              <div className="font-semibold text-text-primary text-right">
+                {isUnified && (reportData as any)?.targetName 
+                  ? `${(reportData as any).targetName} (${(reportData as any)?.assetType || ''})`
+                  : selected.asset ? `${selected.asset.name} (${selected.asset.address})` : '-'}
+              </div>
+              <div className="text-text-secondary">진단 버전</div>
+              <div className="font-semibold text-text-primary text-right">v{selected.version}</div>
+              <div className="text-text-secondary">진단 일자</div>
+              <div className="font-semibold text-text-primary text-right">{new Date(selected.createdAt).toLocaleDateString('ko-KR')}</div>
+            </div>
+          </div>
+          <div className="mt-6 p-4 bg-accent-yellow/10 border-l-4 border-accent-yellow rounded-r-lg">
+            <p className="font-medium text-accent-yellow">⚠ 개요 (Executive Summary)</p>
+            <p className="mt-1 text-sm text-text-secondary">
+              본 보고서는 {isUnified && (reportData as any)?.targetName ? (reportData as any).targetName : selected.title}에 대해 수행된 다각적 보안 진단 결과입니다. 현재 종합 보안 점수는{' '}
+              <strong className="text-text-primary">{score}/100 ({score >= 80 ? '양호' : score >= 60 ? '주의' : '위험'} 단계)</strong>로, 시스템 안정성을 확보하기 위해
+              취약점별 우선 조치가 시급합니다.
+            </p>
+          </div>
+        </div>
+
         {(summary?.totalItems !== undefined || summary?.passedItems !== undefined) && (
           <div className="grid grid-cols-5 gap-3">
             <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
@@ -418,120 +410,79 @@ export default function Reports() {
               <p className="text-[10px] text-text-secondary">전체 항목</p>
             </div>
             <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-green-400">{summary?.passedItems || 0}</p>
+              <p className="text-2xl font-bold text-accent-green">{summary?.passedItems || 0}</p>
               <p className="text-[10px] text-text-secondary">양호</p>
             </div>
             <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-red-400">{summary?.failedItems || 0}</p>
+              <p className="text-2xl font-bold text-accent-red">{summary?.failedItems || 0}</p>
               <p className="text-[10px] text-text-secondary">취약</p>
             </div>
             <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-amber-400">{summary?.naItems || 0}</p>
+              <p className="text-2xl font-bold text-accent-yellow">{summary?.naItems || 0}</p>
               <p className="text-[10px] text-text-secondary">N/A</p>
             </div>
             <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-cyan-400">{summary?.complianceRate || score}%</p>
+              <p className="text-2xl font-bold text-accent-cyan">{summary?.complianceRate || score}%</p>
               <p className="text-[10px] text-text-secondary">준수율</p>
             </div>
           </div>
         )}
 
-        {/* 종합 점수 + 취약점 분포 */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="flex flex-col items-center justify-center py-8">
-            <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">보안 점수</h3>
-            <div
-              className="w-28 h-28 rounded-full flex flex-col items-center justify-center"
-              style={{ border: `6px solid ${scoreColor}`, backgroundColor: `${scoreColor}10` }}
-            >
-              <span className="text-3xl font-extrabold" style={{ color: scoreColor }}>{score}</span>
-              <span className="text-xs text-text-secondary">/ 100</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6">
+            <h2 className="text-xl font-bold text-text-primary mb-2">종합 보안 점수</h2>
+            <p className="text-sm text-text-secondary mb-6">현재 서버의 전반적인 보안 상태를 100점 만점으로 환산한 지표입니다.</p>
+            <div className="relative flex items-center justify-center h-48">
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-5xl font-black" style={{ color: scoreColor }}>{score}</span>
+                <span className="text-sm text-text-secondary mt-1">/ 100 ({score >= 80 ? '양호' : score >= 60 ? '주의' : '위험'})</span>
+              </div>
+              <svg className="w-48 h-48 transform -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="var(--border-default)" strokeWidth="8" strokeDasharray="188.5" strokeDashoffset="47.12" strokeLinecap="round"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke={scoreColor} strokeWidth="8" strokeDasharray="188.5" strokeDashoffset={188.5 - (188.5 * score * 0.75) / 100} strokeLinecap="round"/>
+              </svg>
             </div>
-            <p className="mt-4 text-xs text-text-secondary">
-              {score >= 80 ? '양호' : score >= 60 ? '주의' : '위험'}
-            </p>
-            {isUnified && (
-              <p className="mt-2 text-[10px] text-text-secondary">
-                준수율: {summary?.complianceRate || score}%
-              </p>
-            )}
-          </Card>
+          </div>
 
-          <Card className="col-span-2">
-            <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">취약점 분포</h3>
-            {totalVulns > 0 ? (
-              <div className="grid grid-cols-4 gap-4 mb-4">
-                {severityData.map((d) => (
-                  <div key={d.name} className="text-center p-3 rounded-lg" style={{ backgroundColor: `${d.color}10` }}>
-                    <div className="text-2xl font-bold" style={{ color: d.color }}>{d.value}</div>
-                    <span className="text-xs text-text-secondary">{d.name}</span>
-                  </div>
-                ))}
+          <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6">
+            <h2 className="text-xl font-bold text-text-primary mb-2">취약점 심각도 분포</h2>
+            <p className="text-sm text-text-secondary mb-6">발견된 취약점을 위험 수준에 따라 분류한 현황입니다.</p>
+            <div className="grid grid-cols-4 gap-2 mb-6">
+              <div className="bg-accent-red/10 p-3 rounded-lg text-center border border-accent-red/20">
+                <div className="text-accent-red text-xs font-bold mb-1">치명</div>
+                <div className="text-2xl font-bold text-accent-red">{summary?.critical || 0}</div>
               </div>
-            ) : isUnified && summary?.totalItems ? (
-              <div className="text-center py-8 text-text-secondary">
-                모든 항목이 양호합니다. (취약점 없음)
+              <div className="bg-accent-yellow/10 p-3 rounded-lg text-center border border-accent-yellow/20">
+                <div className="text-accent-yellow text-xs font-bold mb-1">높음</div>
+                <div className="text-2xl font-bold text-accent-yellow">{summary?.high || 0}</div>
               </div>
-            ) : (
-              <div className="text-center py-8 text-text-secondary">취약점 데이터가 없습니다.</div>
-            )}
-            {/* 항목별 통계 */}
-            {isUnified && summary?.totalItems && (
-              <div className="border-t border-[--border-default] pt-3 mt-2">
-                <div className="flex items-center justify-between text-xs text-text-secondary">
-                  <span>점검 항목: {summary?.totalItems}개</span>
-                  <span>획득 점수: {summary?.passedItems || 0}/{summary?.totalItems || 0}</span>
+              <div className="bg-accent-blue/10 p-3 rounded-lg text-center border border-accent-blue/20">
+                <div className="text-accent-blue text-xs font-bold mb-1">보통</div>
+                <div className="text-2xl font-bold text-accent-blue">{summary?.medium || 0}</div>
+              </div>
+              <div className="bg-accent-green/10 p-3 rounded-lg text-center border border-accent-green/20">
+                <div className="text-accent-green text-xs font-bold mb-1">낮음</div>
+                <div className="text-2xl font-bold text-accent-green">{summary?.low || 0}</div>
+              </div>
+            </div>
+            <div className="flex items-end justify-around h-32 gap-2">
+              {severityData.map((item) => (
+                <div key={item.name} className="flex flex-col items-center flex-1">
+                  <div
+                    className="w-full rounded-t-md transition-all"
+                    style={{
+                      height: `${totalVulns > 0 ? (item.value / totalVulns) * 100 : 0}%`,
+                      backgroundColor: item.color,
+                      minHeight: item.value > 0 ? '8px' : '0',
+                    }}
+                  />
+                  <span className="text-xs text-text-secondary mt-2 font-medium">{item.name}</span>
                 </div>
-              </div>
-            )}
-          </Card>
+              ))}
+            </div>
+          </div>
         </div>
 
-        {/* 차트 */}
-        {pieData.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card>
-              <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">심각도별 분포</h3>
-              <ResponsiveContainer width="100%" height={250}>
-                <PieChart>
-                  <Pie
-                    data={pieData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={60}
-                    outerRadius={80}
-                    paddingAngle={5}
-                    dataKey="value"
-                  >
-                    {pieData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </Card>
-
-            <Card>
-              <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">취약점 비교</h3>
-              <ResponsiveContainer width="100%" height={250}>
-                <BarChart data={severityData}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="name" />
-                  <YAxis />
-                  <Tooltip />
-                  <Bar dataKey="value" radius={[4, 4, 0, 0]}>
-                    {severityData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </Card>
-          </div>
-        )}
-
-        {/* 점검 항목 상세 결과 (UnifiedReport) */}
         {isUnified && checkResults.length > 0 && (
           <Card>
             <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">점검 항목별 진단 결과</h3>
@@ -584,9 +535,10 @@ export default function Reports() {
           </Card>
         )}
 
-        {/* ISMS-P 매핑 (UnifiedReport: 실제 매핑 데이터 사용) */}
-        <Card>
-          <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">ISMS-P 통제항목 매핑</h3>
+        <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6">
+          <h3 className="text-lg font-bold text-text-primary mb-3 flex items-center gap-2">
+            <span className="text-accent-cyan text-xl">✓</span> ISMS-P 통제항목 매핑
+          </h3>
           {isUnified && unifiedMappings.length > 0 ? (
             <>
               <p className="text-xs text-text-secondary mb-4">
@@ -615,17 +567,17 @@ export default function Reports() {
                         </td>
                         <td className="px-3 py-2 text-center">
                           <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
-                            m.result === '양호' ? 'text-green-400 bg-green-900/20' :
-                            m.result === '취약' ? 'text-red-400 bg-red-900/20' :
-                            'text-slate-400 bg-slate-900/20'
+                            m.result === '양호' ? 'text-accent-green bg-accent-green/10' :
+                            m.result === '취약' ? 'text-accent-red bg-accent-red/10' :
+                            'text-text-secondary bg-[--bg-elevated]'
                           }`}>
                             {m.result}
                           </span>
                         </td>
                         <td className="px-3 py-2 text-center">
                           <span className={`text-[10px] ${
-                            m.impactLevel === 'High' ? 'text-red-400' :
-                            m.impactLevel === 'Medium' ? 'text-amber-400' : 'text-blue-400'
+                            m.impactLevel === 'High' ? 'text-accent-red' :
+                            m.impactLevel === 'Medium' ? 'text-accent-yellow' : 'text-accent-blue'
                           }`}>
                             {m.impactLevel}
                           </span>
@@ -645,31 +597,32 @@ export default function Reports() {
               </Link>
             </div>
           )}
-        </Card>
+        </div>
 
-        {/* CVE 분석 섹션 */}
         {cveAnalysis && cveAnalysis.total > 0 && (
-          <Card>
-            <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">관련 CVE 취약점 분석</h3>
+          <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6">
+            <h3 className="text-lg font-bold text-text-primary mb-3 flex items-center gap-2">
+              <span className="text-accent-cyan text-xl">⚠</span> 관련 CVE 취약점 분석
+            </h3>
             <p className="text-xs text-text-secondary mb-4">
               {osInfo?.osName || '서버'} 환경에서 발견된 관련 CVE 취약점입니다. (총 {cveAnalysis.total}건)
             </p>
             
             <div className="grid grid-cols-4 gap-3 mb-4">
-              <div className="text-center p-3 bg-red-900/20 border border-red-900/30 rounded-lg">
-                <p className="text-xl font-bold text-red-400">{cveAnalysis.critical}</p>
+              <div className="text-center p-3 bg-accent-red/10 border border-accent-red/20 rounded-lg">
+                <p className="text-xl font-bold text-accent-red">{cveAnalysis.critical}</p>
                 <p className="text-[10px] text-text-secondary">치명적</p>
               </div>
-              <div className="text-center p-3 bg-orange-900/20 border border-orange-900/30 rounded-lg">
-                <p className="text-xl font-bold text-orange-400">{cveAnalysis.high}</p>
+              <div className="text-center p-3 bg-accent-yellow/10 border border-accent-yellow/20 rounded-lg">
+                <p className="text-xl font-bold text-accent-yellow">{cveAnalysis.high}</p>
                 <p className="text-[10px] text-text-secondary">높음</p>
               </div>
-              <div className="text-center p-3 bg-yellow-900/20 border border-yellow-900/30 rounded-lg">
-                <p className="text-xl font-bold text-yellow-400">{cveAnalysis.medium}</p>
+              <div className="text-center p-3 bg-accent-blue/10 border border-accent-blue/20 rounded-lg">
+                <p className="text-xl font-bold text-accent-blue">{cveAnalysis.medium}</p>
                 <p className="text-[10px] text-text-secondary">보통</p>
               </div>
-              <div className="text-center p-3 bg-green-900/20 border border-green-900/30 rounded-lg">
-                <p className="text-xl font-bold text-green-400">{cveAnalysis.low}</p>
+              <div className="text-center p-3 bg-accent-green/10 border border-accent-green/20 rounded-lg">
+                <p className="text-xl font-bold text-accent-green">{cveAnalysis.low}</p>
                 <p className="text-[10px] text-text-secondary">낮음</p>
               </div>
             </div>
@@ -678,10 +631,10 @@ export default function Reports() {
               <div className="space-y-2">
                 <h4 className="text-xs font-bold text-text-primary mb-2">주요 CVE 목록</h4>
                 {cveAnalysis.topCVEs.map((cve: any, idx: number) => {
-                  const sevColor = cve.severity === 'critical' ? 'border-red-900/50 bg-red-900/10' :
-                                   cve.severity === 'high' ? 'border-orange-900/50 bg-orange-900/10' :
-                                   cve.severity === 'medium' ? 'border-yellow-900/50 bg-yellow-900/10' :
-                                   'border-green-900/50 bg-green-900/10';
+                  const sevColor = cve.severity === 'critical' ? 'border-accent-red/30 bg-accent-red/5' :
+                                   cve.severity === 'high' ? 'border-accent-yellow/30 bg-accent-yellow/5' :
+                                   cve.severity === 'medium' ? 'border-accent-blue/30 bg-accent-blue/5' :
+                                   'border-accent-green/30 bg-accent-green/5';
                   return (
                     <div key={idx} className={`border rounded-lg p-3 ${sevColor}`}>
                       <div className="flex items-start justify-between gap-2">
@@ -689,10 +642,10 @@ export default function Reports() {
                           <div className="flex items-center gap-2 mb-1">
                             <span className="text-xs font-mono font-bold text-brand-accent">{cve.cveId}</span>
                             <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
-                              cve.severity === 'critical' ? 'bg-red-900/30 text-red-300' :
-                              cve.severity === 'high' ? 'bg-orange-900/30 text-orange-300' :
-                              cve.severity === 'medium' ? 'bg-yellow-900/30 text-yellow-300' :
-                              'bg-green-900/30 text-green-300'
+                              cve.severity === 'critical' ? 'bg-accent-red/20 text-accent-red' :
+                              cve.severity === 'high' ? 'bg-accent-yellow/20 text-accent-yellow' :
+                              cve.severity === 'medium' ? 'bg-accent-blue/20 text-accent-blue' :
+                              'bg-accent-green/20 text-accent-green'
                             }`}>
                               {cve.severity === 'critical' ? '치명' : cve.severity === 'high' ? '높음' : cve.severity === 'medium' ? '보통' : '낮음'}
                             </span>
@@ -708,24 +661,27 @@ export default function Reports() {
                 })}
               </div>
             )}
-          </Card>
+          </div>
         )}
 
         {cveAnalysis && cveAnalysis.total === 0 && (
-          <Card>
-            <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">관련 CVE 취약점 분석</h3>
+          <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6">
+            <h3 className="text-lg font-bold text-text-primary mb-3 flex items-center gap-2">
+              <span className="text-accent-cyan text-xl">⚠</span> 관련 CVE 취약점 분석
+            </h3>
             <div className="text-center py-6">
               <p className="text-sm text-text-secondary">관련 CVE 취약점이 발견되지 않았습니다.</p>
               <p className="text-xs text-text-secondary mt-2">시스템이 최신 상태이거나 해당 환경에 대한 CVE 데이터가 없습니다.</p>
             </div>
-          </Card>
+          </div>
         )}
 
-        {/* 총평 (Overall Assessment) */}
         {isUnified && (reportData as any)?.overallAssessment && (
-          <Card>
-            <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">총평</h3>
-            <div className="p-4 bg-gradient-to-br from-slate-800/50 to-slate-900/50 border border-slate-700/50 rounded-xl">
+          <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6">
+            <h3 className="text-lg font-bold text-text-primary mb-3 flex items-center gap-2">
+              <span className="text-accent-cyan text-xl">📋</span> 총평
+            </h3>
+            <div className="p-4 bg-[--bg-elevated] border border-[--border-default] rounded-xl">
               <p className="text-sm text-text-primary leading-relaxed whitespace-pre-wrap">
                 {(reportData as any)?.overallAssessment}
               </p>
@@ -735,72 +691,64 @@ export default function Reports() {
                 평가일: {(reportData as any)?.assessmentDate}
               </p>
             )}
-          </Card>
+          </div>
         )}
 
-        {/* 우선 조치 권고사항 (UnifiedReport: 실제 데이터 사용) */}
-        <Card>
-          <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">우선 조치 권고사항</h3>
+        <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6">
+          <h3 className="text-lg font-bold text-text-primary mb-3 flex items-center gap-2">
+            <span className="text-accent-cyan text-xl">🔧</span> 상세 조치 권고 사항 (Action Plan)
+          </h3>
+          <p className="text-sm text-text-secondary mb-4">
+            각 영역별로 발견된 취약점 내역과 관리자 조치 가이드입니다. 항목을 클릭하여 상세 조치 방법을 확인하세요.
+          </p>
           {isUnified && unifiedRemediations.length > 0 ? (
-            <>
-              <p className="text-xs text-text-secondary mb-4">
-                취약 항목별 우선순위에 따라 정렬되었습니다. 항목을 클릭하면 상세 조치 방법을 확인할 수 있습니다.
-              </p>
-              <div className="space-y-3">
-                {unifiedRemediations.map((item: any) => (
-                  <div
-                    key={item.priority}
-                    className="flex items-start gap-3 p-3 border border-[--border-default] rounded-lg hover:bg-[--bg-hover] cursor-pointer transition"
-                    onClick={() => setSelectedRemediation(item)}
-                  >
-                    <Badge level={item.severity as 'critical' | 'high' | 'medium' | 'low'}>
-                      {item.severity === 'critical' ? '치명' : item.severity === 'high' ? '높음' : item.severity === 'medium' ? '보통' : '낮음'}
-                    </Badge>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-text-secondary text-xs">#{item.priority}</span>
-                        <span className="text-[10px] text-brand-accent font-mono">{item.checkItemCode}</span>
-                        <p className="text-sm font-bold text-text-primary truncate">{item.checkItemName}</p>
+            <div className="space-y-3">
+              {unifiedRemediations.map((item: any) => (
+                <div
+                  key={item.priority}
+                  className="border border-[--border-default] rounded-xl bg-[--bg-elevated] overflow-hidden transition-all hover:border-accent-cyan/30 hover:shadow-glow cursor-pointer"
+                  onClick={() => setSelectedRemediation(item)}
+                >
+                  <div className="p-4 md:p-5 flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <Badge level={item.severity as 'critical' | 'high' | 'medium' | 'low'}>
+                        {item.severity === 'critical' ? '치명' : item.severity === 'high' ? '높음' : item.severity === 'medium' ? '보통' : '낮음'}
+                      </Badge>
+                      <div>
+                        <div className="text-xs text-text-secondary font-medium mb-0.5">{item.category || '조치 권고사항'}</div>
+                        <h4 className="text-base font-bold text-text-primary">{item.checkItemName}</h4>
                       </div>
-                      <p className="text-xs text-text-secondary mt-1 line-clamp-2">{item.description}</p>
-                      {item.category && (
-                        <span className="text-[10px] text-slate-500 mt-1 inline-block">
-                          카테고리: {item.category}
-                        </span>
-                      )}
                     </div>
                     <span className="text-brand-accent text-sm shrink-0">→</span>
                   </div>
-                ))}
-              </div>
-            </>
+                </div>
+              ))}
+            </div>
           ) : (
-            <>
-              <p className="text-xs text-text-secondary mb-4">취약 항목을 클릭하면 상세 조치 방법을 확인할 수 있습니다.</p>
-              <div className="space-y-3">
-                {REMEDIATION_ITEMS.map((item) => (
-                  <div
-                    key={item.priority}
-                    className="flex items-start gap-3 p-3 border border-[--border-default] rounded-lg hover:bg-[--bg-hover] cursor-pointer transition"
-                    onClick={() => setSelectedRemediation(item)}
-                  >
-                    <Badge level={item.severity as 'critical' | 'high' | 'medium' | 'low'}>
-                      {item.severity === 'critical' ? '치명' : item.severity === 'high' ? '높음' : item.severity === 'medium' ? '보통' : '낮음'}
-                    </Badge>
-                    <div className="flex-1">
-                      <p className="text-sm font-bold text-text-primary">
-                        <span className="text-text-secondary mr-2">#{item.priority}</span>
-                        {item.title}
-                      </p>
-                      <p className="text-xs text-text-secondary mt-1">{item.desc}</p>
+            <div className="space-y-3">
+              {REMEDIATION_ITEMS.map((item) => (
+                <div
+                  key={item.priority}
+                  className="border border-[--border-default] rounded-xl bg-[--bg-elevated] overflow-hidden transition-all hover:border-accent-cyan/30 hover:shadow-glow cursor-pointer"
+                  onClick={() => setSelectedRemediation(item)}
+                >
+                  <div className="p-4 md:p-5 flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <Badge level={item.severity as 'critical' | 'high' | 'medium' | 'low'}>
+                        {item.severity === 'critical' ? '치명' : item.severity === 'high' ? '높음' : item.severity === 'medium' ? '보통' : '낮음'}
+                      </Badge>
+                      <div>
+                        <div className="text-xs text-text-secondary font-medium mb-0.5">#{item.priority} {item.checkItemCode}</div>
+                        <h4 className="text-base font-bold text-text-primary">{item.checkItemName || item.title}</h4>
+                      </div>
                     </div>
-                    <span className="text-brand-accent text-sm">→</span>
+                    <span className="text-brand-accent text-sm shrink-0">→</span>
                   </div>
-                ))}
-              </div>
-            </>
+                </div>
+              ))}
+            </div>
           )}
-        </Card>
+        </div>
       </div>
     );
   }
