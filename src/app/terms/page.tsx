@@ -6,8 +6,8 @@ export default function Terms() {
     <div className="min-h-screen bg-neutral-bg">
       <Navbar />
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8">
-          <h1 className="text-2xl font-bold text-brand-primary mb-6">이용약관</h1>
+        <div className="bg-bg-surface rounded-xl border border-border-default shadow-soft p-8">
+          <h1 className="text-2xl font-bold text-text-accent mb-6">이용약관</h1>
           <p className="text-sm text-text-secondary mb-8">최종 개정일: 2026년 5월 21일</p>
 
           <div className="space-y-8 text-sm text-text-primary leading-relaxed">
