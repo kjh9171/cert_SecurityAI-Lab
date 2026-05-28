@@ -420,6 +420,48 @@ model Vulnerability {
   @@map("vulnerabilities")
 }
 
+model CVECache {
+  id          String   @id @default(cuid())
+  cveId       String   @unique
+  cweId       String?
+  severity    String
+  cvssScore   Float?
+  description String?
+  publishedAt DateTime?
+  fetchedAt   DateTime @default(now())
+  osType      String?
+  keywords    String?
+
+  @@index([severity])
+  @@index([osType])
+  @@index([fetchedAt])
+  @@map("cve_cache")
+}
+
+model ServerCVEFinding {
+  id            String   @id @default(cuid())
+  userId        String
+  scanUploadId  String
+  cveId         String
+  cweId         String?
+  severity      String
+  cvssScore     Float?
+  title         String
+  description   String?
+  affectedOS    String?
+  affectedSvc   String?
+  recommendation String?
+  isConfirmed   Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  @@unique([scanUploadId, cveId])
+  @@index([userId])
+  @@index([scanUploadId])
+  @@index([cveId])
+  @@index([severity])
+  @@map("server_cve_findings")
+}
+
 model Report {
   id        String   @id @default(cuid())
   userId    String

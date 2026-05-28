@@ -131,13 +131,25 @@ function parseTxtResult(fileContent: string): AIAnalysisResult | null {
   let currentEvidence = '';
   let inCheckSection = false;
   let systemInfo = '';
+  let services: string[] = [];
 
-  // 시스템 정보 추출
   const sysInfoMatch = fileContent.match(/OS:\s*(.+)/i) || 
                        fileContent.match(/배포판:\s*(.+)/i) ||
                        fileContent.match(/DISTRO_NAME=(.+)/i);
   if (sysInfoMatch) {
     systemInfo = sysInfoMatch[1].trim();
+  }
+
+  for (const line of lines) {
+    const lower = line.toLowerCase();
+    if (lower.includes('ssh:') && !services.includes('openssh')) services.push('openssh');
+    if (lower.includes('apache:') && !services.includes('apache')) services.push('apache');
+    if (lower.includes('nginx:') && !services.includes('nginx')) services.push('nginx');
+    if (lower.includes('mysql:') && !services.includes('mysql')) services.push('mysql');
+    if (lower.includes('postgresql:') && !services.includes('postgresql')) services.push('postgresql');
+    if (lower.includes('docker:') && !services.includes('docker')) services.push('docker');
+    if (lower.includes('php:') && !services.includes('php')) services.push('php');
+    if (lower.includes('java:') && !services.includes('java')) services.push('java');
   }
 
   for (let i = 0; i < lines.length; i++) {

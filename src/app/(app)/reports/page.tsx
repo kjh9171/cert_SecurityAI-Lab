@@ -17,17 +17,6 @@ interface Report {
   asset: { name: string; type: string; address: string } | null;
 }
 
-interface ControlMapping {
-  area: string;
-  code: string;
-  title: string;
-  y: number;
-  p: number;
-  n: number;
-  detail: string;
-  findings: string[];
-}
-
 interface RemediationItem {
   priority: string;
   severity: string;
@@ -81,49 +70,6 @@ const TYPE_LABELS: Record<string, string> = {
   gap: '갭분석',
   compliance: '컴플라이언스',
 };
-
-const CONTROL_MAPPINGS: ControlMapping[] = [
-  {
-    area: '물리적 보안',
-    code: 'PHY-01',
-    title: '보안구역 접근통제',
-    y: 8, p: 2, n: 1,
-    detail: '서버실 및 주요 시설에 대한 물리적 접근통제 현황 점검',
-    findings: ['서버실 출입기록 미비 (3건)', 'CCTV 사각지대 존재 (2곳)', '보안구역 출입카드 미부여 인원 2명'],
-  },
-  {
-    area: '접근통제',
-    code: 'ACC-01',
-    title: '시스템 접근제한',
-    y: 12, p: 3, n: 2,
-    detail: '시스템 및 애플리케이션 접근권한 적정성 점검',
-    findings: ['불필요한 관리자 계정 5개 존재', '퇴사자 계정 미삭제 (3건)', '공유 계정 사용 (admin/root)', '패스워드 정책 미적용 서버 4대'],
-  },
-  {
-    area: '암호화',
-    code: 'CRY-01',
-    title: '중요정보 암호화',
-    y: 6, p: 1, n: 0,
-    detail: '저장 및 전송 중인 중요정보 암호화 적용 현황',
-    findings: ['DB 중요 컬럼 평문 저장 (주민번호, 계좌번호)', 'SSL/TLS 미적용 내부 서비스 2건'],
-  },
-  {
-    area: '로그관리',
-    code: 'LOG-01',
-    title: '접속로그 기록 및 관리',
-    y: 5, p: 4, n: 3,
-    detail: '시스템 접속 및 운영 로그의 기록·보관·분석 현황',
-    findings: ['로그 보관 기간 3개월 미만 (법정 6개월)', '로그 무결성 검증 미구현', '重要 시스템 로그 미수집 (3대)', '로그 분석 주기 미준수'],
-  },
-  {
-    area: '네트워크 보안',
-    code: 'NET-01',
-    title: '방화벽 설치·운영',
-    y: 10, p: 2, n: 1,
-    detail: '네트워크 경계방어 및 방화벽 정책 적정성 점검',
-    findings: ['방화벽 정책 120일 이상 미검토', '불필요한 포트 개방 (23, 3389)', 'DMZ 구간 분리 미흡', '내부망 방화벽 미구축'],
-  },
-];
 
 const REMEDIATION_ITEMS: RemediationItem[] = [
   {
@@ -285,7 +231,6 @@ export default function Reports() {
   const [reports, setReports] = useState<Report[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Report | null>(null);
-  const [selectedControl, setSelectedControl] = useState<ControlMapping | null>(null);
   const [selectedRemediation, setSelectedRemediation] = useState<RemediationItem | null>(null);
   const reportRef = useRef<HTMLDivElement>(null);
 
@@ -385,6 +330,8 @@ export default function Reports() {
     const unifiedMappings = isUnified ? (reportData as any)?.ismsMappings || [] : [];
     const unifiedRemediations = isUnified ? (reportData as any)?.remediationList || [] : [];
     const checkResults = isUnified ? (reportData as any)?.checkResults || [] : [];
+    const cveAnalysis = (reportData as any)?.cveAnalysis || null;
+    const osInfo = (reportData as any)?.osInfo || null;
 
     const totalVulns = (summary?.critical || 0) + (summary?.high || 0) + (summary?.medium || 0) + (summary?.low || 0);
     const score = summary?.score || 0;
@@ -398,56 +345,6 @@ export default function Reports() {
     ];
 
     const pieData = severityData.filter(d => d.value > 0);
-
-    // ISMS-P mapping detail view
-    if (selectedControl) {
-      const total = selectedControl.y + selectedControl.p + selectedControl.n;
-      const rate = total > 0 ? Math.round(((selectedControl.y + selectedControl.p * 0.5) / total) * 100) : 0;
-      return (
-        <div className="space-y-6 max-w-5xl mx-auto">
-          <button onClick={() => setSelectedControl(null)} className="text-sm text-brand-accent hover:underline">
-            ← 통제항목 매핑으로 돌아가기
-          </button>
-          <Card>
-            <div className="flex items-center gap-3 mb-4">
-              <Badge level="neutral">{selectedControl.code}</Badge>
-              <h2 className="text-xl font-bold text-brand-primary">{selectedControl.title}</h2>
-            </div>
-            <p className="text-sm text-text-secondary mb-6">{selectedControl.detail}</p>
-            <div className="grid grid-cols-4 gap-4 mb-6">
-              <div className="text-center p-3 bg-[--accent-green]/10 rounded-lg">
-                <div className="text-2xl font-bold text-green-400">{selectedControl.y}</div>
-                <span className="text-xs text-text-secondary">적합</span>
-              </div>
-              <div className="text-center p-3 bg-[--accent-yellow]/10 rounded-lg">
-                <div className="text-2xl font-bold text-amber-400">{selectedControl.p}</div>
-                <span className="text-xs text-text-secondary">부분적합</span>
-              </div>
-              <div className="text-center p-3 bg-[--accent-red]/10 rounded-lg">
-                <div className="text-2xl font-bold text-red-400">{selectedControl.n}</div>
-                <span className="text-xs text-text-secondary">미적합</span>
-              </div>
-              <div className="text-center p-3 bg-[--accent-cyan]/10 rounded-lg">
-                <div className="text-2xl font-bold text-cyan-400">{rate}%</div>
-                <span className="text-xs text-text-secondary">준수율</span>
-              </div>
-            </div>
-            <h3 className="text-sm font-bold text-text-primary mb-3">진단 내역</h3>
-            <div className="space-y-2">
-              {(selectedControl.findings || []).map((finding: string, idx: number) => (
-                <div key={idx} className="p-3 bg-[--bg-elevated] border border-[--border-default] rounded-lg text-sm">
-                  <span className="text-brand-accent font-bold mr-2">#{idx + 1}</span>
-                  {finding}
-                </div>
-              ))}
-              {(!selectedControl.findings || selectedControl.findings.length === 0) && (
-                <p className="text-sm text-text-secondary text-center py-4">상세 진단 내역이 없습니다.</p>
-              )}
-            </div>
-          </Card>
-        </div>
-      );
-    }
 
     // Remediation detail view
     if (selectedRemediation) {
@@ -488,10 +385,6 @@ export default function Reports() {
           <button onClick={() => setSelected(null)} className="text-sm text-brand-accent hover:underline">
             ← 목록으로
           </button>
-          <div className="flex gap-2">
-            <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={handleDownloadPDF}>📥 PDF 다운로드</Button>
-            <Button variant="primary" className="text-xs py-1.5 h-auto" onClick={handlePrint}>🖨️ 인쇄</Button>
-          </div>
         </div>
 
         {/* 보고서 헤더 */}
@@ -744,52 +637,89 @@ export default function Reports() {
               </div>
             </>
           ) : (
-            <>
-              <p className="text-xs text-text-secondary mb-4">항목을 클릭하면 상세 매핑 정보를 확인할 수 있습니다.</p>
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs">
-                  <thead>
-                    <tr className="bg-[--bg-elevated] text-text-secondary">
-                      <th className="px-4 py-2 text-left">통제영역</th>
-                      <th className="px-4 py-2 text-center">코드</th>
-                      <th className="px-4 py-2 text-center">적합</th>
-                      <th className="px-4 py-2 text-center">부분적합</th>
-                      <th className="px-4 py-2 text-center">미적합</th>
-                      <th className="px-4 py-2 text-center">준수율</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y">
-                    {CONTROL_MAPPINGS.map((row) => {
-                      const total = row.y + row.p + row.n;
-                      const rate = total > 0 ? Math.round(((row.y + row.p * 0.5) / total) * 100) : 0;
-                      return (
-                        <tr
-                          key={row.area}
-                          className="hover:bg-[--bg-hover] cursor-pointer transition"
-                          onClick={() => setSelectedControl(row)}
-                        >
-                          <td className="px-4 py-2 font-medium text-brand-accent hover:underline">{row.area}</td>
-                          <td className="px-4 py-2 text-center font-mono text-brand-accent">{row.code}</td>
-                          <td className="px-4 py-2 text-center text-green-600 font-bold">{row.y}</td>
-                          <td className="px-4 py-2 text-center text-amber-500 font-bold">{row.p}</td>
-                          <td className="px-4 py-2 text-center text-red-500 font-bold">{row.n}</td>
-                          <td className="px-4 py-2 text-center">
-                            <div className="flex items-center gap-2">
-                              <div className="flex-1 bg-[--bg-elevated] rounded-full h-1.5">
-                                <div className="h-1.5 rounded-full" style={{ width: `${rate}%`, backgroundColor: rate >= 80 ? '#22C55E' : rate >= 60 ? '#F59E0B' : '#EF4444' }} />
-                              </div>
-                              <span className="text-xs font-bold">{rate}%</span>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </>
+            <div className="text-center py-8">
+              <p className="text-sm text-text-secondary">ISMS-P 매핑 데이터가 없습니다.</p>
+              <p className="text-xs text-text-secondary mt-2">서버 진단을 실행하면 자동으로 ISMS-P 통제항목과 매핑됩니다.</p>
+              <Link href="/scan" className="inline-block mt-4">
+                <Button variant="outline" className="text-xs py-1.5 h-auto">서버 진단 하러가기</Button>
+              </Link>
+            </div>
           )}
         </Card>
+
+        {/* CVE 분석 섹션 */}
+        {cveAnalysis && cveAnalysis.total > 0 && (
+          <Card>
+            <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">관련 CVE 취약점 분석</h3>
+            <p className="text-xs text-text-secondary mb-4">
+              {osInfo?.osName || '서버'} 환경에서 발견된 관련 CVE 취약점입니다. (총 {cveAnalysis.total}건)
+            </p>
+            
+            <div className="grid grid-cols-4 gap-3 mb-4">
+              <div className="text-center p-3 bg-red-900/20 border border-red-900/30 rounded-lg">
+                <p className="text-xl font-bold text-red-400">{cveAnalysis.critical}</p>
+                <p className="text-[10px] text-text-secondary">치명적</p>
+              </div>
+              <div className="text-center p-3 bg-orange-900/20 border border-orange-900/30 rounded-lg">
+                <p className="text-xl font-bold text-orange-400">{cveAnalysis.high}</p>
+                <p className="text-[10px] text-text-secondary">높음</p>
+              </div>
+              <div className="text-center p-3 bg-yellow-900/20 border border-yellow-900/30 rounded-lg">
+                <p className="text-xl font-bold text-yellow-400">{cveAnalysis.medium}</p>
+                <p className="text-[10px] text-text-secondary">보통</p>
+              </div>
+              <div className="text-center p-3 bg-green-900/20 border border-green-900/30 rounded-lg">
+                <p className="text-xl font-bold text-green-400">{cveAnalysis.low}</p>
+                <p className="text-[10px] text-text-secondary">낮음</p>
+              </div>
+            </div>
+
+            {cveAnalysis.topCVEs && cveAnalysis.topCVEs.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-xs font-bold text-text-primary mb-2">주요 CVE 목록</h4>
+                {cveAnalysis.topCVEs.map((cve: any, idx: number) => {
+                  const sevColor = cve.severity === 'critical' ? 'border-red-900/50 bg-red-900/10' :
+                                   cve.severity === 'high' ? 'border-orange-900/50 bg-orange-900/10' :
+                                   cve.severity === 'medium' ? 'border-yellow-900/50 bg-yellow-900/10' :
+                                   'border-green-900/50 bg-green-900/10';
+                  return (
+                    <div key={idx} className={`border rounded-lg p-3 ${sevColor}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-xs font-mono font-bold text-brand-accent">{cve.cveId}</span>
+                            <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
+                              cve.severity === 'critical' ? 'bg-red-900/30 text-red-300' :
+                              cve.severity === 'high' ? 'bg-orange-900/30 text-orange-300' :
+                              cve.severity === 'medium' ? 'bg-yellow-900/30 text-yellow-300' :
+                              'bg-green-900/30 text-green-300'
+                            }`}>
+                              {cve.severity === 'critical' ? '치명' : cve.severity === 'high' ? '높음' : cve.severity === 'medium' ? '보통' : '낮음'}
+                            </span>
+                            {cve.cvssScore && (
+                              <span className="text-[10px] text-text-secondary">CVSS: {cve.cvssScore.toFixed(1)}</span>
+                            )}
+                          </div>
+                          <p className="text-xs text-text-secondary line-clamp-2">{cve.description}</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </Card>
+        )}
+
+        {cveAnalysis && cveAnalysis.total === 0 && (
+          <Card>
+            <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">관련 CVE 취약점 분석</h3>
+            <div className="text-center py-6">
+              <p className="text-sm text-text-secondary">관련 CVE 취약점이 발견되지 않았습니다.</p>
+              <p className="text-xs text-text-secondary mt-2">시스템이 최신 상태이거나 해당 환경에 대한 CVE 데이터가 없습니다.</p>
+            </div>
+          </Card>
+        )}
 
         {/* 총평 (Overall Assessment) */}
         {isUnified && (reportData as any)?.overallAssessment && (

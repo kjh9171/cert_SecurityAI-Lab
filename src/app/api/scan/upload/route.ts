@@ -7,6 +7,7 @@ import { analyzeScanContent } from '@/lib/ai';
 import { checkDiagnosticLimit } from '@/lib/plan-guard';
 import { logActivity } from '@/lib/activity';
 import { sendTelegramAlert } from '@/lib/telegram';
+import { extractOSInfo, searchRelatedCVEs, saveCVEFindings, generateCVEFindingSummary } from '@/lib/cve-analyzer';
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ['application/json', 'text/plain', 'application/octet-stream'];
@@ -70,7 +71,6 @@ export async function POST(req: Request) {
 
   const fileContent = fileBuffer.toString('utf-8');
 
-  // Analyze the file content using AI (falls back to basic parsing)
   const analysis = await analyzeScanContent(fileContent, file.name);
 
   if (analysis.isValid === false || analysis.summary === 'INVALID_FILE_TYPE') {
@@ -79,6 +79,10 @@ export async function POST(req: Request) {
       code: 'INVALID_FILE_TYPE',
     }, { status: 400 });
   }
+
+  const osInfo = extractOSInfo(fileContent);
+  const relatedCVEs = await searchRelatedCVEs(osInfo, analysis.findings?.map((f: any) => f.title) || []);
+  const cveSummary = generateCVEFindingSummary(relatedCVEs);
 
   try {
     const scanUpload = await prisma.scanUpload.create({
@@ -98,7 +102,8 @@ export async function POST(req: Request) {
       },
     });
 
-    // 자동 보고서 생성
+    await saveCVEFindings(session.user.id, scanUpload.id, relatedCVEs, osInfo);
+
     const asset = assetId ? await prisma.asset.findUnique({ where: { id: assetId } }) : null;
 
     // Send notification emails upon scan completion
@@ -156,6 +161,15 @@ export async function POST(req: Request) {
           findings: analysis.findings,
           target: file.name,
           scannedAt: new Date().toISOString(),
+          osInfo,
+          cveAnalysis: {
+            total: cveSummary.total,
+            critical: cveSummary.critical,
+            high: cveSummary.high,
+            medium: cveSummary.medium,
+            low: cveSummary.low,
+            topCVEs: cveSummary.topCVEs,
+          },
         }),
         status: 'draft',
         version: '1.0',
@@ -175,6 +189,12 @@ export async function POST(req: Request) {
         low: scanUpload.low,
         findings: analysis.findings,
         aiAnalysis: analysis.summary,
+        cveAnalysis: {
+          total: cveSummary.total,
+          critical: cveSummary.critical,
+          high: cveSummary.high,
+          topCVEs: cveSummary.topCVEs.slice(0, 5),
+        },
         createdAt: scanUpload.createdAt.toISOString(),
       },
     });

@@ -137,7 +137,6 @@ detect_distro() {
     DISTRO_NAME="Unknown Linux"
   fi
   
-  # 패키지 매니저 감지
   if command -v apt-get &>/dev/null; then
     PKG_MANAGER="apt"
   elif command -v yum &>/dev/null; then
@@ -160,7 +159,54 @@ detect_distro() {
   echo ""
 }
 
+collect_service_info() {
+  echo "[설치된 서비스/패키지 정보]"
+  
+  if command -v sshd &>/dev/null || systemctl is-active sshd &>/dev/null 2>&1; then
+    SSH_VER=$(sshd -V 2>&1 | grep -oE 'OpenSSH_[0-9]+\\.[0-9]+' | head -1 || echo "unknown")
+    echo "  SSH: $SSH_VER"
+  fi
+  
+  if command -v apache2 &>/dev/null || command -v httpd &>/dev/null; then
+    APACHE_VER=$(apache2 -v 2>/dev/null || httpd -v 2>/dev/null | grep -oE 'Apache/[0-9]+\\.[0-9]+\\.[0-9]+' | head -1 || echo "unknown")
+    echo "  Apache: $APACHE_VER"
+  fi
+  
+  if command -v nginx &>/dev/null; then
+    NGINX_VER=$(nginx -v 2>&1 | grep -oE 'nginx/[0-9]+\\.[0-9]+\\.[0-9]+' || echo "unknown")
+    echo "  Nginx: $NGINX_VER"
+  fi
+  
+  if command -v mysql &>/dev/null; then
+    MYSQL_VER=$(mysql --version 2>/dev/null | grep -oE 'MySQL [0-9]+\\.[0-9]+\\.[0-9]+' || echo "unknown")
+    echo "  MySQL: $MYSQL_VER"
+  fi
+  
+  if command -v psql &>/dev/null; then
+    PG_VER=$(psql --version 2>/dev/null | grep -oE 'PostgreSQL [0-9]+\\.[0-9]+' || echo "unknown")
+    echo "  PostgreSQL: $PG_VER"
+  fi
+  
+  if command -v docker &>/dev/null; then
+    DOCKER_VER=$(docker --version 2>/dev/null | grep -oE 'Docker version [0-9]+\\.[0-9]+\\.[0-9]+' || echo "unknown")
+    echo "  Docker: $DOCKER_VER"
+  fi
+  
+  if command -v php &>/dev/null; then
+    PHP_VER=$(php -v 2>/dev/null | grep -oE 'PHP [0-9]+\\.[0-9]+\\.[0-9]+' | head -1 || echo "unknown")
+    echo "  PHP: $PHP_VER"
+  fi
+  
+  if command -v java &>/dev/null; then
+    JAVA_VER=$(java -version 2>&1 | grep -oE 'version "[0-9]+\\.[0-9]+' | head -1 || echo "unknown")
+    echo "  Java: $JAVA_VER"
+  fi
+  
+  echo ""
+}
+
 detect_distro
+collect_service_info
 `;
 }
 
