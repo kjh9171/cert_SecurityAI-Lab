@@ -912,7 +912,7 @@ export default function OperationManual() {
   }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
+    <div class="space-y-6 max-w-6xl mx-auto">
       <div className="flex justify-between items-center border-b pb-4 border-[--border-default]">
         <div>
           <h1 className="text-2xl font-bold text-brand-primary">운영명세서</h1>
