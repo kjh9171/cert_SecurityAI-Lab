@@ -125,10 +125,12 @@ export async function GET() {
   const uploads = await prisma.scanUpload.findMany({
     where: { userId: session.user.id },
     select: {
-      id: true, fileName: true, originalName: true, status: true, score: true, critical: true, high: true, medium: true, low: true, findings: true, createdAt: true,
+      id: true, fileName: true, originalName: true, status: true, score: true, 
+      critical: true, high: true, medium: true, low: true, findings: true, 
+      assetId: true, createdAt: true,
     },
     orderBy: { createdAt: 'desc' },
-    take: 20,
+    take: 50,
   });
 
   const scans = uploads.map((u) => ({
@@ -142,9 +144,64 @@ export async function GET() {
     medium: u.medium,
     low: u.low,
     findings: u.findings ? JSON.parse(u.findings) : [],
-    asset: null,
+    assetId: u.assetId,
     createdAt: u.createdAt.toISOString(),
   }));
 
-return NextResponse.json({ scans });
+  // 자산별로 그룹화
+  const assetGroups: Record<string, {
+    assetId: string | null;
+    assetName: string;
+    scans: typeof scans;
+    totalScans: number;
+    firstScan: typeof scans[0] | null;
+    latestScan: typeof scans[0] | null;
+    improvement: { score: number; critical: number; high: number } | null;
+  }> = {};
+
+  for (const scan of scans) {
+    const key = scan.assetId || `no-asset-${scan.id}`;
+    const assetName = scan.originalName || '알 수 없는 자산';
+    
+    if (!assetGroups[key]) {
+      assetGroups[key] = {
+        assetId: scan.assetId,
+        assetName,
+        scans: [],
+        totalScans: 0,
+        firstScan: null,
+        latestScan: null,
+        improvement: null,
+      };
+    }
+    
+    assetGroups[key].scans.push(scan);
+    assetGroups[key].totalScans++;
+  }
+
+  // 각 그룹에서 최초/최신 진단 및 개선율 계산
+  for (const key of Object.keys(assetGroups)) {
+    const group = assetGroups[key];
+    // 시간순 정렬 (오래된 순)
+    group.scans.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    
+    group.firstScan = group.scans[0];
+    group.latestScan = group.scans[group.scans.length - 1];
+    
+    // 개선율 계산 (최초 vs 최신)
+    if (group.scans.length >= 2) {
+      const first = group.firstScan!;
+      const latest = group.latestScan!;
+      group.improvement = {
+        score: (latest.score || 0) - (first.score || 0),
+        critical: (first.critical || 0) - (latest.critical || 0),
+        high: (first.high || 0) - (latest.high || 0),
+      };
+    }
+  }
+
+  return NextResponse.json({ 
+    scans,
+    assetGroups: Object.values(assetGroups),
+  });
 }

@@ -1644,16 +1644,10 @@ const handleScanReport = async (scan: ScanResult) => {
               </div>
             </div>
             <div className="flex gap-3 justify-center flex-wrap items-center">
-              <Button variant="primary" onClick={() => handleScanReport(selectedScan)}>
-                📄 보고서 생성
-              </Button>
-              <Link href="/reports">
-                <Button variant="outline">📊 보고서 보기</Button>
-              </Link>
-              <Button variant="secondary" onClick={handleAutoPopulateChecklist} isLoading={autoPopulating}>
-                📋 보안 점검 항목에 반영
-              </Button>
               <Button variant="outline" onClick={resetScan}>🔄 새 진단 시작</Button>
+              <Link href="/reports">
+                <Button variant="primary">📊 보고서 보기</Button>
+              </Link>
             </div>
             {autoPopulateMessage && (
               <div className="mt-3 text-xs text-brand-accent bg-brand-accent/10 border border-brand-accent/20 rounded-lg p-3">
@@ -1670,7 +1664,7 @@ const handleScanReport = async (scan: ScanResult) => {
           {selectedScan.findings && (selectedScan.findings as Array<Record<string, unknown>>).length > 0 && (
             <Card>
               <h3 className="text-sm font-bold text-text-primary mb-3 flex items-center gap-2">
-                <span>🔍 발견된 취약점</span>
+                <span>발견된 취약점</span>
                 <span className="text-[10px] bg-slate-700 text-text-secondary px-2 py-0.5 rounded-full">
                   {(selectedScan.findings as Array<Record<string, unknown>>).length}건
                 </span>
@@ -1712,7 +1706,7 @@ const handleScanReport = async (scan: ScanResult) => {
                       </div>
                       <div id={evidenceId} className="hidden mt-3 bg-gray-950 rounded-lg p-3">
                         <div className="text-[10px] text-gray-400 font-mono whitespace-pre-wrap">
-                          {finding.evidence || finding.recommendation || `[${finding.title}] 취약점 진단 상세 내역입니다.\n조치 권고: ${finding.recommendation || '해당 취약점에 대한 조치가 필요합니다.'}`}
+                          {finding.evidence || finding.recommendation || '점검 결과 정보가 없습니다.'}
                         </div>
                       </div>
                     </div>
@@ -1721,17 +1715,6 @@ const handleScanReport = async (scan: ScanResult) => {
               </div>
             </Card>
           )}
-
-          <Card className="py-4">
-            <div className="flex items-start gap-3">
-              <span className="text-slate-500 text-lg">ℹ️</span>
-              <div className="text-xs text-text-secondary">
-                <p className="font-semibold text-text-primary mb-1">N/A (해당없음) 처리 안내</p>
-                <p>해당 서버에 적용되지 않는 점검 항목은 N/A로 처리되어 점수 산출에서 제외됩니다.
-                  (분모와 분자에서 모두 제외) N/A 항목은 전체 보안 점수에 영향을 미치지 않습니다.</p>
-              </div>
-            </div>
-          </Card>
         </div>
       )}
 

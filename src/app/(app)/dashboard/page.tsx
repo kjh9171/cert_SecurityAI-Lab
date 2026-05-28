@@ -677,31 +677,49 @@ export default function DashboardPage() {
   const fetchDashboard = useCallback(async () => {
     if (!session?.user) { setLoading(false); return; }
     try {
-      const [statsRes, assetsRes, actionsRes, trendRes, activityRes, complianceRes] = await Promise.all([
-        fetch('/api/dashboard/stats'), fetch('/api/dashboard/assets'),
-        fetch('/api/dashboard/immediate-actions'), fetch('/api/dashboard/trend'),
-        fetch('/api/dashboard/activity'), fetch('/api/dashboard/compliance'),
+      const results = await Promise.allSettled([
+        fetch('/api/dashboard/stats'),
+        fetch('/api/dashboard/assets'),
+        fetch('/api/dashboard/immediate-actions'),
+        fetch('/api/dashboard/trend'),
+        fetch('/api/dashboard/activity'),
+        fetch('/api/dashboard/compliance'),
       ]);
+
       if (pathname === '/onboarding') return;
 
-      let ps: StatsData | null = null;
-      if (statsRes.ok) {
-        const d = await statsRes.json(); const s = d.stats;
-        ps = s ? {
-          totalAssets: Number(s.total_assets || 0), totalScans: Number(s.total_scans || 0),
-          totalVulns: Number(s.critical_issues||0) + Number(s.high_issues||0) + Number(s.medium_issues||0) + Number(s.low_issues||0),
-          criticalIssues: Number(s.critical_issues||0), highIssues: Number(s.high_issues||0),
-          mediumIssues: Number(s.medium_issues||0), lowIssues: Number(s.low_issues||0),
-          avgScore: Number(s.average_score || 0),
-        } : null;
-        setStats(ps);
+      const [statsRes, assetsRes, actionsRes, trendRes, activityRes, complianceRes] = results;
+
+      if (statsRes.status === 'fulfilled' && statsRes.value.ok) {
+        const d = await statsRes.value.json(); const s = d.stats;
+        if (s) {
+          setStats({
+            totalAssets: Number(s.total_assets || 0), totalScans: Number(s.total_scans || 0),
+            totalVulns: Number(s.critical_issues||0) + Number(s.high_issues||0) + Number(s.medium_issues||0) + Number(s.low_issues||0),
+            criticalIssues: Number(s.critical_issues||0), highIssues: Number(s.high_issues||0),
+            mediumIssues: Number(s.medium_issues||0), lowIssues: Number(s.low_issues||0),
+            avgScore: Number(s.average_score || 0),
+          });
+        }
       }
-      if (assetsRes.ok) { const d = await assetsRes.json(); setAssets(d.assets || []); }
-      if (actionsRes.ok) { const d = await actionsRes.json(); setActions(d.actions || []); }
-      if (trendRes.ok) { const d = await trendRes.json(); setTrend(d.trend || []); }
-      if (activityRes.ok) { const d = await activityRes.json(); setActivity(d.events || []); }
-      if (complianceRes.ok) { const d = await complianceRes.json(); setCompliance(d.compliance || []); }
-    } catch (e) { console.error('[Dashboard Error]', e); }
+      if (assetsRes.status === 'fulfilled' && assetsRes.value.ok) {
+        const d = await assetsRes.value.json(); setAssets(d.assets || []);
+      }
+      if (actionsRes.status === 'fulfilled' && actionsRes.value.ok) {
+        const d = await actionsRes.value.json(); setActions(d.actions || []);
+      }
+      if (trendRes.status === 'fulfilled' && trendRes.value.ok) {
+        const d = await trendRes.value.json(); setTrend(d.trend || []);
+      }
+      if (activityRes.status === 'fulfilled' && activityRes.value.ok) {
+        const d = await activityRes.value.json(); setActivity(d.events || []);
+      }
+      if (complianceRes.status === 'fulfilled' && complianceRes.value.ok) {
+        const d = await complianceRes.value.json(); setCompliance(d.compliance || []);
+      }
+    } catch (e) {
+      console.error('[Dashboard Error]', e);
+    }
     finally { setLoading(false); }
   }, [session, pathname]);
 

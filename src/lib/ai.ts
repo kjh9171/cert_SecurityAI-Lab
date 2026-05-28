@@ -198,12 +198,16 @@ function parseTxtResult(fileContent: string): AIAnalysisResult | null {
       continue;
     }
 
-    // 설명/증적 수집
-    if (inCheckSection && line.startsWith('[') && line.endsWith(']')) {
-      currentEvidence += line + '\n';
-    } else if (inCheckSection && line && !line.startsWith('===') && !line.startsWith('---')) {
-      if (!currentCheckName && currentCheckId) {
-        currentCheckName = line;
+    // 시스템 정보/증적 수집 (파일 경로 또는 명령어 출력)
+    if (inCheckSection) {
+      if (line.startsWith('[') && line.endsWith(']')) {
+        currentEvidence += line + '\n';
+      } else if (line && !line.startsWith('===') && !line.startsWith('---') && !line.startsWith('::')) {
+        if (!currentCheckName && currentCheckId) {
+          currentCheckName = line;
+        } else if (currentCheckName) {
+          currentEvidence += line + '\n';
+        }
       }
     }
   }
@@ -257,26 +261,29 @@ function processCheckResult(
     description: string;
     severity: 'critical' | 'high' | 'medium' | 'low';
     recommendation: string;
+    evidence?: string;
   }>
 ): void {
   if (result === 'BAD' || result === 'FAIL') {
-    // 체크 ID에 따라 심각도 결정
     let severity: 'critical' | 'high' | 'medium' | 'low' = 'medium';
     const idNum = parseFloat(checkId);
     
     if (idNum <= 1.10 || (idNum >= 2.1 && idNum <= 2.5)) {
-      severity = 'high'; // 계정 관리, 서비스 관리
+      severity = 'high';
     } else if (idNum >= 3.1 && idNum <= 4.4) {
-      severity = 'medium'; // 파일 시스템, 서비스
+      severity = 'medium';
     } else if (idNum >= 5.1) {
-      severity = 'low'; // 로그 관리
+      severity = 'low';
     }
+
+    const evidenceText = evidence.trim() || `${checkName} 항목이 취약 상태입니다.`;
 
     findings.push({
       title: `[${checkId}] ${checkName || '점검 항목'}`,
-      description: standard || `${checkId} 항목이 취약 상태입니다.`,
+      description: standard || `${checkId} 항목의 보안 설정이 미흡합니다.`,
       severity,
-      recommendation: `해당 항목에 대한 보안 조치가 필요합니다. 점검 기준을 참조하여 설정을 변경하세요.`,
+      recommendation: standard || '점검 기준을 참조하여 보안 설정을 변경하세요.',
+      evidence: evidenceText,
     });
   }
 }
