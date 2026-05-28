@@ -14,7 +14,7 @@ interface CVEItem {
   fetchedAt: string;
 }
 
-const SEVERITY_CONFIG: Record<string, { label: string; level: string }> = {
+const SEVERITY_CONFIG: Record<string, { label: string; level: 'critical' | 'high' | 'medium' | 'low' | 'neutral' }> = {
   CRITICAL: { label: 'Critical', level: 'critical' },
   HIGH: { label: 'High', level: 'high' },
   MEDIUM: { label: 'Medium', level: 'medium' },
