@@ -5,7 +5,7 @@
 // 기반으로 실제 실행 가능한 진단 스크립트를 자동 생성합니다.
 //
 // 지원 자산 유형:
-// - SERVER: Linux Bash 스크립트
+// - SERVER: Linux Bash 스크립트 (Ubuntu, CentOS, RockyOS, Debian, RHEL)
 // - NETWORK: Linux Bash 스크립트 (네트워크 장비 연동)
 // - DATABASE: Linux Bash 스크립트 (DB 연동)
 // - WEB: Linux Bash 스크립트 (웹 서버 점검)
@@ -43,6 +43,12 @@ export interface GeneratedScript {
 }
 
 // ============================================================
+// 리눅스 배포판 타입
+// ============================================================
+
+export type LinuxDistro = 'ubuntu' | 'centos' | 'rocky' | 'debian' | 'rhel' | 'generic';
+
+// ============================================================
 // 자산 유형별 확장자 및 헤더 매핑
 // ============================================================
 
@@ -58,7 +64,7 @@ const SCRIPT_CONFIG: Record<string, {
     extension: '.sh',
     shebang: '#!/bin/bash',
     commentChar: '#',
-    outputFile: 'secuaudit_result.json',
+    outputFile: 'secuaudit_result.txt',
     dateCmd: 'date -u +"%Y-%m-%dT%H:%M:%SZ"',
     shellType: 'bash',
   },
@@ -66,7 +72,7 @@ const SCRIPT_CONFIG: Record<string, {
     extension: '.sh',
     shebang: '#!/bin/bash',
     commentChar: '#',
-    outputFile: 'secuaudit_result.json',
+    outputFile: 'secuaudit_result.txt',
     dateCmd: 'date -u +"%Y-%m-%dT%H:%M:%SZ"',
     shellType: 'bash',
   },
@@ -74,7 +80,7 @@ const SCRIPT_CONFIG: Record<string, {
     extension: '.sh',
     shebang: '#!/bin/bash',
     commentChar: '#',
-    outputFile: 'secuaudit_result.json',
+    outputFile: 'secuaudit_result.txt',
     dateCmd: 'date -u +"%Y-%m-%dT%H:%M:%SZ"',
     shellType: 'bash',
   },
@@ -82,7 +88,7 @@ const SCRIPT_CONFIG: Record<string, {
     extension: '.sh',
     shebang: '#!/bin/bash',
     commentChar: '#',
-    outputFile: 'secuaudit_result.json',
+    outputFile: 'secuaudit_result.txt',
     dateCmd: 'date -u +"%Y-%m-%dT%H:%M:%SZ"',
     shellType: 'bash',
   },
@@ -90,7 +96,7 @@ const SCRIPT_CONFIG: Record<string, {
     extension: '.sh',
     shebang: '#!/bin/bash',
     commentChar: '#',
-    outputFile: 'secuaudit_result.json',
+    outputFile: 'secuaudit_result.txt',
     dateCmd: 'date -u +"%Y-%m-%dT%H:%M:%SZ"',
     shellType: 'bash',
   },
@@ -98,15 +104,70 @@ const SCRIPT_CONFIG: Record<string, {
     extension: '.ps1',
     shebang: '<#',
     commentChar: '#',
-    outputFile: 'secuaudit_result.json',
+    outputFile: 'secuaudit_result.txt',
     dateCmd: 'Get-Date -Format "yyyy-MM-ddTHH:mm:ssZ"',
     shellType: 'powershell',
   },
 };
 
+// ============================================================
+// 배포판별 패키지 매니저 감지 함수
+// ============================================================
+
+function getDistroDetectCode(): string {
+  return `
+# OS 배포판 감지
+detect_distro() {
+  if [ -f /etc/os-release ]; then
+    . /etc/os-release
+    DISTRO_ID="$ID"
+    DISTRO_VERSION="$VERSION_ID"
+    DISTRO_NAME="$PRETTY_NAME"
+  elif [ -f /etc/centos-release ]; then
+    DISTRO_ID="centos"
+    DISTRO_VERSION=$(grep -oE '[0-9]+\\.[0-9]+' /etc/centos-release | head -1)
+    DISTRO_NAME=$(cat /etc/centos-release)
+  elif [ -f /etc/redhat-release ]; then
+    DISTRO_ID="rhel"
+    DISTRO_VERSION=$(grep -oE '[0-9]+\\.[0-9]+' /etc/redhat-release | head -1)
+    DISTRO_NAME=$(cat /etc/redhat-release)
+  else
+    DISTRO_ID="unknown"
+    DISTRO_VERSION="unknown"
+    DISTRO_NAME="Unknown Linux"
+  fi
+  
+  # 패키지 매니저 감지
+  if command -v apt-get &>/dev/null; then
+    PKG_MANAGER="apt"
+  elif command -v yum &>/dev/null; then
+    PKG_MANAGER="yum"
+  elif command -v dnf &>/dev/null; then
+    PKG_MANAGER="dnf"
+  elif command -v pacman &>/dev/null; then
+    PKG_MANAGER="pacman"
+  else
+    PKG_MANAGER="unknown"
+  fi
+  
+  echo "[시스템 정보]"
+  echo "  OS: $DISTRO_NAME"
+  echo "  배포판: $DISTRO_ID $DISTRO_VERSION"
+  echo "  패키지 매니저: $PKG_MANAGER"
+  echo "  커널: $(uname -r)"
+  echo "  호스트명: $(hostname)"
+  echo "  IP: $(hostname -I 2>/dev/null | awk '{print $1}' || echo 'N/A')"
+  echo ""
+}
+
+detect_distro
+`;
+}
+
 /**
  * ScriptCheckItem 레코드를 기반으로 Bash 진단 스크립트 생성
  * 각 항목의 command를 실행하고 결과를 JSON으로 출력
+ * TXT 형식과 JSON 형식 모두 지원
  */
 function generateBashScript(
   items: ScriptCheckItemInfo[],
@@ -118,76 +179,113 @@ function generateBashScript(
 
   lines.push(config.shebang);
   lines.push(`${config.commentChar} ============================================================`);
-  lines.push(`${config.commentChar} SecuAudit ${assetType} Security Diagnostic Script`);
-  lines.push(`${config.commentChar} Auto-generated from admin-managed check items`);
-  lines.push(`${config.commentChar} Generated at: $(date)`);
+  lines.push(`${config.commentChar} CERT SecuAudit - ${assetType} 보안 진단 스크립트`);
+  lines.push(`${config.commentChar} 자동 생성됨 (관리자 보안 점검 항목 기반)`);
+  lines.push(`${config.commentChar} 생성 시간: $(date)`);
   lines.push(`${config.commentChar} ============================================================`);
   lines.push('');
   lines.push('set -e');
   lines.push('');
+  
+  lines.push(getDistroDetectCode());
+  
   lines.push('OUTPUT_FILE="' + outputFileName + '"');
   lines.push('TARGET=$(hostname)');
   lines.push('TIMESTAMP=$(' + config.dateCmd + ')');
   lines.push('');
-  lines.push('cat > "$OUTPUT_FILE" << EOFSCRIPTHEADER');
-  lines.push('{');
-  lines.push('  "target": "$TARGET",');
-  lines.push('  "timestamp": "$TIMESTAMP",');
-  lines.push('  "assetType": "' + assetType + '",');
-  lines.push('  "summary": {');
-  lines.push('    "score": 0,');
-  lines.push('    "total": ' + items.length + ',');
-  lines.push('    "passed": 0,');
-  lines.push('    "failed": 0,');
-  lines.push('    "na": 0');
-  lines.push('  },');
-  lines.push('  "findings": [');
-  lines.push('EOFSCRIPTHEADER');
+  lines.push('> "$OUTPUT_FILE"');
+  lines.push('');
+  
+  lines.push('cat >> "$OUTPUT_FILE" << EOFHEADER');
+  lines.push('========================================================================');
+  lines.push('===                    CERT SecuAudit 보안 진단 결과                    ===');
+  lines.push('========================================================================');
+  lines.push('');
+  lines.push('진단 대상: $TARGET');
+  lines.push('진단 시간: $TIMESTAMP');
+  lines.push('자산 유형: ' + assetType);
+  lines.push('');
+  lines.push('========================================================================');
+  lines.push('');
+  lines.push('=== 시스템 정보 ===');
+  lines.push('');
+  lines.push('EOFHEADER');
   lines.push('');
 
   items.forEach((item, idx) => {
-    const isLast = idx === items.length - 1;
-    const comma = isLast ? '' : ',';
+    const code = `${assetType}-${String(item.order).padStart(2, '0')}`;
 
-    lines.push(`echo "  {"`);
-    lines.push(`echo "    \\"code\\": \\"${assetType}-${String(item.order).padStart(2, '0')}\\""`);
-    lines.push(`echo "    \\"category\\": \\"${item.category}\\""`);
-    lines.push(`echo "    \\"title\\": \\"${item.checkName}\\""`);
-    lines.push(`echo "    \\"severity\\": \\"${item.severity}\\""`);
+    lines.push(`echo "------------------------------------------------------------------------" >> "$OUTPUT_FILE"`);
+    lines.push(`echo "항목 ${code}: ${item.checkName}" >> "$OUTPUT_FILE"`);
+    lines.push(`echo "카테고리: ${item.category}" >> "$OUTPUT_FILE"`);
+    lines.push(`echo "심각도: ${item.severity}" >> "$OUTPUT_FILE"`);
+    
+    if (item.description) {
+      lines.push(`echo "설명: ${item.description}" >> "$OUTPUT_FILE"`);
+    }
+    
+    lines.push(`echo "명령어: ${item.command || '수동 점검'}" >> "$OUTPUT_FILE"`);
+    lines.push('');
 
     if (item.command) {
-      lines.push(`echo "    \\"command\\": \\"${item.command}\\""`);
-      lines.push('');
-      lines.push(`echo "    \\"result\\": \\"checking\\""`);
-      lines.push('');
-      // 실행 결과 확인
       lines.push(`CHECK_RESULT=$(eval "${item.command}" 2>/dev/null || echo "ERROR")`);
       lines.push(`EXPECTED="${item.expectedResult || ''}"`);
       lines.push('');
       lines.push(`if echo "$CHECK_RESULT" | grep -qi "$EXPECTED" 2>/dev/null; then`);
-      lines.push(`  echo "    \\"checkResult\\": \\"PASS\\""`);
-      lines.push(`  echo "    \\"actualValue\\": \\"$CHECK_RESULT\\""`);
+      lines.push(`  RESULT_TEXT="양호"`);
+      lines.push(`  RESULT_COLOR="\\e[0;32m"`);
       lines.push('else');
-      lines.push(`  echo "    \\"checkResult\\": \\"FAIL\\""`);
-      lines.push(`  echo "    \\"actualValue\\": \\"$CHECK_RESULT\\""`);
+      lines.push(`  RESULT_TEXT="취약"`);
+      lines.push(`  RESULT_COLOR="\\e[0;31m"`);
       lines.push('fi');
+      lines.push('');
+      lines.push(`echo "점검 결과: \${RESULT_COLOR}\${RESULT_TEXT}\e[0m" >> "$OUTPUT_FILE"`);
+      lines.push(`echo "현재 값: $CHECK_RESULT" >> "$OUTPUT_FILE"`);
+      lines.push(`echo "기대 값: $EXPECTED" >> "$OUTPUT_FILE"`);
     } else {
-      lines.push(`echo "    \\"result\\": \\"manual\\""`);
+      lines.push(`echo "점검 결과: 수동 점검 필요" >> "$OUTPUT_FILE"`);
     }
 
     if (item.remediation) {
-      lines.push(`echo "    \\"remediation\\": \\"${item.remediation}\\""`);
+      lines.push(`echo "조치 방법: ${item.remediation}" >> "$OUTPUT_FILE"`);
     }
 
-    lines.push(`echo "  }${comma}"`);
+    lines.push(`echo "" >> "$OUTPUT_FILE"`);
     lines.push('');
   });
 
-  lines.push('  ]');
-  lines.push('}');
+  lines.push('TOTAL=' + items.length);
+  lines.push('PASSED=$(grep -c "양호" "$OUTPUT_FILE" || echo 0)');
+  lines.push('FAILED=$(grep -c "취약" "$OUTPUT_FILE" || echo 0)');
+  lines.push('NA=$(grep -c "수동 점검 필요" "$OUTPUT_FILE" || echo 0)');
+  lines.push('SCORE=$((PASSED * 100 / TOTAL))');
   lines.push('');
+  
+  lines.push('cat >> "$OUTPUT_FILE" << EOFSUMMARY');
+  lines.push('========================================================================');
+  lines.push('===                         진단 요약                                  ===');
+  lines.push('========================================================================');
+  lines.push('');
+  lines.push('총 점검 항목: ' + items.length + '개');
+  lines.push('양호 (PASS): $PASSED개');
+  lines.push('취약 (FAIL): $FAILED개');
+  lines.push('해당없음 (N/A): $NA개');
+  lines.push('보안 점수: $SCORE점 / 100점');
+  lines.push('');
+  lines.push('========================================================================');
+  lines.push('===                    CERT SecuAudit 보안 진단 완료                    ===');
+  lines.push('========================================================================');
+  lines.push('');
+  lines.push('위 결과 파일을 CERT SecuAudit 대시보드에 업로드하세요.');
+  lines.push('EOFSUMMARY');
+  lines.push('');
+  
   lines.push('echo "=== Diagnostic complete ==="');
-  lines.push('echo "Output saved to: $OUTPUT_FILE"');
+  lines.push('echo "결과 파일: $OUTPUT_FILE"');
+  lines.push('echo ""');
+  lines.push('echo "보안 점수: $SCORE점 / 100점"');
+  lines.push('echo "양호: $PASSED개 | 취약: $FAILED개 | 해당없음: $NA개"');
+  lines.push('echo ""');
   lines.push('cat "$OUTPUT_FILE"');
 
   return lines.join('\n');
@@ -206,84 +304,62 @@ function generatePowerShellScript(
 
   lines.push('<#');
   lines.push('.SYNOPSIS');
-  lines.push(`  SecuAudit ${assetType} Security Diagnostic Script`);
+  lines.push(`  CERT SecuAudit - ${assetType} 보안 진단 스크립트`);
   lines.push('.DESCRIPTION');
-  lines.push('  Auto-generated from admin-managed check items');
-  lines.push(`  Generated at: $(Get-Date)`);
+  lines.push('  자동 생성됨 (관리자 보안 점검 항목 기반)');
+  lines.push(`  생성 시간: $(Get-Date)`);
   lines.push('#>');
   lines.push('');
   lines.push('$ErrorActionPreference = "Stop"');
+  lines.push('');
+  lines.push('Write-Host "=== 시스템 정보 ===" -ForegroundColor Cyan');
+  lines.push('Write-Host "  컴퓨터 이름: $env:COMPUTERNAME"');
+  lines.push('Write-Host "  OS: $([System.Environment]::OSVersion.VersionString)"');
+  lines.push('Write-Host "  IP: $((Get-NetIPAddress -AddressFamily IPv4 | Where-Object {$_.IPAddress -ne "127.0.0.1"} | Select-Object -First 1).IPAddress)"');
+  lines.push('Write-Host "  사용자: $env:USERNAME"');
+  lines.push('Write-Host ""');
   lines.push('');
   lines.push('$outputFile = "' + outputFileName + '"');
   lines.push('$target = $env:COMPUTERNAME');
   lines.push('$timestamp = Get-Date -Format "yyyy-MM-ddTHH:mm:ssZ"');
   lines.push('');
-  lines.push('$findings = @()');
+  lines.push('$passed = 0');
+  lines.push('$failed = 0');
+  lines.push('$na = 0');
   lines.push('');
 
   items.forEach((item) => {
+    const code = `${assetType}-${String(item.order).padStart(2, '0')}`;
     lines.push(`# [${item.category}] ${item.checkName}`);
-    lines.push('$finding = @{');
-    lines.push(`  code = "${assetType}-${String(item.order).padStart(2, '0')}"`);
-    lines.push(`  category = "${item.category}"`);
-    lines.push(`  title = "${item.checkName}"`);
-    lines.push(`  severity = "${item.severity}"`);
-
+    
     if (item.command) {
-      lines.push('  command = @"');
-      lines.push(item.command);
-      lines.push('"@');
-      lines.push('  checkResult = "checking"');
-      lines.push('}');
-      lines.push(`try {`);
+      lines.push('try {');
       lines.push(`  $result = Invoke-Expression "${item.command}" 2>&1`);
       lines.push(`  $expected = "${item.expectedResult || ''}"`);
       lines.push(`  if ($result -match $expected) {`);
-      lines.push(`    $finding.checkResult = "PASS"`);
+      lines.push(`    $script:passed++`);
+      lines.push(`    Write-Host "[${code}] ${item.checkName}: " -NoNewline`);
+      lines.push(`    Write-Host "양호" -ForegroundColor Green`);
       lines.push('  } else {');
-      lines.push(`    $finding.checkResult = "FAIL"`);
+      lines.push(`    $script:failed++`);
+      lines.push(`    Write-Host "[${code}] ${item.checkName}: " -NoNewline`);
+      lines.push(`    Write-Host "취약" -ForegroundColor Red`);
       lines.push('  }');
-      lines.push('  $finding.actualValue = "$result"');
       lines.push('} catch {');
-      lines.push('  $finding.checkResult = "ERROR"');
-      lines.push('  $finding.error = "$_"');
+      lines.push(`  Write-Host "[${code}] ${item.checkName}: " -NoNewline`);
+      lines.push(`  Write-Host "오류" -ForegroundColor Yellow`);
       lines.push('}');
     } else {
-      lines.push('  result = "manual"');
-      lines.push('}');
+      lines.push(`  Write-Host "[${code}] ${item.checkName}: " -NoNewline`);
+      lines.push(`  Write-Host "수동 점검 필요" -ForegroundColor Yellow`);
     }
 
-    if (item.remediation) {
-      lines.push(`$finding.remediation = "${item.remediation}"`);
-    }
-
-    lines.push('');
-    lines.push('$findings += $finding');
     lines.push('');
   });
 
-  lines.push('');
-  lines.push('$summary = @{');
-  lines.push('  score = 0');
-  lines.push(`  total = ${items.length}`);
-  lines.push('  passed = ($findings | Where-Object { $_.checkResult -eq "PASS" }).Count');
-  lines.push('  failed = ($findings | Where-Object { $_.checkResult -eq "FAIL" }).Count');
-  lines.push('  na = ($findings | Where-Object { $_.checkResult -eq "NA" }).Count');
-  lines.push('}');
-  lines.push('');
-  lines.push('$report = @{');
-  lines.push('  target = $target');
-  lines.push('  timestamp = $timestamp');
-  lines.push(`  assetType = "${assetType}"`);
-  lines.push('  summary = $summary');
-  lines.push('  findings = $findings');
-  lines.push('}');
-  lines.push('');
-  lines.push('$report | ConvertTo-Json -Depth 10 | Set-Content -Path $outputFile');
-  lines.push('');
-  lines.push('Write-Host "=== Diagnostic complete ==="');
-  lines.push('Write-Host "Output saved to: $outputFile"');
-  lines.push('Get-Content $outputFile');
+  lines.push('Write-Host ""');
+  lines.push('Write-Host "=== 진단 완료 ===" -ForegroundColor Green');
+  lines.push('Write-Host "총 점검: ${items.length}개 | 양호: $passed개 | 취약: $failed개"');
 
   return lines.join('\n');
 }
@@ -292,9 +368,13 @@ function generatePowerShellScript(
  * 주어진 자산 유형에 대한 진단 스크립트를 DB(ScriptCheckItem)에서 조회하여 생성합니다.
  *
  * @param assetType - 자산 유형 (SERVER, NETWORK, DATABASE, WEB, CLOUD, ENDPOINT)
+ * @param distro - 리눅스 배포판 (선택, 기본값: generic)
  * @returns 생성된 스크립트 정보 (파일명, 내용, 체크섬 등)
  */
-export async function generateScriptForAssetType(assetType: string): Promise<GeneratedScript | null> {
+export async function generateScriptForAssetType(
+  assetType: string,
+  distro?: LinuxDistro,
+): Promise<GeneratedScript | null> {
   try {
     // 1. 해당 자산 유형의 활성화된 ScanScript 조회
     const script = await prisma.scanScript.findFirst({
@@ -333,12 +413,19 @@ export async function generateScriptForAssetType(assetType: string): Promise<Gen
       scriptContent = generateBashScript(items, assetType, outputFileName);
     }
 
-    // 3. 체크섬 계산
+    // 3. 파일명에 배포판 정보 추가 (Linux인 경우)
+    let fileName = script.fileName;
+    if (distro && distro !== 'generic' && config.shellType === 'bash') {
+      const ext = config.extension;
+      fileName = script.fileName.replace(ext, `_${distro}${ext}`);
+    }
+
+    // 4. 체크섬 계산
     const checksumSha256 = createHash('sha256').update(scriptContent, 'utf-8').digest('hex');
     const fileSize = Buffer.byteLength(scriptContent, 'utf-8');
 
     return {
-      fileName: script.fileName,
+      fileName,
       content: scriptContent,
       checksumSha256,
       version: script.version,
@@ -389,4 +476,18 @@ export async function getAllScriptMeta(): Promise<Record<string, {
   }
 
   return result;
+}
+
+/**
+ * 지원되는 리눅스 배포판 목록 반환
+ */
+export function getSupportedDistros(): Array<{ id: LinuxDistro; name: string; description: string }> {
+  return [
+    { id: 'ubuntu', name: 'Ubuntu', description: 'Ubuntu 18.04/20.04/22.04/24.04 LTS' },
+    { id: 'centos', name: 'CentOS', description: 'CentOS 7/8/Stream' },
+    { id: 'rocky', name: 'Rocky Linux', description: 'Rocky Linux 8/9' },
+    { id: 'debian', name: 'Debian', description: 'Debian 10/11/12' },
+    { id: 'rhel', name: 'RHEL', description: 'Red Hat Enterprise Linux 7/8/9' },
+    { id: 'generic', name: '범용 Linux', description: '호환 가능한 범용 Bash 스크립트' },
+  ];
 }

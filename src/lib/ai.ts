@@ -37,7 +37,7 @@ export async function analyzeScanContent(
     }
   }
 
-  // Fallback: basic analysis from JSON
+  // Fallback: basic analysis (supports both JSON and TXT)
   return basicAnalyze(fileContent);
 }
 
@@ -105,103 +105,292 @@ Analyze thoroughly. Remember, return ONLY the raw JSON output.`;
   return JSON.parse(cleaned) as AIAnalysisResult;
 }
 
-export function basicAnalyze(fileContent: string): AIAnalysisResult {
-  try {
-    const data = JSON.parse(fileContent);
+/**
+ * TXT 형식의 진단 결과 파일 파싱
+ * 지원 형식:
+ * 1. CERT SecuAudit 스크립트 출력 형식 (체크리스트 + GOOD/BAD/N/A)
+ * 2. 커스텀 체크리스트 형식 (Checklist X.X + Result : GOOD/BAD/N/A)
+ */
+function parseTxtResult(fileContent: string): AIAnalysisResult | null {
+  const lines = fileContent.split('\n');
+  const findings: Array<{
+    title: string;
+    description: string;
+    severity: 'critical' | 'high' | 'medium' | 'low';
+    recommendation: string;
+  }> = [];
 
-    // Check if the JSON is completely unrelated
-    const hasDiagnosticKeys = 
-      ('findings' in data && Array.isArray(data.findings)) || 
-      ('summary' in data && typeof data.summary === 'object') || 
-      'target' in data || 
-      'hostname' in data || 
-      'assetType' in data;
-      
-    if (!hasDiagnosticKeys) {
-      return {
-        isValid: false,
-        errorCode: 'INVALID_FILE_TYPE',
-        errorMessage: '올바른 서버 점검 결과 또는 시스템 설정 파일이 아닙니다. 서버 점검을 수행한 결과를 업로드해 주세요.',
-        score: 0,
-        critical: 0,
-        high: 0,
-        medium: 0,
-        low: 0,
-        summary: 'INVALID_FILE_TYPE',
-        findings: [],
-      };
+  let totalChecks = 0;
+  let passedChecks = 0;
+  let failedChecks = 0;
+  let naChecks = 0;
+  let currentCheckId = '';
+  let currentCheckName = '';
+  let currentResult = '';
+  let currentStandard = '';
+  let currentEvidence = '';
+  let inCheckSection = false;
+  let systemInfo = '';
+
+  // 시스템 정보 추출
+  const sysInfoMatch = fileContent.match(/OS:\s*(.+)/i) || 
+                       fileContent.match(/배포판:\s*(.+)/i) ||
+                       fileContent.match(/DISTRO_NAME=(.+)/i);
+  if (sysInfoMatch) {
+    systemInfo = sysInfoMatch[1].trim();
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+
+    // 체크리스트 시작 감지 (여러 형식 지원)
+    const checklistMatch = line.match(/Checklist\s+([\d.]+)/i) ||
+                          line.match(/항목\s+([\w-]+)/i) ||
+                          line.match(/\[([\w-]+)\]/);
+    
+    if (checklistMatch) {
+      // 이전 체크 항목 처리
+      if (currentCheckId && currentResult) {
+        processCheckResult(currentCheckId, currentCheckName, currentResult, currentStandard, currentEvidence, findings);
+        if (currentResult === 'GOOD' || currentResult === 'PASS' || currentResult.includes('양호')) passedChecks++;
+        else if (currentResult === 'BAD' || currentResult === 'FAIL' || currentResult.includes('취약')) failedChecks++;
+        else if (currentResult === 'N/A') naChecks++;
+        totalChecks++;
+      }
+
+      currentCheckId = checklistMatch[1];
+      currentCheckName = '';
+      currentResult = '';
+      currentStandard = '';
+      currentEvidence = '';
+      inCheckSection = true;
+      continue;
     }
 
-    // Check if it is a result from our dynamic script (which has findings with checkResult)
-    const isDynamicScriptResult = Array.isArray(data.findings) && data.findings.some((f: any) => 'checkResult' in f);
+    // 결과 감지 (여러 형식 지원)
+    let resultMatch = line.match(/Result\s*:\s*(GOOD|BAD|N\/A|PASS|FAIL)/i);
+    if (!resultMatch) {
+      const lineLower = line.toLowerCase();
+      if (lineLower.includes('result') && lineLower.includes('good')) resultMatch = ['GOOD', 'GOOD'] as any;
+      else if (lineLower.includes('result') && lineLower.includes('bad')) resultMatch = ['BAD', 'BAD'] as any;
+      else if (lineLower.includes('result') && lineLower.includes('n/a')) resultMatch = ['N/A', 'N/A'] as any;
+      else if (lineLower.includes('result') && lineLower.includes('양호')) resultMatch = ['양호', '양호'] as any;
+      else if (lineLower.includes('result') && lineLower.includes('취약')) resultMatch = ['취약', '취약'] as any;
+      else if (lineLower.includes('result') && lineLower.includes('해당없음')) resultMatch = ['해당없음', '해당없음'] as any;
+    }
+    if (!resultMatch) {
+      resultMatch = line.match(/checkResult.*?(PASS|FAIL|NA)/i);
+    }
+    
+    if (resultMatch) {
+      currentResult = resultMatch[1].toUpperCase();
+      if (currentResult === '양호') currentResult = 'GOOD';
+      if (currentResult === '취약') currentResult = 'BAD';
+      if (currentResult === '해당없음') currentResult = 'N/A';
+      continue;
+    }
 
-    if (isDynamicScriptResult) {
-      const allFindings = (data.findings || []) as Array<Record<string, unknown>>;
-      const failedFindings = allFindings.filter(f => f.checkResult === 'FAIL' || f.checkResult === 'ERROR');
+    // 기준 감지
+    const standardMatch = line.match(/기준\s*-\s*(.+)/i) ||
+                         line.match(/점검 기준\s*:\s*(.+)/i);
+    if (standardMatch) {
+      currentStandard = standardMatch[1].trim();
+      continue;
+    }
 
-      const total = allFindings.length;
-      const passed = allFindings.filter(f => f.checkResult === 'PASS').length;
-      const score = total > 0 ? Math.round((passed / total) * 100) : 100;
+    // 설명/증적 수집
+    if (inCheckSection && line.startsWith('[') && line.endsWith(']')) {
+      currentEvidence += line + '\n';
+    } else if (inCheckSection && line && !line.startsWith('===') && !line.startsWith('---')) {
+      if (!currentCheckName && currentCheckId) {
+        currentCheckName = line;
+      }
+    }
+  }
 
-      const critical = failedFindings.filter(f => f.severity === 'critical').length;
-      const high = failedFindings.filter(f => f.severity === 'high').length;
-      const medium = failedFindings.filter(f => f.severity === 'medium').length;
-      const low = failedFindings.filter(f => f.severity === 'low').length;
+  // 마지막 체크 항목 처리
+  if (currentCheckId && currentResult) {
+    processCheckResult(currentCheckId, currentCheckName, currentResult, currentStandard, currentEvidence, findings);
+    if (currentResult === 'GOOD' || currentResult === 'PASS' || currentResult.includes('양호')) passedChecks++;
+    else if (currentResult === 'BAD' || currentResult === 'FAIL' || currentResult.includes('취약')) failedChecks++;
+    else if (currentResult === 'N/A') naChecks++;
+    totalChecks++;
+  }
+
+  if (totalChecks === 0) {
+    return null; // 파싱 실패
+  }
+
+  const score = totalChecks > 0 ? Math.round((passedChecks / totalChecks) * 100) : 0;
+
+  // 심각도 매핑 (BAD인 항목의 중요도에 따라)
+  const critical = findings.filter(f => f.severity === 'critical').length;
+  const high = findings.filter(f => f.severity === 'high').length;
+  const medium = findings.filter(f => f.severity === 'medium').length;
+  const low = findings.filter(f => f.severity === 'low').length;
+
+  return {
+    isValid: true,
+    errorCode: null,
+    errorMessage: null,
+    score,
+    critical,
+    high,
+    medium,
+    low,
+    summary: `보안 진단 결과 분석 완료. 총 ${totalChecks}개 점검 항목 중 ${passedChecks}개 양호, ${failedChecks}개 취약, ${naChecks}개 해당없음.`,
+    findings,
+  };
+}
+
+/**
+ * 개별 체크 결과를 findings 배열에 추가
+ */
+function processCheckResult(
+  checkId: string,
+  checkName: string,
+  result: string,
+  standard: string,
+  evidence: string,
+  findings: Array<{
+    title: string;
+    description: string;
+    severity: 'critical' | 'high' | 'medium' | 'low';
+    recommendation: string;
+  }>
+): void {
+  if (result === 'BAD' || result === 'FAIL') {
+    // 체크 ID에 따라 심각도 결정
+    let severity: 'critical' | 'high' | 'medium' | 'low' = 'medium';
+    const idNum = parseFloat(checkId);
+    
+    if (idNum <= 1.10 || (idNum >= 2.1 && idNum <= 2.5)) {
+      severity = 'high'; // 계정 관리, 서비스 관리
+    } else if (idNum >= 3.1 && idNum <= 4.4) {
+      severity = 'medium'; // 파일 시스템, 서비스
+    } else if (idNum >= 5.1) {
+      severity = 'low'; // 로그 관리
+    }
+
+    findings.push({
+      title: `[${checkId}] ${checkName || '점검 항목'}`,
+      description: standard || `${checkId} 항목이 취약 상태입니다.`,
+      severity,
+      recommendation: `해당 항목에 대한 보안 조치가 필요합니다. 점검 기준을 참조하여 설정을 변경하세요.`,
+    });
+  }
+}
+
+export function basicAnalyze(fileContent: string): AIAnalysisResult {
+  // 먼저 TXT 형식인지 확인
+  if (fileContent.trim().startsWith('{')) {
+    // JSON 형식 시도
+    try {
+      const data = JSON.parse(fileContent);
+
+      // Check if the JSON is completely unrelated
+      const hasDiagnosticKeys = 
+        ('findings' in data && Array.isArray(data.findings)) || 
+        ('summary' in data && typeof data.summary === 'object') || 
+        'target' in data || 
+        'hostname' in data || 
+        'assetType' in data;
+        
+      if (!hasDiagnosticKeys) {
+        return {
+          isValid: false,
+          errorCode: 'INVALID_FILE_TYPE',
+          errorMessage: '올바른 서버 점검 결과 또는 시스템 설정 파일이 아닙니다. 서버 점검을 수행한 결과를 업로드해 주세요.',
+          score: 0,
+          critical: 0,
+          high: 0,
+          medium: 0,
+          low: 0,
+          summary: 'INVALID_FILE_TYPE',
+          findings: [],
+        };
+      }
+
+      // Check if it is a result from our dynamic script (which has findings with checkResult)
+      const isDynamicScriptResult = Array.isArray(data.findings) && data.findings.some((f: any) => 'checkResult' in f);
+
+      if (isDynamicScriptResult) {
+        const allFindings = (data.findings || []) as Array<Record<string, unknown>>;
+        const failedFindings = allFindings.filter(f => f.checkResult === 'FAIL' || f.checkResult === 'ERROR');
+
+        const total = allFindings.length;
+        const passed = allFindings.filter(f => f.checkResult === 'PASS').length;
+        const score = total > 0 ? Math.round((passed / total) * 100) : 100;
+
+        const critical = failedFindings.filter(f => f.severity === 'critical').length;
+        const high = failedFindings.filter(f => f.severity === 'high').length;
+        const medium = failedFindings.filter(f => f.severity === 'medium').length;
+        const low = failedFindings.filter(f => f.severity === 'low').length;
+
+        return {
+          isValid: true,
+          errorCode: null,
+          errorMessage: null,
+          score,
+          critical,
+          high,
+          medium,
+          low,
+          summary: `보안 진단 스크립트 실행 결과 분석 완료. 총 ${total}개 점검 항목 중 ${passed}개 항목 양호, ${failedFindings.length}개 항목 취약점 발견.`,
+          findings: failedFindings.map((f) => ({
+            title: `[${f.code || 'VULN'}] ${f.title || '점검 항목'}`,
+            description: `진단 실행 결과: ${f.actualValue || '검증 실패'}`,
+            severity: (f.severity as 'critical' | 'high' | 'medium' | 'low') || 'medium',
+            recommendation: (f.remediation as string) || (f.recommendation as string) || '보안 설정 조치 권고',
+          })),
+        };
+      }
+
+      // Traditional format (e.g. test-scan-result.json)
+      const summary = data.summary as Record<string, unknown> | undefined;
+      const findingsRaw = (data.findings || []) as Array<Record<string, unknown>>;
 
       return {
         isValid: true,
         errorCode: null,
         errorMessage: null,
-        score,
-        critical,
-        high,
-        medium,
-        low,
-        summary: `보안 진단 스크립트 실행 결과 분석 완료. 총 ${total}개 점검 항목 중 ${passed}개 항목 양호, ${failedFindings.length}개 항목 취약점 발견.`,
-        findings: failedFindings.map((f) => ({
-          title: `[${f.code || 'VULN'}] ${f.title || '점검 항목'}`,
-          description: `진단 실행 결과: ${f.actualValue || '검증 실패'}`,
+        score: (summary?.score as number) || 0,
+        critical: (summary?.critical as number) || 0,
+        high: (summary?.high as number) || 0,
+        medium: (summary?.medium as number) || 0,
+        low: (summary?.low as number) || 0,
+        summary: (data.summary?.summary as string) || '분석 완료',
+        findings: findingsRaw.map((f) => ({
+          title: (f.title as string) || (f.name as string) || '미분류',
+          description: (f.description as string) || (f.desc as string) || '',
           severity: (f.severity as 'critical' | 'high' | 'medium' | 'low') || 'medium',
-          recommendation: (f.remediation as string) || (f.recommendation as string) || '보안 설정 조치 권고',
+          recommendation: (f.recommendation as string) || (f.remediation as string) || '',
         })),
       };
+    } catch {
+      // JSON 파싱 실패, TXT 형식으로 시도
     }
-
-    // Traditional format (e.g. test-scan-result.json)
-    const summary = data.summary as Record<string, unknown> | undefined;
-    const findingsRaw = (data.findings || []) as Array<Record<string, unknown>>;
-
-    return {
-      isValid: true,
-      errorCode: null,
-      errorMessage: null,
-      score: (summary?.score as number) || 0,
-      critical: (summary?.critical as number) || 0,
-      high: (summary?.high as number) || 0,
-      medium: (summary?.medium as number) || 0,
-      low: (summary?.low as number) || 0,
-      summary: (data.summary?.summary as string) || '분석 완료',
-      findings: findingsRaw.map((f) => ({
-        title: (f.title as string) || (f.name as string) || '미분류',
-        description: (f.description as string) || (f.desc as string) || '',
-        severity: (f.severity as 'critical' | 'high' | 'medium' | 'low') || 'medium',
-        recommendation: (f.recommendation as string) || (f.remediation as string) || '',
-      })),
-    };
-  } catch {
-    return {
-      isValid: false,
-      errorCode: 'INVALID_FILE_TYPE',
-      errorMessage: '올바른 서버 점검 결과 또는 시스템 설정 파일이 아닙니다. 서버 점검을 수행한 결과를 업로드해 주세요.',
-      score: 0,
-      critical: 0,
-      high: 0,
-      medium: 0,
-      low: 0,
-      summary: 'INVALID_FILE_TYPE',
-      findings: [],
-    };
   }
+
+  // TXT 형식 시도
+  const txtResult = parseTxtResult(fileContent);
+  if (txtResult) {
+    return txtResult;
+  }
+
+  // 모든 파싱 실패
+  return {
+    isValid: false,
+    errorCode: 'INVALID_FILE_TYPE',
+    errorMessage: '올바른 서버 점검 결과 또는 시스템 설정 파일이 아닙니다. 서버 점검을 수행한 결과를 업로드해 주세요.',
+    score: 0,
+    critical: 0,
+    high: 0,
+    medium: 0,
+    low: 0,
+    summary: 'INVALID_FILE_TYPE',
+    findings: [],
+  };
 }
 
 /**

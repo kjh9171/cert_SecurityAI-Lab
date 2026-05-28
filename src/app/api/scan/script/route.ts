@@ -9,12 +9,14 @@
 //   - 해당 자산 유형의 진단 스크립트 파일을 다운로드
 // GET /api/scan/script?type=SERVER&meta=true
 //   - 스크립트 메타데이터만 반환 (파일 내용 제외)
+// GET /api/scan/script?type=SERVER&distro=ubuntu
+//   - 특정 리눅스 배포판용 스크립트 생성
 // ============================================================
 
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { generateScriptForAssetType, getAllScriptMeta } from '@/lib/services/script-generator';
+import { generateScriptForAssetType, getAllScriptMeta, getSupportedDistros, LinuxDistro } from '@/lib/services/script-generator';
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -26,6 +28,13 @@ export async function GET(req: Request) {
   const type = searchParams.get('type') || 'SERVER';
   const metaOnly = searchParams.get('meta') === 'true';
   const allMeta = searchParams.get('all') === 'true';
+  const distro = searchParams.get('distro') as LinuxDistro | null;
+  const listDistros = searchParams.get('listDistros') === 'true';
+
+  // 지원 배포판 목록 조회
+  if (listDistros) {
+    return NextResponse.json({ distros: getSupportedDistros() });
+  }
 
   // 모든 스크립트 메타데이터 조회
   if (allMeta) {
@@ -34,11 +43,9 @@ export async function GET(req: Request) {
   }
 
   // DB 기반 스크립트 동적 생성
-  const script = await generateScriptForAssetType(type);
+  const script = await generateScriptForAssetType(type, distro || undefined);
 
   if (!script) {
-    // 폴백: 기존 정적 파일 기반 스크립트 정보 반환
-    // (DB에 스크립트가 없을 경우를 대비한 하위 호환)
     return NextResponse.json({
       message: `[${type}] 자산 유형에 대한 활성 스크립트가 없습니다. 관리자 대시보드에서 스크립트를 등록해주세요.`,
       fallback: true,

@@ -143,9 +143,7 @@ export default function Scan() {
   const [clReportResult, setClReportResult] = useState<{ score: number; reportId: string } | null>(null);
   const [showPaywall, setShowPaywall] = useState(false);
   const [showDlOptions, setShowDlOptions] = useState(false);
-  const [dlOsType, setDlOsType] = useState<'linux' | 'windows' | 'auto'>('auto');
-  const [dlFormat, setDlFormat] = useState<'full' | 'minimal' | 'remediation'>('full');
-  const [dlIncludeSample, setDlIncludeSample] = useState(false);
+  const [dlDistro, setDlDistro] = useState<'ubuntu' | 'centos' | 'rocky' | 'debian' | 'rhel' | 'generic'>('generic');
   const [reportGenerated, setReportGenerated] = useState(false);
   
   // ============================================================
@@ -376,7 +374,7 @@ export default function Scan() {
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-const handleDownloadScript = async (assetType: string, options?: { osType?: string; format?: string; includeSample?: boolean }) => {
+const handleDownloadScript = async (assetType: string, options?: { distro?: string }) => {
     const meta = await loadScriptMeta(assetType);
     if (!meta) {
       alert(`[${ASSET_TYPE_LABELS[assetType] || assetType}] 자산 유형에 대한 스크립트 정보를 찾을 수 없습니다.`);
@@ -384,10 +382,8 @@ const handleDownloadScript = async (assetType: string, options?: { osType?: stri
     }
 
     let url = `/api/scan/script?type=${assetType}`;
-    if (options) {
-      if (options.osType && options.osType !== 'auto') url += `&os=${options.osType}`;
-      if (options.format) url += `&format=${options.format}`;
-      if (options.includeSample) url += `&sample=true`;
+    if (options?.distro && options.distro !== 'generic') {
+      url += `&distro=${options.distro}`;
     }
 
     const link = document.createElement('a');
@@ -1454,39 +1450,34 @@ const handleScanReport = async (scan: ScanResult) => {
                   <span className="text-xs font-bold text-text-secondary uppercase tracking-wider">다운로드 옵션</span>
                   <button onClick={() => setShowDlOptions(false)} className="text-slate-500 hover:text-white text-sm">✕</button>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] font-bold text-text-secondary block mb-1.5">OS 유형</label>
-                    <select value={dlOsType} onChange={(e) => setDlOsType(e.target.value as any)}
+                    <label className="text-[10px] font-bold text-text-secondary block mb-1.5">리눅스 배포판</label>
+                    <select value={dlDistro} onChange={(e) => setDlDistro(e.target.value as any)}
                       className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-accent">
-                      <option value="auto">자산 OS 자동</option>
-                      <option value="linux">Linux (Bash)</option>
-                      <option value="windows">Windows (PowerShell)</option>
+                      <option value="ubuntu">Ubuntu (18.04/20.04/22.04/24.04)</option>
+                      <option value="centos">CentOS (7/8/Stream)</option>
+                      <option value="rocky">Rocky Linux (8/9)</option>
+                      <option value="debian">Debian (10/11/12)</option>
+                      <option value="rhel">RHEL (7/8/9)</option>
+                      <option value="generic">범용 Linux (호환)</option>
                     </select>
                   </div>
                   <div>
                     <label className="text-[10px] font-bold text-text-secondary block mb-1.5">스크립트 형식</label>
-                    <select value={dlFormat} onChange={(e) => setDlFormat(e.target.value as any)}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-accent">
-                      <option value="full">전체 진단 스크립트</option>
-                      <option value="minimal">최소 스크립트</option>
-                      <option value="remediation">조치 포함 스크립트</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-bold text-text-secondary block mb-1.5">샘플 출력 포함</label>
-                    <div className="flex items-center gap-3 h-full pt-1">
-                      <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" checked={dlIncludeSample} onChange={(e) => setDlIncludeSample(e.target.checked)}
-                          className="accent-brand-accent w-4 h-4" />
-                        <span className="text-xs text-text-secondary">샘플 출력 포함</span>
-                      </label>
+                    <div className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white">
+                      전체 진단 스크립트 (JSON + TXT)
                     </div>
                   </div>
                 </div>
+                <div className="text-[10px] text-text-secondary bg-slate-900/50 rounded-lg p-3">
+                  <p className="font-semibold text-text-primary mb-1">출력 파일</p>
+                  <p>• <span className="text-brand-accent">secuaudit_result.txt:</span> 진단 결과 보고서 (양호/취약 구분)</p>
+                  <p className="mt-1">서버에서 실행 후 결과 파일을 대시보드에 업로드하세요.</p>
+                </div>
                 <div className="flex justify-end gap-2 pt-2 border-t border-slate-700/50">
                   <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={() => setShowDlOptions(false)}>취소</Button>
-                  <Button variant="primary" className="text-xs py-1.5 h-auto" onClick={() => handleDownloadScript(selectedAsset.type, { osType: dlOsType, format: dlFormat, includeSample: dlIncludeSample })}>
+                  <Button variant="primary" className="text-xs py-1.5 h-auto" onClick={() => handleDownloadScript(selectedAsset.type, { distro: dlDistro })}>
                     📥 다운로드
                   </Button>
                 </div>
@@ -1557,6 +1548,9 @@ const handleScanReport = async (scan: ScanResult) => {
             <div className="text-4xl mb-3">{uploading ? '⏳' : '📤'}</div>
             <p className="text-sm text-text-secondary mb-2">
               {uploading ? '파일 업로드 중...' : '클릭하거나 파일을 드래그하여 JSON/TXT 파일 선택'}
+            </p>
+            <p className="text-xs text-text-secondary mb-3">
+              지원 형식: JSON (진단 결과), TXT (SECUCHECK 체크리스트 결과)
             </p>
             <Button variant="outline" isLoading={uploading} disabled={uploading}>
               {uploading ? '업로드 중...' : '파일 업로드'}
