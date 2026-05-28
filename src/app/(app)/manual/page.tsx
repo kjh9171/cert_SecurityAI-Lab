@@ -859,16 +859,16 @@ export default function OperationManual() {
         )}
       </div>
   );
-  }
+}
 
-  if (selectedControl) {
-    const cStatus = controlStatus[selectedControl.code] || '';
-    return (
-      <div className="space-y-6 max-w-5xl mx-auto">
-        <button onClick={() => setSelectedControl(null)} className="text-sm text-brand-accent hover:underline">
-          ← 통제항목 목록으로 돌아가기
-        </button>
-        <Card>
+if (selectedControl) {
+  const cStatus = controlStatus[selectedControl.code] || '';
+  return (
+    <div className="space-y-6 max-w-5xl mx-auto">
+      <button onClick={() => setSelectedControl(null)} className="text-sm text-brand-accent hover:underline">
+        ← 통제항목 목록으로 돌아가기
+      </button>
+      <Card>
           <div className="flex items-center gap-3 mb-4">
             <Badge level="neutral" >{selectedControl.code}</Badge>
             <h2 className="text-xl font-bold text-brand-primary">{selectedControl.title}</h2>
