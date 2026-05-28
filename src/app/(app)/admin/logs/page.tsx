@@ -38,7 +38,7 @@ const LOG_TYPE_LABELS: Record<string, string> = {
   ADMIN_ACTION: '관리자행위',
 };
 
-const LOG_LEVEL_CONFIG: Record<string, { label: string; level: string }> = {
+const LOG_LEVEL_CONFIG: Record<string, { label: string; level: 'critical' | 'high' | 'medium' | 'low' | 'neutral' }> = {
   info: { label: 'INFO', level: 'neutral' },
   warn: { label: 'WARN', level: 'medium' },
   error: { label: 'ERROR', level: 'high' },
