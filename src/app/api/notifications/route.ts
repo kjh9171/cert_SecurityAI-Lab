@@ -89,27 +89,27 @@ export async function POST(req: Request) {
       const { createConditionalNotifications } = await import('@/lib/notifications');
       const notifications = await createConditionalNotifications({
         userIds,
-        type,
-         title,
-         message,
-         link,
-         priority,
-         plan: plan as UserPlan,
-         role: role as UserRole,
-       });
-       return NextResponse.json({ success: true, notifications: notifications.length });
-     } else {
-       // 현재 사용자에게 알림 생성
-       const { createNotification } = await import('@/lib/notifications');
-       const notification = await createNotification({
-         userId: session.user.id,
-         type: type as NotificationType,
-         title,
-         message,
-         link,
-         plan: plan as UserPlan,
-         role: role as UserRole,
-         priority,
+        type: type as NotificationType,
+        title,
+        message,
+        link,
+        priority,
+        requiredPlan: plan as UserPlan,
+        requiredRole: role as UserRole,
+      });
+      return NextResponse.json({ success: true, notifications: notifications.length });
+    } else {
+      // 현재 사용자에게 알림 생성
+      const { createNotification } = await import('@/lib/notifications');
+      const notification = await createNotification({
+        userId: session.user.id,
+        type: type as NotificationType,
+        title,
+        message,
+        link,
+        plan: plan as UserPlan,
+        role: role as UserRole,
+        priority,
       });
       return NextResponse.json({ success: true, notificationId: notification.id });
     }

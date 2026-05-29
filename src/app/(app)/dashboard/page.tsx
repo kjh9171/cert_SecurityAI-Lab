@@ -488,108 +488,141 @@ function MainDashboardSection({
           </button>
         </Card>
 
-          {/* Compliance - Enterprise 사용자만 표시 */}
-          {userPlan === 'ENTERPRISE' && (
-            <Card>
-              <CardTitle
-                icon={
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                  </svg>
-                }
-                label="컴플라이언스"
-                action={<SectionLink onClick={() => router.push('/gap')} label="상세 보기" />}
-              />
-              <div className="space-y-5">
-                {compliance.length > 0 ? compliance.map((c) => (
-                  <button
-                    key={c.standard}
-                    onClick={() => router.push('/gap')}
-                    className="w-full text-left group"
-                  >
-                    <div className="flex justify-between text-xs font-bold mb-1.5">
-                      <span className="text-slate-200">{c.standard}</span>
-                      <span className={c.progress >= 80 ? 'text-emerald-400' : c.progress >= 50 ? 'text-amber-400' : 'text-red-400'}>
-                        {c.progress}%
+        {/* Compliance - Enterprise 사용자만 표시 */}
+        {userPlan === 'ENTERPRISE' ? (
+          <Card>
+            <CardTitle
+              icon={
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              }
+              label="컴플라이언스"
+              action={<SectionLink onClick={() => router.push('/gap')} label="상세 보기" />}
+            />
+            <div className="space-y-5">
+              {compliance.length > 0 ? compliance.map((c) => (
+                <button
+                  key={c.standard}
+                  onClick={() => router.push('/gap')}
+                  className="w-full text-left group"
+                >
+                  <div className="flex justify-between text-xs font-bold mb-1.5">
+                    <span className="text-slate-200">{c.standard}</span>
+                    <span className={c.progress >= 80 ? 'text-emerald-400' : c.progress >= 50 ? 'text-amber-400' : 'text-red-400'}>
+                      {c.progress}%
+                    </span>
+                  </div>
+                  <div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden">
+                    <div className="h-full rounded-full transition-all duration-700"
+                      style={{
+                        width: `${c.progress}%`,
+                        background: c.progress >= 80
+                          ? 'linear-gradient(90deg, var(--color-success), var(--color-success-light))'
+                          : c.progress >= 50
+                            ? 'linear-gradient(90deg, var(--color-warning), var(--color-warning-light))'
+                            : 'linear-gradient(90deg, var(--color-danger), var(--color-danger-light))',
+                      }}
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1">{c.category} · {c.completedItems}/{c.totalItems} 항목</p>
+                </button>
+              )) : (
+                <EmptySection msg="컴플라이언스 데이터가 없습니다. Gap 분석을 먼저 진행해주세요." />
+              )}
+            </div>
+          </Card>
+        ) : (
+          <Card>
+            <CardTitle
+              icon={
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              }
+              label="컴플라이언스"
+            />
+            <div className="py-8 text-center">
+              <p className="text-xs text-slate-500 mb-2">Enterprise 플랜에서 이용 가능</p>
+              <button onClick={() => router.push('/pricing')} className="text-[10px] text-cyan-400 hover:text-cyan-300 transition-colors">
+                업그레이드 하기 →
+              </button>
+            </div>
+          </Card>
+        )}
+
+        {/* 진단 분석 결과 - Enterprise 사용자만 표시 */}
+        {userPlan === 'ENTERPRISE' ? (
+          <Card>
+            <CardTitle
+              icon={
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              }
+              label="진단 분석 결과"
+            />
+            {assets.some(a => a.latestScan && a.latestScan.score > 0) ? (
+              <div className="space-y-3">
+                <div className="grid grid-cols-4 gap-2">
+                  {(['critical','high','medium','low'] as const).map((sev) => {
+                    const total = assets.reduce((sum, a) => sum + ((a.latestScan?.[sev] as number) || 0), 0);
+                    const sevColors: Record<string, { text: string; bg: string; label: string }> = {
+                      critical: { text: 'text-red-400', bg: 'bg-red-900/20', label: '치명' },
+                      high: { text: 'text-orange-400', bg: 'bg-orange-900/20', label: '높음' },
+                      medium: { text: 'text-blue-400', bg: 'bg-blue-900/20', label: '보통' },
+                      low: { text: 'text-green-400', bg: 'bg-green-900/20', label: '낮음' },
+                    };
+                    const c = sevColors[sev];
+                    return (
+                      <div key={sev} className={`${c.bg} rounded-lg p-3 text-center`}>
+                        <div className={`text-lg font-black ${c.text}`}>{total}</div>
+                        <span className="text-[10px] text-slate-500">{c.label}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="space-y-1.5 max-h-[180px] overflow-y-auto">
+                  {assets.filter(a => a.latestScan && a.latestScan.score > 0).slice(0, 4).map(a => (
+                    <div key={a.id} className="flex items-center justify-between p-2.5 bg-slate-900/40 rounded-lg border border-slate-800/60">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-base shrink-0">{TYPE_ICONS[a.type] || '🖥️'}</span>
+                        <span className="text-xs text-white truncate">{a.name}</span>
+                      </div>
+                      <span className="text-xs font-bold shrink-0 ml-2" style={{ color: scoreColor(a.latestScan!.score) }}>
+                        {a.latestScan!.score}점
                       </span>
                     </div>
-                    <div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden">
-                      <div className="h-full rounded-full transition-all duration-700"
-                        style={{
-                          width: `${c.progress}%`,
-                          background: c.progress >= 80
-                            ? 'linear-gradient(90deg, var(--color-success), var(--color-success-light))'
-                            : c.progress >= 50
-                              ? 'linear-gradient(90deg, var(--color-warning), var(--color-warning-light))'
-                              : 'linear-gradient(90deg, var(--color-danger), var(--color-danger-light))',
-                        }}
-                      />
-                    </div>
-                    <p className="text-[11px] text-slate-500 mt-1">{c.category} · {c.completedItems}/{c.totalItems} 항목</p>
-                  </button>
-                )) : (
-                  <EmptySection msg="컴플라이언스 데이터가 없습니다. Gap 분석을 먼저 진행해주세요." />
-                )}
+                  ))}
+                </div>
+                <button onClick={() => router.push('/reports')} className="w-full text-center text-[10px] text-cyan-400 hover:text-cyan-300 transition-colors py-2 bg-slate-900/30 rounded-lg border border-slate-800/60">
+                  전체 보고서 보기 →
+                </button>
               </div>
-            </Card>
-          )}
-
-          {/* 진단 분석 결과 - Enterprise 사용자만 표시 */}
-          {userPlan === 'ENTERPRISE' && (
-            <Card>
-              <CardTitle
-                icon={
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                  </svg>
-                }
-                label="진단 분석 결과"
-              />
-              {assets.some(a => a.latestScan && a.latestScan.score > 0) ? (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-4 gap-2">
-                    {(['critical','high','medium','low'] as const).map((sev) => {
-                      const total = assets.reduce((sum, a) => sum + ((a.latestScan?.[sev] as number) || 0), 0);
-                      const sevColors: Record<string, { text: string; bg: string; label: string }> = {
-                        critical: { text: 'text-red-400', bg: 'bg-red-900/20', label: '치명' },
-                        high: { text: 'text-orange-400', bg: 'bg-orange-900/20', label: '높음' },
-                        medium: { text: 'text-blue-400', bg: 'bg-blue-900/20', label: '보통' },
-                        low: { text: 'text-green-400', bg: 'bg-green-900/20', label: '낮음' },
-                      };
-                      const c = sevColors[sev];
-                      return (
-                        <div key={sev} className={`${c.bg} rounded-lg p-3 text-center`}>
-                          <div className={`text-lg font-black ${c.text}`}>{total}</div>
-                          <span className="text-[10px] text-slate-500">{c.label}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <div className="space-y-1.5 max-h-[180px] overflow-y-auto">
-                    {assets.filter(a => a.latestScan && a.latestScan.score > 0).slice(0, 4).map(a => (
-                      <div key={a.id} className="flex items-center justify-between p-2.5 bg-slate-900/40 rounded-lg border border-slate-800/60">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="text-base shrink-0">{TYPE_ICONS[a.type] || '🖥️'}</span>
-                          <span className="text-xs text-white truncate">{a.name}</span>
-                        </div>
-                        <span className="text-xs font-bold shrink-0 ml-2" style={{ color: scoreColor(a.latestScan!.score) }}>
-                          {a.latestScan!.score}점
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  <button onClick={() => router.push('/reports')} className="w-full text-center text-[10px] text-cyan-400 hover:text-cyan-300 transition-colors py-2 bg-slate-900/30 rounded-lg border border-slate-800/60">
-                    전체 보고서 보기 →
-                  </button>
-                </div>
-              ) : (
-                <div className="py-8 text-center">
-                  <p className="text-xs text-slate-500 mb-3">아직 진단 결과가 없습니다.</p>
-                </div>
-              )}
-            </Card>
-          )}
-       </div>
+            ) : (
+              <div className="py-8 text-center">
+                <p className="text-xs text-slate-500 mb-3">아직 진단 결과가 없습니다.</p>
+              </div>
+            )}
+          </Card>
+        ) : (
+          <Card>
+            <CardTitle
+              icon={
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              }
+              label="진단 분석 결과"
+            />
+            <div className="py-8 text-center">
+              <p className="text-xs text-slate-500 mb-2">Enterprise 플랜에서 이용 가능</p>
+              <button onClick={() => router.push('/pricing')} className="text-[10px] text-cyan-400 hover:text-cyan-300 transition-colors">
+                업그레이드 하기 →
+              </button>
+            </div>
+          </Card>
+        )}
       </div>
 
       {/* Row 4: Recent Notifications */}
