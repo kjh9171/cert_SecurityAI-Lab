@@ -1,11 +1,23 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+interface ProfileData {
+  id: string;
+  name: string | null;
+  email: string | null;
+  plan: 'FREE' | 'PRO' | 'ENTERPRISE';
+  role: 'USER' | 'ADMIN';
+  company: string | null;
+  phone: string | null;
+  createdAt: string; // or Date, but API returns string
+  canInitiateIsmsReview: boolean;
+  mustChangePassword: boolean;
+}
 
 const navigation = [
   { name: '대시보드', href: '/dashboard', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg> },
@@ -24,7 +36,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   const [showProfileModal, setShowProfileModal] = useState(false);
-  const [profileData, setProfileData] = useState<any>(null);
+   const [profileData, setProfileData] = useState<ProfileData | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -132,12 +144,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       } else {
         const err = await res.json();
         setPwError(err.message || '비밀번호 변경에 실패했습니다.');
-      }
-    } catch {
-      setPwError('비밀번호 변경 중 오류가 발생했습니다.');
-    }
-    setPwSaving(false);
-  };
+       }
+     }
+     catch {
+       setPwError('비밀번호 변경 중 오류가 발생했습니다.');
+     }
+     setPwSaving(false);
+   };
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#080B11]">
