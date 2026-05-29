@@ -205,10 +205,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </Button>
           </div>
         </div>
-      </div>
 
-      {showProfileModal && (<>
-
+      {showProfileModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="bg-[#111827] border border-gray-800 rounded-xl w-full max-w-lg mx-4 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-6 border-b border-gray-800">
@@ -297,7 +295,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   </div>
                 </div>
               </div>
-</> )}
+            )}
           </div>
         </div>
       )}
