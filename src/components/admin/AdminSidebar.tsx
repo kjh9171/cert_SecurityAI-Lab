@@ -101,8 +101,7 @@ const MENU_GROUPS: MenuGroup[] = [
     label: '통합 로그 & 모니터링',
     icon: Icons.ChartBar,
     items: [
-      { label: '통합 통계', href: '/admin', icon: Icons.ChartBar },
-      { label: '로그 관리', href: '/admin/logs', icon: Icons.Signal },
+      { label: '대시보드 & 로그', href: '/admin', icon: Icons.ChartBar },
     ],
   },
   {

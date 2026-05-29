@@ -31,6 +31,15 @@ export default function AdminPaymentsPage() {
   const [refundSubId, setRefundSubId] = useState('');
   const [refundReason, setRefundReason] = useState('');
 
+  // Edit modal state
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editSub, setEditSub] = useState<SubscriptionRecord | null>(null);
+  const [editPlan, setEditPlan] = useState('');
+  const [editAmount, setEditAmount] = useState('');
+  const [editStatus, setEditStatus] = useState('');
+  const [editExpiresAt, setEditExpiresAt] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
+
   useEffect(() => { loadSubscriptions(); }, []);
 
   const loadSubscriptions = async () => {
@@ -43,6 +52,51 @@ export default function AdminPaymentsPage() {
       }
     } catch {}
     setLoading(false);
+  };
+
+  const handleEditClick = (sub: SubscriptionRecord) => {
+    setEditSub(sub);
+    setEditPlan(sub.plan);
+    setEditAmount(sub.amount?.toString() || '');
+    setEditStatus(sub.paymentStatus);
+    setEditExpiresAt(sub.expiresAt ? new Date(sub.expiresAt).toISOString().slice(0, 16) : '');
+    setShowEditModal(true);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editSub) return;
+    setSavingEdit(true);
+    try {
+      const res = await fetch('/api/admin', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'updatePayment',
+          subscriptionId: editSub.id,
+          plan: editPlan,
+          amount: editAmount ? parseFloat(editAmount) : undefined,
+          paymentStatus: editStatus,
+          expiresAt: editExpiresAt || null,
+        }),
+      });
+      if (res.ok) {
+        setShowEditModal(false);
+        loadSubscriptions();
+      }
+    } catch {}
+    setSavingEdit(false);
+  };
+
+  const handleDeletePayment = async (subId: string) => {
+    if (!confirm('정말 이 결제 기록을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) return;
+    try {
+      const res = await fetch('/api/admin', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'deletePayment', subscriptionId: subId }),
+      });
+      if (res.ok) loadSubscriptions();
+    } catch {}
   };
 
   if (loading) return <div className="flex items-center justify-center h-64"><p className="text-slate-400">로딩 중...</p></div>;
@@ -69,7 +123,7 @@ export default function AdminPaymentsPage() {
               <tr>
                 <th className="px-3 py-2">사용자</th><th className="px-3 py-2">회사</th><th className="px-3 py-2">플랜</th>
                 <th className="px-3 py-2">금액</th><th className="px-3 py-2">결제ID</th><th className="px-3 py-2">상태</th>
-                <th className="px-3 py-2">신청일</th><th className="px-3 py-2">승인일</th><th className="px-3 py-2">관리</th>
+                <th className="px-3 py-2">신청일</th><th className="px-3 py-2">승인일</th><th className="px-3 py-2">만료일</th><th className="px-3 py-2">관리</th>
               </tr>
             </thead>
             <tbody>
@@ -87,6 +141,7 @@ export default function AdminPaymentsPage() {
                   </td>
                   <td className="px-3 py-2 text-slate-400">{new Date(sub.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td className="px-3 py-2 text-slate-400">{sub.approvedAt ? new Date(sub.approvedAt).toLocaleDateString('ko-KR') : '-'}</td>
+                  <td className="px-3 py-2 text-slate-400">{sub.expiresAt ? new Date(sub.expiresAt).toLocaleDateString('ko-KR') : '-'}</td>
                   <td className="px-3 py-2">
                     <div className="flex gap-1">
                       {sub.paymentStatus === 'pending' && (
@@ -110,6 +165,10 @@ export default function AdminPaymentsPage() {
                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-amber-400 border-amber-700"
                           onClick={() => { setRefundSubId(sub.id); setRefundReason(''); setShowRefundModal(true); }}>환불</Button>
                       )}
+                      <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-cyan-400 border-cyan-700"
+                        onClick={() => handleEditClick(sub)}>수정</Button>
+                      <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700"
+                        onClick={() => handleDeletePayment(sub.id)}>삭제</Button>
                     </div>
                   </td>
                 </tr>
@@ -120,6 +179,7 @@ export default function AdminPaymentsPage() {
         </div>
       </Card>
 
+      {/* Refund Modal */}
       {showRefundModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="bg-[#111827] border border-gray-800 rounded-xl w-full max-w-md mx-4 p-6">
@@ -137,6 +197,55 @@ export default function AdminPaymentsPage() {
                   if (res.ok) { setShowRefundModal(false); loadSubscriptions(); }
                 }}>환불 처리</Button>
                 <Button variant="outline" className="flex-1 text-xs py-2" onClick={() => setShowRefundModal(false)}>취소</Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Modal */}
+      {showEditModal && editSub && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="bg-[#111827] border border-gray-800 rounded-xl w-full max-w-md mx-4 p-6">
+            <h3 className="text-lg font-bold text-white mb-4">결제 수정</h3>
+            <div className="space-y-3">
+              <div>
+                <label className="text-xs text-gray-400 block mb-1">사용자</label>
+                <p className="text-sm text-white">{editSub.user.name || editSub.user.email}</p>
+              </div>
+              <div>
+                <label className="text-xs text-gray-400 block mb-1">플랜</label>
+                <select value={editPlan} onChange={(e) => setEditPlan(e.target.value)}
+                  className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                  <option value="FREE">FREE</option>
+                  <option value="PRO">PRO</option>
+                  <option value="ENTERPRISE">ENTERPRISE</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs text-gray-400 block mb-1">금액</label>
+                <input type="number" value={editAmount} onChange={(e) => setEditAmount(e.target.value)}
+                  className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" placeholder="금액" />
+              </div>
+              <div>
+                <label className="text-xs text-gray-400 block mb-1">상태</label>
+                <select value={editStatus} onChange={(e) => setEditStatus(e.target.value)}
+                  className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                  <option value="pending">대기</option>
+                  <option value="completed">승인완료</option>
+                  <option value="rejected">거절</option>
+                  <option value="refunded">환불</option>
+                  <option value="cancelled">취소</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-xs text-gray-400 block mb-1">만료일시</label>
+                <input type="datetime-local" value={editExpiresAt} onChange={(e) => setEditExpiresAt(e.target.value)}
+                  className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
+              </div>
+              <div className="flex gap-2">
+                <Button variant="primary" className="flex-1 text-xs py-2" isLoading={savingEdit} onClick={handleSaveEdit}>저장</Button>
+                <Button variant="outline" className="flex-1 text-xs py-2" onClick={() => setShowEditModal(false)}>취소</Button>
               </div>
             </div>
           </div>

@@ -416,7 +416,7 @@ export async function PATCH(req: Request) {
   }
 
   if (action === 'updateNotice') {
-    const { id, title, content, type, pinned } = body;
+    const { id, title, content, type, pinned, videoUrl, startDate, endDate, isPublished } = body;
     if (!id) return NextResponse.json({ message: 'ID 필요' }, { status: 400 });
     const notice = await prisma.notice.update({
       where: { id },
@@ -425,6 +425,10 @@ export async function PATCH(req: Request) {
         content: content ?? undefined,
         type: type ?? undefined,
         pinned: pinned ?? undefined,
+        videoUrl: videoUrl !== undefined ? videoUrl : undefined,
+        startDate: startDate !== undefined ? (startDate ? new Date(startDate) : null) : undefined,
+        endDate: endDate !== undefined ? (endDate ? new Date(endDate) : null) : undefined,
+        isPublished: isPublished ?? undefined,
       },
     });
     return NextResponse.json({ notice });
@@ -654,6 +658,81 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ subscription });
   }
 
+  if (action === 'updatePayment') {
+    const { subscriptionId, plan, amount, paymentStatus, expiresAt } = body;
+    if (!subscriptionId) return NextResponse.json({ message: '구독 ID 필요' }, { status: 400 });
+    
+    const updateData: Record<string, unknown> = {};
+    if (plan && ['FREE', 'PRO', 'ENTERPRISE'].includes(plan)) updateData.plan = plan;
+    if (amount !== undefined) updateData.amount = amount;
+    if (paymentStatus && ['pending', 'completed', 'rejected', 'refunded', 'cancelled'].includes(paymentStatus)) {
+      updateData.paymentStatus = paymentStatus;
+    }
+    if (expiresAt !== undefined) updateData.expiresAt = expiresAt ? new Date(expiresAt) : null;
+
+    if (Object.keys(updateData).length === 0) {
+      return NextResponse.json({ message: '변경 항목 없음' }, { status: 400 });
+    }
+
+    const subscription = await prisma.subscription.update({
+      where: { id: subscriptionId },
+      data: updateData,
+      include: { user: { select: { id: true, name: true, email: true, company: true } } },
+    });
+
+    // If plan changed, update user's plan
+    if (plan && subscription.paymentStatus === 'completed') {
+      await prisma.user.update({
+        where: { id: subscription.userId },
+        data: { plan: plan as any },
+      });
+    }
+
+    // Log admin activity
+    await logActivity({
+      userId: session.user.id,
+      type: 'ADMIN_ACTION',
+      action: `결제 수정: ${subscription.plan} 플랜 - ${subscription.user.name || subscription.user.email}`,
+      target: subscriptionId,
+    });
+
+    return NextResponse.json({ subscription });
+  }
+
+  if (action === 'deletePayment') {
+    const { subscriptionId } = body;
+    if (!subscriptionId) return NextResponse.json({ message: '구독 ID 필요' }, { status: 400 });
+    
+    const subscription = await prisma.subscription.findUnique({
+      where: { id: subscriptionId },
+      include: { user: { select: { id: true, name: true, email: true } } },
+    });
+
+    if (!subscription) {
+      return NextResponse.json({ message: '구독을 찾을 수 없습니다.' }, { status: 404 });
+    }
+
+    // If subscription was active, downgrade user to FREE
+    if (subscription.paymentStatus === 'completed') {
+      await prisma.user.update({
+        where: { id: subscription.userId },
+        data: { plan: 'FREE' },
+      });
+    }
+
+    await prisma.subscription.delete({ where: { id: subscriptionId } });
+
+    // Log admin activity
+    await logActivity({
+      userId: session.user.id,
+      type: 'ADMIN_ACTION',
+      action: `결제 삭제: ${subscription.plan} 플랜 - ${subscription.user.name || subscription.user.email}`,
+      target: subscriptionId,
+    });
+
+    return NextResponse.json({ success: true });
+  }
+
   return NextResponse.json({ message: '알 수 없는 액션' }, { status: 400 });
   } catch (error) {
     console.error('Admin PATCH error:', error);
@@ -672,10 +751,20 @@ export async function POST(req: Request) {
   const { action } = body;
 
   if (action === 'createNotice') {
-    const { title, content, type, pinned } = body;
+    const { title, content, type, pinned, videoUrl, startDate, endDate, isPublished } = body;
     if (!title || !content) return NextResponse.json({ message: '제목과 내용 필요' }, { status: 400 });
     const notice = await prisma.notice.create({
-      data: { title, content, type: type || 'GENERAL', pinned: pinned || false, createdBy: session.user.id },
+      data: {
+        title,
+        content,
+        type: type || 'GENERAL',
+        pinned: pinned || false,
+        createdBy: session.user.id,
+        videoUrl: videoUrl || null,
+        startDate: startDate ? new Date(startDate) : null,
+        endDate: endDate ? new Date(endDate) : null,
+        isPublished: isPublished !== undefined ? isPublished : true,
+      },
     });
     return NextResponse.json({ notice });
   }

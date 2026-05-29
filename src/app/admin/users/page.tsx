@@ -16,6 +16,17 @@ interface User {
   _count: { assets: number; scanUploads: number };
 }
 
+interface PageAccessOverride {
+  id: string;
+  userId: string;
+  pagePath: string;
+  access: string;
+  reason: string | null;
+  expiresAt: string | null;
+  createdAt: string;
+  user?: { id: string; name: string | null; email: string | null; plan: string };
+}
+
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,6 +39,18 @@ export default function AdminUsersPage() {
   const [resetPwNewPassword, setResetPwNewPassword] = useState('');
   const [resetPwConfirmPassword, setResetPwConfirmPassword] = useState('');
   const [resetPwError, setResetPwError] = useState('');
+
+  // Page Access Override state
+  const [showPageAccessModal, setShowPageAccessModal] = useState(false);
+  const [pageAccessUserId, setPageAccessUserId] = useState('');
+  const [pageAccessUserName, setPageAccessUserName] = useState('');
+  const [userOverrides, setUserOverrides] = useState<PageAccessOverride[]>([]);
+  const [loadingOverrides, setLoadingOverrides] = useState(false);
+  const [newOverridePage, setNewOverridePage] = useState('/gap');
+  const [newOverrideAccess, setNewOverrideAccess] = useState('ALLOW');
+  const [newOverrideReason, setNewOverrideReason] = useState('');
+  const [newOverrideExpiresAt, setNewOverrideExpiresAt] = useState('');
+  const [savingOverride, setSavingOverride] = useState(false);
 
   useEffect(() => { loadUsers(); }, []);
 
@@ -87,6 +110,59 @@ export default function AdminUsersPage() {
     } catch {}
   };
 
+  // Page Access Override handlers
+  const handleOpenPageAccess = async (userId: string, userName: string) => {
+    setPageAccessUserId(userId);
+    setPageAccessUserName(userName || '사용자');
+    setShowPageAccessModal(true);
+    await loadUserOverrides(userId);
+  };
+
+  const loadUserOverrides = async (userId: string) => {
+    setLoadingOverrides(true);
+    try {
+      const res = await fetch('/api/admin/page-access');
+      if (res.ok) {
+        const data = await res.json();
+        const allOverrides = data.overrides || [];
+        setUserOverrides(allOverrides.filter((o: PageAccessOverride) => o.userId === userId));
+      }
+    } catch {}
+    setLoadingOverrides(false);
+  };
+
+  const handleAddOverride = async () => {
+    if (!pageAccessUserId || !newOverridePage) return;
+    setSavingOverride(true);
+    try {
+      const res = await fetch('/api/admin/page-access', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: pageAccessUserId,
+          pagePath: newOverridePage,
+          access: newOverrideAccess,
+          reason: newOverrideReason || null,
+          expiresAt: newOverrideExpiresAt || null,
+        }),
+      });
+      if (res.ok) {
+        setNewOverrideReason('');
+        setNewOverrideExpiresAt('');
+        await loadUserOverrides(pageAccessUserId);
+      }
+    } catch {}
+    setSavingOverride(false);
+  };
+
+  const handleDeleteOverride = async (overrideId: string) => {
+    if (!confirm('이 접근 권한 설정을 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/admin/page-access?id=${overrideId}`, { method: 'DELETE' });
+      if (res.ok) await loadUserOverrides(pageAccessUserId);
+    } catch {}
+  };
+
   if (loading) return <div className="flex items-center justify-center h-64"><p className="text-slate-400">로딩 중...</p></div>;
 
   return (
@@ -132,8 +208,9 @@ export default function AdminUsersPage() {
                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => setEditingUser(null)}>취소</Button>
                       </div>
                     ) : (
-                      <div className="flex gap-1">
+                      <div className="flex gap-1 flex-wrap">
                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => { setEditingUser(user.id); setEditPlan(user.plan); setEditRole(user.role); }}>수정</Button>
+                        <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => handleOpenPageAccess(user.id, user.name || user.email || '')}>접근권한</Button>
                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => handleResetPasswordClick(user.id)}>비밀번호 초기화</Button>
                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700" onClick={() => handleDeleteUser(user.id)}>삭제</Button>
                       </div>
@@ -147,6 +224,7 @@ export default function AdminUsersPage() {
         </div>
       </Card>
 
+      {/* Reset Password Modal */}
       {showResetPwModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="bg-[#111827] border border-gray-800 rounded-xl w-full max-w-md mx-4 p-6">
@@ -167,6 +245,103 @@ export default function AdminUsersPage() {
                 <Button variant="primary" className="flex-1 text-xs py-2" onClick={handleResetPasswordConfirm}>초기화</Button>
                 <Button variant="outline" className="flex-1 text-xs py-2" onClick={() => setShowResetPwModal(false)}>취소</Button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Page Access Override Modal */}
+      {showPageAccessModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="bg-[#111827] border border-gray-800 rounded-xl w-full max-w-2xl mx-4 p-6 max-h-[80vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-white">서비스 접근 권한 관리 - {pageAccessUserName}</h3>
+              <button onClick={() => setShowPageAccessModal(false)} className="text-slate-400 hover:text-white">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Add New Override */}
+            <div className="bg-slate-800/50 rounded-lg p-4 mb-4">
+              <h4 className="text-sm font-medium text-white mb-3">새 접근 권한 추가</h4>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs text-gray-400 block mb-1">페이지 경로</label>
+                  <select value={newOverridePage} onChange={(e) => setNewOverridePage(e.target.value)}
+                    className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                    <option value="/gap">갭분석 (/gap)</option>
+                    <option value="/manual">운영명세서 (/manual)</option>
+                    <option value="/reports">보고서 (/reports)</option>
+                    <option value="/scan">진단 (/scan)</option>
+                    <option value="/dashboard">대시보드 (/dashboard)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs text-gray-400 block mb-1">접근 권한</label>
+                  <select value={newOverrideAccess} onChange={(e) => setNewOverrideAccess(e.target.value)}
+                    className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                    <option value="ALLOW">허용 (ALLOW)</option>
+                    <option value="DENY">차단 (DENY)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs text-gray-400 block mb-1">사유</label>
+                  <input type="text" value={newOverrideReason} onChange={(e) => setNewOverrideReason(e.target.value)}
+                    className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" placeholder="설정 사유 (선택)" />
+                </div>
+                <div>
+                  <label className="text-xs text-gray-400 block mb-1">만료일시</label>
+                  <input type="datetime-local" value={newOverrideExpiresAt} onChange={(e) => setNewOverrideExpiresAt(e.target.value)}
+                    className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white" />
+                </div>
+              </div>
+              <div className="mt-3">
+                <Button variant="primary" className="text-xs py-2" isLoading={savingOverride} onClick={handleAddOverride}>
+                  추가
+                </Button>
+              </div>
+            </div>
+
+            {/* Existing Overrides */}
+            <div>
+              <h4 className="text-sm font-medium text-white mb-3">현재 설정된 접근 권한 ({userOverrides.length}건)</h4>
+              {loadingOverrides ? (
+                <p className="text-sm text-slate-400 text-center py-4">로딩 중...</p>
+              ) : userOverrides.length === 0 ? (
+                <p className="text-sm text-slate-500 text-center py-4">설정된 접근 권한이 없습니다.</p>
+              ) : (
+                <div className="space-y-2">
+                  {userOverrides.map((override) => (
+                    <div key={override.id} className="flex items-center justify-between bg-slate-800/30 rounded-lg p-3 border border-slate-700/50">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <Badge level={override.access === 'ALLOW' ? 'low' : 'high'}>
+                            {override.access === 'ALLOW' ? '허용' : '차단'}
+                          </Badge>
+                          <span className="text-sm text-white font-medium">{override.pagePath}</span>
+                        </div>
+                        {override.reason && <p className="text-xs text-slate-400 mt-1">사유: {override.reason}</p>}
+                        {override.expiresAt && (
+                          <p className="text-xs text-slate-500 mt-1">
+                            만료: {new Date(override.expiresAt).toLocaleString('ko-KR')}
+                            {new Date(override.expiresAt) < new Date() && <span className="text-red-400 ml-2">(만료됨)</span>}
+                          </p>
+                        )}
+                      </div>
+                      <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700"
+                        onClick={() => handleDeleteOverride(override.id)}>
+                        삭제
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="mt-4 pt-4 border-t border-slate-700">
+              <Button variant="outline" className="text-xs py-2" onClick={() => setShowPageAccessModal(false)}>닫기</Button>
             </div>
           </div>
         </div>
