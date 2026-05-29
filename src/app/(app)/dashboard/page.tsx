@@ -221,22 +221,26 @@ function AssetModal({ isOpen, onClose, assets, router }: { isOpen: boolean; onCl
               const scan = asset.latestScan;
               const hasScan = scan && scan.score > 0;
               return (
-                <div key={asset.id} className="flex items-center justify-between p-3.5 bg-[#080B11] border border-gray-800 rounded-lg">
+                <button
+                  key={asset.id}
+                  onClick={() => { onClose(); router.push(`/assets?highlight=${asset.id}`); }}
+                  className="flex items-center justify-between p-3.5 bg-[#080B11] border border-gray-800 rounded-lg hover:border-cyan-500/30 transition-all cursor-pointer w-full text-left group"
+                >
                   <div className="flex items-center gap-3">
                     <span className="text-base">{TYPE_ICONS[asset.type] || '🖥️'}</span>
                     <div>
-                      <p className="text-xs font-bold text-white">{asset.name}</p>
+                      <p className="text-xs font-bold text-white group-hover:text-cyan-400 transition-colors">{asset.name}</p>
                       <p className="text-[10px] text-gray-500">{asset.os || asset.address}</p>
                     </div>
                   </div>
                   {hasScan ? (
-                    <span className="text-xs font-bold font-mono px-2 py-1 rounded" style={{ color: scoreColor(scan!.score), backgroundColor: `${scoreColor(scan!.score)}15` }}>
+                    <span className="text-xs font-bold font-mono px-2 py-1 rounded group-hover:text-cyan-400 transition-colors" style={{ color: scoreColor(scan!.score), backgroundColor: `${scoreColor(scan!.score)}15` }}>
                       {scan!.score}점
                     </span>
                   ) : (
                     <span className="text-xs font-bold font-mono px-2 py-1 rounded bg-gray-800 text-gray-400">미진단</span>
                   )}
-                </div>
+                </button>
               );
             })
           )}
@@ -273,23 +277,26 @@ function MainDashboardSection({
     <div className="space-y-5">
       {/* Row 1: Score Ring + Severity Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <Card className="flex items-center justify-between relative overflow-hidden group">
+        <div className="flex items-center justify-between relative overflow-hidden group cursor-pointer rounded-2xl p-5 border border-gray-800 shadow-lg bg-[#111827]" onClick={() => router.push('/scan')}>
           <div className="absolute -right-16 -bottom-16 w-48 h-48 bg-cyan-500/5 rounded-full blur-3xl group-hover:bg-cyan-500/10 transition-all duration-500" />
           <div className="space-y-3 z-10">
             <h3 className="text-[11px] font-bold text-slate-400 tracking-wider">종합 보안 점수</h3>
             <div className="flex items-baseline gap-1">
-              <span className="text-5xl font-black text-white tracking-tighter">{s?.avgScore ?? 0}</span>
+              <span className="text-5xl font-black text-white tracking-tighter group-hover:text-cyan-400 transition-colors">{s?.avgScore ?? 0}</span>
               <span className="text-slate-500 font-bold text-sm">/ 100</span>
             </div>
-            <button onClick={onShowGuide} className="inline-flex items-center gap-1.5 text-cyan-400 text-[10px] font-semibold bg-cyan-500/10 px-2.5 py-1 rounded-md border border-cyan-500/20 hover:bg-cyan-500/20 transition-colors">
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A14.943 14.943 0 0119 6.5C10 1.56 1.689 10 1.689 20C1.689 29 9 40 9 40s7.311-11 7.311-20c0-9.29 6.311-20 15.311-20a14.943 14.943 0 018.311 1.5" />
-              </svg>
-              <span>KISA ISMS-P 가이드 준수</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button onClick={(e) => { e.stopPropagation(); onShowGuide(); }} className="inline-flex items-center gap-1.5 text-cyan-400 text-[10px] font-semibold bg-cyan-500/10 px-2.5 py-1 rounded-md border border-cyan-500/20 hover:bg-cyan-500/20 transition-colors">
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A14.943 14.943 0 0119 6.5C10 1.56 1.689 10 1.689 20C1.689 29 9 40 9 40s7.311-11 7.311-20c0-9.29 6.311-20 15.311-20a14.943 14.943 0 018.311 1.5" />
+                </svg>
+                <span>KISA ISMS-P 가이드 준수</span>
+              </button>
+              <span className="text-[10px] text-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity">상세 보기 →</span>
+            </div>
           </div>
           <ScoreRing score={s?.avgScore ?? 0} />
-        </Card>
+        </div>
 
         <div className="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
           {(['critical', 'high', 'medium', 'low'] as const).map((sev) => {
@@ -298,8 +305,8 @@ function MainDashboardSection({
             return (
               <button
                 key={sev}
-                onClick={() => router.push('/scan')}
-                className={`${cfg.bg} ${cfg.border} border rounded-2xl p-4 flex flex-col justify-between shadow-lg hover:bg-opacity-80 transition-colors cursor-pointer`}
+                onClick={() => router.push(`/scan?severity=${sev}`)}
+                className={`${cfg.bg} ${cfg.border} border rounded-2xl p-4 flex flex-col justify-between shadow-lg hover:bg-opacity-80 transition-colors cursor-pointer group`}
               >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[11px] font-bold tracking-wider uppercase" style={{ color: cfg.color }}>
@@ -309,8 +316,9 @@ function MainDashboardSection({
                     {count}
                   </span>
                 </div>
-                <div className="text-[10px] text-slate-500 pt-2 border-t border-white/[0.06]">
-                  {sev === 'critical' ? '즉시 조치 필요' : sev === 'high' ? '당일 처리 권장' : sev === 'medium' ? '정기 점검 대상' : '참고 사항'}
+                <div className="text-[10px] text-slate-500 pt-2 border-t border-white/[0.06] flex items-center justify-between">
+                  <span>{sev === 'critical' ? '즉시 조치 필요' : sev === 'high' ? '당일 처리 권장' : sev === 'medium' ? '정기 점검 대상' : '참고 사항'}</span>
+                  <span className="text-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity">상세 →</span>
                 </div>
               </button>
             );
@@ -340,14 +348,14 @@ function MainDashboardSection({
               return (
                 <div
                   key={d.month}
-                  className="flex items-center gap-3 group"
-                  onClick={() => router.push('/scan')}
+                  className="flex items-center gap-3 group cursor-pointer"
+                  onClick={() => router.push(`/scan?month=${d.month}`)}
                 >
-                  <span className={`text-[11px] font-bold w-10 text-right shrink-0 ${isCurrent ? 'text-cyan-400' : 'text-slate-500'}`}>
+                  <span className={`text-[11px] font-bold w-10 text-right shrink-0 ${isCurrent ? 'text-cyan-400' : 'text-slate-500 group-hover:text-cyan-400 transition-colors'}`}>
                     {month}
                   </span>
                   <div
-                    className="flex-1 bg-slate-900 h-5 rounded-md overflow-hidden flex cursor-pointer hover:bg-slate-800/60 transition-colors"
+                    className="flex-1 bg-slate-900 h-5 rounded-md overflow-hidden flex group-hover:bg-slate-800/60 transition-colors"
                   >
                     {d.critical > 0 && <div style={{ width: `${(d.critical / maxVal) * 100}%` }} className="bg-red-500 h-full transition-all" />}
                     {d.high > 0 && <div style={{ width: `${(d.high / maxVal) * 100}%` }} className="bg-amber-500 h-full transition-all" />}
@@ -355,7 +363,7 @@ function MainDashboardSection({
                     {d.low > 0 && <div style={{ width: `${(d.low / maxVal) * 100}%` }} className="bg-gray-500 h-full transition-all" />}
                     {total === 0 && <div className="bg-slate-800 h-full w-full" />}
                   </div>
-                  <span className="text-[11px] font-bold text-slate-300 w-8 text-left">{total}건</span>
+                  <span className="text-[11px] font-bold text-slate-300 w-8 text-left group-hover:text-cyan-400 transition-colors">{total}건</span>
                 </div>
               );
             })}
@@ -403,13 +411,13 @@ function MainDashboardSection({
                 return (
                   <button
                     key={a.id}
-                    onClick={() => router.push('/scan')}
+                    onClick={() => router.push(`/scan?vuln=${a.id}`)}
                     className="flex items-start gap-3 p-3.5 bg-slate-900/50 rounded-xl border border-slate-800/80 hover:border-slate-700/60 transition-all group cursor-pointer"
                   >
                     <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0`} style={{ backgroundColor: cfg.color }} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-semibold text-white truncate">{a.title}</span>
+                        <span className="text-xs font-semibold text-white truncate group-hover:text-cyan-400 transition-colors">{a.title}</span>
                         <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${cfg.bg} ${cfg.text} ${cfg.border} border`}>
                           {a.severity}
                         </span>
@@ -458,18 +466,18 @@ function MainDashboardSection({
               return (
                 <button
                   key={a.id}
-                  onClick={() => router.push('/assets')}
-                  className="flex items-center justify-between gap-2 py-2.5 border-b border-slate-800/50 last:border-0 hover:bg-slate-900/30 rounded-lg cursor-pointer transition-colors"
+                  onClick={() => router.push(`/assets?highlight=${a.id}`)}
+                  className="flex items-center justify-between gap-2 py-2.5 border-b border-slate-800/50 last:border-0 hover:bg-slate-900/30 rounded-lg cursor-pointer transition-colors group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="text-base shrink-0">{TYPE_ICONS[a.type] || '🖥️'}</span>
                     <div className="min-w-0">
-                      <span className="text-xs font-semibold text-white truncate block">{a.name}</span>
+                      <span className="text-xs font-semibold text-white truncate block group-hover:text-cyan-400 transition-colors">{a.name}</span>
                       <span className="text-[11px] text-slate-500">{a.os || a.address}</span>
                     </div>
                   </div>
                   {hasScan ? (
-                    <span className="text-xs font-bold shrink-0" style={{ color: scoreColor(scan!.score) }}>
+                    <span className="text-xs font-bold shrink-0 group-hover:text-cyan-400 transition-colors" style={{ color: scoreColor(scan!.score) }}>
                       {scan!.score}점
                     </span>
                   ) : (
@@ -504,16 +512,16 @@ function MainDashboardSection({
               {compliance.length > 0 ? compliance.map((c) => (
                 <button
                   key={c.standard}
-                  onClick={() => router.push('/gap')}
+                  onClick={() => router.push(`/gap?standard=${encodeURIComponent(c.standard)}`)}
                   className="w-full text-left group"
                 >
                   <div className="flex justify-between text-xs font-bold mb-1.5">
-                    <span className="text-slate-200">{c.standard}</span>
+                    <span className="text-slate-200 group-hover:text-cyan-400 transition-colors">{c.standard}</span>
                     <span className={c.progress >= 80 ? 'text-emerald-400' : c.progress >= 50 ? 'text-amber-400' : 'text-red-400'}>
                       {c.progress}%
                     </span>
                   </div>
-                  <div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden group-hover:bg-slate-800/60 transition-colors">
                     <div className="h-full rounded-full transition-all duration-700"
                       style={{
                         width: `${c.progress}%`,
@@ -525,7 +533,7 @@ function MainDashboardSection({
                       }}
                     />
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-1">{c.category} · {c.completedItems}/{c.totalItems} 항목</p>
+                  <p className="text-[11px] text-slate-500 mt-1 group-hover:text-cyan-400/70 transition-colors">{c.category} · {c.completedItems}/{c.totalItems} 항목</p>
                 </button>
               )) : (
                 <EmptySection msg="컴플라이언스 데이터가 없습니다. Gap 분석을 먼저 진행해주세요." />
@@ -567,32 +575,40 @@ function MainDashboardSection({
                 <div className="grid grid-cols-4 gap-2">
                   {(['critical','high','medium','low'] as const).map((sev) => {
                     const total = assets.reduce((sum, a) => sum + ((a.latestScan?.[sev] as number) || 0), 0);
-                    const sevColors: Record<string, { text: string; bg: string; label: string }> = {
-                      critical: { text: 'text-red-400', bg: 'bg-red-900/20', label: '치명' },
-                      high: { text: 'text-orange-400', bg: 'bg-orange-900/20', label: '높음' },
-                      medium: { text: 'text-blue-400', bg: 'bg-blue-900/20', label: '보통' },
-                      low: { text: 'text-green-400', bg: 'bg-green-900/20', label: '낮음' },
+                    const sevColors: Record<string, { text: string; bg: string; label: string; hover: string }> = {
+                      critical: { text: 'text-red-400', bg: 'bg-red-900/20', label: '치명', hover: 'hover:bg-red-900/30' },
+                      high: { text: 'text-orange-400', bg: 'bg-orange-900/20', label: '높음', hover: 'hover:bg-orange-900/30' },
+                      medium: { text: 'text-blue-400', bg: 'bg-blue-900/20', label: '보통', hover: 'hover:bg-blue-900/30' },
+                      low: { text: 'text-green-400', bg: 'bg-green-900/20', label: '낮음', hover: 'hover:bg-green-900/30' },
                     };
                     const c = sevColors[sev];
                     return (
-                      <div key={sev} className={`${c.bg} rounded-lg p-3 text-center`}>
+                      <button
+                        key={sev}
+                        onClick={() => router.push(`/scan?severity=${sev}`)}
+                        className={`${c.bg} ${c.hover} rounded-lg p-3 text-center cursor-pointer transition-colors`}
+                      >
                         <div className={`text-lg font-black ${c.text}`}>{total}</div>
                         <span className="text-[10px] text-slate-500">{c.label}</span>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
                 <div className="space-y-1.5 max-h-[180px] overflow-y-auto">
                   {assets.filter(a => a.latestScan && a.latestScan.score > 0).slice(0, 4).map(a => (
-                    <div key={a.id} className="flex items-center justify-between p-2.5 bg-slate-900/40 rounded-lg border border-slate-800/60">
+                    <button
+                      key={a.id}
+                      onClick={() => router.push(`/assets?highlight=${a.id}`)}
+                      className="flex items-center justify-between p-2.5 bg-slate-900/40 rounded-lg border border-slate-800/60 hover:border-slate-700/60 transition-all cursor-pointer group w-full text-left"
+                    >
                       <div className="flex items-center gap-2 min-w-0">
                         <span className="text-base shrink-0">{TYPE_ICONS[a.type] || '🖥️'}</span>
-                        <span className="text-xs text-white truncate">{a.name}</span>
+                        <span className="text-xs text-white truncate group-hover:text-cyan-400 transition-colors">{a.name}</span>
                       </div>
-                      <span className="text-xs font-bold shrink-0 ml-2" style={{ color: scoreColor(a.latestScan!.score) }}>
+                      <span className="text-xs font-bold shrink-0 ml-2 group-hover:text-cyan-400 transition-colors" style={{ color: scoreColor(a.latestScan!.score) }}>
                         {a.latestScan!.score}점
                       </span>
-                    </div>
+                    </button>
                   ))}
                 </div>
                 <button onClick={() => router.push('/reports')} className="w-full text-center text-[10px] text-cyan-400 hover:text-cyan-300 transition-colors py-2 bg-slate-900/30 rounded-lg border border-slate-800/60">
@@ -924,8 +940,8 @@ function AssetTableSection({ assets, router }: { assets: AssetRow[]; router: Ret
                 const scan = a.latestScan;
                 const hasScan = scan && scan.score > 0;
                 return (
-                  <tr key={a.id} className="hover:bg-slate-900/30 transition-colors cursor-pointer" onClick={() => router.push('/assets')}>
-                    <td className="p-4 font-semibold text-white">{a.name}</td>
+                  <tr key={a.id} className="hover:bg-slate-900/30 transition-colors cursor-pointer group" onClick={() => router.push(`/assets?highlight=${a.id}`)}>
+                    <td className="p-4 font-semibold text-white group-hover:text-cyan-400 transition-colors">{a.name}</td>
                     <td className="p-4">
                       <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium border ${TYPE_STYLES[a.type]?.bg || 'bg-slate-500/10'} ${TYPE_STYLES[a.type]?.text || 'text-slate-300'} ${TYPE_STYLES[a.type]?.border || 'border-slate-500/20'}`}>
                         {TYPE_LABELS[a.type] || a.type}
@@ -962,7 +978,7 @@ function AssetTableSection({ assets, router }: { assets: AssetRow[]; router: Ret
 
 // ─── Tab3: Compliance Detail ──────────────────────────────────────────────────
 
-function ComplianceDetailSection({ compliance }: { compliance: ComplianceItem[] }) {
+function ComplianceDetailSection({ compliance, router }: { compliance: ComplianceItem[]; router: ReturnType<typeof useRouter> }) {
   return (
     <div className="bg-[--bg-base] rounded-2xl p-5 border border-[--border-primary] shadow-lg space-y-6">
       <div>
@@ -975,23 +991,28 @@ function ComplianceDetailSection({ compliance }: { compliance: ComplianceItem[] 
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {compliance.length > 0 ? compliance.map((c) => (
-          <div key={c.standard} className="p-5 bg-slate-900/40 rounded-xl border border-slate-800 space-y-3">
+          <button
+            key={c.standard}
+            onClick={() => router.push(`/gap?standard=${encodeURIComponent(c.standard)}`)}
+            className="p-5 bg-slate-900/40 rounded-xl border border-slate-800 space-y-3 text-left hover:border-slate-700/60 transition-all cursor-pointer group"
+          >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold text-cyan-400 uppercase tracking-wider">{c.standard} · {c.category}</span>
+              <span className="text-[11px] font-bold text-cyan-400 uppercase tracking-wider group-hover:text-cyan-300 transition-colors">{c.standard} · {c.category}</span>
               <span className={`text-xs font-bold ${c.progress >= 80 ? 'text-emerald-400' : c.progress >= 50 ? 'text-amber-400' : 'text-red-400'}`}>
                 {c.progress}%
               </span>
             </div>
-            <p className="text-3xl font-black text-white">{c.completedItems} / {c.totalItems}</p>
-<div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
-               <div className="h-full rounded-full transition-all duration-700"
-                 style={{
-                   width: `${c.progress}%`,
-                   background: c.progress >= 80 ? 'linear-gradient(90deg, var(--color-success), var(--color-success-light))' : 'linear-gradient(90deg, var(--color-warning), var(--color-warning-light))',
-                 }}
-               />
-             </div>
-          </div>
+            <p className="text-3xl font-black text-white group-hover:text-cyan-400 transition-colors">{c.completedItems} / {c.totalItems}</p>
+            <div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+              <div className="h-full rounded-full transition-all duration-700"
+                style={{
+                  width: `${c.progress}%`,
+                  background: c.progress >= 80 ? 'linear-gradient(90deg, var(--color-success), var(--color-success-light))' : 'linear-gradient(90deg, var(--color-warning), var(--color-warning-light))',
+                }}
+              />
+            </div>
+            <p className="text-[10px] text-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity">상세 분석 보기 →</p>
+          </button>
         )) : (
           <>
             <div className="p-5 bg-slate-900/40 rounded-xl border border-slate-800 space-y-3">

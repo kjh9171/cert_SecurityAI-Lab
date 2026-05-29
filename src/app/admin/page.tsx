@@ -85,6 +85,7 @@ export default function AdminPage() {
   const [overviewData, setOverviewData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'dashboard' | 'logs'>('dashboard');
+  const [scanStats, setScanStats] = useState<{ avgScore: number; critical: number; high: number; medium: number; low: number } | null>(null);
   
   // Logs state
   const [auditLogs, setAuditLogs] = useState<ActivityLog[]>([]);
@@ -106,12 +107,42 @@ export default function AdminPage() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const [statsRes, overviewRes] = await Promise.all([
+      const [overviewRes, statsRes] = await Promise.all([
         fetch('/api/admin?tab=overview'),
-        fetch('/api/admin?tab=overview'),
+        fetch('/api/admin/stats'),
       ]);
-      if (statsRes.ok) { const d = await statsRes.json(); setStats(d.stats); }
-      if (overviewRes.ok) { const d = await overviewRes.json(); setOverviewData(d.overview); }
+      
+      if (overviewRes.ok) {
+        const d = await overviewRes.json();
+        setOverviewData(d.overview);
+      }
+      
+      if (statsRes.ok) {
+        const d = await statsRes.json();
+        const s = d.stats;
+        setStats({
+          totalUsers: s.totalUsers,
+          freeUsers: s.planDistribution.FREE,
+          proUsers: s.planDistribution.PRO,
+          enterpriseUsers: s.planDistribution.ENTERPRISE,
+          totalScans: s.totalScans,
+          totalChecklists: 0,
+          totalGapAnalyses: 0,
+          totalInquiries: s.totalInquiries,
+          pendingInquiries: s.pendingInquiries,
+          totalNotices: s.totalNotices,
+          totalManuals: 0,
+          totalReports: 0,
+          mrr: s.planDistribution.PRO * 95220 + s.planDistribution.ENTERPRISE * 688620,
+        });
+        setScanStats({
+          avgScore: s.avgScore,
+          critical: s.critical,
+          high: s.high,
+          medium: s.medium,
+          low: s.low,
+        });
+      }
     } catch {}
     setLoading(false);
   };
@@ -238,6 +269,11 @@ export default function AdminPage() {
               mrr: stats.mrr,
               totalScans: stats.totalScans,
               pendingInquiries: stats.pendingInquiries,
+              avgScore: scanStats?.avgScore,
+              critical: scanStats?.critical,
+              high: scanStats?.high,
+              medium: scanStats?.medium,
+              low: scanStats?.low,
             }} />
           )}
 

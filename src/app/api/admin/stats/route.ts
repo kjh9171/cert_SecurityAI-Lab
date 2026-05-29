@@ -23,6 +23,8 @@ export async function GET(req: Request) {
       totalNotices,
       totalScans,
       totalVulnerabilities,
+      avgScoreResult,
+      pendingInquiries,
     ] = await Promise.all([
       // Total users (excluding guest accounts)
       prisma.user.count({
@@ -61,6 +63,12 @@ export async function GET(req: Request) {
           low: true,
         },
       }),
+
+      prisma.scanUpload.aggregate({
+        _avg: { score: true },
+      }),
+
+      prisma.inquiry.count({ where: { status: 'PENDING' } }),
     ]);
 
     // Extract plan distribution counts
@@ -90,9 +98,15 @@ export async function GET(req: Request) {
         ENTERPRISE: enterpriseUsers,
       },
       totalInquiries,
+      pendingInquiries,
       totalNotices,
       totalScans,
       totalVulnerabilities: totalVulns,
+      avgScore: Math.round(avgScoreResult._avg.score || 0),
+      critical: vulnSums.critical || 0,
+      high: vulnSums.high || 0,
+      medium: vulnSums.medium || 0,
+      low: vulnSums.low || 0,
     };
 
     return NextResponse.json({ stats });

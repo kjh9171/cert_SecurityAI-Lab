@@ -2,6 +2,7 @@ import NextAuth, { NextAuthOptions, Session } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma';
+import { logActivity } from '@/lib/activity';
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -42,6 +43,16 @@ export const authOptions: NextAuthOptions = {
     maxAge: 60 * 60, // 1 hour
   },
   callbacks: {
+    async signIn({ user }) {
+      if (user?.id) {
+        await logActivity({
+          userId: user.id,
+          type: 'LOGIN',
+          action: '로그인 성공',
+        }).catch(() => {});
+      }
+      return true;
+    },
     async jwt({ token, user }) {
       if (user) {
         const u = user as any;
