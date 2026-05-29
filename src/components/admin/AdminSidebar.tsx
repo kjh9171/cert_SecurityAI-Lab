@@ -121,15 +121,13 @@ const MENU_GROUPS: MenuGroup[] = [
       {
         label: '정책 및 명세',
         items: [
-          { label: '운영명세서', href: '/admin/manuals', icon: Icons.DocumentText },
-          { label: 'ISMS 검토', href: '/admin/isms-review', icon: Icons.ClipboardCheck },
+          { label: '운영명세서&갭분석 관리', href: '/admin/manuals', icon: Icons.DocumentText },
         ],
       },
       {
         label: '진단 항목',
         items: [
           { label: 'ISMS 통제항목 관리', href: '/admin/compliance', icon: Icons.ListBullet },
-          { label: '진단자산 관리', href: '/admin/assets', icon: Icons.Server },
           { label: 'CVE/CWE 관리', href: '/admin/cve', icon: Icons.BugAnt },
         ],
       },
