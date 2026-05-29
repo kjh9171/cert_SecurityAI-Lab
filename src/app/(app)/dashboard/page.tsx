@@ -1027,52 +1027,13 @@ export default function DashboardPage() {
           </div>
         ) : (
           <>
-            <MainDashboardSection
-              stats={stats} assets={assets} actions={actions}
-              trend={trend} activity={activity} compliance={compliance}
-              router={router} resolvedIds={resolvedIds} onResolve={handleResolve}
-              onShowGuide={() => setShowGuideModal(true)}
-              onShowAssets={() => setShowAssetModal(true)}
-            />
-
-            <div className="bg-[#111827] border border-gray-800 rounded-xl p-6">
-              <div className="flex justify-between items-center mb-5">
-                <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
-                  <h2 className="text-sm font-bold text-white">실시간 보안 통제 알림 로그</h2>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-semibold bg-gray-800 text-gray-300 px-2 py-0.5 rounded">총 {systemLogs.length}건</span>
-                  <button onClick={() => setSystemLogs([])} className="text-[10px] text-gray-500 hover:text-white hover:underline">로그 초기화</button>
-                </div>
-              </div>
-              <div className="space-y-3 max-h-[220px] overflow-y-auto">
-                {systemLogs.length === 0 ? (
-                  <p className="text-xs text-gray-500 text-center py-6">기록된 최신 로그 메시지가 없습니다.</p>
-                ) : (
-                  systemLogs.map(log => {
-                    const iconBg = log.type === 'success' ? 'bg-[#022C22] border-[#065F46]/60 text-emerald-400' :
-                                   log.type === 'warning' ? 'bg-[#451A03] border-[#78350F]/60 text-amber-400' :
-                                   'bg-[#172554] border-[#1E3A8A]/60 text-blue-400';
-                    const icon = log.type === 'success' ? '✓' : log.type === 'warning' ? '⚠' : '🛡';
-                    return (
-                      <div key={log.id} className="bg-[#080B11] border border-gray-800 rounded-lg p-3.5 flex gap-3 items-start">
-                        <div className={`w-7 h-7 rounded flex items-center justify-center border text-xs shrink-0 ${iconBg}`}>
-                          {icon}
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex justify-between items-center">
-                            <p className="text-xs font-semibold text-white">{log.title}</p>
-                            <span className="text-[10px] text-gray-500 font-mono">{new Date(log.timestamp).toLocaleString('ko-KR')}</span>
-                          </div>
-                          <p className="text-[11px] text-gray-400 mt-1 leading-relaxed">{log.message}</p>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            </div>
+             <MainDashboardSection
+               stats={stats} assets={assets} actions={actions}
+               trend={trend} activity={activity} compliance={compliance}
+               router={router} resolvedIds={resolvedIds} onResolve={handleResolve}
+               onShowGuide={() => setShowGuideModal(true)}
+               onShowAssets={() => setShowAssetModal(true)}
+             />
           </>
         )}
       </div>
