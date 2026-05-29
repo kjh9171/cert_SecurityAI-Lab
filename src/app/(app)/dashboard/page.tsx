@@ -541,51 +541,48 @@ function MainDashboardSection({
             }
             label="진단 분석 결과"
           />
-          {assets.some(a => a.latestScan && a.latestScan.score > 0) ? (
-            <div className="space-y-3">
-              <div className="grid grid-cols-4 gap-2">
-                {(['critical','high','medium','low'] as const).map((sev) => {
-                  const total = assets.reduce((sum, a) => sum + ((a.latestScan?.[sev] as number) || 0), 0);
-                  const sevColors: Record<string, { text: string; bg: string; label: string }> = {
-                    critical: { text: 'text-red-400', bg: 'bg-red-900/20', label: '치명' },
-                    high: { text: 'text-orange-400', bg: 'bg-orange-900/20', label: '높음' },
-                    medium: { text: 'text-blue-400', bg: 'bg-blue-900/20', label: '보통' },
-                    low: { text: 'text-green-400', bg: 'bg-green-900/20', label: '낮음' },
-                  };
-                  const c = sevColors[sev];
-                  return (
-                    <div key={sev} className={`${c.bg} rounded-lg p-3 text-center`}>
-                      <div className={`text-lg font-black ${c.text}`}>{total}</div>
-                      <span className="text-[10px] text-slate-500">{c.label}</span>
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="space-y-1.5 max-h-[180px] overflow-y-auto">
-                {assets.filter(a => a.latestScan && a.latestScan.score > 0).slice(0, 4).map(a => (
-                  <div key={a.id} className="flex items-center justify-between p-2.5 bg-slate-900/40 rounded-lg border border-slate-800/60">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="text-base shrink-0">{TYPE_ICONS[a.type] || '🖥️'}</span>
-                      <span className="text-xs text-white truncate">{a.name}</span>
-                    </div>
-                    <span className="text-xs font-bold shrink-0 ml-2" style={{ color: scoreColor(a.latestScan!.score) }}>
-                      {a.latestScan!.score}점
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <button onClick={() => router.push('/reports')} className="w-full text-center text-[10px] text-cyan-400 hover:text-cyan-300 transition-colors py-2 bg-slate-900/30 rounded-lg border border-slate-800/60">
-                전체 보고서 보기 →
-              </button>
-            </div>
-          ) : (
-            <div className="py-8 text-center">
-              <p className="text-xs text-slate-500 mb-3">아직 진단 결과가 없습니다.</p>
-              <button onClick={() => router.push('/scan')} className="text-[10px] bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 px-4 py-2 rounded-lg hover:bg-cyan-500/20 transition-colors">
-                첫 진단 시작하기
-              </button>
-            </div>
-          )}
+{assets.some(a => a.latestScan && a.latestScan.score > 0) ? (
+  <div className="space-y-3">
+    <div className="grid grid-cols-4 gap-2">
+      {(['critical','high','medium','low'] as const).map((sev) => {
+        const total = assets.reduce((sum, a) => sum + ((a.latestScan?.[sev] as number) || 0), 0);
+        const sevColors: Record<string, { text: string; bg: string; label: string }> = {
+          critical: { text: 'text-red-400', bg: 'bg-red-900/20', label: '치명' },
+          high: { text: 'text-orange-400', bg: 'bg-orange-900/20', label: '높음' },
+          medium: { text: 'text-blue-400', bg: 'bg-blue-900/20', label: '보통' },
+          low: { text: 'text-green-400', bg: 'bg-green-900/20', label: '낮음' },
+        };
+        const c = sevColors[sev];
+        return (
+          <div key={sev} className={`${c.bg} rounded-lg p-3 text-center`}>
+            <div className={`text-lg font-black ${c.text}`}>{total}</div>
+            <span className="text-[10px] text-slate-500">{c.label}</span>
+          </div>
+        );
+      })}
+    </div>
+    <div className="space-y-1.5 max-h-[180px] overflow-y-auto">
+      {assets.filter(a => a.latestScan && a.latestScan.score > 0).slice(0, 4).map(a => (
+        <div key={a.id} className="flex items-center justify-between p-2.5 bg-slate-900/40 rounded-lg border border-slate-800/60">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-base shrink-0">{TYPE_ICONS[a.type] || '🖥️'}</span>
+            <span className="text-xs text-white truncate">{a.name}</span>
+          </div>
+          <span className="text-xs font-bold shrink-0 ml-2" style={{ color: scoreColor(a.latestScan!.score) }}>
+            {a.latestScan!.score}점
+          </span>
+        </div>
+      ))}
+    </div>
+    <button onClick={() => router.push('/reports')} className="w-full text-center text-[10px] text-cyan-400 hover:text-cyan-300 transition-colors py-2 bg-slate-900/30 rounded-lg border border-slate-800/60">
+      전체 보고서 보기 →
+    </button>
+  </div>
+) : (
+  <div className="py-8 text-center">
+    <p className="text-xs text-slate-500 mb-3">아직 진단 결과가 없습니다.</p>
+  </div>
+)}
         </Card>
       </div>
 
@@ -1015,18 +1012,7 @@ export default function DashboardPage() {
             </h1>
           </div>
           <div className="flex items-center gap-3">
-            <button
-              onClick={handleStartScan}
-              disabled={scanning}
-              className="px-4 py-2 bg-gradient-to-r from-blue-500 to-cyan-400 hover:from-blue-600 hover:to-cyan-500 text-white text-xs font-semibold rounded-lg shadow-lg shadow-blue-500/20 transition-all duration-200 flex items-center gap-2 disabled:opacity-50"
-            >
-              {scanning ? (
-                <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" /></svg>
-              ) : (
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-              )}
-              <span>{scanning ? '진단 진행 중...' : '신규 보안 진단 시작'}</span>
-            </button>
+
             <div className="text-right text-xs text-gray-500 font-mono hidden md:block">
               <p className="text-gray-400 font-semibold">최근 검사일시</p>
               <p>{new Date().toLocaleDateString('ko-KR')} {new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</p>
