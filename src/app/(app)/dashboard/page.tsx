@@ -251,13 +251,14 @@ function AssetModal({ isOpen, onClose, assets, router }: { isOpen: boolean; onCl
 
 function MainDashboardSection({
   stats, assets, actions, trend, activity, compliance, router,
-  resolvedIds, onResolve, onShowGuide, onShowAssets,
+  resolvedIds, onResolve, onShowGuide, onShowAssets, userPlan, userRole,
 }: {
   stats: StatsData | null; assets: AssetRow[]; actions: ImmediateAction[];
   trend: TrendPoint[]; activity: ActivityEvent[]; compliance: ComplianceItem[];
   router: ReturnType<typeof useRouter>;
   resolvedIds: Set<string>; onResolve: (id: string) => void;
   onShowGuide: () => void; onShowAssets: () => void;
+  userPlan: string; userRole: string;
 }) {
   const s = stats;
   const activeActions = actions.filter(a => !a.isOnboarding && !resolvedIds.has(a.id));
@@ -487,103 +488,108 @@ function MainDashboardSection({
           </button>
         </Card>
 
-        {/* Compliance */}
-        <Card>
-          <CardTitle
-            icon={
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-            }
-            label="컴플라이언스"
-            action={<SectionLink onClick={() => router.push('/gap')} label="상세 보기" />}
-          />
-          <div className="space-y-5">
-              {compliance.length > 0 ? compliance.map((c) => (
-                <button
-                  key={c.standard}
-                  onClick={() => router.push('/gap')}
-                  className="w-full text-left group"
-                >
-                  <div className="flex justify-between text-xs font-bold mb-1.5">
-                    <span className="text-slate-200">{c.standard}</span>
-                    <span className={c.progress >= 80 ? 'text-emerald-400' : c.progress >= 50 ? 'text-amber-400' : 'text-red-400'}>
-                      {c.progress}%
-                    </span>
-                  </div>
-<div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden">
-                    <div className="h-full rounded-full transition-all duration-700"
-                      style={{
-                        width: `${c.progress}%`,
-                        background: c.progress >= 80
-                          ? 'linear-gradient(90deg, var(--color-success), var(--color-success-light))'
-                          : c.progress >= 50
-                            ? 'linear-gradient(90deg, var(--color-warning), var(--color-warning-light))'
-                            : 'linear-gradient(90deg, var(--color-danger), var(--color-danger-light))',
-                      }}
-                    />
-                  </div>
-                  <p className="text-[11px] text-slate-500 mt-1">{c.category} · {c.completedItems}/{c.totalItems} 항목</p>
-                </button>
-              )) : (
-              <EmptySection msg="컴플라이언스 데이터가 없습니다. Gap 분석을 먼저 진행해주세요." />
-            )}
-          </div>
-        </Card>
+          {/* Compliance - Enterprise 사용자만 표시 */}
+          {userPlan === 'ENTERPRISE' && (
+            <Card>
+              <CardTitle
+                icon={
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                }
+                label="컴플라이언스"
+                action={<SectionLink onClick={() => router.push('/gap')} label="상세 보기" />}
+              />
+              <div className="space-y-5">
+                {compliance.length > 0 ? compliance.map((c) => (
+                  <button
+                    key={c.standard}
+                    onClick={() => router.push('/gap')}
+                    className="w-full text-left group"
+                  >
+                    <div className="flex justify-between text-xs font-bold mb-1.5">
+                      <span className="text-slate-200">{c.standard}</span>
+                      <span className={c.progress >= 80 ? 'text-emerald-400' : c.progress >= 50 ? 'text-amber-400' : 'text-red-400'}>
+                        {c.progress}%
+                      </span>
+                    </div>
+                    <div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden">
+                      <div className="h-full rounded-full transition-all duration-700"
+                        style={{
+                          width: `${c.progress}%`,
+                          background: c.progress >= 80
+                            ? 'linear-gradient(90deg, var(--color-success), var(--color-success-light))'
+                            : c.progress >= 50
+                              ? 'linear-gradient(90deg, var(--color-warning), var(--color-warning-light))'
+                              : 'linear-gradient(90deg, var(--color-danger), var(--color-danger-light))',
+                        }}
+                      />
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-1">{c.category} · {c.completedItems}/{c.totalItems} 항목</p>
+                  </button>
+                )) : (
+                  <EmptySection msg="컴플라이언스 데이터가 없습니다. Gap 분석을 먼저 진행해주세요." />
+                )}
+              </div>
+            </Card>
+          )}
 
-        {/* 진단 분석 결과 */}
-        <Card>
-          <CardTitle
-            icon={
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-            }
-            label="진단 분석 결과"
-          />
-{assets.some(a => a.latestScan && a.latestScan.score > 0) ? (
-  <div className="space-y-3">
-    <div className="grid grid-cols-4 gap-2">
-      {(['critical','high','medium','low'] as const).map((sev) => {
-        const total = assets.reduce((sum, a) => sum + ((a.latestScan?.[sev] as number) || 0), 0);
-        const sevColors: Record<string, { text: string; bg: string; label: string }> = {
-          critical: { text: 'text-red-400', bg: 'bg-red-900/20', label: '치명' },
-          high: { text: 'text-orange-400', bg: 'bg-orange-900/20', label: '높음' },
-          medium: { text: 'text-blue-400', bg: 'bg-blue-900/20', label: '보통' },
-          low: { text: 'text-green-400', bg: 'bg-green-900/20', label: '낮음' },
-        };
-        const c = sevColors[sev];
-        return (
-          <div key={sev} className={`${c.bg} rounded-lg p-3 text-center`}>
-            <div className={`text-lg font-black ${c.text}`}>{total}</div>
-            <span className="text-[10px] text-slate-500">{c.label}</span>
-          </div>
-        );
-      })}
-    </div>
-    <div className="space-y-1.5 max-h-[180px] overflow-y-auto">
-      {assets.filter(a => a.latestScan && a.latestScan.score > 0).slice(0, 4).map(a => (
-        <div key={a.id} className="flex items-center justify-between p-2.5 bg-slate-900/40 rounded-lg border border-slate-800/60">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-base shrink-0">{TYPE_ICONS[a.type] || '🖥️'}</span>
-            <span className="text-xs text-white truncate">{a.name}</span>
-          </div>
-          <span className="text-xs font-bold shrink-0 ml-2" style={{ color: scoreColor(a.latestScan!.score) }}>
-            {a.latestScan!.score}점
-          </span>
-        </div>
-      ))}
-    </div>
-    <button onClick={() => router.push('/reports')} className="w-full text-center text-[10px] text-cyan-400 hover:text-cyan-300 transition-colors py-2 bg-slate-900/30 rounded-lg border border-slate-800/60">
-      전체 보고서 보기 →
-    </button>
-  </div>
-) : (
-  <div className="py-8 text-center">
-    <p className="text-xs text-slate-500 mb-3">아직 진단 결과가 없습니다.</p>
-  </div>
-)}
-        </Card>
+          {/* 진단 분석 결과 - Enterprise 사용자만 표시 */}
+          {userPlan === 'ENTERPRISE' && (
+            <Card>
+              <CardTitle
+                icon={
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                }
+                label="진단 분석 결과"
+              />
+              {assets.some(a => a.latestScan && a.latestScan.score > 0) ? (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-4 gap-2">
+                    {(['critical','high','medium','low'] as const).map((sev) => {
+                      const total = assets.reduce((sum, a) => sum + ((a.latestScan?.[sev] as number) || 0), 0);
+                      const sevColors: Record<string, { text: string; bg: string; label: string }> = {
+                        critical: { text: 'text-red-400', bg: 'bg-red-900/20', label: '치명' },
+                        high: { text: 'text-orange-400', bg: 'bg-orange-900/20', label: '높음' },
+                        medium: { text: 'text-blue-400', bg: 'bg-blue-900/20', label: '보통' },
+                        low: { text: 'text-green-400', bg: 'bg-green-900/20', label: '낮음' },
+                      };
+                      const c = sevColors[sev];
+                      return (
+                        <div key={sev} className={`${c.bg} rounded-lg p-3 text-center`}>
+                          <div className={`text-lg font-black ${c.text}`}>{total}</div>
+                          <span className="text-[10px] text-slate-500">{c.label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="space-y-1.5 max-h-[180px] overflow-y-auto">
+                    {assets.filter(a => a.latestScan && a.latestScan.score > 0).slice(0, 4).map(a => (
+                      <div key={a.id} className="flex items-center justify-between p-2.5 bg-slate-900/40 rounded-lg border border-slate-800/60">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-base shrink-0">{TYPE_ICONS[a.type] || '🖥️'}</span>
+                          <span className="text-xs text-white truncate">{a.name}</span>
+                        </div>
+                        <span className="text-xs font-bold shrink-0 ml-2" style={{ color: scoreColor(a.latestScan!.score) }}>
+                          {a.latestScan!.score}점
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <button onClick={() => router.push('/reports')} className="w-full text-center text-[10px] text-cyan-400 hover:text-cyan-300 transition-colors py-2 bg-slate-900/30 rounded-lg border border-slate-800/60">
+                    전체 보고서 보기 →
+                  </button>
+                </div>
+              ) : (
+                <div className="py-8 text-center">
+                  <p className="text-xs text-slate-500 mb-3">아직 진단 결과가 없습니다.</p>
+                </div>
+              )}
+            </Card>
+          )}
+       </div>
       </div>
 
       {/* Row 4: Recent Notifications */}
@@ -604,28 +610,173 @@ function MainDashboardSection({
 }
 
 function NotificationWidget() {
-  const [notifications, setNotifications] = useState<{ id: string; title: string; message: string; read: boolean; createdAt: string }[]>([]);
+  const { data: session } = useSession();
+  const [notifications, setNotifications] = useState<{ id: string; title: string; message: string; read: boolean; createdAt: string; type: string; priority: string }[]>([]);
+  const [filter, setFilter] = useState<'all' | 'plan' | 'role'>('all');
+  const [loading, setLoading] = useState(false);
+
   useEffect(() => {
-    fetch('/api/notifications')
+    if (!session?.user) return;
+    
+    setLoading(true);
+    let url = '/api/notifications';
+    
+    if (filter === 'plan' && session.user.plan) {
+      url += `?plan=${session.user.plan}`;
+    } else if (filter === 'role' && session.user.role) {
+      url += `?role=${session.user.role}`;
+    }
+    
+    fetch(url)
       .then(r => r.json())
       .then(data => {
         if (data.notifications) setNotifications(data.notifications.slice(0, 5));
       })
-      .catch(() => {});
-  }, []);
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [session, filter]);
+
+  const markAsRead = async (notificationId: string) => {
+    try {
+      await fetch('/api/notifications', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'read', notificationId })
+      });
+      setNotifications(prev => prev.map(n => 
+        n.id === notificationId ? { ...n, read: true } : n
+      ));
+    } catch (error) {
+      console.error('Failed to mark notification as read:', error);
+    }
+  };
+
+  const markAllAsRead = async () => {
+    try {
+      await fetch('/api/notifications', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'read-all' })
+      });
+      setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    } catch (error) {
+      console.error('Failed to mark all notifications as read:', error);
+    }
+  };
+
+  if (loading) {
+    return <p className="text-xs text-slate-500 text-center py-4">로딩 중...</p>;
+  }
+
   if (notifications.length === 0) return <p className="text-xs text-slate-500 text-center py-4">알림이 없습니다</p>;
+
   return (
-    <div className="space-y-2">
-      {notifications.map(n => (
-        <div key={n.id} className={`flex items-start gap-3 p-3 rounded-xl border transition-all ${n.read ? 'bg-slate-900/30 border-slate-800/40' : 'bg-slate-900/60 border-cyan-500/20'}`}>
-          <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${n.read ? 'bg-slate-600' : 'bg-cyan-400'}`} />
-          <div className="flex-1 min-w-0">
-            <p className={`text-xs ${n.read ? 'text-slate-300' : 'text-white font-semibold'}`}>{n.title}</p>
-            <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">{n.message}</p>
-            <p className="text-[10px] text-slate-600 mt-0.5">{new Date(n.createdAt).toLocaleDateString('ko-KR')}</p>
-          </div>
+    <div className="space-y-4">
+      {/* 필터링 컨트롤 */}
+      <div className="flex items-center justify-between">
+        <div className="flex gap-2">
+          <button
+            onClick={() => setFilter('all')}
+            className={`text-xs px-2 py-1 rounded transition-colors ${
+              filter === 'all' 
+                ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30' 
+                : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+            }`}
+          >
+            전체
+          </button>
+          <button
+            onClick={() => setFilter('plan')}
+            className={`text-xs px-2 py-1 rounded transition-colors ${
+              filter === 'plan' 
+                ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30' 
+                : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+            }`}
+          >
+            플랜별
+          </button>
+          <button
+            onClick={() => setFilter('role')}
+            className={`text-xs px-2 py-1 rounded transition-colors ${
+              filter === 'role' 
+                ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30' 
+                : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+            }`}
+          >
+            역할별
+          </button>
         </div>
-      ))}
+        <button
+          onClick={markAllAsRead}
+          className="text-xs text-cyan-400 hover:text-cyan-300 transition-colors"
+        >
+          전체 읽음
+        </button>
+      </div>
+
+      {/* 알림 목록 */}
+      <div className="space-y-2">
+        {notifications.map(n => (
+          <div 
+            key={n.id} 
+            className={`flex items-start gap-3 p-3 rounded-xl border transition-all ${
+              n.read 
+                ? 'bg-slate-900/30 border-slate-800/40' 
+                : 'bg-slate-900/60 border-cyan-500/20 hover:bg-slate-900/70'
+            }`}
+          >
+            <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
+              n.read ? 'bg-slate-600' : 
+              n.priority === 'high' ? 'bg-red-400' :
+              n.priority === 'medium' ? 'bg-amber-400' : 'bg-cyan-400'
+            }`} />
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between">
+                <p className={`text-xs ${n.read ? 'text-slate-300' : 'text-white font-semibold'}`}>
+                  {n.title}
+                </p>
+                <span className="text-[10px] text-slate-500">
+                  {new Date(n.createdAt).toLocaleDateString('ko-KR')}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">{n.message}</p>
+              {!n.read && (
+                <button
+                  onClick={() => markAsRead(n.id)}
+                  className="text-[10px] text-cyan-400 hover:text-cyan-300 mt-2 transition-colors"
+                >
+                  읽음으로 표시
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* 플랜별 추천 알림 */}
+      {session?.user && (
+        <div className="p-3 bg-slate-900/30 rounded-xl border border-slate-800/50">
+          <p className="text-xs text-slate-400 mb-2">현재 플랜: {session.user.plan}</p>
+          {session.user.plan === 'FREE' && (
+            <div className="space-y-2">
+              <p className="text-xs text-amber-400 font-semibold">🎯 업그레이드 추천</p>
+              <p className="text-[10px] text-slate-500">Pro 플랜으로 업그레이드하여 고급 보안 기능을 이용해보세요.</p>
+            </div>
+          )}
+          {session.user.plan === 'PRO' && (
+            <div className="space-y-2">
+              <p className="text-xs text-cyan-400 font-semibold">🚀 엔터프라이즈 기능</p>
+              <p className="text-[10px] text-slate-500">엔터프라이즈 플랜으로 업그레이드하여 전체 기능을 해제하세요.</p>
+            </div>
+          )}
+          {session.user.role === 'ADMIN' && (
+            <div className="space-y-2">
+              <p className="text-xs text-emerald-400 font-semibold">👥 관리자 기능</p>
+              <p className="text-[10px] text-slate-500">관리자 대시보드에서 회원 관리 및 설정을 관리할 수 있습니다.</p>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -1027,13 +1178,15 @@ export default function DashboardPage() {
           </div>
         ) : (
           <>
-             <MainDashboardSection
-               stats={stats} assets={assets} actions={actions}
-               trend={trend} activity={activity} compliance={compliance}
-               router={router} resolvedIds={resolvedIds} onResolve={handleResolve}
-               onShowGuide={() => setShowGuideModal(true)}
-               onShowAssets={() => setShowAssetModal(true)}
-             />
+           <MainDashboardSection
+                stats={stats} assets={assets} actions={actions}
+                trend={trend} activity={activity} compliance={compliance}
+                router={router} resolvedIds={resolvedIds} onResolve={handleResolve}
+                onShowGuide={() => setShowGuideModal(true)}
+                onShowAssets={() => setShowAssetModal(true)}
+                userPlan={session?.user?.plan || 'FREE'}
+                userRole={session?.user?.role || 'USER'}
+              />
           </>
         )}
       </div>

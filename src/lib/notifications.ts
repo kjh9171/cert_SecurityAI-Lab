@@ -1,6 +1,9 @@
 import prisma from '@/lib/prisma';
 
-type NotificationType = 'welcome' | 'diagnostic_done' | 'spec_submitted' | 'spec_approved' | 'spec_rejected' | 'payment_success' | 'payment_expiring' | 'system' | 'upgrade_request' | 'payment_complete_admin';
+type NotificationType = 'welcome' | 'diagnostic_done' | 'spec_submitted' | 'spec_approved' | 'spec_rejected' | 'payment_success' | 'payment_expiring' | 'system' | 'upgrade_request' | 'payment_complete_admin' | 'enterprise_feature_available' | 'plan_upgrade_reminder' | 'security_alert';
+
+type UserPlan = 'FREE' | 'PRO' | 'ENTERPRISE';
+type UserRole = 'USER' | 'ADMIN';
 
 export async function createNotification(params: {
   userId: string;
@@ -8,6 +11,9 @@ export async function createNotification(params: {
   title: string;
   message: string;
   link?: string;
+  priority?: 'low' | 'medium' | 'high';
+  plan?: UserPlan;
+  role?: UserRole;
 }) {
   return prisma.notification.create({
     data: {
@@ -16,6 +22,9 @@ export async function createNotification(params: {
       title: params.title,
       message: params.message,
       link: params.link,
+      priority: params.priority || 'medium',
+      plan: params.plan,
+      role: params.role,
     },
   });
 }
@@ -27,6 +36,7 @@ export async function notifyDiagnosticComplete(userId: string, diagnosticId: str
     title: '🔍 진단 분석 완료',
     message: `${assetName}에 대한 보안 진단 분석이 완료되었습니다. 결과를 확인해보세요.`,
     link: `/dashboard/diagnostics/${diagnosticId}`,
+    priority: 'high',
   });
 }
 
@@ -76,9 +86,30 @@ export async function getUnreadCount(userId: string): Promise<number> {
   });
 }
 
-export async function getNotifications(userId: string, limit = 20) {
+export async function getNotifications(userId: string, limit = 20, plan?: UserPlan, role?: UserRole) {
+  const whereClause: { userId: string; OR?: Array<{ plan?: string | null; role?: string | null }> } = { userId };
+  
+  // 플랜 필터링 (해당 플랜 알림만)
+  if (plan) {
+    whereClause.OR = [
+      { plan: null }, // 플랜이 지정되지 않은 알림 (모두에게 보이는 알림)
+      { plan: plan }  // 해당 플랜 알림
+    ];
+  }
+  
+  // 역할 필터링 (해당 역할 알림만)
+  if (role) {
+    if (!whereClause.OR) {
+      whereClause.OR = [];
+    }
+    whereClause.OR.push(
+      { role: null }, // 역할이 지정되지 않은 알림 (모두에게 보이는 알림)
+      { role: role }  // 해당 역할 알림
+    );
+  }
+  
   return prisma.notification.findMany({
-    where: { userId },
+    where: whereClause,
     orderBy: { createdAt: 'desc' },
     take: limit,
   });
@@ -167,6 +198,122 @@ export async function notifyAdminPaymentComplete(
       title: '✅ 결제 완료 알림',
       message: `${userName} 회원이 ${planLabel} 플랜 결제를 완료했습니다. (금액: $${amount})`,
       link: '/admin',
+      priority: 'high',
+      role: 'ADMIN',
     });
   }
+}
+
+// ============================================================
+// 사용자별 플랜 기반 알림 생성 함수
+// ============================================================
+
+export async function createPlanSpecificNotification(params: {
+  userId: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  link?: string;
+  plan: UserPlan;
+  priority?: 'low' | 'medium' | 'high';
+}) {
+  return createNotification({
+    userId: params.userId,
+    type: params.type,
+    title: params.title,
+    message: params.message,
+    link: params.link,
+    plan: params.plan,
+    priority: params.priority || 'medium',
+  });
+}
+
+export async function notifyEnterpriseFeatureAvailable(userId: string, featureName: string) {
+  return createPlanSpecificNotification({
+    userId,
+    type: 'enterprise_feature_available',
+    title: '🚀 엔터프라이즈 기능 이용 가능',
+    message: `${featureName} 기능이 이제 엔터프라이즈 플랜에서 이용 가능합니다. 새로운 기능을 체험해보세요.`,
+    link: '/dashboard',
+    plan: 'ENTERPRISE',
+    priority: 'high',
+  });
+}
+
+export async function notifyPlanUpgradeReminder(userId: string, currentPlan: UserPlan, targetPlan: UserPlan) {
+  const planLabels = {
+    FREE: '프리미엄',
+    PRO: '프로',
+    ENTERPRISE: '엔터프라이즈'
+  };
+  
+  return createPlanSpecificNotification({
+    userId,
+    type: 'plan_upgrade_reminder',
+    title: '📈 플랜 업그레이드 권장',
+    message: `${planLabels[currentPlan]} 플랜에서 ${planLabels[targetPlan]} 플랜으로 업그레이드하여 더 많은 기능을 이용해보세요.`,
+    link: '/pricing',
+    plan: currentPlan,
+    priority: 'medium',
+  });
+}
+
+export async function notifySecurityAlert(userId: string, alertType: string, description: string) {
+  return createNotification({
+    userId,
+    type: 'security_alert',
+    title: `⚠️ 보안 알림: ${alertType}`,
+    message: description,
+    link: '/dashboard',
+    priority: 'high',
+  });
+}
+
+// ============================================================
+// 사용자의 플랜 및 역할에 따른 필터링된 알림 생성
+// ============================================================
+
+export async function createConditionalNotifications(params: {
+  userIds: string[];
+  type: NotificationType;
+  title: string;
+  message: string;
+  link?: string;
+  priority?: 'low' | 'medium' | 'high';
+  requiredPlan?: UserPlan;
+  requiredRole?: UserRole;
+}) {
+  const notifications = [];
+  
+  for (const userId of params.userIds) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { plan: true, role: true }
+    });
+    
+    if (!user) continue;
+    
+    // 플랜 조건 확인
+    if (params.requiredPlan && user.plan !== params.requiredPlan) {
+      continue;
+    }
+    
+    // 역할 조건 확인
+    if (params.requiredRole && user.role !== params.requiredRole) {
+      continue;
+    }
+    
+    const notification = await createNotification({
+      userId,
+      type: params.type,
+      title: params.title,
+      message: params.message,
+      link: params.link,
+      priority: params.priority || 'medium',
+    });
+    
+    notifications.push(notification);
+  }
+  
+  return notifications;
 }

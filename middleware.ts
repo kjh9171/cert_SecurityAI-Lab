@@ -83,9 +83,24 @@ export default withAuth(
           }
         }
         if (token?.plan !== 'ENTERPRISE') {
-          // TODO: 추후 토스트 메시지 시스템과 연동하여
-          // '권한 없음/업그레이드 필요' 메시지를 표시하도록 개선
-          return NextResponse.redirect(new URL('/pricing-comparison', req.url));
+          // 플랜에 따라 다른 리디렉션 페이지
+          let redirectPath = '/pricing';
+          if (token?.plan === 'PRO') {
+            redirectPath = '/pricing-comparison';
+          }
+          return NextResponse.redirect(new URL(redirectPath, req.url));
+        }
+      }
+    }
+
+    // -------------------------------------------------------
+    // 5. PRO 플랜 전용 페이지 접근 제어 (추가)
+    // -------------------------------------------------------
+    const PRO_ROUTES = ['/scan/results', '/reports/summary'];
+    for (const route of PRO_ROUTES) {
+      if (pathname === route || pathname.startsWith(route + '/')) {
+        if (token?.plan === 'FREE') {
+          return NextResponse.redirect(new URL('/pricing', req.url));
         }
       }
     }

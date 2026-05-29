@@ -552,11 +552,16 @@ model Notification {
   message   String
   isRead    Boolean  @default(false)
   link      String?
+  priority  String   @default("medium")
+  plan      String?
+  role      String?
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead])
   @@index([createdAt])
+  @@index([plan])
+  @@index([role])
   @@map("notifications")
 }
 

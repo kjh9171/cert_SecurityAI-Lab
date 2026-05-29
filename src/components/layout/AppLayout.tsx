@@ -158,12 +158,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="flex flex-col w-64 bg-[#0D1321] border-r border-gray-800">
           <div className="flex items-center justify-between h-16 px-6 border-b border-gray-800">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white shadow-lg">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12l2 2 4-4m5.618-4.016A14.943 14.943 0 0119 6.5C10 1.56 1.689 10 1.689 20C1.689 29 9 40 9 40s7.311-11 7.311-20c0-9.29 6.311-20 15.311-20a14.943 14.943 0 018.311 1.5"/></svg>
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white shadow-lg overflow-hidden">
+                <img src="/logo.svg" alt="CERT SecuAudit Logo" className="w-7 h-7" />
               </div>
               <div>
-                <span className="text-xs font-bold text-white tracking-tight block">AUDIT SHIELD</span>
-                <span className="text-[10px] text-cyan-400/80">Security Management</span>
+                <span className="text-xs font-bold text-white tracking-tight block">CERT SecuAudit</span>
+                <span className="text-[10px] text-cyan-400/80">KISA 기반 AI 보안 진단</span>
               </div>
             </div>
             <NotificationBell />
