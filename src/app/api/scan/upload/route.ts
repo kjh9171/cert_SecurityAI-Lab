@@ -150,6 +150,7 @@ export async function POST(req: Request) {
         title: `${asset?.name || file.name} 진단 보고서`,
         type: 'summary',
         content: JSON.stringify({
+          scanUploadId: scanUpload.id,
           summary: {
             score: analysis.score,
             critical: analysis.critical,

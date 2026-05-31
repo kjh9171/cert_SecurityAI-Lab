@@ -80,6 +80,7 @@ export default function AdminScansPage() {
         const [scansRes, statsRes] = await Promise.all([
           fetch('/api/admin?tab=scans'),
           fetch('/api/admin?tab=scan-stats'),
+          fetch('/api/admin?tab=cleanup-orphaned-reports'),
         ]);
         if (scansRes.ok) {
           const data = await scansRes.json();

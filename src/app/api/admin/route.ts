@@ -345,6 +345,32 @@ export async function GET(req: Request) {
     return NextResponse.json({ subscriptions, stats });
   }
 
+  if (tab === 'cleanup-orphaned-reports') {
+    const allReports = await prisma.report.findMany({ select: { id: true, title: true, content: true } });
+    let deletedCount = 0;
+    for (const report of allReports) {
+      try {
+        const parsed = JSON.parse(report.content);
+        const suid = parsed?.scanUploadId;
+        if (suid) {
+          const exists = await prisma.scanUpload.findUnique({ where: { id: suid }, select: { id: true } });
+          if (!exists) {
+            await prisma.report.delete({ where: { id: report.id } });
+            deletedCount++;
+          }
+        } else if (parsed?.findings && parsed?.summary && parsed?.target) {
+          // Legacy orphaned reports from before scanUploadId was embedded
+          const isScanReport = /진단\s*보고서|보안\s*점검\s*보고서/.test(report.title);
+          if (isScanReport) {
+            await prisma.report.delete({ where: { id: report.id } });
+            deletedCount++;
+          }
+        }
+      } catch { /* skip */ }
+    }
+    return NextResponse.json({ message: `${deletedCount}개의 고아 보고서를 정리했습니다.` });
+  }
+
   return NextResponse.json({ stats });
   } catch (error) {
     console.error('Admin GET error:', error);
@@ -831,6 +857,15 @@ export async function DELETE(req: Request) {
     // Cascade delete related records first to avoid FK constraint issues
     await prisma.serverCVEFinding.deleteMany({ where: { scanUploadId: scanId } });
     await prisma.vulnerability.deleteMany({ where: { scanUploadId: scanId } });
+    const linkedReports = await prisma.report.findMany({
+      where: { content: { contains: scanId } },
+      select: { id: true },
+    });
+    if (linkedReports.length > 0) {
+      await prisma.report.deleteMany({
+        where: { id: { in: linkedReports.map(r => r.id) } },
+      });
+    }
     await prisma.scanUpload.delete({ where: { id: scanId } });
     return NextResponse.json({ success: true });
   }

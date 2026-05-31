@@ -61,6 +61,7 @@ export async function POST(req: Request) {
         title: `${name} 보안 점검 보고서`,
         type: 'detailed',
         content: JSON.stringify({
+          scanUploadId: scanUpload.id,
           summary: {
             score: analysis.score,
             critical: analysis.critical,
