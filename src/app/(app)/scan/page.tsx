@@ -6,6 +6,7 @@ import { Badge } from '@/app/(app)/ui/Badge';
 import Link from 'next/link';
 import { getAllItems, getChecklistByCategory, getStats } from '@/data/unix-security-checklist';
 import type { SecurityCheckItem, CheckResult } from '@/data/unix-security-checklist';
+import { CENTOS_SCAN_ACTUAL_RESULTS, toCheckResult, CENTOS_SERVER_INFO, CENTOS_SCAN_DETAILS } from '@/data/centos-scan-result';
 import PaywallModal from '@/components/plan/PaywallModal';
 
 interface Asset {
@@ -175,6 +176,13 @@ export default function Scan() {
     }>;
   }>>([]);
   const [checklistDbLoading, setChecklistDbLoading] = useState(false);
+  
+  // ============================================================
+  // CentOS 실제 진단 결과 연동 상태
+  // 프로젝트_result.txt의 실제 점검 결과를 Unix 체크리스트에 매핑하여 표시합니다.
+  // ============================================================
+  const [centosScanLoaded, setCentosScanLoaded] = useState(false);
+  const [centosScanApplied, setCentosScanApplied] = useState(false);
   
   // ============================================================
   // 스크립트 메타데이터 상태 (동적 로드)
@@ -941,6 +949,90 @@ const handleScanReport = async (scan: ScanResult) => {
         </div>
 
         {/* ============================================================
+             CentOS 실제 진단 결과 연동 (프로젝트_result.txt 기반)
+             CentOS Checklist Ver 2.0으로 수집된 실제 서버(prd-web-002)의
+             점검 결과를 Unix 체크리스트 항목에 자동 매핑하여 표시합니다.
+             ============================================================ */}
+        {!isAssetChecklist && checklistAssetType === 'SERVER' && (
+          <div className={`rounded-xl border overflow-hidden transition-all ${
+            centosScanLoaded 
+              ? 'bg-cyan-900/20 border-cyan-700/50' 
+              : 'bg-cyan-900/10 border-cyan-700/30'
+          }`}>
+            <div className="p-4">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-lg">🖥️</span>
+                    <h3 className="text-sm font-bold text-cyan-300">
+                      {centosScanLoaded ? 'CentOS 실제 진단 결과 적용됨' : 'CentOS 실제 진단 결과 불러오기'}
+                    </h3>
+                    {centosScanLoaded && (
+                      <span className="text-[10px] bg-green-900/30 text-green-400 px-2 py-0.5 rounded-full font-bold">적용 완료</span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-secondary">
+                    <span>서버: <strong className="text-cyan-300">{CENTOS_SERVER_INFO.hostname}</strong></span>
+                    <span>IP: <strong>{CENTOS_SERVER_INFO.ip}</strong></span>
+                    <span>OS: <strong>{CENTOS_SERVER_INFO.os}</strong></span>
+                    <span>진단일: <strong>{CENTOS_SERVER_INFO.diagnosticDate}</strong></span>
+                  </div>
+                  {centosScanLoaded && (
+                    <div className="flex gap-2 mt-2 text-xs">
+                      <span className="px-2 py-0.5 bg-emerald-900/30 text-emerald-400 rounded font-medium">양호 {CENTOS_SERVER_INFO.good}건</span>
+                      <span className="px-2 py-0.5 bg-rose-900/30 text-rose-400 rounded font-medium">취약 {CENTOS_SERVER_INFO.bad}건</span>
+                      <span className="px-2 py-0.5 bg-slate-700/50 text-slate-400 rounded font-medium">N/A {CENTOS_SERVER_INFO.na}건</span>
+                      <span className="px-2 py-0.5 bg-cyan-900/30 text-cyan-400 rounded font-medium">준수율 {CENTOS_SERVER_INFO.complianceRate}%</span>
+                    </div>
+                  )}
+                  {!centosScanLoaded && (
+                    <p className="text-xs text-text-secondary mt-1">
+                      CentOS Checklist Ver 2.0으로 실제 수집된 <strong>prd-web-002</strong> 서버의 진단 결과(30개 항목)를
+                      Unix 체크리스트에 자동 매핑합니다.
+                    </p>
+                  )}
+                </div>
+                <div className="flex gap-2 shrink-0">
+                  {!centosScanLoaded ? (
+                    <button
+                      onClick={() => {
+                        // 체크리스트 항목에 실제 결과 자동 매핑
+                        setChecklistItems(prev => prev.map(item => {
+                          const actualResult = CENTOS_SCAN_ACTUAL_RESULTS[item.order];
+                          if (actualResult) {
+                            return { ...item, result: toCheckResult(actualResult) };
+                          }
+                          return item;
+                        }));
+                        setCentosScanLoaded(true);
+                        setCentosScanApplied(true);
+                      }}
+                      className="px-4 py-2 bg-cyan-700 hover:bg-cyan-600 text-white text-xs font-bold rounded-lg transition shadow-sm"
+                    >
+                      📥 결과 불러오기
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        setChecklistItems(prev => prev.map(item => {
+                          delete item.result;
+                          return { ...item, result: null };
+                        }));
+                        setCentosScanLoaded(false);
+                        setCentosScanApplied(false);
+                      }}
+                      className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold rounded-lg transition"
+                    >
+                      초기화
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ============================================================
              카테고리별 점검 항목 목록
              - SERVER 유형: 기존 Unix 체크리스트 데이터 사용 (filteredCategories)
              - 기타 자산 유형: DB에서 조회한 ScriptCheckItem 데이터 사용 (checklistDbItems)
@@ -1053,15 +1145,30 @@ const handleScanReport = async (scan: ScanResult) => {
                             <th className="p-3 text-left">점검 항목</th>
                             <th className="p-3 text-center w-16">중요도</th>
                             <th className="p-3 text-center w-14">점수</th>
+                            {centosScanLoaded && <th className="p-3 text-center w-20">실제 진단</th>}
                             <th className="p-3 text-left">점검 기준</th>
                             <th className="p-3 text-center w-28">점검 결과</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-700/50">
-                          {cat.items.map(item => (
-                            <tr key={item.id} className="hover:bg-slate-700/30 transition">
+                          {cat.items.map(item => {
+                            const actualResult = CENTOS_SCAN_ACTUAL_RESULTS[item.order];
+                            const detail = CENTOS_SCAN_DETAILS[item.order];
+                            return (
+                            <tr key={item.id} className={`hover:bg-slate-700/30 transition ${centosScanLoaded && actualResult ? 'bg-cyan-900/5' : ''}`}>
                               <td className="p-3 font-mono font-bold text-brand-accent">{item.order}</td>
-                              <td className="p-3 font-medium text-text-primary">{item.checkItem}</td>
+                              <td className="p-3 font-medium text-text-primary">
+                                <div className="flex items-center gap-1.5">
+                                  <span>{item.checkItem}</span>
+                                  {centosScanLoaded && actualResult && (
+                                    <span className={`inline-block w-1.5 h-1.5 rounded-full ${
+                                      actualResult === 'GOOD' ? 'bg-emerald-400' :
+                                      actualResult === 'BAD' ? 'bg-rose-400' :
+                                      'bg-slate-500'
+                                    }`} title={`실제 진단: ${actualResult}`} />
+                                  )}
+                                </div>
+                              </td>
                               <td className="p-3 text-center">
                                 <span className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
                                   item.importance === '상' ? 'bg-red-900/30 text-red-300' :
@@ -1072,6 +1179,22 @@ const handleScanReport = async (scan: ScanResult) => {
                                 </span>
                               </td>
                               <td className="p-3 text-center font-mono text-text-secondary">{item.score}</td>
+                              {centosScanLoaded && (
+                                <td className="p-3 text-center">
+                                  {actualResult ? (
+                                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold ${
+                                      actualResult === 'GOOD' ? 'bg-emerald-900/30 text-emerald-300 border border-emerald-700/30' :
+                                      actualResult === 'BAD' ? 'bg-rose-900/30 text-rose-300 border border-rose-700/30' :
+                                      'bg-slate-700/50 text-slate-400 border border-slate-600/30'
+                                    }`}>
+                                      {actualResult === 'GOOD' ? '✓' : actualResult === 'BAD' ? '✗' : '-'}
+                                      <span>{actualResult === 'GOOD' ? '양호' : actualResult === 'BAD' ? '취약' : 'N/A'}</span>
+                                    </span>
+                                  ) : (
+                                    <span className="text-[10px] text-slate-500">-</span>
+                                  )}
+                                </td>
+                              )}
                               <td className="p-3 text-text-secondary max-w-md">
                                 <p className="leading-relaxed">{item.checkStandard}</p>
                                 {item.checkMethod && (
@@ -1082,25 +1205,40 @@ const handleScanReport = async (scan: ScanResult) => {
                                 )}
                               </td>
                               <td className="p-3 text-center">
-                                <div className="flex gap-1 justify-center">
-                                  {(['PASS', 'FAIL', 'NA'] as CheckResult[]).map(r => (
-                                    <button key={r}
-                                      onClick={() => setCheckResult(item.id, item.result === r ? null : r)}
-                                      className={`px-2 py-1 rounded text-[10px] font-bold transition ${
-                                        item.result === r
-                                          ? r === 'PASS' ? 'bg-green-600 text-white'
-                                            : r === 'FAIL' ? 'bg-red-600 text-white'
-                                            : 'bg-slate-600 text-white'
-                                          : 'bg-slate-700/80 text-text-secondary hover:bg-slate-600'
-                                      }`}
+                                <div className="flex flex-col items-center gap-1.5">
+                                  <div className="flex gap-1 justify-center">
+                                    {(['PASS', 'FAIL', 'NA'] as CheckResult[]).map(r => (
+                                      <button key={r}
+                                        onClick={() => setCheckResult(item.id, item.result === r ? null : r)}
+                                        className={`px-2 py-1 rounded text-[10px] font-bold transition ${
+                                          item.result === r
+                                            ? r === 'PASS' ? 'bg-green-600 text-white'
+                                              : r === 'FAIL' ? 'bg-red-600 text-white'
+                                              : 'bg-slate-600 text-white'
+                                            : 'bg-slate-700/80 text-text-secondary hover:bg-slate-600'
+                                        }`}
+                                      >
+                                        {r === 'PASS' ? '양호' : r === 'FAIL' ? '미흡' : 'N/A'}
+                                      </button>
+                                    ))}
+                                  </div>
+                                  {centosScanLoaded && actualResult && detail && (
+                                    <button
+                                      onClick={() => {
+                                        const detailText = `[실제 진단 상세]\n항목: ${detail.checkName}\n현재 상태: ${detail.actualValue}\n기준: ${detail.standardValue}\n\n분석: ${detail.description}`;
+                                        alert(detailText);
+                                      }}
+                                      className="text-[9px] text-cyan-500 hover:text-cyan-300 transition"
+                                      title="실제 진단 상세 정보"
                                     >
-                                      {r === 'PASS' ? '양호' : r === 'FAIL' ? '미흡' : 'N/A'}
+                                      진단 상세 &#9432;
                                     </button>
-                                  ))}
+                                  )}
                                 </div>
                               </td>
                             </tr>
-                          ))}
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>
