@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CentOS 시스템 보안 점검 및 취약점 분석 대시보드 - prd-web-002</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f8fafc; color: #334155; }
+        .chart-container { position: relative; width: 100%; max-width: 450px; margin-left: auto; margin-right: auto; height: 350px; max-height: 400px; }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .code-block { font-family: 'Courier New', monospace; background-color: #1e293b; color: #e2e8f0; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; white-space: pre-wrap; font-size: 0.85rem; line-height: 1.6; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; align-items: center; justify-content: center; padding: 1rem; }
+        .modal.active { display: flex; animation: fadeIn 0.3s ease-in-out; }
+        .vuln-card { transition: all 0.2s ease-in-out; }
+        .vuln-card:hover { transform: translateY(-2px); }
+        .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .badge-pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    </style>
+</head>
+<body class="antialiased h-screen flex flex-col">
+
+    <!-- Corporate Trust & Alert Palette: Slate #f8fafc bg, Navy #1e3a8a primary, Emerald #10b981 Good, Rose #e11d48 Bad, Amber #f59e0b Warning, Indigo #6366f1 for info -->
+    <!-- AI 활용 분석: 본 보고서는 CentOS Checklist Ver 2.0 진단 도구로 수집된 원시 데이터를 기반으로 LLM(AI) 분석을 통해 취약점 영향도 평가, 조치 우선순위 산정, 상세 조치 스크립트를 자동 생성하였습니다. -->
+
+    <header class="bg-blue-900 text-white shadow-md z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-tight">&#128681; CentOS 보안 점검 대시보드</h1>
+            <p class="text-blue-200 mt-2 md:mt-0 text-sm">대상 서버: prd-web-002 | AI 분석 보고서</p>
+        </div>
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 overflow-x-auto pb-2">
+            <button onclick="switchTab('overview')" id="tab-btn-overview" class="tab-btn px-4 py-2 bg-blue-800 rounded-t-md font-semibold text-white focus:outline-none">&#128202; 종합 현황</button>
+            <button onclick="switchTab('vulnerabilities')" id="tab-btn-vulnerabilities" class="tab-btn px-4 py-2 bg-transparent hover:bg-blue-800 rounded-t-md font-semibold text-blue-200 focus:outline-none">&#128308; 취약점 상세</button>
+            <button onclick="switchTab('roadmap')" id="tab-btn-roadmap" class="tab-btn px-4 py-2 bg-transparent hover:bg-blue-800 rounded-t-md font-semibold text-blue-200 focus:outline-none">&#128640; 조치 로드맵</button>
+        </nav>
+    </header>
+
+    <main class="flex-grow overflow-y-auto p-4 sm:p-6 lg:p-8">
+        <div class="max-w-7xl mx-auto">
+
+            <!-- ==================== TAB 1: OVERVIEW ==================== -->
+            <section id="overview" class="tab-content active">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-8">
+                    <h2 class="text-xl font-bold text-slate-800 mb-2">대시보드 개요 및 시스템 프로파일</h2>
+                    <p class="text-slate-600 leading-relaxed mb-6">
+                        이 섹션은 KISA 주요정보통신기반시설 기술적 취약점 분석·평가 기준에 의거하여 수행된 <strong>prd-web-002</strong> 서버의 전체적인 보안 상태를 AI가 분석하여 요약합니다. 
+                        금융망 연동(KJB) 및 Docker 컨테이너 호스트로 사용되는 핵심 노드로서의 시스템 특성과, 총 30개 진단 항목에 대한 종합적인 준수율(GOOD/BAD/N/A 비율)을 시각화하여 현재 인프라의 전반적인 보안 위협 수준을 한눈에 파악할 수 있도록 돕습니다.
+                        <span class="block mt-2 text-xs text-indigo-600 font-medium">&#9889; AI 분석: 총 30개 항목 자동 진단, 8개 취약점 식별, 심각도/영향도 기반 우선순위 자동 산출</span>
+                    </p>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                                <span class="text-sm text-slate-500 font-medium block">호스트명</span>
+                                <span class="text-lg font-bold text-slate-800">prd-web-002</span>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                                <span class="text-sm text-slate-500 font-medium block">IP 주소</span>
+                                <span class="text-lg font-bold text-slate-800">10.1.1.12</span>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                                <span class="text-sm text-slate-500 font-medium block">운영체제</span>
+                                <span class="text-lg font-bold text-slate-800 text-sm break-all">CentOS 7.6 / Kernel 3.10.0-957</span>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                                <span class="text-sm text-slate-500 font-medium block">진단 일시</span>
+                                <span class="text-lg font-bold text-slate-800">2019-10-15 14:10 KST</span>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                                <span class="text-sm text-slate-500 font-medium block">진단 도구</span>
+                                <span class="text-lg font-bold text-slate-800 text-sm">CentOS Checklist Ver 2.0</span>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                                <span class="text-sm text-slate-500 font-medium block">진단 항목</span>
+                                <span class="text-lg font-bold text-slate-800">30개 (5개 영역)</span>
+                            </div>
+                            <div class="sm:col-span-2 bg-blue-50 p-4 rounded-lg border border-blue-100">
+                                <h3 class="font-bold text-blue-900 mb-2">&#9888; 인프라 핵심 보안 시사점 (AI 분석)</h3>
+                                <ul class="list-disc pl-5 text-sm text-blue-800 space-y-1">
+                                    <li><strong>Docker 컨테이너 8개 구동 중</strong> (br-33f88ffbbfb2/docker0 브릿지) - 네트워크 격리 정책 검토 필요</li>
+                                    <li><strong>광주은행(KJB) 연동:</strong> devt.kjbank.com(211.181.107.12), apit.kjbank.com(211.181.107.13) - 금융 인터페이스 노드</li>
+                                    <li><strong>오픈 포트:</strong> SSH(22), HTTPS(443/8443), Proxy(3128/3129), Zabbix(10051), 8081 - 공격 표면 넓음</li>
+                                    <li><strong>커널 버전:</strong> 3.10.0-957 (2019년 6월) - 최신 보안 패치 적용 여부 확인 필요</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center justify-center bg-white p-4 rounded-lg border border-slate-100 shadow-sm">
+                            <h3 class="text-center font-bold text-slate-700 mb-4">보안 진단 결과 분포</h3>
+                            <div class="chart-container">
+                                <canvas id="summaryChart"></canvas>
+                            </div>
+                            <div class="mt-4 text-center">
+                                <span class="text-2xl font-extrabold text-emerald-600">70.4%</span>
+                                <span class="text-sm text-slate-500 block">실질 준수율 (N/A 제외)</span>
+                            </div>
+                            <div class="mt-2 flex gap-3 text-xs text-slate-500">
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> 양호 19</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> 취약 8</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block"></span> N/A 3</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 영역별 현황 요약 카드 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <h4 class="text-xs font-bold text-indigo-600 uppercase tracking-wider mb-2">&#128220; 계정 관리</h4>
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl font-bold text-slate-800">1.1~1.10</span>
+                        </div>
+                        <div class="flex gap-2 mt-2 text-xs">
+                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded">GOOD 5</span>
+                            <span class="px-2 py-0.5 bg-rose-100 text-rose-700 rounded">BAD 3</span>
+                            <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded">N/A 1</span>
+                        </div>
+                        <div class="mt-2 text-xs text-slate-500">불필요 계정, 패스워드 정책</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <h4 class="text-xs font-bold text-amber-600 uppercase tracking-wider mb-2">&#128274; 서비스 접근 제어</h4>
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl font-bold text-slate-800">2.1~2.7</span>
+                        </div>
+                        <div class="flex gap-2 mt-2 text-xs">
+                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded">GOOD 4</span>
+                            <span class="px-2 py-0.5 bg-rose-100 text-rose-700 rounded">BAD 3</span>
+                        </div>
+                        <div class="mt-2 text-xs text-slate-500">su 권한, FTP, 세션 타임아웃</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <h4 class="text-xs font-bold text-cyan-600 uppercase tracking-wider mb-2">&#128187; 파일/디렉토리</h4>
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl font-bold text-slate-800">3.1~3.6</span>
+                        </div>
+                        <div class="flex gap-2 mt-2 text-xs">
+                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded">GOOD 4</span>
+                            <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded">N/A 2</span>
+                        </div>
+                        <div class="mt-2 text-xs text-slate-500">크론, PATH, UMASK, hosts</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <h4 class="text-xs font-bold text-purple-600 uppercase tracking-wider mb-2">&#127758; 네트워크/서비스</h4>
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl font-bold text-slate-800">4.1~4.4</span>
+                        </div>
+                        <div class="flex gap-2 mt-2 text-xs">
+                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded">GOOD 4</span>
+                        </div>
+                        <div class="mt-2 text-xs text-slate-500">서비스, 배너, SNMP</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <h4 class="text-xs font-bold text-rose-600 uppercase tracking-wider mb-2">&#128196; 감사 및 로그</h4>
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl font-bold text-slate-800">5.1~5.3</span>
+                        </div>
+                        <div class="flex gap-2 mt-2 text-xs">
+                            <span class="px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded">GOOD 1</span>
+                            <span class="px-2 py-0.5 bg-rose-100 text-rose-700 rounded">BAD 2</span>
+                        </div>
+                        <div class="mt-2 text-xs text-slate-500">syslog, authpriv 설정</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: VULNERABILITIES ==================== -->
+            <section id="vulnerabilities" class="tab-content">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-8">
+                    <h2 class="text-xl font-bold text-slate-800 mb-2">식별된 취약(BAD) 항목 분석 (AI 기반)</h2>
+                    <p class="text-slate-600 leading-relaxed mb-6">
+                        이 섹션은 종합 점검 결과 보안 등급이 <strong>'BAD'</strong>로 식별된 8개 핵심 취약점 항목을 영역별로 분류하여 제공합니다. 
+                        각 항목은 <strong>AI가 분석한 위험도와 영향 평가</strong>를 포함하며, 클릭 시 즉시 적용 가능한 상세 조치 스크립트(bash)를 확인할 수 있습니다.
+                    </p>
+
+                    <div class="mb-4 flex space-x-2 overflow-x-auto pb-2" id="filter-buttons">
+                        <button onclick="filterVulns('all')" class="px-3 py-1 bg-slate-800 text-white rounded-full text-sm font-medium">전체보기 (8)</button>
+                        <button onclick="filterVulns('account')" class="px-3 py-1 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-full text-sm font-medium">계정 관리 (3)</button>
+                        <button onclick="filterVulns('access')" class="px-3 py-1 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-full text-sm font-medium">서비스 접근 제어 (3)</button>
+                        <button onclick="filterVulns('log')" class="px-3 py-1 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-full text-sm font-medium">감사 및 로그 (2)</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="vuln-grid">
+                    </div>
+                </div>
+
+                <!-- GOOD 항목 요약 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-8">
+                    <h2 class="text-xl font-bold text-slate-800 mb-2">&#9989; 양호(GOOD) 항목 요약</h2>
+                    <p class="text-slate-600 leading-relaxed mb-4">다음 19개 항목은 보안 기준을 충족하여 추가 조치가 필요하지 않습니다.</p>
+                    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2 text-sm">
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">1.2 Root UID</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">1.4 계정 Shell</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">1.5 passwd 권한</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">1.6 group 권한</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">1.7 shadow 권한</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">1.10 암호 복잡도</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">2.2 Telnet 차단</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">2.4 FTP 익명 차단</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">2.6 R 서비스 차단</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">2.7 NFS 차단</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">3.1 Crontab 권한</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">3.2 PATH 설정</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">3.3 UMASK</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">3.4 hosts 권한</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">4.1 services 권한</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">4.2 불필요 서비스</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">4.3 배너 정보</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">4.4 SNMP</span>
+                        <span class="px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-lg border border-emerald-100 text-center font-medium">5.3 패치 정책</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 3: ROADMAP ==================== -->
+            <section id="roadmap" class="tab-content">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-8">
+                    <h2 class="text-xl font-bold text-slate-800 mb-2">단계별 보안 조치 로드맵 (AI 우선순위 분석)</h2>
+                    <p class="text-slate-600 leading-relaxed mb-8">
+                        이 섹션은 도출된 8개의 취약점을 <strong>AI가 분석한 시스템 운영 영향도와 보안 위협 심각도</strong>를 고려하여 3단계 로드맵으로 구조화한 내용입니다. 
+                        내부 권한 상승 차단 및 로깅을 위한 최우선 조치부터 상시 인프라 하드닝까지, 운영자가 체계적으로 보안 결함을 제거해 나갈 수 있도록 가이드를 제공합니다.
+                        <span class="block mt-2 text-xs text-indigo-600 font-medium">&#9889; AI 분석 기준: CVSS 유사 평가 (공격复杂度, 권한 필요성, 영향 범위) 자동 분석</span>
+                    </p>
+
+                    <div class="relative border-l-4 border-slate-200 ml-3 md:ml-6 space-y-10 pb-4">
+                        
+                        <!-- Phase 1: Critical -->
+                        <div class="relative pl-6 md:pl-8">
+                            <div class="absolute w-6 h-6 bg-rose-500 rounded-full -left-[15px] top-1 border-4 border-white"></div>
+                            <div class="bg-rose-50 p-5 rounded-lg border border-rose-200 shadow-sm">
+                                <h3 class="text-lg font-bold text-rose-800 mb-1">1단계: 최우선 즉시 조치 (Critical)</h3>
+                                <p class="text-sm text-rose-600 mb-3 font-medium">&#128680; 권한 상승 방지 및 침해 추적 기반 확보</p>
+                                <ul class="space-y-2 text-slate-700">
+                                    <li class="flex items-start"><span class="mr-2 text-rose-500">&#9642;</span> <strong>[2.1] su 실행 권한 차단:</strong> /bin/su 파일 권한을 4750, wheel 그룹 소유로 즉시 제한하여 무분별한 root 전환 방지 (현재 4755, 모든 사용자 허용 상태)</li>
+                                    <li class="flex items-start"><span class="mr-2 text-rose-500">&#9642;</span> <strong>[5.2] authpriv 로그 활성화:</strong> rsyslog에 authpriv.* 규칙을 추가하여 모든 SSH/콘솔 인증 시도를 /var/log/secure에 기록, 침해 사고 추적 가능하게 함</li>
+                                    <li class="flex items-start"><span class="mr-2 text-rose-500">&#9642;</span> <strong>[2.5] 세션 타임아웃 설정:</strong> /etc/profile에 TMOUT=600 지정으로 방치된 관리자 세션 자동 로그아웃 적용</li>
+                                </ul>
+                                <div class="mt-3 text-xs text-rose-500 font-medium">AI 분석: CVSS v3 기준 7.5~8.5 (High) - 즉시 조치 필요</div>
+                            </div>
+                        </div>
+
+                        <!-- Phase 2: High -->
+                        <div class="relative pl-6 md:pl-8">
+                            <div class="absolute w-6 h-6 bg-amber-500 rounded-full -left-[15px] top-1 border-4 border-white"></div>
+                            <div class="bg-amber-50 p-5 rounded-lg border border-amber-200 shadow-sm">
+                                <h3 class="text-lg font-bold text-amber-800 mb-1">2단계: 단기 우선 조치 (High)</h3>
+                                <p class="text-sm text-amber-600 mb-3 font-medium">&#128274; 계정 탈취 사전 방어 및 전역 시스템 감사</p>
+                                <ul class="space-y-2 text-slate-700">
+                                    <li class="flex items-start"><span class="mr-2 text-amber-500">&#9642;</span> <strong>[1.8] 패스워드 최소 길이 상향:</strong> PASS_MIN_LEN=5 에서 8자 이상으로 상향 (무차별 대입 공격 무력화)</li>
+                                    <li class="flex items-start"><span class="mr-2 text-amber-500">&#9642;</span> <strong>[1.9] 패스워드 사용 기한 제한:</strong> PASS_MAX_DAWS=99999(무제한)에서 90일로 단축 (주기적 변경 강제)</li>
+                                    <li class="flex items-start"><span class="mr-2 text-amber-500">&#9642;</span> <strong>[5.1] 중요 로깅 강화:</strong> rsyslog.conf 내 시스템 경고/치명 로그 기록 규칙 보강 (메모리/디스크/커널 이벤트 추적)</li>
+                                </ul>
+                                <div class="mt-3 text-xs text-amber-600 font-medium">AI 분석: CVSS v3 기준 6.0~7.5 (Medium-High) - 1주일 내 조치 권장</div>
+                            </div>
+                        </div>
+
+                        <!-- Phase 3: Medium -->
+                        <div class="relative pl-6 md:pl-8">
+                            <div class="absolute w-6 h-6 bg-blue-500 rounded-full -left-[15px] top-1 border-4 border-white"></div>
+                            <div class="bg-blue-50 p-5 rounded-lg border border-blue-200 shadow-sm">
+                                <h3 class="text-lg font-bold text-blue-800 mb-1">3단계: 상시 정례화 조치 (Medium)</h3>
+                                <p class="text-sm text-blue-600 mb-3 font-medium">&#128295; 불필요 리소스 제거 및 인프라 하드닝 유지</p>
+                                <ul class="space-y-2 text-slate-700">
+                                    <li class="flex items-start"><span class="mr-2 text-blue-500">&#9642;</span> <strong>[1.3] lp 계정 제거:</strong> 프린팅 서비스를 사용하지 않는 WAS/Proxy 서버이므로 불필요한 기본 lp 계정 영구 삭제 (공격 표면 최소화)</li>
+                                    <li class="flex items-start"><span class="mr-2 text-blue-500">&#9642;</span> <strong>[2.3] FTP 접근 경로 차단:</strong> vsftpd 미사용 중지 + ftpusers 설정파일 생성으로 root 등 주요 계정 FTP 접속 원천 차단 (SFTP는 정상 유지)</li>
+                                </ul>
+                                <div class="mt-3 text-xs text-blue-600 font-medium">AI 분석: CVSS v3 기준 4.0~5.5 (Medium) - 1개월 내 조치 권장</div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- 하드닝 체크리스트 -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-8">
+                    <h2 class="text-xl font-bold text-slate-800 mb-2">&#9989; 조치 완료 확인 체크리스트</h2>
+                    <p class="text-slate-600 leading-relaxed mb-4">모든 조치가 완료된 후 재진단 전 최종 확인 사항입니다.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="checklist-final">
+                        <label class="flex items-start gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors">
+                            <input type="checkbox" class="mt-1 w-4 h-4 text-emerald-600 rounded border-slate-300">
+                            <span class="text-sm text-slate-700"><strong>[2.1]</strong> /bin/su 권한 4750, wheel 그룹 제한 적용</span>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors">
+                            <input type="checkbox" class="mt-1 w-4 h-4 text-emerald-600 rounded border-slate-300">
+                            <span class="text-sm text-slate-700"><strong>[5.2]</strong> /var/log/secure에 authpriv 로그 기록 확인</span>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors">
+                            <input type="checkbox" class="mt-1 w-4 h-4 text-emerald-600 rounded border-slate-300">
+                            <span class="text-sm text-slate-700"><strong>[2.5]</strong> TMOUT=600 /etc/profile 적용 확인</span>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors">
+                            <input type="checkbox" class="mt-1 w-4 h-4 text-emerald-600 rounded border-slate-300">
+                            <span class="text-sm text-slate-700"><strong>[1.8]</strong> PASS_MIN_LEN 8 이상 적용 확인</span>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors">
+                            <input type="checkbox" class="mt-1 w-4 h-4 text-emerald-600 rounded border-slate-300">
+                            <span class="text-sm text-slate-700"><strong>[1.9]</strong> PASS_MAX_DAYS 90일 적용 및 기존 계정 변경</span>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors">
+                            <input type="checkbox" class="mt-1 w-4 h-4 text-emerald-600 rounded border-slate-300">
+                            <span class="text-sm text-slate-700"><strong>[5.1]</strong> rsyslog.conf 중요 로깅 규칙 정상 반영 확인</span>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors">
+                            <input type="checkbox" class="mt-1 w-4 h-4 text-emerald-600 rounded border-slate-300">
+                            <span class="text-sm text-slate-700"><strong>[1.3]</strong> lp 계정 삭제 완료</span>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 bg-slate-50 rounded-lg border border-slate-100 cursor-pointer hover:bg-slate-100 transition-colors">
+                            <input type="checkbox" class="mt-1 w-4 h-4 text-emerald-600 rounded border-slate-300">
+                            <span class="text-sm text-slate-700"><strong>[2.3]</strong> vsftpd 중지 + ftpusers 설정 완료</span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ==================== MODAL ==================== -->
+    <div id="vuln-modal" class="modal">
+        <div class="bg-white w-full max-w-3xl rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-slate-800 px-6 py-4 flex justify-between items-center text-white">
+                <h3 id="modal-title" class="text-xl font-bold"></h3>
+                <button onclick="closeModal()" class="text-slate-300 hover:text-white text-2xl font-bold focus:outline-none">&times;</button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-grow">
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold text-rose-700 border-b border-rose-200 pb-2 mb-3">&#9888; 현황 및 위험성 (AI 분석)</h4>
+                    <p id="modal-desc" class="text-slate-700 leading-relaxed whitespace-pre-wrap"></p>
+                </div>
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold text-amber-700 border-b border-amber-200 pb-2 mb-3">&#128220; AI 영향 평가</h4>
+                    <div id="modal-impact" class="text-sm text-slate-600 leading-relaxed bg-amber-50 p-3 rounded-lg border border-amber-100"></div>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-emerald-700 border-b border-emerald-200 pb-2 mb-3">&#128736; 조치 방안 (Bash Script)</h4>
+                    <div id="modal-code" class="code-block text-sm"></div>
+                </div>
+            </div>
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-between items-center">
+                <span id="modal-category" class="text-xs font-medium text-slate-500"></span>
+                <button onclick="closeModal()" class="px-6 py-2 bg-slate-800 hover:bg-slate-700 text-white font-medium rounded shadow focus:outline-none">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chartInstance = null;
+
+        // ===================== VULNERABILITY DATA (from actual scan results) =====================
+        const vulnData = [
+            {
+                id: '1.3',
+                category: 'account',
+                title: '[1.3] 불필요한 계정(lp) 제거 미흡',
+                desc: '현황: 시스템 기본 프린팅 관련 시스템 계정인 lp 계정이 /etc/passwd 파일에 존재합니다. (lp:x:4:7:lp:/var/spool/lpd:/sbin/nologin)\n\n위험성 (AI 분석): 인쇄 업무를 수행하지 않는 WAS/Proxy 환경에서 사용하지 않는 불필요한 기본 계정을 활성 상태로 유지하는 것은 공격자에게 불필요한 침투 경로 및 권한 승격의 교두보를 제공할 수 있습니다. 비록 nologin 쉘이 설정되어 있더라도, 시스템 계정은 공격 표면을 증가시키는 요소입니다.',
+                impact: 'CVSS v3: 4.0 (Medium) - 공격复杂度: 낮음 / 권한 필요: 없음 / 영향: 제한적\n\nAI 권고: 사용하지 않는 기본 시스템 계정은 즉시 제거하여 잠재적 침투 경로를 원천 차단하세요.',
+                code: '# lp 계정 삭제 (프린팅 미사용 서버)\nuserdel lp\n\n# 삭제 확인\ncat /etc/passwd | grep lp\n\n# (참고) 불필요한 계정 일괄 정리 스크립트\nfor user in lp uucp nuucp; do\n    if id \"$user\" &>/dev/null; then\n        userdel \"$user\"\n        echo "Deleted unused account: $user"\n    fi\ndone'
+            },
+            {
+                id: '1.8',
+                category: 'account',
+                title: '[1.8] 최소 패스워드 길이 미흡 (5자)',
+                desc: '현황: /etc/login.defs 설정 내 최소 패스워드 길이가 5로 설정되어 있습니다. (PASS_MIN_LEN = 5)\n\n위험성 (AI 분석): 암호 길이가 5자 이하인 경우, GPU 기반 무차별 대입 공격(brute-force) 및 레인보우 테이블을 통한 사전 공격(precomputed dictionary attack)으로 단시간(수 분~수 시간) 내에 패스워드가 크랙되어 시스템 계정이 탈취될 수 있습니다. KISA 기준 8자 이상, ISMS-P 9자 이상을 권장합니다.',
+                impact: 'CVSS v3: 7.0 (High) - 공격复杂度: 낮음 / 권한 필요: 없음 / 영향: 계정 탈취 → 전파 가능\n\nAI 권고: 최소 8자, 바람직하게는 10자+혼합(영문+숫자+특수문자) 정책 적용을 권장합니다.',
+                code: '# /etc/login.defs 수정 (최소 길이 8자 이상 적용)\nsed -i \'s/PASS_MIN_LEN[[:space:]]*5/PASS_MIN_LEN     8/g\' /etc/login.defs\n\n# 또는 10자로 더 강력하게 설정\n# sed -i \'s/PASS_MIN_LEN[[:space:]]*5/PASS_MIN_LEN     10/g\' /etc/login.defs\n\n# 적용 확인\ngrep PASS_MIN_LEN /etc/login.defs\n\n# (참고) PAM pwquality 정책 추가 (CentOS 7+)\n# yum install -y libpwquality\n# sed -i \'s/# minlen = 9/minlen = 10/\' /etc/security/pwquality.conf\n# sed -i \'s/# minclass = 3/minclass = 3/\' /etc/security/pwquality.conf'
+            },
+            {
+                id: '1.9',
+                category: 'account',
+                title: '[1.9] 패스워드 최대 사용 기한 무제한 (99999일)',
+                desc: '현황: 패스워드 만료 기간이 99999일(약 274년)로 설정되어 있어 사실상 패스워드 변경이 강제되지 않습니다. (PASS_MAX_DAYS = 99999)\n\n위험성 (AI 분석): 패스워드 변경 주기 설정이 사실상 부재하여, 유출된 관리자 패스워드가 장기간 사용될 수 있습니다. 내부자 정보 유출, 피싱, 키로깅 등으로 패스워드가 노출되어도 피해 사실을 인지할 방법이 없으며, 공격자는 장기간 접근 권한을 유지할 수 있습니다.',
+                impact: 'CVSS v3: 7.5 (High) - 공격复杂度: 낮음 / 권한 필요: 없음 / 영향: 장기적 권한 유출\n\nAI 권고: 90일 이내 주기적 변경 정책을 수립하고, 기존 사용자 계정에도 즉시 적용하세요.',
+                code: '# 1. 신규 계정 적용을 위한 /etc/login.defs 수정\nsed -i \'s/PASS_MAX_DAYS[[:space:]]*99999/PASS_MAX_DAYS    90/g\' /etc/login.defs\n\n# 2. 기존 사용자 계정의 최대 암호 유효기간 직접 변경\nchage -M 90 root\nchage -M 90 themoin\n\n# 3. 모든 사용자 계정 일괄 적용\nfor user in $(awk -F: \'$3 >= 1000 {print $1}\' /etc/passwd); do\n    chage -M 90 \"$user\"\ndone\n\n# 4. 패스워드 정책 확인\ngrep PASS_MAX_DAYS /etc/login.defs\nchage -l root | grep Maximum'
+            },
+            {
+                id: '2.1',
+                category: 'access',
+                title: '[2.1] /bin/su 명령어 권한 통제 누락',
+                desc: '현황: 일반 사용자가 root 계정으로 권한 전환 시 사용하는 /bin/su 파일의 권한 설정에 통제 장치가 없습니다. (권한: -rwsr-xr-x, 소유: root root)\n\n위험성 (AI 분석): 웹 서버 프로세스나 컨테이너를 탈취하여 쉘 권한을 획득한 공격자가 su 명령어를 통해 무차별적으로 root 패스워드 크랙을 시도할 수 있습니다. 모든 사용자가 su 실행 가능한 상태는 내부 권한 상승의 가장 기본적이고 심각한 취약점입니다.',
+                impact: 'CVSS v3: 8.5 (High) - 공격复杂度: 낮음 / 권한 필요: 일반 사용자 계정 / 영향: 전체 시스템 장악\n\nAI 권고: 즉시 wheel 그룹으로 su 사용을 제한하세요. CentOS 7 기본 정책입니다.',
+                code: '# 1. su 명령어 그룹 소유권 wheel로 변경 및 권한 4750 설정\nchown root:wheel /bin/su\nchmod 4750 /bin/su\n\n# 2. PAM 설정에 wheel 그룹 제한 추가\nif ! grep -q "pam_wheel.so use_uid" /etc/pam.d/su 2>/dev/null; then\n    echo "auth            required        pam_wheel.so use_uid" >> /etc/pam.d/su\nfi\n\n# 3. wheel 그룹에 관리자 계정 추가 (themoin)\nusermod -aG wheel themoin\n\n# 4. 적용 확인\nls -al /bin/su\ngrep pam_wheel /etc/pam.d/su\ngroups themoin'
+            },
+            {
+                id: '2.3',
+                category: 'access',
+                title: '[2.3] FTP 제어 파일(ftpusers) 미비',
+                desc: '현황: FTP 접속 금지 계정 리스트인 /etc/vsftpd/ftpusers 파일이 존재하지 않으며, SFTP 서버(/usr/libexec/openssh/sftp-server)가 구동 중입니다.\n\n위험성 (AI 분석): FTP 데몬(vsftpd)이 현재 비활성화 상태이나 관련 설정 파일이 전혀 존재하지 않아 추후 FTP 서비스 활성화 시 root 등 주요 관리자 계정이 제어 필터링 없이 외부 FTP 접속에 노출될 수 있습니다. SFTP는 SSH 기반으로 FTP와 별개이므로 ftpusers 설정은 vsftpd 대비 목적입니다.',
+                impact: 'CVSS v3: 5.5 (Medium) - 공격复杂度: 중간 / 권한 필요: 없음 / 영향: 설정 미비로 인한 잠재적 위험\n\nAI 권고: 사용하지 않는 vsftpd는 완전 중지+비활성화하고, ftpusers 파일을 사전 생성해두세요.',
+                code: '# 1. vsftpd 데몬 정지 및 부팅 시 자동 실행 방지\nsystemctl stop vsftpd 2>/dev/null\nsystemctl disable vsftpd 2>/dev/null\n\n# 2. ftpusers 설정 파일 생성 및 주요 시스템 계정 차단\nmkdir -p /etc/vsftpd\ncat << \'EOF\' > /etc/vsftpd/ftpusers\nroot\nbin\ndaemon\nadm\nlp\nsync\nshutdown\nhalt\nmail\noperator\ngames\nnobody\nthemoin\nEOF\n\n# 3. 설정 확인\ncat /etc/vsftpd/ftpusers\n\n# 4. (참고) SFTP만 필요한 경우 SSH 설정 확인\ngrep Subsystem /etc/ssh/sshd_config'
+            },
+            {
+                id: '2.5',
+                category: 'access',
+                title: '[2.5] 세션 타임아웃(TMOUT) 미지정',
+                desc: '현황: 사용자 셸 환경 설정(/etc/profile)에 세션 자동 만료(타임아웃) 정책이 설정되어 있지 않습니다. (Content Does not exist)\n\n위험성 (AI 분석): 원격 관리자(SSH)가 업무 도중 연결을 끊지 않고 자리를 비울 때, 제3자가 해당 유효 세션 단말을 조작하여 백도어 설치, 데이터 유출, 시스템 설정 변조 등의 보안 사고를 유발할 수 있습니다. 금융권 연동 서버의 경우 규정상 필수 설정 사항입니다.',
+                impact: 'CVSS v3: 7.8 (High) - 공격复杂度: 중간 / 권한 필요: 물리적/네트워크 접근 / 영향: 세션 하이재킹 -> 전파 가능\n\nAI 권고: 600초(10분) 이하의 타임아웃 정책을 즉시 적용하세요.',
+                code: '# /etc/profile 최하단에 TMOUT 변수 추가\ncat << \'EOF\' >> /etc/profile\n\n# --- Session Auto Logout Configuration ---\nTMOUT=600\nexport TMOUT\nreadonly TMOUT\nEOF\n\n# 즉시 적용\nsource /etc/profile\n\n# 모든 사용자에게 적용을 위해 /etc/bashrc에도 추가 (선택)\nif ! grep -q "TMOUT=600" /etc/bashrc 2>/dev/null; then\n    echo \'TMOUT=600; export TMOUT\' >> /etc/bashrc\nfi\n\n# 적용 확인\ngrep TMOUT /etc/profile\necho $TMOUT'
+            },
+            {
+                id: '5.1',
+                category: 'log',
+                title: '[5.1] 시스템 중요 로그 설정 미흡',
+                desc: '현황: /etc/rsyslog.conf 설정 내 시스템 전반의 경고(warning), 치명(emerg), 알림(notice) 등에 대한 체계적인 로그 분할 기록 규칙이 일부 누락되었습니다. 현재 messages 로그만 info 레벨로 기록 중입니다.\n\n위험성 (AI 분석): 시스템 결함(Hardware Error, Disk Failure), 외부 침투 흔적(Invalid Login, Policy Violation), 자원 고갈 상태(OOM, Disk Full) 발생 시 가시성 있는 로그 분석이 불가능하여 침해 인지 시점이 심각하게 지연될 수 있습니다. 법적 감사 증적 요구사항에도 부적합합니다.',
+                impact: 'CVSS v3: 6.5 (Medium-High) - 공격复杂度: 중간 / 권한 필요: 없음 / 영향: 침해 탐지 불가\n\nAI 권고: rsyslog.conf 표준 로깅 규칙을 보강하고 서비스를 재시작하세요.',
+                code: '# /etc/rsyslog.conf 로깅 규칙 구성 보강\ncat << \'EOF\' >> /etc/rsyslog.conf\n\n# ---- Added for Major Log Integrity ----\n*.info;mail.none;authpriv.none;cron.none                /var/log/messages\n*.emerg                                                 :omusrmsg:*\nuucp,news.crit                                          /var/log/spooler\nlocal7.*                                                /var/log/boot.log\nEOF\n\n# rsyslog 서비스 재시작\nsystemctl restart rsyslog\n\n# 로그 정상 기록 확인\nlogger -p user.info "Security Audit: rsyslog configuration verified."\ntail -n 5 /var/log/messages\n\n# (참고) 로그 회전 정책 확인\nls -la /etc/logrotate.d/'
+            },
+            {
+                id: '5.2',
+                category: 'log',
+                title: '[5.2] 인증 로그(authpriv) 기록 누락',
+                desc: '현황: 사용자의 로그인 성공/실패, 권한 획득(su/sudo), 인증 수단 작동을 기록하는 authpriv 보안 로그(authpriv.*)가 rsyslog.conf에 설정되어 있지 않습니다. (/var/log/secure 파일 생성 안 됨)\n\n위험성 (AI 분석): 비인가 사용자의 무단 로그온 시도(SSH Brute-force), 권한 상승(su/sudo) 시도, 외부 공격 패킷에 의한 무차별 대입 흔적을 사후 추적할 수 있는 법적 감사 로그 증적이 존재하지 않습니다. ISMS-P 인증 대비 필수 항목이며, 침해 사고 발생 시 법적 책임 소재 규명이 불가능해집니다.',
+                impact: 'CVSS v3: 7.8 (High) - 공격复杂度: 낮음 / 권한 필요: 없음 / 영향: 침해 추적 완전 불가\n\nAI 권고: authpriv.* 로그를 /var/log/secure에 즉시 설정하세요. 운영 중인 시스템에서도 무중단 적용 가능합니다.',
+                code: '# 1. rsyslog 설정 파일에 authpriv 규칙 추가\nif ! grep -q "authpriv" /etc/rsyslog.conf; then\n    echo "authpriv.*                                                    /var/log/secure" >> /etc/rsyslog.conf\nfi\n\n# 2. 서비스 재시작\nsystemctl restart rsyslog\n\n# 3. 로그 생성 테스트\nlogger -p authpriv.info "Security Audit: authpriv log test from diagnostic script."\n\n# 4. 로그 파일 생성 및 기록 확인\ntail -n 3 /var/log/secure\nls -la /var/log/secure\n\n# 5. logrotate 설정 확인 (secure 파일 회전 정책)\nif [ ! -f /etc/logrotate.d/secure ]; then\n    cat << \'EOF\' > /etc/logrotate.d/secure\n/var/log/secure {\n    daily\n    rotate 90\n    compress\n    delaycompress\n    missingok\n    notifempty\n    create 0600 root root\n}\nEOF\nfi'
+            }
+        ];
+
+        // ===================== FUNCTIONS =====================
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-800', 'text-white');
+                btn.classList.add('bg-transparent', 'text-blue-200');
+            });
+            
+            document.getElementById(tabId).classList.add('active');
+            
+            const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+            activeBtn.classList.remove('bg-transparent', 'text-blue-200');
+            activeBtn.classList.add('bg-blue-800', 'text-white');
+
+            if (tabId === 'overview' && !chartInstance) {
+                initChart();
+            }
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('summaryChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['양호 (Good)', '취약 (Bad)', '해당없음 (N/A)'],
+                    datasets: [{
+                        data: [19, 8, 3],
+                        backgroundColor: ['#10b981', '#e11d48', '#94a3b8'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { padding: 20, font: { family: "'Segoe UI', sans-serif" } } },
+                        tooltip: { 
+                            callbacks: {
+                                label: function(context) {
+                                    const total = 30;
+                                    const value = context.parsed;
+                                    const percent = Math.round((value / total) * 100) + '%';
+                                    return ` ${context.label}: ${value}건 (${percent})`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderVulnGrid(filter) {
+            const grid = document.getElementById('vuln-grid');
+            grid.innerHTML = '';
+            
+            const filteredData = filter === 'all' ? vulnData : vulnData.filter(v => v.category === filter);
+            
+            if (filteredData.length === 0) {
+                grid.innerHTML = '<div class="col-span-full p-8 text-center text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-200">해당 카테고리의 취약점이 없습니다.</div>';
+                return;
+            }
+            
+            filteredData.forEach(vuln => {
+                const card = document.createElement('div');
+                card.className = 'vuln-card bg-slate-50 border border-slate-200 p-5 rounded-lg shadow-sm hover:shadow-md cursor-pointer border-l-4 border-l-rose-500 flex flex-col justify-between h-full';
+                card.onclick = () => openModal(vuln.id);
+                
+                let catBadge = '';
+                if(vuln.category === 'account') catBadge = '<span class="px-2 py-1 bg-indigo-100 text-indigo-800 text-xs rounded font-bold mb-2 inline-block">계정 관리</span>';
+                if(vuln.category === 'access') catBadge = '<span class="px-2 py-1 bg-amber-100 text-amber-800 text-xs rounded font-bold mb-2 inline-block">접근 제어</span>';
+                if(vuln.category === 'log') catBadge = '<span class="px-2 py-1 bg-emerald-100 text-emerald-800 text-xs rounded font-bold mb-2 inline-block">감사/로그</span>';
+
+                card.innerHTML = `
+                    <div>
+                        ${catBadge}
+                        <h3 class="font-bold text-slate-800 mb-2">${vuln.title}</h3>
+                        <p class="text-sm text-slate-500 line-clamp-3 mb-4">${vuln.desc.split('\n')[0]}</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-blue-600 text-sm font-semibold group-hover:underline">AI 분석 및 조치 방법 보기 &rarr;</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterVulns(category) {
+            document.querySelectorAll('#filter-buttons button').forEach(btn => {
+                btn.className = 'px-3 py-1 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-full text-sm font-medium';
+            });
+            
+            let activeIdx = 0;
+            if (category === 'all') activeIdx = 0;
+            else if (category === 'account') activeIdx = 1;
+            else if (category === 'access') activeIdx = 2;
+            else if (category === 'log') activeIdx = 3;
+            
+            document.querySelectorAll('#filter-buttons button')[activeIdx].className = 'px-3 py-1 bg-slate-800 text-white rounded-full text-sm font-medium';
+            
+            renderVulnGrid(category);
+        }
+
+        function openModal(id) {
+            const vuln = vulnData.find(v => v.id === id);
+            if (vuln) {
+                document.getElementById('modal-title').textContent = vuln.title;
+                document.getElementById('modal-desc').textContent = vuln.desc;
+                document.getElementById('modal-impact').textContent = vuln.impact;
+                document.getElementById('modal-code').textContent = vuln.code;
+                
+                let catLabel = '';
+                if (vuln.category === 'account') catLabel = '계정 관리';
+                else if (vuln.category === 'access') catLabel = '서비스 접근 제어';
+                else if (vuln.category === 'log') catLabel = '감사 및 로그';
+                document.getElementById('modal-category').textContent = '카테고리: ' + catLabel + ' | 항목: ' + vuln.id;
+                
+                document.getElementById('vuln-modal').classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('vuln-modal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // 모달 배경 클릭 시 닫기
+        document.getElementById('vuln-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // ESC 키로 모달 닫기
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            renderVulnGrid('all');
+        });
+    </script>
+</body>
+</html>
