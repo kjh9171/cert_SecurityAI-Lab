@@ -166,8 +166,17 @@ export default function AdminScansPage() {
     if (!confirm('정말 이 진단 기록을 삭제하시겠습니까?')) return;
     try {
       const res = await fetch(`/api/admin?scanId=${scanId}`, { method: 'DELETE' });
-      if (res.ok) loadData();
-    } catch {}
+      if (res.ok) {
+        loadData();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        console.error('[Scan Delete Error]', res.status, data.message || '');
+        alert(data.message || '삭제 중 오류가 발생했습니다.');
+      }
+    } catch (err) {
+      console.error('[Scan Delete Network Error]', err);
+      alert('네트워크 오류로 삭제에 실패했습니다.');
+    }
   };
 
   const handleBulkDeleteScans = async () => {

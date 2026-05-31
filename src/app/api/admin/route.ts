@@ -828,6 +828,9 @@ export async function DELETE(req: Request) {
   }
 
   if (scanId) {
+    // Cascade delete related records first to avoid FK constraint issues
+    await prisma.serverCVEFinding.deleteMany({ where: { scanUploadId: scanId } });
+    await prisma.vulnerability.deleteMany({ where: { scanUploadId: scanId } });
     await prisma.scanUpload.delete({ where: { id: scanId } });
     return NextResponse.json({ success: true });
   }
@@ -854,7 +857,8 @@ export async function DELETE(req: Request) {
 
   return NextResponse.json({ message: '삭제 대상 필요' }, { status: 400 });
   } catch (error) {
-    console.error('Admin DELETE error:', error);
-    return NextResponse.json({ message: '삭제 중 오류가 발생했습니다.' }, { status: 500 });
+    const errMsg = error instanceof Error ? error.message : 'Unknown error';
+    console.error('[Admin DELETE Error]', errMsg, error);
+    return NextResponse.json({ message: `삭제 중 오류가 발생했습니다: ${errMsg}` }, { status: 500 });
   }
 }

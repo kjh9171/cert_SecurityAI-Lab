@@ -170,7 +170,8 @@ function parseTxtResult(fileContent: string): AIAnalysisResult | null {
         totalChecks++;
       }
 
-      currentCheckId = checklistMatch[1];
+      // Strip trailing dots from checklist ID: "1.1." -> "1.1", "1.10." -> "1.10"
+      currentCheckId = checklistMatch[1].replace(/\.+$/, '');
       currentCheckName = '';
       currentResult = '';
       currentStandard = '';
@@ -214,7 +215,18 @@ function parseTxtResult(fileContent: string): AIAnalysisResult | null {
     if (inCheckSection) {
       if (line.startsWith('[') && line.endsWith(']')) {
         currentEvidence += line + '\n';
-      } else if (line && !line.startsWith('===') && !line.startsWith('---') && !line.startsWith('::')) {
+      } else if (line.startsWith('::')) {
+        // CentOS Checklist format: :: 기준 - <description>
+        // Use this as the standard/description for the check item
+        const stdMatch = line.match(/::\s*기준\s*[-:]\s*(.+)/i);
+        if (stdMatch) {
+          currentStandard = stdMatch[1].trim();
+        }
+        if (!currentCheckName && currentCheckId) {
+          currentCheckName = line.replace(/^::\s*기준\s*[-:]\s*/i, '').trim();
+        }
+        currentEvidence += line + '\n';
+      } else if (line && !line.startsWith('===') && !line.startsWith('---')) {
         if (!currentCheckName && currentCheckId) {
           currentCheckName = line;
         } else if (currentCheckName) {
@@ -278,13 +290,25 @@ function processCheckResult(
 ): void {
   if (result === 'BAD' || result === 'FAIL') {
     let severity: 'critical' | 'high' | 'medium' | 'low' = 'medium';
-    const idNum = parseFloat(checkId);
+    // Parse major.minor version properly (avoid parseFloat truncation: "1.10" -> 1.1)
+    const parts = checkId.replace(/\.+$/, '').split('.');
+    const major = parseInt(parts[0], 10);
+    const minor = parts[1] ? parseInt(parts[1], 10) : 0;
     
-    if (idNum <= 1.10 || (idNum >= 2.1 && idNum <= 2.5)) {
+    if (major === 1) {
+      // 계정관리 섹션 (1.1 ~ 1.10)
       severity = 'high';
-    } else if (idNum >= 3.1 && idNum <= 4.4) {
+    } else if (major === 2 && minor >= 1 && minor <= 5) {
+      // 서비스 관리 - su, telnet, ftp, 세션타임아웃
+      severity = 'high';
+    } else if (major === 2 && minor >= 6) {
+      // 서비스 관리 - r-commands, NFS
       severity = 'medium';
-    } else if (idNum >= 5.1) {
+    } else if (major === 3 || major === 4) {
+      // 파일/디렉토리 관리, 서비스 관리
+      severity = 'medium';
+    } else if (major >= 5) {
+      // 로그 관리
       severity = 'low';
     }
 
