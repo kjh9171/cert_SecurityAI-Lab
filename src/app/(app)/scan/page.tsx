@@ -157,6 +157,26 @@ export default function Scan() {
   const [clLastSaved, setClLastSaved] = useState<number>(0);
   
   // ============================================================
+  // 통합 보고서 연동 상태 (점검 항목별 결과)
+  // AI 분석 완료 후 unified report에서 추출한 항목별 점검 결과
+  // ============================================================
+  const [checkItemResults, setCheckItemResults] = useState<Array<{
+    code: string;
+    category: string;
+    checkName: string;
+    severity: string;
+    result: string;
+    score: number;
+    maxScore: number;
+  }> | null>(null);
+  const [ismsMappingResults, setIsmsMappingResults] = useState<Array<{
+    controlId: string;
+    domain: string;
+    title: string;
+    result: string;
+  }> | null>(null);
+  
+  // ============================================================
   // 자산 유형별 점검 항목 상태 (DB 기반)
   // 사용자가 선택한 자산 유형에 따라 API에서 점검 항목을 동적으로 로드합니다.
   // ============================================================
@@ -217,6 +237,68 @@ export default function Scan() {
     }, 100);
     return () => clearInterval(timer);
   }, [analyzing]);
+
+  // ============================================================
+  // 분석 완료(Step 4) 시 보안 점검 항목 자동 연동
+  // 진단 결과(findings) → ScriptCheckItem 매핑 → 통합 보고서 조회
+  // ============================================================
+  useEffect(() => {
+    if (step === 4 && selectedScan && selectedAsset) {
+      // 1. 진단 결과를 보안 점검 항목에 자동 매핑
+      fetch('/api/checklist/auto-populate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          scanUploadId: selectedScan.id,
+          assetType: selectedAsset.type,
+        }),
+      }).then(res => res.json()).then(data => {
+        if (data.success && data.items.length > 0) {
+          setAutoPopulateMessage(data.message || `${data.mappingStats.matched}개 항목 매핑됨`);
+          // 2. 매핑된 항목을 체크리스트 DB items에 저장
+          setChecklistDbItems(data.items);
+          setChecklistAssetType(selectedAsset.type);
+          // 3. 매핑된 결과를 Evaluation 테이블에 저장
+          const evaluationItems = data.items.flatMap((cat: any) =>
+            cat.items
+              .filter((i: any) => i.result !== undefined && i.result !== null)
+              .map((i: any) => ({ itemId: i.id, result: i.result }))
+          );
+          if (evaluationItems.length > 0) {
+            fetch('/api/checklist/save-evaluations', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ assetType: selectedAsset.type, items: evaluationItems }),
+            }).catch(() => {});
+          }
+          // 4. 통합 보고서에서 checkResults 추출
+          const allItems = data.items.flatMap((cat: any) => cat.items);
+          const results = allItems.map((item: any) => ({
+            code: String(item.order),
+            category: item.category,
+            checkName: item.checkName,
+            severity: item.severity,
+            result: item.result === 'PASS' ? '양호' : item.result === 'FAIL' ? '취약' : 'N/A',
+            score: item.result === 'PASS' ? 1 : 0,
+            maxScore: 1,
+          }));
+          setCheckItemResults(results);
+          setClLastSaved(Date.now());
+        }
+      }).catch(() => {});
+      // 5. 통합 보고서 조회 (ISMS-P 매핑 정보)
+      fetch(`/api/reports?includeDetails=true&limit=5`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.reports && data.reports.length > 0) {
+            const latest = data.reports[0];
+            if (latest.parsedContent?.ismsMappings) {
+              setIsmsMappingResults(latest.parsedContent.ismsMappings);
+            }
+          }
+        }).catch(() => {});
+    }
+  }, [step, selectedScan?.id]);
 
   // ============================================================
   // 자산 선택 시 스크립트 메타데이터 자동 로드
@@ -1716,7 +1798,11 @@ const handleScanReport = async (scan: ScanResult) => {
         </Card>
       )}
 
-      {/* Step 4: Report */}
+      {/* ============================================================
+           Step 4: Report (AI 분석 완료 + 보안 점검 항목 연동)
+           분석 결과를 ScriptCheckItem + VulnISMSMapping과 자동 매핑하여
+           점검 항목별 결과를 표시하고 통합 보고서를 생성합니다.
+           ============================================================ */}
       {step === 4 && selectedScan && (
         <div className="space-y-4">
           <Card className="text-center py-8">
@@ -1792,12 +1878,120 @@ const handleScanReport = async (scan: ScanResult) => {
                 {autoPopulateMessage}
               </div>
             )}
+            {checkItemResults && checkItemResults.length > 0 && (
+              <div className="mt-3 text-xs text-green-400 bg-green-900/20 border border-green-900/50 rounded-lg p-3">
+                ✅ {checkItemResults.filter(r => r.result === '양호').length}개 항목 양호, {checkItemResults.filter(r => r.result === '취약').length}개 항목 취약 —
+                <Link href="/reports" className="text-brand-accent hover:underline ml-1">통합 보고서 확인</Link>
+              </div>
+            )}
             {reportGenerated && (
               <div className="mt-3 text-xs text-green-400 bg-green-900/20 border border-green-900/50 rounded-lg p-3">
                 ✅ 보고서가 생성되었습니다. <Link href="/reports" className="text-brand-accent hover:underline">보고서 페이지에서 확인하세요.</Link>
               </div>
             )}
           </Card>
+
+          {/* 점검 항목별 결과 테이블 */}
+          {checkItemResults && checkItemResults.length > 0 && (
+            <Card>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
+                  <span>📋 점검 항목별 결과</span>
+                  <span className="text-[10px] bg-slate-700 text-text-secondary px-2 py-0.5 rounded-full">
+                    {checkItemResults.length}개 항목
+                  </span>
+                </h3>
+                <button
+                  onClick={() => setActiveTab('security_checklist')}
+                  className="text-xs text-brand-accent hover:underline"
+                >
+                  상세 보기 →
+                </button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="bg-slate-800/60 text-text-secondary">
+                      <th className="px-3 py-2 text-left">카테고리</th>
+                      <th className="px-3 py-2 text-left">점검 항목</th>
+                      <th className="px-3 py-2 text-center">중요도</th>
+                      <th className="px-3 py-2 text-center">결과</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-700/50">
+                    {checkItemResults.slice(0, 15).map((item, idx) => (
+                      <tr key={idx} className="hover:bg-slate-700/30">
+                        <td className="px-3 py-2 text-[10px] text-slate-400">{item.category}</td>
+                        <td className="px-3 py-2 font-medium text-text-primary">{item.checkName}</td>
+                        <td className="px-3 py-2 text-center">
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded ${
+                            item.severity === 'critical' || item.severity === 'high' ? 'bg-red-900/30 text-red-300' :
+                            item.severity === 'medium' ? 'bg-amber-900/30 text-amber-300' : 'bg-blue-900/30 text-blue-300'
+                          }`}>
+                            {item.severity === 'critical' || item.severity === 'high' ? '상' : item.severity === 'medium' ? '중' : '하'}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 text-center">
+                          <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${
+                            item.result === '양호' ? 'bg-green-900/30 text-green-400' :
+                            item.result === '취약' ? 'bg-red-900/30 text-red-400' :
+                            'bg-slate-700/50 text-slate-400'
+                          }`}>
+                            {item.result}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                {checkItemResults.length > 15 && (
+                  <div className="text-center py-2 text-[10px] text-text-secondary">
+                    ... 외 {checkItemResults.length - 15}개 항목
+                  </div>
+                )}
+              </div>
+            </Card>
+          )}
+
+          {/* ISMS-P 통제항목 매핑 요약 */}
+          {ismsMappingResults && ismsMappingResults.length > 0 && (
+            <Card>
+              <h3 className="text-sm font-bold text-text-primary mb-3 flex items-center gap-2">
+                <span>🔗 ISMS-P 통제항목 매핑</span>
+                <span className="text-[10px] bg-slate-700 text-text-secondary px-2 py-0.5 rounded-full">
+                  {ismsMappingResults.length}개 항목
+                </span>
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="bg-slate-800/60 text-text-secondary">
+                      <th className="px-3 py-2 text-left">통제코드</th>
+                      <th className="px-3 py-2 text-left">도메인</th>
+                      <th className="px-3 py-2 text-left">통제항목</th>
+                      <th className="px-3 py-2 text-center">결과</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-700/50">
+                    {ismsMappingResults.slice(0, 10).map((m, idx) => (
+                      <tr key={idx} className="hover:bg-slate-700/30">
+                        <td className="px-3 py-2 font-mono text-[10px] text-brand-accent">{m.controlId}</td>
+                        <td className="px-3 py-2 text-[10px] text-slate-400">{m.domain}</td>
+                        <td className="px-3 py-2 font-medium text-text-primary">{m.title}</td>
+                        <td className="px-3 py-2 text-center">
+                          <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${
+                            m.result === '양호' ? 'bg-green-900/30 text-green-400' :
+                            m.result === '취약' ? 'bg-red-900/30 text-red-400' :
+                            'bg-slate-700/50 text-slate-400'
+                          }`}>{m.result}</span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          )}
 
           {selectedScan.findings && (selectedScan.findings as Array<Record<string, unknown>>).length > 0 && (
             <Card>

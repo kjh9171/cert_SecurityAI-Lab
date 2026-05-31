@@ -37,6 +37,7 @@ export async function GET(req: Request) {
   const assetId = searchParams.get('assetId');
   const id = searchParams.get('id');
   const includeDetails = searchParams.get('includeDetails') === 'true';
+  const limitParam = searchParams.get('limit');
 
   // ============================================================
   // 특정 보고서 상세 조회
@@ -73,10 +74,12 @@ export async function GET(req: Request) {
   const where: Record<string, unknown> = { userId: session.user.id };
   if (assetId) where.assetId = assetId;
 
+  const take = limitParam ? parseInt(limitParam, 10) : undefined;
   const reports = await prisma.report.findMany({
     where,
     include: { asset: { select: { name: true, type: true, address: true } } },
     orderBy: { createdAt: 'desc' },
+    ...(take && take > 0 ? { take } : {}),
   });
 
   // includeDetails=true 시 content 파싱하여 각 보고서에 포함

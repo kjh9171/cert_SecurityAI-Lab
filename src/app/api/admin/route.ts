@@ -854,18 +854,19 @@ export async function DELETE(req: Request) {
   }
 
   if (scanId) {
-    // Cascade delete related records first to avoid FK constraint issues
+    // Cascade: CVE findings → Vulnerabilities → Reports → ScanUpload
     await prisma.serverCVEFinding.deleteMany({ where: { scanUploadId: scanId } });
     await prisma.vulnerability.deleteMany({ where: { scanUploadId: scanId } });
-    const linkedReports = await prisma.report.findMany({
-      where: { content: { contains: scanId } },
-      select: { id: true },
+    // Find & delete reports referencing this scan upload (via content JSON or assetId relation)
+    const scanUploadRec = await prisma.scanUpload.findUnique({ where: { id: scanId }, select: { assetId: true } });
+    await prisma.report.deleteMany({
+      where: {
+        OR: [
+          { content: { contains: scanId } },
+          ...(scanUploadRec?.assetId ? [{ assetId: scanUploadRec.assetId }] : []),
+        ],
+      },
     });
-    if (linkedReports.length > 0) {
-      await prisma.report.deleteMany({
-        where: { id: { in: linkedReports.map(r => r.id) } },
-      });
-    }
     await prisma.scanUpload.delete({ where: { id: scanId } });
     return NextResponse.json({ success: true });
   }
@@ -886,6 +887,31 @@ export async function DELETE(req: Request) {
   }
 
   if (assetId) {
+    // Cascade delete: Diagnostics (and their evaluations) → ScanUploads → Reports → Asset
+    // 1. Delete reports linked to this asset
+    await prisma.report.deleteMany({ where: { assetId } });
+    // 2. Delete scan uploads linked to this asset (& cascade vulnerabilities, CVE findings)
+    const scanUploads = await prisma.scanUpload.findMany({ where: { assetId }, select: { id: true } });
+    const scanUploadIds = scanUploads.map(s => s.id);
+    if (scanUploadIds.length > 0) {
+      await prisma.serverCVEFinding.deleteMany({ where: { scanUploadId: { in: scanUploadIds } } });
+      await prisma.vulnerability.deleteMany({ where: { scanUploadId: { in: scanUploadIds } } });
+      // Also delete any reports referencing these scan uploads
+      for (const sid of scanUploadIds) {
+        await prisma.report.deleteMany({ where: { content: { contains: sid } } });
+      }
+      await prisma.scanUpload.deleteMany({ where: { id: { in: scanUploadIds } } });
+    }
+    // 3. Delete diagnostics linked to this asset (& cascade evaluations)
+    const diagnostics = await prisma.diagnostic.findMany({ where: { assetId }, select: { id: true } });
+    const diagnosticIds = diagnostics.map(d => d.id);
+    if (diagnosticIds.length > 0) {
+      await prisma.evaluation.deleteMany({ where: { diagnosticId: { in: diagnosticIds } } });
+      await prisma.diagnostic.deleteMany({ where: { id: { in: diagnosticIds } } });
+    }
+    // 4. Delete scan scripts linked to this asset
+    await prisma.scanScript.deleteMany({ where: { assetId } });
+    // 5. Finally delete the asset
     await prisma.asset.delete({ where: { id: assetId } });
     return NextResponse.json({ success: true });
   }

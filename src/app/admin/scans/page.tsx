@@ -23,6 +23,13 @@ interface ScanRecord {
   asset: { name: string; type: string } | null;
 }
 
+interface ReportRecord {
+  id: string; title: string; type: string; status: string; version: string;
+  createdAt: string;
+  user: { name: string | null; email: string | null };
+  asset: { name: string; type: string } | null;
+}
+
 // ============================================================
 // Constants
 // ============================================================
@@ -45,9 +52,10 @@ const SCAN_STATUS_STYLES: Record<string, { label: string; color: string }> = {
 // Main Component
 // ============================================================
 export default function AdminScansPage() {
-  const [activeTab, setActiveTab] = useState<'assets' | 'scans'>('assets');
+  const [activeTab, setActiveTab] = useState<'assets' | 'scans' | 'reports'>('assets');
   const [assets, setAssets] = useState<AssetRecord[]>([]);
   const [scans, setScans] = useState<ScanRecord[]>([]);
+  const [reports, setReports] = useState<ReportRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   
@@ -76,7 +84,7 @@ export default function AdminScansPage() {
           const data = await res.json();
           setAssets(data.assets || []);
         }
-      } else {
+      } else if (activeTab === 'scans') {
         const [scansRes, statsRes] = await Promise.all([
           fetch('/api/admin?tab=scans'),
           fetch('/api/admin?tab=scan-stats'),
@@ -89,6 +97,12 @@ export default function AdminScansPage() {
         if (statsRes.ok) {
           const data = await statsRes.json();
           setScanStats(data.scanStats);
+        }
+      } else if (activeTab === 'reports') {
+        const res = await fetch('/api/admin?tab=reports');
+        if (res.ok) {
+          const data = await res.json();
+          setReports(data.reports || []);
         }
       }
     } catch (error) {
@@ -245,6 +259,16 @@ export default function AdminScansPage() {
         >
           진단 결과 ({scans.length})
         </button>
+        <button
+          onClick={() => { setActiveTab('reports'); setSearchQuery(''); }}
+          className={`px-4 py-2 rounded-lg text-sm font-bold transition ${
+            activeTab === 'reports'
+              ? 'bg-cyan-500 text-white'
+              : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+          }`}
+        >
+          보고서 ({reports.length})
+        </button>
       </div>
 
       {/* Content */}
@@ -354,9 +378,9 @@ export default function AdminScansPage() {
             </div>
           </Card>
         </>
-      ) : (
+      ) : activeTab === 'scans' ? (
         <>
-          {/* Scan Stats */}
+          {/* Scans Tab - Scan Stats */}
           {scanStats && (
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
               <div className="p-3 bg-slate-800 border border-slate-700 rounded-lg text-center">
@@ -500,6 +524,56 @@ export default function AdminScansPage() {
                 </tbody>
               </table>
               {filteredScans.length === 0 && <div className="text-center py-8 text-slate-500">진단 이력이 없습니다.</div>}
+            </div>
+          </Card>
+        </>
+      ) : (
+        <>
+          {/* Reports Tab */}
+          <Card>
+            <h3 className="text-sm font-bold mb-4 text-slate-300">전체 보고서 ({reports.length}건)</h3>
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-xs text-left">
+                <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+                  <tr>
+                    <th className="px-3 py-2">제목</th>
+                    <th className="px-3 py-2">유형</th>
+                    <th className="px-3 py-2">사용자</th>
+                    <th className="px-3 py-2">자산</th>
+                    <th className="px-3 py-2">상태</th>
+                    <th className="px-3 py-2">버전</th>
+                    <th className="px-3 py-2">생성일</th>
+                    <th className="px-3 py-2">관리</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reports.map((report) => (
+                    <tr key={report.id} className="border-b border-slate-700 hover:bg-slate-800/50">
+                      <td className="px-3 py-2 font-medium text-white">{report.title}</td>
+                      <td className="px-3 py-2"><Badge level="neutral">{report.type}</Badge></td>
+                      <td className="px-3 py-2 text-slate-400">{report.user?.name || report.user?.email || '-'}</td>
+                      <td className="px-3 py-2 text-slate-400">{report.asset?.name || '-'}</td>
+                      <td className="px-3 py-2"><Badge level={report.status === 'published' ? 'low' : 'medium'}>{report.status}</Badge></td>
+                      <td className="px-3 py-2 font-mono text-[10px] text-slate-400">v{report.version}</td>
+                      <td className="px-3 py-2 text-slate-400">{new Date(report.createdAt).toLocaleDateString('ko-KR')}</td>
+                      <td className="px-3 py-2">
+                        <div className="flex gap-1">
+                          <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700"
+                            onClick={async () => {
+                              if (!confirm('정말 이 보고서를 삭제하시겠습니까?')) return;
+                              try {
+                                const res = await fetch(`/api/admin?reportId=${report.id}`, { method: 'DELETE' });
+                                if (res.ok) loadData();
+                              } catch {}
+                            }}
+                          >삭제</Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {reports.length === 0 && <div className="text-center py-8 text-slate-500">등록된 보고서가 없습니다.</div>}
             </div>
           </Card>
         </>

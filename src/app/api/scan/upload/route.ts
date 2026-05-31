@@ -8,6 +8,7 @@ import { checkDiagnosticLimit } from '@/lib/plan-guard';
 import { logActivity } from '@/lib/activity';
 import { sendTelegramAlert } from '@/lib/telegram';
 import { extractOSInfo, searchRelatedCVEs, saveCVEFindings, generateCVEFindingSummary } from '@/lib/cve-analyzer';
+import { generateUnifiedReport } from '@/lib/services/report-generator';
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ['application/json', 'text/plain', 'application/octet-stream'];
@@ -143,35 +144,86 @@ export async function POST(req: Request) {
       ).catch(() => {});
     }
 
+    // ============================================================
+    // 통합 취약점 진단 결과 보고서 생성 (점검 항목별 결과 + ISMS-P 매핑 포함)
+    // generateUnifiedReport()가 findings를 ScriptCheckItem/VulnISMSMapping과
+    // 매핑하여 checkResults(항목별 점검결과), ismsMappings(ISMS-P 매핑),
+    // remediationList(우선조치 권고사항)을 포함한 보고서를 생성합니다.
+    // ============================================================
+    let unifiedReportContent: Record<string, unknown> = {};
+    try {
+      const unifiedReport = await generateUnifiedReport({
+        scanUploadId: scanUpload.id,
+        targetName: asset?.name || file.name,
+        assetType: asset?.type || 'SERVER',
+        assetAddress: asset?.address || '',
+      });
+      unifiedReportContent = {
+        scanUploadId: scanUpload.id,
+        reportId: unifiedReport.reportId,
+        title: unifiedReport.title,
+        targetName: unifiedReport.targetName,
+        assetType: unifiedReport.assetType,
+        assetAddress: unifiedReport.assetAddress,
+        diagnosisDate: unifiedReport.diagnosisDate,
+        score: unifiedReport.score,
+        complianceRate: unifiedReport.complianceRate,
+        totalItems: unifiedReport.totalItems,
+        passedItems: unifiedReport.passedItems,
+        failedItems: unifiedReport.failedItems,
+        naItems: unifiedReport.naItems,
+        severityCounts: unifiedReport.severityCounts,
+        checkResults: unifiedReport.checkResults,
+        ismsMappings: unifiedReport.ismsMappings,
+        remediationList: unifiedReport.remediationList,
+        cveAnalysis: {
+          total: cveSummary.total,
+          critical: cveSummary.critical,
+          high: cveSummary.high,
+          medium: cveSummary.medium,
+          low: cveSummary.low,
+          topCVEs: cveSummary.topCVEs,
+        },
+        osInfo,
+        target: file.name,
+        findings: analysis.findings,
+        scannedAt: new Date().toISOString(),
+        generatedAt: unifiedReport.generatedAt,
+        overallAssessment: analysis.summary || '',
+      };
+    } catch {
+      // Fallback: 기본 포맷으로 생성
+      unifiedReportContent = {
+        scanUploadId: scanUpload.id,
+        summary: {
+          score: analysis.score,
+          critical: analysis.critical,
+          high: analysis.high,
+          medium: analysis.medium,
+          low: analysis.low,
+        },
+        findings: analysis.findings,
+        target: file.name,
+        scannedAt: new Date().toISOString(),
+        osInfo,
+        cveAnalysis: {
+          total: cveSummary.total,
+          critical: cveSummary.critical,
+          high: cveSummary.high,
+          medium: cveSummary.medium,
+          low: cveSummary.low,
+          topCVEs: cveSummary.topCVEs,
+        },
+      };
+    }
+
     await prisma.report.create({
       data: {
         userId: session.user.id,
         assetId: assetId || null,
         title: `${asset?.name || file.name} 진단 보고서`,
-        type: 'summary',
-        content: JSON.stringify({
-          scanUploadId: scanUpload.id,
-          summary: {
-            score: analysis.score,
-            critical: analysis.critical,
-            high: analysis.high,
-            medium: analysis.medium,
-            low: analysis.low,
-            summary: analysis.summary,
-          },
-          findings: analysis.findings,
-          target: file.name,
-          scannedAt: new Date().toISOString(),
-          osInfo,
-          cveAnalysis: {
-            total: cveSummary.total,
-            critical: cveSummary.critical,
-            high: cveSummary.high,
-            medium: cveSummary.medium,
-            low: cveSummary.low,
-            topCVEs: cveSummary.topCVEs,
-          },
-        }),
+        type: 'vulnerability_assessment',
+        content: JSON.stringify(unifiedReportContent),
         status: 'draft',
         version: '1.0',
       },
