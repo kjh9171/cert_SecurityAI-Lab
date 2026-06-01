@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, usePathname } from 'next/navigation';
+import { CENTOS_SCAN_ACTUAL_RESULTS, CENTOS_SCAN_DETAILS, CENTOS_SERVER_INFO } from '@/data/centos-scan-result';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
