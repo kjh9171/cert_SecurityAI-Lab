@@ -45,6 +45,16 @@ interface SystemLog {
   timestamp: string;
 }
 
+interface OperationalSpecFormState {
+  systemName: string;
+  ipAddress: string;
+  osVersion: string;
+  webServer: string;
+  database: string;
+  appPort: number;
+  description: string;
+}
+
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const TYPE_LABELS: Record<string, string> = {
@@ -894,6 +904,312 @@ function SecurityAlertLog() {
   );
 }
 
+// ─── Operational Specification Form with Real-time Preview ─────────────────────────────────────
+
+interface OperationalSpecFormState {
+  systemName: string;
+  ipAddress: string;
+  osVersion: string;
+  webServer: string;
+  database: string;
+  appPort: number;
+  description: string;
+}
+
+function OperationalSpecForm({ onSave, onCancel }: { onSave: (data: OperationalSpecFormState) => void; onCancel: () => void }) {
+  const [formData, setFormData] = useState<OperationalSpecFormState>({
+    systemName: '',
+    ipAddress: '',
+    osVersion: 'CentOS Stream 9',
+    webServer: 'Apache/2.4.x',
+    database: 'MariaDB 10.x',
+    appPort: 80,
+    description: ''
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: name === 'appPort' ? Number(value) : value }));
+  };
+
+  return (
+    <div className="bg-[--bg-base] rounded-2xl p-6 border border-[--border-primary] shadow-lg space-y-4">
+      <div>
+        <h3 className="text-sm font-bold text-white">운영명세서 작성</h3>
+        <p className="text-xs text-slate-400 mt-1">시스템 정보를 정확하게 입력해주세요. 실시간 미리보기에서 자동으로 업데이트됩니다.</p>
+      </div>
+
+      {/* System Name */}
+      <div>
+        <label className="block text-[10px] uppercase font-bold tracking-wider text-cyan-400 mb-1.5">시스템 이름</label>
+        <input name="systemName" value={formData.systemName} onChange={handleChange}
+          placeholder="예: prd-web-002"
+          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-cyan-500 focus:outline-none transition-colors placeholder:text-slate-600"
+        />
+      </div>
+
+      {/* IP Address */}
+      <div>
+        <label className="block text-[10px] uppercase font-bold tracking-wider text-cyan-400 mb-1.5">IP 주소</label>
+        <input name="ipAddress" value={formData.ipAddress} onChange={handleChange}
+          placeholder="예: 192.168.1.100"
+          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm font-mono focus:border-cyan-500 focus:outline-none transition-colors placeholder:text-slate-600"
+        />
+      </div>
+
+      {/* OS Version */}
+      <div>
+        <label className="block text-[10px] uppercase font-bold tracking-wider text-cyan-400 mb-1.5">운영체제</label>
+        <select name="osVersion" value={formData.osVersion} onChange={handleChange}
+          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-cyan-500 focus:outline-none transition-colors cursor-pointer"
+        >
+          <option value="CentOS Stream 9">CentOS Stream 9</option>
+          <option value="RHEL 9.x">RHEL 9.x</option>
+          <option value="Ubuntu 22.04 LTS">Ubuntu 22.04 LTS</option>
+          <option value="Debian 12 (Bookworm)">Debian 12 (Bookworm)</option>
+        </select>
+      </div>
+
+      {/* Web Server */}
+      <div>
+        <label className="block text-[10px] uppercase font-bold tracking-wider text-cyan-400 mb-1.5">웹 서버</label>
+        <input name="webServer" value={formData.webServer} onChange={handleChange}
+          placeholder="예: Apache/2.4.52 (CentOS)"
+          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-cyan-500 focus:outline-none transition-colors placeholder:text-slate-600"
+        />
+      </div>
+
+      {/* Database */}
+      <div>
+        <label className="block text-[10px] uppercase font-bold tracking-wider text-cyan-400 mb-1.5">데이터베이스</label>
+        <input name="database" value={formData.database} onChange={handleChange}
+          placeholder="예: MariaDB 10.6"
+          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-cyan-500 focus:outline-none transition-colors placeholder:text-slate-600"
+        />
+      </div>
+
+      {/* Application Port */}
+      <div>
+        <label className="block text-[10px] uppercase font-bold tracking-wider text-cyan-400 mb-1.5">애플리케이션 포트</label>
+        <input type="number" name="appPort" value={formData.appPort} onChange={handleChange}
+          placeholder="예: 80"
+          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-cyan-500 focus:outline-none transition-colors placeholder:text-slate-600"
+        />
+      </div>
+
+      {/* Description */}
+      <div>
+        <label className="block text-[10px] uppercase font-bold tracking-wider text-cyan-400 mb-1.5">시스템 설명</label>
+        <textarea name="description" value={formData.description} onChange={handleChange}
+          placeholder="이 시스템의 역할이나 특징을 간단히 적어주세요..."
+          rows={3}
+          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-white text-sm focus:border-cyan-500 focus:outline-none transition-colors resize-none placeholder:text-slate-600"
+        />
+      </div>
+
+      {/* Real-time Preview */}
+      <div className="bg-slate-900/40 rounded-xl border border-slate-800 p-4">
+        <h4 className="text-xs font-bold text-cyan-400 mb-3">실시간 미리보기</h4>
+        {formData.systemName && formData.ipAddress ? (
+          <div className="space-y-2.5">
+            {/* System Info Card */}
+            <div className="flex items-center justify-between bg-slate-800/50 rounded-lg p-3 border border-slate-700">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="text-xl">🖥️</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-white truncate" title={formData.systemName}>{formData.systemName}</p>
+                  <p className="text-[10px] text-slate-400 font-mono">{formData.ipAddress} · {formData.osVersion}</p>
+                </div>
+              </div>
+              <span className={`text-xs px-2 py-1 rounded-md border ${
+                formData.appPort >= 80 && formData.appPort <= 1024
+                  ? 'bg-green-500/10 text-green-400 border-green-500/30'
+                  : 'bg-yellow-500/10 text-yellow-400 border-yellow-500/30'
+              }`}>
+                {formData.appPort >= 80 && formData.appPort <= 1024 ? '✓ 표준 포트' : '⚠️ 비표준 포트'}
+              </span>
+            </div>
+
+            {/* Technical Details */}
+            <div className="grid grid-cols-3 gap-2 text-[10px]">
+              <div className="bg-slate-800/30 rounded p-2.5 border border-slate-700">
+                <span className="text-slate-500 block uppercase tracking-wider">웹 서버</span>
+                <span className="text-white font-medium">{formData.webServer}</span>
+              </div>
+              <div className="bg-slate-800/30 rounded p-2.5 border border-slate-700">
+                <span className="text-slate-500 block uppercase tracking-wider">데이터베이스</span>
+                <span className="text-white font-medium">{formData.database}</span>
+              </div>
+              <div className={`rounded p-2.5 border ${
+                formData.appPort >= 80 && formData.appPort <= 1024
+                  ? 'bg-green-500/10 border-green-500/30'
+                  : 'bg-yellow-500/10 border-yellow-500/30'
+              }`}>
+                <span className="text-slate-500 block uppercase tracking-wider">포트 상태</span>
+                <span className={formData.appPort >= 80 && formData.appPort <= 1024 ? 'text-green-400' : 'text-yellow-400'}>
+                  {formData.appPort >= 80 && formData.appPort <= 1024 ? '✓ 표준 포트 범위' : '⚠️ 비표준 포트 사용'}
+                </span>
+              </div>
+            </div>
+
+            {/* Security Assessment */}
+            <div className="bg-slate-800/30 rounded p-3 border border-slate-700">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className={`text-lg ${
+                    formData.webServer.includes('Apache') ? 'text-orange-400' : 'text-cyan-400'
+                  }`}>
+                    {formData.webServer.includes('Apache') ? '⚙️ Apache' : formData.webServer.includes('Nginx') ? '🔷 Nginx' : '🌐 Web Server'}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className={`text-xs ${
+                      formData.description.length > 50 ? 'text-slate-300' : 'text-slate-500'
+                    }`}>
+                      {formData.description || '시스템 설명을 입력하세요...'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="text-center text-slate-500 py-4 text-xs">
+            <span>●</span> 정보를 입력하면 미리보기가 표시됩니다
+          </div>
+        )}
+      </div>
+
+      {/* Action Buttons */}
+      <div className="flex gap-2 pt-2 border-t border-slate-800/60">
+        <button type="button" onClick={onCancel} 
+          className="flex-1 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold py-2.5 rounded-lg transition-colors"
+        >
+          취소
+        </button>
+        <button type="button" onClick={() => onSave(formData)} 
+          className="flex-1 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-white font-bold text-xs py-2.5 rounded-lg shadow-lg transition-all transform hover:scale-[1.02]"
+        >
+          저장하기
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─── Formal Audit Preview ─────────────────────────────────────────────────────
+
+function FormalAuditPreview({ vulnData }: { vulnData?: Record<string, string> }) {
+  const [tab, setTab] = useState<'overview' | 'metadata' | 'score'>('overview');
+  const data = vulnData || CENTOS_SCAN_ACTUAL_RESULTS || {};
+  const entries = Object.entries(data);
+
+  const goodCount = entries.filter(([, v]) => v === 'GOOD').length;
+  const badCount = entries.filter(([, v]) => v === 'BAD').length;
+  const naCount = entries.filter(([, v]) => v === 'N/A').length;
+  const total = entries.length;
+  const score = total > 0 ? Math.round((goodCount / total) * 100) : 0;
+  const grade = score >= 90 ? 'A+' : score >= 80 ? 'A' : score >= 70 ? 'B+' : score >= 60 ? 'B' : 'C';
+
+  const sevColor = (s: string) => s === 'GOOD' ? 'text-green-400' : s === 'BAD' ? 'text-red-400' : 'text-slate-400';
+
+  return (
+    <div className="bg-[--bg-base] rounded-2xl p-6 border border-[--border-primary] shadow-lg">
+      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-800/60">
+        {(['overview','metadata','score'] as const).map(t => (
+          <button key={t} onClick={() => setTab(t)}
+            className={`px-4 py-1.5 text-xs font-bold rounded-lg transition-all ${
+              tab === t ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30' : 'text-slate-400 hover:text-slate-300 border border-transparent'
+            }`}
+          >
+            {t === 'overview' ? '개요' : t === 'metadata' ? '메타데이터' : '보안 점수'}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'overview' && (
+        <div className="space-y-4">
+          <div className="bg-slate-900/40 rounded-xl p-5 border border-slate-800">
+            <h4 className="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-3">서버 정보</h4>
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div><span className="block text-slate-500 text-[10px]">호스트명</span><span className="text-white font-medium">{CENTOS_SERVER_INFO?.hostname || 'prd-web-002'}</span></div>
+              <div><span className="block text-slate-500 text-[10px]">IP 주소</span><span className="text-white font-mono">{CENTOS_SERVER_INFO?.ip || '192.168.1.100'}</span></div>
+              <div><span className="block text-slate-500 text-[10px]">OS</span><span className="text-white">{CENTOS_SERVER_INFO?.os || 'CentOS Stream 9'}</span></div>
+              <div><span className="block text-slate-500 text-[10px]">웹 서버</span><span className="text-white">{'Apache/2.4.x'}</span></div>
+            </div>
+          </div>
+          <div className="bg-slate-900/40 rounded-xl p-5 border border-slate-800">
+            <h4 className="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-3">진단 결과 분포</h4>
+            <div className="flex gap-3 mb-3">
+              {([
+                { key: 'GOOD', label: '양호', count: goodCount, color: 'text-green-400' },
+                { key: 'BAD', label: '취약', count: badCount, color: 'text-red-400' },
+                { key: 'N/A', label: '해당없음', count: naCount, color: 'text-slate-400' },
+              ] as const).map(({ key, label, count, color }) => (
+                <div key={key} className="flex-1 bg-slate-800/60 rounded-lg p-3 text-center border border-slate-700">
+                  <span className={`text-2xl font-black ${color}`}>{count}</span>
+                  <div className={`text-[10px] uppercase mt-0.5 font-medium ${color}/70`}>{label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {tab === 'metadata' && (
+        <div className="bg-slate-900/40 rounded-xl p-5 border border-slate-800">
+          <h4 className="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-3">시스템 상세</h4>
+          <div className="grid grid-cols-2 gap-y-4 gap-x-6 text-xs">
+            <div><span className="block text-slate-500 text-[10px] uppercase tracking-wider mb-0.5">서버명</span><span className="text-white font-medium">{CENTOS_SERVER_INFO?.hostname || 'prd-web-002'}</span></div>
+            <div><span className="block text-slate-500 text-[10px] uppercase tracking-wider mb-0.5">IP</span><span className="text-white font-mono">{CENTOS_SERVER_INFO?.ip || '192.168.1.100'}</span></div>
+            <div><span className="block text-slate-500 text-[10px] uppercase tracking-wider mb-0.5">OS</span><span className="text-white">{CENTOS_SERVER_INFO?.os || 'CentOS Stream 9'}</span></div>
+            <div><span className="block text-slate-500 text-[10px] uppercase tracking-wider mb-0.5">커널</span><span className="text-white font-mono text-[11px]">{'5.14.0-427.el9.x86_64'}</span></div>
+            <div><span className="block text-slate-500 text-[10px] uppercase tracking-wider mb-0.5">가상화</span><span className="text-white">{'KVM'}</span></div>
+            <div><span className="block text-slate-500 text-[10px] uppercase tracking-wider mb-0.5">vCPU / RAM</span><span className="text-white">{'8 vCPU / 32 GB'}</span></div>
+            <div><span className="block text-slate-500 text-[10px] uppercase tracking-wider mb-0.5">역할</span><span className="text-white">{'Web Application Server'}</span></div>
+            <div><span className="block text-slate-500 text-[10px] uppercase tracking-wider mb-0.5">환경</span><span className="text-white">{'Production'}</span></div>
+          </div>
+        </div>
+      )}
+
+      {tab === 'score' && (
+        <div className="space-y-4">
+          <div className="bg-slate-900/40 rounded-xl p-6 border border-slate-800 text-center">
+            <h4 className="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-4">종합 보안 점수</h4>
+            <div className="relative flex items-center justify-center w-36 h-36 mx-auto">
+              <svg viewBox="0 0 140 140" className="w-full h-full -rotate-90">
+                <circle cx="70" cy="70" r="60" fill="none" stroke="#1e293b" strokeWidth="12" />
+                <circle cx="70" cy="70" r="60" fill="none" stroke={score >= 80 ? '#10B981' : score >= 60 ? '#F59E0B' : '#EF4444'} strokeWidth="12" strokeLinecap="round"
+                  strokeDasharray="376.8" strokeDashoffset={376.8 - (376.8 * score) / 100} className="transition-all duration-1000 ease-out"
+                />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-[10px] text-slate-500 uppercase tracking-widest">등급</span>
+                <span className={`text-4xl font-black ${score >= 80 ? 'text-green-400' : score >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>{grade}</span>
+                <span className="text-[10px] text-slate-500 mt-0.5">{score}점</span>
+              </div>
+            </div>
+          </div>
+          <div className="bg-slate-900/40 rounded-xl p-5 border border-slate-800">
+            <h4 className="text-xs font-bold text-cyan-400 uppercase tracking-wider mb-3">진단 항목별 현황</h4>
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                { label: '양호', count: goodCount, color: 'text-green-400', bg: 'bg-green-500/10' },
+                { label: '취약', count: badCount, color: 'text-red-400', bg: 'bg-red-500/10' },
+                { label: '해당없음', count: naCount, color: 'text-slate-400', bg: 'bg-slate-500/10' },
+              ].map(({ label, count, color, bg }) => (
+                <div key={label} className={`${bg} rounded-lg p-3 border border-slate-700 text-center`}>
+                  <span className={`text-lg font-black ${color}`}>{count}</span>
+                  <div className={`text-[9px] uppercase mt-0.5 font-bold ${color}/70`}>{label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── Tab2: Asset Table ────────────────────────────────────────────────────────
 
 function AssetTableSection({ assets, router }: { assets: AssetRow[]; router: ReturnType<typeof useRouter> }) {
@@ -1052,6 +1368,7 @@ export default function DashboardPage() {
   const fetchedRef = useRef(false);
 
   const [toasts, setToasts] = useState<Array<{ id: string; message: string; type: 'success' | 'info' | 'warn' }>>([]);
+  const [section, setSection] = useState<'dashboard' | 'audit' | 'inspection'>('dashboard');
   const [showGuideModal, setShowGuideModal] = useState(false);
   const [showAssetModal, setShowAssetModal] = useState(false);
   const [scanning, setScanning] = useState(false);
@@ -1226,23 +1543,83 @@ export default function DashboardPage() {
           </div>
         </header>
 
-        {loading ? (
+        {/* Section Tabs */}
+        <div className="flex items-center gap-3 border-b border-slate-800 pb-3 mb-2">
+          {(['dashboard', 'audit', 'inspection'] as const).map(s => (
+            <button key={s} onClick={() => setSection(s)}
+              className={`px-4 py-2 text-xs font-bold rounded-lg transition-all ${
+                section === s ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30' : 'text-slate-400 hover:text-slate-300 border border-transparent hover:border-slate-700'
+              }`}
+            >
+              {s === 'dashboard' ? '📊 대시보드' : s === 'audit' ? '🔍 감사 미리보기' : '📋 점검 항목'}
+            </button>
+          ))}
+        </div>
+
+        {section === 'dashboard' && (loading ? (
           <div className="text-center py-20">
             <div className="inline-block w-10 h-10 border-4 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
             <p className="text-slate-400 mt-4 text-sm">데이터를 불러오는 중입니다...</p>
           </div>
         ) : (
-          <>
-           <MainDashboardSection
-                stats={stats} assets={assets} actions={actions}
-                trend={trend} activity={activity} compliance={compliance}
-                router={router} resolvedIds={resolvedIds} onResolve={handleResolve}
-                onShowGuide={() => setShowGuideModal(true)}
-                onShowAssets={() => setShowAssetModal(true)}
-                userPlan={session?.user?.plan || 'FREE'}
-                userRole={session?.user?.role || 'USER'}
-              />
-          </>
+          <MainDashboardSection
+            stats={stats} assets={assets} actions={actions}
+            trend={trend} activity={activity} compliance={compliance}
+            router={router} resolvedIds={resolvedIds} onResolve={handleResolve}
+            onShowGuide={() => setShowGuideModal(true)}
+            onShowAssets={() => setShowAssetModal(true)}
+            userPlan={session?.user?.plan || 'FREE'}
+            userRole={session?.user?.role || 'USER'}
+          />
+        ))}
+
+        {section === 'audit' && (
+          <div className="space-y-4">
+            <OperationalSpecForm onSave={(d) => { addToast('운영명세서가 저장되었습니다.', 'success'); }} onCancel={() => setSection('dashboard')} />
+            <FormalAuditPreview vulnData={CENTOS_SCAN_ACTUAL_RESULTS} />
+          </div>
+        )}
+
+        {section === 'inspection' && (
+          <div className="bg-[--bg-base] rounded-2xl p-5 border border-[--border-primary] shadow-lg">
+            <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
+              <span className="w-1.5 h-3.5 bg-cyan-400 rounded-sm" />
+              <span>전체 점검 항목 ({Object.keys(CENTOS_SCAN_ACTUAL_RESULTS).length}개)</span>
+            </h3>
+            <div className="overflow-x-auto rounded-xl border border-slate-800/80">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-slate-900/60 text-slate-400 text-[11px] font-bold uppercase tracking-wider border-b border-slate-800">
+                    <th className="p-3 w-16">코드</th>
+                    <th className="p-3">점검 항목</th>
+                    <th className="p-3 w-24 text-center">결과</th>
+                  </tr>
+                </thead>
+                <tbody className="text-xs divide-y divide-slate-800/40">
+                  {Object.entries(CENTOS_SCAN_ACTUAL_RESULTS).map(([code, status]) => {
+                    const isGood = status === 'GOOD';
+                    const isNa = status === 'N/A';
+                    const isBad = status === 'BAD';
+                    return (
+                      <tr key={code} className="hover:bg-slate-900/30 transition-colors">
+                        <td className="p-3 font-mono text-cyan-400 font-bold">{code}</td>
+                        <td className="p-3 text-white">{CENTOS_SCAN_DETAILS[code]?.checkName || code}</td>
+                        <td className="p-3 text-center">
+                          <span className={`inline-block px-2 py-1 text-[10px] font-bold rounded-full border ${
+                            isGood ? 'bg-green-500/10 text-green-400 border-green-500/30' :
+                            isBad ? 'bg-red-500/10 text-red-400 border-red-500/30' :
+                            'bg-slate-500/10 text-slate-400 border-slate-500/30'
+                          }`}>
+                            {status === 'GOOD' ? 'Good' : status === 'BAD' ? 'Bad' : 'N/A'}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
         )}
       </div>
     </div>
