@@ -43,6 +43,7 @@ model User {
   notifications            Notification[]
   pageAccessOverrides      PageAccessOverride[]
   subscriptions            Subscription[]
+  yearAssessments          YearAssessmentFinalization[]
 }
 
 model Account {
@@ -586,6 +587,28 @@ model Subscription {
   @@index([userId])
   @@index([paymentStatus])
   @@map("subscriptions")
+}
+
+// ============================================================
+// YearAssessmentFinalization: 연도별 통제항목 평가 최종결제 정보
+// 사용자가 특정 연도의 모든 통제항목 평가를 완료한 후
+// 책임자가 최종 승인/결제할 때의 정보를 저장
+// ============================================================
+model YearAssessmentFinalization {
+  id               String    @id @default(cuid())
+  userId           String
+  year             Int
+  status           String    @default("in_progress") // in_progress, completed, approved
+  approvedBy       String?   // 책임자 이름
+  approvedAt       DateTime?
+  approverComment  String?   // 책임자 코멘트
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, year])
+  @@index([userId])
+  @@index([year])
 }
 
 model GapAnalysisResult {

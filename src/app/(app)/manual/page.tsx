@@ -1,35 +1,10 @@
 'use client';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
 import { ProgressBar } from '@/app/(app)/ui/ProgressBar';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Legend, LineChart, Line } from 'recharts';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-
-interface Manual {
-  id: string;
-  title: string;
-  domain: string | null;
-  area: string | null;
-  content: string;
-  version: string;
-  status: string;
-  createdAt: string;
-  updatedAt: string;
-  submittedAt: string | null;
-  approvedBy: string | null;
-  approvedAt: string | null;
-  signature: string | null;
-  rejectReason: string | null;
-  approver: { name: string | null; email: string | null } | null;
-}
-
-interface Section {
-  sectionTitle: string;
-  content: string;
-}
 
 interface ControlItem {
   code: string;
@@ -40,25 +15,6 @@ interface ControlItem {
   requirement: string;
   keyChecks: string[];
 }
-
-interface ManualRecord {
-  id: string;
-  title: string;
-  domain: string | null;
-  area: string | null;
-  status: string;
-  version: string;
-  createdAt: string;
-  updatedAt: string;
-  user: { id: string; name: string | null; email: string | null; company: string | null };
-}
-
-const REVIEW_STATUS_STYLES: Record<string, { label: string; color: string }> = {
-  draft: { label: '작성중', color: 'bg-slate-600' },
-  submitted: { label: '검토대기', color: 'bg-blue-500' },
-  published: { label: '승인', color: 'bg-green-500' },
-  archived: { label: '보관', color: 'bg-gray-500' },
-};
 
 const DOMAINS = [
   '관리체계 수립', '보안운영 관리', '접근통제 관리', '정보보호 교육',
@@ -171,88 +127,24 @@ const CONTROL_ITEMS_101: ControlItem[] = [
 ];
 
 export default function OperationManual() {
-  const [manuals, setManuals] = useState<Manual[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [title, setTitle] = useState('');
-  const [sections, setSections] = useState<Section[]>([{ sectionTitle: '', content: '' }]);
-  const [version, setVersion] = useState('1.0');
-  const [status, setStatus] = useState('draft');
-  const [lastSaved, setLastSaved] = useState<string | null>(null);
-  const [hasUnsaved, setHasUnsaved] = useState(false);
   const [selectedDomain, setSelectedDomain] = useState('all');
-  const [editDomain, setEditDomain] = useState('');
-  const [editArea, setEditArea] = useState('');
   const [saving, setSaving] = useState(false);
-  const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'list' | 'control' | 'review'>('dashboard');
-  const [reviewManuals, setReviewManuals] = useState<ManualRecord[]>([]);
-  const [reviewLoading, setReviewLoading] = useState(false);
-  const [reviewStatusFilter, setReviewStatusFilter] = useState('submitted');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'control'>('dashboard');
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
   const [controlStatus, setControlStatus] = useState<Record<string, string>>({});
   const [controlItemIdMap, setControlItemIdMap] = useState<Record<string, string>>({});
-  const [selectedControl, setSelectedControl] = useState<ControlItem | null>(null);
   const [year, setYear] = useState(new Date().getFullYear());
   const [availableYears, setAvailableYears] = useState<number[]>([new Date().getFullYear()]);
   const [editingCode, setEditingCode] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({ status: 'Y', operationStatus: '', certType: '', operationDetail: '', relatedDocs: '', evidenceRecords: '', evidence: '', assessment: '', remediation: '', managerName: '' });
-  const [showSignForm, setShowSignForm] = useState(false);
-  const [signerName, setSignerName] = useState('');
-  const [signDate, setSignDate] = useState(new Date().toISOString().split('T')[0]);
-  const [showVersionModal, setShowVersionModal] = useState(false);
-  const [versionHistory, setVersionHistory] = useState<{ id: string; version: string; title: string; content: string; changeLog: string | null; createdAt: string; status: string }[]>([]);
-  const [loadingVersions, setLoadingVersions] = useState(false);
+  const [showFinalizeModal, setShowFinalizeModal] = useState(false);
+  const [finalization, setFinalization] = useState<{ id?: string; status: string; approvedBy?: string | null; approvedAt?: string | null; approverComment?: string | null } | null>(null);
+  const [finalizeForm, setFinalizeForm] = useState({ approverName: '', approverComment: '' });
+  const [savingFinalize, setSavingFinalize] = useState(false);
+  const [finalizeStats, setFinalizeStats] = useState<{ total: number; assessed: number; compliant: number; partial: number; nonCompliant: number; notAssessed: number; complianceRate: number } | null>(null);
 
-  useEffect(() => {
-    loadManuals();
-    loadControlStatus();
-    loadYears();
-  }, []);
-
-  useEffect(() => {
-    if (activeTab === 'review') {
-      loadReviewManuals();
-    }
-  }, [activeTab]);
-
-  const loadReviewManuals = async () => {
-    setReviewLoading(true);
-    try {
-      const res = await fetch('/api/manual/review');
-      if (res.ok) {
-        const data = await res.json();
-        let filtered = data.manuals || [];
-        if (reviewStatusFilter) {
-          filtered = filtered.filter((m: ManualRecord) => m.status === reviewStatusFilter);
-        }
-        setReviewManuals(filtered);
-      } else if (res.status === 403) {
-        setReviewManuals([]);
-      }
-    } catch (error) {
-      console.error('[Review List Load Error]', error);
-    }
-    setReviewLoading(false);
-  };
-
-  const loadManuals = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/manual');
-      if (res.ok) {
-        const data = await res.json();
-        setManuals(data.manuals);
-      }
-    } catch { /* ignore */ }
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    loadControlStatus();
-  }, [year]);
-
-  const loadYears = async () => {
+  const loadYears = useCallback(async () => {
     try {
       const res = await fetch('/api/gap/summary');
       if (res.ok) {
@@ -262,16 +154,28 @@ export default function OperationManual() {
         }
       }
     } catch { /* ignore */ }
-  };
+  }, []);
 
-  const loadControlStatus = async () => {
+  const loadFinalization = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/manual/finalize?year=${year}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.finalization) setFinalization(data.finalization);
+        if (data.stats) setFinalizeStats(data.stats);
+      }
+    } catch { /* ignore */ }
+  }, [year]);
+
+  const loadControlStatus = useCallback(async () => {
+    setLoading(true);
     try {
       const res = await fetch(`/api/gap?year=${year}`);
       if (res.ok) {
         const data = await res.json();
         const statusMap: Record<string, string> = {};
         const idMap: Record<string, string> = {};
-        data.items?.forEach((item: { id: string; code: string; gap: any | null }) => {
+        data.items?.forEach((item: { id: string; code: string; gap: { status?: string } | null }) => {
           idMap[item.code] = item.id;
           if (item.gap?.status) {
             statusMap[item.code] = item.gap.status;
@@ -281,187 +185,18 @@ export default function OperationManual() {
         setControlItemIdMap(idMap);
       }
     } catch { /* ignore */ }
-  };
+    setLoading(false);
+  }, [year]);
 
-  const parseSections = (contentStr: string): Section[] => {
-    try {
-      const parsed = JSON.parse(contentStr);
-      if (Array.isArray(parsed) && parsed.length > 0 && 'sectionTitle' in parsed[0]) {
-        return parsed;
-      }
-    } catch { /* ignore */ }
-    return [{ sectionTitle: '내용', content: contentStr }];
-  };
+  useEffect(() => {
+    loadControlStatus();
+    loadYears();
+    loadFinalization();
+  }, [loadControlStatus, loadYears, loadFinalization]);
 
-  const loadVersionHistory = async (manualId: string) => {
-    setLoadingVersions(true);
-    try {
-      const res = await fetch(`/api/manual/versions?manualId=${manualId}`);
-      if (res.ok) {
-        const data = await res.json();
-        setVersionHistory(data.versions);
-      }
-    } catch { /* ignore */ }
-    setShowVersionModal(true);
-    setLoadingVersions(false);
-  };
-
-  const restoreVersion = (v: (typeof versionHistory)[0]) => {
-    setTitle(v.title);
-    setSections(parseSections(v.content));
-    setHasUnsaved(true);
-    setShowVersionModal(false);
-  };
-
-  const handleNew = () => {
-    setEditingId('new');
-    setTitle('');
-    setSections([{ sectionTitle: '', content: '' }]);
-    setVersion('1.0');
-    setStatus('draft');
-    setEditDomain('');
-    setEditArea('');
-    setLastSaved(null);
-    setHasUnsaved(false);
-  };
-
-  const handleEdit = (manual: Manual) => {
-    setEditingId(manual.id);
-    setTitle(manual.title);
-    setSections(parseSections(manual.content));
-    setVersion(manual.version);
-    setStatus(manual.status);
-    setEditDomain(manual.domain || '');
-    setEditArea(manual.area || '');
-    setLastSaved(null);
-    setHasUnsaved(false);
-  };
-
-  const serializedContent = () => JSON.stringify(sections);
-
-  const handleSave = async () => {
-    if (!title.trim()) return;
-    if (sections.length === 0) return;
-    setSaving(true);
-    try {
-      const res = await fetch('/api/manual', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: editingId, title, content: serializedContent(), version, status: 'draft', domain: editDomain, area: editArea }),
-      });
-      if (res.ok) {
-        setEditingId(null);
-        setLastSaved(new Date().toLocaleTimeString('ko-KR'));
-        setHasUnsaved(false);
-        loadManuals();
-      }
-    } catch { /* ignore */ }
-    setSaving(false);
-  };
-
-  const handleSaveDraft = async () => {
-    if (!title.trim() || !editingId) return;
-    try {
-      await fetch('/api/manual', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: editingId, title, content: serializedContent(), domain: editDomain, area: editArea }),
-      });
-      setLastSaved(new Date().toLocaleTimeString('ko-KR'));
-      setHasUnsaved(false);
-    } catch { /* ignore */ }
-  };
-
-  const handleSubmitForReview = async () => {
-    if (!editingId) return;
-    setSaving(true);
-    try {
-      const res = await fetch('/api/manual', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: editingId, status: 'submitted', title, content: serializedContent(), domain: editDomain, area: editArea }),
-      });
-      if (res.ok) {
-        setEditingId(null);
-        setLastSaved(null);
-        loadManuals();
-      }
-    } catch { /* ignore */ }
-    setSaving(false);
-  };
-
-  const addSection = () => {
-    setSections([...sections, { sectionTitle: '', content: '' }]);
-    setHasUnsaved(true);
-  };
-
-  const removeSection = (idx: number) => {
-    if (sections.length <= 1) return;
-    setSections(sections.filter((_, i) => i !== idx));
-    setHasUnsaved(true);
-  };
-
-  const moveSection = (idx: number, dir: 'up' | 'down') => {
-    const newSections = [...sections];
-    const target = dir === 'up' ? idx - 1 : idx + 1;
-    if (target < 0 || target >= newSections.length) return;
-    [newSections[idx], newSections[target]] = [newSections[target], newSections[idx]];
-    setSections(newSections);
-    setHasUnsaved(true);
-  };
-
-  const updateSection = (idx: number, field: keyof Section, value: string) => {
-    const newSections = [...sections];
-    newSections[idx] = { ...newSections[idx], [field]: value };
-    setSections(newSections);
-    setHasUnsaved(true);
-  };
-
-  const handleDelete = async (id: string) => {
-    if (!confirm('정말 삭제하시겠습니까?')) return;
-    try {
-      const res = await fetch(`/api/manual?id=${id}`, { method: 'DELETE' });
-      if (res.ok) loadManuals();
-    } catch { /* ignore */ }
-  };
-
-  const handleSignOff = async () => {
-    if (!editingId || !signerName.trim()) return;
-    setSaving(true);
-    try {
-      const res = await fetch('/api/manual', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: editingId,
-          status: 'published',
-          title,
-          content: serializedContent(),
-          domain: editDomain,
-          area: editArea,
-          approvedBy: signerName.trim(),
-          approvedAt: signDate,
-          signature: signerName.trim(),
-        }),
-      });
-      if (res.ok) {
-        setEditingId(null);
-        setShowSignForm(false);
-        loadManuals();
-      }
-    } catch { /* ignore */ }
-    setSaving(false);
-  };
-
-  const getStatusBadge = (s: string) => {
-    switch (s) {
-      case 'published': return <Badge level="low">게시됨</Badge>;
-      case 'submitted': return <Badge level="medium">검토대기</Badge>;
-      case 'rejected': return <Badge level="critical">반려</Badge>;
-      case 'archived': return <Badge level="neutral">아카이브</Badge>;
-      default: return <Badge level="medium">임시저장</Badge>;
-    }
-  };
+  useEffect(() => {
+    loadControlStatus();
+  }, [year, loadControlStatus]);
 
   const getControlStatusBadge = (s: string) => {
     switch (s) {
@@ -537,17 +272,33 @@ export default function OperationManual() {
     { month: '5월', score: stats.rate },
   ];
 
-  useEffect(() => {
-    if (!editingId || !hasUnsaved) return;
-    const timer = setTimeout(() => { handleSaveDraft(); }, 30000);
-    return () => clearTimeout(timer);
-  }, [hasUnsaved, sections, title, editDomain, editArea, editingId]);
-
-  const handleEditControl = (item: ControlItem) => {
-    const g = controlStatus[item.code] || '';
+  const handleEditControl = async (item: ControlItem) => {
     setEditingCode(item.code);
+    try {
+      const res = await fetch(`/api/gap?year=${year}`);
+      if (res.ok) {
+        const data = await res.json();
+        const existing = data.items?.find((it: { code: string; gap?: { status?: string; operationStatus?: string; certType?: string; operationDetail?: string; relatedDocs?: string; evidenceRecords?: string; evidence?: string; assessment?: string; remediation?: string; managerName?: string } }) => it.code === item.code && it.gap);
+        if (existing?.gap) {
+          const g = existing.gap;
+          setEditForm({
+            status: g.status || 'Y',
+            operationStatus: g.operationStatus || '',
+            certType: g.certType || '',
+            operationDetail: g.operationDetail || '',
+            relatedDocs: g.relatedDocs || '',
+            evidenceRecords: g.evidenceRecords || '',
+            evidence: g.evidence || '',
+            assessment: g.assessment || '',
+            remediation: g.remediation || '',
+            managerName: g.managerName || '',
+          });
+          return;
+        }
+      }
+    } catch { /* ignore */ }
     setEditForm({
-      status: g || 'Y',
+      status: 'Y',
       operationStatus: '',
       certType: '',
       operationDetail: '',
@@ -558,6 +309,29 @@ export default function OperationManual() {
       remediation: '',
       managerName: '',
     });
+  };
+
+    const handleSaveFinalization = async (status: 'in_progress' | 'completed' | 'approved') => {
+    setSavingFinalize(true);
+    try {
+      const res = await fetch('/api/manual/finalize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          year,
+          status,
+          approvedBy: status === 'approved' ? finalizeForm.approverName : undefined,
+          approverComment: status === 'approved' ? finalizeForm.approverComment : undefined,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setFinalization(data.finalization);
+        setShowFinalizeModal(false);
+        alert(status === 'approved' ? '최종결제가 완료되었습니다.' : '상태가 변경되었습니다.');
+      }
+    } catch { /* ignore */ }
+    setSavingFinalize(false);
   };
 
   const handleSaveControl = async (item: ControlItem) => {
@@ -623,291 +397,14 @@ export default function OperationManual() {
     }
   };
 
-  // 1. 수정/보기 (editingId 활성화 상태) 일 때의 렌더링
-  if (editingId !== null) {
-    const editingManual = editingId ? manuals.find(m => m.id === editingId) : null;
-    const approverName = editingManual?.approver?.name || editingManual?.approvedBy || null;
-    const approvedAtStr = editingManual?.approvedAt || null;
-    const signatureStr = editingManual?.signature || null;
-    const rejectReasonStr = editingManual?.rejectReason || null;
-    const isRejected = status === 'rejected';
-    const isApproved = status === 'approved' || status === 'published';
-    const isSubmitted = status === 'submitted';
-    const isReadonly = isApproved || isSubmitted;
-
+  if (loading) {
     return (
-      <div className="space-y-6 max-w-5xl mx-auto">
-        <div className="flex justify-between items-center border-b pb-4 border-[--border-default]">
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-brand-primary">
-              {editingId === 'new' ? '새 운영명세서 작성' : '운영명세서 수정'}
-            </h1>
-            {isApproved && <span className="px-2.5 py-1 bg-green-900/30 border border-green-700/50 rounded-lg text-xs font-bold text-green-400">✅ 승인됨</span>}
-            {isRejected && <span className="px-2.5 py-1 bg-red-900/30 border border-red-800/50 rounded-lg text-xs font-bold text-red-400">반려</span>}
-          </div>
-          <Button variant="outline" onClick={() => setEditingId(null)}>목록으로</Button>
-        </div>
-
-        {isApproved && (
-          <div className="bg-green-900/20 border border-green-700/40 rounded-xl p-4 flex items-center justify-between">
-            <div className="text-sm">
-              <p className="text-green-400 font-bold">본 운영명세서는 책임자의 승인을 완료한 최종본입니다.</p>
-              <p className="text-green-300/70 text-xs mt-1">
-                승인자: {approverName || '-'} | 승인일: {approvedAtStr ? new Date(approvedAtStr).toLocaleDateString('ko-KR') : '-'}
-              </p>
-            </div>
-            {signatureStr && (
-              <div className="text-right">
-                <p className="text-xs text-green-400/60">서명</p>
-                <p className="text-lg font-bold text-cyan-400">{signatureStr}</p>
-              </div>
-            )}
-          </div>
-        )}
-
-        {isSubmitted && (
-          <div className="bg-blue-900/20 border border-blue-700/40 rounded-xl p-4 text-center">
-            <p className="text-sm text-blue-400 font-bold">📋 검토 요청이 접수되었습니다. 관리자가 검토 중입니다.</p>
-            <p className="text-xs text-blue-300/60 mt-1">검토가 완료될 때까지 기다려주세요.</p>
-          </div>
-        )}
-
-        {isRejected && rejectReasonStr && (
-          <div className="bg-red-900/20 border border-red-800/40 rounded-xl p-4">
-            <p className="text-xs font-bold text-red-400 mb-1">반려 사유</p>
-            <p className="text-sm text-red-300">{rejectReasonStr}</p>
-            <p className="text-xs text-red-400/60 mt-2">수정 후 다시 검토를 요청하세요.</p>
-          </div>
-        )}
-
-        <Card>
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-text-secondary mb-1">제목</label>
-              <input type="text" value={title} onChange={(e) => { setTitle(e.target.value); setHasUnsaved(true); }} disabled={isReadonly} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent disabled:opacity-60" placeholder="운영명세서 제목" />
-            </div>
-            <div className="flex gap-4">
-              <div className="flex-1">
-                <label className="block text-sm font-medium text-text-secondary mb-1">도메인</label>
-                <select value={editDomain} onChange={(e) => { setEditDomain(e.target.value); setHasUnsaved(true); }} disabled={isReadonly} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent disabled:opacity-60">
-                  <option value="" className="bg-[--bg-elevated]">도메인 선택</option>
-                  {DOMAINS.map(d => <option key={d} value={d} className="bg-[--bg-elevated]">{d}</option>)}
-                </select>
-              </div>
-              <div className="flex-1">
-                <label className="block text-sm font-medium text-text-secondary mb-1">영역</label>
-                <select value={editArea} onChange={(e) => { setEditArea(e.target.value); setHasUnsaved(true); }} disabled={isReadonly} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent disabled:opacity-60">
-                  <option value="" className="bg-[--bg-elevated]">영역 선택</option>
-                  {Array.from(new Set(CONTROL_ITEMS_101.filter(c => !editDomain || c.domain === editDomain).map(c => c.area))).map(a => <option key={a} value={a} className="bg-[--bg-elevated]">{a}</option>)}
-                </select>
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-text-secondary mb-1">버전</label>
-              <input type="text" value={version} onChange={(e) => setVersion(e.target.value)} disabled={isReadonly} className="bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent disabled:opacity-60 w-32" placeholder="1.0" />
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm font-medium text-text-secondary">명세서 섹션</label>
-                {!isReadonly && (
-                  <div className="flex items-center gap-2">
-                    {lastSaved && <span className="text-[10px] text-green-400/70">✓ {lastSaved} 저장됨</span>}
-                    {hasUnsaved && <span className="text-[10px] text-yellow-400/70">● 저장되지 않음</span>}
-                    <Button variant="outline" className="text-xs py-1 h-auto" onClick={addSection}>+ 섹션 추가</Button>
-                  </div>
-                )}
-              </div>
-              <div className="space-y-3">
-                {sections.map((sec, idx) => (
-                  <div key={idx} className="bg-[--bg-hover] border border-[--border-default] rounded-lg overflow-hidden">
-                    <div className="flex items-center gap-2 p-2 bg-[--bg-elevated] border-b border-[--border-default]">
-                      {!isReadonly && (
-                        <div className="flex items-center gap-1 mr-1">
-                          <button onClick={() => moveSection(idx, 'up')} disabled={idx === 0} className="p-1 text-[--text-muted] hover:text-[--text-primary] disabled:opacity-30" title="위로 이동">
-                            <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" /></svg>
-                          </button>
-                          <button onClick={() => moveSection(idx, 'down')} disabled={idx === sections.length - 1} className="p-1 text-[--text-muted] hover:text-[--text-primary] disabled:opacity-30" title="아래로 이동">
-                            <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>
-                          </button>
-                        </div>
-                      )}
-                      <span className="text-[10px] font-bold text-[--text-muted] w-6">#{idx + 1}</span>
-                      <input
-                        type="text"
-                        value={sec.sectionTitle}
-                        onChange={(e) => updateSection(idx, 'sectionTitle', e.target.value)}
-                        disabled={isReadonly}
-                        className="flex-1 bg-transparent text-sm font-medium text-[--text-primary] border-none outline-none focus:ring-0 placeholder:text-[--text-muted] disabled:opacity-60"
-                        placeholder="섹션 제목 (예: 정보보호 방침)"
-                      />
-                      {!isReadonly && sections.length > 1 && (
-                        <button onClick={() => removeSection(idx)} className="p-1 text-[--accent-red]/50 hover:text-[--accent-red]" title="섹션 삭제">
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                        </button>
-                      )}
-                    </div>
-                    <div className="p-2">
-                      {isReadonly ? (
-                        <div className="text-sm text-[--text-secondary] whitespace-pre-wrap min-h-[80px] p-2">{sec.content || '(내용 없음)'}</div>
-                      ) : (
-                        <textarea
-                          value={sec.content}
-                          onChange={(e) => updateSection(idx, 'content', e.target.value)}
-                          className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-3 text-sm focus:ring-2 focus:ring-[--accent-cyan] focus:border-transparent font-mono"
-                          rows={6}
-                          placeholder="섹션 내용을 입력하세요."
-                        />
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {!isReadonly && status === 'draft' && (
-              <Card className="mt-4 p-4 bg-[--bg-hover] border border-[--border-default] rounded-lg">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-bold text-text-primary">최종 결제</h3>
-                  {!showSignForm && (
-                    <Button variant="outline" onClick={() => setShowSignForm(true)}>최종 결제하기</Button>
-                  )}
-                </div>
-                {showSignForm && (
-                  <div className="space-y-2">
-                    <div>
-                      <label className="block text-xs font-medium text-text-secondary">서명자 이름</label>
-                      <input type="text" value={signerName} onChange={e => setSignerName(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2 text-sm" placeholder="본인 이름" />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-text-secondary">서명 날짜</label>
-                      <input type="date" value={signDate} onChange={e => setSignDate(e.target.value)} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2 text-sm" />
-                    </div>
-                    <div className="flex gap-2">
-                      <Button variant="primary" isLoading={saving} onClick={handleSignOff}>결제 완료</Button>
-                      <Button variant="outline" onClick={() => setShowSignForm(false)}>취소</Button>
-                    </div>
-                  </div>
-                )}
-              </Card>
-            )}
-
-            <div className="flex justify-between items-center pt-2 border-t border-[--border-default]">
-              <div className="text-xs text-[--text-muted]">
-                {lastSaved && <span>✓ {lastSaved} 저장됨</span>}
-                {hasUnsaved && <span className="ml-2 text-yellow-400/70">● 저장되지 않은 변경사항 있음</span>}
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => { setEditingId(null); setLastSaved(null); }}>취소</Button>
-                {editingId && editingId !== 'new' && (
-                  <Button variant="outline" className="text-xs" onClick={() => loadVersionHistory(editingId)}>📋 버전 이력</Button>
-                )}
-                {!isReadonly && editingId && status !== 'submitted' && (
-                  <>
-                    <Button variant="outline" className="text-xs" isLoading={saving} onClick={handleSaveDraft}>임시 저장</Button>
-                    <Button variant="outline" className="text-[--accent-blue] border-[--accent-blue]/30 hover:bg-[--accent-blue]/10" isLoading={saving} onClick={handleSubmitForReview}>검토 요청</Button>
-                  </>
-                )}
-                {!isReadonly && <Button variant="primary" isLoading={saving} onClick={handleSave}>저장</Button>}
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        {showVersionModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setShowVersionModal(false)}>
-            <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden" onClick={e => e.stopPropagation()}>
-              <div className="flex items-center justify-between p-4 border-b border-[--border-default]">
-                <h3 className="font-bold text-text-primary">버전 이력</h3>
-                <button onClick={() => setShowVersionModal(false)} className="text-text-secondary hover:text-text-primary text-xl">&times;</button>
-              </div>
-              <div className="p-4 overflow-y-auto max-h-[60vh]">
-                {loadingVersions ? (
-                  <p className="text-text-secondary text-center py-8">로딩 중...</p>
-                ) : versionHistory.length === 0 ? (
-                  <p className="text-text-secondary text-center py-8">버전 이력이 없습니다.</p>
-                ) : (
-                  <div className="space-y-3">
-                    {versionHistory.map(v => (
-                      <div key={v.id} className="p-4 bg-[--bg-elevated] border border-[--border-default] rounded-lg">
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center gap-2">
-                            <span className="px-2 py-0.5 bg-brand-accent/10 border border-brand-accent/30 rounded text-xs font-bold text-brand-accent">v{v.version}</span>
-                            <span className="text-sm font-medium text-text-primary">{v.title}</span>
-                          </div>
-                          <span className="text-[10px] text-text-secondary">
-                            {new Date(v.createdAt).toLocaleString('ko-KR')}
-                          </span>
-                        </div>
-                        {v.changeLog && <p className="text-xs text-text-secondary mb-2">{v.changeLog}</p>}
-                        <p className="text-[10px] text-text-secondary mb-2">상태: {v.status}</p>
-                        <button onClick={() => restoreVersion(v)} className="px-3 py-1.5 text-xs font-bold bg-brand-accent/10 text-brand-accent border border-brand-accent/30 rounded-lg hover:bg-brand-accent/20 transition">
-                          이 버전으로 복원
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
+      <div className="flex items-center justify-center h-64">
+        <p className="text-text-secondary">로딩 중...</p>
       </div>
     );
   }
 
-  // 2. 개별 통제 항목 상세 보기 (selectedControl 활성화 상태) 일 때의 렌더링
-  if (selectedControl) {
-    const cStatus = controlStatus[selectedControl.code] || '';
-    return (
-      <div className="space-y-6 max-w-5xl mx-auto">
-        <button onClick={() => setSelectedControl(null)} className="text-sm text-brand-accent hover:underline">
-          ← 통제항목 목록으로 돌아가기
-        </button>
-        <Card>
-          <div className="flex items-center gap-3 mb-4">
-            <Badge level="neutral">{selectedControl.code}</Badge>
-            <h2 className="text-xl font-bold text-brand-primary">{selectedControl.title}</h2>
-          </div>
-          <p className="text-sm text-text-secondary mb-2">{selectedControl.domain} &gt; {selectedControl.area}</p>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-            <div className="p-4 bg-[--accent-blue]/10 border border-[--accent-blue]/20 rounded-lg">
-              <p className="text-xs font-bold text-[--accent-blue] mb-1">통제목적</p>
-              <p className="text-sm text-[--text-secondary]">{selectedControl.objective}</p>
-            </div>
-            <div className="p-4 bg-[--accent-green]/10 border border-[--accent-green]/20 rounded-lg">
-              <p className="text-xs font-bold text-[--accent-green] mb-1">요구사항</p>
-              <p className="text-sm text-[--text-secondary]">{selectedControl.requirement}</p>
-            </div>
-          </div>
-
-          <div className="mb-6">
-            <h3 className="text-sm font-bold text-text-primary mb-3">주요 확인사항</h3>
-            <div className="space-y-2">
-              {selectedControl.keyChecks.map((check, idx) => (
-                <div key={idx} className="flex items-center gap-2 p-2 bg-[--bg-hover] rounded-lg text-sm text-[--text-secondary]">
-                  <span className="text-brand-accent font-bold">{idx + 1}.</span>
-                  {check}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between p-4 bg-[--bg-hover] rounded-lg">
-            <span className="text-sm font-medium text-text-secondary">현재 평가 상태</span>
-            {getControlStatusBadge(cStatus)}
-          </div>
-
-          <div className="mt-4 flex justify-end">
-            <Link href="/gap" className="text-brand-accent hover:underline text-sm">Gap 분석에서 평가하기 →</Link>
-          </div>
-        </Card>
-      </div>
-    );
-  }
-
-  // 3. 메인 대시보드 및 리스트 페이지 기본 렌더링
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       <div className="flex justify-between items-center border-b pb-4 border-[--border-default]">
@@ -918,11 +415,8 @@ export default function OperationManual() {
         <div className="flex gap-2">
           <div className="flex bg-[--bg-elevated] p-1 rounded-xl">
             <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'dashboard' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>대시보드</button>
-            <button onClick={() => setActiveTab('list')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'list' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>운영명세서 현황</button>
             <button onClick={() => setActiveTab('control')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'control' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>통제항목 평가</button>
-            <button onClick={() => setActiveTab('review')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'review' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>운영명세서 검토</button>
           </div>
-          {activeTab === 'list' && <Button variant="primary" onClick={handleNew}>+ 새 명세서</Button>}
         </div>
       </div>
 
@@ -1037,7 +531,7 @@ export default function OperationManual() {
 
       {activeTab === 'control' && (
         <div className="space-y-6">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             <label className="text-xs text-[--text-secondary] font-medium">연도</label>
             <select
               value={year}
@@ -1057,7 +551,57 @@ export default function OperationManual() {
             >
               + 연도 추가
             </button>
+            <div className="ml-auto">
+              <Button
+                variant="primary"
+                className="text-xs"
+                onClick={() => {
+                  setFinalizeForm({ approverName: finalization?.approvedBy || '', approverComment: finalization?.approverComment || '' });
+                  setShowFinalizeModal(true);
+                }}
+              >
+                {finalization?.status === 'approved' ? '최종결제 완료됨' : '최종결제'}
+              </Button>
+            </div>
           </div>
+
+          <Card className="p-4">
+            <div className="flex flex-col md:flex-row items-start md:items-center gap-4">
+              <div className="flex-1 grid grid-cols-2 md:grid-cols-5 gap-3">
+                <div className="text-center">
+                  <p className="text-[10px] text-[--text-muted] uppercase">전체</p>
+                  <p className="text-lg font-bold text-[--text-primary]">{CONTROL_ITEMS_101.length}</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-[10px] text-[--accent-green] uppercase">이행</p>
+                  <p className="text-lg font-bold text-[--accent-green]">{stats.compliant}</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-[10px] text-[--accent-yellow] uppercase">부분이행</p>
+                  <p className="text-lg font-bold text-[--accent-yellow]">{stats.partial}</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-[10px] text-[--accent-red] uppercase">미이행</p>
+                  <p className="text-lg font-bold text-[--accent-red]">{stats.nonCompliant}</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-[10px] text-[--text-muted] uppercase">미평가</p>
+                  <p className="text-lg font-bold text-[--text-muted]">{stats.notAssessed}</p>
+                </div>
+              </div>
+              <div className="w-full md:w-48">
+                <ProgressBar progress={stats.rate} label="준수율" />
+                <p className="text-xs font-bold text-center mt-1 text-brand-accent">{stats.rate}%</p>
+              </div>
+              {finalization?.status === 'approved' && (
+                <div className="p-3 bg-green-900/20 border border-green-700/40 rounded-lg text-xs">
+                  <p className="font-bold text-green-400">최종결제 완료</p>
+                  <p className="text-green-300/70 mt-0.5">승인: {finalization.approvedBy} · {finalization.approvedAt ? new Date(finalization.approvedAt).toLocaleDateString('ko-KR') : '-'}</p>
+                  {finalization.approverComment && <p className="text-green-300/60 mt-0.5">{finalization.approverComment}</p>}
+                </div>
+              )}
+            </div>
+          </Card>
 
           <div className="flex gap-2 flex-wrap">
             <Button variant={selectedDomain === 'all' ? 'primary' : 'outline'} onClick={() => setSelectedDomain('all')} className="text-xs">전체 ({CONTROL_ITEMS_101.length})</Button>
@@ -1268,196 +812,51 @@ export default function OperationManual() {
         </div>
       )}
 
-      {activeTab === 'list' && (
-        <>
-          {loading ? (
-            <div className="text-center py-12 text-text-secondary">로딩 중...</div>
-          ) : manuals.length > 0 ? (
-            <div className="space-y-3">
-              {manuals.map((m: Manual) => {
-                const mContent = (() => {
-                  try {
-                    const parsed = JSON.parse(m.content);
-                    if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].sectionTitle !== undefined) {
-                      return parsed.map((s: Section) => s.content).join('\n').substring(0, 150);
-                    }
-                  } catch { /* ignore */ }
-                  return m.content.substring(0, 150);
-                })();
-                return (
-                  <Card key={m.id} className="hover:shadow-md transition-shadow">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-medium text-lg text-text-primary">{m.title}</h3>
-                          {getStatusBadge(m.status)}
-                        </div>
-                        {m.domain && <p className="text-xs text-brand-accent mb-1">{m.domain} {m.area ? `> ${m.area}` : ''}</p>}
-                        <p className="text-sm text-text-secondary line-clamp-2">{mContent}...</p>
-                        <div className="flex gap-4 mt-2 text-xs text-text-secondary">
-                          <span>v{m.version}</span>
-                          <span>수정: {new Date(m.updatedAt).toLocaleDateString('ko-KR')}</span>
-                          {m.submittedAt && <span>검토요청: {new Date(m.submittedAt).toLocaleDateString('ko-KR')}</span>}
-                        </div>
-                        {m.status === 'rejected' && m.rejectReason && (
-                          <div className="mt-2 inline-block px-2 py-1 bg-red-900/30 border border-red-800/50 rounded text-[10px] text-red-300">
-                            반려: {m.rejectReason.substring(0, 60)}
-                          </div>
-                        )}
-                        {m.status === 'published' && m.approvedBy && (
-                          <div className="mt-2 inline-block px-2 py-1 bg-green-900/30 border border-green-800/50 rounded text-[10px] text-green-300">
-                            ✅ {m.approvedBy} 승인{m.approvedAt && ` (${new Date(m.approvedAt).toLocaleDateString('ko-KR')})`}
-                            {m.signature && ` · ${m.signature}`}
-                          </div>
-                        )}
-                      </div>
-                      <div className="flex gap-2 shrink-0 ml-4">
-                        {m.status === 'draft' && (
-                          <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-blue] border-[--accent-blue]/30 hover:bg-[--accent-blue]/10" onClick={async () => {
-                            await fetch('/api/manual', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: m.id, status: 'submitted' }) });
-                            loadManuals();
-                          }}>검토 요청</Button>
-                        )}
-                        {(m.status === 'draft' || m.status === 'rejected') && (
-                          <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={() => handleEdit(m)}>수정</Button>
-                        )}
-                        {(m.status === 'published' || m.status === 'submitted') && (
-                          <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={() => handleEdit(m)}>보기</Button>
-                        )}
-                        {(m.status === 'published' || m.status === 'rejected') && (
-                          <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-blue] border-[--accent-blue]/30 hover:bg-[--accent-blue]/10" onClick={() => {
-                            const manual = manuals.find((manual: Manual) => manual.id === m.id);
-                            if (manual) {
-                              setEditingId('new');
-                              setTitle(manual.title + ' (수정본)');
-                              setSections(parseSections(manual.content));
-                              setVersion('1.0');
-                              setStatus('draft');
-                              setEditDomain(manual.domain || '');
-                              setEditArea(manual.area || '');
-                              setLastSaved(null);
-                              setHasUnsaved(false);
-                            }
-                          }}>새 버전 만들기</Button>
-                        )}
-                        {m.status === 'draft' && (
-                          <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-red] border-[--accent-red]/30 hover:bg-[--accent-red]/10" onClick={() => handleDelete(m.id)}>삭제</Button>
-                        )}
-                        {m.status === 'submitted' && (
-                          <>
-                            <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-blue] border-[--accent-blue]/30 hover:bg-[--accent-blue]/10" onClick={async () => {
-                              await fetch('/api/manual/review', {
-                                method: 'PATCH',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ id: m.id, status: 'published', adminComment: '' })
-                              });
-                              loadManuals();
-                            }}>승인</Button>
-                            <Button variant="outline" className="text-xs py-1.5 h-auto text-[--accent-red] border-[--accent-red]/30 hover:bg-[--accent-red]/10" onClick={() => {
-                              const reason = window.prompt('반려 사유를 입력해주세요.');
-                              if (reason) {
-                                fetch('/api/manual/review', {
-                                  method: 'PATCH',
-                                  headers: { 'Content-Type': 'application/json' },
-                                  body: JSON.stringify({ id: m.id, status: 'draft', adminComment: reason })
-                                }).then(() => loadManuals());
-                              }
-                            }}>반려</Button>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </Card>
-                );
-              })}
+      {showFinalizeModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setShowFinalizeModal(false)}>
+          <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl shadow-2xl w-full max-w-md" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between p-4 border-b border-[--border-default]">
+              <h3 className="font-bold text-text-primary">최종결제</h3>
+              <button onClick={() => setShowFinalizeModal(false)} className="text-text-secondary hover:text-text-primary text-xl">&times;</button>
             </div>
-          ) : (
-            <Card className="text-center py-12">
-              <div className="text-4xl mb-4">📄</div>
-              <h3 className="text-lg font-medium text-text-primary mb-2">아직 운영명세서가 없습니다</h3>
-              <p className="text-sm text-text-secondary mb-6">보안 정책, 운영 절차, 조치 계획 등을 문서화하여 ISMS-P 인증에 대비하세요.</p>
-              <Button variant="primary" onClick={handleNew}>첫 운영명세서 작성하기</Button>
-            </Card>
-          )}
-        </>
-      )}
-
-      {activeTab === 'review' && (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-bold text-text-primary">운영명세서 검토</h2>
-              <p className="text-xs text-text-secondary mt-1">정보보호책임자 권한으로 제출된 운영명세서를 검토합니다.</p>
+            <div className="p-5 space-y-4">
+              <div className="p-3 bg-[--bg-hover] rounded-lg text-xs space-y-1">
+                <div className="flex justify-between"><span className="text-[--text-muted]">평가 완료</span><span className="font-bold text-[--text-primary]">{stats.compliant + stats.partial + stats.nonCompliant}/{CONTROL_ITEMS_101.length}</span></div>
+                <div className="flex justify-between"><span className="text-[--text-muted]">준수율</span><span className="font-bold text-brand-accent">{stats.rate}%</span></div>
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-text-secondary mb-1">책임자 이름</label>
+                <input
+                  type="text"
+                  value={finalizeForm.approverName}
+                  onChange={e => setFinalizeForm({ ...finalizeForm, approverName: e.target.value })}
+                  className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-sm"
+                  placeholder="책임자 이름을 입력하세요"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-text-secondary mb-1">코멘트</label>
+                <textarea
+                  value={finalizeForm.approverComment}
+                  onChange={e => setFinalizeForm({ ...finalizeForm, approverComment: e.target.value })}
+                  className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-sm"
+                  rows={3}
+                  placeholder="검토 의견을 입력하세요"
+                />
+              </div>
+              {finalizeStats && (
+                <div className="grid grid-cols-3 gap-2 text-center text-[10px]">
+                  <div className="p-2 bg-[--accent-green]/10 rounded"><span className="text-[--accent-green] font-bold">{finalizeStats.compliant}건 이행</span></div>
+                  <div className="p-2 bg-[--accent-yellow]/10 rounded"><span className="text-[--accent-yellow] font-bold">{finalizeStats.partial}건 부분이행</span></div>
+                  <div className="p-2 bg-[--accent-red]/10 rounded"><span className="text-[--accent-red] font-bold">{finalizeStats.nonCompliant}건 미이행</span></div>
+                </div>
+              )}
+              <div className="flex gap-2 justify-end pt-2">
+                <Button variant="outline" className="text-xs" onClick={() => setShowFinalizeModal(false)}>취소</Button>
+                <Button variant="primary" className="text-xs" isLoading={savingFinalize} onClick={() => handleSaveFinalization('approved')}>최종결제 완료</Button>
+              </div>
             </div>
-            <button
-              onClick={loadReviewManuals}
-              className="px-3 py-1.5 text-xs font-bold bg-[--accent-cyan]/10 text-[--accent-cyan] border border-[--accent-cyan]/30 rounded-lg hover:bg-[--accent-cyan]/20 transition"
-            >
-              새로고침
-            </button>
           </div>
-
-          <Card>
-            {reviewLoading ? (
-              <div className="text-center py-8 text-slate-400">로딩 중...</div>
-            ) : reviewManuals.length === 0 ? (
-              <div className="text-center py-12">
-                <div className="text-4xl mb-4">📋</div>
-                <h3 className="text-lg font-medium text-text-primary mb-2">검토할 운영명세서가 없습니다</h3>
-                <p className="text-sm text-text-secondary">검토 대기 중인 운영명세서가 없습니다.</p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-xs text-left">
-                  <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
-                    <tr>
-                      <th className="px-3 py-2 text-slate-300">작성자</th>
-                      <th className="px-3 py-2 text-slate-300">회사</th>
-                      <th className="px-3 py-2 text-slate-300">제목</th>
-                      <th className="px-3 py-2 text-slate-300">도메인</th>
-                      <th className="px-3 py-2 text-slate-300">상태</th>
-                      <th className="px-3 py-2 text-slate-300">버전</th>
-                      <th className="px-3 py-2 text-slate-300">제출일</th>
-                      <th className="px-3 py-2 text-slate-300">액션</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {reviewManuals.map((m) => {
-                      const st = REVIEW_STATUS_STYLES[m.status] || { label: m.status, color: 'bg-gray-500' };
-                      return (
-                        <tr key={m.id} className="border-b border-slate-700 hover:bg-slate-800/50">
-                          <td className="px-3 py-2">
-                            <p className="font-medium text-white">{m.user.name || '-'}</p>
-                            <p className="text-[10px] text-slate-400">{m.user.email}</p>
-                          </td>
-                          <td className="px-3 py-2 text-slate-400">{m.user.company || '-'}</td>
-                          <td className="px-3 py-2 font-medium text-white">{m.title}</td>
-                          <td className="px-3 py-2 text-slate-400">{m.domain || '-'}</td>
-                          <td className="px-3 py-2">
-                            <span className={`inline-block w-2 h-2 rounded-full ${st.color} mr-1.5`} />
-                            <span className="text-slate-300">{st.label}</span>
-                          </td>
-                          <td className="px-3 py-2 text-slate-400">v{m.version}</td>
-                          <td className="px-3 py-2 text-slate-400">
-                            {new Date(m.createdAt).toLocaleDateString('ko-KR')}
-                          </td>
-                          <td className="px-3 py-2">
-                            <Button
-                              variant="outline"
-                              className="text-[10px] py-1 h-auto"
-                              onClick={() => router.push(`/manual/review/${m.id}`)}
-                            >
-                              검토하기
-                            </Button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Card>
         </div>
       )}
     </div>
