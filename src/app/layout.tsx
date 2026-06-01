@@ -4,8 +4,11 @@ import { Providers } from "@/components/Providers";
 import { Toaster } from 'react-hot-toast';
 
 export const metadata: Metadata = {
-  title: "CERT SecuAudit 2.0",
-  description: "수익형 보안 감사 플랫폼",
+  title: {
+    default: "CERT SecuAudit | KISA 기반 AI 보안 자동 진단",
+    template: "%s | CERT SecuAudit",
+  },
+  description: "KISA 기반 AI 보안 자동 진단 플랫폼 — ISMS-P 대응, 취약점 분석, Gap 분석",
 };
 
 export default function RootLayout({

@@ -1,10 +1,11 @@
 'use client';
-import { useState, Suspense } from 'react';
+import { useState, Suspense, useEffect } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 
 function LoginFormInner() {
   const router = useRouter();
@@ -206,13 +207,19 @@ function LoginFormInner() {
 }
 
 export default function LoginPage() {
+  useEffect(() => {
+    document.title = '로그인 | CERT SecuAudit';
+  }, []);
+
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-[#0A0E1A] flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
-      </div>
-    }>
-      <LoginFormInner />
-    </Suspense>
+    <ErrorBoundary>
+      <Suspense fallback={
+        <div className="min-h-screen bg-[#0A0E1A] flex items-center justify-center">
+          <div className="w-8 h-8 border-4 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
+        </div>
+      }>
+        <LoginFormInner />
+      </Suspense>
+    </ErrorBoundary>
   );
 }

@@ -158,9 +158,10 @@ export default function PricingComparison() {
                   <span className="text-4xl font-extrabold text-brand-primary">{plan.price}</span>
                   <span className="text-gray-500 ml-1">{plan.period}</span>
                 </div>
-                <div className="text-sm text-gray-500 mb-6">
-                  (환율 적용 약 {plan.wonPrice}/월)
-                </div>
+                  <div className="text-sm text-gray-500 mb-6">
+                    (환율 적용 약 {plan.wonPrice}/월)
+                    <span className="block text-[10px] text-gray-400 mt-0.5">* 기준일: 2026-06-01 (USD/KRW 1380)</span>
+                  </div>
                 <ul className="space-y-3 mb-8 flex-1">
                   {plan.features.map((f, j) => (
                     <li
@@ -243,7 +244,7 @@ export default function PricingComparison() {
         </div>
 
         <div className="bg-white border border-gray-100 rounded-xl p-8">
-          <h3 className="text-lg font-bold text-brand-primary mb-4 text-center">SecuAudit 이용 흐름</h3>
+                <h3 className="text-lg font-bold text-brand-primary mb-4 text-center">CERT SecuAudit 이용 흐름</h3>
           <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
             {['자산선택', '스크립트 다운로드', '실행 후 결과 업로드', 'AI 분석', '보고서'].map((step, i) => (
               <div key={i} className="flex items-center gap-4">

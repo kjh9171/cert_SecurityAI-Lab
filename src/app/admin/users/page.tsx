@@ -10,6 +10,7 @@ interface User {
   email: string | null;
   role: string;
   plan: string;
+  status?: string;
   company: string | null;
   phone: string | null;
   createdAt: string;
@@ -110,6 +111,46 @@ export default function AdminUsersPage() {
     } catch {}
   };
 
+  // Suspend / Activate
+  const [showSuspendModal, setShowSuspendModal] = useState(false);
+  const [suspendUserId, setSuspendUserId] = useState('');
+  const [suspendUserName, setSuspendUserName] = useState('');
+  const [suspendReason, setSuspendReason] = useState('');
+  const [suspending, setSuspending] = useState(false);
+
+  const handleSuspendClick = (userId: string, userName: string) => {
+    setSuspendUserId(userId);
+    setSuspendUserName(userName || '사용자');
+    setSuspendReason('');
+    setShowSuspendModal(true);
+  };
+
+  const handleSuspendConfirm = async () => {
+    setSuspending(true);
+    try {
+      const res = await fetch('/api/admin', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'suspendUser', userId: suspendUserId, reason: suspendReason }),
+      });
+      if (res.ok) { setShowSuspendModal(false); loadUsers(); }
+      else alert('정지 처리에 실패했습니다.');
+    } catch { alert('정지 처리 중 오류가 발생했습니다.'); }
+    setSuspending(false);
+  };
+
+  const handleActivateUser = async (userId: string, userName: string) => {
+    if (!confirm(`${userName || '이 사용자'}를 활성화하시겠습니까?`)) return;
+    try {
+      const res = await fetch('/api/admin', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'activateUser', userId }),
+      });
+      if (res.ok) loadUsers();
+    } catch {}
+  };
+
   // Page Access Override handlers
   const handleOpenPageAccess = async (userId: string, userName: string) => {
     setPageAccessUserId(userId);
@@ -175,7 +216,7 @@ export default function AdminUsersPage() {
             <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
               <tr>
                 <th className="px-3 py-2">이름</th><th className="px-3 py-2">이메일</th><th className="px-3 py-2">권한</th>
-                <th className="px-3 py-2">플랜</th><th className="px-3 py-2">자산</th><th className="px-3 py-2">진단</th>
+                <th className="px-3 py-2">플랜</th><th className="px-3 py-2">상태</th><th className="px-3 py-2">자산</th><th className="px-3 py-2">진단</th>
                 <th className="px-3 py-2">가입일</th><th className="px-3 py-2">관리</th>
               </tr>
             </thead>
@@ -198,6 +239,13 @@ export default function AdminUsersPage() {
                       </select>
                     ) : <Badge level={user.plan === 'ENTERPRISE' ? 'high' : user.plan === 'PRO' ? 'medium' : 'low'}>{user.plan}</Badge>}
                   </td>
+                  <td className="px-3 py-2">
+                    {user.status === 'SUSPENDED' ? (
+                      <Badge level="high">정지</Badge>
+                    ) : (
+                      <Badge level="low">활성</Badge>
+                    )}
+                  </td>
                   <td className="px-3 py-2 text-slate-300">{user._count.assets}</td>
                   <td className="px-3 py-2 text-slate-300">{user._count.scanUploads}</td>
                   <td className="px-3 py-2 text-slate-400">{new Date(user.createdAt).toLocaleDateString('ko-KR')}</td>
@@ -212,7 +260,12 @@ export default function AdminUsersPage() {
                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => { setEditingUser(user.id); setEditPlan(user.plan); setEditRole(user.role); }}>수정</Button>
                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => handleOpenPageAccess(user.id, user.name || user.email || '')}>접근권한</Button>
                         <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => handleResetPasswordClick(user.id)}>비밀번호 초기화</Button>
-                        <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700" onClick={() => handleDeleteUser(user.id)}>삭제</Button>
+                        {user.status === 'SUSPENDED' ? (
+                          <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-green-400 border-green-700" onClick={() => handleActivateUser(user.id, user.name || user.email || '')}>활성화</Button>
+                        ) : (
+                          <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700" onClick={() => handleSuspendClick(user.id, user.name || user.email || '')}>정지</Button>
+                        )}
+                        <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-rose-400 border-rose-700" onClick={() => handleDeleteUser(user.id)}>삭제</Button>
                       </div>
                     )}
                   </td>
@@ -225,6 +278,31 @@ export default function AdminUsersPage() {
       </Card>
 
       {/* Reset Password Modal */}
+      {showSuspendModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+          <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 max-w-md w-full mx-4">
+            <h3 className="text-sm font-bold text-white mb-4">사용자 정지</h3>
+            <p className="text-xs text-slate-400 mb-4">
+              <strong className="text-white">{suspendUserName}</strong>님의 계정을 정지합니다. 정지된 계정은 로그인할 수 없습니다.
+            </p>
+            <div className="mb-4">
+              <label className="text-xs text-slate-400 block mb-1">정지 사유 (선택)</label>
+              <textarea
+                value={suspendReason}
+                onChange={(e) => setSuspendReason(e.target.value)}
+                rows={3}
+                className="w-full bg-slate-900 border border-slate-600 rounded-lg p-2 text-xs text-white placeholder:text-slate-500 focus:border-cyan-500 outline-none resize-none"
+                placeholder="정지 사유를 입력하세요..."
+              />
+            </div>
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" className="text-xs" onClick={() => setShowSuspendModal(false)}>취소</Button>
+              <Button variant="primary" className="text-xs bg-red-600 hover:bg-red-700" isLoading={suspending} onClick={handleSuspendConfirm}>정지</Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {showResetPwModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
           <div className="bg-[#111827] border border-gray-800 rounded-xl w-full max-w-md mx-4 p-6">

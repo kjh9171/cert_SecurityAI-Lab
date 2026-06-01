@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { sendMail } from '@/lib/mailer';
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -88,6 +89,34 @@ export async function POST(req: Request) {
       });
     } catch {
       // Telegram 실패 시 무시
+    }
+  }
+
+  const recipientEmail = guestEmail || session?.user?.email;
+  if (recipientEmail) {
+    try {
+      await sendMail(
+        recipientEmail,
+        '[CERT SecuAudit] 문의가 접수되었습니다.',
+        `
+          <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto;">
+            <h2 style="color: #00D4FF;">문의 접수 확인</h2>
+            <p>안녕하세요, <strong>${name || session?.user?.name || '고객'}</strong>님.</p>
+            <p>문의해 주셔서 감사합니다. 다음 내용으로 접수되었습니다.</p>
+            <table style="border-collapse: collapse; margin: 20px 0; width: 100%;">
+              <tr><td style="padding: 8px; border: 1px solid #333; color: #999; width: 80px;">제목</td>
+                  <td style="padding: 8px; border: 1px solid #333;">${title}</td></tr>
+              <tr><td style="padding: 8px; border: 1px solid #333; color: #999;">내용</td>
+                  <td style="padding: 8px; border: 1px solid #333; white-space: pre-wrap;">${content.substring(0, 1000)}</td></tr>
+            </table>
+            <p style="color: #666; font-size: 13px;">빠른 시일 내에 답변드리겠습니다.</p>
+            <hr style="border: none; border-top: 1px solid #222; margin: 20px 0;" />
+            <p style="color: #555; font-size: 12px;">CERT SecuAudit | KISA 기반 AI 보안 자동 진단 플랫폼</p>
+          </div>
+        `
+      );
+    } catch {
+      // 이메일 발송 실패는 무시 (주요 로직에 영향 없음)
     }
   }
 

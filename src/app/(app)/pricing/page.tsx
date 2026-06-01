@@ -459,7 +459,7 @@ export default function Pricing() {
       {/* SecuAudit 이용 흐름 안내 */}
       {/* ============================================================ */}
       <div className="bg-white border border-gray-100 rounded-xl p-8">
-        <h3 className="text-lg font-bold text-brand-primary mb-4 text-center">SecuAudit 이용 흐름</h3>
+               <h3 className="text-lg font-bold text-brand-primary mb-4 text-center">CERT SecuAudit 이용 흐름</h3>
         <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
           {['자산선택', '스크립트 다운로드', '실행 후 결과 업로드', 'AI 분석', '보고서'].map((step, i) => (
             <div key={i} className="flex items-center gap-4">

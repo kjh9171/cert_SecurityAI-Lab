@@ -93,6 +93,11 @@ function ContentWithYouTube({ text }: { text: string }) {
 
 export default function Notices() {
   const { data: session } = useSession();
+
+  useEffect(() => {
+    document.title = '공지사항 | CERT SecuAudit';
+  }, []);
+
   const [notices, setNotices] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Notice | null>(null);

@@ -20,6 +20,9 @@ model User {
   phone                    String?
   createdAt                DateTime             @default(now())
   updatedAt                DateTime             @updatedAt
+  status                   UserStatus           @default(ACTIVE)
+  suspendedAt              DateTime?
+  suspendReason            String?
   can_initiate_isms_review Boolean              @default(false)
   mustChangePassword       Boolean              @default(false)
   isSecurityOfficer        Boolean              @default(false)
@@ -704,4 +707,9 @@ enum LogType {
   MANUAL_UPDATE
   INQUIRY_CREATE
   ADMIN_ACTION
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
 }

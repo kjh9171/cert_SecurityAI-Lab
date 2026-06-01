@@ -8,6 +8,8 @@ interface RemediationItem {
   checkItemName: string;
   description: string;
   remediation: string;
+  checkStandard?: string;
+  evidenceLog?: string;
 }
 
 interface ReportHtmlData {
@@ -70,6 +72,16 @@ export function generateReportHtml(data: ReportHtmlData): string {
       </div>
       <div style="background:#0D1321;padding:16px 20px;border-top:1px solid rgba(31,41,55,0.8);">
         <p style="font-size:13px;color:#94A3B8;line-height:1.6;margin-bottom:12px;">${item.description || item.desc}</p>
+        ${item.checkStandard ? `
+        <div style="background:#111827;border:1px solid #06B6D420;border-radius:8px;padding:12px;margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:bold;color:#06B6D4;margin-bottom:6px;">[점검 기준]</div>
+          <pre style="font-size:12px;color:#94A3B8;line-height:1.6;white-space:pre-wrap;font-family:inherit;margin:0;">${item.checkStandard}</pre>
+        </div>` : ''}
+        ${item.evidenceLog ? `
+        <div style="background:#111827;border:1px solid #8B5CF620;border-radius:8px;padding:12px;margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:bold;color:#8B5CF6;margin-bottom:6px;">[근거 자료]</div>
+          <pre style="font-size:11px;color:#94A3B8;line-height:1.6;white-space:pre-wrap;font-family:monospace;margin:0;">${item.evidenceLog}</pre>
+        </div>` : ''}
         <div style="background:#111827;border:1px solid rgba(31,41,55,0.8);border-radius:8px;padding:12px;">
           <div style="font-size:13px;font-weight:bold;color:#F1F5F9;margin-bottom:8px;">[조치 가이드]</div>
           <pre style="font-size:12px;color:#94A3B8;line-height:1.6;white-space:pre-wrap;font-family:inherit;margin:0;">${item.remediation || item.recommendation}</pre>

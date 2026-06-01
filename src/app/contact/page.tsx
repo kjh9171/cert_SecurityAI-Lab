@@ -1,10 +1,14 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Navbar } from '@/components/layout/Navbar';
 import Link from 'next/link';
 
 export default function ContactPage() {
+  useEffect(() => {
+    document.title = '문의하기 | CERT SecuAudit';
+  }, []);
+
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -53,6 +57,15 @@ export default function ContactPage() {
           <p className="text-slate-400 text-sm mt-2">
             궁금한 점이나 문의사항이 있으시면 편하게 남겨주세요.
           </p>
+        </div>
+
+        {/* Contact Info Strip */}
+        <div className="bg-[#0F1629]/60 border border-[rgba(0,212,255,0.08)] rounded-xl p-4 mb-6 text-left">
+          <p className="text-xs font-semibold text-slate-400 mb-2">📧 대표 이메일</p>
+          <a href="mailto:gimjonghwan319@gmail.com" className="text-sm text-cyan-400 hover:text-cyan-300 transition-colors font-medium">
+            gimjonghwan319@gmail.com
+          </a>
+          <p className="text-xs text-slate-500 mt-1.5">🕐 평일 09:00–18:00 (KST)</p>
         </div>
 
         {successMessage ? (

@@ -7,6 +7,7 @@ import { analyzeScanContent } from '@/lib/ai';
 import { checkDiagnosticLimit } from '@/lib/plan-guard';
 import { logActivity } from '@/lib/activity';
 import { sendTelegramAlert } from '@/lib/telegram';
+import { notifyDiagnosticComplete } from '@/lib/notifications';
 import { extractOSInfo, searchRelatedCVEs, saveCVEFindings, generateCVEFindingSummary } from '@/lib/cve-analyzer';
 import { generateUnifiedReport } from '@/lib/services/report-generator';
 
@@ -144,12 +145,17 @@ export async function POST(req: Request) {
       ).catch(() => {});
     }
 
-    // ============================================================
-    // 통합 취약점 진단 결과 보고서 생성 (점검 항목별 결과 + ISMS-P 매핑 포함)
-    // generateUnifiedReport()가 findings를 ScriptCheckItem/VulnISMSMapping과
-    // 매핑하여 checkResults(항목별 점검결과), ismsMappings(ISMS-P 매핑),
-    // remediationList(우선조치 권고사항)을 포함한 보고서를 생성합니다.
-    // ============================================================
+    // Create in-app notification for diagnostic completion
+    try {
+      await notifyDiagnosticComplete(
+        session.user.id,
+        scanUpload.id,
+        asset?.name || file.name
+      );
+    } catch {
+      // 알림 생성 실패는 주요 로직에 영향 없음
+    }
+
     let unifiedReportContent: Record<string, unknown> = {};
     try {
       const unifiedReport = await generateUnifiedReport({

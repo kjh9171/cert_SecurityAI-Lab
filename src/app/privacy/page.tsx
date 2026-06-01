@@ -1,18 +1,24 @@
 import { Navbar } from '@/components/layout/Navbar';
 import Link from 'next/link';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: '개인정보처리방침',
+  description: 'CERT SecuAudit 개인정보처리방침 — 개인정보 수집, 이용, 보호 정책',
+};
 
 export default function Privacy() {
   return (
-    <div className="min-h-screen bg-neutral-bg">
+    <div className="min-h-screen bg-[#0A0E1A]">
       <Navbar />
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="bg-bg-surface rounded-xl border border-border-default shadow-soft p-8">
-          <h1 className="text-2xl font-bold text-text-accent mb-6">개인정보처리방침</h1>
-          <p className="text-sm text-text-secondary mb-8">최종 개정일: 2026년 5월 21일</p>
+        <div className="bg-[#0F1629] rounded-xl border border-[rgba(0,212,255,0.12)] p-8">
+          <h1 className="text-2xl font-bold text-cyan-400 mb-6">개인정보처리방침</h1>
+          <p className="text-sm text-slate-400 mb-8">최종 개정일: 2026년 5월 21일</p>
 
-          <div className="space-y-8 text-sm text-text-primary leading-relaxed">
+          <div className="space-y-8 text-sm text-slate-300 leading-relaxed">
             <section>
-              <h2 className="text-lg font-bold text-brand-primary mb-3">제1조 (목적)</h2>
+              <h2 className="text-lg font-bold text-cyan-400 mb-3">제1조 (목적)</h2>
               <p>CERT SecuAudit(이하 &quot;회사&quot;)는 이용자의 개인정보를 중요시하며, &quot;정보통신망 이용촉진 및 정보보호 등에 관한 법률&quot;, &quot;개인정보보호법&quot; 등 관련 법규를 준수하여 이용자의 개인정보를 보호하고, 이와 관련한 고충을 신속하고 원활하게 처리할 수 있도록 하기 위하여 본 개인정보처리방침을 수립합니다.</p>
             </section>
 
@@ -106,8 +112,8 @@ export default function Privacy() {
             </section>
           </div>
 
-          <div className="mt-8 pt-6 border-t">
-            <Link href="/" className="text-sm text-brand-accent hover:underline">
+          <div className="mt-8 pt-6 border-t border-[rgba(255,255,255,0.08)]">
+            <Link href="/" className="text-sm text-cyan-400 hover:underline">
               ← 홈으로 돌아가기
             </Link>
           </div>

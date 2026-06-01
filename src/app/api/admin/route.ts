@@ -216,15 +216,16 @@ export async function GET(req: Request) {
         },
         orderBy: { createdAt: 'desc' },
          select: {
-           id: true,
-           name: true,
-           email: true,
-           role: true,
-           plan: true,
-           company: true,
-           phone: true,
-           createdAt: true,
-           updatedAt: true,
+            id: true,
+            name: true,
+            email: true,
+            role: true,
+            plan: true,
+            status: true,
+            company: true,
+            phone: true,
+            createdAt: true,
+            updatedAt: true,
            _count: {
              select: {
                assets: true,
@@ -424,6 +425,31 @@ export async function PATCH(req: Request) {
            plan: user.plan,
         }
       });
+   }
+
+   if (action === 'suspendUser') {
+     const { userId, reason } = body;
+     if (!userId) return NextResponse.json({ message: '사용자 ID 필요' }, { status: 400 });
+     if (userId === session.user.id) return NextResponse.json({ message: '자기 자신은 정지할 수 없습니다.' }, { status: 400 });
+     const user = await prisma.user.update({
+       where: { id: userId },
+       data: { status: 'SUSPENDED', suspendedAt: new Date(), suspendReason: reason || null },
+       select: { id: true, name: true, email: true, status: true, suspendReason: true, suspendedAt: true },
+     });
+     await logActivity({ userId: session.user.id, type: 'ADMIN_ACTION', action: `사용자 정지: ${user.name || user.email}`, target: userId });
+     return NextResponse.json({ user });
+   }
+
+   if (action === 'activateUser') {
+     const { userId } = body;
+     if (!userId) return NextResponse.json({ message: '사용자 ID 필요' }, { status: 400 });
+     const user = await prisma.user.update({
+       where: { id: userId },
+       data: { status: 'ACTIVE', suspendedAt: null, suspendReason: null },
+       select: { id: true, name: true, email: true, status: true },
+     });
+     await logActivity({ userId: session.user.id, type: 'ADMIN_ACTION', action: `사용자 활성화: ${user.name || user.email}`, target: userId });
+     return NextResponse.json({ user });
    }
 
   if (action === 'updateInquiry') {

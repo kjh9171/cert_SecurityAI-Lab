@@ -415,6 +415,17 @@ function MainDashboardSection({
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-2">{a.description}</p>
+                      {a.cveId && (
+                        <a
+                          href={`https://nvd.nist.gov/vuln/detail/${a.cveId}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 text-[10px] text-cyan-500/70 hover:text-cyan-400 mt-1 underline underline-offset-2"
+                        >
+                          {a.cveId} ↗
+                        </a>
+                      )}
                     </div>
                     <button
                       onClick={(e) => { e.stopPropagation(); onResolve(a.id); }}

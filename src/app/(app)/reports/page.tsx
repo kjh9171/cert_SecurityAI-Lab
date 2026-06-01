@@ -252,6 +252,8 @@ export default function Reports() {
           checkItemName: item.checkItemName || '',
           description: item.description || '',
           remediation: item.remediation || '',
+          checkStandard: item.checkStandard || '',
+          evidenceLog: item.evidenceLog || '',
         }))
       : REMEDIATION_ITEMS;
 
@@ -273,6 +275,19 @@ export default function Reports() {
     const a = document.createElement('a');
     a.href = url;
     a.download = `보안진단보고서_${targetName}_${new Date().toISOString().split('T')[0]}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadJSON = () => {
+    if (!selected) return;
+    const blob = new Blob([selected.content], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `보안진단보고서_${selected.title?.replace(/[^0-9a-zA-Z가-힣]/g, '_')}_${new Date().toISOString().split('T')[0]}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -361,11 +376,14 @@ export default function Reports() {
             ← 목록으로
           </button>
           <div className="flex gap-2">
-            <button onClick={handlePrint} className="text-sm px-3 py-1.5 bg-[--bg-elevated] border border-[--border-default] rounded-lg text-text-secondary hover:text-text-primary transition">
-              인쇄
+            <button onClick={handlePrint} className="text-sm px-3 py-1.5 bg-brand-accent text-white rounded-lg hover:opacity-90 transition">
+              🖨️ PDF 저장
             </button>
-            <button onClick={handleDownloadPDF} className="text-sm px-3 py-1.5 bg-brand-accent text-white rounded-lg hover:opacity-90 transition">
-              PDF 저장
+            <button onClick={handleDownloadPDF} className="text-sm px-3 py-1.5 bg-[--bg-elevated] border border-[--border-default] rounded-lg text-text-secondary hover:text-text-primary transition">
+              📄 HTML 저장
+            </button>
+            <button onClick={handleDownloadJSON} className="text-sm px-3 py-1.5 bg-[--bg-elevated] border border-[--border-default] rounded-lg text-text-secondary hover:text-text-primary transition">
+              📊 JSON 내보내기
             </button>
           </div>
         </div>
@@ -396,9 +414,15 @@ export default function Reports() {
           <div className="mt-6 p-4 bg-accent-yellow/10 border-l-4 border-accent-yellow rounded-r-lg">
             <p className="font-medium text-accent-yellow">⚠ 개요 (Executive Summary)</p>
             <p className="mt-1 text-sm text-text-secondary">
-              본 보고서는 {isUnified && (reportData as any)?.targetName ? (reportData as any).targetName : selected.title}에 대해 수행된 다각적 보안 진단 결과입니다. 현재 종합 보안 점수는{' '}
-              <strong className="text-text-primary">{score}/100 ({score >= 80 ? '양호' : score >= 60 ? '주의' : '위험'} 단계)</strong>로, 시스템 안정성을 확보하기 위해
-              취약점별 우선 조치가 시급합니다.
+              본 보고서는 {isUnified && (reportData as any)?.targetName ? (reportData as any).targetName : selected.title}에 대해 수행된 다각적 보안 진단 결과입니다.
+              {' '}전체 {summary?.totalItems || 0}개 점검 항목 중 <strong className="text-text-primary">{summary?.passedItems || 0}개 양호</strong>,
+              {' '}<strong className="text-accent-red">{summary?.failedItems || 0}개 취약</strong>, {summary?.naItems || 0}개 N/A로
+              {' '}종합 보안 점수는 <strong className={`${score >= 80 ? 'text-accent-green' : score >= 60 ? 'text-accent-yellow' : 'text-accent-red'}`}>{score}/100 ({score >= 80 ? '양호' : score >= 60 ? '주의' : '위험'} 단계)</strong>입니다.
+              {summary?.failedItems && summary.failedItems > 0 ? (
+                <span> 특히 <strong className="text-accent-red">{summary?.critical || 0}건의 치명적</strong> 취약점과 <strong className="text-accent-yellow">{summary?.high || 0}건의 높은</strong> 위험 취약점이 발견되어 신속한 조치가 필요합니다.</span>
+              ) : (
+                <span> 시스템이 비교적 안정적인 상태를 유지하고 있습니다.</span>
+              )}
             </p>
           </div>
         </div>
@@ -483,6 +507,68 @@ export default function Reports() {
           </div>
         </div>
 
+        {/* Previous scan comparison */}
+        {reports.length > 1 && (() => {
+          const currentIdx = reports.findIndex(r => r.id === selected.id);
+          const prevReport = currentIdx < reports.length - 1 ? reports[currentIdx + 1] : null;
+          if (!prevReport) return null;
+          let prevData: Record<string, unknown> | null = null;
+          try { prevData = JSON.parse(prevReport.content); } catch { /* ignore */ }
+          const prevSummary = prevData?.summary as Record<string, number> | undefined;
+          const prevScore = prevSummary?.score || 0;
+          const prevIsUnified = !!(prevData?.reportId && prevData?.checkResults);
+          const prevSevCounts = prevIsUnified
+            ? { critical: (prevData as any)?.severityCounts?.critical || 0 }
+            : { critical: prevSummary?.critical || 0 };
+          const scoreDiff = score - prevScore;
+          const diffColor = scoreDiff > 0 ? '#22C55E' : scoreDiff < 0 ? '#EF4444' : '#94A3B8';
+          return (
+            <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 4v16h18M7 16l4-8 4 4 4-6" />
+                  </svg>
+                  <h3 className="text-sm font-bold text-text-primary">이전 진단 대비 점수 추이</h3>
+                </div>
+                <div className="flex items-center gap-4 text-xs text-text-secondary">
+                  <span>이전: {new Date(prevReport.createdAt).toLocaleDateString('ko-KR')}</span>
+                  <span className="font-bold" style={{ color: diffColor }}>
+                    {scoreDiff > 0 ? '▲' : scoreDiff < 0 ? '▼' : '―'} {Math.abs(scoreDiff).toFixed(1)}점
+                  </span>
+                </div>
+              </div>
+              <div className="mt-3 flex items-center gap-4">
+                <div className="flex-1 bg-[--bg-elevated] rounded-lg p-3">
+                  <span className="text-[10px] text-text-secondary">이전</span>
+                  <div className="flex items-baseline gap-1 mt-1">
+                    <span className="text-lg font-black" style={{ color: prevScore >= 80 ? '#22C55E' : prevScore >= 60 ? '#F59E0B' : '#EF4444' }}>{prevScore.toFixed(1)}</span>
+                    <span className="text-[10px] text-text-secondary">/100</span>
+                  </div>
+                  <div className="flex gap-2 mt-1">
+                    {prevSevCounts.critical > 0 && <span className="text-[10px] text-accent-red">{prevSevCounts.critical} 치명</span>}
+                  </div>
+                </div>
+                <div className="text-center">
+                  <svg className="w-6 h-6" fill="none" stroke={diffColor} strokeWidth="2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d={scoreDiff >= 0 ? "M17 8l4 4m0 0l-4 4m4-4H3" : "M7 16l-4-4m0 0l4-4m-4 4h18"} />
+                  </svg>
+                </div>
+                <div className="flex-1 bg-[--bg-elevated] rounded-lg p-3">
+                  <span className="text-[10px] text-text-secondary">현재</span>
+                  <div className="flex items-baseline gap-1 mt-1">
+                    <span className="text-lg font-black" style={{ color: scoreColor }}>{score.toFixed(1)}</span>
+                    <span className="text-[10px] text-text-secondary">/100</span>
+                  </div>
+                  <div className="flex gap-2 mt-1">
+                    {summary?.critical && summary.critical > 0 && <span className="text-[10px] text-accent-red">{summary.critical} 치명</span>}
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
         {isUnified && checkResults.length > 0 && (
           <Card>
             <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">점검 항목별 진단 결과</h3>
@@ -497,12 +583,14 @@ export default function Reports() {
                     <th className="px-3 py-2 text-center">중요도</th>
                     <th className="px-3 py-2 text-center">결과</th>
                     <th className="px-3 py-2 text-center">점수</th>
+                    <th className="px-3 py-2 text-center">근거</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[--border-default]">
                   {checkResults.map((item: any, idx: number) => {
                     const resultColor = item.result === 'PASS' ? 'text-green-400' : item.result === 'FAIL' ? 'text-red-400' : 'text-slate-400';
                     const bgColor = item.result === 'PASS' ? 'bg-green-900/20' : item.result === 'FAIL' ? 'bg-red-900/20' : 'bg-slate-900/20';
+                    const hasEvidence = item.checkStandard || item.remediation;
                     return (
                       <tr key={idx} className="hover:bg-[--bg-hover] transition">
                         <td className="px-3 py-2 font-mono text-brand-accent text-[10px]">{item.code}</td>
@@ -525,6 +613,30 @@ export default function Reports() {
                         </td>
                         <td className="px-3 py-2 text-center text-text-secondary font-mono text-[10px]">
                           {item.score}/{item.maxScore}
+                        </td>
+                        <td className="px-3 py-2 text-center">
+                          {hasEvidence ? (
+                            <details className="group relative">
+                              <summary className="text-[10px] text-brand-accent cursor-pointer hover:text-cyan-300 list-none flex items-center gap-1 justify-center">
+                                <span>기준</span>
+                                <span className="text-[8px] opacity-60 group-open:rotate-180 transition">▼</span>
+                              </summary>
+                              <div className="absolute right-0 top-6 z-40 w-72 p-3 rounded-lg border border-slate-700/60 bg-[#0f172a] shadow-xl text-left">
+                                <p className="text-[10px] text-text-secondary leading-relaxed mb-2">
+                                  <span className="text-[9px] font-bold text-slate-400 block mb-1">점검 기준</span>
+                                  {item.checkStandard || '정보 없음'}
+                                </p>
+                                {item.remediation && (
+                                  <p className="text-[10px] text-accent-green leading-relaxed pt-2 border-t border-slate-700/40">
+                                    <span className="text-[9px] font-bold block mb-1">조치 방법</span>
+                                    {item.remediation}
+                                  </p>
+                                )}
+                              </div>
+                            </details>
+                          ) : (
+                            <span className="text-[10px] text-slate-600">-</span>
+                          )}
                         </td>
                       </tr>
                     );
@@ -554,6 +666,7 @@ export default function Reports() {
                       <th className="px-3 py-2 text-left">매핑 점검항목</th>
                       <th className="px-3 py-2 text-center">진단결과</th>
                       <th className="px-3 py-2 text-center">영향도</th>
+                      <th className="px-3 py-2 text-center">KISA 기준</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[--border-default]">
@@ -581,6 +694,17 @@ export default function Reports() {
                           }`}>
                             {m.impactLevel}
                           </span>
+                        </td>
+                        <td className="px-3 py-2 text-center">
+                          <a
+                            href={`https://isms.kisa.or.kr/main/ispims/notice/`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[9px] text-brand-accent hover:text-cyan-300 underline underline-offset-2"
+                          >
+                            <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                            KISA
+                          </a>
                         </td>
                       </tr>
                     ))}
@@ -640,7 +764,14 @@ export default function Reports() {
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="text-xs font-mono font-bold text-brand-accent">{cve.cveId}</span>
+                            <a
+                              href={`https://nvd.nist.gov/vuln/detail/${cve.cveId}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs font-mono font-bold text-brand-accent hover:text-cyan-300 underline underline-offset-2"
+                            >
+                              {cve.cveId} ↗
+                            </a>
                             <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
                               cve.severity === 'critical' ? 'bg-accent-red/20 text-accent-red' :
                               cve.severity === 'high' ? 'bg-accent-yellow/20 text-accent-yellow' :
@@ -771,7 +902,15 @@ export default function Reports() {
             try { rData = JSON.parse(r.content); } catch { /* ignore */ }
             const summary = rData?.summary as Record<string, number> | undefined;
             const score = summary?.score || 0;
+
+            // Unified report format extraction
+            const isUnified = !!(rData?.reportId && rData?.checkResults);
+            const sevCounts = isUnified
+              ? { critical: (rData as any)?.severityCounts?.critical || 0, high: (rData as any)?.severityCounts?.high || 0, medium: (rData as any)?.severityCounts?.medium || 0, low: (rData as any)?.severityCounts?.low || 0 }
+              : { critical: summary?.critical || 0, high: summary?.high || 0, medium: summary?.medium || 0, low: summary?.low || 0 };
+            const totalVulns = sevCounts.critical + sevCounts.high + sevCounts.medium + sevCounts.low;
             const scoreColor = score >= 80 ? '#22C55E' : score >= 60 ? '#F59E0B' : '#EF4444';
+            const severityLabel = score >= 80 ? '양호' : score >= 60 ? '주의' : '위험';
 
             return (
               <Card
@@ -782,28 +921,37 @@ export default function Reports() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div
-                      className="w-12 h-12 rounded-lg flex flex-col items-center justify-center"
-                      style={{ backgroundColor: `${scoreColor}15` }}
+                      className="w-14 h-14 rounded-xl flex flex-col items-center justify-center shrink-0"
+                      style={{ backgroundColor: `${scoreColor}18` }}
                     >
-                      <span className="text-lg font-bold" style={{ color: scoreColor }}>{score}</span>
+                      <span className="text-xl font-black" style={{ color: scoreColor }}>{score}</span>
+                      <span className="text-[9px] font-bold tracking-tight" style={{ color: scoreColor, opacity: 0.7 }}>{severityLabel}</span>
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <Badge level={r.status === 'published' ? 'low' : 'medium'}>
                           {TYPE_LABELS[r.type] || r.type}
                         </Badge>
-                        <h3 className="font-medium text-text-primary">{r.title}</h3>
+                        <h3 className="font-medium text-text-primary text-sm truncate max-w-[320px]">{r.title}</h3>
                       </div>
                       {r.asset && (
                         <p className="text-xs text-text-secondary mt-1">
                           {r.asset.name} • {r.asset.address}
                         </p>
                       )}
+                      {totalVulns > 0 && (
+                        <div className="flex items-center gap-2 mt-1.5">
+                          {sevCounts.critical > 0 && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent-red/15 text-accent-red">{sevCounts.critical} 치명</span>}
+                          {sevCounts.high > 0 && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent-yellow/15 text-accent-yellow">{sevCounts.high} 높음</span>}
+                          {sevCounts.medium > 0 && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent-blue/15 text-accent-blue">{sevCounts.medium} 보통</span>}
+                          {sevCounts.low > 0 && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent-green/15 text-accent-green">{sevCounts.low} 낮음</span>}
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-4">
                     <span className="text-xs text-text-secondary">v{r.version}</span>
-                    <span className="text-xs text-text-secondary">
+                    <span className="text-xs text-text-secondary whitespace-nowrap">
                       {new Date(r.createdAt).toLocaleDateString('ko-KR')}
                     </span>
                     <span className="text-brand-accent">→</span>

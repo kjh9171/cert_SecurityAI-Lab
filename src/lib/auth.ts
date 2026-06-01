@@ -21,6 +21,12 @@ export const authOptions: NextAuthOptions = {
 
         if (!user || !user.password) return null;
 
+        // Block suspended users
+        if (user.status === 'SUSPENDED') {
+          await logActivity({ userId: user.id, type: 'LOGIN', action: '차단된 계정 로그인 시도 (정지됨)' });
+          throw new Error('이 계정은 관리자에 의해 정지되었습니다.');
+        }
+
         const isPasswordValid = await bcrypt.compare(credentials.password, user.password);
         if (!isPasswordValid) return null;
 

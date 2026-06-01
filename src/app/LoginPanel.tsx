@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import Link from 'next/link';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 
 function LoginFormInner() {
   const router = useRouter();
@@ -150,12 +151,14 @@ function LoginFormInner() {
 
 export default function LoginPanel() {
   return (
-    <Suspense fallback={
-      <div className="flex items-center justify-center h-full">
-        <div className="w-8 h-8 border-4 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
-      </div>
-    }>
-      <LoginFormInner />
-    </Suspense>
+    <ErrorBoundary>
+      <Suspense fallback={
+        <div className="flex items-center justify-center h-full">
+          <div className="w-8 h-8 border-4 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
+        </div>
+      }>
+        <LoginFormInner />
+      </Suspense>
+    </ErrorBoundary>
   );
 }
