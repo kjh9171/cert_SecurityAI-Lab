@@ -163,3 +163,82 @@ export async function GET() {
     return NextResponse.json({ subscriptions: [] });
   }
 }
+
+/**
+ * PATCH /api/payments/subscriptions
+ * 사용자가 결제 확인(Payment Proof) 제출 또는 신청 취소
+ */
+export async function PATCH(req: Request) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.id) {
+      return NextResponse.json({ message: '로그인이 필요합니다.' }, { status: 401 });
+    }
+
+    const { action, subscriptionId, paymentId } = await req.json();
+    const userId = session.user.id;
+
+    if (action === 'submitPaymentId') {
+      // 사용자가 PayPal 결제 후 거래ID 제출
+      if (!subscriptionId || !paymentId) {
+        return NextResponse.json({ message: '구독ID와 결제ID가 필요합니다.' }, { status: 400 });
+      }
+
+      const subscription = await prisma.subscription.findFirst({
+        where: { id: subscriptionId, userId, paymentStatus: 'pending' },
+      });
+      if (!subscription) {
+        return NextResponse.json({ message: '처리할 수 없는 구독 요청입니다.' }, { status: 404 });
+      }
+
+      const updated = await prisma.subscription.update({
+        where: { id: subscriptionId },
+        data: { paymentId },
+      });
+
+      // 관리자에게 결제 확인 알림
+      const user = await prisma.user.findUnique({ where: { id: userId }, select: { name: true, email: true } });
+      const planLabel = subscription.plan === 'PRO' ? 'Pro' : 'Enterprise';
+      const admins = await prisma.user.findMany({ where: { role: 'ADMIN' }, select: { id: true } });
+      for (const admin of admins) {
+        createNotification({
+          userId: admin.id,
+          type: 'payment_complete_admin',
+          title: '💳 결제 확인 요청',
+          message: `${user?.name || '회원'}(${user?.email || ''})님이 ${planLabel} 플랜 결제를 완료하고 승인을 요청했습니다. (거래ID: ${paymentId})`,
+          link: '/admin/payments',
+          priority: 'high',
+          role: 'ADMIN',
+        }).catch(() => {});
+      }
+
+      return NextResponse.json({
+        subscription: updated,
+        message: '결제 정보가 제출되었습니다. 관리자 승인을 기다려주세요.',
+      });
+    }
+
+    if (action === 'cancelRequest') {
+      // 사용자가 대기 중인 신청 취소
+      if (!subscriptionId) {
+        return NextResponse.json({ message: '구독ID가 필요합니다.' }, { status: 400 });
+      }
+
+      const subscription = await prisma.subscription.findFirst({
+        where: { id: subscriptionId, userId, paymentStatus: 'pending' },
+      });
+      if (!subscription) {
+        return NextResponse.json({ message: '취소할 수 없는 요청입니다.' }, { status: 404 });
+      }
+
+      await prisma.subscription.delete({ where: { id: subscriptionId } });
+
+      return NextResponse.json({ message: '업그레이드 요청이 취소되었습니다.' });
+    }
+
+    return NextResponse.json({ message: '알 수 없는 액션입니다.' }, { status: 400 });
+  } catch (error) {
+    console.error('[Subscriptions PATCH Error]', error);
+    return NextResponse.json({ message: '처리 중 오류가 발생했습니다.' }, { status: 500 });
+  }
+}

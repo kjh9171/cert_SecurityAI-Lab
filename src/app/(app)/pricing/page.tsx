@@ -21,6 +21,7 @@ const EXCHANGE_RATE = 1380;
 interface Subscription {
   id: string;
   plan: 'PRO' | 'ENTERPRISE';
+  paymentId?: string;
   paymentStatus: 'pending' | 'completed' | 'rejected';
   amount?: number;
   createdAt: string;
@@ -166,6 +167,9 @@ export default function Pricing() {
 
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [pendingPlan, setPendingPlan] = useState<{ name: string; planKey: 'PRO' | 'ENTERPRISE' } | null>(null);
+  const [showPaymentConfirmForm, setShowPaymentConfirmForm] = useState<string | null>(null);
+  const [paymentIdInput, setPaymentIdInput] = useState('');
+  const [submittingPayment, setSubmittingPayment] = useState(false);
 
   const handleUpgradeClick = async (planName: string) => {
     if (!session?.user.id) {
@@ -212,13 +216,60 @@ export default function Pricing() {
     window.open(PAYPAL_LINKS[pendingPlan.planKey], '_blank');
     setShowPaymentModal(false);
     setSuccessMessage(
-      `${pendingPlan.name} 플랜 결제가 진행 중입니다. 결제 완료 후 관리자 승인을 기다려주세요.`
+      `${pendingPlan.name} 플랜 결제 페이지가 열렸습니다. PayPal에서 결제를 완료하신 후, 아래 구독 현황에서 [결제 완료하고 인증하기] 버튼을 눌러 거래ID를 입력해주세요.`
     );
   };
 
   const handleClosePaymentModal = () => {
     setShowPaymentModal(false);
     setPendingPlan(null);
+  };
+
+  const handleSubmitPaymentId = async (subscriptionId: string) => {
+    if (!paymentIdInput.trim()) {
+      setError('PayPal 거래ID를 입력해주세요.');
+      return;
+    }
+    setSubmittingPayment(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/payments/subscriptions', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'submitPaymentId',
+          subscriptionId,
+          paymentId: paymentIdInput.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || '처리 중 오류');
+      setSuccessMessage('결제 정보가 제출되었습니다. 관리자 승인을 기다려주세요.');
+      setShowPaymentConfirmForm(null);
+      setPaymentIdInput('');
+      await fetchSubscriptions();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setSubmittingPayment(false);
+    }
+  };
+
+  const handleCancelRequest = async (subscriptionId: string) => {
+    if (!confirm('정말 업그레이드 요청을 취소하시겠습니까?')) return;
+    try {
+      const res = await fetch('/api/payments/subscriptions', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'cancelRequest', subscriptionId }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || '처리 중 오류');
+      setSuccessMessage('업그레이드 요청이 취소되었습니다.');
+      await fetchSubscriptions();
+    } catch (err: any) {
+      setError(err.message);
+    }
   };
 
   // ============================================================
@@ -386,15 +437,61 @@ export default function Pricing() {
                 )}
               </div>
               {sub.paymentStatus === 'pending' && (
-                <div className="mt-2">
-                  <a
-                    href={PAYPAL_LINKS[sub.plan]}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/30 transition"
-                  >
-                    결제하기
-                  </a>
+                <div className="mt-2 space-y-2">
+                  {sub.paymentId ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-medium bg-green-900/30 text-green-300 border border-green-700/50">
+                        ✅ 결제 증빙 제출됨 (거래ID: {sub.paymentId})
+                      </span>
+                      <span className="text-[10px] text-amber-400">관리자 승인 대기 중</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <a
+                          href={PAYPAL_LINKS[sub.plan]}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/30 transition"
+                        >
+                          PayPal 결제하기
+                        </a>
+                        <button
+                          onClick={() => {
+                            setShowPaymentConfirmForm(showPaymentConfirmForm === sub.id ? null : sub.id);
+                            setPaymentIdInput('');
+                          }}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30 transition"
+                        >
+                          결제 완료하고 인증하기
+                        </button>
+                        <button
+                          onClick={() => handleCancelRequest(sub.id)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 transition"
+                        >
+                          요청 취소
+                        </button>
+                      </div>
+                      {showPaymentConfirmForm === sub.id && (
+                        <div className="flex items-center gap-2 mt-1">
+                          <input
+                            type="text"
+                            value={paymentIdInput}
+                            onChange={(e) => setPaymentIdInput(e.target.value)}
+                            placeholder="PayPal 거래 ID를 입력하세요"
+                            className="flex-1 bg-[#080B11] border border-slate-600 rounded px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:ring-1 focus:ring-cyan-500 focus:border-cyan-500"
+                          />
+                          <button
+                            onClick={() => handleSubmitPaymentId(sub.id)}
+                            disabled={submittingPayment || !paymentIdInput.trim()}
+                            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                          >
+                            {submittingPayment ? '처리중...' : '확인'}
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
               )}
             </div>

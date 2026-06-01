@@ -133,10 +133,17 @@ export default function AdminPaymentsPage() {
                   <td className="px-3 py-2 text-slate-400">{sub.user.company || '-'}</td>
                   <td className="px-3 py-2"><Badge level={sub.plan === 'ENTERPRISE' ? 'high' : sub.plan === 'PRO' ? 'medium' : 'low'}>{sub.plan}</Badge></td>
                   <td className="px-3 py-2 text-white font-medium">{sub.amount ? `${sub.amount.toLocaleString()} ${sub.currency}` : '-'}</td>
-                  <td className="px-3 py-2 font-mono text-[10px] text-cyan-400">{sub.paymentId || '-'}</td>
+                  <td className="px-3 py-2 font-mono text-[10px] text-cyan-400">
+                    {sub.paymentId || '-'}
+                    {sub.paymentId && (
+                      <span className="ml-1 inline-flex items-center px-1.5 py-0.5 rounded text-xs bg-emerald-900/30 text-emerald-300 border border-emerald-500/30">
+                        증빙
+                      </span>
+                    )}
+                  </td>
                   <td className="px-3 py-2">
-                    <Badge level={sub.paymentStatus === 'completed' ? 'low' : sub.paymentStatus === 'pending' ? 'medium' : sub.paymentStatus === 'refunded' ? 'high' : 'critical'}>
-                      {sub.paymentStatus === 'completed' ? '승인완료' : sub.paymentStatus === 'pending' ? '대기' : sub.paymentStatus === 'rejected' ? '거절' : sub.paymentStatus === 'refunded' ? '환불' : sub.paymentStatus === 'cancelled' ? '취소' : sub.paymentStatus}
+                    <Badge level={sub.paymentStatus === 'completed' ? 'low' : sub.paymentStatus === 'pending' ? (sub.paymentId ? 'medium' : 'low') : sub.paymentStatus === 'refunded' ? 'high' : 'critical'}>
+                      {sub.paymentStatus === 'completed' ? '승인완료' : sub.paymentStatus === 'pending' ? (sub.paymentId ? '증빙 제출' : '대기') : sub.paymentStatus === 'rejected' ? '거절' : sub.paymentStatus === 'refunded' ? '환불' : sub.paymentStatus === 'cancelled' ? '취소' : sub.paymentStatus}
                     </Badge>
                   </td>
                   <td className="px-3 py-2 text-slate-400">{new Date(sub.createdAt).toLocaleDateString('ko-KR')}</td>
