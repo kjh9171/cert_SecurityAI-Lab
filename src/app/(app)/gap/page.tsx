@@ -86,12 +86,20 @@ interface ManualItem {
 
 
 
+interface FinalizationApproval {
+  id: string;
+  approverName: string;
+  approverComment?: string | null;
+  approvedAt: string;
+}
+
 interface Finalization {
   id?: string;
   status: string;
   approvedBy?: string | null;
   approvedAt?: string | null;
   approverComment?: string | null;
+  approvals?: FinalizationApproval[];
 }
 
 interface FinalizeStats {
@@ -138,12 +146,13 @@ export default function GapAnalysis() {
   const [manualEditMode, setManualEditMode] = useState(false);
   const [manualForm, setManualForm] = useState({ title: '', content: '', version: '1.0' });
   const [savingManual, setSavingManual] = useState(false);
+  const [isAddingApproval, setIsAddingApproval] = useState(false);
   const [showFinalizeModal, setShowFinalizeModal] = useState(false);
   const [finalization, setFinalization] = useState<Finalization | null>(null);
   const [finalizeForm, setFinalizeForm] = useState({ approverName: '', approverComment: '' });
   const [savingFinalize, setSavingFinalize] = useState(false);
   const [finalizeStats, setFinalizeStats] = useState<FinalizeStats | null>(null);
-const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
 
 
@@ -308,7 +317,7 @@ const [showUpgradeModal, setShowUpgradeModal] = useState(false);
     } catch { /* ignore */ }
   };
 
-  const handleSaveFinalization = async (status: 'in_progress' | 'completed' | 'approved') => {
+  const handleSaveFinalization = async (status: 'in_progress' | 'completed' | 'approved', addApproval?: boolean) => {
     setSavingFinalize(true);
     try {
       const res = await fetch('/api/manual/finalize', {
@@ -319,13 +328,17 @@ const [showUpgradeModal, setShowUpgradeModal] = useState(false);
           status,
           approvedBy: status === 'approved' ? finalizeForm.approverName : undefined,
           approverComment: status === 'approved' ? finalizeForm.approverComment : undefined,
+          addApproval: addApproval ? {
+            approverName: finalizeForm.approverName,
+            approverComment: finalizeForm.approverComment,
+          } : undefined,
         }),
       });
       if (res.ok) {
         const data = await res.json();
         setFinalization(data.finalization);
         setShowFinalizeModal(false);
-        alert(status === 'approved' ? '최종결제가 완료되었습니다.' : '상태가 변경되었습니다.');
+        alert(addApproval ? '승인이 추가되었습니다.' : status === 'approved' ? '최종결제가 완료되었습니다.' : '상태가 변경되었습니다.');
       }
     } catch { /* ignore */ }
     setSavingFinalize(false);
@@ -979,19 +992,30 @@ const [showUpgradeModal, setShowUpgradeModal] = useState(false);
                 <h2 className="text-lg font-bold text-[--text-primary]">📋 운영명세서 최종결제</h2>
                 <p className="text-xs text-[--text-secondary] mt-1">Gap 상세 결과에서 작성한 운영현황을 검토하고 최종 승인합니다.</p>
               </div>
-              <button
-                onClick={() => {
-                  setFinalizeForm({ approverName: finalization?.approvedBy || '', approverComment: finalization?.approverComment || '' });
-                  setShowFinalizeModal(true);
-                }}
-                className={`px-4 py-2 rounded-lg text-xs font-bold transition ${
-                  finalization?.status === 'approved'
-                    ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                    : 'bg-[--accent-cyan] text-white hover:bg-[--accent-cyan]/80'
-                }`}
-              >
-                {finalization?.status === 'approved' ? '✅ 최종승인 완료' : '최종결제 진행'}
-              </button>
+              <div className="flex gap-2">
+                <button
+                    onClick={() => {
+                      setIsAddingApproval(true);
+                      setFinalizeForm({ approverName: '', approverComment: '' });
+                      setShowFinalizeModal(true);
+                    }}
+                  className="px-4 py-2 bg-[--accent-cyan] text-white text-xs font-bold rounded-lg hover:bg-[--accent-cyan]/80 transition"
+                >
+                  + 승인 추가
+                </button>
+                {finalization?.status !== 'approved' && (
+                  <button
+                      onClick={() => {
+                        setIsAddingApproval(false);
+                        setFinalizeForm({ approverName: finalization?.approvedBy || '', approverComment: finalization?.approverComment || '' });
+                        setShowFinalizeModal(true);
+                      }}
+                    className="px-4 py-2 bg-emerald-500/20 text-emerald-400 text-xs font-bold rounded-lg border border-emerald-500/30 hover:bg-emerald-500/30 transition"
+                  >
+                    최종승인
+                  </button>
+                )}
+              </div>
             </div>
 
             {finalization?.status === 'approved' && (
@@ -999,6 +1023,31 @@ const [showUpgradeModal, setShowUpgradeModal] = useState(false);
                 <p className="font-bold text-emerald-400">✅ 최종결제 완료</p>
                 <p className="text-emerald-300/70 mt-0.5">승인자: {finalization.approvedBy} · {finalization.approvedAt ? new Date(finalization.approvedAt).toLocaleDateString('ko-KR') : '-'}</p>
                 {finalization.approverComment && <p className="text-emerald-300/60 mt-0.5">코멘트: {finalization.approverComment}</p>}
+              </div>
+            )}
+
+            {finalization?.approvals && finalization.approvals.length > 0 && (
+              <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4">
+                <h3 className="text-sm font-bold text-[--text-primary] mb-3">승인 이력 ({finalization.approvals.length}건)</h3>
+                <div className="space-y-2">
+                  {finalization.approvals.map((approval) => (
+                    <div key={approval.id} className="flex items-start gap-3 p-3 bg-[--bg-elevated] rounded-lg border border-[--border-default]">
+                      <div className="w-8 h-8 rounded-full bg-[--accent-cyan]/20 flex items-center justify-center shrink-0">
+                        <span className="text-xs font-bold text-[--accent-cyan]">{approval.approverName.charAt(0)}</span>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-[--text-primary]">{approval.approverName}</span>
+                          <span className="text-[10px] text-[--text-muted]">·</span>
+                          <span className="text-[10px] text-[--text-muted]">{new Date(approval.approvedAt).toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
+                        {approval.approverComment && (
+                          <p className="text-[11px] text-[--text-secondary] mt-1">{approval.approverComment}</p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -1062,11 +1111,11 @@ const [showUpgradeModal, setShowUpgradeModal] = useState(false);
             </div>
 
             {showFinalizeModal && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setShowFinalizeModal(false)}>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => { setShowFinalizeModal(false); setIsAddingApproval(false); }}>
                 <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl shadow-2xl w-full max-w-md" onClick={e => e.stopPropagation()}>
                   <div className="flex items-center justify-between p-4 border-b border-[--border-default]">
                     <h3 className="font-bold text-[--text-primary]">최종결제 승인</h3>
-                    <button onClick={() => setShowFinalizeModal(false)} className="text-[--text-muted] hover:text-[--text-primary] text-xl">&times;</button>
+                    <button onClick={() => { setShowFinalizeModal(false); setIsAddingApproval(false); }} className="text-[--text-muted] hover:text-[--text-primary] text-xl">&times;</button>
                   </div>
                   <div className="p-5 space-y-4">
                     <div className="grid grid-cols-3 gap-2 text-center text-[10px]">
@@ -1089,8 +1138,8 @@ const [showUpgradeModal, setShowUpgradeModal] = useState(false);
                     </div>
                     <div className="flex gap-2 justify-end pt-2">
                       <button onClick={() => setShowFinalizeModal(false)} className="px-4 py-2 border border-[--border-default] text-[--text-secondary] text-xs font-bold rounded-lg hover:bg-[--bg-hover] transition">취소</button>
-                      <button onClick={() => handleSaveFinalization('approved')} disabled={savingFinalize} className="px-4 py-2 bg-[--accent-cyan] text-white text-xs font-bold rounded-lg hover:bg-[--accent-cyan]/80 transition disabled:opacity-50">
-                        {savingFinalize ? '처리 중...' : '최종결제 완료'}
+                       <button onClick={() => handleSaveFinalization('approved', isAddingApproval)} disabled={savingFinalize} className="px-4 py-2 bg-[--accent-cyan] text-white text-xs font-bold rounded-lg hover:bg-[--accent-cyan]/80 transition disabled:opacity-50">
+                         {savingFinalize ? '처리 중...' : isAddingApproval ? '승인 추가' : '최종결제 완료'}
                       </button>
                     </div>
                   </div>

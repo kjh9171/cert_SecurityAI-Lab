@@ -1,7 +1,5 @@
 // ============================================================
 // /api/manual/finalize — 연도별 통제항목 평가 최종결제 API
-// 특정 연도의 모든 평가를 대상으로 책임자(manager)가
-// 최종 승인/결제를 진행하고 코멘트를 남긴다.
 // ============================================================
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
@@ -9,10 +7,6 @@ import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { logActivity } from '@/lib/activity';
 
-// ============================================================
-// GET — 특정 연도의 최종결제 정보를 조회
-// query: ?year=2026
-// ============================================================
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
@@ -30,9 +24,13 @@ export async function GET(req: Request) {
           year,
         },
       },
+      include: {
+        approvals: {
+          orderBy: { approvedAt: 'desc' },
+        },
+      },
     });
 
-    // 평가 통계도 함께 반환
     const totalItems = await prisma.iSMSControl.count();
     const userGaps = await prisma.gapAnalysis.findMany({
       where: { userId: session.user.id, year },
@@ -67,11 +65,6 @@ export async function GET(req: Request) {
   }
 }
 
-// ============================================================
-// POST — 최종결제 저장 (생성 또는 업데이트)
-// body: { year, status, approvedBy, approverComment }
-// status: 'in_progress' | 'completed' | 'approved'
-// ============================================================
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
@@ -79,7 +72,7 @@ export async function POST(req: Request) {
   }
 
   const body = await req.json();
-  const { year, status, approvedBy, approverComment } = body;
+  const { year, status, approvedBy, approverComment, addApproval } = body;
 
   if (!year || !status) {
     return NextResponse.json({ message: '연도와 상태는 필수입니다.' }, { status: 400 });
@@ -111,6 +104,7 @@ export async function POST(req: Request) {
       finalization = await prisma.yearAssessmentFinalization.update({
         where: { id: existing.id },
         data,
+        include: { approvals: true },
       });
     } else {
       finalization = await prisma.yearAssessmentFinalization.create({
@@ -121,6 +115,27 @@ export async function POST(req: Request) {
           approvedBy: status === 'approved' ? (approvedBy || session.user.name || session.user.email) : null,
           approvedAt: status === 'approved' ? new Date() : null,
           approverComment: status === 'approved' ? (approverComment || null) : null,
+        },
+        include: { approvals: true },
+      });
+    }
+
+    if (addApproval && addApproval.approverName) {
+      await prisma.finalizationApproval.create({
+        data: {
+          finalizationId: finalization.id,
+          userId: session.user.id,
+          approverName: addApproval.approverName,
+          approverComment: addApproval.approverComment || null,
+        },
+      });
+
+      finalization = await prisma.yearAssessmentFinalization.findUnique({
+        where: { id: finalization.id },
+        include: {
+          approvals: {
+            orderBy: { approvedAt: 'desc' },
+          },
         },
       });
     }
