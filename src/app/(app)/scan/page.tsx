@@ -68,10 +68,10 @@ const ASSET_TYPE_ICONS: Record<string, string> = {
   ENDPOINT: '💻',
 };
 
-const STEPS = ['자산 선택', '스크립트 다운로드', '결과 업로드', 'AI 분석', '보고서'];
+const STEPS = ['자산 선택', '스크립트 다운로드', '결과 업로드', 'AI 분석', '결과 & 보고서'];
 
 export default function Scan() {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(0)
   const [assets, setAssets] = useState<Asset[]>([]);
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
   const [history, setHistory] = useState<ScanResult[]>([]);
@@ -605,10 +605,9 @@ const handleScanReport = async (scan: ScanResult) => {
       )}
 
       {/* ============================================================
-           Step 4: Report (AI 분석 완료 + 보안 점검 항목 연동)
-           분석 결과를 ScriptCheckItem + VulnISMSMapping과 자동 매핑하여
-           점검 항목별 결과를 표시하고 통합 보고서를 생성합니다.
-           ============================================================ */}
+         Step 4: Results & Report (통합 결과 및 보고서)
+         AI 분석 결과를 한 화면에 통합하여 표시
+         ============================================================ */}
       {step === 4 && selectedScan && (
         <div className="space-y-4">
           <Card className="text-center py-8">
@@ -616,6 +615,10 @@ const handleScanReport = async (scan: ScanResult) => {
               <span className="text-3xl">✅</span>
             </div>
             <h3 className="text-xl font-bold text-text-primary mb-2">AI 분석 완료</h3>
+            <p className="text-sm text-text-secondary mb-4 max-w-md mx-auto">
+              자산 <strong>{selectedAsset?.name}</strong>에 대한 AI 보안 진단이 완료되었습니다.
+              아래에 모든 분석 결과와 통합 보고서가 표시됩니다.
+            </p>
             <p className="text-sm text-text-secondary mb-4">
               자산 <strong>{selectedAsset?.name}</strong> 분석이 완료되었습니다.
             </p>
@@ -675,8 +678,8 @@ const handleScanReport = async (scan: ScanResult) => {
             </div>
             <div className="flex gap-3 justify-center flex-wrap items-center">
               <Button variant="outline" onClick={resetScan}>🔄 새 진단 시작</Button>
-              <Link href="/reports">
-                <Button variant="primary">📊 보고서 보기</Button>
+              <Link href="/scan/results">
+                <Button variant="primary">📋 결과 내역 보기</Button>
               </Link>
             </div>
             {checkItemResults && checkItemResults.length > 0 && (
@@ -833,6 +836,7 @@ const handleScanReport = async (scan: ScanResult) => {
                     {scan.status === 'analyzed' ? '분석완료' : '대기중'}
                   </Badge>
                 </Link>
+                {/* 통합 결과 및 보고서 링크 */}
                 <Link href="/scan/results" className="text-brand-accent text-xs hover:underline ml-2 shrink-0">결과</Link>
                 <Link href="/reports" className="text-brand-accent text-xs hover:underline ml-2 shrink-0">보고서</Link>
               </div>

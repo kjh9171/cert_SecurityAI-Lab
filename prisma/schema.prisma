@@ -235,6 +235,7 @@ model ISMSControl {
   gapAnalyses  GapAnalysis[]
   ismsspecs    ISMSSpec[]
   vulnMappings VulnISMSMapping[]
+  scanResults  ScanResult[]
 
   @@index([domain])
   @@index([area])
@@ -325,6 +326,8 @@ model GapAnalysis {
   updatedAt        DateTime    @updatedAt
   complianceItem   ISMSControl @relation(fields: [complianceItemId], references: [id], onDelete: Cascade)
   user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scanResults      ScanResult[] @relation("GapScanResults")
+  unifiedReports   UnifiedReport[] @relation("GapUnifiedReports")
 
   @@unique([userId, complianceItemId, year])
   @@index([userId])
@@ -389,6 +392,7 @@ model ScanUpload {
   findings        String?
   createdAt       DateTime @default(now())
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scanResults     ScanResult[]
 
   @@index([userId])
   @@map("scan_uploads")
@@ -420,6 +424,7 @@ model Vulnerability {
   assetName      String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+  scanResults    ScanResult[]
 
   @@map("vulnerabilities")
 }
@@ -629,6 +634,65 @@ model GapAnalysisResult {
 
   @@index([userId])
   @@index([createdAt])
+}
+
+// ============================================================
+// ScanResult: 스캔 결과와 통제항목 간의 연결 모델
+// AI 스캔 결과를 특정 통제항목과 직접 연결하여 통합 보고서 생성
+// ============================================================
+model ScanResult {
+  id              String   @id @default(cuid())
+  userId          String
+  gapAnalysisId   String?
+  scanUploadId    String
+  vulnerabilityId String?
+  complianceItemId String
+  linkageType     String   @default("direct") // direct, indirect, related
+  relevanceScore  Float    @default(0)
+  impactAnalysis  String?
+  recommendation  String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  gapAnalysis     GapAnalysis? @relation("GapScanResults", fields: [gapAnalysisId], references: [id], onDelete: Cascade)
+  scanUpload      ScanUpload @relation(fields: [scanUploadId], references: [id], onDelete: Cascade)
+  vulnerability   Vulnerability? @relation(fields: [vulnerabilityId], references: [id], onDelete: Cascade)
+  complianceItem  ISMSControl @relation(fields: [complianceItemId], references: [code])
+  
+  @@index([userId])
+  @@index([gapAnalysisId])
+  @@index([scanUploadId])
+  @@index([complianceItemId])
+  @@index([linkageType])
+}
+
+// ============================================================
+// UnifiedReport: 통합 보고서 모델
+// 스캔 결과, 갭 분석, 운영 매뉴얼을 하나의 보고서로 통합
+// ============================================================
+model UnifiedReport {
+  id               String     @id @default(cuid())
+  userId           String
+  title            String
+  reportType       String     @default("comprehensive") // comprehensive, gap-only, scan-only
+  year             Int
+  status           String     @default("draft")
+  summary          String?
+  scanResults      String?     // JSON 형식의 스캔 결과 요약
+  gapAnalysis      String?     // JSON 형식의 갭 분석 요약
+  manualContent    String?     // JSON 형식의 운영 매뉴얼 요약
+  complianceScore  Float?
+  recommendations  String?
+  finalizedAt      DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  
+  gapAnalyses      GapAnalysis[] @relation("GapUnifiedReports")
+  
+  @@unique([userId, year, reportType])
+  @@index([userId])
+  @@index([year])
+  @@index([reportType])
 }
 
 // ============================================================

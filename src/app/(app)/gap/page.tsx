@@ -1,14 +1,16 @@
 'use client';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
 import { ProgressBar } from '@/app/(app)/ui/ProgressBar';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Legend } from 'recharts';
 
+// ============================================================
+// 타입 정의
+// ============================================================
 interface GapData {
   id: string;
-  year: number;
   status: string;
   operationStatus: string | null;
   certType: string | null;
@@ -23,15 +25,6 @@ interface GapData {
   score: number;
   managerName: string | null;
   reviewDate: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface CompareGap {
-  year: number;
-  status: string;
-  operationStatus: string | null;
-  score: number;
 }
 
 interface ComplianceItem {
@@ -42,12 +35,24 @@ interface ComplianceItem {
   title: string;
   description: string | null;
   requirement: string | null;
+  objective: string | null;
+  keyChecks: string | null;
   order: number;
   gap: GapData | null;
-  compareGap: CompareGap | null;
 }
 
-interface Summary {
+interface DomainStat {
+  domain: string;
+  total: number;
+  compliant: number;
+  partial: number;
+  nonCompliant: number;
+  na: number;
+  notAssessed: number;
+  score: number;
+}
+
+interface GapSummary {
   year: number;
   total: number;
   assessed: number;
@@ -57,51 +62,145 @@ interface Summary {
   na: number;
   notAssessed: number;
   complianceRate: number;
+  domainStats: DomainStat[];
   years: number[];
 }
 
+interface ManualItem {
+  id: string;
+  title: string;
+  content: string;
+  version: string;
+  status: string;
+  domain: string | null;
+  area: string | null;
+  submittedAt: string | null;
+  approvedBy: string | null;
+  approvedAt: string | null;
+  rejectReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+  approver?: { name: string | null; email: string | null } | null;
+  versions?: { id: string; version: string; status: string; changeLog: string | null; createdAt: string }[];
+}
+
+interface ScanItem {
+  id: string;
+  fileName: string;
+  originalName: string;
+  status: string;
+  score: number;
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
+  findings: unknown[];
+  assetId: string | null;
+  createdAt: string;
+}
+
+interface Finalization {
+  id?: string;
+  status: string;
+  approvedBy?: string | null;
+  approvedAt?: string | null;
+  approverComment?: string | null;
+}
+
+interface FinalizeStats {
+  total: number;
+  assessed: number;
+  compliant: number;
+  partial: number;
+  nonCompliant: number;
+  notAssessed: number;
+  complianceRate: number;
+}
+
+// ============================================================
+// 메인 컴포넌트
+// ============================================================
 export default function GapAnalysis() {
-  const [items, setItems] = useState<ComplianceItem[]>([]);
-  const [summary, setSummary] = useState<Summary | null>(null);
+  // 공통 상태
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('summary');
+  const [year, setYear] = useState(new Date().getFullYear());
+  const [availableYears, setAvailableYears] = useState<number[]>([new Date().getFullYear()]);
+  const [activeTab, setActiveTab] = useState<'summary' | 'detail' | 'manual'>('summary');
+
+  // Gap 데이터
+  const [items, setItems] = useState<ComplianceItem[]>([]);
+  const [summary, setSummary] = useState<GapSummary | null>(null);
   const [activeDomain, setActiveDomain] = useState('all');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState({ status: 'Y', evidence: '', assessment: '', remediation: '', operationStatus: '', certType: '', operationDetail: '', relatedDocs: '', evidenceRecords: '', managerName: '' });
   const [saving, setSaving] = useState(false);
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
-  const [year, setYear] = useState(new Date().getFullYear());
-  const [compareYear, setCompareYear] = useState<number | null>(null);
-  const [availableYears, setAvailableYears] = useState<number[]>([year]);
-  const [creatingManual, setCreatingManual] = useState(false);
   const [creatingYear, setCreatingYear] = useState(false);
 
-  const handleCreateManualFromGap = async () => {
-    setCreatingManual(true);
-    try {
-      const nonCompliantItems = items.filter(i => i.gap?.status === 'N' || i.gap?.status === 'P');
-      const sections = [
-        { sectionTitle: 'Gap 분석 개요', content: `${year}년 ISMS-P Gap 분석 결과\n전체: ${summary?.total || 0}항목\n준수율: ${summary?.complianceRate || 0}%` },
-        { sectionTitle: '미이행 항목', content: nonCompliantItems.length > 0 ? nonCompliantItems.map(i => `[${i.code}] ${i.title} - 상태: ${i.gap?.status === 'N' ? '미이행' : '부분이행'}`).join('\n') : '없음' },
-        { sectionTitle: '개선 계획', content: nonCompliantItems.map(i => i.gap?.remediation || `${i.title}: 개선 필요`).join('\n\n') },
-        { sectionTitle: '이행 현황', content: `이행: ${summary?.compliant || 0}항목\n부분이행: ${summary?.partial || 0}항목\n미이행: ${summary?.nonCompliant || 0}항목` },
-      ];
-      await fetch('/api/manual', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: `${year}년 ISMS-P Gap 분석 운영명세서`,
-          content: JSON.stringify(sections),
-          version: '1.0',
-          status: 'draft',
-          domain: 'Gap 분석',
-        }),
-      });
-      window.location.href = '/manual';
-    } catch { /* ignore */ }
-    setCreatingManual(false);
-  };
+  // 운영명세서 데이터
+  const [manuals, setManuals] = useState<ManualItem[]>([]);
+  const [selectedManual, setSelectedManual] = useState<ManualItem | null>(null);
+  const [manualEditMode, setManualEditMode] = useState(false);
+  const [manualForm, setManualForm] = useState({ title: '', content: '', version: '1.0' });
+  const [savingManual, setSavingManual] = useState(false);
+  const [showFinalizeModal, setShowFinalizeModal] = useState(false);
+  const [finalization, setFinalization] = useState<Finalization | null>(null);
+  const [finalizeForm, setFinalizeForm] = useState({ approverName: '', approverComment: '' });
+  const [savingFinalize, setSavingFinalize] = useState(false);
+  const [finalizeStats, setFinalizeStats] = useState<FinalizeStats | null>(null);
 
+  // 스캔 데이터
+  const [scans, setScans] = useState<ScanItem[]>([]);
+
+  // ============================================================
+  // 데이터 로딩
+  // ============================================================
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({ year: String(year) });
+
+      // 통합 API에서 데이터 로드
+      const res = await fetch(`/api/unified-view?${params}`);
+      if (res.ok) {
+        const data = await res.json();
+
+        // Gap 데이터 설정
+        if (data.gapSummary) setSummary(data.gapSummary);
+        if (data.gapDetail) setItems(data.gapDetail);
+        if (data.gapSummary?.years?.length > 0) {
+          setAvailableYears(data.gapSummary.years);
+        }
+
+        // 운영명세서 데이터 설정
+        if (data.manuals) setManuals(data.manuals);
+
+        // 스캔 데이터 설정
+        if (data.scans) setScans(data.scans);
+      }
+    } catch { /* silently fail */ }
+    setLoading(false);
+  }, [year]);
+
+  const loadFinalization = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/manual/finalize?year=${year}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.finalization) setFinalization(data.finalization);
+        if (data.stats) setFinalizeStats(data.stats);
+      }
+    } catch { /* ignore */ }
+  }, [year]);
+
+  useEffect(() => {
+    loadData();
+    loadFinalization();
+  }, [loadData, loadFinalization]);
+
+  // ============================================================
+  // Gap 관련 핸들러
+  // ============================================================
   const handleCreateYear = async () => {
     const nextYear = new Date().getFullYear() + 1;
     const targetYear = window.prompt(`추가할 연도를 입력하세요 (최대: ${nextYear}년)`, String(nextYear));
@@ -132,33 +231,6 @@ export default function GapAnalysis() {
       alert('연도 생성 중 오류가 발생했습니다.');
     }
     setCreatingYear(false);
-  };
-
-  useEffect(() => { loadData(); }, [year, compareYear]);
-
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const params = new URLSearchParams({ year: String(year) });
-      if (compareYear) params.set('compareYear', String(compareYear));
-
-      const [itemsRes, summaryRes] = await Promise.all([
-        fetch(`/api/gap?${params}`),
-        fetch(`/api/gap/summary?${params}`),
-      ]);
-      if (itemsRes.ok) {
-        const data = await itemsRes.json();
-        setItems(data.items);
-      }
-      if (summaryRes.ok) {
-        const data = await summaryRes.json();
-        setSummary(data);
-        if (data.years?.length > 0) {
-          setAvailableYears(data.years);
-        }
-      }
-    } catch { /* silently fail */ }
-    setLoading(false);
   };
 
   const handleEdit = (item: ComplianceItem) => {
@@ -207,6 +279,95 @@ export default function GapAnalysis() {
     setSaving(false);
   };
 
+  // ============================================================
+  // 운영명세서 핸들러
+  // ============================================================
+  const handleCreateManualFromGap = async () => {
+    setSavingManual(true);
+    try {
+      const nonCompliantItems = items.filter(i => i.gap?.status === 'N' || i.gap?.status === 'P');
+      const sections = [
+        { sectionTitle: 'Gap 분석 개요', content: `${year}년 ISMS-P Gap 분석 결과\n전체: ${summary?.total || 0}항목\n준수율: ${summary?.complianceRate || 0}%` },
+        { sectionTitle: '미이행 항목', content: nonCompliantItems.length > 0 ? nonCompliantItems.map(i => `[${i.code}] ${i.title} - 상태: ${i.gap?.status === 'N' ? '미이행' : '부분이행'}`).join('\n') : '없음' },
+        { sectionTitle: '개선 계획', content: nonCompliantItems.map(i => i.gap?.remediation || `${i.title}: 개선 필요`).join('\n\n') },
+        { sectionTitle: '이행 현황', content: `이행: ${summary?.compliant || 0}항목\n부분이행: ${summary?.partial || 0}항목\n미이행: ${summary?.nonCompliant || 0}항목` },
+      ];
+      await fetch('/api/manual', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: `${year}년 ISMS-P Gap 분석 운영명세서`,
+          content: JSON.stringify(sections),
+          version: '1.0',
+          status: 'draft',
+          domain: 'Gap 분석',
+        }),
+      });
+      loadData();
+      alert('운영명세서가 생성되었습니다.');
+    } catch { /* ignore */ }
+    setSavingManual(false);
+  };
+
+  const handleSaveManual = async () => {
+    setSavingManual(true);
+    try {
+      const res = await fetch('/api/manual', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: selectedManual?.id,
+          title: manualForm.title,
+          content: manualForm.content,
+          version: manualForm.version,
+        }),
+      });
+      if (res.ok) {
+        setManualEditMode(false);
+        setSelectedManual(null);
+        loadData();
+      }
+    } catch { /* ignore */ }
+    setSavingManual(false);
+  };
+
+  const handleDeleteManual = async (id: string) => {
+    if (!confirm('이 운영명세서를 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/manual?id=${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setSelectedManual(null);
+        loadData();
+      }
+    } catch { /* ignore */ }
+  };
+
+  const handleSaveFinalization = async (status: 'in_progress' | 'completed' | 'approved') => {
+    setSavingFinalize(true);
+    try {
+      const res = await fetch('/api/manual/finalize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          year,
+          status,
+          approvedBy: status === 'approved' ? finalizeForm.approverName : undefined,
+          approverComment: status === 'approved' ? finalizeForm.approverComment : undefined,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setFinalization(data.finalization);
+        setShowFinalizeModal(false);
+        alert(status === 'approved' ? '최종결제가 완료되었습니다.' : '상태가 변경되었습니다.');
+      }
+    } catch { /* ignore */ }
+    setSavingFinalize(false);
+  };
+
+  // ============================================================
+  // 계산된 값 (useMemo)
+  // ============================================================
   const domains = useMemo(() => {
     const domainSet = new Set(items.map((i) => i.domain));
     return ['all', ...Array.from(domainSet)];
@@ -279,6 +440,18 @@ export default function GapAnalysis() {
     setExpandedItems((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const getManualStatusBadge = (status: string) => {
+    switch (status) {
+      case 'published': return <Badge level="low">승인됨</Badge>;
+      case 'submitted': return <Badge level="medium">검토중</Badge>;
+      case 'rejected': return <Badge level="critical">반려됨</Badge>;
+      default: return <Badge level="neutral">임시저장</Badge>;
+    }
+  };
+
+  // ============================================================
+  // 로딩 상태
+  // ============================================================
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -287,31 +460,26 @@ export default function GapAnalysis() {
     );
   }
 
+  // ============================================================
+  // 렌더링
+  // ============================================================
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
+      {/* 헤더 */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4 border-[--border-default]">
         <div>
-          <h1 className="text-2xl font-bold text-brand-primary">ISMS-P Gap 분석</h1>
+          <h1 className="text-2xl font-bold text-brand-primary">갭분석 & 운영명세서</h1>
           <p className="text-sm text-text-secondary mt-1">
-            인증 기준 대비 격차를 분석하고 이행 상태를 관리하세요.
+            ISMS-P Gap 분석, 운영 현황, 운영명세서를 통합 관리하세요.
           </p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
-          {/* 운영명세서 생성 */}
-          <Button
-            variant="outline"
-            className="text-xs"
-            isLoading={creatingManual}
-            onClick={handleCreateManualFromGap}
-          >
-            📋 운영명세서 생성
-          </Button>
           {/* 연도 선택 */}
           <div className="flex items-center gap-2">
             <label className="text-xs text-[--text-secondary] font-medium">연도</label>
             <select
               value={year}
-              onChange={(e) => { setYear(parseInt(e.target.value)); setEditingId(null); }}
+              onChange={(e) => { setYear(parseInt(e.target.value)); setEditingId(null); setSelectedManual(null); }}
               className="bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg px-3 py-1.5 text-xs font-medium outline-none focus:border-[--accent-cyan]"
             >
               {availableYears.map((y) => (
@@ -329,38 +497,7 @@ export default function GapAnalysis() {
               {creatingYear ? '생성 중...' : '+ 연도 추가'}
             </button>
           </div>
-          {/* 비교 연도 토글 */}
-          {availableYears.length > 1 && (
-            <div className="flex items-center gap-2">
-              <label className="flex items-center gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={compareYear !== null}
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      const prevYears = availableYears.filter(y => y !== year);
-                      setCompareYear(prevYears[0] || null);
-                    } else {
-                      setCompareYear(null);
-                    }
-                  }}
-                  className="accent-[--accent-cyan]"
-                />
-                <span className="text-xs text-[--text-secondary]">전년비교</span>
-              </label>
-              {compareYear !== null && (
-                <select
-                  value={compareYear}
-                  onChange={(e) => setCompareYear(parseInt(e.target.value))}
-                  className="bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg px-2 py-1.5 text-xs outline-none focus:border-[--accent-cyan]"
-                >
-                  {availableYears.filter(y => y !== year).map((y) => (
-                    <option key={y} value={y} className="bg-[--bg-elevated]">{y}년</option>
-                  ))}
-                </select>
-              )}
-            </div>
-          )}
+          {/* 탭 전환 */}
           <div className="flex bg-[--bg-elevated] p-1 rounded-xl">
             <button
               onClick={() => setActiveTab('summary')}
@@ -374,11 +511,19 @@ export default function GapAnalysis() {
             >
               Gap 상세 결과
             </button>
+            <button
+              onClick={() => setActiveTab('manual')}
+              className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'manual' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}
+            >
+              운영명세서
+            </button>
           </div>
         </div>
       </div>
 
-      {/* 요약 탭 */}
+      {/* ============================================================ */}
+      {/* 탭 1: Gap 분석 요약 */}
+      {/* ============================================================ */}
       {activeTab === 'summary' && summary && (
         <div className="space-y-6">
           {/* 종합 점수 카드 */}
@@ -508,10 +653,35 @@ export default function GapAnalysis() {
               미평가 항목: {summary.notAssessed}개
             </div>
           </Card>
+
+          {/* 스캔 결과 요약 */}
+          {scans.length > 0 && (
+            <Card>
+              <h3 className="text-sm font-bold text-text-primary mb-3">최근 스캔 결과</h3>
+              <div className="space-y-2">
+                {scans.slice(0, 5).map((scan) => (
+                  <div key={scan.id} className="flex items-center justify-between p-3 bg-[--bg-elevated] border border-[--border-default] rounded-lg text-xs">
+                    <div className="flex items-center gap-3">
+                      <span className="font-bold text-[--text-primary]">{scan.originalName}</span>
+                      <span className="text-[--text-muted]">{new Date(scan.createdAt).toLocaleDateString('ko-KR')}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[--accent-green] font-bold">{scan.critical}C</span>
+                      <span className="text-[--accent-red] font-bold">{scan.high}H</span>
+                      <span className="text-[--accent-yellow] font-bold">{scan.medium}M</span>
+                      <span className="text-[--text-muted] font-bold">{scan.low}L</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
         </div>
       )}
 
-      {/* 상세 결과 탭 */}
+      {/* ============================================================ */}
+      {/* 탭 2: Gap 상세 결과 */}
+      {/* ============================================================ */}
       {activeTab === 'detail' && (
         <div className="space-y-4">
           {/* 도메인 필터 */}
@@ -559,15 +729,6 @@ export default function GapAnalysis() {
                             </div>
                           </div>
                           <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-                            {item.compareGap && (
-                              <span className={`text-[10px] font-bold ${
-                                (item.gap?.score || 0) > (item.compareGap.score || 0) ? 'text-[--accent-green]' :
-                                (item.gap?.score || 0) < (item.compareGap.score || 0) ? 'text-[--accent-red]' : 'text-[--text-muted]'
-                              }`}>
-                                {(item.gap?.score || 0) > (item.compareGap.score || 0) ? '▲' :
-                                 (item.gap?.score || 0) < (item.compareGap.score || 0) ? '▼' : '→'}
-                              </span>
-                            )}
                             {getStatusBadge(currentStatus)}
                             <span className="text-[--text-muted]">{isExp ? '▲' : '▼'}</span>
                           </div>
@@ -577,7 +738,6 @@ export default function GapAnalysis() {
                           <div className="px-5 pb-5 pt-2 bg-[--bg-hover]/40 border-t border-[--border-default] space-y-4 text-xs">
                             {isEditing ? (
                               <>
-                                {/* 갭 분석 평가 */}
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span className="font-semibold text-[--text-muted]">평가:</span>
                                   {[
@@ -598,7 +758,6 @@ export default function GapAnalysis() {
                                   ))}
                                 </div>
 
-                                {/* 운영 정보 */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                   <div>
                                     <span className="block text-[10px] font-bold text-[--text-muted] mb-1">운영여부</span>
@@ -719,7 +878,6 @@ export default function GapAnalysis() {
                                   </div>
                                 )}
 
-                                {/* 운영 정보 표시 */}
                                 {item.gap && (
                                   <>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -749,24 +907,6 @@ export default function GapAnalysis() {
                                       </div>
                                     )}
                                   </>
-                                )}
-
-                                {item.compareGap && (
-                                  <div className="p-3 bg-[--accent-cyan]/5 border border-[--accent-cyan]/20 rounded-lg">
-                                    <span className="block text-[10px] font-bold text-[--accent-cyan] mb-1">📊 전년({item.compareGap.year}년) 대비</span>
-                                    <div className="text-xs text-[--text-secondary]">
-                                      평가: {item.compareGap.status || '미평가'}
-                                      {item.compareGap.operationStatus && ` · 운영: ${item.compareGap.operationStatus}`}
-                                      {item.gap && (
-                                        <span className="ml-2">
-                                          점수: {item.compareGap.score}점 → {item.gap.score}점
-                                          <span className={item.gap.score > item.compareGap.score ? ' text-[--accent-green]' : item.gap.score < item.compareGap.score ? ' text-[--accent-red]' : ' text-[--text-muted]'}>
-                                            ({item.gap.score > item.compareGap.score ? '▲' : item.gap.score < item.compareGap.score ? '▼' : '→'}{Math.abs(item.gap.score - item.compareGap.score)})
-                                          </span>
-                                        </span>
-                                      )}
-                                    </div>
-                                  </div>
                                 )}
 
                                 {item.gap && (
@@ -835,6 +975,243 @@ export default function GapAnalysis() {
               ))}
             </div>
           ))}
+        </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* 탭 3: 운영명세서 */}
+      {/* ============================================================ */}
+      {activeTab === 'manual' && (
+        <div className="space-y-6">
+          {/* 운영명세서 헤더 */}
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <h2 className="text-lg font-bold text-[--text-primary]">운영명세서 관리</h2>
+              <p className="text-xs text-[--text-secondary]">ISMS-P 101개 통제항목 준수 현황 및 운영명세를 관리합니다.</p>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                className="text-xs"
+                isLoading={savingManual}
+                onClick={handleCreateManualFromGap}
+              >
+                📋 Gap에서 운영명세서 생성
+              </Button>
+              <Button
+                variant="primary"
+                className="text-xs"
+                onClick={() => {
+                  setSelectedManual(null);
+                  setManualEditMode(true);
+                  setManualForm({ title: `${year}년 ISMS-P 운영명세서`, content: '', version: '1.0' });
+                }}
+              >
+                + 새 운영명세서 작성
+              </Button>
+              <Button
+                variant="outline"
+                className="text-xs"
+                onClick={() => {
+                  setFinalizeForm({ approverName: finalization?.approvedBy || '', approverComment: finalization?.approverComment || '' });
+                  setShowFinalizeModal(true);
+                }}
+              >
+                {finalization?.status === 'approved' ? '✅ 최종결제 완료됨' : '최종결제'}
+              </Button>
+            </div>
+          </div>
+
+          {/* 최종결제 상태 */}
+          {finalization?.status === 'approved' && (
+            <div className="p-4 bg-green-900/20 border border-green-700/40 rounded-lg text-xs">
+              <p className="font-bold text-green-400">✅ 최종결제 완료</p>
+              <p className="text-green-300/70 mt-0.5">승인: {finalization.approvedBy} · {finalization.approvedAt ? new Date(finalization.approvedAt).toLocaleDateString('ko-KR') : '-'}</p>
+              {finalization.approverComment && <p className="text-green-300/60 mt-0.5">{finalization.approverComment}</p>}
+            </div>
+          )}
+
+          {/* 운영명세서 목록 / 상세 */}
+          {selectedManual && !manualEditMode ? (
+            /* 운영명세서 상세 보기 */
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <Button variant="outline" className="text-xs" onClick={() => setSelectedManual(null)}>← 목록으로</Button>
+                <Button variant="outline" className="text-xs" onClick={() => {
+                  setManualEditMode(true);
+                  setManualForm({
+                    title: selectedManual.title,
+                    content: selectedManual.content,
+                    version: selectedManual.version,
+                  });
+                }}>수정</Button>
+                <Button variant="outline" className="text-xs text-[--accent-red]" onClick={() => handleDeleteManual(selectedManual.id)}>삭제</Button>
+              </div>
+
+              <Card>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-bold text-[--text-primary]">{selectedManual.title}</h3>
+                    {getManualStatusBadge(selectedManual.status)}
+                  </div>
+                  <div className="flex gap-4 text-xs text-[--text-muted]">
+                    <span>버전: {selectedManual.version}</span>
+                    <span>도메인: {selectedManual.domain || '-'}</span>
+                    <span>생성일: {new Date(selectedManual.createdAt).toLocaleDateString('ko-KR')}</span>
+                    <span>수정일: {new Date(selectedManual.updatedAt).toLocaleDateString('ko-KR')}</span>
+                  </div>
+                  <div className="border-t border-[--border-default] pt-4">
+                    <div className="prose prose-invert max-w-none text-sm text-[--text-secondary] whitespace-pre-wrap">
+                      {(() => {
+                        try {
+                          const parsed = JSON.parse(selectedManual.content);
+                          if (Array.isArray(parsed)) {
+                            return parsed.map((section: { sectionTitle: string; content: string }, i: number) => (
+                              <div key={i} className="mb-4">
+                                <h4 className="font-bold text-[--text-primary] mb-2">{section.sectionTitle}</h4>
+                                <p>{section.content}</p>
+                              </div>
+                            ));
+                          }
+                        } catch { /* fall through */ }
+                        return selectedManual.content;
+                      })()}
+                    </div>
+                  </div>
+                  {selectedManual.versions && selectedManual.versions.length > 0 && (
+                    <div className="border-t border-[--border-default] pt-4">
+                      <h4 className="font-bold text-[--text-primary] text-xs mb-2">버전 이력</h4>
+                      <div className="space-y-1">
+                        {selectedManual.versions.map((v) => (
+                          <div key={v.id} className="flex items-center justify-between text-xs text-[--text-muted] p-2 bg-[--bg-elevated] rounded">
+                            <span>v{v.version} · {new Date(v.createdAt).toLocaleDateString('ko-KR')}</span>
+                            <span>{v.changeLog || '-'}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </Card>
+            </div>
+          ) : manualEditMode ? (
+            /* 운영명세서 편집 */
+            <Card>
+              <div className="space-y-4">
+                <h3 className="font-bold text-[--text-primary]">{selectedManual ? '운영명세서 수정' : '새 운영명세서 작성'}</h3>
+                <div>
+                  <label className="block text-xs font-medium text-[--text-secondary] mb-1">제목</label>
+                  <input
+                    type="text"
+                    value={manualForm.title}
+                    onChange={(e) => setManualForm({ ...manualForm, title: e.target.value })}
+                    className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-sm"
+                    placeholder="운영명세서 제목"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[--text-secondary] mb-1">내용 (JSON 또는 텍스트)</label>
+                  <textarea
+                    value={manualForm.content}
+                    onChange={(e) => setManualForm({ ...manualForm, content: e.target.value })}
+                    className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-sm font-mono"
+                    rows={15}
+                    placeholder='[{"sectionTitle":"개요", "content":"내용..."}]'
+                  />
+                </div>
+                <div className="flex gap-2 justify-end">
+                  <Button variant="outline" className="text-xs" onClick={() => { setManualEditMode(false); setSelectedManual(null); }}>취소</Button>
+                  <Button variant="primary" className="text-xs" isLoading={savingManual} onClick={handleSaveManual}>저장</Button>
+                </div>
+              </div>
+            </Card>
+          ) : (
+            /* 운영명세서 목록 */
+            <div className="space-y-3">
+              {manuals.length === 0 ? (
+                <Card>
+                  <div className="text-center py-8">
+                    <p className="text-[--text-muted] text-sm">등록된 운영명세서가 없습니다.</p>
+                    <p className="text-[--text-muted] text-xs mt-1">Gap 분석에서 운영명세서를 생성하거나 직접 작성하세요.</p>
+                  </div>
+                </Card>
+              ) : (
+                manuals.map((manual) => (
+                  <div
+                    key={manual.id}
+                    onClick={() => setSelectedManual(manual)}
+                    className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 cursor-pointer hover:bg-[--bg-hover]/40 transition"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3">
+                          <h4 className="font-bold text-[--text-primary] text-sm">{manual.title}</h4>
+                          {getManualStatusBadge(manual.status)}
+                        </div>
+                        <div className="flex gap-4 text-xs text-[--text-muted] mt-1">
+                          <span>v{manual.version}</span>
+                          <span>{manual.domain || '전체'}</span>
+                          <span>{new Date(manual.updatedAt).toLocaleDateString('ko-KR')}</span>
+                        </div>
+                      </div>
+                      <span className="text-[--text-muted]">→</span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* 최종결제 모달 */}
+          {showFinalizeModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setShowFinalizeModal(false)}>
+              <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl shadow-2xl w-full max-w-md" onClick={e => e.stopPropagation()}>
+                <div className="flex items-center justify-between p-4 border-b border-[--border-default]">
+                  <h3 className="font-bold text-text-primary">최종결제</h3>
+                  <button onClick={() => setShowFinalizeModal(false)} className="text-text-secondary hover:text-text-primary text-xl">&times;</button>
+                </div>
+                <div className="p-5 space-y-4">
+                  {finalizeStats && (
+                    <div className="p-3 bg-[--bg-hover] rounded-lg text-xs space-y-1">
+                      <div className="flex justify-between"><span className="text-[--text-muted]">평가 완료</span><span className="font-bold text-[--text-primary]">{finalizeStats.assessed}/{finalizeStats.total}</span></div>
+                      <div className="flex justify-between"><span className="text-[--text-muted]">준수율</span><span className="font-bold text-brand-accent">{finalizeStats.complianceRate}%</span></div>
+                    </div>
+                  )}
+                  <div>
+                    <label className="block text-xs font-medium text-text-secondary mb-1">책임자 이름</label>
+                    <input
+                      type="text"
+                      value={finalizeForm.approverName}
+                      onChange={e => setFinalizeForm({ ...finalizeForm, approverName: e.target.value })}
+                      className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-sm"
+                      placeholder="책임자 이름을 입력하세요"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-text-secondary mb-1">코멘트</label>
+                    <textarea
+                      value={finalizeForm.approverComment}
+                      onChange={e => setFinalizeForm({ ...finalizeForm, approverComment: e.target.value })}
+                      className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-sm"
+                      rows={3}
+                      placeholder="검토 의견을 입력하세요"
+                    />
+                  </div>
+                  {finalizeStats && (
+                    <div className="grid grid-cols-3 gap-2 text-center text-[10px]">
+                      <div className="p-2 bg-[--accent-green]/10 rounded"><span className="text-[--accent-green] font-bold">{finalizeStats.compliant}건 이행</span></div>
+                      <div className="p-2 bg-[--accent-yellow]/10 rounded"><span className="text-[--accent-yellow] font-bold">{finalizeStats.partial}건 부분이행</span></div>
+                      <div className="p-2 bg-[--accent-red]/10 rounded"><span className="text-[--accent-red] font-bold">{finalizeStats.nonCompliant}건 미이행</span></div>
+                    </div>
+                  )}
+                  <div className="flex gap-2 justify-end pt-2">
+                    <Button variant="outline" className="text-xs" onClick={() => setShowFinalizeModal(false)}>취소</Button>
+                    <Button variant="primary" className="text-xs" isLoading={savingFinalize} onClick={() => handleSaveFinalization('approved')}>최종결제 완료</Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

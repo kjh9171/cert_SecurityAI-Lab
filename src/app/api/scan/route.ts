@@ -74,6 +74,92 @@ export async function POST(req: Request) {
       },
     });
 
+    // ============================================================
+    // ScanResult: 스캔 결과를 ISMS-P 통제항목과 연결
+    // ============================================================
+    try {
+      const vulnMappings = await prisma.vulnISMSMapping.findMany({
+        select: {
+          checkId: true,
+          controlId: true,
+          impactLevel: true,
+        },
+      });
+
+      const mappingByCheckId = new Map<string, Array<{ controlId: string; impactLevel: string }>>();
+      for (const mapping of vulnMappings) {
+        if (!mappingByCheckId.has(mapping.checkId)) {
+          mappingByCheckId.set(mapping.checkId, []);
+        }
+        mappingByCheckId.get(mapping.checkId)!.push({
+          controlId: mapping.controlId,
+          impactLevel: mapping.impactLevel,
+        });
+      }
+
+      const scanResults: Array<{
+        userId: string;
+        scanUploadId: string;
+        complianceItemId: string;
+        linkageType: string;
+        relevanceScore: number;
+        impactAnalysis: string | null;
+        recommendation: string | null;
+      }> = [];
+
+      const processedPairs = new Set<string>();
+
+      for (const finding of findings) {
+        const codeMatch = (finding.title as string)?.match(/^\[([^\]]+)\]/);
+        const findingCode = codeMatch ? codeMatch[1] : null;
+        if (!findingCode) continue;
+
+        const matchedMappings = mappingByCheckId.get(findingCode) || [];
+
+        for (const matched of matchedMappings) {
+          const pairKey = `${findingCode}-${matched.controlId}`;
+          if (processedPairs.has(pairKey)) continue;
+          processedPairs.add(pairKey);
+
+          const control = await prisma.iSMSControl.findUnique({
+            where: { code: matched.controlId },
+            select: { id: true },
+          });
+
+          if (control) {
+            // 영향도: critical=1.0, high=0.75, medium=0.5, low=0.25
+            const severityScores: Record<string, number> = {
+              critical: 1.0,
+              high: 0.75,
+              medium: 0.5,
+              low: 0.25,
+            };
+            const severity = (finding.severity as string)?.toLowerCase() || 'medium';
+            const relevanceScore = severityScores[severity] || 0.5;
+
+            scanResults.push({
+              userId: session.user.id,
+              scanUploadId: scanUpload.id,
+              complianceItemId: matched.controlId,
+              linkageType: 'direct',
+              relevanceScore,
+              impactAnalysis: finding.description as string || null,
+              recommendation: finding.recommendation as string || null,
+            });
+          }
+        }
+      }
+
+      if (scanResults.length > 0) {
+        await prisma.scanResult.createMany({
+          data: scanResults,
+          skipDuplicates: true,
+        });
+      }
+    } catch (mappingError) {
+      console.error('[Scan Result Mapping Error]', mappingError);
+    }
+
     // 자동 보고서 생성
     const asset = assetId ? await prisma.asset.findUnique({ where: { id: assetId } }) : null;
     await prisma.report.create({
