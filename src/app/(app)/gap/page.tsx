@@ -143,6 +143,7 @@ export default function GapAnalysis() {
   const [finalizeForm, setFinalizeForm] = useState({ approverName: '', approverComment: '' });
   const [savingFinalize, setSavingFinalize] = useState(false);
   const [finalizeStats, setFinalizeStats] = useState<FinalizeStats | null>(null);
+const [showUpgradeModal, setShowUpgradeModal] = useState(false);
 
 
 
@@ -673,10 +674,18 @@ export default function GapAnalysis() {
                 managerName: editForm.managerName || null,
               }),
             });
+            const data = await res.json();
             if (res.ok) {
               loadData();
+              alert('저장되었습니다.');
+            } else {
+              if (data.upgrade) {
+                setShowUpgradeModal(true);
+              } else {
+                alert(data.message || '저장에 실패했습니다.');
+              }
             }
-          } catch { /* silently fail */ }
+          } catch { alert('저장 중 오류가 발생했습니다.'); }
           setSaving(false);
         };
 
@@ -745,9 +754,9 @@ export default function GapAnalysis() {
             </div>
 
             {/* 마스터-디테일 분할 레이아웃 */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4" style={{ minHeight: '600px' }}>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
               {/* 좌측: 마스터 리스트 */}
-              <div className="lg:col-span-5 bg-[--bg-surface] border border-[--border-default] rounded-xl flex flex-col overflow-hidden">
+              <div className="lg:col-span-5 bg-[--bg-surface] border border-[--border-default] rounded-xl flex flex-col" style={{ height: 'calc(100vh - 280px)', minHeight: '500px' }}>
                 {/* 필터 헤더 */}
                 <div className="p-3 border-b border-[--border-default] bg-[--bg-elevated] space-y-2">
                   <input
@@ -820,7 +829,7 @@ export default function GapAnalysis() {
               </div>
 
               {/* 우측: 상세 에디터 */}
-              <div className="lg:col-span-7 bg-[--bg-surface] border border-[--border-default] rounded-xl flex flex-col overflow-hidden">
+              <div className="lg:col-span-7 bg-[--bg-surface] border border-[--border-default] rounded-xl flex flex-col" style={{ height: 'calc(100vh - 280px)', minHeight: '500px' }}>
                 {selectedIsmsItem ? (
                   <>
                     <div className="flex-grow overflow-y-auto p-5 space-y-4">
@@ -1091,6 +1100,55 @@ export default function GapAnalysis() {
           </div>
         );
       })()}
+
+    {/* 업그레이드 모달 */}
+    {showUpgradeModal && (
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6 max-w-md w-full shadow-2xl">
+          <div className="text-center">
+            <div className="w-16 h-16 bg-[--accent-cyan]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <span className="text-3xl">🔒</span>
+            </div>
+            <h3 className="text-lg font-bold text-[--text-primary] mb-2">Pro 플랜 업그레이드 필요</h3>
+            <p className="text-sm text-[--text-secondary] mb-6">
+              Gap 분석 기능은 <span className="font-bold text-[--accent-cyan]">Pro 플랜 이상</span>에서 사용 가능합니다.<br/>
+              전문적인 ISMS-P 진단을 위해 업그레이드하세요.
+            </p>
+            <div className="bg-[--bg-elevated] border border-[--border-default] rounded-xl p-4 mb-6 text-left">
+              <div className="flex items-center gap-3 mb-3">
+                <span className="text-2xl">⭐</span>
+                <div>
+                  <p className="font-bold text-[--text-primary]">Pro 플랜</p>
+                  <p className="text-xs text-[--text-muted]">$69/월</p>
+                </div>
+              </div>
+              <ul className="text-xs text-[--text-secondary] space-y-1.5">
+                <li>✅ Gap 분석 전체 기능</li>
+                <li>✅ AI 취약점 스캔</li>
+                <li>✅ 운영명세서 관리</li>
+                <li>✅ 보고서 다운로드</li>
+              </ul>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setShowUpgradeModal(false)}
+                className="flex-1 px-4 py-2.5 border border-[--border-default] text-[--text-secondary] text-sm font-bold rounded-lg hover:bg-[--bg-hover] transition"
+              >
+                나중에
+              </button>
+              <a
+                href="https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 px-4 py-2.5 bg-[--accent-cyan] text-white text-sm font-bold rounded-lg hover:bg-[--accent-cyan]/80 transition text-center"
+              >
+                Pro 플랜 업그레이드
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
     </div>
   );
 }

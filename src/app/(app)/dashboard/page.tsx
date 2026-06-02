@@ -36,6 +36,23 @@ interface ComplianceItem {
   totalItems: number; completedItems: number;
 }
 
+interface GapAnalysisSummary {
+  totalItems: number;
+  compliant: number;
+  partial: number;
+  nonCompliant: number;
+  na: number;
+  notAssessed: number;
+  complianceRate: number;
+  domainStats: Record<string, { total: number; compliant: number; partial: number; nonCompliant: number }>;
+}
+
+interface ManualSummary {
+  totalManuals: number;
+  finalizedCount: number;
+  lastFinalizedAt: string | null;
+}
+
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const TYPE_LABELS: Record<string, string> = {
@@ -248,6 +265,7 @@ function AssetModal({ isOpen, onClose, assets, router }: { isOpen: boolean; onCl
 function MainDashboardSection({
   stats, assets, actions, trend, activity, compliance, router,
   resolvedIds, onResolve, onShowGuide, onShowAssets, userPlan, userRole,
+  gapAnalysis, manualSummary,
 }: {
   stats: StatsData | null; assets: AssetRow[]; actions: ImmediateAction[];
   trend: TrendPoint[]; activity: ActivityEvent[]; compliance: ComplianceItem[];
@@ -255,6 +273,7 @@ function MainDashboardSection({
   resolvedIds: Set<string>; onResolve: (id: string) => void;
   onShowGuide: () => void; onShowAssets: () => void;
   userPlan: string; userRole: string;
+  gapAnalysis: GapAnalysisSummary | null; manualSummary: ManualSummary | null;
 }) {
   const s = stats;
   const activeActions = actions.filter(a => !a.isOnboarding && !resolvedIds.has(a.id));
@@ -368,84 +387,141 @@ function MainDashboardSection({
           </div>
         </Card>
 
-        {/* Action Hub */}
+        {/* Gap Analysis & Operating Manual Summary */}
         <Card className="lg:col-span-7">
           <CardTitle
             icon={
-              <svg className="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              <svg className="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             }
-            label="실시간 위협 액션 허브"
+            label="운영명세서 & 갭분석 요약"
             action={
-              <span className="bg-rose-500/10 text-rose-400 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-rose-500/20">
-                미조치 {activeActions.length}건
-              </span>
+              gapAnalysis ? (
+                <span className="bg-cyan-500/10 text-cyan-400 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-cyan-500/20">
+                  이행률 {gapAnalysis.complianceRate}%
+                </span>
+              ) : (
+                <span className="bg-slate-500/10 text-slate-400 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-slate-500/20">
+                  데이터 없음
+                </span>
+              )
             }
           />
           <p className="text-xs text-slate-400 mb-4 leading-relaxed">
-            에이전트가 탐지한 핵심 결함입니다. 조치를 완료하면 보안 점수가 상승합니다.
+            ISMS-P 통제항목 이행 현황과 운영명세서 작성 진행률을 한눈에 확인하세요.
           </p>
-          <div className="space-y-2.5 max-h-[320px] overflow-y-auto pr-1">
-            {activeActions.length === 0 ? (
-              <div className="py-10 text-center space-y-2">
-                <div className="p-3 bg-emerald-500/10 text-emerald-400 rounded-full border border-emerald-500/20 inline-block">
-                  <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+
+          {gapAnalysis ? (
+            <div className="space-y-4">
+              {/* Compliance Rate Donut */}
+              <div className="flex items-center gap-6">
+                <div className="relative w-24 h-24 shrink-0">
+                  <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
+                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="var(--bg-elevated)" strokeWidth="3" />
+                    {gapAnalysis.totalItems > 0 && (
+                      <>
+                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#10B981" strokeWidth="3"
+                          strokeDasharray={`${(gapAnalysis.compliant / gapAnalysis.totalItems) * 100} 100`} strokeDashoffset="25" />
+                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F59E0B" strokeWidth="3"
+                          strokeDasharray={`${(gapAnalysis.partial / gapAnalysis.totalItems) * 100} 100`}
+                          strokeDashoffset={`${25 - (gapAnalysis.compliant / gapAnalysis.totalItems) * 100}`} />
+                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#EF4444" strokeWidth="3"
+                          strokeDasharray={`${(gapAnalysis.nonCompliant / gapAnalysis.totalItems) * 100} 100`}
+                          strokeDashoffset={`${25 - ((gapAnalysis.compliant + gapAnalysis.partial) / gapAnalysis.totalItems) * 100}`} />
+                      </>
+                    )}
                   </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <span className="text-lg font-black text-white">{gapAnalysis.complianceRate}%</span>
+                    <span className="text-[9px] text-slate-500">이행률</span>
+                  </div>
                 </div>
-                <p className="text-sm text-slate-300 font-semibold">탐지된 취약점이 없습니다</p>
-                <p className="text-xs text-slate-500">인프라 자산이 양호한 상태를 유지 중입니다.</p>
+                <div className="flex-1 grid grid-cols-2 gap-2">
+                  <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-2.5 text-center">
+                    <span className="text-[10px] font-bold text-emerald-400">이행 (Y)</span>
+                    <div className="text-base font-extrabold text-emerald-300 mt-0.5">{gapAnalysis.compliant}</div>
+                  </div>
+                  <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5 text-center">
+                    <span className="text-[10px] font-bold text-amber-400">미흡 (P)</span>
+                    <div className="text-base font-extrabold text-amber-300 mt-0.5">{gapAnalysis.partial}</div>
+                  </div>
+                  <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-2.5 text-center">
+                    <span className="text-[10px] font-bold text-red-400">미이행 (N)</span>
+                    <div className="text-base font-extrabold text-red-300 mt-0.5">{gapAnalysis.nonCompliant}</div>
+                  </div>
+                  <div className="bg-slate-500/10 border border-slate-500/20 rounded-lg p-2.5 text-center">
+                    <span className="text-[10px] font-bold text-slate-400">미평가</span>
+                    <div className="text-base font-extrabold text-slate-300 mt-0.5">{gapAnalysis.notAssessed}</div>
+                  </div>
+                </div>
               </div>
-            ) : (
-              activeActions.slice(0, 6).map((a) => {
-                const cfg = SEV_CONFIG[a.severity];
-                return (
-                  <button
-                    key={a.id}
-                    onClick={() => router.push(`/scan?vuln=${a.id}`)}
-                    className="flex items-start gap-3 p-3.5 bg-slate-900/50 rounded-xl border border-slate-800/80 hover:border-slate-700/60 transition-all group cursor-pointer"
-                  >
-                    <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0`} style={{ backgroundColor: cfg.color }} />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-semibold text-white truncate group-hover:text-cyan-400 transition-colors">{a.title}</span>
-                        <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${cfg.bg} ${cfg.text} ${cfg.border} border`}>
-                          {a.severity}
-                        </span>
+
+              {/* Domain Breakdown */}
+              <div className="bg-slate-900/30 rounded-xl border border-slate-800/50 p-3">
+                <p className="text-[10px] font-bold text-slate-400 mb-2.5 tracking-wider">도메인별 이행 현황</p>
+                <div className="space-y-2">
+                  {Object.entries(gapAnalysis.domainStats).slice(0, 5).map(([domain, stats]) => {
+                    const total = stats.compliant + stats.partial + stats.nonCompliant;
+                    const rate = total > 0 ? Math.round(((stats.compliant + stats.partial * 0.5) / total) * 100) : 0;
+                    return (
+                      <div key={domain} className="group cursor-pointer" onClick={() => router.push('/gap')}>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[11px] text-slate-300 group-hover:text-cyan-400 transition-colors truncate">{domain}</span>
+                          <span className="text-[10px] font-bold text-slate-500">{rate}%</span>
+                        </div>
+                        <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                          <div className="h-full rounded-full transition-all duration-500" style={{
+                            width: `${rate}%`,
+                            background: rate >= 80 ? '#10B981' : rate >= 60 ? '#F59E0B' : '#EF4444'
+                          }} />
+                        </div>
                       </div>
-                      <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-2">{a.description}</p>
-                      {a.cveId && (
-                        <a
-                          href={`https://nvd.nist.gov/vuln/detail/${a.cveId}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 text-[10px] text-cyan-500/70 hover:text-cyan-400 mt-1 underline underline-offset-2"
-                        >
-                          {a.cveId} ↗
-                        </a>
-                      )}
-                    </div>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); onResolve(a.id); }}
-                      className="shrink-0 bg-slate-800 hover:bg-cyan-500 hover:text-slate-950 text-cyan-400 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all border border-cyan-500/20 opacity-0 group-hover:opacity-100"
-                    >
-                      조치
-                    </button>
-                  </button>
-                );
-              })
-            )}
-          </div>
-          <div className="bg-slate-900/30 p-3 rounded-xl border border-slate-800/50 mt-4 flex items-start gap-2">
-            <svg className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              조치 버튼을 클릭하면 해당 취약점이 해소되고 보안 점수가 개선됩니다.
-            </p>
-          </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Operating Manual Status */}
+              <div className="flex items-center justify-between bg-slate-900/30 rounded-xl border border-slate-800/50 p-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
+                    <svg className="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-semibold text-white">운영명세서</p>
+                    <p className="text-[10px] text-slate-500">
+                      {manualSummary?.finalizedCount || 0}건 승인 완료
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => router.push('/gap')}
+                  className="text-[10px] font-semibold text-cyan-400 hover:text-cyan-300 transition-colors"
+                >
+                  상세 보기 →
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="py-10 text-center space-y-3">
+              <div className="p-3 bg-cyan-500/10 text-cyan-400 rounded-full border border-cyan-500/20 inline-block">
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <p className="text-sm text-slate-300 font-semibold">갭분석 데이터가 없습니다</p>
+              <p className="text-xs text-slate-500">갭분석을 시작하면 이행 현황이 여기에 표시됩니다.</p>
+              <button
+                onClick={() => router.push('/gap')}
+                className="px-4 py-2 bg-cyan-500/10 text-cyan-400 text-xs font-bold rounded-lg border border-cyan-500/20 hover:bg-cyan-500/20 transition-colors"
+              >
+                갭분석 시작하기
+              </button>
+            </div>
+          )}
         </Card>
       </div>
 
@@ -851,6 +927,8 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [resolvedIds, setResolvedIds] = useState<Set<string>>(new Set());
   const fetchedRef = useRef(false);
+  const [gapAnalysis, setGapAnalysis] = useState<GapAnalysisSummary | null>(null);
+  const [manualSummary, setManualSummary] = useState<ManualSummary | null>(null);
 
   const [toasts, setToasts] = useState<Array<{ id: string; message: string; type: 'success' | 'info' | 'warn' }>>([]);
   const [showGuideModal, setShowGuideModal] = useState(false);
@@ -871,11 +949,12 @@ export default function DashboardPage() {
         fetch('/api/dashboard/trend'),
         fetch('/api/dashboard/activity'),
         fetch('/api/dashboard/compliance'),
+        fetch('/api/unified-view?tab=gap-summary'),
       ]);
 
       if (pathname === '/onboarding') return;
 
-      const [statsRes, assetsRes, actionsRes, trendRes, activityRes, complianceRes] = results;
+      const [statsRes, assetsRes, actionsRes, trendRes, activityRes, complianceRes, gapRes] = results;
 
       if (statsRes.status === 'fulfilled' && statsRes.value.ok) {
         const d = await statsRes.value.json(); const s = d.stats;
@@ -903,6 +982,39 @@ export default function DashboardPage() {
       }
       if (complianceRes.status === 'fulfilled' && complianceRes.value.ok) {
         const d = await complianceRes.value.json(); setCompliance(d.compliance || []);
+      }
+      if (gapRes.status === 'fulfilled' && gapRes.value.ok) {
+        const d = await gapRes.value.json();
+        if (d.gapSummary) {
+          const domainStats: Record<string, { total: number; compliant: number; partial: number; nonCompliant: number }> = {};
+          (d.gapDetail || []).forEach((item: any) => {
+            const domain = item.control?.domain || '기타';
+            if (!domainStats[domain]) {
+              domainStats[domain] = { total: 0, compliant: 0, partial: 0, nonCompliant: 0 };
+            }
+            domainStats[domain].total++;
+            if (item.gap?.status === 'Y') domainStats[domain].compliant++;
+            else if (item.gap?.status === 'P') domainStats[domain].partial++;
+            else if (item.gap?.status === 'N') domainStats[domain].nonCompliant++;
+          });
+          setGapAnalysis({
+            totalItems: d.gapSummary.totalItems || 0,
+            compliant: d.gapSummary.compliant || 0,
+            partial: d.gapSummary.partial || 0,
+            nonCompliant: d.gapSummary.nonCompliant || 0,
+            na: d.gapSummary.na || 0,
+            notAssessed: d.gapSummary.notAssessed || 0,
+            complianceRate: d.gapSummary.complianceRate || 0,
+            domainStats,
+          });
+        }
+        if (d.manuals) {
+          setManualSummary({
+            totalManuals: d.manuals.length || 0,
+            finalizedCount: d.manuals.filter((m: any) => m.finalization?.status === 'approved').length,
+            lastFinalizedAt: d.manuals.find((m: any) => m.finalization?.status === 'approved')?.finalization?.approvedAt || null,
+          });
+        }
       }
     } catch (e) {
       console.error('[Dashboard Error]', e);
@@ -1019,6 +1131,8 @@ export default function DashboardPage() {
             onShowAssets={() => setShowAssetModal(true)}
             userPlan={session?.user?.plan || 'FREE'}
             userRole={session?.user?.role || 'USER'}
+            gapAnalysis={gapAnalysis}
+            manualSummary={manualSummary}
           />
         )}
       </div>
