@@ -23,8 +23,22 @@ export async function GET(req: Request) {
 
   try {
     if (id) {
+      const userRole = session.user.role;
+      const userCompany = session.user.company;
+      let diagnosticWhere: { id: string; userId: string } | { id: string } = { id, userId: session.user.id };
+
+      if (userRole === 'ADMIN') {
+        diagnosticWhere = { id };
+      } else if (userRole === 'MANAGER' && userCompany) {
+        const companyUsers = await prisma.user.findMany({
+          where: { company: userCompany },
+          select: { id: true },
+        });
+        diagnosticWhere = { id, userId: { in: companyUsers.map(u => u.id) } } as any;
+      }
+
       const diagnostic = await prisma.diagnostic.findUnique({
-        where: { id, userId: session.user.id },
+        where: diagnosticWhere as any,
         include: {
           asset: { select: { name: true, type: true, address: true, os: true } },
           evaluations: { orderBy: { createdAt: 'desc' } },
@@ -70,7 +84,21 @@ export async function GET(req: Request) {
       });
     }
 
-    const where: Record<string, unknown> = { userId: session.user.id };
+    const userRole = session.user.role;
+    const userCompany = session.user.company;
+    let userIdFilter: { userId: string } | { userId: { in: string[] } } = { userId: session.user.id };
+
+    if (userRole === 'ADMIN') {
+      userIdFilter = {};
+    } else if (userRole === 'MANAGER' && userCompany) {
+      const companyUsers = await prisma.user.findMany({
+        where: { company: userCompany },
+        select: { id: true },
+      });
+      userIdFilter = { userId: { in: companyUsers.map(u => u.id) } };
+    }
+
+    const where: Record<string, unknown> = userIdFilter;
     if (assetId) where.assetId = assetId;
 
     const diagnostics = await prisma.diagnostic.findMany({

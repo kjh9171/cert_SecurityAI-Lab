@@ -11,10 +11,10 @@ interface ProfileData {
   name: string | null;
   email: string | null;
   plan: 'FREE' | 'PRO' | 'ENTERPRISE';
-  role: 'USER' | 'ADMIN';
+  role: 'USER' | 'MANAGER' | 'ADMIN';
   company: string | null;
   phone: string | null;
-  createdAt: string; // or Date, but API returns string
+  createdAt: string;
   canInitiateIsmsReview: boolean;
   mustChangePassword: boolean;
 }

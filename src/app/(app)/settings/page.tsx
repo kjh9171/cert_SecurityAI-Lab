@@ -210,7 +210,7 @@ export default function SettingsPage() {
           </div>
           <div className="flex items-center gap-3 pt-2">
             <span className="text-xs text-slate-500">권한:</span>
-            <Badge level={user?.role === 'ADMIN' ? 'critical' : 'neutral'}>{user?.role}</Badge>
+            <Badge level={user?.role === 'ADMIN' ? 'critical' : user?.role === 'MANAGER' ? 'high' : 'neutral'}>{user?.role}</Badge>
             <span className="text-xs text-slate-500">플랜:</span>
             <Badge level={planInfo?.level || 'low'}>{planInfo?.label || 'Free'}</Badge>
           </div>
@@ -271,29 +271,174 @@ export default function SettingsPage() {
         </Card>
       )}
 
-      {/* 구독 관리 */}
-      {activeSection === 'subscription' && (
-        <Card className="space-y-4">
-          <h3 className="text-sm font-bold text-slate-300">구독 관리</h3>
-          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-slate-400">현재 플랜</span>
-              <Badge level={planInfo?.level || 'low'}>{planInfo?.label || 'Free'}</Badge>
-            </div>
-            {latestSub && (
-              <>
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-slate-400">결제 상태</span>
-                  <Badge level={latestSub.paymentStatus === 'completed' ? 'medium' : 'low'}>
-                    {latestSub.paymentStatus}
-                  </Badge>
-                </div>
-                {latestSub.amount && (
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-slate-400">금액</span>
-                    <span className="text-sm text-white">{latestSub.currency} {latestSub.amount.toLocaleString()}</span>
-                  </div>
-                )}
+       {/* 구독 관리 */}
+       {activeSection === 'subscription' && (
+         <Card className="space-y-4">
+           <h3 className="text-sm font-bold text-slate-300">구독 관리</h3>
+
+           {/* 현재 플랜 정보 */}
+           <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+             <div className="flex items-center justify-between mb-2">
+               <span className="text-sm text-slate-400">현재 플랜</span>
+               <Badge level={planInfo?.level || 'low'}>{planInfo?.label || 'Free'}</Badge>
+             </div>
+             {latestSub && (
+               <>
+                 <div className="flex items-center justify-between mb-2">
+                   <span className="text-sm text-slate-400">결제 상태</span>
+                   <Badge level={latestSub.paymentStatus === 'completed' ? 'medium' : 'low'}>
+                     {latestSub.paymentStatus}
+                   </Badge>
+                 </div>
+                 {latestSub.amount && (
+                   <div className="flex items-center justify-between mb-2">
+                     <span className="text-sm text-slate-400">금액</span>
+                     <span className="text-sm text-white">{latestSub.currency} {latestSub.amount.toLocaleString()}</span>
+                   </div>
+                 )}
+                 {latestSub.expiresAt && (
+                   <div className="flex items-center justify-between">
+                     <span className="text-sm text-slate-400">만료일</span>
+                     <span className="text-sm text-white">
+                       {new Date(latestSub.expiresAt).toLocaleDateString('ko-KR')}
+                     </span>
+                   </div>
+                 )}
+               </>
+             )}
+           </div>
+
+           {/* 업그레이드 섹션 */}
+           <div className="space-y-4">
+             {user?.plan === 'ENTERPRISE' ? (
+               /* ENTERPRISE: 최고 플랜 메시지 */
+               <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-4 text-center">
+                 <p className="text-sm font-bold text-emerald-400">최고 플랜 이용 중</p>
+                 <p className="text-xs text-slate-500 mt-1">더 이상 업그레이드가 불가능합니다.</p>
+               </div>
+             ) : (
+               /* FREE 또는 PRO: 업그레이드 카드 */
+               <div>
+                 <h4 className="text-xs font-bold text-slate-400 mb-3">플랜 업그레이드</h4>
+
+                 {/* FREE users: show both PRO and Enterprise upgrade options */}
+                 {user?.plan === 'FREE' ? (
+                   <div className="grid grid-cols-1 gap-3">
+                     {/* PRO Upgrade Card */}
+                     <div className="bg-slate-800/50 border border-cyan-500/30 rounded-lg p-4 hover:border-cyan-400/50 transition-colors">
+                       <div className="flex items-start justify-between mb-3">
+                         <div>
+                           <h5 className="text-base font-bold text-white">PRO</h5>
+                           <p className="text-sm text-slate-400 mt-1">$69/월 - 기업용 보안 진단</p>
+                         </div>
+                         <Badge level="medium">신규</Badge>
+                       </div>
+
+                       {/* 기능 목록 */}
+                       <ul className="space-y-1 text-xs text-slate-400 mb-4">
+                         <li>✅ ISMS-P 기반 AI 진단</li>
+                         <li>✅ 취약점 자동 스캔</li>
+                         <li>✅ 체크리스트 저장 및 관리</li>
+                         <li>✅ 관리자 역할 부여</li>
+                       </ul>
+
+                       {/* PayPal 버튼 */}
+                       <a href="https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN" target="_blank" rel="noopener noreferrer">
+                         <Button variant="primary" className="w-full justify-between group">
+                           <span>PRO 업그레이드</span>
+                           <span className="text-cyan-400 group-hover:text-white transition-colors">$69/월 →</span>
+                         </Button>
+                       </a>
+                     </div>
+
+                     {/* Enterprise Upgrade Card */}
+                     <div className="bg-slate-800/50 border border-purple-500/30 rounded-lg p-4 hover:border-purple-400/50 transition-colors">
+                       <div className="flex items-start justify-between mb-3">
+                         <div>
+                           <h5 className="text-base font-bold text-white">Enterprise</h5>
+                           <p className="text-sm text-slate-400 mt-1">$499/월 - 프리미엄 보안 솔루션</p>
+                         </div>
+                           <Badge level="high" className="bg-gradient-to-r from-purple-500 to-pink-500">
+                             프리미엄
+                           </Badge>
+                       </div>
+
+                       {/* 기능 목록 */}
+                       <ul className="space-y-1 text-xs text-slate-400 mb-4">
+                         <li>✅ PRO 모든 기능</li>
+                         <li>✅ 우선 지원 및 커스텀 리포트</li>
+                         <li>✅ API 접근 권한</li>
+                         <li>✅ 전용 관리자 컨설팅</li>
+                       </ul>
+
+                       {/* PayPal 버튼 */}
+                       <a href="https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2" target="_blank" rel="noopener noreferrer">
+                         <Button variant="primary" className="w-full justify-between group bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500">
+                           <span>Enterprise 업그레이드</span>
+                           <span className="text-white font-bold">$499/월 →</span>
+                         </Button>
+                       </a>
+                     </div>
+                   </div>
+                 ) : (
+                   /* PRO users: only Enterprise upgrade */
+                   <div className="bg-slate-800/50 border border-cyan-500/30 rounded-lg p-4 hover:border-cyan-400/50 transition-colors">
+                     <div className="flex items-start justify-between mb-3">
+                       <div>
+                         <h5 className="text-base font-bold text-white">Enterprise</h5>
+                         <p className="text-sm text-slate-400 mt-1">$499/월 - 프리미엄 보안 솔루션</p>
+                       </div>
+                         <Badge level="high" className="bg-gradient-to-r from-purple-500 to-pink-500">
+                           프리미엄
+                         </Badge>
+                     </div>
+
+                     {/* 기능 목록 */}
+                     <ul className="space-y-1 text-xs text-slate-400 mb-4">
+                       <li>✅ PRO 모든 기능</li>
+                       <li>✅ 우선 지원 및 커스텀 리포트</li>
+                       <li>✅ API 접근 권한</li>
+                       <li>✅ 전용 관리자 컨설팅</li>
+                     </ul>
+
+                     {/* PayPal 버튼 */}
+                     <a href="https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2" target="_blank" rel="noopener noreferrer">
+                       <Button variant="primary" className="w-full justify-between group bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500">
+                         <span>Enterprise 업그레이드</span>
+                         <span className="text-white font-bold">$499/월 →</span>
+                       </Button>
+                     </a>
+                   </div>
+                 )}
+               </div>
+             )}
+
+             {/* 결제 이력 */}
+             {subscriptions.length > 0 && (
+               <div>
+                 <h4 className="text-xs font-bold text-slate-400 mb-2">결제 이력</h4>
+                 <div className="space-y-2">
+                   {subscriptions.map((sub) => (
+                     <div key={sub.id} className="flex items-center justify-between bg-slate-800/30 border border-slate-700/50 rounded-lg px-3 py-2">
+                       <div className="flex items-center gap-2">
+                         <Badge level={sub.plan === 'ENTERPRISE' ? 'high' : sub.plan === 'PRO' ? 'medium' : 'low'}>
+                           {sub.plan}
+                         </Badge>
+                         <span className="text-xs text-slate-500">
+                           {new Date(sub.createdAt).toLocaleDateString('ko-KR')}
+                         </span>
+                       </div>
+                       <Badge level={sub.paymentStatus === 'completed' ? 'medium' : sub.paymentStatus === 'pending' ? 'low' : 'critical'}>
+                         {sub.paymentStatus}
+                       </Badge>
+                     </div>
+                   ))}
+                 </div>
+               </div>
+             )}
+           </div>
+         </Card>
+       )}
                 {latestSub.expiresAt && (
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-slate-400">만료일</span>
@@ -306,14 +451,70 @@ export default function SettingsPage() {
             )}
           </div>
 
-          {user?.plan === 'FREE' && (
-            <div className="space-y-2">
-              <p className="text-xs text-slate-500">플랜을 업그레이드하려면 요금제 페이지를 방문하세요.</p>
-              <a href="/pricing-comparison" className="text-sm text-cyan-400 hover:text-cyan-300 font-medium">
-                요금제 비교하기 →
-              </a>
-            </div>
-          )}
+          {/* 플랜 업그레이드 */}
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold text-slate-400">플랜 업그레이드</h4>
+            
+            {user?.plan === 'FREE' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <Badge level="medium">Pro</Badge>
+                    <span className="text-sm font-bold text-white">$69/월</span>
+                  </div>
+                  <p className="text-[10px] text-slate-500 mb-3">고급 보안 진단 및 무제한 스캔</p>
+                  <a
+                    href="https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block w-full text-center bg-cyan-500 hover:bg-cyan-600 text-white text-xs font-bold py-2 rounded-lg transition"
+                  >
+                    Pro로 업그레이드
+                  </a>
+                </div>
+                <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <Badge level="high">Enterprise</Badge>
+                    <span className="text-sm font-bold text-white">$499/월</span>
+                  </div>
+                  <p className="text-[10px] text-slate-500 mb-3">기업용 통합 보안 관리 플랫폼</p>
+                  <a
+                    href="https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block w-full text-center bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold py-2 rounded-lg transition"
+                  >
+                    Enterprise로 업그레이드
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {user?.plan === 'PRO' && (
+              <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <Badge level="high">Enterprise</Badge>
+                  <span className="text-sm font-bold text-white">$499/월</span>
+                </div>
+                <p className="text-[10px] text-slate-500 mb-3">기업용 통합 보안 관리 플랫폼</p>
+                <a
+                  href="https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block w-full text-center bg-purple-500 hover:bg-purple-600 text-white text-xs font-bold py-2 rounded-lg transition"
+                >
+                  Enterprise로 업그레이드
+                </a>
+              </div>
+            )}
+
+            {user?.plan === 'ENTERPRISE' && (
+              <div className="bg-slate-800/30 border border-slate-700/50 rounded-lg p-4 text-center">
+                <Badge level="high">Enterprise</Badge>
+                <p className="text-sm text-slate-400 mt-2">최고 플랜을 이용하고 있습니다.</p>
+              </div>
+            )}
+          </div>
 
           {subscriptions.length > 0 && (
             <div>

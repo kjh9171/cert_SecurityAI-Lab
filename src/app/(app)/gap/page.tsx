@@ -84,20 +84,7 @@ interface ManualItem {
   versions?: { id: string; version: string; status: string; changeLog: string | null; createdAt: string }[];
 }
 
-interface ScanItem {
-  id: string;
-  fileName: string;
-  originalName: string;
-  status: string;
-  score: number;
-  critical: number;
-  high: number;
-  medium: number;
-  low: number;
-  findings: unknown[];
-  assetId: string | null;
-  createdAt: string;
-}
+
 
 interface Finalization {
   id?: string;
@@ -149,8 +136,7 @@ export default function GapAnalysis() {
   const [savingFinalize, setSavingFinalize] = useState(false);
   const [finalizeStats, setFinalizeStats] = useState<FinalizeStats | null>(null);
 
-  // 스캔 데이터
-  const [scans, setScans] = useState<ScanItem[]>([]);
+
 
   // ============================================================
   // 데이터 로딩
@@ -175,8 +161,7 @@ export default function GapAnalysis() {
         // 운영명세서 데이터 설정
         if (data.manuals) setManuals(data.manuals);
 
-        // 스캔 데이터 설정
-        if (data.scans) setScans(data.scans);
+
       }
     } catch { /* silently fail */ }
     setLoading(false);
@@ -654,28 +639,7 @@ export default function GapAnalysis() {
             </div>
           </Card>
 
-          {/* 스캔 결과 요약 */}
-          {scans.length > 0 && (
-            <Card>
-              <h3 className="text-sm font-bold text-text-primary mb-3">최근 스캔 결과</h3>
-              <div className="space-y-2">
-                {scans.slice(0, 5).map((scan) => (
-                  <div key={scan.id} className="flex items-center justify-between p-3 bg-[--bg-elevated] border border-[--border-default] rounded-lg text-xs">
-                    <div className="flex items-center gap-3">
-                      <span className="font-bold text-[--text-primary]">{scan.originalName}</span>
-                      <span className="text-[--text-muted]">{new Date(scan.createdAt).toLocaleDateString('ko-KR')}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[--accent-green] font-bold">{scan.critical}C</span>
-                      <span className="text-[--accent-red] font-bold">{scan.high}H</span>
-                      <span className="text-[--accent-yellow] font-bold">{scan.medium}M</span>
-                      <span className="text-[--text-muted] font-bold">{scan.low}L</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          )}
+
         </div>
       )}
 

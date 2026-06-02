@@ -26,6 +26,23 @@ export async function GET(req: Request) {
   const year = parseInt(searchParams.get('year') || String(new Date().getFullYear()));
   const tab = searchParams.get('tab') || 'all';
 
+  // 역할별 데이터 접근 제어
+  const userRole = session.user.role;
+  const userCompany = session.user.company;
+  let targetUserIds: string[] = [session.user.id];
+
+  if (userRole === 'ADMIN') {
+    targetUserIds = [];
+  } else if (userRole === 'MANAGER' && userCompany) {
+    const companyUsers = await prisma.user.findMany({
+      where: { company: userCompany },
+      select: { id: true },
+    });
+    targetUserIds = companyUsers.map(u => u.id);
+  }
+
+  const userIdFilter = targetUserIds.length === 0 ? {} : { userId: { in: targetUserIds } };
+
   // ============================================================
   // 1. 통제항목 전체 목록 (도메인/영역 포함)
   // ============================================================
@@ -37,7 +54,7 @@ export async function GET(req: Request) {
   // 2. 갭분석 데이터 조회
   // ============================================================
   const gapItems = await prisma.gapAnalysis.findMany({
-    where: { userId: session.user.id, year },
+    where: { ...userIdFilter, year },
     orderBy: { createdAt: 'desc' },
   });
 
@@ -92,7 +109,7 @@ export async function GET(req: Request) {
   // 4. 연도 목록
   // ============================================================
   const years = await prisma.gapAnalysis.findMany({
-    where: { userId: session.user.id },
+    where: userIdFilter,
     select: { year: true },
     distinct: ['year'],
     orderBy: { year: 'desc' },
@@ -102,7 +119,7 @@ export async function GET(req: Request) {
   // 5. 운영매뉴얼 조회
   // ============================================================
   const manuals = await prisma.operationManual.findMany({
-    where: { userId: session.user.id },
+    where: userIdFilter,
     orderBy: { updatedAt: 'desc' },
     include: {
       approver: { select: { name: true, email: true } },
@@ -118,7 +135,7 @@ export async function GET(req: Request) {
   // 6. 스캔 결과 조회
   // ============================================================
   const scanUploads = await prisma.scanUpload.findMany({
-    where: { userId: session.user.id },
+    where: userIdFilter,
     select: {
       id: true, fileName: true, originalName: true, status: true, score: true,
       critical: true, high: true, medium: true, low: true, findings: true,
@@ -147,7 +164,7 @@ export async function GET(req: Request) {
   // 7. ScanResult: 스캔 결과 ↔ 통제항목 연결 데이터
   // ============================================================
   const scanResults = await prisma.scanResult.findMany({
-    where: { userId: session.user.id },
+    where: userIdFilter,
     select: {
       id: true,
       scanUploadId: true,
@@ -189,7 +206,7 @@ export async function GET(req: Request) {
   // 8. 보고서 조회
   // ============================================================
   const reports = await prisma.report.findMany({
-    where: { userId: session.user.id },
+    where: userIdFilter,
     select: {
       id: true, title: true, type: true, status: true, version: true, createdAt: true,
     },

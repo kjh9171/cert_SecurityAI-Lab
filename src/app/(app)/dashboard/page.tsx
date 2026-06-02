@@ -821,7 +821,7 @@ function NotificationWidget() {
               <p className="text-[10px] text-slate-500">엔터프라이즈 플랜으로 업그레이드하여 전체 기능을 해제하세요.</p>
             </div>
           )}
-          {session.user.role === 'ADMIN' && (
+          {(session.user.role === 'ADMIN' || session.user.role === 'MANAGER') && (
             <div className="space-y-2">
               <p className="text-xs text-emerald-400 font-semibold">👥 관리자 기능</p>
               <p className="text-[10px] text-slate-500">관리자 대시보드에서 회원 관리 및 설정을 관리할 수 있습니다.</p>

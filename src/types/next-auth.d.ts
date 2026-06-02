@@ -7,6 +7,7 @@ declare module "next-auth" {
       id: string;
       role: string;
       plan: string;
+      company: string | null;
       canInitiateIsmsReview: boolean;
       mustChangePassword: boolean;
       isSecurityOfficer: boolean;
@@ -16,6 +17,7 @@ declare module "next-auth" {
   interface User extends DefaultUser {
     role: string;
     plan: string;
+    company: string | null;
     canInitiateIsmsReview: boolean;
     mustChangePassword: boolean;
     isSecurityOfficer: boolean;
@@ -27,6 +29,7 @@ declare module "next-auth/jwt" {
     id: string;
     role: string;
     plan: string;
+    company: string | null;
     canInitiateIsmsReview: boolean;
     mustChangePassword: boolean;
     isSecurityOfficer: boolean;

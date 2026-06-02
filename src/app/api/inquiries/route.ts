@@ -19,6 +19,19 @@ export async function GET() {
     return NextResponse.json({ inquiries });
   }
 
+  if (session.user.role === 'MANAGER' && session.user.company) {
+    const companyUsers = await prisma.user.findMany({
+      where: { company: session.user.company },
+      select: { id: true },
+    });
+    const inquiries = await prisma.inquiry.findMany({
+      where: { userId: { in: companyUsers.map(u => u.id) } },
+      include: { user: { select: { name: true, email: true } } },
+      orderBy: { createdAt: 'desc' },
+    });
+    return NextResponse.json({ inquiries });
+  }
+
   const inquiries = await prisma.inquiry.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: 'desc' },

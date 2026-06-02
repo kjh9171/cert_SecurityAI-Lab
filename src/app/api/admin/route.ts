@@ -394,7 +394,7 @@ export async function PATCH(req: Request) {
      if (!userId) return NextResponse.json({ message: '사용자 ID 필요' }, { status: 400 });
      const updateData: Record<string, string> = {};
      if (plan && ['FREE', 'PRO', 'ENTERPRISE'].includes(plan)) updateData.plan = plan;
-     if (role && ['USER', 'ADMIN'].includes(role)) updateData.role = role;
+      if (role && ['USER', 'MANAGER', 'ADMIN'].includes(role)) updateData.role = role;
      if (Object.keys(updateData).length === 0) return NextResponse.json({ message: '변경 항목 없음' }, { status: 400 });
      const user = await prisma.user.update({ where: { id: userId }, data: updateData });
      return NextResponse.json({ user });

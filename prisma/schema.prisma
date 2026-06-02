@@ -735,6 +735,7 @@ model ActivityLog {
 
 enum Role {
   USER
+  MANAGER
   ADMIN
 }
 

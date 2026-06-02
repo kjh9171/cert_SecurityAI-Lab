@@ -19,7 +19,23 @@ export async function GET(req: Request) {
     orderBy: [{ domain: 'asc' }, { order: 'asc' }],
   });
 
-  const where: any = { userId: session.user.id, year };
+  const userRole = session.user.role;
+  const userCompany = session.user.company;
+  let targetUserIds: string[] = [session.user.id];
+
+  if (userRole === 'ADMIN') {
+    targetUserIds = [];
+  } else if (userRole === 'MANAGER' && userCompany) {
+    const companyUsers = await prisma.user.findMany({
+      where: { company: userCompany },
+      select: { id: true },
+    });
+    targetUserIds = companyUsers.map(u => u.id);
+  }
+
+  const userIdFilter = targetUserIds.length === 0 ? {} : { userId: { in: targetUserIds } };
+
+  const where: any = { ...userIdFilter, year };
   const userGaps = await prisma.gapAnalysis.findMany({ where });
 
   const gapMap = new Map<string, Record<string, unknown>>();
@@ -50,7 +66,7 @@ export async function GET(req: Request) {
   let compareGapMap: Map<string, Record<string, unknown>> | null = null;
   if (compareYear && compareYear !== year) {
     const compareGaps = await prisma.gapAnalysis.findMany({
-      where: { userId: session.user.id, year: compareYear },
+      where: { ...userIdFilter, year: compareYear },
     });
     compareGapMap = new Map();
     compareGaps.forEach((g) => {

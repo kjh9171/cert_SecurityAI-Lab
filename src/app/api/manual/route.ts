@@ -9,8 +9,22 @@ export async function GET() {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
 
+  const userRole = session.user.role;
+  const userCompany = session.user.company;
+  let userIdFilter: { userId: string } | { userId: { in: string[] } } = { userId: session.user.id };
+
+  if (userRole === 'ADMIN') {
+    userIdFilter = {};
+  } else if (userRole === 'MANAGER' && userCompany) {
+    const companyUsers = await prisma.user.findMany({
+      where: { company: userCompany },
+      select: { id: true },
+    });
+    userIdFilter = { userId: { in: companyUsers.map(u => u.id) } };
+  }
+
   const manuals = await prisma.operationManual.findMany({
-    where: { userId: session.user.id },
+    where: userIdFilter,
     orderBy: { updatedAt: 'desc' },
     include: {
       approver: { select: { name: true, email: true } },

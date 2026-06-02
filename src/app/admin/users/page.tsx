@@ -228,9 +228,9 @@ export default function AdminUsersPage() {
                   <td className="px-3 py-2">
                     {editingUser === user.id ? (
                       <select value={editRole} onChange={(e) => setEditRole(e.target.value)} className="bg-slate-800 border border-slate-600 rounded px-1 py-0.5 text-[10px] text-white">
-                        <option value="USER">USER</option><option value="ADMIN">ADMIN</option>
+                        <option value="USER">USER</option><option value="MANAGER">MANAGER</option><option value="ADMIN">ADMIN</option>
                       </select>
-                    ) : <Badge level={user.role === 'ADMIN' ? 'critical' : 'neutral'}>{user.role}</Badge>}
+                    ) : <Badge level={user.role === 'ADMIN' ? 'critical' : user.role === 'MANAGER' ? 'high' : 'neutral'}>{user.role}</Badge>}
                   </td>
                   <td className="px-3 py-2">
                     {editingUser === user.id ? (

@@ -61,11 +61,11 @@ export default withAuth(
 
     // -------------------------------------------------------
     // 3. 관리자/ISMS 검토 경로 보호
-    // ADMIN 역할이거나 canInitiateIsmsReview 권한이 있는
+    // ADMIN 또는 MANAGER 역할이거나 canInitiateIsmsReview 권한이 있는
     // 사용자만 접근 가능
     // -------------------------------------------------------
     const requiresAdminOrIsmsReview = pathname.startsWith('/admin/isms-specs') || pathname.startsWith('/admin');
-    if (requiresAdminOrIsmsReview && token?.role !== 'ADMIN' && token?.canInitiateIsmsReview !== true) {
+    if (requiresAdminOrIsmsReview && token?.role !== 'ADMIN' && token?.role !== 'MANAGER' && token?.canInitiateIsmsReview !== true) {
       return NextResponse.redirect(new URL('/dashboard', req.url));
     }
 
@@ -78,8 +78,8 @@ export default withAuth(
       if (pathname === route || pathname.startsWith(route + '/')) {
         // 보안담당자 예외: /manual/review 경로는 ADMIN 또는 보안담당자 접근 허용
         if (route === '/manual' && pathname.startsWith('/manual/review')) {
-          if (token?.role === 'ADMIN' || token?.canInitiateIsmsReview === true) {
-            continue; // Allow access
+          if (token?.role === 'ADMIN' || token?.role === 'MANAGER' || token?.canInitiateIsmsReview === true) {
+            continue;
           }
         }
         if (token?.plan !== 'ENTERPRISE') {
