@@ -11,10 +11,10 @@ export async function GET() {
 
   const userRole = session.user.role;
   const userCompany = session.user.company;
-  let userIdFilter: { userId: string } | { userId: { in: string[] } } = { userId: session.user.id };
+  let userIdFilter: { userId: string } | { userId: { in: string[] } } | undefined = { userId: session.user.id };
 
   if (userRole === 'ADMIN') {
-    userIdFilter = {};
+    userIdFilter = undefined;
   } else if (userRole === 'MANAGER' && userCompany) {
     const companyUsers = await prisma.user.findMany({
       where: { company: userCompany },

@@ -364,7 +364,6 @@ export default function SettingsPage() {
                          <li>✅ 전용 관리자 컨설팅</li>
                        </ul>
 
-                       {/* PayPal 버튼 */}
                        <a href="https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2" target="_blank" rel="noopener noreferrer">
                          <Button variant="primary" className="w-full justify-between group bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500">
                            <span>Enterprise 업그레이드</span>
@@ -393,7 +392,6 @@ export default function SettingsPage() {
                        <li>✅ 전용 관리자 컨설팅</li>
                      </ul>
 
-                     {/* PayPal 버튼 */}
                      <a href="https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2" target="_blank" rel="noopener noreferrer">
                        <Button variant="primary" className="w-full justify-between group bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500">
                          <span>Enterprise 업그레이드</span>
@@ -405,7 +403,6 @@ export default function SettingsPage() {
                </div>
              )}
 
-             {/* 결제 이력 */}
              {subscriptions.length > 0 && (
                <div>
                  <h4 className="text-xs font-bold text-slate-400 mb-2">결제 이력</h4>
