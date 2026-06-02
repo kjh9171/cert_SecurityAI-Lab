@@ -3,6 +3,8 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
+export const dynamic = 'force-dynamic';
+
 const ANOMALY_WINDOW_MS = 30 * 60 * 1000; // 30 minutes
 
 export async function GET() {

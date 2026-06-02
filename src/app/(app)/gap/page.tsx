@@ -104,6 +104,8 @@ interface FinalizeStats {
   complianceRate: number;
 }
 
+
+
 // ============================================================
 // 메인 컴포넌트
 // ============================================================
@@ -123,6 +125,12 @@ export default function GapAnalysis() {
   const [saving, setSaving] = useState(false);
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
   const [creatingYear, setCreatingYear] = useState(false);
+
+    // ISMS Editor State (for detail tab)
+  const [ismSearchQuery, setIsmSearchQuery] = useState('');
+  const [ismDomainFilter, setIsmDomainFilter] = useState('all');
+  const [ismStatusFilter, setIsmStatusFilter] = useState('all');
+  const [selectedIsmsItemIndex, setSelectedIsmsItemIndex] = useState<number | null>(null);
 
   // 운영명세서 데이터
   const [manuals, setManuals] = useState<ManualItem[]>([]);
@@ -616,521 +624,478 @@ export default function GapAnalysis() {
       )}
 
       {/* ============================================================ */}
-      {/* 탭 2: Gap 상세 결과 */}
+      {/* 탭 2: Gap 상세 결과 (ISMS 운영명세서 에디터) */}
       {/* ============================================================ */}
-      {activeTab === 'detail' && (
-        <div className="space-y-4">
-          {/* 도메인 필터 */}
-          <div className="flex gap-2 flex-wrap">
-            {domains.map((d) => (
-              <Button
-                key={d}
-                variant={activeDomain === d ? 'primary' : 'outline'}
-                onClick={() => setActiveDomain(d)}
-                className="text-xs"
-              >
-                {d === 'all' ? '전체' : d}
-              </Button>
-            ))}
-          </div>
+      {activeTab === 'detail' && (() => {
+        // ISMS Editor computed values
+        const yCount = items.filter(i => i.gap?.status === 'Y').length;
+        const pCount = items.filter(i => i.gap?.status === 'P').length;
+        const nCount = items.filter(i => i.gap?.status === 'N').length;
+        const naCount = items.filter(i => i.gap?.status === 'NA').length;
+        const assessedCount = yCount + pCount + nCount + naCount;
+        const complianceScore = assessedCount > 0 ? Math.round((yCount / assessedCount) * 100) : 0;
 
-          {/* 도메인별 아코디언 */}
-          {Object.entries(groupedByDomain).map(([domain, areas]) => (
-            <div key={domain} className="bg-[--bg-surface] border border-[--border-default] rounded-xl shadow-xs overflow-hidden">
-              <div className="px-5 py-3.5 bg-[--bg-elevated] font-bold text-[--text-primary] text-xs tracking-wider uppercase border-b border-[--border-default]">
-                {domain}
-              </div>
-              {Object.entries(areas).map(([area, areaItems]) => (
-                <div key={area} className="divide-y divide-[--border-default]">
-                  <div className="px-5 py-2 bg-[--bg-hover] text-[10px] font-extrabold text-[--text-muted] uppercase tracking-widest">
-                    {area} ({areaItems.length}개)
+        // Domain list for filter
+        const ismsDomains = useMemo(() => {
+          const domainSet = new Set(items.map(i => i.domain));
+          return ['all', ...Array.from(domainSet)];
+        }, [items]);
+
+        // Filtered items
+        const filteredIsmsItems = useMemo(() => {
+          return items.filter(item => {
+            const matchSearch = !ismSearchQuery || 
+              item.code.toLowerCase().includes(ismSearchQuery.toLowerCase()) ||
+              item.title.toLowerCase().includes(ismSearchQuery.toLowerCase());
+            const matchDomain = ismDomainFilter === 'all' || item.domain === ismDomainFilter;
+            const matchStatus = ismStatusFilter === 'all' || item.gap?.status === ismStatusFilter;
+            return matchSearch && matchDomain && matchStatus;
+          });
+        }, [items, ismSearchQuery, ismDomainFilter, ismStatusFilter]);
+
+        // Selected item
+        const selectedIsmsItem = selectedIsmsItemIndex !== null ? filteredIsmsItems[selectedIsmsItemIndex] : null;
+
+        const handleIsmsSave = async () => {
+          if (!selectedIsmsItem) return;
+          setSaving(true);
+          try {
+            const res = await fetch('/api/gap', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                complianceItemId: selectedIsmsItem.id,
+                year,
+                status: editForm.status,
+                operationStatus: editForm.operationStatus || null,
+                certType: editForm.certType || null,
+                operationDetail: editForm.operationDetail || null,
+                relatedDocs: editForm.relatedDocs || null,
+                evidenceRecords: editForm.evidenceRecords || null,
+                evidence: editForm.evidence || null,
+                assessment: editForm.assessment || null,
+                remediation: editForm.remediation || null,
+                managerName: editForm.managerName || null,
+              }),
+            });
+            if (res.ok) {
+              loadData();
+            }
+          } catch { /* silently fail */ }
+          setSaving(false);
+        };
+
+        const selectIsmsItem = (index: number) => {
+          setSelectedIsmsItemIndex(index);
+          const item = filteredIsmsItems[index];
+          if (item) {
+            setEditForm({
+              status: item.gap?.status || 'Y',
+              operationStatus: item.gap?.operationStatus || '',
+              certType: item.gap?.certType || 'ISMS 예비인증',
+              operationDetail: item.gap?.operationDetail || '',
+              relatedDocs: item.gap?.relatedDocs || '',
+              evidenceRecords: item.gap?.evidenceRecords || '',
+              evidence: item.gap?.evidence || '',
+              assessment: item.gap?.assessment || '',
+              remediation: item.gap?.remediation || '',
+              managerName: item.gap?.managerName || '',
+            });
+          }
+        };
+
+        return (
+          <div className="space-y-4">
+            {/* 대시보드 통계 */}
+            <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 flex flex-col md:flex-row items-center gap-6">
+              <div className="flex-grow w-full">
+                <p className="text-[10px] text-[--text-muted] font-bold mb-2 uppercase tracking-wider">실시간 인증 수립율 통계</p>
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                  <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-2.5 text-center">
+                    <span className="text-[10px] font-bold text-emerald-400 block">이행 완료 (Y)</span>
+                    <div className="text-lg font-extrabold text-emerald-400 mt-0.5">{yCount}</div>
                   </div>
-                  {areaItems.map((item) => {
-                    const isExp = expandedItems[item.id];
-                    const isEditing = editingId === item.id;
-                    const currentStatus = item.gap?.status || '';
-                    return (
-                      <div key={item.id}>
+                  <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5 text-center">
+                    <span className="text-[10px] font-bold text-amber-400 block">부분 결여 (P)</span>
+                    <div className="text-lg font-extrabold text-amber-400 mt-0.5">{pCount}</div>
+                  </div>
+                  <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-2.5 text-center">
+                    <span className="text-[10px] font-bold text-red-400 block">미이행 (N)</span>
+                    <div className="text-lg font-extrabold text-red-400 mt-0.5">{nCount}</div>
+                  </div>
+                  <div className="bg-[--bg-elevated] border border-[--border-default] rounded-lg p-2.5 text-center">
+                    <span className="text-[10px] font-bold text-[--text-muted] block">해당없음 (NA)</span>
+                    <div className="text-lg font-extrabold text-[--text-secondary] mt-0.5">{naCount}</div>
+                  </div>
+                  <div className="bg-[--accent-cyan]/10 border border-[--accent-cyan]/30 rounded-lg p-2.5 text-center col-span-2 md:col-span-1">
+                    <span className="text-[10px] font-bold text-[--accent-cyan] block">종합 완수율</span>
+                    <div className="text-lg font-extrabold text-[--accent-cyan] mt-0.5">{complianceScore}%</div>
+                  </div>
+                </div>
+              </div>
+              {/* 미니 도넛 차트 */}
+              <div className="w-24 h-24 shrink-0 hidden md:flex items-center justify-center">
+                <svg viewBox="0 0 36 36" className="w-full h-full">
+                  <circle cx="18" cy="18" r="15.915" fill="none" stroke="var(--bg-elevated)" strokeWidth="3" />
+                  {assessedCount > 0 && (
+                    <>
+                      <circle cx="18" cy="18" r="15.915" fill="none" stroke="#10B981" strokeWidth="3" strokeDasharray={`${(yCount/assessedCount)*100} 100`} strokeDashoffset="25" />
+                      <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F59E0B" strokeWidth="3" strokeDasharray={`${(pCount/assessedCount)*100} 100`} strokeDashoffset={`${25 - (yCount/assessedCount)*100}`} />
+                      <circle cx="18" cy="18" r="15.915" fill="none" stroke="#EF4444" strokeWidth="3" strokeDasharray={`${(nCount/assessedCount)*100} 100`} strokeDashoffset={`${25 - ((yCount+pCount)/assessedCount)*100}`} />
+                    </>
+                  )}
+                  <text x="18" y="18" textAnchor="middle" dominantBaseline="central" className="text-[8px] font-bold fill-[--text-primary]">{complianceScore}%</text>
+                </svg>
+              </div>
+            </div>
+
+            {/* 마스터-디테일 분할 레이아웃 */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4" style={{ minHeight: '600px' }}>
+              {/* 좌측: 마스터 리스트 */}
+              <div className="lg:col-span-5 bg-[--bg-surface] border border-[--border-default] rounded-xl flex flex-col overflow-hidden">
+                {/* 필터 헤더 */}
+                <div className="p-3 border-b border-[--border-default] bg-[--bg-elevated] space-y-2">
+                  <input
+                    type="text"
+                    value={ismSearchQuery}
+                    onChange={(e) => setIsmSearchQuery(e.target.value)}
+                    placeholder="ID 또는 통제항목명 검색..."
+                    className="w-full text-xs bg-[--bg-surface] text-[--text-primary] border border-[--border-default] rounded-lg px-3 py-2 outline-none focus:border-[--accent-cyan]"
+                  />
+                  <div className="flex gap-2">
+                    <select
+                      value={ismDomainFilter}
+                      onChange={(e) => setIsmDomainFilter(e.target.value)}
+                      className="flex-1 text-xs bg-[--bg-surface] text-[--text-primary] border border-[--border-default] rounded-lg px-2 py-1.5 outline-none focus:border-[--accent-cyan]"
+                    >
+                      <option value="all">전체 도메인</option>
+                      {ismsDomains.filter(d => d !== 'all').map(d => (
+                        <option key={d} value={d}>{d}</option>
+                      ))}
+                    </select>
+                    <select
+                      value={ismStatusFilter}
+                      onChange={(e) => setIsmStatusFilter(e.target.value)}
+                      className="text-xs bg-[--bg-surface] text-[--text-primary] border border-[--border-default] rounded-lg px-2 py-1.5 outline-none focus:border-[--accent-cyan]"
+                    >
+                      <option value="all">전체 상태</option>
+                      <option value="Y">Y (이행)</option>
+                      <option value="P">P (미흡)</option>
+                      <option value="N">N (미이행)</option>
+                      <option value="NA">NA (비대상)</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* 스크롤 리스트 */}
+                <div className="flex-grow overflow-y-auto divide-y divide-[--border-default]">
+                  {filteredIsmsItems.length === 0 ? (
+                    <div className="p-8 text-center text-[--text-muted] text-xs">검색 결과가 없습니다.</div>
+                  ) : (
+                    filteredIsmsItems.map((item, index) => {
+                      const isActive = selectedIsmsItemIndex === index;
+                      const statusColor = item.gap?.status === 'Y' ? 'text-emerald-400' : item.gap?.status === 'P' ? 'text-amber-400' : item.gap?.status === 'N' ? 'text-red-400' : 'text-[--text-muted]';
+                      return (
                         <div
-                          onClick={() => !isEditing && toggleExpand(item.id)}
-                          className="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer hover:bg-[--bg-hover]/40 transition text-xs"
+                          key={item.id}
+                          onClick={() => selectIsmsItem(index)}
+                          className={`px-3 py-2.5 flex justify-between items-center cursor-pointer transition text-xs ${isActive ? 'bg-[--accent-cyan]/10 border-l-2 border-[--accent-cyan]' : 'hover:bg-[--bg-hover]/40 border-l-2 border-transparent'}`}
                         >
-                          <div className="flex items-start gap-3">
-                            <span className="font-mono font-bold text-[--text-muted] w-12 mt-0.5">{item.code}</span>
-                            <div>
-                              <span className="font-bold text-[--text-primary] block">{item.title}</span>
-                              {item.description && (
-                                <p className="text-[10px] text-[--text-muted] mt-0.5 line-clamp-1">{item.description}</p>
-                              )}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-mono font-bold text-[--text-primary]">{item.code}</span>
                             </div>
+                            <h4 className="font-medium text-[--text-secondary] truncate mt-0.5">{item.title}</h4>
                           </div>
-                          <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-                            {getStatusBadge(currentStatus)}
-                            <span className="text-[--text-muted]">{isExp ? '▲' : '▼'}</span>
+                          <span className={`font-bold text-[10px] ml-2 shrink-0 ${statusColor}`}>{item.gap?.status || '-'}</span>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+
+                {/* 리스트 푸터 */}
+                <div className="p-2 border-t border-[--border-default] bg-[--bg-elevated] text-[10px] text-[--text-muted] flex justify-between">
+                  <span>총 {items.length}개 중 {filteredIsmsItems.length}개 표시</span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
+                    자동 저장
+                  </span>
+                </div>
+              </div>
+
+              {/* 우측: 상세 에디터 */}
+              <div className="lg:col-span-7 bg-[--bg-surface] border border-[--border-default] rounded-xl flex flex-col overflow-hidden">
+                {selectedIsmsItem ? (
+                  <>
+                    <div className="flex-grow overflow-y-auto p-5 space-y-4">
+                      {/* 항목 헤더 */}
+                      <div className="border-b border-[--border-default] pb-3">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[--accent-cyan]/20 text-[--accent-cyan]">{selectedIsmsItem.code}</span>
+                          <span className="text-[10px] text-[--text-muted]">{selectedIsmsItem.domain} → {selectedIsmsItem.area}</span>
+                        </div>
+                        <h3 className="text-sm font-bold text-[--text-primary]">{selectedIsmsItem.title}</h3>
+                      </div>
+
+                      {/* 가이드라인 */}
+                      <div className="bg-[--bg-elevated] border border-[--border-default] rounded-lg p-3 text-xs text-[--text-secondary] leading-relaxed">
+                        <p className="font-bold text-[--text-primary] mb-1">📌 인증기준 통제 상세요구사항:</p>
+                        <p className="whitespace-pre-wrap">{selectedIsmsItem.description || selectedIsmsItem.requirement || '상세 설명 없음'}</p>
+                      </div>
+
+                      {/* 입력 필드 */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[10px] font-bold text-[--text-muted] mb-1">① 운영여부</label>
+                          <div className="flex gap-1.5">
+                            {['Y', 'P', 'N', 'NA'].map(s => (
+                              <button
+                                key={s}
+                                onClick={() => setEditForm({ ...editForm, status: s })}
+                                className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold transition ${
+                                  editForm.status === s
+                                    ? s === 'Y' ? 'bg-emerald-500 text-white' : s === 'P' ? 'bg-amber-500 text-white' : s === 'N' ? 'bg-red-500 text-white' : 'bg-gray-500 text-white'
+                                    : 'bg-[--bg-elevated] text-[--text-secondary] border border-[--border-default]'
+                                }`}
+                              >
+                                {s}
+                              </button>
+                            ))}
                           </div>
                         </div>
-
-                        {isExp && (
-                          <div className="px-5 pb-5 pt-2 bg-[--bg-hover]/40 border-t border-[--border-default] space-y-4 text-xs">
-                            {isEditing ? (
-                              <>
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="font-semibold text-[--text-muted]">평가:</span>
-                                  {[
-                                    { value: 'Y', label: '이행(Y)', cls: 'bg-emerald-500 text-white' },
-                                    { value: 'P', label: '부분이행(P)', cls: 'bg-amber-500 text-white' },
-                                    { value: 'N', label: '미이행(N)', cls: 'bg-red-500 text-white' },
-                                    { value: 'NA', label: '해당없음', cls: 'bg-gray-500 text-white' },
-                                  ].map((opt) => (
-                                    <button
-                                      key={opt.value}
-                                      onClick={() => setEditForm({ ...editForm, status: opt.value })}
-                                      className={`px-3 py-1.5 rounded-lg text-[10px] font-bold transition ${
-                                        editForm.status === opt.value ? opt.cls : 'bg-[--bg-elevated] text-[--text-secondary] border border-[--border-default]'
-                                      }`}
-                                    >
-                                      {opt.label}
-                                    </button>
-                                  ))}
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                  <div>
-                                    <span className="block text-[10px] font-bold text-[--text-muted] mb-1">운영여부</span>
-                                    <select
-                                      value={editForm.operationStatus}
-                                      onChange={(e) => setEditForm({ ...editForm, operationStatus: e.target.value })}
-                                      className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-xs outline-none focus:border-[--accent-cyan]"
-                                    >
-                                      <option value="" className="bg-[--bg-elevated]">선택</option>
-                                      <option value="운영중" className="bg-[--bg-elevated]">운영중</option>
-                                      <option value="중단" className="bg-[--bg-elevated]">중단</option>
-                                      <option value="계획없음" className="bg-[--bg-elevated]">계획없음</option>
-                                      <option value="해당없음" className="bg-[--bg-elevated]">해당없음</option>
-                                    </select>
-                                  </div>
-                                  <div>
-                                    <span className="block text-[10px] font-bold text-[--text-muted] mb-1">인증구분</span>
-                                    <input
-                                      type="text"
-                                      value={editForm.certType}
-                                      onChange={(e) => setEditForm({ ...editForm, certType: e.target.value })}
-                                      className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-xs outline-none focus:border-[--accent-cyan]"
-                                      placeholder="ISMS-P,ISO27001,GDPR (쉼표 구분)"
-                                    />
-                                  </div>
-                                </div>
-
-                                <div>
-                                  <span className="block text-[10px] font-bold text-[--text-muted] mb-1">운영현황</span>
-                                  <textarea
-                                    value={editForm.operationDetail}
-                                    onChange={(e) => setEditForm({ ...editForm, operationDetail: e.target.value })}
-                                    className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-elevated] text-[--text-primary] outline-none focus:border-[--accent-cyan]"
-                                    rows={2}
-                                    placeholder="운영 현황을 상세히 기재하세요."
-                                  />
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                  <div>
-                                    <span className="block text-[10px] font-bold text-[--text-muted] mb-1">관련문서</span>
-                                    <textarea
-                                      value={editForm.relatedDocs}
-                                      onChange={(e) => setEditForm({ ...editForm, relatedDocs: e.target.value })}
-                                      className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-elevated] text-[--text-primary] outline-none focus:border-[--accent-cyan] font-mono text-[10px]"
-                                      rows={3}
-                                      placeholder='[{"name":"정보보호 정책서", "url":"/docs/policy.pdf"}]'
-                                    />
-                                  </div>
-                                  <div>
-                                    <span className="block text-[10px] font-bold text-[--text-muted] mb-1">기록/증적자료</span>
-                                    <textarea
-                                      value={editForm.evidenceRecords}
-                                      onChange={(e) => setEditForm({ ...editForm, evidenceRecords: e.target.value })}
-                                      className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-elevated] text-[--text-primary] outline-none focus:border-[--accent-cyan] font-mono text-[10px]"
-                                      rows={3}
-                                      placeholder='[{"name":"회의록", "desc":"2024년 정보보호위원회", "date":"2024-03-15"}]'
-                                    />
-                                  </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                  <div>
-                                    <span className="block text-[10px] font-bold text-[--text-muted] mb-1">담당자</span>
-                                    <input
-                                      type="text"
-                                      value={editForm.managerName}
-                                      onChange={(e) => setEditForm({ ...editForm, managerName: e.target.value })}
-                                      className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-xs outline-none focus:border-[--accent-cyan]"
-                                      placeholder="담당자 이름"
-                                    />
-                                  </div>
-                                  <div>
-                                    <span className="block text-[10px] font-bold text-[--text-muted] mb-1">현황 및 문제점</span>
-                                    <textarea
-                                      value={editForm.evidence}
-                                      onChange={(e) => setEditForm({ ...editForm, evidence: e.target.value })}
-                                      className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-elevated] text-[--text-primary] outline-none focus:border-[--accent-cyan]"
-                                      rows={2}
-                                      placeholder="현황 및 문제점을 기재하세요."
-                                    />
-                                  </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                  <div>
-                                    <span className="block text-[10px] font-bold text-[--text-muted] mb-1">개선방안</span>
-                                    <textarea
-                                      value={editForm.remediation}
-                                      onChange={(e) => setEditForm({ ...editForm, remediation: e.target.value })}
-                                      className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-elevated] text-[--text-primary] outline-none focus:border-[--accent-cyan]"
-                                      rows={2}
-                                      placeholder="개선 방안을 기재하세요."
-                                    />
-                                  </div>
-                                  <div>
-                                    <span className="block text-[10px] font-bold text-[--text-muted] mb-1">평가</span>
-                                    <textarea
-                                      value={editForm.assessment}
-                                      onChange={(e) => setEditForm({ ...editForm, assessment: e.target.value })}
-                                      className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-elevated] text-[--text-primary] outline-none focus:border-[--accent-cyan]"
-                                      rows={2}
-                                      placeholder="종합 평가를 기재하세요."
-                                    />
-                                  </div>
-                                </div>
-
-                                <div className="flex justify-end gap-2">
-                                  <Button variant="outline" className="text-xs py-1 h-auto" onClick={() => setEditingId(null)}>취소</Button>
-                                  <Button variant="primary" className="text-xs py-1 h-auto" isLoading={saving} onClick={() => handleSave(item.id)}>저장</Button>
-                                </div>
-                              </>
-                            ) : (
-                              <>
-                                {item.description && (
-                                  <div className="p-3 bg-[--bg-elevated] border border-[--border-default] rounded-lg text-[--text-secondary] leading-relaxed">
-                                    {item.description}
-                                  </div>
-                                )}
-
-                                {item.gap && (
-                                  <>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                      {item.gap.operationStatus && (
-                                        <div>
-                                          <span className="block text-[10px] font-bold text-[--text-muted] mb-1">운영여부</span>
-                                          <div className="p-2 bg-[--bg-elevated] border border-[--border-default] rounded text-[--text-secondary]">{item.gap.operationStatus}</div>
-                                        </div>
-                                      )}
-                                      {item.gap.certType && (
-                                        <div>
-                                          <span className="block text-[10px] font-bold text-[--text-muted] mb-1">인증구분</span>
-                                          <div className="p-2 bg-[--bg-elevated] border border-[--border-default] rounded text-[--text-secondary]">{item.gap.certType}</div>
-                                        </div>
-                                      )}
-                                    </div>
-                                    {item.gap.operationDetail && (
-                                      <div>
-                                        <span className="block text-[10px] font-bold text-[--text-muted] mb-1">운영현황</span>
-                                        <div className="p-2 bg-[--bg-elevated] border border-[--border-default] rounded text-[--text-secondary]">{item.gap.operationDetail}</div>
-                                      </div>
-                                    )}
-                                    {item.gap.managerName && (
-                                      <div>
-                                        <span className="block text-[10px] font-bold text-[--text-muted] mb-1">담당자</span>
-                                        <div className="p-2 bg-[--bg-elevated] border border-[--border-default] rounded text-[--text-secondary]">{item.gap.managerName}</div>
-                                      </div>
-                                    )}
-                                  </>
-                                )}
-
-                                {item.gap && (
-                                  <>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                      {item.gap.evidence && (
-                                        <div>
-                                          <span className="block text-[10px] font-bold text-[--text-muted] mb-1">현황 및 문제점</span>
-                                          <div className="p-2 bg-[--bg-elevated] border border-[--border-default] rounded text-[--text-secondary]">{item.gap.evidence}</div>
-                                        </div>
-                                      )}
-                                      {item.gap.remediation && (
-                                        <div>
-                                          <span className="block text-[10px] font-bold text-[--text-muted] mb-1">개선방안</span>
-                                          <div className="p-2 bg-[--bg-elevated] border border-[--border-default] rounded text-[--text-secondary]">{item.gap.remediation}</div>
-                                        </div>
-                                      )}
-                                    </div>
-                                    {item.gap.relatedDocs && (() => {
-                                      try {
-                                        const docs = JSON.parse(item.gap.relatedDocs);
-                                        return Array.isArray(docs) && docs.length > 0 ? (
-                                          <div>
-                                            <span className="block text-[10px] font-bold text-[--text-muted] mb-1">관련문서</span>
-                                            <div className="space-y-1">
-                                              {docs.map((d: {name?: string; url?: string}, i: number) => (
-                                                <div key={i} className="p-1.5 bg-[--bg-elevated] border border-[--border-default] rounded text-xs text-[--text-secondary]">
-                                                  {d.name || '문서'} {d.url ? <span className="text-[--accent-cyan]">{d.url}</span> : ''}
-                                                </div>
-                                              ))}
-                                            </div>
-                                          </div>
-                                        ) : null;
-                                      } catch { return null; }
-                                    })()}
-                                    {item.gap.evidenceRecords && (() => {
-                                      try {
-                                        const records = JSON.parse(item.gap.evidenceRecords);
-                                        return Array.isArray(records) && records.length > 0 ? (
-                                          <div>
-                                            <span className="block text-[10px] font-bold text-[--text-muted] mb-1">기록/증적자료</span>
-                                            <div className="space-y-1">
-                                              {records.map((r: {name?: string; desc?: string; date?: string}, i: number) => (
-                                                <div key={i} className="p-1.5 bg-[--bg-elevated] border border-[--border-default] rounded text-xs text-[--text-secondary]">
-                                                  {r.name}{r.desc ? `: ${r.desc}` : ''}{r.date ? ` (${r.date})` : ''}
-                                                </div>
-                                              ))}
-                                            </div>
-                                          </div>
-                                        ) : null;
-                                      } catch { return null; }
-                                    })()}
-                                  </>
-                                )}
-                                <div className="flex justify-end">
-                                  <Button variant="outline" className="text-xs py-1 h-auto" onClick={() => handleEdit(item)}>운영 현황 입력</Button>
-                                </div>
-                              </>
-                            )}
-                          </div>
-                        )}
+                        <div>
+                          <label className="block text-[10px] font-bold text-[--text-muted] mb-1">② 인증 구분</label>
+                          <input type="text" value={editForm.certType} readOnly className="w-full bg-[--bg-elevated] text-[--text-muted] border border-[--border-default] rounded-lg p-2 text-xs" />
+                        </div>
                       </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
 
-      {/* ============================================================ */}
-      {/* 탭 3: 운영명세서 */}
-      {/* ============================================================ */}
-      {activeTab === 'manual' && (
-        <div className="space-y-6">
-          {/* 운영명세서 헤더 */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-              <h2 className="text-lg font-bold text-[--text-primary]">운영명세서 관리</h2>
-              <p className="text-xs text-[--text-secondary]">ISMS-P 101개 통제항목 준수 현황 및 운영명세를 관리합니다.</p>
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="text-[10px] font-bold text-[--text-muted]">③ 실제 운영현황 (5W1H)</label>
+                          <button
+                            onClick={() => {
+                              const template = `[누가 - 담당 직무 기재]\n정보보호담당자는\n\n[언제 - 주기 기재]\n매월 초(또는 연 1회)에\n\n[어디서 - 환경 기재]\n사내 인프라 관리 영역에서\n\n[무엇을 - 관리 대상]\n관련 시스템을 점검하고\n\n[어떻게 - 프로세스 기술]\n점검 체크리스트에 의거하여 승인 이력을 도출하고 경영진 승인 절차를 완료하고 있음.`;
+                              setEditForm({ ...editForm, operationDetail: template });
+                            }}
+                            className="text-[10px] text-[--accent-cyan] hover:underline"
+                          >
+                            💡 템플릿 삽입
+                          </button>
+                        </div>
+                        <textarea
+                          value={editForm.operationDetail}
+                          onChange={(e) => setEditForm({ ...editForm, operationDetail: e.target.value })}
+                          rows={6}
+                          placeholder="누가, 언제, 어디서, 무엇을, 왜, 어떻게 작업했는지 구체적으로 기재하세요."
+                          className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan] leading-relaxed"
+                        />
+                        <p className="text-[10px] text-[--text-muted] text-right mt-0.5">글자 수: {(editForm.operationDetail || '').length}자</p>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold text-[--text-muted] mb-1">④ 관련문서</label>
+                        <textarea
+                          value={editForm.relatedDocs}
+                          onChange={(e) => setEditForm({ ...editForm, relatedDocs: e.target.value })}
+                          rows={2}
+                          placeholder="사내 규정, 지침, 세부 조항 및 장/절 번호 포함"
+                          className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan]"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold text-[--text-muted] mb-1">⑤ 기록 (증적자료)</label>
+                        <textarea
+                          value={editForm.evidenceRecords}
+                          onChange={(e) => setEditForm({ ...editForm, evidenceRecords: e.target.value })}
+                          rows={2}
+                          placeholder="심사 시 제출할 실제 이행 증적자료 파일명"
+                          className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan]"
+                        />
+                      </div>
+                    </div>
+
+                    {/* 하단 네비게이션 */}
+                    <div className="p-3 border-t border-[--border-default] bg-[--bg-elevated] flex justify-between items-center">
+                      <button
+                        onClick={() => selectedIsmsItemIndex !== null && selectedIsmsItemIndex > 0 && selectIsmsItem(selectedIsmsItemIndex - 1)}
+                        disabled={selectedIsmsItemIndex === null || selectedIsmsItemIndex === 0}
+                        className="px-3 py-1.5 border border-[--border-default] hover:bg-[--bg-hover] text-[--text-secondary] text-[10px] font-bold rounded-lg transition disabled:opacity-30"
+                      >
+                        ◀ 이전
+                      </button>
+                      <span className="text-[10px] text-[--text-muted]">{selectedIsmsItemIndex !== null ? `${selectedIsmsItemIndex + 1} / ${filteredIsmsItems.length}` : '0 / 0'}</span>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => selectedIsmsItemIndex !== null && selectedIsmsItemIndex < filteredIsmsItems.length - 1 && selectIsmsItem(selectedIsmsItemIndex + 1)}
+                          disabled={selectedIsmsItemIndex === null || selectedIsmsItemIndex >= filteredIsmsItems.length - 1}
+                          className="px-3 py-1.5 border border-[--border-default] hover:bg-[--bg-hover] text-[--text-secondary] text-[10px] font-bold rounded-lg transition disabled:opacity-30"
+                        >
+                          다음 ▶
+                        </button>
+                        <button
+                          onClick={handleIsmsSave}
+                          disabled={saving}
+                          className="px-4 py-1.5 bg-[--accent-cyan] hover:bg-[--accent-cyan]/80 text-white text-[10px] font-bold rounded-lg transition disabled:opacity-50"
+                        >
+                          {saving ? '저장 중...' : '💾 저장'}
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex-grow flex items-center justify-center text-[--text-muted] text-sm">
+                    <div className="text-center">
+                      <p className="text-3xl mb-2">📝</p>
+                      <p>좌측 목록에서 통제항목을 선택하세요</p>
+                      <p className="text-[10px] mt-1">ISMS-P 80개 주요확인사항 상세현황을 편집할 수 있습니다</p>
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                className="text-xs"
+          </div>
+        );
+      })()}
+
+      {activeTab === 'manual' && (() => {
+        const yCount = items.filter(i => i.gap?.status === 'Y').length;
+        const pCount = items.filter(i => i.gap?.status === 'P').length;
+        const nCount = items.filter(i => i.gap?.status === 'N').length;
+        const naCount = items.filter(i => i.gap?.status === 'NA').length;
+        const assessed = yCount + pCount + nCount + naCount;
+        const score = assessed > 0 ? Math.round((yCount / assessed) * 100) : 0;
+        const writtenCount = items.filter(i => i.gap?.operationDetail && i.gap.operationDetail.trim().length > 0).length;
+
+        return (
+          <div className="space-y-6">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div>
+                <h2 className="text-lg font-bold text-[--text-primary]">📋 운영명세서 최종결제</h2>
+                <p className="text-xs text-[--text-secondary] mt-1">Gap 상세 결과에서 작성한 운영현황을 검토하고 최종 승인합니다.</p>
+              </div>
+              <button
                 onClick={() => {
                   setFinalizeForm({ approverName: finalization?.approvedBy || '', approverComment: finalization?.approverComment || '' });
                   setShowFinalizeModal(true);
                 }}
+                className={`px-4 py-2 rounded-lg text-xs font-bold transition ${
+                  finalization?.status === 'approved'
+                    ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                    : 'bg-[--accent-cyan] text-white hover:bg-[--accent-cyan]/80'
+                }`}
               >
-                {finalization?.status === 'approved' ? '✅ 최종결제 완료됨' : '최종결제'}
-              </Button>
+                {finalization?.status === 'approved' ? '✅ 최종승인 완료' : '최종결제 진행'}
+              </button>
             </div>
-          </div>
 
-          {/* 최종결제 상태 */}
-          {finalization?.status === 'approved' && (
-            <div className="p-4 bg-green-900/20 border border-green-700/40 rounded-lg text-xs">
-              <p className="font-bold text-green-400">✅ 최종결제 완료</p>
-              <p className="text-green-300/70 mt-0.5">승인: {finalization.approvedBy} · {finalization.approvedAt ? new Date(finalization.approvedAt).toLocaleDateString('ko-KR') : '-'}</p>
-              {finalization.approverComment && <p className="text-green-300/60 mt-0.5">{finalization.approverComment}</p>}
-            </div>
-          )}
-
-          {/* 운영명세서 목록 / 상세 */}
-          {selectedManual && !manualEditMode ? (
-            /* 운영명세서 상세 보기 */
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <Button variant="outline" className="text-xs" onClick={() => setSelectedManual(null)}>← 목록으로</Button>
-                <Button variant="outline" className="text-xs" onClick={() => {
-                  setManualEditMode(true);
-                  setManualForm({
-                    title: selectedManual.title,
-                    content: selectedManual.content,
-                    version: selectedManual.version,
-                  });
-                }}>수정</Button>
-                <Button variant="outline" className="text-xs text-[--accent-red]" onClick={() => handleDeleteManual(selectedManual.id)}>삭제</Button>
+            {finalization?.status === 'approved' && (
+              <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-xs">
+                <p className="font-bold text-emerald-400">✅ 최종결제 완료</p>
+                <p className="text-emerald-300/70 mt-0.5">승인자: {finalization.approvedBy} · {finalization.approvedAt ? new Date(finalization.approvedAt).toLocaleDateString('ko-KR') : '-'}</p>
+                {finalization.approverComment && <p className="text-emerald-300/60 mt-0.5">코멘트: {finalization.approverComment}</p>}
               </div>
+            )}
 
-              <Card>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-bold text-[--text-primary]">{selectedManual.title}</h3>
-                    {getManualStatusBadge(selectedManual.status)}
-                  </div>
-                  <div className="flex gap-4 text-xs text-[--text-muted]">
-                    <span>버전: {selectedManual.version}</span>
-                    <span>도메인: {selectedManual.domain || '-'}</span>
-                    <span>생성일: {new Date(selectedManual.createdAt).toLocaleDateString('ko-KR')}</span>
-                    <span>수정일: {new Date(selectedManual.updatedAt).toLocaleDateString('ko-KR')}</span>
-                  </div>
-                  <div className="border-t border-[--border-default] pt-4">
-                    <div className="prose prose-invert max-w-none text-sm text-[--text-secondary] whitespace-pre-wrap">
-                      {(() => {
-                        try {
-                          const parsed = JSON.parse(selectedManual.content);
-                          if (Array.isArray(parsed)) {
-                            return parsed.map((section: { sectionTitle: string; content: string }, i: number) => (
-                              <div key={i} className="mb-4">
-                                <h4 className="font-bold text-[--text-primary] mb-2">{section.sectionTitle}</h4>
-                                <p>{section.content}</p>
-                              </div>
-                            ));
-                          }
-                        } catch { /* fall through */ }
-                        return selectedManual.content;
-                      })()}
-                    </div>
-                  </div>
-                  {selectedManual.versions && selectedManual.versions.length > 0 && (
-                    <div className="border-t border-[--border-default] pt-4">
-                      <h4 className="font-bold text-[--text-primary] text-xs mb-2">버전 이력</h4>
-                      <div className="space-y-1">
-                        {selectedManual.versions.map((v) => (
-                          <div key={v.id} className="flex items-center justify-between text-xs text-[--text-muted] p-2 bg-[--bg-elevated] rounded">
-                            <span>v{v.version} · {new Date(v.createdAt).toLocaleDateString('ko-KR')}</span>
-                            <span>{v.changeLog || '-'}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+            <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-5">
+              <h3 className="text-sm font-bold text-[--text-primary] mb-4">운영명세서 작성 현황 요약</h3>
+              <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
+                <div className="bg-[--bg-elevated] border border-[--border-default] rounded-lg p-3 text-center">
+                  <span className="text-[10px] font-bold text-[--text-muted] block">전체 항목</span>
+                  <div className="text-xl font-extrabold text-[--text-primary]">{items.length}</div>
                 </div>
-              </Card>
-            </div>
-          ) : manualEditMode ? (
-            /* 운영명세서 편집 */
-            <Card>
-              <div className="space-y-4">
-                <h3 className="font-bold text-[--text-primary]">{selectedManual ? '운영명세서 수정' : '새 운영명세서 작성'}</h3>
-                <div>
-                  <label className="block text-xs font-medium text-[--text-secondary] mb-1">제목</label>
-                  <input
-                    type="text"
-                    value={manualForm.title}
-                    onChange={(e) => setManualForm({ ...manualForm, title: e.target.value })}
-                    className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-sm"
-                    placeholder="운영명세서 제목"
-                  />
+                <div className="bg-[--bg-elevated] border border-[--border-default] rounded-lg p-3 text-center">
+                  <span className="text-[10px] font-bold text-[--text-muted] block">작성 완료</span>
+                  <div className="text-xl font-extrabold text-[--accent-cyan]">{writtenCount}</div>
+                  <span className="text-[9px] text-[--text-muted]">{items.length > 0 ? Math.round((writtenCount / items.length) * 100) : 0}%</span>
                 </div>
-                <div>
-                  <label className="block text-xs font-medium text-[--text-secondary] mb-1">내용 (JSON 또는 텍스트)</label>
-                  <textarea
-                    value={manualForm.content}
-                    onChange={(e) => setManualForm({ ...manualForm, content: e.target.value })}
-                    className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-sm font-mono"
-                    rows={15}
-                    placeholder='[{"sectionTitle":"개요", "content":"내용..."}]'
-                  />
+                <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-3 text-center">
+                  <span className="text-[10px] font-bold text-emerald-400 block">이행(Y)</span>
+                  <div className="text-xl font-extrabold text-emerald-400">{yCount}</div>
                 </div>
-                <div className="flex gap-2 justify-end">
-                  <Button variant="outline" className="text-xs" onClick={() => { setManualEditMode(false); setSelectedManual(null); }}>취소</Button>
-                  <Button variant="primary" className="text-xs" isLoading={savingManual} onClick={handleSaveManual}>저장</Button>
+                <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 text-center">
+                  <span className="text-[10px] font-bold text-amber-400 block">부분이행(P)</span>
+                  <div className="text-xl font-extrabold text-amber-400">{pCount}</div>
+                </div>
+                <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3 text-center">
+                  <span className="text-[10px] font-bold text-red-400 block">미이행(N)</span>
+                  <div className="text-xl font-extrabold text-red-400">{nCount}</div>
+                </div>
+                <div className="bg-[--accent-cyan]/10 border border-[--accent-cyan]/30 rounded-lg p-3 text-center">
+                  <span className="text-[10px] font-bold text-[--accent-cyan] block">준수율</span>
+                  <div className="text-xl font-extrabold text-[--accent-cyan]">{score}%</div>
                 </div>
               </div>
-            </Card>
-          ) : (
-            /* 운영명세서 목록 */
-            <div className="space-y-3">
-              {manuals.length === 0 ? (
-                <Card>
-                  <div className="text-center py-8">
-                    <p className="text-[--text-muted] text-sm">등록된 운영명세서가 없습니다.</p>
-                    <p className="text-[--text-muted] text-xs mt-1">Gap 분석에서 운영명세서를 생성하거나 직접 작성하세요.</p>
-                  </div>
-                </Card>
-              ) : (
-                manuals.map((manual) => (
-                  <div
-                    key={manual.id}
-                    onClick={() => setSelectedManual(manual)}
-                    className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 cursor-pointer hover:bg-[--bg-hover]/40 transition"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3">
-                          <h4 className="font-bold text-[--text-primary] text-sm">{manual.title}</h4>
-                          {getManualStatusBadge(manual.status)}
-                        </div>
-                        <div className="flex gap-4 text-xs text-[--text-muted] mt-1">
-                          <span>v{manual.version}</span>
-                          <span>{manual.domain || '전체'}</span>
-                          <span>{new Date(manual.updatedAt).toLocaleDateString('ko-KR')}</span>
-                        </div>
-                      </div>
-                      <span className="text-[--text-muted]">→</span>
-                    </div>
-                  </div>
-                ))
-              )}
             </div>
-          )}
 
-          {/* 최종결제 모달 */}
-          {showFinalizeModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setShowFinalizeModal(false)}>
-              <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl shadow-2xl w-full max-w-md" onClick={e => e.stopPropagation()}>
-                <div className="flex items-center justify-between p-4 border-b border-[--border-default]">
-                  <h3 className="font-bold text-text-primary">최종결제</h3>
-                  <button onClick={() => setShowFinalizeModal(false)} className="text-text-secondary hover:text-text-primary text-xl">&times;</button>
-                </div>
-                <div className="p-5 space-y-4">
-                  {finalizeStats && (
-                    <div className="p-3 bg-[--bg-hover] rounded-lg text-xs space-y-1">
-                      <div className="flex justify-between"><span className="text-[--text-muted]">평가 완료</span><span className="font-bold text-[--text-primary]">{finalizeStats.assessed}/{finalizeStats.total}</span></div>
-                      <div className="flex justify-between"><span className="text-[--text-muted]">준수율</span><span className="font-bold text-brand-accent">{finalizeStats.complianceRate}%</span></div>
+            <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl overflow-hidden">
+              <div className="px-5 py-3 bg-[--bg-elevated] border-b border-[--border-default]">
+                <h3 className="text-xs font-bold text-[--text-primary]">전체 통제항목 운영현황 ({items.length}개)</h3>
+              </div>
+              <div className="divide-y divide-[--border-default] max-h-[500px] overflow-y-auto">
+                {items.map((item) => {
+                  const st = item.gap?.status;
+                  const hasContent = item.gap?.operationDetail && item.gap.operationDetail.trim().length > 0;
+                  const statusBg = st === 'Y' ? 'bg-emerald-500' : st === 'P' ? 'bg-amber-500' : st === 'N' ? 'bg-red-500' : 'bg-gray-500';
+                  return (
+                    <div key={item.id} className="px-5 py-3 flex items-center gap-4 text-xs hover:bg-[--bg-hover]/30 transition">
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${statusBg}`} />
+                      <span className="font-mono font-bold text-[--text-muted] w-14 shrink-0">{item.code}</span>
+                      <span className="font-medium text-[--text-primary] flex-1 truncate">{item.title}</span>
+                      {hasContent ? (
+                        <span className="text-[10px] text-[--accent-cyan] shrink-0">✓ 작성됨</span>
+                      ) : (
+                        <span className="text-[10px] text-[--text-muted] shrink-0">미작성</span>
+                      )}
+                      <span className={`font-bold shrink-0 ${st === 'Y' ? 'text-emerald-400' : st === 'P' ? 'text-amber-400' : st === 'N' ? 'text-red-400' : 'text-[--text-muted]'}`}>
+                        {st || '-'}
+                      </span>
                     </div>
-                  )}
-                  <div>
-                    <label className="block text-xs font-medium text-text-secondary mb-1">책임자 이름</label>
-                    <input
-                      type="text"
-                      value={finalizeForm.approverName}
-                      onChange={e => setFinalizeForm({ ...finalizeForm, approverName: e.target.value })}
-                      className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-sm"
-                      placeholder="책임자 이름을 입력하세요"
-                    />
+                  );
+                })}
+              </div>
+            </div>
+
+            {showFinalizeModal && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setShowFinalizeModal(false)}>
+                <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl shadow-2xl w-full max-w-md" onClick={e => e.stopPropagation()}>
+                  <div className="flex items-center justify-between p-4 border-b border-[--border-default]">
+                    <h3 className="font-bold text-[--text-primary]">최종결제 승인</h3>
+                    <button onClick={() => setShowFinalizeModal(false)} className="text-[--text-muted] hover:text-[--text-primary] text-xl">&times;</button>
                   </div>
-                  <div>
-                    <label className="block text-xs font-medium text-text-secondary mb-1">코멘트</label>
-                    <textarea
-                      value={finalizeForm.approverComment}
-                      onChange={e => setFinalizeForm({ ...finalizeForm, approverComment: e.target.value })}
-                      className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-sm"
-                      rows={3}
-                      placeholder="검토 의견을 입력하세요"
-                    />
-                  </div>
-                  {finalizeStats && (
+                  <div className="p-5 space-y-4">
                     <div className="grid grid-cols-3 gap-2 text-center text-[10px]">
-                      <div className="p-2 bg-[--accent-green]/10 rounded"><span className="text-[--accent-green] font-bold">{finalizeStats.compliant}건 이행</span></div>
-                      <div className="p-2 bg-[--accent-yellow]/10 rounded"><span className="text-[--accent-yellow] font-bold">{finalizeStats.partial}건 부분이행</span></div>
-                      <div className="p-2 bg-[--accent-red]/10 rounded"><span className="text-[--accent-red] font-bold">{finalizeStats.nonCompliant}건 미이행</span></div>
+                      <div className="p-2 bg-emerald-500/10 rounded"><span className="text-emerald-400 font-bold">{yCount}건 이행</span></div>
+                      <div className="p-2 bg-amber-500/10 rounded"><span className="text-amber-400 font-bold">{pCount}건 부분이행</span></div>
+                      <div className="p-2 bg-red-500/10 rounded"><span className="text-red-400 font-bold">{nCount}건 미이행</span></div>
                     </div>
-                  )}
-                  <div className="flex gap-2 justify-end pt-2">
-                    <Button variant="outline" className="text-xs" onClick={() => setShowFinalizeModal(false)}>취소</Button>
-                    <Button variant="primary" className="text-xs" isLoading={savingFinalize} onClick={() => handleSaveFinalization('approved')}>최종결제 완료</Button>
+                    <div className="p-3 bg-[--bg-elevated] rounded-lg text-xs space-y-1">
+                      <div className="flex justify-between"><span className="text-[--text-muted]">평가 완료</span><span className="font-bold text-[--text-primary]">{assessed}/{items.length}</span></div>
+                      <div className="flex justify-between"><span className="text-[--text-muted]">준수율</span><span className="font-bold text-[--accent-cyan]">{score}%</span></div>
+                      <div className="flex justify-between"><span className="text-[--text-muted]">작성 완료</span><span className="font-bold text-[--accent-cyan]">{writtenCount}/{items.length}</span></div>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[--text-secondary] mb-1">책임자 이름</label>
+                      <input type="text" value={finalizeForm.approverName} onChange={e => setFinalizeForm({ ...finalizeForm, approverName: e.target.value })} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-sm" placeholder="책임자 이름을 입력하세요" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-[--text-secondary] mb-1">코멘트</label>
+                      <textarea value={finalizeForm.approverComment} onChange={e => setFinalizeForm({ ...finalizeForm, approverComment: e.target.value })} className="w-full bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg p-2.5 text-sm" rows={3} placeholder="검토 의견을 입력하세요" />
+                    </div>
+                    <div className="flex gap-2 justify-end pt-2">
+                      <button onClick={() => setShowFinalizeModal(false)} className="px-4 py-2 border border-[--border-default] text-[--text-secondary] text-xs font-bold rounded-lg hover:bg-[--bg-hover] transition">취소</button>
+                      <button onClick={() => handleSaveFinalization('approved')} disabled={savingFinalize} className="px-4 py-2 bg-[--accent-cyan] text-white text-xs font-bold rounded-lg hover:bg-[--accent-cyan]/80 transition disabled:opacity-50">
+                        {savingFinalize ? '처리 중...' : '최종결제 완료'}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          )}
-        </div>
-      )}
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 }

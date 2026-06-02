@@ -121,9 +121,10 @@ const MENU_GROUPS: MenuGroup[] = [
       {
         label: '정책 및 명세',
         items: [
+          { label: 'ISMS 운영명세서 관리', href: '/admin/isms-manuals', icon: Icons.DocumentText },
           { label: '운영명세서&갭분석 관리', href: '/admin/manuals', icon: Icons.DocumentText },
         ],
-      },
+},
       {
         label: '진단 항목',
         items: [
