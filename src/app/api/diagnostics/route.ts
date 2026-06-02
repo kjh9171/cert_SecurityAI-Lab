@@ -86,7 +86,7 @@ export async function GET(req: Request) {
 
     const userRole = session.user.role;
     const userCompany = session.user.company;
-    let userIdFilter: { userId: string } | { userId: { in: string[] } } = { userId: session.user.id };
+    let userIdFilter: { userId: string } | { userId: { in: string[] } } | Record<string, never> = { userId: session.user.id };
 
     if (userRole === 'ADMIN') {
       userIdFilter = {};
