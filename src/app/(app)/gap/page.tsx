@@ -390,6 +390,22 @@ export default function GapAnalysis() {
     ].filter(d => d.value > 0);
   }, [summary]);
 
+  const ismsDomains = useMemo(() => {
+    const domainSet = new Set(items.map(i => i.domain));
+    return ['all', ...Array.from(domainSet)];
+  }, [items]);
+
+  const filteredIsmsItems = useMemo(() => {
+    return items.filter(item => {
+      const matchSearch = !ismSearchQuery ||
+        item.code.toLowerCase().includes(ismSearchQuery.toLowerCase()) ||
+        item.title.toLowerCase().includes(ismSearchQuery.toLowerCase());
+      const matchDomain = ismDomainFilter === 'all' || item.domain === ismDomainFilter;
+      const matchStatus = ismStatusFilter === 'all' || item.gap?.status === ismStatusFilter;
+      return matchSearch && matchDomain && matchStatus;
+    });
+  }, [items, ismSearchQuery, ismDomainFilter, ismStatusFilter]);
+
   const getStatusBadge = (status: string | null) => {
     if (!status) return <Badge level="neutral">미평가</Badge>;
     switch (status) {
@@ -627,33 +643,12 @@ export default function GapAnalysis() {
       {/* 탭 2: Gap 상세 결과 (ISMS 운영명세서 에디터) */}
       {/* ============================================================ */}
       {activeTab === 'detail' && (() => {
-        // ISMS Editor computed values
         const yCount = items.filter(i => i.gap?.status === 'Y').length;
         const pCount = items.filter(i => i.gap?.status === 'P').length;
         const nCount = items.filter(i => i.gap?.status === 'N').length;
         const naCount = items.filter(i => i.gap?.status === 'NA').length;
         const assessedCount = yCount + pCount + nCount + naCount;
         const complianceScore = assessedCount > 0 ? Math.round((yCount / assessedCount) * 100) : 0;
-
-        // Domain list for filter
-        const ismsDomains = useMemo(() => {
-          const domainSet = new Set(items.map(i => i.domain));
-          return ['all', ...Array.from(domainSet)];
-        }, [items]);
-
-        // Filtered items
-        const filteredIsmsItems = useMemo(() => {
-          return items.filter(item => {
-            const matchSearch = !ismSearchQuery || 
-              item.code.toLowerCase().includes(ismSearchQuery.toLowerCase()) ||
-              item.title.toLowerCase().includes(ismSearchQuery.toLowerCase());
-            const matchDomain = ismDomainFilter === 'all' || item.domain === ismDomainFilter;
-            const matchStatus = ismStatusFilter === 'all' || item.gap?.status === ismStatusFilter;
-            return matchSearch && matchDomain && matchStatus;
-          });
-        }, [items, ismSearchQuery, ismDomainFilter, ismStatusFilter]);
-
-        // Selected item
         const selectedIsmsItem = selectedIsmsItemIndex !== null ? filteredIsmsItems[selectedIsmsItemIndex] : null;
 
         const handleIsmsSave = async () => {
