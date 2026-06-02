@@ -346,15 +346,15 @@ export default function SettingsPage() {
                      </div>
 
                      <div className="bg-slate-800/50 border border-purple-500/30 rounded-lg p-4 hover:border-purple-400/50 transition-colors">
-                       <div className="flex items-start justify-between mb-3">
-                         <div>
-                           <h5 className="text-base font-bold text-white">Enterprise</h5>
-                           <p className="text-sm text-slate-400 mt-1">$499/월 - 프리미엄 보안 솔루션</p>
-                         </div>
-                           <Badge level="high" className="bg-gradient-to-r from-purple-500 to-pink-500">
-                             프리미엄
-                           </Badge>
-                       </div>
+                      <div className="flex items-start justify-between mb-3">
+                        <div>
+                          <h5 className="text-base font-bold text-white">Enterprise</h5>
+                          <p className="text-sm text-slate-400 mt-1">$499/월 - 프리미엄 보안 솔루션</p>
+                        </div>
+                        <Badge level="high" className="bg-gradient-to-r from-purple-500 to-pink-500">
+                          프리미엄
+                        </Badge>
+                      </div>
 
                        {/* 기능 목록 */}
                        <ul className="space-y-1 text-xs text-slate-400 mb-4">
@@ -372,9 +372,8 @@ export default function SettingsPage() {
                        </a>
                      </div>
                    </div>
-                 ) : (
-                   /* PRO users: only Enterprise upgrade */
-                   <div className="bg-slate-800/50 border border-cyan-500/30 rounded-lg p-4 hover:border-cyan-400/50 transition-colors">
+                  ) : (
+                    <div className="bg-slate-800/50 border border-cyan-500/30 rounded-lg p-4 hover:border-cyan-400/50 transition-colors">
                      <div className="flex items-start justify-between mb-3">
                        <div>
                          <h5 className="text-base font-bold text-white">Enterprise</h5>

@@ -146,8 +146,7 @@ export default function GapAnalysis() {
     try {
       const params = new URLSearchParams({ year: String(year) });
 
-      // 통합 API에서 데이터 로드
-      const res = await fetch(`/api/unified-view?${params}`);
+      const res = await fetch(`/api/unified-view?${params}`, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
 
@@ -267,33 +266,6 @@ export default function GapAnalysis() {
   // ============================================================
   // 운영명세서 핸들러
   // ============================================================
-  const handleCreateManualFromGap = async () => {
-    setSavingManual(true);
-    try {
-      const nonCompliantItems = items.filter(i => i.gap?.status === 'N' || i.gap?.status === 'P');
-      const sections = [
-        { sectionTitle: 'Gap 분석 개요', content: `${year}년 ISMS-P Gap 분석 결과\n전체: ${summary?.total || 0}항목\n준수율: ${summary?.complianceRate || 0}%` },
-        { sectionTitle: '미이행 항목', content: nonCompliantItems.length > 0 ? nonCompliantItems.map(i => `[${i.code}] ${i.title} - 상태: ${i.gap?.status === 'N' ? '미이행' : '부분이행'}`).join('\n') : '없음' },
-        { sectionTitle: '개선 계획', content: nonCompliantItems.map(i => i.gap?.remediation || `${i.title}: 개선 필요`).join('\n\n') },
-        { sectionTitle: '이행 현황', content: `이행: ${summary?.compliant || 0}항목\n부분이행: ${summary?.partial || 0}항목\n미이행: ${summary?.nonCompliant || 0}항목` },
-      ];
-      await fetch('/api/manual', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          title: `${year}년 ISMS-P Gap 분석 운영명세서`,
-          content: JSON.stringify(sections),
-          version: '1.0',
-          status: 'draft',
-          domain: 'Gap 분석',
-        }),
-      });
-      loadData();
-      alert('운영명세서가 생성되었습니다.');
-    } catch { /* ignore */ }
-    setSavingManual(false);
-  };
-
   const handleSaveManual = async () => {
     setSavingManual(true);
     try {
@@ -954,25 +926,6 @@ export default function GapAnalysis() {
               <p className="text-xs text-[--text-secondary]">ISMS-P 101개 통제항목 준수 현황 및 운영명세를 관리합니다.</p>
             </div>
             <div className="flex gap-2">
-              <Button
-                variant="outline"
-                className="text-xs"
-                isLoading={savingManual}
-                onClick={handleCreateManualFromGap}
-              >
-                📋 Gap에서 운영명세서 생성
-              </Button>
-              <Button
-                variant="primary"
-                className="text-xs"
-                onClick={() => {
-                  setSelectedManual(null);
-                  setManualEditMode(true);
-                  setManualForm({ title: `${year}년 ISMS-P 운영명세서`, content: '', version: '1.0' });
-                }}
-              >
-                + 새 운영명세서 작성
-              </Button>
               <Button
                 variant="outline"
                 className="text-xs"
