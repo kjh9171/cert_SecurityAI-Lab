@@ -6,14 +6,18 @@ import prisma from '@/lib/prisma';
 // ============================================================
 // 통합 뷰 API
 //
-// 갭분석, 운영매뉴얼, 스캔 결과를 하나의 응답으로 통합 반환
+// 갭분석, 운영매뉴얼, 스캔 결과, 편집자 상태를 하나의 응답으로 통합 반환
 // 프론트엔드의 탭 기반 UI에서 단일 API 호출로 모든 데이터 제공
 //
+// GET /api/unified-view?year=2026&type=editor-state&scanId=xxx
+// GET /api/unified-view?year=2026&type=scan-data&scanId=xxx
 // GET /api/unified-view?year=2026
 //
 // Query Params:
 //   - year: 평가 연도 (기본: 현재 연도)
 //   - tab: 탭 필터링 (gap-summary | gap-detail | manual | all)
+//   - type: 데이터 타입 (editor-state | scan-data | default: all)
+//   - scanId: 스캔 ID (type이 editor-state 또는 scan-data일 때 필요)
 // ============================================================
 
 export async function GET(req: Request) {
@@ -25,6 +29,47 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const year = parseInt(searchParams.get('year') || String(new Date().getFullYear()));
   const tab = searchParams.get('tab') || 'all';
+  const type = searchParams.get('type') || 'all';
+  const scanId = searchParams.get('scanId');
+
+  // Handle editor state requests
+  if (type === 'editor-state' && scanId) {
+    // Get saved editor state for a specific scan
+    const editorState = await prisma.unifiedReportEditorState.findFirst({
+      where: {
+        userId: session.user.id,
+        scanId: scanId,
+      },
+    });
+
+    return NextResponse.json({ editorState: editorState || null });
+  }
+
+  // Handle scan data requests
+  if (type === 'scan-data' && scanId) {
+    // Get scan data for preview
+    const scan = await prisma.scanUpload.findUnique({
+      where: {
+        id: scanId,
+        userId: session.user.id,
+      },
+      include: {
+        asset: {
+          select: {
+            name: true,
+            type: true,
+            address: true,
+          },
+        },
+      },
+    });
+
+    if (!scan) {
+      return NextResponse.json({ message: '스캔을 찾을 수 없습니다.' }, { status: 404 });
+    }
+
+    return NextResponse.json({ scan });
+  }
 
   // 역할별 데이터 접근 제어
   const userRole = session.user.role;
@@ -303,4 +348,61 @@ export async function GET(req: Request) {
 
   // 기본: 전체 데이터 반환
   return NextResponse.json(unifiedData);
+}
+
+// POST /api/unified-view - Save editor state
+export async function POST(req: Request) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) {
+    return NextResponse.json({ message: '인증 필요' }, { status: 401 });
+  }
+
+  const body = await req.json();
+  const { scanId, editorState } = body;
+
+  if (!scanId || !editorState) {
+    return NextResponse.json(
+      { message: '스캔 ID와 편집자 상태가 필요합니다.' },
+      { status: 400 }
+    );
+  }
+
+  // Verify the scan belongs to the user
+  const scan = await prisma.scanUpload.findFirst({
+    where: {
+      id: scanId,
+      userId: session.user.id,
+    },
+  });
+
+  if (!scan) {
+    return NextResponse.json(
+      { message: '스캔을 찾을 수 없습니다.' },
+      { status: 404 }
+    );
+  }
+
+  // Upsert editor state
+  const upsertedState = await prisma.unifiedReportEditorState.upsert({
+    where: {
+      userId_scanId: {
+        userId: session.user.id,
+        scanId: scanId,
+      },
+    },
+    update: {
+      editorState,
+      updatedAt: new Date(),
+    },
+    create: {
+      userId: session.user.id,
+      scanId: scanId,
+      editorState,
+    },
+  });
+
+  return NextResponse.json({
+    message: '편집자 상태가 저장되었습니다.',
+    editorState: upsertedState,
+  });
 }

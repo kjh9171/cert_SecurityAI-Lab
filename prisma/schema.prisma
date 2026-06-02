@@ -47,6 +47,7 @@ model User {
   pageAccessOverrides      PageAccessOverride[]
   subscriptions            Subscription[]
   yearAssessments          YearAssessmentFinalization[]
+  unifiedReportEditorStates UnifiedReportEditorState[] @relation("UnifiedReportEditorState")
 }
 
 model Account {
@@ -393,6 +394,7 @@ model ScanUpload {
   createdAt       DateTime @default(now())
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   scanResults     ScanResult[]
+  unifiedReportEditorStates UnifiedReportEditorState[] @relation("UnifiedReportEditorState")
 
   @@index([userId])
   @@map("scan_uploads")
@@ -487,6 +489,21 @@ model Report {
 
   @@index([userId])
   @@index([assetId])
+}
+
+model UnifiedReportEditorState {
+  id        String   @id @default(cuid())
+  userId    String
+  scanId    String
+  editorState Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation("UnifiedReportEditorState", fields: [userId], references: [id], onDelete: Cascade)
+  scan      ScanUpload @relation("UnifiedReportEditorState", fields: [scanId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, scanId])
+  @@index([userId])
+  @@index([scanId])
 }
 
 model OperationManual {
