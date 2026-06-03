@@ -72,33 +72,7 @@ interface ReportState {
   classification: string;
 }
 
-// ── Default Data ───────────────────────────────────────────────
-const DEFAULT_TARGETS: TargetServer[] = [
-  { name: 'WAS1', hostname: 'Prd-api001', ip: '10.1.1.11 / 121.254.219.103', os: 'Ubuntu 16.04', note: 'API 서비스용' },
-  { name: 'WAS2', hostname: 'prd-web-002', ip: '10.1.1.12 / 121.254.219.9', os: 'CentOS 7.4 (3.10.0)', note: '사용자 자산' },
-  { name: 'DB1', hostname: 'prd-db001', ip: '10.1.1.13', os: 'CentOS 7.4', note: '기본 데이터베이스' },
-  { name: 'DB2', hostname: 'prd-db002', ip: '10.1.1.14', os: 'CentOS 7.4', note: '이중화 데이터베이스' },
-];
-
-const DEFAULT_CHECK_ITEMS: CheckItem[] = [
-  { id: '1.3', category: '계정 관리', title: '불필요 계정 존재여부 (Default 계정)', importance: '하', score: 1, status: '취약', code: 'SRV-001' },
-  { id: '1.7', category: '계정 관리', title: 'shadow 파일 권한 설정', importance: '하', score: 1, status: '취약', code: 'SRV-002' },
-  { id: '1.8', category: '계정 관리', title: '패스워드 최소 길이 제한 설정', importance: '상', score: 3, status: '취약', code: 'SRV-003' },
-  { id: '1.9', category: '계정 관리', title: '패스워드 최대 사용 기간 설정', importance: '중', score: 2, status: '취약', code: 'SRV-004' },
-  { id: '2.1', category: '접근 제어', title: '일반 사용자의 su 명령 제한', importance: '중', score: 2, status: '취약', code: 'ACS-001' },
-  { id: '2.3', category: '접근 제어', title: 'root 계정 ftp 접속 제한', importance: '중', score: 2, status: '취약', code: 'ACS-002' },
-  { id: '2.5', category: '접근 제어', title: '세션 타임 아웃 설정 여부', importance: '중', score: 2, status: '취약', code: 'ACS-003' },
-  { id: '3.3', category: '시스템 보안', title: 'UMASK 설정 상태 검증', importance: '중', score: 2, status: '취약', code: 'SYS-001' },
-  { id: '3.5', category: '시스템 보안', title: 'SSH Root 접속 제한 설정', importance: '상', score: 3, status: '취약', code: 'SYS-002' },
-  { id: '4.2', category: '로그 관리', title: '시스템 로그 설정 감사', importance: '중', score: 2, status: '취약', code: 'LOG-001' },
-  { id: '1.1', category: '계정 관리', title: 'root 계정 원격 접속 제한', importance: '상', score: 3, status: '양호', code: 'SRV-005' },
-  { id: '1.2', category: '계정 관리', title: '계정 잠금 임계값 설정', importance: '중', score: 2, status: '양호', code: 'SRV-006' },
-  { id: '2.2', category: '접근 제어', title: 'hosts.deny 및 hosts.allow 설정', importance: '중', score: 2, status: '양호', code: 'ACS-005' },
-  { id: '3.1', category: '시스템 보안', title: '패치 관리 정책 존재 여부', importance: '상', score: 3, status: '양호', code: 'SYS-010' },
-  { id: '3.2', category: '시스템 보안', title: 'Sendmail 버전 확인', importance: '중', score: 2, status: '양호', code: 'SYS-011' },
-  { id: '4.1', category: '로그 관리', title: 'syslog 로그 설정 적절성', importance: '하', score: 1, status: '양호', code: 'LOG-005' },
-];
-
+// ── Default Data (minimal – real data loaded from APIs) ────────
 const DEFAULT_REMEDIATIONS: Remediation[] = [
   {
     id: '1', importance: '상', category: '계정 관리',
@@ -127,40 +101,33 @@ const DEFAULT_REMEDIATIONS: Remediation[] = [
 ];
 
 const DEFAULT_STATE: ReportState = {
-  title: '서버(UNIX) 보안점검 결과 보고서',
-  startDate: '2019-10-15',
-  endDate: '2019-10-19',
-  officer: '김담당',
-  manager: '이관리',
-  director: '박책임',
+  title: '서버 보안점검 결과 보고서',
+  startDate: new Date().toISOString().slice(0, 10),
+  endDate: new Date().toISOString().slice(0, 10),
+  officer: '',
+  manager: '',
+  director: '',
   stats: [
-    { importance: '상', total: 12, ok: 10, nok: 1 },
-    { importance: '중', total: 11, ok: 8, nok: 3 },
-    { importance: '하', total: 7, ok: 6, nok: 1 },
+    { importance: '상', total: 0, ok: 0, nok: 0 },
+    { importance: '중', total: 0, ok: 0, nok: 0 },
+    { importance: '하', total: 0, ok: 0, nok: 0 },
   ],
-  diskUsage: [
-    { mount: '/ (Root)', usage: 14 },
-    { mount: '/home', usage: 1 },
-    { mount: '/boot', usage: 29 },
-  ],
-  targets: DEFAULT_TARGETS,
-  netInterfaces: [
-    { name: 'enp0s31f6', rx: '37.5 GiB', tx: '37.5 GiB' },
-    { name: 'docker0', rx: '3.9 GiB', tx: '3.6 GiB' },
-  ],
-  checkItems: DEFAULT_CHECK_ITEMS,
-  remediations: DEFAULT_REMEDIATIONS,
-  purpose: '본 보고서는 IDC 내 운영 중인 주요 시스템 서버들을 대상으로 내부 보안 가이드라인 및 주요 정보통신 기반시설 취약점 분석·평가 가이드를 적용하여 보안점검을 수행하였습니다. 이를 통해 발견된 취약점들의 기술적인 원인을 규명하고, 대책 수립을 유도함으로써 서비스의 연속성 및 신뢰성을 향상시키는 것을 목표로 합니다.',
+  diskUsage: [],
+  targets: [],
+  netInterfaces: [],
+  checkItems: [],
+  remediations: [],
+  purpose: '본 보고서는 운영 중인 주요 시스템 서버들을 대상으로 내부 보안 가이드라인 및 주요 정보통신 기반시설 취약점 분석·평가 가이드를 적용하여 보안점검을 수행하였습니다. 이를 통해 발견된 취약점들의 기술적인 원인을 규명하고, 대책 수립을 유도함으로써 서비스의 연속성 및 신뢰성을 향상시키는 것을 목표로 합니다.',
   methodDescription: '보안 취약점 진단 도구 및 자체 개발 기술 진단 스크립트를 원격 또는 대상 서버 내 로컬로 실행하여 출력된 설정 파일, 서비스 포트, 파일 권한 등의 상태 정보 로그를 기초 원본 데이터로 수집하였습니다.',
-  summaryText: 'IDC 서버 주요 시스템 4대에 대한 보안점검 결과, 전체 점검항목 중 위험도에 따른 취약점이 발견되었습니다. 각 서버별로 유사한 취약점 유형이 나타나고 있어 통합 조치 권고 가이드 수립을 권고합니다.',
-  opinion: '전체적으로 기본 계정 및 패스워드 정책과 SSH 보안 설정에서 취약점이 집중 발견되었습니다. 특히 root 계정 직접 접속 허용 및 패스워드 최소 길이 미준수는 보안 사고로 이어질 수 있는 핵심 위험 요소입니다. 상위 위험도 항목에 대해 1차적인 긴급 조치를 진행하고, 중위험 항목은 단계별 개선 계획을 수립하여 이행하시기 바랍니다.',
-  company: '정보보호본부 보안진단팀',
-  department: '정보보호 관리체계(ISMS) 전담 조직',
-  issueDate: '2019.10.20',
-  classification: '내부 대외비 (Confidential)',
+  summaryText: '서버 주요 시스템에 대한 보안점검 결과, 전체 점검항목 중 위험도에 따른 취약점이 발견되었습니다.',
+  opinion: '',
+  company: '',
+  department: '',
+  issueDate: new Date().toISOString().slice(0, 10),
+  classification: '대외비 (Confidential)',
 };
 
-const LS_KEY = 'daground_diagnosis_report';
+const LS_KEY = 'certsec_diagnosis_report';
 
 // ── Component ──────────────────────────────────────────────────
 export default function ReportsPage() {
@@ -319,6 +286,29 @@ export default function ReportsPage() {
 
           if (latest.originalName) {
             setData(prev => ({ ...prev, title: `${latest.originalName} 보안점검 결과 보고서` }));
+          }
+        }
+      }
+    } catch { /* ignore */ }
+
+    // ── 5. Try loading disk usage from diagnostic detail ──
+    try {
+      const diagRes = await fetch('/api/diagnostics');
+      if (diagRes.ok) {
+        const diagData = await diagRes.json();
+        const diags = diagData.diagnostics || [];
+        if (diags.length > 0) {
+          const detailRes = await fetch(`/api/diagnostics?id=${diags[0].id}`);
+          if (detailRes.ok) {
+            const detail = await detailRes.json();
+            const unified = detail.unifiedReport;
+            if (unified?.osInfo?.services?.length) {
+              // Not direct disk info, but indicates we have system data — set generic default
+              setData(prev => prev.diskUsage.length === 0 ? {
+                ...prev,
+                diskUsage: [{ mount: '/', usage: 0 }],
+              } : prev);
+            }
           }
         }
       }
@@ -538,16 +528,27 @@ export default function ReportsPage() {
                 {data.diskUsage.map((d, i) => (
                   <div key={d.mount}>
                     <div className="flex justify-between items-center mb-0.5">
-                      <label className="text-xs text-slate-300">{d.mount}</label>
-                      <input type="number" min={0} max={100} value={d.usage}
-                        onChange={e => updateDisk(i, Number(e.target.value))}
-                        className="w-16 bg-slate-800 text-center border border-slate-700 rounded p-1 text-xs text-white" />
+                      <input type="text" value={d.mount}
+                        onChange={e => { const upd = [...data.diskUsage]; upd[i] = { ...upd[i], mount: e.target.value }; setData(p => ({ ...p, diskUsage: upd })); }}
+                        className="w-24 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white" />
+                      <div className="flex items-center gap-1">
+                        <input type="number" min={0} max={100} value={d.usage}
+                          onChange={e => updateDisk(i, Number(e.target.value))}
+                          className="w-14 bg-slate-800 text-center border border-slate-700 rounded p-0.5 text-xs text-white" />
+                        <button onClick={() => setData(p => ({ ...p, diskUsage: p.diskUsage.filter((_, j) => j !== i) }))}
+                          className="text-red-400 hover:text-red-300 text-xs p-0.5" title="삭제">&times;</button>
+                      </div>
                     </div>
                     <div className="w-full bg-slate-700 rounded-full h-1.5">
                       <div className={`${diskColor(d.usage)} h-1.5 rounded-full transition-all`} style={{ width: `${d.usage}%` }}></div>
                     </div>
                   </div>
                 ))}
+                <button onClick={() => setData(p => ({ ...p, diskUsage: [...p.diskUsage, { mount: '/new', usage: 0 }] }))}
+                  className="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1 mt-1">
+                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
+                  마운트 추가
+                </button>
               </div>
             </section>
 

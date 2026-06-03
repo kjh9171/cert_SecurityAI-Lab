@@ -94,12 +94,12 @@ const DEFAULT_STEPS: RiskStep[] = [
 ];
 
 const DEFAULT_ASSETS: AssetItem[] = [
-  { id: 'AST01', name: '백엔드 서버 API (EC2)', type: '서버', c: 3, i: 3, a: 3 },
-  { id: 'AST02', name: '고객 신용 정보 DB (RDS)', type: 'DBMS', c: 3, i: 3, a: 3 },
-  { id: 'AST03', name: '디에이그라운드 웹 서비스', type: '웹서비스', c: 2, i: 3, a: 3 },
-  { id: 'AST04', name: '대표 및 임직원 사내 PC', type: 'PC', c: 2, i: 2, a: 2 },
-  { id: 'AST05', name: '방화벽 및 WAF 설정 정보', type: '정보보호시스템', c: 3, i: 2, a: 3 },
-  { id: 'AST06', name: '고객 원장 관리용 내부 관리자 웹', type: '웹서비스', c: 3, i: 3, a: 2 },
+  { id: 'AST01', name: '백엔드 서버 API', type: '서버', c: 3, i: 3, a: 3 },
+  { id: 'AST02', name: '고객 정보 DB', type: 'DBMS', c: 3, i: 3, a: 3 },
+  { id: 'AST03', name: '웹 서비스', type: '웹서비스', c: 2, i: 3, a: 3 },
+  { id: 'AST04', name: '임직원 사내 PC', type: 'PC', c: 2, i: 2, a: 2 },
+  { id: 'AST05', name: '정보보호 시스템 설정', type: '정보보호시스템', c: 3, i: 2, a: 3 },
+  { id: 'AST06', name: '내부 관리자 웹', type: '웹서비스', c: 3, i: 3, a: 2 },
 ];
 
 const DEFAULT_RISKS: RiskItem[] = [
@@ -112,9 +112,9 @@ const DEFAULT_RISKS: RiskItem[] = [
 ];
 
 const LS_KEYS = {
-  global: 'daground_risk_global',
-  assets: 'daground_risk_assets',
-  risks: 'daground_risk_risks',
+  global: 'certsec_risk_global',
+  assets: 'certsec_risk_assets',
+  risks: 'certsec_risk_risks',
 };
 
 // ── Component ──────────────────────────────────────────────────
@@ -124,9 +124,10 @@ export default function RiskAssessmentPage() {
 
   // ── State ──────────────────────────────────────────────────
   const [editMode, setEditMode] = useState(false);
+  const currentDate = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit' });
   const [globalData, setGlobalData] = useState<GlobalData>({
-    company: '(주)디에이그라운드',
-    date: new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit' }),
+    company: '',
+    date: currentDate,
     manager: '',
     director: '',
     doa: 22,
@@ -174,13 +175,14 @@ export default function RiskAssessmentPage() {
       }
     } catch { /* ignore */ }
 
-    // ── 2. Load assets from API ──
+    // ── 2. Load assets from API (store locally to avoid stale closure) ──
+    let loadedAssets: AssetItem[] = [];
     try {
       const res = await fetch('/api/assets');
       if (res.ok) {
         const data = await res.json();
         if (data.assets && data.assets.length > 0) {
-          const mapped: AssetItem[] = data.assets.map((a: any, i: number) => ({
+          loadedAssets = data.assets.map((a: any, i: number) => ({
             id: `AST${String(i + 1).padStart(2, '0')}`,
             name: a.name,
             type: a.type === 'SERVER' ? '서버' : a.type === 'NETWORK' ? '네트워크 장비' : a.type === 'DATABASE' ? 'DBMS' : a.type === 'WEB' ? '웹서비스' : a.type === 'CLOUD' ? '웹서비스' : a.type,
@@ -188,7 +190,7 @@ export default function RiskAssessmentPage() {
             i: 2,
             a: 2,
           }));
-          setAssetList(mapped);
+          setAssetList(loadedAssets);
         }
       }
     } catch { /* ignore */ }
@@ -199,23 +201,19 @@ export default function RiskAssessmentPage() {
       if (diagRes.ok) {
         const diagData = await diagRes.json();
         const diagnostics = diagData.diagnostics || [];
-        if (diagnostics.length > 0 && assetList.length > 0) {
-          // For each diagnostic, check if its asset matches and update CIA
-          // based on vulnerability severity distribution
+        // Use loadedAssets (from step 2) instead of state closure
+        if (diagnostics.length > 0 && loadedAssets.length > 0) {
           const assetCiaUpdates: Record<string, { c: number; i: number; a: number }> = {};
           for (const d of diagnostics) {
             if (!d.asset?.name) continue;
-            const matchAsset = assetList.find(
-              a => a.name === d.asset.name
-            );
+            const matchAsset = loadedAssets.find(a => a.name === d.asset.name);
             if (matchAsset) {
-              // Higher vuln count → higher CIA scores
               const totalVulns = (d.critical || 0) + (d.high || 0) + (d.medium || 0) + (d.low || 0);
               if (totalVulns > 0) {
                 assetCiaUpdates[matchAsset.id] = {
-                  c: Math.min(3, 1 + (d.critical || 0) + (d.high || 0) > 0 ? 1 : 0),
-                  i: Math.min(3, 1 + (d.medium || 0) > 0 ? 1 : 0),
-                  a: Math.min(3, 1 + (d.low || 0) > 0 ? 1 : 0),
+                  c: Math.min(3, 1 + ((d.critical || 0) + (d.high || 0) > 0 ? 1 : 0)),
+                  i: Math.min(3, 1 + ((d.medium || 0) > 0 ? 1 : 0)),
+                  a: Math.min(3, 1 + ((d.low || 0) > 0 ? 1 : 0)),
                 };
               }
             }
@@ -294,8 +292,8 @@ export default function RiskAssessmentPage() {
       localStorage.removeItem(LS_KEYS.global);
       localStorage.removeItem(LS_KEYS.assets);
       localStorage.removeItem(LS_KEYS.risks);
-      setGlobalData({ company: '(주)디에이그라운드', date: new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit' }), manager: session?.user?.name || '', director: '', doa: 22 });
-      setSec1({ purpose: DEFAULT_ASSETS[0]?.name ? '위험평가 목적' : '위험평가 목적', purposeDetail: '', assetClassification: [...DEFAULT_ASSET_CLASSIFICATION], steps: [...DEFAULT_STEPS] });
+      setGlobalData({ company: '', date: currentDate, manager: session?.user?.name || '', director: '', doa: 22 });
+      setSec1({ purpose: '위험평가 목적', purposeDetail: '', assetClassification: [...DEFAULT_ASSET_CLASSIFICATION], steps: [...DEFAULT_STEPS] });
       setAssetList(DEFAULT_ASSETS);
       setRiskList(DEFAULT_RISKS);
     }
@@ -417,10 +415,10 @@ export default function RiskAssessmentPage() {
               <a href="#sec-2-3" className="block pl-4 pr-2 py-1 text-slate-500 hover:text-emerald-600 border-l border-slate-100 ml-2">2.3 기존 보호대책 분석</a>
               <a href="#sec-2-4" className="block pl-4 pr-2 py-1 text-slate-500 hover:text-emerald-600 border-l border-slate-100 ml-2">2.4 위험도 평가</a>
             </nav>
-            <div className="mt-4 p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[10px] text-slate-500 space-y-1">
-              <p className="font-semibold text-slate-700">💡 팁</p>
-              <p>파란색 테두리 상자는 <strong className="text-blue-600">직접 클릭하여 수정</strong>할 수 있습니다.</p>
-              <p>표 하단의 ⊕ 단추로 새 자산과 위협을 등록하세요.</p>
+            <div className="mt-4 p-2.5 rounded-lg bg-slate-100 border border-slate-300 text-[10px] text-slate-700 space-y-1">
+              <p className="font-semibold text-slate-800">💡 팁</p>
+              <p className="text-slate-600">파란색 테두리 상자는 <strong className="text-blue-600">직접 클릭하여 수정</strong>할 수 있습니다.</p>
+              <p className="text-slate-600">표 하단의 ⊕ 단추로 새 자산과 위협을 등록하세요.</p>
             </div>
           </div>
         </aside>
@@ -469,7 +467,7 @@ export default function RiskAssessmentPage() {
               </h1>
               <div className="mt-6 flex items-center justify-center gap-2">
                 <span className="h-px w-10 bg-slate-300"></span>
-                <p className="text-slate-500 text-xs tracking-widest uppercase">DA GROUND CO., LTD.</p>
+                <p className="text-slate-500 text-xs tracking-widest uppercase">{globalData.company || '정보보안 위험평가 보고서'}</p>
                 <span className="h-px w-10 bg-slate-300"></span>
               </div>
             </div>
