@@ -69,7 +69,7 @@ export default function UnifiedReportPage() {
   const [editorState, setEditorState] = useState<ReportEditorState>(defaultEditorState);
   const [previewContent, setPreviewContent] = useState<string>('');
   const [generating, setGenerating] = useState(false);
-  const [reportRef, setReportRef] = useRef<HTMLDivElement>(null);
+  const reportRef = useRef<HTMLDivElement>(null);
   const [session, setSession] = useState<null | any>(null);
 
   useEffect(() => {
@@ -241,40 +241,45 @@ export default function UnifiedReportPage() {
   };
 
   if (loading) {
-    return <div className="flex h-screen items-center justify-center">
-      <div className="text-center">
-        <div className="w-12 h-12 rounded-full bg-brand-accent/20 text-brand-accent flex items-center justify-center mb-4">
-          <span className="text-2xl">🔄</span>
-        </div>
-        <p className="text-text-secondary">로딩 중...</p>
-      </div>
-    </div>;
-  }
-
-  if (!session?.user?.id) {
-    return <div className="flex h-screen items-center justify-center">
-      <div className="text-center">
-        <p className="text-text-secondary">인증이 필요합니다. 로그인해주세요.</p>
-        <Link href="/auth/login" className="mt-4 inline-block text-brand-accent hover:underline">
-          로그인하기
-        </Link>
-      </div>
-    </div>;
-  }
-
-  return (
-    <div className="flex flex-col lg:flex-row min-h-screen bg-slate-50">
-      {/* [좌측] 실시간 데이터 에디터 */}
-      <aside className="w-full lg:w-[400px] bg-white text-slate-800 p-6 lg:fixed lg:h-screen lg:overflow-y-auto border-r border-slate-200 z-10">
-        <div className="flex items-center gap-3 mb-6">
-          <svg className="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2-2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-          </svg>
-          <div>
-            <h2 className="font-bold text-lg text-brand-primary leading-tight">통합 보고서 에디터</h2>
-            <p className="text-xs text-slate-500">값을 바꾸면 실시간으로 우측에 반영됩니다.</p>
+     return (
+       <div className="flex h-screen items-center justify-center">
+         <div className="text-center">
+           <div className="w-12 h-12 rounded-full bg-brand-accent/20 text-brand-accent flex items-center justify-center mb-4">
+             <span className="text-2xl">🔄</span>
+           </div>
+           <p className="text-text-secondary">로딩 중...</p>
           </div>
         </div>
+      );
+    }
+
+
+   if (!session?.user?.id) {
+     return (
+       <div className="flex h-screen items-center justify-center">
+         <div className="text-center">
+           <p className="text-text-secondary">인증이 필요합니다. 로그인해주세요.</p>
+           <Link href="/auth/login" className="mt-4 inline-block text-brand-accent hover:underline">
+             로그인하기
+           </Link>
+         </div>
+        </div>
+      );
+    }
+
+     return (
+       <div className="flex flex-col lg:flex-row min-h-screen bg-slate-50">
+         {/* [좌측] 실시간 데이터 에디터 */}
+         <aside className="w-full lg:w-[400px] bg-white text-slate-800 p-6 lg:fixed lg:h-screen lg:overflow-y-auto border-r border-slate-200 z-10">
+           <div className="flex items-center gap-3 mb-6">
+             <svg className="w-8 h-8 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2-2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+             </svg>
+             <div>
+               <h2 className="font-bold text-lg text-brand-primary leading-tight">통합 보고서 에디터</h2>
+               <p className="text-xs text-slate-500">값을 바꾸면 실시간으로 우측에 반영됩니다.</p>
+             </div>
+           </div>
 
         <div className="space-y-6">
           {/* 기본 정보 변경 */}
@@ -475,6 +480,7 @@ export default function UnifiedReportPage() {
           </div>
           
           <p className="text-[10px] text-slate-500 text-center mt-8">Server Auditing Tool v2.5 • Developed for DevOps & InfoSec</p>
+          </div>
         </aside>
 
         {/* [우측] 리얼타임 보고서 출력 영역 (A4 타겟팅) */}
@@ -489,6 +495,5 @@ export default function UnifiedReportPage() {
           </div>
         </main>
       </div>
-    </div>
   );
 }

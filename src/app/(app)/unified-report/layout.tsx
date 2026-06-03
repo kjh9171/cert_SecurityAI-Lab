@@ -1,5 +1,5 @@
-import './globals.css';
 import type { Metadata } from 'next';
+import '../../globals.css';
 
 export const metadata: Metadata = {
   title: '통합 보고서 에디터 - CERT SecuAudit 2.0',
@@ -23,7 +23,7 @@ export default function UnifiedReportLayout({
   return (
     <>
       {children}
-      <style jsx>{`
+      <style>{`
         /* 전역 스타일 오버라이드 */
         html, body {
           height: 100%;

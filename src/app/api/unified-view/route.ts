@@ -53,15 +53,7 @@ export async function GET(req: Request) {
         id: scanId,
         userId: session.user.id,
       },
-      include: {
-        asset: {
-          select: {
-            name: true,
-            type: true,
-            address: true,
-          },
-        },
-      },
+
     });
 
     if (!scan) {
