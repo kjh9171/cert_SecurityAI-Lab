@@ -268,6 +268,12 @@ export default function Reports() {
         low: summary?.low || 0,
       },
       actionItems,
+      complianceRate: summary?.complianceRate,
+      totalItems: summary?.totalItems,
+      passedItems: summary?.passedItems,
+      failedItems: summary?.failedItems,
+      naItems: summary?.naItems || 0,
+      assessmentDate: selected?.createdAt ? new Date(selected.createdAt).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }) : new Date().toLocaleDateString('ko-KR'),
     });
 
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
