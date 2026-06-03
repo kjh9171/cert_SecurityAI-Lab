@@ -161,17 +161,20 @@ export default function RiskAssessmentPage() {
   }, []);
 
   const loadUserProfile = async () => {
+    // ── 1. Load user profile (name, company) ──
     try {
-      const res = await fetch('/api/user/profile');
+      const res = await fetch('/api/users/me');
       if (res.ok) {
         const data = await res.json();
         setGlobalData(prev => ({
           ...prev,
-          manager: data.name || prev.manager,
+          manager: data.user?.name || prev.manager,
+          company: data.user?.company || prev.company,
         }));
       }
     } catch { /* ignore */ }
-    // Try loading assets from API
+
+    // ── 2. Load assets from API ──
     try {
       const res = await fetch('/api/assets');
       if (res.ok) {
@@ -185,7 +188,43 @@ export default function RiskAssessmentPage() {
             i: 2,
             a: 2,
           }));
-          if (mapped.length > 0) setAssetList(mapped);
+          setAssetList(mapped);
+        }
+      }
+    } catch { /* ignore */ }
+
+    // ── 3. Load diagnostic data to inform CIA scoring ──
+    try {
+      const diagRes = await fetch('/api/diagnostics');
+      if (diagRes.ok) {
+        const diagData = await diagRes.json();
+        const diagnostics = diagData.diagnostics || [];
+        if (diagnostics.length > 0 && assetList.length > 0) {
+          // For each diagnostic, check if its asset matches and update CIA
+          // based on vulnerability severity distribution
+          const assetCiaUpdates: Record<string, { c: number; i: number; a: number }> = {};
+          for (const d of diagnostics) {
+            if (!d.asset?.name) continue;
+            const matchAsset = assetList.find(
+              a => a.name === d.asset.name
+            );
+            if (matchAsset) {
+              // Higher vuln count → higher CIA scores
+              const totalVulns = (d.critical || 0) + (d.high || 0) + (d.medium || 0) + (d.low || 0);
+              if (totalVulns > 0) {
+                assetCiaUpdates[matchAsset.id] = {
+                  c: Math.min(3, 1 + (d.critical || 0) + (d.high || 0) > 0 ? 1 : 0),
+                  i: Math.min(3, 1 + (d.medium || 0) > 0 ? 1 : 0),
+                  a: Math.min(3, 1 + (d.low || 0) > 0 ? 1 : 0),
+                };
+              }
+            }
+          }
+          if (Object.keys(assetCiaUpdates).length > 0) {
+            setAssetList(prev => prev.map(a =>
+              assetCiaUpdates[a.id] ? { ...a, ...assetCiaUpdates[a.id] } : a
+            ));
+          }
         }
       }
     } catch { /* ignore */ }

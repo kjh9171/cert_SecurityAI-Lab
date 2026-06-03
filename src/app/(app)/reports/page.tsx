@@ -188,8 +188,8 @@ export default function ReportsPage() {
   }, []);
 
   const loadScanData = async () => {
+    // ── 1. Load user profile (name, company) ──
     try {
-      // Load user profile
       const profileRes = await fetch('/api/users/me');
       if (profileRes.ok) {
         const profile = await profileRes.json();
@@ -197,12 +197,98 @@ export default function ReportsPage() {
           ...prev,
           officer: profile.user?.name || prev.officer,
           manager: profile.user?.name || prev.manager,
+          company: profile.user?.company || prev.company,
         }));
       }
     } catch { /* ignore */ }
 
+    // ── 2. Load registered assets as target servers ──
     try {
-      // Load latest scan data
+      const assetsRes = await fetch('/api/assets');
+      if (assetsRes.ok) {
+        const assetsData = await assetsRes.json();
+        const assets = assetsData.assets || [];
+        if (assets.length > 0) {
+          const targets: TargetServer[] = assets.map((a: any) => ({
+            name: a.name,
+            hostname: a.name,
+            ip: a.address || (a.ipAddresses?.length ? a.ipAddresses.join(', ') : ''),
+            os: a.os || '',
+            note: a.description || a.location || '',
+          }));
+          setData(prev => ({ ...prev, targets }));
+        }
+      }
+    } catch { /* ignore */ }
+
+    // ── 3. Load diagnostic data for check items & stats ──
+    try {
+      const diagRes = await fetch('/api/diagnostics');
+      if (diagRes.ok) {
+        const diagData = await diagRes.json();
+        const diags = diagData.diagnostics || [];
+        if (diags.length > 0) {
+          const latest = diags[0];
+          // Load detailed diagnostic to get evaluation/check results
+          const detailRes = await fetch(`/api/diagnostics?id=${latest.id}`);
+          if (detailRes.ok) {
+            const detail = await detailRes.json();
+            const diagnostic = detail.diagnostic;
+            const unifiedReport = detail.unifiedReport;
+
+            if (unifiedReport?.checkResults?.length > 0) {
+              const items: CheckItem[] = unifiedReport.checkResults.map((cr: any, i: number) => ({
+                id: cr.code || `${i + 1}`,
+                category: cr.category || '기타',
+                title: cr.checkName || cr.title || `점검 항목 ${i + 1}`,
+                importance: cr.severity === 'CRITICAL' || cr.severity === 'HIGH' ? '상' : cr.severity === 'MEDIUM' ? '중' : '하',
+                score: cr.score || 0,
+                status: cr.result === 'PASS' ? '양호' : '취약',
+                code: cr.code || '',
+              }));
+              if (items.length > 0) setData(prev => ({ ...prev, checkItems: items }));
+            }
+
+            if (unifiedReport?.severityCounts) {
+              const sc = unifiedReport.severityCounts;
+              const stats: StatRow[] = [
+                { importance: '상', total: (sc.critical || 0) + (sc.high || 0), ok: 0, nok: (sc.critical || 0) + (sc.high || 0) },
+                { importance: '중', total: sc.medium || 0, ok: 0, nok: sc.medium || 0 },
+                { importance: '하', total: sc.low || 0, ok: 0, nok: sc.low || 0 },
+              ];
+              setData(prev => ({ ...prev, stats }));
+            }
+
+            // Map diagnostic vulnerabilities to remediations
+            const vulns = diagnostic?.vulnerabilities || [];
+            if (Array.isArray(vulns) && vulns.length > 0) {
+              const rems: Remediation[] = vulns.map((v: any, i: number) => ({
+                id: `${i + 1}`,
+                importance: v.severity === 'critical' || v.severity === 'high' ? '상' : v.severity === 'medium' ? '중' : '하',
+                category: v.category || '기타',
+                title: v.title || v.name || `취약점 항목 ${i + 1}`,
+                desc: v.description || v.desc || '',
+                impact: v.impact || '',
+                evidenceLog: v.evidenceLog || '',
+                recommendation: v.recommendation || v.remediation || '',
+              }));
+              if (rems.length > 0) setData(prev => ({ ...prev, remediations: rems }));
+            }
+
+            // Set hostname / IP from asset info
+            if (diagnostic?.asset?.name && diagnostic?.hostname) {
+              setData(prev => ({
+                ...prev,
+                title: `${diagnostic.asset.name} 보안점검 결과 보고서`,
+              }));
+            }
+          }
+        }
+      }
+    } catch { /* ignore */ }
+
+    // ── 4. Fallback: try loading scan upload data ──
+    try {
       const scanRes = await fetch('/api/scan');
       if (scanRes.ok) {
         const scanData = await scanRes.json();
@@ -231,7 +317,6 @@ export default function ReportsPage() {
             if (items.length > 0) setData(prev => ({ ...prev, checkItems: items }));
           }
 
-          // Set title from scan asset
           if (latest.originalName) {
             setData(prev => ({ ...prev, title: `${latest.originalName} 보안점검 결과 보고서` }));
           }
@@ -484,6 +569,48 @@ export default function ReportsPage() {
                   </div>
                 </details>
               ))}
+            </section>
+
+            {/* ── 5. Company Info ── */}
+            <section>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">5. 회사 정보</h3>
+              <div className="space-y-2.5">
+                <div>
+                  <label className="block text-xs mb-0.5 text-slate-300">회사명</label>
+                  <input type="text" value={data.company}
+                    onChange={e => updateData('company', e.target.value)}
+                    className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                </div>
+                <div>
+                  <label className="block text-xs mb-0.5 text-slate-300">부서</label>
+                  <input type="text" value={data.department}
+                    onChange={e => updateData('department', e.target.value)}
+                    className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs mb-0.5 text-slate-300">발행일자</label>
+                    <input type="date" value={data.issueDate}
+                      onChange={e => updateData('issueDate', e.target.value)}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                  </div>
+                  <div>
+                    <label className="block text-xs mb-0.5 text-slate-300">분류</label>
+                    <input type="text" value={data.classification}
+                      onChange={e => updateData('classification', e.target.value)}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* ── 6. Opinion ── */}
+            <section>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">6. 총평 및 권고사항</h3>
+              <textarea value={data.opinion}
+                onChange={e => updateData('opinion', e.target.value)}
+                rows={6}
+                className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500 resize-y" />
             </section>
 
             {/* ── Print Button ── */}
