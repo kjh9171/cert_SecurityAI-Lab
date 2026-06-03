@@ -1,982 +1,926 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
-import { Card } from '@/app/(app)/ui/Card';
-import { Button } from '@/app/(app)/ui/Button';
-import { Badge } from '@/app/(app)/ui/Badge';
-import Link from 'next/link';
-import { generateReportHtml } from './reportHtmlTemplate';
 
-interface Report {
-  id: string;
-  title: string;
-  type: string;
-  content: string;
-  status: string;
-  version: string;
-  createdAt: string;
-  asset: { name: string; type: string; address: string } | null;
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { useSession } from 'next-auth/react';
+
+// ── Types ──────────────────────────────────────────────────────
+interface TargetServer {
+  name: string;
+  hostname: string;
+  ip: string;
+  os: string;
+  note: string;
 }
 
-interface RemediationItem {
-  priority: string;
-  severity: string;
+interface StatRow {
+  importance: string;
+  total: number;
+  ok: number;
+  nok: number;
+}
+
+interface DiskUsage {
+  mount: string;
+  usage: number;
+}
+
+interface CheckItem {
+  id: string;
+  category: string;
+  title: string;
+  importance: string;
+  score: number;
+  status: string;
+  code?: string;
+}
+
+interface Remediation {
+  id: string;
+  importance: string;
+  category: string;
   title: string;
   desc: string;
+  impact: string;
   evidenceLog: string;
   recommendation: string;
-  impact: string;
-  checkItemCode: string;
-  checkItemName: string;
-  description: string;
-  remediation: string;
 }
 
-const TYPE_LABELS: Record<string, string> = {
-  summary: '요약',
-  detailed: '상세',
-  gap: '갭분석',
-  compliance: '컴플라이언스',
-};
-
-const REMEDIATION_ITEMS: RemediationItem[] = [
-  {
-    priority: '1',
-    severity: 'critical',
-    title: 'root 계정 SSH 직접 로그인 허용',
-    desc: '/etc/ssh/sshd_config에서 PermitRootLogin no 설정 필요',
-    evidenceLog: `[2026-05-20 14:23:01] sshd[12345]: Accepted publickey for root from 192.168.1.100 port 52341
-[2026-05-20 14:23:01] sshd[12345]: pam_unix(sshd:session): session opened for user root
-[2026-05-19 09:15:33] sshd[11234]: Accepted password for root from 10.0.0.55 port 48291
-[진단점] root 계정의 직접 SSH 로그인 12건 확인 (최근 30일)
-[위험도] 무단 접근 시 전체 시스템 제어 가능`,
-    recommendation: `1. /etc/ssh/sshd_config 파일 수정
-    PermitRootLogin no
-    PasswordAuthentication no
-    2. SSH 서비스 재시작: systemctl restart sshd
-    3. 일반 계정으로 sudo 권한 부여
-    4. 변경 후 접속 테스트 필수`,
-    impact: '치명적 - 공격자가 root 계정 무차별 대입 시 전체 시스템 제어 가능',
-    checkItemCode: 'SRV-001',
-    checkItemName: 'root 계정 원격접속 제한',
-    description: 'root 계정으로 SSH 원격접속이 허용되어 있어 무차별 대입 공격에 취약함',
-    remediation: '/etc/ssh/sshd_config에서 PermitRootLogin 값을 no로 변경하고 sshd 서비스 재시작',
-  },
-  {
-    priority: '2',
-    severity: 'critical',
-    title: '방화벽 미설정 (모든 포트 개방)',
-    desc: 'iptables 또는 firewalld를 통한 필수 포트만 개방 설정',
-    evidenceLog: `[2026-05-20 10:00:00] nmap scan result:
-PORT      STATE  SERVICE
-22/tcp    open   ssh
-23/tcp    open   telnet    <-- 불필요
-80/tcp    open   http
-443/tcp   open   https
-3306/tcp  open   mysql     <-- 외부 개방 위험
-3389/tcp  open   rdp       <-- 외부 개방 위험
-5432/tcp  open   postgresql <-- 외부 개방 위험
-8080/tcp  open   http-proxy
-[진단점] 9개 포트 개방 중 4개 불필요/위험 포트 확인
-[위험도] 데이터베이스 직접 접근 가능, 원격 제어 노출`,
-    recommendation: `1. firewalld 설치 및 활성화: yum install firewalld && systemctl enable firewalld
-    2. 필수 포트만 허용:
-       firewall-cmd --permanent --add-service=ssh
-       firewall-cmd --permanent --add-service=http
-       firewall-cmd --permanent --add-service=https
-    3. 기본 정책 차단: firewall-cmd --set-default-zone=drop
-    4. 방화벽 재시작: firewall-cmd --reload
-    5. nmap으로 개방 포트 재확인`,
-    impact: '치명적 - 외부에서 DB 직접 접근, 원격 제어 등 다양한 공격 경로 노출',
-    checkItemCode: 'NET-001',
-    checkItemName: '네트워크 접근통제 정책 존재 여부',
-    description: 'ANY-ANY 허용 정책이 존재하여 내부망 불법 접근 위험',
-    remediation: 'ANY-ANY 정책 제거 및 최소권한 원칙에 따른 정책 재수립',
-  },
-  {
-    priority: '3',
-    severity: 'high',
-    title: '패스워드 정책 미적용',
-    desc: '/etc/login.defs에서 PASS_MAX_DAYS, PASS_MIN_LEN 설정',
-    evidenceLog: `[2026-05-20 11:30:00] /etc/login.defs 확인:
-PASS_MAX_DAYS   99999   <-- 영구 사용
-PASS_MIN_DAYS   0
-PASS_MIN_LEN    5       <-- 5자 미만 허용
-PASS_WARN_AGE   7
-
-[2026-05-20 11:30:05] /etc/pam.d/system-auth 확인:
-pam_pwquality.so 설정 없음 <-- 복잡성 검사 미구현
-
-[진단점] 패스워드 최대 사용기한 99,999일 (사실상 영구)
-패스워드 최소 길이 5자 (권장 8자 이상)
-복잡성 검사 미구현
-[위험도] 약한 패스워드 무제한 사용 가능`,
-    recommendation: `1. /etc/login.defs 수정:
-    PASS_MAX_DAYS   90
-    PASS_MIN_DAYS   7
-    PASS_MIN_LEN    8
-    PASS_WARN_AGE   14
-    2. /etc/pam.d/system-auth 수정:
-    password requisite pam_pwquality.so minlen=8 dcredit=-1 ucredit=-1 lcredit=-1 ocredit=-1
-    3. 기존 사용자 패스워드 강제 변경: chage -d 0 <username>`,
-    impact: '높음 - 약한 패스워드로 무차별 대입 공격에 취약',
-    checkItemCode: 'SRV-002',
-    checkItemName: '패스워드 복잡도 설정',
-    description: '패스워드 최소 길이가 4자로 설정되어 추측 위험',
-    remediation: '/etc/pam.d/system-auth에서 minlen=8, ucredit=-1, lcredit=-1, dcredit=-1, ocredit=-1 설정',
-  },
-  {
-    priority: '4',
-    severity: 'high',
-    title: '불필요한 서비스 실행 중',
-    desc: 'systemctl disable로 불필요 서비스 비활성화',
-    evidenceLog: `[2026-05-20 12:00:00] 실행 중 서비스 목록:
-● telnet.socket    active (불필요 - 암호화되지 않은 원격접속)
-● cups.service     active (불필요 - 프린터 서비스)
-● avahi-daemon     active (불필요 - mDNS/DNS-SD)
-● rpcbind.service  active (불필요 - NFS 관련)
-● vsftpd.service   active (위험 - 암호화되지 않은 파일전송)
-
-[진단점] 5개 불필요/위험 서비스 활성화 확인
-[위험도] 각 서비스별 취약점 공격 표면 확대`,
-    recommendation: `1. 불필요 서비스 중지 및 비활성화:
-    systemctl stop telnet.socket && systemctl disable telnet.socket
-    systemctl stop cups.service && systemctl disable cups.service
-    systemctl stop avahi-daemon && systemctl disable avahi-daemon
-    systemctl stop rpcbind && systemctl disable rpcbind
-    systemctl stop vsftpd && systemctl disable vsftpd
-    2. 대체 수단 검토 (SFTP, SCP 등)
-    3. 필요 서비스만 남기고 재확인: systemctl list-unit-files --state=enabled`,
-    impact: '높음 - 불필요 서비스별 취약점 공격 가능',
-    checkItemCode: 'SRV-008',
-    checkItemName: '불필요한 서비스 제거',
-    description: 'telnet, rsh, rlogin 서비스가 활성화되어 있음',
-    remediation: '불필요한 서비스 중지 및 비활성화: systemctl stop [service] && systemctl disable [service]',
-  },
-  {
-    priority: '5',
-    severity: 'medium',
-    title: '로그 회전 설정 미비',
-    desc: 'logrotate 설정으로 로그 용량 관리',
-    evidenceLog: `[2026-05-20 13:00:00] /var/log 디스크 사용량:
-/var/log/messages    2.3GB  <-- 과대
-/var/log/secure      1.8GB  <-- 과대
-/var/log/syslog      4.1GB  <-- 매우 과대
-/var/log/audit/      8.7GB  <-- 심각
-
-[2026-05-20 13:00:05] logrotate 설정 확인:
-/etc/logrotate.d/syslog 없음
-/etc/logrotate.conf: weekly, rotate 4 (4주만 보관)
-
-[진단점] 로그 파일 용량 과다 (총 16.9GB)
-logrotate 설정 미비로 로그 무제한 증가
-법정 보관 기간(6개월) 미준수`,
-    recommendation: `1. /etc/logrotate.d/custom-servers 생성:
-/var/log/messages
-/var/log/secure
-/var/log/syslog
-{
-    daily
-    rotate 180
-    compress
-    delaycompress
-    missingok
-    notifempty
-    create 0640 root adm
-    size 100M
+interface ReportState {
+  title: string;
+  startDate: string;
+  endDate: string;
+  officer: string;
+  manager: string;
+  director: string;
+  stats: StatRow[];
+  diskUsage: DiskUsage[];
+  targets: TargetServer[];
+  // Network traffic
+  netInterfaces: { name: string; rx: string; tx: string }[];
+  // Checklists
+  checkItems: CheckItem[];
+  remediations: Remediation[];
+  // Section content
+  purpose: string;
+  methodDescription: string;
+  summaryText: string;
+  opinion: string;
+  // Global info
+  company: string;
+  department: string;
+  issueDate: string;
+  classification: string;
 }
-2. 즉시 적용: logrotate -f /etc/logrotate.d/custom-servers
-3. 감사로그 별도 설정: /etc/logrotate.d/audit`,
-    impact: '보통 - 디스크 부족으로 서비스 장애, 로그 유실 가능',
-    checkItemCode: 'SRV-013',
-    checkItemName: '시스템 로그 설정',
-    description: '시스템 로그 설정이 적절하지 않아 로그 관리 미흡',
-    remediation: '적절한 logrotate 설정으로 로그 용량 관리 및 정기적 로그 회전',
+
+// ── Default Data ───────────────────────────────────────────────
+const DEFAULT_TARGETS: TargetServer[] = [
+  { name: 'WAS1', hostname: 'Prd-api001', ip: '10.1.1.11 / 121.254.219.103', os: 'Ubuntu 16.04', note: 'API 서비스용' },
+  { name: 'WAS2', hostname: 'prd-web-002', ip: '10.1.1.12 / 121.254.219.9', os: 'CentOS 7.4 (3.10.0)', note: '사용자 자산' },
+  { name: 'DB1', hostname: 'prd-db001', ip: '10.1.1.13', os: 'CentOS 7.4', note: '기본 데이터베이스' },
+  { name: 'DB2', hostname: 'prd-db002', ip: '10.1.1.14', os: 'CentOS 7.4', note: '이중화 데이터베이스' },
+];
+
+const DEFAULT_CHECK_ITEMS: CheckItem[] = [
+  { id: '1.3', category: '계정 관리', title: '불필요 계정 존재여부 (Default 계정)', importance: '하', score: 1, status: '취약', code: 'SRV-001' },
+  { id: '1.7', category: '계정 관리', title: 'shadow 파일 권한 설정', importance: '하', score: 1, status: '취약', code: 'SRV-002' },
+  { id: '1.8', category: '계정 관리', title: '패스워드 최소 길이 제한 설정', importance: '상', score: 3, status: '취약', code: 'SRV-003' },
+  { id: '1.9', category: '계정 관리', title: '패스워드 최대 사용 기간 설정', importance: '중', score: 2, status: '취약', code: 'SRV-004' },
+  { id: '2.1', category: '접근 제어', title: '일반 사용자의 su 명령 제한', importance: '중', score: 2, status: '취약', code: 'ACS-001' },
+  { id: '2.3', category: '접근 제어', title: 'root 계정 ftp 접속 제한', importance: '중', score: 2, status: '취약', code: 'ACS-002' },
+  { id: '2.5', category: '접근 제어', title: '세션 타임 아웃 설정 여부', importance: '중', score: 2, status: '취약', code: 'ACS-003' },
+  { id: '3.3', category: '시스템 보안', title: 'UMASK 설정 상태 검증', importance: '중', score: 2, status: '취약', code: 'SYS-001' },
+  { id: '3.5', category: '시스템 보안', title: 'SSH Root 접속 제한 설정', importance: '상', score: 3, status: '취약', code: 'SYS-002' },
+  { id: '4.2', category: '로그 관리', title: '시스템 로그 설정 감사', importance: '중', score: 2, status: '취약', code: 'LOG-001' },
+  { id: '1.1', category: '계정 관리', title: 'root 계정 원격 접속 제한', importance: '상', score: 3, status: '양호', code: 'SRV-005' },
+  { id: '1.2', category: '계정 관리', title: '계정 잠금 임계값 설정', importance: '중', score: 2, status: '양호', code: 'SRV-006' },
+  { id: '2.2', category: '접근 제어', title: 'hosts.deny 및 hosts.allow 설정', importance: '중', score: 2, status: '양호', code: 'ACS-005' },
+  { id: '3.1', category: '시스템 보안', title: '패치 관리 정책 존재 여부', importance: '상', score: 3, status: '양호', code: 'SYS-010' },
+  { id: '3.2', category: '시스템 보안', title: 'Sendmail 버전 확인', importance: '중', score: 2, status: '양호', code: 'SYS-011' },
+  { id: '4.1', category: '로그 관리', title: 'syslog 로그 설정 적절성', importance: '하', score: 1, status: '양호', code: 'LOG-005' },
+];
+
+const DEFAULT_REMEDIATIONS: Remediation[] = [
+  {
+    id: '1', importance: '상', category: '계정 관리',
+    title: '패스워드 최소 길이 제한 설정',
+    desc: '/etc/pam.d/common-password 또는 /etc/security/pwquality.conf에서 패스워드 최소 길이가 8자 미만으로 설정되어 있어 무차별 대입 공격에 취약합니다.',
+    impact: '높음 - 무차별 대입 공격을 통한 계정 탈취 위험 증가',
+    evidenceLog: 'pam_pwquality.so minlen=4 (현재 4자)\n권장: minlen=8',
+    recommendation: '1. /etc/pam.d/common-password 수정\n2. pam_pwquality.so minlen=8 설정\n3. /etc/login.defs PASS_MIN_LEN 8 설정\n4. 기존 사용자 패스워드 변경 유도',
+  },
+  {
+    id: '2', importance: '상', category: '시스템 보안',
+    title: 'SSH Root 접속 제한 설정',
+    desc: '/etc/ssh/sshd_config에서 PermitRootLogin이 yes로 설정되어 있어 root 계정으로 직접 원격 접속이 가능합니다.',
+    impact: '높음 - root 계정 무차별 대입 공격 성공 시 전체 시스템 장악 가능',
+    evidenceLog: 'PermitRootLogin yes (현재 설정)\n권장: PermitRootLogin no',
+    recommendation: '1. /etc/ssh/sshd_config 편집\n2. PermitRootLogin no 설정\n3. sshd 서비스 재시작\n4. sudo 권한을 가진 일반 계정 사용 유도',
+  },
+  {
+    id: '3', importance: '중', category: '접근 제어',
+    title: '일반 사용자의 su 명령 제한',
+    desc: '일반 사용자에게 su 명령어 실행이 허용되어 있어 권한 상승 및 비인가 root 접근 가능성이 있습니다.',
+    impact: '보통 - 권한 상승을 통한 중요 정보 접근 위험',
+    evidenceLog: 'wheel 그룹 미적용\n/etc/pam.d/su: pam_wheel.so 설정 없음',
+    recommendation: '1. wheel 그룹 생성\n2. /etc/pam.d/su에 pam_wheel.so 설정 추가\n3. su 권한이 필요한 사용자만 wheel 그룹에 추가',
   },
 ];
 
-export default function Reports() {
-  const [reports, setReports] = useState<Report[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [selected, setSelected] = useState<Report | null>(null);
-  const [selectedRemediation, setSelectedRemediation] = useState<RemediationItem | null>(null);
-  const reportRef = useRef<HTMLDivElement>(null);
+const DEFAULT_STATE: ReportState = {
+  title: '서버(UNIX) 보안점검 결과 보고서',
+  startDate: '2019-10-15',
+  endDate: '2019-10-19',
+  officer: '김담당',
+  manager: '이관리',
+  director: '박책임',
+  stats: [
+    { importance: '상', total: 12, ok: 10, nok: 1 },
+    { importance: '중', total: 11, ok: 8, nok: 3 },
+    { importance: '하', total: 7, ok: 6, nok: 1 },
+  ],
+  diskUsage: [
+    { mount: '/ (Root)', usage: 14 },
+    { mount: '/home', usage: 1 },
+    { mount: '/boot', usage: 29 },
+  ],
+  targets: DEFAULT_TARGETS,
+  netInterfaces: [
+    { name: 'enp0s31f6', rx: '37.5 GiB', tx: '37.5 GiB' },
+    { name: 'docker0', rx: '3.9 GiB', tx: '3.6 GiB' },
+  ],
+  checkItems: DEFAULT_CHECK_ITEMS,
+  remediations: DEFAULT_REMEDIATIONS,
+  purpose: '본 보고서는 IDC 내 운영 중인 주요 시스템 서버들을 대상으로 내부 보안 가이드라인 및 주요 정보통신 기반시설 취약점 분석·평가 가이드를 적용하여 보안점검을 수행하였습니다. 이를 통해 발견된 취약점들의 기술적인 원인을 규명하고, 대책 수립을 유도함으로써 서비스의 연속성 및 신뢰성을 향상시키는 것을 목표로 합니다.',
+  methodDescription: '보안 취약점 진단 도구 및 자체 개발 기술 진단 스크립트를 원격 또는 대상 서버 내 로컬로 실행하여 출력된 설정 파일, 서비스 포트, 파일 권한 등의 상태 정보 로그를 기초 원본 데이터로 수집하였습니다.',
+  summaryText: 'IDC 서버 주요 시스템 4대에 대한 보안점검 결과, 전체 점검항목 중 위험도에 따른 취약점이 발견되었습니다. 각 서버별로 유사한 취약점 유형이 나타나고 있어 통합 조치 권고 가이드 수립을 권고합니다.',
+  opinion: '전체적으로 기본 계정 및 패스워드 정책과 SSH 보안 설정에서 취약점이 집중 발견되었습니다. 특히 root 계정 직접 접속 허용 및 패스워드 최소 길이 미준수는 보안 사고로 이어질 수 있는 핵심 위험 요소입니다. 상위 위험도 항목에 대해 1차적인 긴급 조치를 진행하고, 중위험 항목은 단계별 개선 계획을 수립하여 이행하시기 바랍니다.',
+  company: '정보보호본부 보안진단팀',
+  department: '정보보호 관리체계(ISMS) 전담 조직',
+  issueDate: '2019.10.20',
+  classification: '내부 대외비 (Confidential)',
+};
 
-  useEffect(() => { loadReports(); }, []);
+const LS_KEY = 'daground_diagnosis_report';
 
-  const loadReports = async () => {
-    setLoading(true);
+// ── Component ──────────────────────────────────────────────────
+export default function ReportsPage() {
+  const { data: session } = useSession();
+  const printRef = useRef<HTMLDivElement>(null);
+
+  const [data, setData] = useState<ReportState>(DEFAULT_STATE);
+  const [filterImportance, setFilterImportance] = useState<string>('all');
+  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [loaded, setLoaded] = useState(false);
+
+  // ── Load from localStorage / API ───────────────────────────
+  useEffect(() => {
+    const saved = localStorage.getItem(LS_KEY);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        setData(prev => ({ ...prev, ...parsed }));
+        setLoaded(true);
+        return;
+      } catch { /* fall through */ }
+    }
+    loadScanData();
+    setLoaded(true);
+  }, []);
+
+  const loadScanData = async () => {
     try {
-      const res = await fetch('/api/reports');
-      if (res.ok) {
-        const data = await res.json();
-        setReports(data.reports || []);
+      // Load user profile
+      const profileRes = await fetch('/api/users/me');
+      if (profileRes.ok) {
+        const profile = await profileRes.json();
+        setData(prev => ({
+          ...prev,
+          officer: profile.user?.name || prev.officer,
+          manager: profile.user?.name || prev.manager,
+        }));
       }
     } catch { /* ignore */ }
-    setLoading(false);
+
+    try {
+      // Load latest scan data
+      const scanRes = await fetch('/api/scan');
+      if (scanRes.ok) {
+        const scanData = await scanRes.json();
+        const scans = scanData.scans || [];
+        if (scans.length > 0) {
+          const latest = scans[0];
+          const stats: StatRow[] = [
+            { importance: '상', total: (latest.critical || 0) + (latest.high || 0), ok: 0, nok: (latest.critical || 0) + (latest.high || 0) },
+            { importance: '중', total: latest.medium || 0, ok: 0, nok: latest.medium || 0 },
+            { importance: '하', total: latest.low || 0, ok: 0, nok: latest.low || 0 },
+          ];
+          setData(prev => ({ ...prev, stats }));
+
+          // Map findings to check items
+          const findings = latest.findings || [];
+          if (findings.length > 0) {
+            const items: CheckItem[] = findings.map((f: any, i: number) => ({
+              id: `${i + 1}`,
+              category: f.category || '기타',
+              title: f.title || f.name || `취약점 항목 ${i + 1}`,
+              importance: f.severity === 'critical' ? '상' : f.severity === 'high' ? '상' : f.severity === 'medium' ? '중' : '하',
+              score: f.severity === 'critical' ? 3 : f.severity === 'high' ? 3 : f.severity === 'medium' ? 2 : 1,
+              status: f.status === 'PASS' ? '양호' : '취약',
+              code: f.code || f.checkItemCode || '',
+            }));
+            if (items.length > 0) setData(prev => ({ ...prev, checkItems: items }));
+          }
+
+          // Set title from scan asset
+          if (latest.originalName) {
+            setData(prev => ({ ...prev, title: `${latest.originalName} 보안점검 결과 보고서` }));
+          }
+        }
+      }
+    } catch { /* ignore */ }
+  };
+
+  // ── Persistence ────────────────────────────────────────────
+  const saveState = useCallback(() => {
+    localStorage.setItem(LS_KEY, JSON.stringify(data));
+  }, [data]);
+
+  useEffect(() => {
+    if (loaded) saveState();
+  }, [data, loaded, saveState]);
+
+  // ── Derived Values ─────────────────────────────────────────
+  const allFiltered = data.checkItems.filter(item => {
+    if (filterImportance !== 'all' && item.importance !== filterImportance) return false;
+    if (filterStatus !== 'all' && item.status !== filterStatus) return false;
+    return true;
+  });
+
+  const totalFailed = data.checkItems.filter(i => i.status === '취약').length;
+  const totalPass = data.checkItems.filter(i => i.status === '양호').length;
+  const passRate = data.checkItems.length > 0
+    ? Math.round((totalPass / data.checkItems.length) * 100)
+    : 0;
+
+  // ── Handlers ───────────────────────────────────────────────
+  const updateData = <K extends keyof ReportState>(key: K, value: ReportState[K]) => {
+    setData(prev => ({ ...prev, [key]: value }));
+  };
+
+  const updateStats = (index: number, field: keyof StatRow, value: number) => {
+    setData(prev => ({
+      ...prev,
+      stats: prev.stats.map((s, i) => i === index ? { ...s, [field]: value } : s),
+    }));
+  };
+
+  const updateDisk = (index: number, usage: number) => {
+    setData(prev => ({
+      ...prev,
+      diskUsage: prev.diskUsage.map((d, i) => i === index ? { ...d, usage: Math.max(0, Math.min(100, usage)) } : d),
+    }));
+  };
+
+  const updateTarget = (index: number, field: keyof TargetServer, value: string) => {
+    setData(prev => ({
+      ...prev,
+      targets: prev.targets.map((t, i) => i === index ? { ...t, [field]: value } : t),
+    }));
+  };
+
+  const updateCheckItem = (index: number, field: keyof CheckItem, value: string | number) => {
+    setData(prev => ({
+      ...prev,
+      checkItems: prev.checkItems.map((c, i) => i === index ? { ...c, [field]: value } : c),
+    }));
   };
 
   const handlePrint = () => {
-    window.print();
+    setTimeout(() => window.print(), 100);
   };
 
-  const handleDownloadPDF = () => {
-    if (!reportRef.current) return;
-
-    let reportData: Record<string, unknown> | null = null;
-    try {
-      reportData = JSON.parse(selected?.content || '{}');
-    } catch { /* ignore */ }
-
-    const isUnified = !!(reportData?.reportId && reportData?.checkResults);
-    const summary: Record<string, number> = isUnified
-      ? { 
-          score: (reportData?.score as number) || 0,
-          critical: ((reportData as any)?.severityCounts?.critical) || 0,
-          high: ((reportData as any)?.severityCounts?.high) || 0,
-          medium: ((reportData as any)?.severityCounts?.medium) || 0,
-          low: ((reportData as any)?.severityCounts?.low) || 0,
-        }
-      : ((reportData?.summary as Record<string, number>) || ({} as Record<string, number>));
-
-    const targetName = isUnified ? (reportData as any)?.targetName : selected?.title || '서버';
-    const unifiedRemediations = isUnified ? (reportData as any)?.remediationList || [] : [];
-
-    const actionItems = unifiedRemediations.length > 0 
-      ? unifiedRemediations.map((item: any, idx: number) => ({
-          priority: String(item.priority || idx + 1),
-          severity: item.severity || 'medium',
-          title: item.checkItemName || item.title || '',
-          desc: item.description || '',
-          recommendation: item.remediation || '',
-          checkItemCode: item.checkItemCode || '',
-          checkItemName: item.checkItemName || '',
-          description: item.description || '',
-          remediation: item.remediation || '',
-          checkStandard: item.checkStandard || '',
-          evidenceLog: item.evidenceLog || '',
-        }))
-      : REMEDIATION_ITEMS;
-
-    const html = generateReportHtml({
-      targetName,
-      version: selected?.version || '1.0',
-      score: summary?.score || 0,
-      severityCounts: {
-        critical: summary?.critical || 0,
-        high: summary?.high || 0,
-        medium: summary?.medium || 0,
-        low: summary?.low || 0,
-      },
-      actionItems,
-      complianceRate: summary?.complianceRate,
-      totalItems: summary?.totalItems,
-      passedItems: summary?.passedItems,
-      failedItems: summary?.failedItems,
-      naItems: summary?.naItems || 0,
-      assessmentDate: selected?.createdAt ? new Date(selected.createdAt).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' }) : new Date().toLocaleDateString('ko-KR'),
-    });
-
-    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `보안진단보고서_${targetName}_${new Date().toISOString().split('T')[0]}.html`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
-
-  const handleDownloadJSON = () => {
-    if (!selected) return;
-    const blob = new Blob([selected.content], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `보안진단보고서_${selected.title?.replace(/[^0-9a-zA-Z가-힣]/g, '_')}_${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
-
-  if (selected) {
-    let reportData: Record<string, unknown> | null = null;
-    try {
-      reportData = JSON.parse(selected.content);
-    } catch { /* ignore */ }
-
-    // Detect format: UnifiedReport vs old format
-    const isUnified = !!(reportData?.reportId && reportData?.checkResults);
-    
-    // Extract data based on format
-    const summary: Record<string, number> = isUnified
-      ? { 
-          score: (reportData?.score as number) || 0,
-          critical: ((reportData as any)?.severityCounts?.critical) || 0,
-          high: ((reportData as any)?.severityCounts?.high) || 0,
-          medium: ((reportData as any)?.severityCounts?.medium) || 0,
-          low: ((reportData as any)?.severityCounts?.low) || 0,
-          complianceRate: (reportData?.complianceRate as number) || 0,
-          totalItems: (reportData?.totalItems as number) || 0,
-          passedItems: (reportData?.passedItems as number) || 0,
-          failedItems: (reportData?.failedItems as number) || 0,
-          naItems: (reportData?.naItems as number) || 0,
-        }
-      : ((reportData?.summary as Record<string, number>) || ({} as Record<string, number>));
-
-    const unifiedMappings = isUnified ? (reportData as any)?.ismsMappings || [] : [];
-    const unifiedRemediations = isUnified ? (reportData as any)?.remediationList || [] : [];
-    const checkResults = isUnified ? (reportData as any)?.checkResults || [] : [];
-    const cveAnalysis = (reportData as any)?.cveAnalysis || null;
-    const osInfo = (reportData as any)?.osInfo || null;
-
-    const totalVulns = (summary?.critical || 0) + (summary?.high || 0) + (summary?.medium || 0) + (summary?.low || 0);
-    const score = summary?.score || 0;
-    const scoreColor = score >= 80 ? '#22C55E' : score >= 60 ? '#F59E0B' : '#EF4444';
-
-    const severityData = [
-      { name: '치명', value: summary?.critical || 0, color: '#DC2626' },
-      { name: '높음', value: summary?.high || 0, color: '#F97316' },
-      { name: '보통', value: summary?.medium || 0, color: '#EAB308' },
-      { name: '낮음', value: summary?.low || 0, color: '#22C55E' },
-    ];
-
-    // Remediation detail view
-    if (selectedRemediation) {
-      return (
-        <div className="space-y-6 max-w-5xl mx-auto">
-          <button onClick={() => setSelectedRemediation(null)} className="text-sm text-brand-accent hover:underline">
-            ← 조치 권고사항으로 돌아가기
-          </button>
-          <Card>
-            <div className="flex items-center gap-3 mb-4">
-              <Badge level={selectedRemediation.severity as 'critical' | 'high' | 'medium' | 'low'}>
-                {selectedRemediation.severity === 'critical' ? '치명' : selectedRemediation.severity === 'high' ? '높음' : selectedRemediation.severity === 'medium' ? '보통' : '낮음'}
-              </Badge>
-              <span className="text-text-secondary text-sm">#{selectedRemediation.priority}</span>
-              <h2 className="text-xl font-bold text-brand-primary">{selectedRemediation.checkItemName || selectedRemediation.title}</h2>
-            </div>
-            <div className="mb-6 p-4 bg-[--accent-red]/10 border border-[--accent-red]/30 rounded-lg">
-              <p className="text-sm font-bold text-red-400 mb-1">영향도</p>
-              <p className="text-sm text-red-300">{selectedRemediation.impact}</p>
-            </div>
-            <h3 className="text-sm font-bold text-text-primary mb-3">취약점 설명</h3>
-            <p className="text-sm text-text-secondary mb-6">{selectedRemediation.description || selectedRemediation.desc}</p>
-            <h3 className="text-sm font-bold text-text-primary mb-3 flex items-center gap-2">
-              <span className="text-green-500">✅</span> 조치 권고사항
-            </h3>
-            <div className="bg-[--accent-green]/10 border border-[--accent-green]/30 p-4 rounded-lg text-sm whitespace-pre-wrap">
-              {selectedRemediation.remediation || selectedRemediation.recommendation}
-            </div>
-          </Card>
-        </div>
-      );
+  const handleReset = () => {
+    if (confirm('모든 수정 내용이 초기 템플릿 데이터로 되돌아갑니다. 초기화하시겠습니까?')) {
+      localStorage.removeItem(LS_KEY);
+      setData(DEFAULT_STATE);
     }
+  };
 
-    // Main report view
-    return (
-      <div ref={reportRef} className="space-y-6 max-w-5xl mx-auto print:space-y-4">
-        <div className="flex justify-between items-center print:hidden">
-          <button onClick={() => setSelected(null)} className="text-sm text-brand-accent hover:underline">
-            ← 목록으로
+  // ── Importance / status style helpers ──────────────────────
+  const impStyle = (imp: string) => {
+    switch (imp) {
+      case '상': return 'text-red-600 font-bold';
+      case '중': return 'text-amber-500 font-bold';
+      case '하': return 'text-yellow-600 font-bold';
+      default: return 'text-slate-600';
+    }
+  };
+
+  const statusBadge = (status: string) => {
+    if (status === '취약') return 'bg-red-100 text-red-800 border-red-200';
+    return 'bg-green-100 text-green-800 border-green-200';
+  };
+
+  const diskColor = (usage: number) => {
+    if (usage >= 80) return 'bg-red-500';
+    if (usage >= 60) return 'bg-amber-500';
+    if (usage >= 30) return 'bg-blue-500';
+    return 'bg-emerald-500';
+  };
+
+  const formatDate = (d: string) => {
+    if (!d) return '';
+    const parts = d.split('-');
+    if (parts.length === 3) return `${parts[0]}.${parts[1]}.${parts[2]}`;
+    return d;
+  };
+
+  // ── Render ─────────────────────────────────────────────────
+  return (
+    <div className="min-h-screen">
+      {/* ── Sticky Header ── */}
+      <div className="sticky top-0 z-50 bg-slate-900 text-white px-4 py-3 shadow-md no-print flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <div className="bg-indigo-500 text-white p-1.5 rounded-lg font-bold">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
+          </div>
+          <div>
+            <h1 className="text-base font-bold leading-tight">서버 보안점검 결과 보고서</h1>
+            <p className="text-[10px] text-slate-400">값을 바꾸면 실시간으로 우측에 반영됩니다</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          <button onClick={handlePrint}
+            className="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+            인쇄 / PDF 저장
           </button>
-          <div className="flex gap-2">
-            <button onClick={handlePrint} className="text-sm px-3 py-1.5 bg-brand-accent text-white rounded-lg hover:opacity-90 transition">
-              🖨️ PDF 저장
-            </button>
-            <button onClick={handleDownloadPDF} className="text-sm px-3 py-1.5 bg-[--bg-elevated] border border-[--border-default] rounded-lg text-text-secondary hover:text-text-primary transition">
-              📄 HTML 저장
-            </button>
-            <button onClick={handleDownloadJSON} className="text-sm px-3 py-1.5 bg-[--bg-elevated] border border-[--border-default] rounded-lg text-text-secondary hover:text-text-primary transition">
-              📊 JSON 내보내기
-            </button>
-          </div>
+          <button onClick={handleReset} className="bg-red-950/40 hover:bg-red-900 border border-red-800 text-red-200 px-2 py-1.5 rounded-lg text-[10px] transition" title="초기화">
+            <svg className="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+            초기화
+          </button>
         </div>
+      </div>
 
-        <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6 md:p-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-3xl md:text-4xl font-bold text-text-primary tracking-tight">통합 서버 보안 진단 보고서</h1>
-              <p className="text-text-secondary mt-2 text-lg">
-                {isUnified && (reportData as any)?.targetName 
-                  ? `${(reportData as any).targetName} 시스템 안정성 및 취약점 평가 결과`
-                  : selected.title}
-              </p>
-            </div>
-            <div className="bg-[--bg-elevated] rounded-xl p-4 grid grid-cols-2 gap-x-8 gap-y-2 text-sm border border-[--border-default]">
-              <div className="text-text-secondary">진단 대상</div>
-              <div className="font-semibold text-text-primary text-right">
-                {isUnified && (reportData as any)?.targetName 
-                  ? `${(reportData as any).targetName} (${(reportData as any)?.assetType || ''})`
-                  : selected.asset ? `${selected.asset.name} (${selected.asset.address})` : '-'}
-              </div>
-              <div className="text-text-secondary">진단 버전</div>
-              <div className="font-semibold text-text-primary text-right">v{selected.version}</div>
-              <div className="text-text-secondary">진단 일자</div>
-              <div className="font-semibold text-text-primary text-right">{new Date(selected.createdAt).toLocaleDateString('ko-KR')}</div>
-            </div>
-          </div>
-          <div className="mt-6 p-4 bg-accent-yellow/10 border-l-4 border-accent-yellow rounded-r-lg">
-            <p className="font-medium text-accent-yellow">⚠ 개요 (Executive Summary)</p>
-            <p className="mt-1 text-sm text-text-secondary">
-              본 보고서는 {isUnified && (reportData as any)?.targetName ? (reportData as any).targetName : selected.title}에 대해 수행된 다각적 보안 진단 결과입니다.
-              {' '}전체 {summary?.totalItems || 0}개 점검 항목 중 <strong className="text-text-primary">{summary?.passedItems || 0}개 양호</strong>,
-              {' '}<strong className="text-accent-red">{summary?.failedItems || 0}개 취약</strong>, {summary?.naItems || 0}개 N/A로
-              {' '}종합 보안 점수는 <strong className={`${score >= 80 ? 'text-accent-green' : score >= 60 ? 'text-accent-yellow' : 'text-accent-red'}`}>{score}/100 ({score >= 80 ? '양호' : score >= 60 ? '주의' : '위험'} 단계)</strong>입니다.
-              {summary?.failedItems && summary.failedItems > 0 ? (
-                <span> 특히 <strong className="text-accent-red">{summary?.critical || 0}건의 치명적</strong> 취약점과 <strong className="text-accent-yellow">{summary?.high || 0}건의 높은</strong> 위험 취약점이 발견되어 신속한 조치가 필요합니다.</span>
-              ) : (
-                <span> 시스템이 비교적 안정적인 상태를 유지하고 있습니다.</span>
-              )}
-            </p>
-          </div>
-        </div>
-
-        {(summary?.totalItems !== undefined || summary?.passedItems !== undefined) && (
-          <div className="grid grid-cols-5 gap-3">
-            <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-text-primary">{summary?.totalItems || 0}</p>
-              <p className="text-[10px] text-text-secondary">전체 항목</p>
-            </div>
-            <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-accent-green">{summary?.passedItems || 0}</p>
-              <p className="text-[10px] text-text-secondary">양호</p>
-            </div>
-            <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-accent-red">{summary?.failedItems || 0}</p>
-              <p className="text-[10px] text-text-secondary">취약</p>
-            </div>
-            <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-accent-yellow">{summary?.naItems || 0}</p>
-              <p className="text-[10px] text-text-secondary">N/A</p>
-            </div>
-            <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-accent-cyan">{summary?.complianceRate || score}%</p>
-              <p className="text-[10px] text-text-secondary">준수율</p>
-            </div>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6">
-            <h2 className="text-xl font-bold text-text-primary mb-2">종합 보안 점수</h2>
-            <p className="text-sm text-text-secondary mb-6">현재 서버의 전반적인 보안 상태를 100점 만점으로 환산한 지표입니다.</p>
-            <div className="relative flex items-center justify-center h-48">
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-5xl font-black" style={{ color: scoreColor }}>{score}</span>
-                <span className="text-sm text-text-secondary mt-1">/ 100 ({score >= 80 ? '양호' : score >= 60 ? '주의' : '위험'})</span>
-              </div>
-              <svg className="w-48 h-48 transform -rotate-90" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="40" fill="none" stroke="var(--border-default)" strokeWidth="8" strokeDasharray="188.5" strokeDashoffset="47.12" strokeLinecap="round"/>
-                <circle cx="50" cy="50" r="40" fill="none" stroke={scoreColor} strokeWidth="8" strokeDasharray="188.5" strokeDashoffset={188.5 - (188.5 * score * 0.75) / 100} strokeLinecap="round"/>
-              </svg>
-            </div>
-          </div>
-
-          <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6">
-            <h2 className="text-xl font-bold text-text-primary mb-2">취약점 심각도 분포</h2>
-            <p className="text-sm text-text-secondary mb-6">발견된 취약점을 위험 수준에 따라 분류한 현황입니다.</p>
-            <div className="grid grid-cols-4 gap-2 mb-6">
-              <div className="bg-accent-red/10 p-3 rounded-lg text-center border border-accent-red/20">
-                <div className="text-accent-red text-xs font-bold mb-1">치명</div>
-                <div className="text-2xl font-bold text-accent-red">{summary?.critical || 0}</div>
-              </div>
-              <div className="bg-accent-yellow/10 p-3 rounded-lg text-center border border-accent-yellow/20">
-                <div className="text-accent-yellow text-xs font-bold mb-1">높음</div>
-                <div className="text-2xl font-bold text-accent-yellow">{summary?.high || 0}</div>
-              </div>
-              <div className="bg-accent-blue/10 p-3 rounded-lg text-center border border-accent-blue/20">
-                <div className="text-accent-blue text-xs font-bold mb-1">보통</div>
-                <div className="text-2xl font-bold text-accent-blue">{summary?.medium || 0}</div>
-              </div>
-              <div className="bg-accent-green/10 p-3 rounded-lg text-center border border-accent-green/20">
-                <div className="text-accent-green text-xs font-bold mb-1">낮음</div>
-                <div className="text-2xl font-bold text-accent-green">{summary?.low || 0}</div>
-              </div>
-            </div>
-            <div className="flex items-end justify-around h-32 gap-2">
-              {severityData.map((item) => (
-                <div key={item.name} className="flex flex-col items-center flex-1">
-                  <div
-                    className="w-full rounded-t-md transition-all"
-                    style={{
-                      height: `${totalVulns > 0 ? (item.value / totalVulns) * 100 : 0}%`,
-                      backgroundColor: item.color,
-                      minHeight: item.value > 0 ? '8px' : '0',
-                    }}
-                  />
-                  <span className="text-xs text-text-secondary mt-2 font-medium">{item.name}</span>
+      <div className="flex flex-col lg:flex-row w-full max-w-[1600px] mx-auto min-h-screen">
+        {/* ── Sidebar Editor ── */}
+        <aside className="w-full lg:w-[400px] lg:min-h-screen bg-slate-900 text-slate-100 p-5 flex-shrink-0 no-print overflow-y-auto lg:sticky lg:top-14 lg:max-h-screen">
+          <div className="space-y-6">
+            {/* ── 1. Basic Info ── */}
+            <section>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">1. 기본정보 편집</h3>
+              <div className="space-y-2.5">
+                <div>
+                  <label className="block text-xs mb-0.5 text-slate-300">보고서 제목</label>
+                  <input type="text" value={data.title}
+                    onChange={e => updateData('title', e.target.value)}
+                    className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
                 </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs mb-0.5 text-slate-300">시작일</label>
+                    <input type="date" value={data.startDate}
+                      onChange={e => updateData('startDate', e.target.value)}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                  </div>
+                  <div>
+                    <label className="block text-xs mb-0.5 text-slate-300">종료일</label>
+                    <input type="date" value={data.endDate}
+                      onChange={e => updateData('endDate', e.target.value)}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <label className="block text-xs mb-0.5 text-slate-300">담당자</label>
+                    <input type="text" value={data.officer}
+                      onChange={e => updateData('officer', e.target.value)}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
+                  </div>
+                  <div>
+                    <label className="block text-xs mb-0.5 text-slate-300">관리자</label>
+                    <input type="text" value={data.manager}
+                      onChange={e => updateData('manager', e.target.value)}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
+                  </div>
+                  <div>
+                    <label className="block text-xs mb-0.5 text-slate-300">책임자</label>
+                    <input type="text" value={data.director}
+                      onChange={e => updateData('director', e.target.value)}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* ── 2. Risk Statistics ── */}
+            <section>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">2. 위험도 통계 편집</h3>
+              <div className="space-y-1.5">
+                <div className="grid grid-cols-6 gap-1 text-center text-[10px]">
+                  <div></div>
+                  <div className="col-span-2 text-green-400 font-medium">전체</div>
+                  <div className="col-span-1 text-green-400 font-medium">양호</div>
+                  <div className="col-span-2 text-red-400 font-medium">취약</div>
+                </div>
+                {data.stats.map((s, i) => (
+                  <div key={s.importance} className="grid grid-cols-6 gap-1 items-center">
+                    <span className="text-xs text-slate-300 font-medium">{s.importance}</span>
+                    <div className="col-span-2">
+                      <input type="number" value={s.total}
+                        onChange={e => updateStats(i, 'total', Number(e.target.value))}
+                        className="w-full bg-slate-800 text-center border border-slate-700 rounded p-1 text-xs text-white" />
+                    </div>
+                    <div className="col-span-1">
+                      <input type="number" value={s.ok}
+                        onChange={e => updateStats(i, 'ok', Number(e.target.value))}
+                        className="w-full bg-slate-800 text-center border border-slate-700 rounded p-1 text-xs text-white" />
+                    </div>
+                    <div className="col-span-2">
+                      <input type="number" value={s.nok}
+                        onChange={e => updateStats(i, 'nok', Number(e.target.value))}
+                        className="w-full bg-slate-800 text-center border border-slate-700 rounded p-1 text-xs text-white" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* ── 3. Disk Usage ── */}
+            <section>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">3. 디스크 사용률 (%)</h3>
+              <div className="space-y-2">
+                {data.diskUsage.map((d, i) => (
+                  <div key={d.mount}>
+                    <div className="flex justify-between items-center mb-0.5">
+                      <label className="text-xs text-slate-300">{d.mount}</label>
+                      <input type="number" min={0} max={100} value={d.usage}
+                        onChange={e => updateDisk(i, Number(e.target.value))}
+                        className="w-16 bg-slate-800 text-center border border-slate-700 rounded p-1 text-xs text-white" />
+                    </div>
+                    <div className="w-full bg-slate-700 rounded-full h-1.5">
+                      <div className={`${diskColor(d.usage)} h-1.5 rounded-full transition-all`} style={{ width: `${d.usage}%` }}></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* ── 4. Target Servers ── */}
+            <section>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">4. 점검 대상 서버</h3>
+              {data.targets.map((t, i) => (
+                <details key={t.name} className="mb-2 bg-slate-800/50 rounded border border-slate-700">
+                  <summary className="px-3 py-1.5 text-xs font-medium cursor-pointer hover:text-indigo-300">{t.name}</summary>
+                  <div className="px-3 pb-2 space-y-1.5 text-xs">
+                    <input type="text" value={t.hostname} onChange={e => updateTarget(i, 'hostname', e.target.value)}
+                      className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-white" placeholder="Hostname" />
+                    <input type="text" value={t.ip} onChange={e => updateTarget(i, 'ip', e.target.value)}
+                      className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-white" placeholder="IP" />
+                    <input type="text" value={t.os} onChange={e => updateTarget(i, 'os', e.target.value)}
+                      className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-white" placeholder="OS" />
+                    <input type="text" value={t.note} onChange={e => updateTarget(i, 'note', e.target.value)}
+                      className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-white" placeholder="비고" />
+                  </div>
+                </details>
               ))}
+            </section>
+
+            {/* ── Print Button ── */}
+            <div className="bg-indigo-950 border border-indigo-800 rounded-lg p-4">
+              <h4 className="text-xs font-bold text-indigo-300 uppercase tracking-wide mb-1">인쇄 및 PDF 다운로드</h4>
+              <p className="text-xs text-indigo-200 mb-3 leading-relaxed">아래 버튼을 누르면 브라우저의 기본 인쇄 창이 열려 A4 포맷 PDF로 저장이 가능합니다.</p>
+              <button onClick={handlePrint}
+                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 px-4 rounded text-sm shadow flex items-center justify-center gap-2 transition-colors">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+                결과 보고서 인쇄 / PDF 저장
+              </button>
             </div>
+
+            <p className="text-[10px] text-slate-500 text-center">CERT SecuAudit 2.0 • Server Auditing Tool</p>
           </div>
-        </div>
+        </aside>
 
-        {/* Previous scan comparison */}
-        {reports.length > 1 && (() => {
-          const currentIdx = reports.findIndex(r => r.id === selected.id);
-          const prevReport = currentIdx < reports.length - 1 ? reports[currentIdx + 1] : null;
-          if (!prevReport) return null;
-          let prevData: Record<string, unknown> | null = null;
-          try { prevData = JSON.parse(prevReport.content); } catch { /* ignore */ }
-          const prevSummary = prevData?.summary as Record<string, number> | undefined;
-          const prevScore = prevSummary?.score || 0;
-          const prevIsUnified = !!(prevData?.reportId && prevData?.checkResults);
-          const prevSevCounts = prevIsUnified
-            ? { critical: (prevData as any)?.severityCounts?.critical || 0 }
-            : { critical: prevSummary?.critical || 0 };
-          const scoreDiff = score - prevScore;
-          const diffColor = scoreDiff > 0 ? '#22C55E' : scoreDiff < 0 ? '#EF4444' : '#94A3B8';
-          return (
-            <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 4v16h18M7 16l4-8 4 4 4-6" />
-                  </svg>
-                  <h3 className="text-sm font-bold text-text-primary">이전 진단 대비 점수 추이</h3>
-                </div>
-                <div className="flex items-center gap-4 text-xs text-text-secondary">
-                  <span>이전: {new Date(prevReport.createdAt).toLocaleDateString('ko-KR')}</span>
-                  <span className="font-bold" style={{ color: diffColor }}>
-                    {scoreDiff > 0 ? '▲' : scoreDiff < 0 ? '▼' : '―'} {Math.abs(scoreDiff).toFixed(1)}점
-                  </span>
-                </div>
-              </div>
-              <div className="mt-3 flex items-center gap-4">
-                <div className="flex-1 bg-[--bg-elevated] rounded-lg p-3">
-                  <span className="text-[10px] text-text-secondary">이전</span>
-                  <div className="flex items-baseline gap-1 mt-1">
-                    <span className="text-lg font-black" style={{ color: prevScore >= 80 ? '#22C55E' : prevScore >= 60 ? '#F59E0B' : '#EF4444' }}>{prevScore.toFixed(1)}</span>
-                    <span className="text-[10px] text-text-secondary">/100</span>
-                  </div>
-                  <div className="flex gap-2 mt-1">
-                    {prevSevCounts.critical > 0 && <span className="text-[10px] text-accent-red">{prevSevCounts.critical} 치명</span>}
-                  </div>
-                </div>
-                <div className="text-center">
-                  <svg className="w-6 h-6" fill="none" stroke={diffColor} strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d={scoreDiff >= 0 ? "M17 8l4 4m0 0l-4 4m4-4H3" : "M7 16l-4-4m0 0l4-4m-4 4h18"} />
-                  </svg>
-                </div>
-                <div className="flex-1 bg-[--bg-elevated] rounded-lg p-3">
-                  <span className="text-[10px] text-text-secondary">현재</span>
-                  <div className="flex items-baseline gap-1 mt-1">
-                    <span className="text-lg font-black" style={{ color: scoreColor }}>{score.toFixed(1)}</span>
-                    <span className="text-[10px] text-text-secondary">/100</span>
-                  </div>
-                  <div className="flex gap-2 mt-1">
-                    {summary?.critical && summary.critical > 0 && <span className="text-[10px] text-accent-red">{summary.critical} 치명</span>}
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })()}
-
-        {isUnified && checkResults.length > 0 && (
-          <Card>
-            <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">점검 항목별 진단 결과</h3>
-            <p className="text-xs text-text-secondary mb-4">각 항목의 코드, 점검명, 중요도, 결과, 점수를 확인할 수 있습니다.</p>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="bg-[--bg-elevated] text-text-secondary">
-                    <th className="px-3 py-2 text-left">코드</th>
-                    <th className="px-3 py-2 text-left">카테고리</th>
-                    <th className="px-3 py-2 text-left">점검 항목</th>
-                    <th className="px-3 py-2 text-center">중요도</th>
-                    <th className="px-3 py-2 text-center">결과</th>
-                    <th className="px-3 py-2 text-center">점수</th>
-                    <th className="px-3 py-2 text-center">근거</th>
+        {/* ── Main Content (A4 Preview) ── */}
+        <div ref={printRef} className="flex-1 p-4 md:p-8 lg:p-12 xl:p-16 flex justify-center bg-slate-50">
+          <div className="w-full max-w-4xl bg-white shadow-2xl border border-slate-200 p-6 md:p-12 print-page">
+            {/* ══════ COVER PAGE ══════ */}
+            <div className="min-h-[1000px] flex flex-col justify-between border-b border-slate-100 pb-16 print:border-none print:min-h-0 print:pb-0">
+              {/* Signature Table */}
+              <div className="flex justify-end mb-16">
+                <table className="border-collapse border border-slate-300 text-xs w-64 text-center">
+                  <tr className="bg-slate-50">
+                    <td className="border border-slate-300 py-1 w-1/3 text-slate-600 font-medium">담당자</td>
+                    <td className="border border-slate-300 py-1 w-1/3 text-slate-600 font-medium">관리자</td>
+                    <td className="border border-slate-300 py-1 w-1/3 text-slate-600 font-medium">책임자</td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-[--border-default]">
-                  {checkResults.map((item: any, idx: number) => {
-                    const resultColor = item.result === 'PASS' ? 'text-green-400' : item.result === 'FAIL' ? 'text-red-400' : 'text-slate-400';
-                    const bgColor = item.result === 'PASS' ? 'bg-green-900/20' : item.result === 'FAIL' ? 'bg-red-900/20' : 'bg-slate-900/20';
-                    const hasEvidence = item.checkStandard || item.remediation;
-                    return (
-                      <tr key={idx} className="hover:bg-[--bg-hover] transition">
-                        <td className="px-3 py-2 font-mono text-brand-accent text-[10px]">{item.code}</td>
-                        <td className="px-3 py-2">
-                          <span className="text-[10px] bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded">{item.category}</span>
-                        </td>
-                        <td className="px-3 py-2 text-text-primary">{item.checkName}</td>
-                        <td className="px-3 py-2 text-center">
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded ${
-                            item.importance === '상' ? 'bg-red-900/30 text-red-300' :
-                            item.importance === '중' ? 'bg-amber-900/30 text-amber-300' : 'bg-blue-900/30 text-blue-300'
-                          }`}>
-                            {item.importance}
-                          </span>
-                        </td>
-                        <td className={`px-3 py-2 text-center font-bold ${resultColor}`}>
-                          <span className={`px-2 py-0.5 rounded ${bgColor}`}>
-                            {item.result === 'PASS' ? '양호' : item.result === 'FAIL' ? '취약' : 'N/A'}
-                          </span>
-                        </td>
-                        <td className="px-3 py-2 text-center text-text-secondary font-mono text-[10px]">
-                          {item.score}/{item.maxScore}
-                        </td>
-                        <td className="px-3 py-2 text-center">
-                          {hasEvidence ? (
-                            <details className="group relative">
-                              <summary className="text-[10px] text-brand-accent cursor-pointer hover:text-cyan-300 list-none flex items-center gap-1 justify-center">
-                                <span>기준</span>
-                                <span className="text-[8px] opacity-60 group-open:rotate-180 transition">▼</span>
-                              </summary>
-                              <div className="absolute right-0 top-6 z-40 w-72 p-3 rounded-lg border border-slate-700/60 bg-[#0f172a] shadow-xl text-left">
-                                <p className="text-[10px] text-text-secondary leading-relaxed mb-2">
-                                  <span className="text-[9px] font-bold text-slate-400 block mb-1">점검 기준</span>
-                                  {item.checkStandard || '정보 없음'}
-                                </p>
-                                {item.remediation && (
-                                  <p className="text-[10px] text-accent-green leading-relaxed pt-2 border-t border-slate-700/40">
-                                    <span className="text-[9px] font-bold block mb-1">조치 방법</span>
-                                    {item.remediation}
-                                  </p>
-                                )}
-                              </div>
-                            </details>
-                          ) : (
-                            <span className="text-[10px] text-slate-600">-</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        )}
+                  <tr className="h-16">
+                    <td className="border border-slate-300 px-1 pt-12 relative align-bottom text-[10px] text-slate-400 font-semibold">{data.officer} (인)</td>
+                    <td className="border border-slate-300 px-1 pt-12 relative align-bottom text-[10px] text-slate-400 font-semibold">{data.manager} (인)</td>
+                    <td className="border border-slate-300 px-1 pt-12 relative align-bottom text-[10px] text-slate-400 font-semibold">{data.director} (인)</td>
+                  </tr>
+                </table>
+              </div>
 
-        <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6">
-          <h3 className="text-lg font-bold text-text-primary mb-3 flex items-center gap-2">
-            <span className="text-accent-cyan text-xl">✓</span> ISMS-P 통제항목 매핑
-          </h3>
-          {isUnified && unifiedMappings.length > 0 ? (
-            <>
-              <p className="text-xs text-text-secondary mb-4">
-                진단 결과에 매핑된 ISMS-P 통제항목만 표시됩니다. (총 {unifiedMappings.length}개 항목)
-              </p>
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs">
+              {/* Title */}
+              <div className="my-auto text-center py-20">
+                <div className="inline-block bg-indigo-50 text-indigo-700 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase mb-4">
+                  TECHNICAL SECURITY AUDIT
+                </div>
+                <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-normal">
+                  {data.title}
+                </h1>
+                <p className="text-slate-500 mt-4 text-base">
+                  점검 기간: {formatDate(data.startDate)} ~ {formatDate(data.endDate)}
+                </p>
+              </div>
+
+              {/* Footer Info */}
+              <div className="border-t border-slate-200 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-slate-500">
+                <div>
+                  <p className="font-bold text-slate-700 text-sm">{data.company}</p>
+                  <p className="mt-1">기준: 주요정보통신기반시설 취약점 분석·평가 기준</p>
+                </div>
+                <div className="mt-4 md:mt-0 text-right">
+                  <p>발행일자: {data.issueDate}</p>
+                  <p className="mt-1">분류: {data.classification}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* ══════ TABLE OF CONTENTS ══════ */}
+            <div className="print:break-before-page pt-12 min-h-[1000px]">
+              <h2 className="text-xl font-bold text-slate-900 mb-8 pb-3 border-b-2 border-slate-800">목 차</h2>
+              <div className="space-y-6 text-base max-w-xl mx-auto py-12">
+                {[
+                  { section: '1. 개요', subs: ['1.1 목적', '1.2 점검 대상', '1.3 점검 방법', '1.4 점검 항목'], page: '3' },
+                  { section: '2. 보안 점검 수행내역', subs: ['2.1 보안점검 결과 요약', '2.2 시스템 분석 지표'], page: '5' },
+                  { section: '3. 상세 보안 점검 결과', subs: ['3.1 위험도별 취약점 상세 결과', '3.2 서버별 조치 권고 가이드'], page: '7' },
+                  { section: '4. 총평 및 권고사항', subs: [], page: '9' },
+                ].map((item) => (
+                  <div key={item.section}>
+                    <div className="flex justify-between items-end">
+                      <span className="font-semibold text-slate-800">{item.section}</span>
+                      <span className="border-b border-dotted border-slate-400 flex-1 mx-4 h-1"></span>
+                      <span className="text-slate-500">{item.page}</span>
+                    </div>
+                    {item.subs.map(sub => (
+                      <div key={sub} className="pl-4 flex justify-between items-end text-sm text-slate-600 mt-2">
+                        <span>{sub}</span>
+                        <span className="border-b border-dotted border-slate-300 flex-1 mx-4 h-1"></span>
+                        <span>{item.page}</span>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* ══════ SECTION 1: 개요 ══════ */}
+            <div className="print:break-before-page pt-12">
+              <h2 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
+                <span className="bg-slate-900 text-white w-6 h-6 rounded-md flex items-center justify-center text-sm">1</span>
+                1. 개 요
+              </h2>
+
+              <div className="space-y-6 pl-2">
+                {/* 1.1 Purpose */}
+                <div>
+                  <h3 className="font-bold text-slate-800 text-base mb-2">1.1 목 적</h3>
+                  <p className="text-slate-600 leading-relaxed text-justify text-sm">{data.purpose}</p>
+                </div>
+
+                {/* 1.2 Target Servers */}
+                <div>
+                  <h3 className="font-bold text-slate-800 text-base mb-2">1.2 점검 대상</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse border border-slate-300 text-xs text-center">
+                      <thead>
+                        <tr className="bg-slate-100 font-bold text-slate-700">
+                          <th className="border border-slate-300 px-3 py-2">순번</th>
+                          <th className="border border-slate-300 px-3 py-2">서버이름</th>
+                          <th className="border border-slate-300 px-3 py-2">HostName</th>
+                          <th className="border border-slate-300 px-3 py-2">IP Address</th>
+                          <th className="border border-slate-300 px-3 py-2">OS/Version</th>
+                          <th className="border border-slate-300 px-3 py-2">비고</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {data.targets.map((t, i) => (
+                          <tr key={t.name}>
+                            <td className="border border-slate-300 px-3 py-2">{i + 1}</td>
+                            <td className="border border-slate-300 px-3 py-2 font-semibold">{t.name}</td>
+                            <td className="border border-slate-300 px-3 py-2 text-slate-600">{t.hostname}</td>
+                            <td className="border border-slate-300 px-3 py-2 font-mono text-xs">{t.ip}</td>
+                            <td className="border border-slate-300 px-3 py-2 text-xs">{t.os}</td>
+                            <td className="border border-slate-300 px-3 py-2 text-slate-500">{t.note}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* 1.3 Check Methods */}
+                <div>
+                  <h3 className="font-bold text-slate-800 text-base mb-2">1.3 점검 방법</h3>
+                  <p className="text-slate-600 mb-4 leading-relaxed text-sm">{data.methodDescription}</p>
+                  <table className="w-full border-collapse border border-slate-300 text-xs text-center">
+                    <thead className="bg-slate-50">
+                      <tr className="font-bold">
+                        <td className="border border-slate-300 py-1.5 w-1/4">구분</td>
+                        <td className="border border-slate-300 py-1.5 w-1/2">점검 방법</td>
+                        <td className="border border-slate-300 py-1.5 w-1/4">비고</td>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td className="border border-slate-300 py-2 font-semibold">체크리스트 기반</td>
+                        <td className="border border-slate-300 py-2 text-left px-3">가이드라인 매칭식 수동 점검 및 계정 현황 검토</td>
+                        <td className="border border-slate-300 py-2 text-slate-500">인터뷰 병행</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-300 py-2 font-semibold">스크립트 자동 진단</td>
+                        <td className="border border-slate-300 py-2 text-left px-3">보안 진단 스크립트 실행을 통한 시스템 권한 및 취약 로깅 수집</td>
+                        <td className="border border-slate-300 py-2 text-slate-500">Shell Script</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            {/* ══════ SECTION 2: 보안 점검 수행내역 ══════ */}
+            <div className="print:break-before-page pt-12">
+              <h2 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
+                <span className="bg-slate-900 text-white w-6 h-6 rounded-md flex items-center justify-center text-sm">2</span>
+                2. 보안 점검 수행내역
+              </h2>
+
+              <div className="space-y-8 pl-2">
+                {/* 2.1 Summary */}
+                <div>
+                  <h3 className="font-bold text-slate-800 text-base mb-2">2.1 보안점검 결과 요약</h3>
+                  <p className="text-slate-600 mb-4 leading-relaxed text-sm">
+                    {data.summaryText}
+                    {' '}전체 점검항목 {data.checkItems.length}개 항목 중 취약 <span className="font-bold text-red-600">{totalFailed}개</span>,
+                    양호 <span className="font-bold text-green-600">{totalPass}개</span>로 나타났습니다.
+                  </p>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    {/* Stats Table */}
+                    <div className="border border-slate-200 rounded-lg p-3">
+                      <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2 text-center">전체 진단 통계 (등급별)</h4>
+                      <table className="w-full border-collapse border border-slate-300 text-xs text-center">
+                        <thead className="bg-slate-50">
+                          <tr className="font-semibold text-slate-700">
+                            <th className="border border-slate-300 py-1">위험도</th>
+                            <th className="border border-slate-300 py-1">항목 수</th>
+                            <th className="border border-slate-300 py-1 text-green-600">양호</th>
+                            <th className="border border-slate-300 py-1 text-red-600">취약</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {data.stats.map(s => (
+                            <tr key={s.importance}>
+                              <td className={`border border-slate-300 py-1 ${impStyle(s.importance)}`}>{s.importance}</td>
+                              <td className="border border-slate-300 py-1">{s.total}</td>
+                              <td className="border border-slate-300 py-1">{s.ok}</td>
+                              <td className="border border-slate-300 py-1 text-red-600 font-bold">{s.nok}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Donut Chart */}
+                    <div className="border border-slate-200 rounded-lg p-3 flex flex-col justify-between">
+                      <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2 text-center">위험 비율 분석</h4>
+                      <div className="flex items-center justify-around h-full">
+                        <svg className="w-24 h-24 transform -rotate-90" viewBox="0 0 96 96">
+                          <circle cx="48" cy="48" r="36" fill="transparent" stroke="#e2e8f0" strokeWidth="8" />
+                          <circle cx="48" cy="48" r="36" fill="transparent" stroke="#10b981" strokeWidth="8"
+                            strokeDasharray="226" strokeDashoffset={226 - (226 * passRate / 100)} />
+                        </svg>
+                        <div className="text-xs space-y-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="w-3 h-3 bg-emerald-500 rounded-full inline-block"></span>
+                            <span className="text-slate-600">양호율 ({passRate}%)</span>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <span className="w-3 h-3 bg-red-500 rounded-full inline-block"></span>
+                            <span className="text-slate-600">취약율 ({100 - passRate}%)</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2.2 System Metrics */}
+                <div>
+                  <h3 className="font-bold text-slate-800 text-base mb-2">2.2 시스템 분석 지표 데이터</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Disk Usage */}
+                    <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                      <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">디스크 사용률 현황</h4>
+                      <div className="space-y-3 text-xs">
+                        {data.diskUsage.map(d => (
+                          <div key={d.mount}>
+                            <div className="flex justify-between mb-1">
+                              <span className="font-semibold text-slate-700">{d.mount}</span>
+                              <span className="text-slate-600 font-bold">{d.usage}%</span>
+                            </div>
+                            <div className="w-full bg-slate-200 rounded-full h-2">
+                              <div className={`${diskColor(d.usage)} h-2 rounded-full transition-all`} style={{ width: `${d.usage}%` }}></div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Network Traffic */}
+                    <div className="bg-slate-50 rounded-lg p-4 border border-slate-200 flex flex-col justify-between">
+                      <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">네트워크 인터페이스별 트래픽</h4>
+                      <table className="w-full border-collapse text-xs text-left">
+                        <thead>
+                          <tr className="border-b border-slate-300 text-slate-500 font-semibold">
+                            <th className="py-1">인터페이스</th>
+                            <th className="py-1">수신(RX)</th>
+                            <th className="py-1">송신(TX)</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200">
+                          {data.netInterfaces.map(net => (
+                            <tr key={net.name}>
+                              <td className="py-2 font-mono font-bold text-indigo-600">{net.name}</td>
+                              <td className="py-2">{net.rx}</td>
+                              <td className="py-2">{net.tx}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* ══════ SECTION 3: 상세 보안 점검 결과 ══════ */}
+            <div className="print:break-before-page pt-12">
+              <h2 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
+                <span className="bg-slate-900 text-white w-6 h-6 rounded-md flex items-center justify-center text-sm">3</span>
+                3. 상세 보안 점검 결과
+              </h2>
+
+              {/* Filter Toolbar */}
+              <div className="bg-slate-100 p-3 rounded-lg flex flex-wrap gap-2 items-center justify-between mb-4 no-print">
+                <span className="text-xs font-bold text-slate-600">목록 필터:</span>
+                <div className="flex gap-1">
+                  {['all', '상', '중', '하'].map(imp => (
+                    <button key={imp}
+                      onClick={() => setFilterImportance(imp)}
+                      className={`px-2.5 py-1 text-xs rounded font-medium transition ${filterImportance === imp ? 'bg-indigo-600 text-white shadow' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'}`}>
+                      {imp === 'all' ? '전체' : imp}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex gap-1">
+                  {[{ v: 'all', l: '모든 결과' }, { v: '취약', l: '취약' }, { v: '양호', l: '양호' }].map(s => (
+                    <button key={s.v}
+                      onClick={() => setFilterStatus(s.v)}
+                      className={`px-2.5 py-1 text-xs rounded font-medium transition ${filterStatus === s.v ? (s.v === '취약' ? 'bg-red-600 text-white shadow' : 'bg-slate-600 text-white shadow') : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'}`}>
+                      {s.l}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Checklist Table */}
+              <div className="overflow-x-auto mb-8">
+                <table className="w-full border-collapse border border-slate-300 text-xs" id="checklist-table">
                   <thead>
-                    <tr className="bg-[--bg-elevated] text-text-secondary">
-                      <th className="px-3 py-2 text-left">통제영역</th>
-                      <th className="px-3 py-2 text-center">통제코드</th>
-                      <th className="px-3 py-2 text-left">통제항목명</th>
-                      <th className="px-3 py-2 text-left">매핑 점검항목</th>
-                      <th className="px-3 py-2 text-center">진단결과</th>
-                      <th className="px-3 py-2 text-center">영향도</th>
-                      <th className="px-3 py-2 text-center">KISA 기준</th>
+                    <tr className="bg-slate-100 font-bold text-slate-700 text-center">
+                      <th className="border border-slate-300 px-2 py-2 w-[8%]">순번</th>
+                      <th className="border border-slate-300 px-2 py-2 w-[15%]">카테고리</th>
+                      <th className="border border-slate-300 px-3 py-2 text-left w-[40%]">점검 항목</th>
+                      <th className="border border-slate-300 px-2 py-2 w-[10%]">중요도</th>
+                      <th className="border border-slate-300 px-2 py-2 w-[10%]">점수</th>
+                      <th className="border border-slate-300 px-2 py-2 w-[15%]">결과</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[--border-default]">
-                    {unifiedMappings.map((m: any, idx: number) => (
-                      <tr key={idx} className="hover:bg-[--bg-hover] transition">
-                        <td className="px-3 py-2 font-medium text-brand-accent text-[10px]">{m.domain}</td>
-                        <td className="px-3 py-2 text-center font-mono text-brand-accent text-[10px]">{m.controlId}</td>
-                        <td className="px-3 py-2 text-text-primary">{m.title}</td>
-                        <td className="px-3 py-2 text-text-secondary text-[10px] font-mono">
-                          {m.checkItemCode} - {m.checkItemName}
-                        </td>
-                        <td className="px-3 py-2 text-center">
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
-                            m.result === '양호' ? 'text-accent-green bg-accent-green/10' :
-                            m.result === '취약' ? 'text-accent-red bg-accent-red/10' :
-                            'text-text-secondary bg-[--bg-elevated]'
-                          }`}>
-                            {m.result}
+                  <tbody className="divide-y divide-slate-200">
+                    {allFiltered.map((item, i) => (
+                      <tr key={item.id} className="checklist-row text-center">
+                        <td className="border border-slate-300 py-1.5 font-semibold">{item.id}</td>
+                        <td className="border border-slate-300 py-1.5 text-slate-600">{item.category}</td>
+                        <td className="border border-slate-300 px-3 py-1.5 text-left font-medium">{item.title}</td>
+                        <td className={`border border-slate-300 py-1.5 ${impStyle(item.importance)}`}>{item.importance}</td>
+                        <td className="border border-slate-300 py-1.5">{item.score}점</td>
+                        <td className="border border-slate-300 py-1.5">
+                          <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${statusBadge(item.status)}`}>
+                            {item.status}
                           </span>
-                        </td>
-                        <td className="px-3 py-2 text-center">
-                          <span className={`text-[10px] ${
-                            m.impactLevel === 'High' ? 'text-accent-red' :
-                            m.impactLevel === 'Medium' ? 'text-accent-yellow' : 'text-accent-blue'
-                          }`}>
-                            {m.impactLevel}
-                          </span>
-                        </td>
-                        <td className="px-3 py-2 text-center">
-                          <a
-                            href={`https://isms.kisa.or.kr/main/ispims/notice/`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[9px] text-brand-accent hover:text-cyan-300 underline underline-offset-2"
-                          >
-                            <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-                            KISA
-                          </a>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-            </>
-          ) : (
-            <div className="text-center py-8">
-              <p className="text-sm text-text-secondary">ISMS-P 매핑 데이터가 없습니다.</p>
-              <p className="text-xs text-text-secondary mt-2">서버 진단을 실행하면 자동으로 ISMS-P 통제항목과 매핑됩니다.</p>
-              <Link href="/scan" className="inline-block mt-4">
-                <Button variant="outline" className="text-xs py-1.5 h-auto">서버 진단 하러가기</Button>
-              </Link>
-            </div>
-          )}
-        </div>
 
-        {cveAnalysis && cveAnalysis.total > 0 && (
-          <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6">
-            <h3 className="text-lg font-bold text-text-primary mb-3 flex items-center gap-2">
-              <span className="text-accent-cyan text-xl">⚠</span> 관련 CVE 취약점 분석
-            </h3>
-            <p className="text-xs text-text-secondary mb-4">
-              {osInfo?.osName || '서버'} 환경에서 발견된 관련 CVE 취약점입니다. (총 {cveAnalysis.total}건)
-            </p>
-            
-            <div className="grid grid-cols-4 gap-3 mb-4">
-              <div className="text-center p-3 bg-accent-red/10 border border-accent-red/20 rounded-lg">
-                <p className="text-xl font-bold text-accent-red">{cveAnalysis.critical}</p>
-                <p className="text-[10px] text-text-secondary">치명적</p>
-              </div>
-              <div className="text-center p-3 bg-accent-yellow/10 border border-accent-yellow/20 rounded-lg">
-                <p className="text-xl font-bold text-accent-yellow">{cveAnalysis.high}</p>
-                <p className="text-[10px] text-text-secondary">높음</p>
-              </div>
-              <div className="text-center p-3 bg-accent-blue/10 border border-accent-blue/20 rounded-lg">
-                <p className="text-xl font-bold text-accent-blue">{cveAnalysis.medium}</p>
-                <p className="text-[10px] text-text-secondary">보통</p>
-              </div>
-              <div className="text-center p-3 bg-accent-green/10 border border-accent-green/20 rounded-lg">
-                <p className="text-xl font-bold text-accent-green">{cveAnalysis.low}</p>
-                <p className="text-[10px] text-text-secondary">낮음</p>
-              </div>
-            </div>
-
-            {cveAnalysis.topCVEs && cveAnalysis.topCVEs.length > 0 && (
-              <div className="space-y-2">
-                <h4 className="text-xs font-bold text-text-primary mb-2">주요 CVE 목록</h4>
-                {cveAnalysis.topCVEs.map((cve: any, idx: number) => {
-                  const sevColor = cve.severity === 'critical' ? 'border-accent-red/30 bg-accent-red/5' :
-                                   cve.severity === 'high' ? 'border-accent-yellow/30 bg-accent-yellow/5' :
-                                   cve.severity === 'medium' ? 'border-accent-blue/30 bg-accent-blue/5' :
-                                   'border-accent-green/30 bg-accent-green/5';
-                  return (
-                    <div key={idx} className={`border rounded-lg p-3 ${sevColor}`}>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <a
-                              href={`https://nvd.nist.gov/vuln/detail/${cve.cveId}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs font-mono font-bold text-brand-accent hover:text-cyan-300 underline underline-offset-2"
-                            >
-                              {cve.cveId} ↗
-                            </a>
-                            <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${
-                              cve.severity === 'critical' ? 'bg-accent-red/20 text-accent-red' :
-                              cve.severity === 'high' ? 'bg-accent-yellow/20 text-accent-yellow' :
-                              cve.severity === 'medium' ? 'bg-accent-blue/20 text-accent-blue' :
-                              'bg-accent-green/20 text-accent-green'
-                            }`}>
-                              {cve.severity === 'critical' ? '치명' : cve.severity === 'high' ? '높음' : cve.severity === 'medium' ? '보통' : '낮음'}
-                            </span>
-                            {cve.cvssScore && (
-                              <span className="text-[10px] text-text-secondary">CVSS: {cve.cvssScore.toFixed(1)}</span>
-                            )}
-                          </div>
-                          <p className="text-xs text-text-secondary line-clamp-2">{cve.description}</p>
+              {/* Remediation Detail Cards */}
+              <div className="space-y-4">
+                <h3 className="font-bold text-slate-800 text-base mb-2">3.2 주요 취약점 조치 권고 가이드</h3>
+                {data.remediations.filter(r => {
+                  if (filterImportance !== 'all' && r.importance !== filterImportance) return false;
+                  return true;
+                }).map((rem) => (
+                  <details key={rem.id} className="border border-slate-200 rounded-lg overflow-hidden bg-white shadow-sm">
+                    <summary className="p-3 md:p-4 flex items-center justify-between cursor-pointer bg-slate-50 hover:bg-slate-100 border-b border-slate-200">
+                      <div className="flex items-center gap-3">
+                        <span className={`px-2 py-0.5 text-[10px] font-bold rounded border ${impStyle(rem.importance).replace('font-bold', '')} ${
+                          rem.importance === '상' ? 'bg-red-50 text-red-700 border-red-200' :
+                          rem.importance === '중' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                          'bg-yellow-50 text-yellow-700 border-yellow-200'
+                        }`}>
+                          {rem.importance}
+                        </span>
+                        <div>
+                          <span className="text-[10px] text-slate-400 block">{rem.category}</span>
+                          <span className="text-sm font-bold text-slate-800">{rem.title}</span>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-
-        {cveAnalysis && cveAnalysis.total === 0 && (
-          <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6">
-            <h3 className="text-lg font-bold text-text-primary mb-3 flex items-center gap-2">
-              <span className="text-accent-cyan text-xl">⚠</span> 관련 CVE 취약점 분석
-            </h3>
-            <div className="text-center py-6">
-              <p className="text-sm text-text-secondary">관련 CVE 취약점이 발견되지 않았습니다.</p>
-              <p className="text-xs text-text-secondary mt-2">시스템이 최신 상태이거나 해당 환경에 대한 CVE 데이터가 없습니다.</p>
-            </div>
-          </div>
-        )}
-
-        {isUnified && (reportData as any)?.overallAssessment && (
-          <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6">
-            <h3 className="text-lg font-bold text-text-primary mb-3 flex items-center gap-2">
-              <span className="text-accent-cyan text-xl">📋</span> 총평
-            </h3>
-            <div className="p-4 bg-[--bg-elevated] border border-[--border-default] rounded-xl">
-              <p className="text-sm text-text-primary leading-relaxed whitespace-pre-wrap">
-                {(reportData as any)?.overallAssessment}
-              </p>
-            </div>
-            {(reportData as any)?.assessmentDate && (
-              <p className="text-[10px] text-text-secondary mt-3 text-right">
-                평가일: {(reportData as any)?.assessmentDate}
-              </p>
-            )}
-          </div>
-        )}
-
-        <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6">
-          <h3 className="text-lg font-bold text-text-primary mb-3 flex items-center gap-2">
-            <span className="text-accent-cyan text-xl">🔧</span> 상세 조치 권고 사항 (Action Plan)
-          </h3>
-          <p className="text-sm text-text-secondary mb-4">
-            각 영역별로 발견된 취약점 내역과 관리자 조치 가이드입니다. 항목을 클릭하여 상세 조치 방법을 확인하세요.
-          </p>
-          {isUnified && unifiedRemediations.length > 0 ? (
-            <div className="space-y-3">
-              {unifiedRemediations.map((item: any) => (
-                <div
-                  key={item.priority}
-                  className="border border-[--border-default] rounded-xl bg-[--bg-elevated] overflow-hidden transition-all hover:border-accent-cyan/30 hover:shadow-glow cursor-pointer"
-                  onClick={() => setSelectedRemediation(item)}
-                >
-                  <div className="p-4 md:p-5 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <Badge level={item.severity as 'critical' | 'high' | 'medium' | 'low'}>
-                        {item.severity === 'critical' ? '치명' : item.severity === 'high' ? '높음' : item.severity === 'medium' ? '보통' : '낮음'}
-                      </Badge>
-                      <div>
-                        <div className="text-xs text-text-secondary font-medium mb-0.5">{item.category || '조치 권고사항'}</div>
-                        <h4 className="text-base font-bold text-text-primary">{item.checkItemName}</h4>
-                      </div>
-                    </div>
-                    <span className="text-brand-accent text-sm shrink-0">→</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {REMEDIATION_ITEMS.map((item) => (
-                <div
-                  key={item.priority}
-                  className="border border-[--border-default] rounded-xl bg-[--bg-elevated] overflow-hidden transition-all hover:border-accent-cyan/30 hover:shadow-glow cursor-pointer"
-                  onClick={() => setSelectedRemediation(item)}
-                >
-                  <div className="p-4 md:p-5 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <Badge level={item.severity as 'critical' | 'high' | 'medium' | 'low'}>
-                        {item.severity === 'critical' ? '치명' : item.severity === 'high' ? '높음' : item.severity === 'medium' ? '보통' : '낮음'}
-                      </Badge>
-                      <div>
-                        <div className="text-xs text-text-secondary font-medium mb-0.5">#{item.priority} {item.checkItemCode}</div>
-                        <h4 className="text-base font-bold text-text-primary">{item.checkItemName || item.title}</h4>
-                      </div>
-                    </div>
-                    <span className="text-brand-accent text-sm shrink-0">→</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="flex justify-between items-center border-b pb-4 border-[--border-default]">
-        <div>
-          <h1 className="text-2xl font-bold text-brand-primary">보고서</h1>
-          <p className="text-sm text-text-secondary mt-1">AI 분석 결과를 기반으로 한 보안 진단 보고서입니다.</p>
-        </div>
-      </div>
-
-      {loading ? (
-        <div className="text-center py-12 text-text-secondary">로딩 중...</div>
-      ) : reports.length > 0 ? (
-        <div className="space-y-3">
-          {reports.map((r) => {
-            let rData: Record<string, unknown> | null = null;
-            try { rData = JSON.parse(r.content); } catch { /* ignore */ }
-            const summary = rData?.summary as Record<string, number> | undefined;
-            const score = summary?.score || 0;
-
-            // Unified report format extraction
-            const isUnified = !!(rData?.reportId && rData?.checkResults);
-            const sevCounts = isUnified
-              ? { critical: (rData as any)?.severityCounts?.critical || 0, high: (rData as any)?.severityCounts?.high || 0, medium: (rData as any)?.severityCounts?.medium || 0, low: (rData as any)?.severityCounts?.low || 0 }
-              : { critical: summary?.critical || 0, high: summary?.high || 0, medium: summary?.medium || 0, low: summary?.low || 0 };
-            const totalVulns = sevCounts.critical + sevCounts.high + sevCounts.medium + sevCounts.low;
-            const scoreColor = score >= 80 ? '#22C55E' : score >= 60 ? '#F59E0B' : '#EF4444';
-            const severityLabel = score >= 80 ? '양호' : score >= 60 ? '주의' : '위험';
-
-            return (
-              <Card
-                key={r.id}
-                className="hover:shadow-md transition-shadow cursor-pointer"
-                onClick={() => setSelected(r)}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="w-14 h-14 rounded-xl flex flex-col items-center justify-center shrink-0"
-                      style={{ backgroundColor: `${scoreColor}18` }}
-                    >
-                      <span className="text-xl font-black" style={{ color: scoreColor }}>{score}</span>
-                      <span className="text-[9px] font-bold tracking-tight" style={{ color: scoreColor, opacity: 0.7 }}>{severityLabel}</span>
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <Badge level={r.status === 'published' ? 'low' : 'medium'}>
-                          {TYPE_LABELS[r.type] || r.type}
-                        </Badge>
-                        <h3 className="font-medium text-text-primary text-sm truncate max-w-[320px]">{r.title}</h3>
-                      </div>
-                      {r.asset && (
-                        <p className="text-xs text-text-secondary mt-1">
-                          {r.asset.name} • {r.asset.address}
-                        </p>
-                      )}
-                      {totalVulns > 0 && (
-                        <div className="flex items-center gap-2 mt-1.5">
-                          {sevCounts.critical > 0 && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent-red/15 text-accent-red">{sevCounts.critical} 치명</span>}
-                          {sevCounts.high > 0 && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent-yellow/15 text-accent-yellow">{sevCounts.high} 높음</span>}
-                          {sevCounts.medium > 0 && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent-blue/15 text-accent-blue">{sevCounts.medium} 보통</span>}
-                          {sevCounts.low > 0 && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent-green/15 text-accent-green">{sevCounts.low} 낮음</span>}
+                      <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+                    </summary>
+                    <div className="p-4 space-y-3 text-xs">
+                      <p className="text-slate-600 leading-relaxed">{rem.desc}</p>
+                      {rem.impact && (
+                        <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                          <span className="text-[10px] font-bold text-red-600 block mb-0.5">영향도</span>
+                          <p className="text-xs text-red-800">{rem.impact}</p>
                         </div>
                       )}
+                      {rem.evidenceLog && (
+                        <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                          <span className="text-[10px] font-bold text-slate-500 block mb-0.5">근거 자료</span>
+                          <pre className="text-xs text-slate-600 whitespace-pre-wrap font-mono">{rem.evidenceLog}</pre>
+                        </div>
+                      )}
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                        <span className="text-[10px] font-bold text-blue-700 block mb-1">[조치 가이드]</span>
+                        <pre className="text-xs text-blue-900 leading-relaxed whitespace-pre-wrap font-sans">{rem.recommendation}</pre>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <span className="text-xs text-text-secondary">v{r.version}</span>
-                    <span className="text-xs text-text-secondary whitespace-nowrap">
-                      {new Date(r.createdAt).toLocaleDateString('ko-KR')}
-                    </span>
-                    <span className="text-brand-accent">→</span>
-                  </div>
+                  </details>
+                ))}
+              </div>
+            </div>
+
+            {/* ══════ SECTION 4: 총평 및 권고사항 ══════ */}
+            <div className="print:break-before-page pt-12">
+              <h2 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
+                <span className="bg-slate-900 text-white w-6 h-6 rounded-md flex items-center justify-center text-sm">4</span>
+                4. 총평 및 권고사항
+              </h2>
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 md:p-6">
+                <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{data.opinion}</p>
+              </div>
+              <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                  <h4 className="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+                    <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    종합 진단 결과
+                  </h4>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    전체 점검 항목 <strong className="text-slate-800">{data.checkItems.length}개</strong> 중
+                    <strong className="text-green-600"> {totalPass}개 양호</strong>,
+                    <strong className="text-red-600"> {totalFailed}개 취약</strong>으로
+                    종합 준수율 <strong className={passRate >= 80 ? 'text-green-600' : passRate >= 60 ? 'text-amber-600' : 'text-red-600'}>{passRate}%</strong>입니다.
+                    {passRate >= 80 ? ' 시스템이 비교적 안정적인 상태입니다.' : ' 체계적인 보안 개선이 필요합니다.'}
+                  </p>
                 </div>
-              </Card>
-            );
-          })}
+                <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                  <h4 className="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
+                    <svg className="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                    우선 조치 권고 사항
+                  </h4>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    상위 위험도({data.stats.find(s => s.importance === '상')?.nok || 0}건) 항목에 대해
+                    1차적인 긴급 조치를 진행하고, 중위험 항목은 단계별 개선 계획을 수립하여 이행하시기 바랍니다.
+                    조치 완료 후 재진단을 통해 개선 여부를 확인해야 합니다.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* ══════ FOOTER ══════ */}
+            <div className="mt-12 border-t border-slate-200 pt-5 text-center text-[10px] text-slate-400">
+              <p>© {data.company}. All Rights Reserved.</p>
+              <p className="mt-1 font-mono">Generated by CERT SecuAudit 2.0</p>
+            </div>
+          </div>
         </div>
-      ) : (
-        <Card className="text-center py-12">
-          <div className="text-4xl mb-4">📄</div>
-          <h3 className="text-lg font-medium text-text-primary mb-2">보고서가 없습니다</h3>
-          <p className="text-sm text-text-secondary mb-6">서버진단 후 AI 분석을 실행하면 보고서가 자동 생성됩니다.</p>
-          <Link href="/scan">
-            <Button variant="primary">서버진단 하러가기</Button>
-          </Link>
-        </Card>
-      )}
+      </div>
     </div>
   );
 }
