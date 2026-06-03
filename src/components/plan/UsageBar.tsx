@@ -36,7 +36,7 @@ export function UsageBar({ used, max, label }: UsageBarProps) {
         <div className="mt-3 p-2 bg-red-900/30 border border-red-700/50 rounded-lg">
           <p className="text-[10px] text-red-300 text-center">
             더 많은 기능을 사용하려면{' '}
-            <a href="/pricing-comparison" className="text-cyan-400 font-bold hover:underline">플랜 업그레이드</a>
+             <a href="/pricing" className="text-cyan-400 font-bold hover:underline">플랜 업그레이드</a>
           </p>
         </div>
       )}

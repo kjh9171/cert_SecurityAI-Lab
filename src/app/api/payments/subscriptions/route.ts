@@ -236,6 +236,46 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ message: '업그레이드 요청이 취소되었습니다.' });
     }
 
+    if (action === 'cancel') {
+      // 사용자가 활성 구독 취소 → FREE로 다운그레이드
+      if (!subscriptionId) {
+        return NextResponse.json({ message: '구독ID가 필요합니다.' }, { status: 400 });
+      }
+
+      const subscription = await prisma.subscription.findFirst({
+        where: { id: subscriptionId, userId, paymentStatus: 'completed' },
+        include: { user: { select: { name: true, email: true } } },
+      });
+      if (!subscription) {
+        return NextResponse.json({ message: '취소할 수 없는 구독입니다.' }, { status: 404 });
+      }
+
+      // 구독 상태를 cancelled로 변경
+      await prisma.subscription.update({
+        where: { id: subscriptionId },
+        data: { paymentStatus: 'cancelled', cancelledAt: new Date() },
+      });
+
+      // 사용자 플랜을 FREE로 다운그레이드
+      await prisma.user.update({
+        where: { id: userId },
+        data: { plan: 'FREE' },
+      });
+
+      // 사용자에게 알림
+      createNotification({
+        userId,
+        type: 'system',
+        title: '🔄 구독이 해지되었습니다',
+        message: `${subscription.plan === 'PRO' ? 'Pro' : 'Enterprise'} 플랜 구독이 해지되어 Free 플랜으로 전환되었습니다.`,
+        link: '/pricing',
+      }).catch(() => {});
+
+      return NextResponse.json({
+        message: '구독이 해지되고 Free 플랜으로 전환되었습니다.',
+      });
+    }
+
     return NextResponse.json({ message: '알 수 없는 액션입니다.' }, { status: 400 });
   } catch (error) {
     console.error('[Subscriptions PATCH Error]', error);

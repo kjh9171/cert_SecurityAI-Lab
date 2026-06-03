@@ -22,6 +22,12 @@ interface OverviewData {
   totalReports: number; totalInquiries: number; pendingInquiries: number;
   totalNotices: number; recentActivity: any[]; recentNotifications: any[];
   adminActivities: any[];
+  subscriptionAnalytics?: {
+    statusDistribution: { pending: number; completed: number; cancelled: number; refunded: number; rejected: number; total: number };
+    monthlyTrend: { month: string; count: number; revenue: number }[];
+    churnRate: number;
+    cancelledLast30d: number;
+  };
 }
 
 interface ActivityLog {
@@ -290,6 +296,62 @@ export default function AdminPage() {
               </div>
             </a>
           </div>
+
+          {/* 구독 분석 */}
+          {(() => {
+            const sa = overviewData?.subscriptionAnalytics;
+            if (!sa) return null;
+            const recent = sa.monthlyTrend.slice(-6);
+            const maxCount = Math.max(...recent.map(x => x.count), 1);
+            return (
+              <Card>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-sm font-bold text-slate-300">구독 분석</h3>
+                  <a href="/admin/payments" className="text-[11px] text-cyan-400 hover:underline">전체 결제 내역 →</a>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
+                  <div className="text-center p-3 bg-slate-900/50 border border-slate-700/50 rounded-lg">
+                    <p className="text-xl font-bold text-white">{sa.statusDistribution.total}</p>
+                    <p className="text-[10px] text-slate-400">전체 구독</p>
+                  </div>
+                  <div className="text-center p-3 bg-emerald-900/20 border border-emerald-700/30 rounded-lg">
+                    <p className="text-xl font-bold text-emerald-400">{sa.statusDistribution.completed}</p>
+                    <p className="text-[10px] text-emerald-400">활성</p>
+                  </div>
+                  <div className="text-center p-3 bg-amber-900/20 border border-amber-700/30 rounded-lg">
+                    <p className="text-xl font-bold text-amber-400">{sa.statusDistribution.pending}</p>
+                    <p className="text-[10px] text-amber-400">대기</p>
+                  </div>
+                  <div className="text-center p-3 bg-red-900/20 border border-red-700/30 rounded-lg">
+                    <p className="text-xl font-bold text-red-400">{sa.churnRate}%</p>
+                    <p className="text-[10px] text-red-400">전체 해지율</p>
+                  </div>
+                  <div className="text-center p-3 bg-purple-900/20 border border-purple-700/30 rounded-lg">
+                    <p className="text-xl font-bold text-purple-400">₩{(overviewData?.mrr || 0).toLocaleString()}</p>
+                    <p className="text-[10px] text-purple-400">월간 매출</p>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-[11px] text-slate-400 font-medium mb-2">월별 신규 구독 (최근 12개월)</p>
+                  <div className="flex items-end gap-1.5 h-20">
+                    {recent.map((m) => {
+                      const height = Math.max(8, (m.count / maxCount) * 72);
+                      return (
+                        <div key={m.month} className="flex-1 flex flex-col items-center gap-1">
+                          <span className="text-[9px] text-slate-500">{m.count}</span>
+                          <div
+                            className="w-full bg-gradient-to-t from-cyan-500 to-blue-500 rounded-t"
+                            style={{ height: `${height}px` }}
+                          />
+                          <span className="text-[8px] text-slate-500">{m.month.slice(5)}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </Card>
+            );
+          })()}
 
           {/* Unified Activity Log */}
           <Card>

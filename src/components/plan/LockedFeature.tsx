@@ -27,7 +27,7 @@ export function LockedFeature({ featureName, description, requiredPlan, compact 
             <p className="text-[10px] text-slate-500">{planLabel} 플랜 이용 시 사용 가능</p>
           </div>
         </div>
-        <a href="/pricing-comparison" className="text-[10px] text-cyan-400 font-bold hover:underline shrink-0">
+        <a href="/pricing" className="text-[10px] text-cyan-400 font-bold hover:underline shrink-0">
           업그레이드 →
         </a>
       </div>
@@ -53,7 +53,7 @@ export function LockedFeature({ featureName, description, requiredPlan, compact 
         }`}>
           {planLabel} Only
         </span>
-        <a href="/pricing-comparison">
+        <a href="/pricing">
           <Button variant="primary">
             업그레이드 →
           </Button>

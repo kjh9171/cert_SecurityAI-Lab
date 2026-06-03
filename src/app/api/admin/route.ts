@@ -95,21 +95,18 @@ export async function GET(req: Request) {
       ]);
 
       const [recentLogs, recentNotifications, adminLogs] = await Promise.all([
-        /* 최근 30일 전체 활동 로그 */
         prisma.activityLog.findMany({
           where: { createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } },
           orderBy: { createdAt: 'desc' },
           take: 50,
           include: { user: { select: { id: true, name: true, email: true, role: true } } },
         }),
-        /* 최근 30일 전체 알림 내역 */
         prisma.notification.findMany({
           where: { createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } },
           orderBy: { createdAt: 'desc' },
           take: 50,
           include: { user: { select: { id: true, name: true, email: true, role: true } } },
         }),
-        /* 최근 30일 관리자 활동 로그 (ADMIN 사용자 + ADMIN_ACTION 타입) */
         prisma.activityLog.findMany({
           where: {
             createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
@@ -125,6 +122,55 @@ export async function GET(req: Request) {
       ]);
 
       const mrr = proUsers * 95220 + enterpriseUsers * 688620;
+
+      // Subscription analytics
+      const subStatusDistribution = await prisma.subscription.groupBy({
+        by: ['paymentStatus'],
+        _count: { id: true },
+      });
+      const subscriptionStatusMap: Record<string, number> = {};
+      subStatusDistribution.forEach((s) => { subscriptionStatusMap[s.paymentStatus] = s._count.id; });
+
+      // Monthly subscription growth (last 12 months)
+      const twelveMonthsAgo = new Date();
+      twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
+      const monthlySubscriptions = await prisma.subscription.findMany({
+        where: { createdAt: { gte: twelveMonthsAgo } },
+        select: { createdAt: true, paymentStatus: true, plan: true, amount: true },
+        orderBy: { createdAt: 'asc' },
+      });
+      const monthlyTrend: Record<string, { count: number; revenue: number }> = {};
+      for (let i = 0; i < 12; i++) {
+        const d = new Date();
+        d.setMonth(d.getMonth() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        monthlyTrend[key] = { count: 0, revenue: 0 };
+      }
+      monthlySubscriptions.forEach((sub) => {
+        const key = `${sub.createdAt.getFullYear()}-${String(sub.createdAt.getMonth() + 1).padStart(2, '0')}`;
+        if (monthlyTrend[key]) {
+          monthlyTrend[key].count += 1;
+          if (sub.paymentStatus === 'completed' && sub.amount) {
+            monthlyTrend[key].revenue += sub.amount;
+          }
+        }
+      });
+
+      // Churn rate calculation
+      const totalCompleted = subscriptionStatusMap['completed'] || 0;
+      const totalCancelled = (subscriptionStatusMap['cancelled'] || 0) + (subscriptionStatusMap['refunded'] || 0);
+      const churnRate = totalCompleted + totalCancelled > 0
+        ? Math.round((totalCancelled / (totalCompleted + totalCancelled)) * 100)
+        : 0;
+
+      // Monthly churn (cancelled in last 30 days vs active)
+      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+      const cancelledLast30d = await prisma.subscription.count({
+        where: {
+          paymentStatus: { in: ['cancelled', 'refunded'] },
+          cancelledAt: { gte: thirtyDaysAgo },
+        },
+      });
 
       return NextResponse.json({
         overview: {
@@ -143,6 +189,21 @@ export async function GET(req: Request) {
           totalNotices,
           totalSubscriptions,
           mrr,
+          subscriptionAnalytics: {
+            statusDistribution: {
+              pending: subscriptionStatusMap['pending'] || 0,
+              completed: subscriptionStatusMap['completed'] || 0,
+              cancelled: subscriptionStatusMap['cancelled'] || 0,
+              refunded: subscriptionStatusMap['refunded'] || 0,
+              rejected: subscriptionStatusMap['rejected'] || 0,
+              total: await prisma.subscription.count(),
+            },
+            monthlyTrend: Object.entries(monthlyTrend)
+              .sort(([a], [b]) => a.localeCompare(b))
+              .map(([month, data]) => ({ month, ...data })),
+            churnRate,
+            cancelledLast30d,
+          },
           recentActivity: recentLogs,
           recentNotifications,
           adminActivities: adminLogs,

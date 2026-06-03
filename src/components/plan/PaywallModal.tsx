@@ -52,7 +52,7 @@ export default function PaywallModal({
         </div>
 
         <div className="flex flex-col gap-3">
-          <Link href="/pricing-comparison" className="w-full">
+          <Link href="/pricing" className="w-full">
             <Button variant="primary" className="w-full text-sm">
               🚀 Pro 플랜 업그레이드하기
             </Button>
