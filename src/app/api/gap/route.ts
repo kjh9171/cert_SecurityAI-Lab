@@ -15,13 +15,15 @@ export async function GET(req: Request) {
   const year = parseInt(searchParams.get('year') || String(new Date().getFullYear()));
   const compareYear = searchParams.get('compareYear') ? parseInt(searchParams.get('compareYear')!) : null;
 
-  const items = await prisma.iSMSControl.findMany({
-    orderBy: [{ domain: 'asc' }, { order: 'asc' }],
-  });
-
   const userRole = session.user.role;
   const userCompany = session.user.company;
   let targetUserIds: string[] = [session.user.id];
+
+  const [items] = await Promise.all([
+    prisma.iSMSControl.findMany({
+      orderBy: [{ domain: 'asc' }, { order: 'asc' }],
+    }),
+  ]);
 
   if (userRole === 'ADMIN') {
     targetUserIds = [];
@@ -35,49 +37,21 @@ export async function GET(req: Request) {
 
   const userIdFilter = targetUserIds.length === 0 ? {} : { userId: { in: targetUserIds } };
 
-  const where: any = { ...userIdFilter, year };
-  const userGaps = await prisma.gapAnalysis.findMany({ where });
+  const gapWhere: any = { ...userIdFilter, year };
+  const [userGaps, compareGaps] = await Promise.all([
+    prisma.gapAnalysis.findMany({ where: gapWhere }),
+    compareYear && compareYear !== year
+      ? prisma.gapAnalysis.findMany({
+          where: { ...userIdFilter, year: compareYear },
+          select: { complianceItemId: true, year: true, status: true, operationStatus: true, score: true },
+        })
+      : Promise.resolve([]),
+  ]);
 
-  const gapMap = new Map<string, Record<string, unknown>>();
-  userGaps.forEach((g) => {
-    gapMap.set(g.complianceItemId, {
-      id: g.id,
-      year: g.year,
-      status: g.status,
-      operationStatus: g.operationStatus,
-      certType: g.certType,
-      operationDetail: g.operationDetail,
-      relatedDocs: g.relatedDocs,
-      evidenceRecords: g.evidenceRecords,
-      evidence: g.evidence,
-      assessment: g.assessment,
-      remediation: g.remediation,
-      relatedEvidence: g.relatedEvidence,
-      interviewee: g.interviewee,
-      score: g.score,
-      managerName: g.managerName,
-      reviewDate: g.reviewDate,
-      createdAt: g.createdAt,
-      updatedAt: g.updatedAt,
-    });
-  });
-
-  // 비교 연도 데이터
-  let compareGapMap: Map<string, Record<string, unknown>> | null = null;
-  if (compareYear && compareYear !== year) {
-    const compareGaps = await prisma.gapAnalysis.findMany({
-      where: { ...userIdFilter, year: compareYear },
-    });
-    compareGapMap = new Map();
-    compareGaps.forEach((g) => {
-      compareGapMap!.set(g.complianceItemId, {
-        year: g.year,
-        status: g.status,
-        operationStatus: g.operationStatus,
-        score: g.score,
-      });
-    });
-  }
+  const gapMap = new Map(userGaps.map((g) => [g.complianceItemId, g]));
+  const compareGapMap = compareYear && compareYear !== year
+    ? new Map(compareGaps.map((g) => [g.complianceItemId, { year: g.year, status: g.status, operationStatus: g.operationStatus, score: g.score }]))
+    : null;
 
   const result = items.map((item) => ({
     ...item,

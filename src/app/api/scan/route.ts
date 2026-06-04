@@ -56,150 +56,145 @@ export async function POST(req: Request) {
   const medium = analysis.medium;
   const low = analysis.low;
 
-  try {
-    const scanUpload = await prisma.scanUpload.create({
-      data: {
-        userId: session.user.id,
-        assetId: assetId || null,
-        fileName: file.name,
-        originalName: target,
-        status: 'analyzed',
-        score,
-        critical,
-        high,
-        medium,
-        low,
-        rawResult: JSON.stringify(scanData),
-        findings: JSON.stringify(findings),
-      },
+  // Build scan result mappings before transaction (read-only, no rollback needed)
+  const buildScanResults = async () => {
+    const vulnMappings = await prisma.vulnISMSMapping.findMany({
+      select: { checkId: true, controlId: true, impactLevel: true },
     });
 
-    // ============================================================
-    // ScanResult: 스캔 결과를 ISMS-P 통제항목과 연결
-    // ============================================================
-    try {
-      const vulnMappings = await prisma.vulnISMSMapping.findMany({
-        select: {
-          checkId: true,
-          controlId: true,
-          impactLevel: true,
+    const mappingByCheckId = new Map<string, Array<{ controlId: string; impactLevel: string }>>();
+    for (const mapping of vulnMappings) {
+      if (!mappingByCheckId.has(mapping.checkId)) {
+        mappingByCheckId.set(mapping.checkId, []);
+      }
+      mappingByCheckId.get(mapping.checkId)!.push({
+        controlId: mapping.controlId,
+        impactLevel: mapping.impactLevel,
+      });
+    }
+
+    const scanResults: Array<{
+      userId: string;
+      scanUploadId: string;
+      complianceItemId: string;
+      linkageType: string;
+      relevanceScore: number;
+      impactAnalysis: string | null;
+      recommendation: string | null;
+    }> = [];
+
+    const processedPairs = new Set<string>();
+    const controlIdsToLookup = new Set<string>();
+
+    // 1st pass: collect all unique controlIds
+    for (const finding of findings) {
+      const codeMatch = (finding.title as string)?.match(/^\[([^\]]+)\]/);
+      const findingCode = codeMatch ? codeMatch[1] : null;
+      if (!findingCode) continue;
+
+      const matchedMappings = mappingByCheckId.get(findingCode) || [];
+      for (const matched of matchedMappings) {
+        const pairKey = `${findingCode}-${matched.controlId}`;
+        if (processedPairs.has(pairKey)) continue;
+        processedPairs.add(pairKey);
+        controlIdsToLookup.add(matched.controlId);
+      }
+    }
+
+    // Batch lookup all controls at once (N+1 → 1 query)
+    const existingControls = new Set<string>();
+    if (controlIdsToLookup.size > 0) {
+      const controls = await prisma.iSMSControl.findMany({
+        where: { code: { in: Array.from(controlIdsToLookup) } },
+        select: { code: true },
+      });
+      controls.forEach((c) => existingControls.add(c.code));
+    }
+
+    // 2nd pass: build scanResults from matched data
+    const severityScores: Record<string, number> = {
+      critical: 1.0, high: 0.75, medium: 0.5, low: 0.25,
+    };
+
+    processedPairs.clear();
+    for (const finding of findings) {
+      const codeMatch = (finding.title as string)?.match(/^\[([^\]]+)\]/);
+      const findingCode = codeMatch ? codeMatch[1] : null;
+      if (!findingCode) continue;
+
+      const matchedMappings = mappingByCheckId.get(findingCode) || [];
+      for (const matched of matchedMappings) {
+        const pairKey = `${findingCode}-${matched.controlId}`;
+        if (processedPairs.has(pairKey)) continue;
+        processedPairs.add(pairKey);
+        if (!existingControls.has(matched.controlId)) continue;
+
+        const severity = (finding.severity as string)?.toLowerCase() || 'medium';
+        const relevanceScore = severityScores[severity] || 0.5;
+
+        scanResults.push({
+          userId: session.user.id,
+          scanUploadId: '', // filled inside transaction
+          complianceItemId: matched.controlId,
+          linkageType: 'direct',
+          relevanceScore,
+          impactAnalysis: finding.description as string || null,
+          recommendation: finding.recommendation as string || null,
+        });
+      }
+    }
+    return { scanResults, findings };
+  };
+
+  const asset = assetId ? await prisma.asset.findUnique({ where: { id: assetId } }) : null;
+  const { scanResults } = await buildScanResults();
+
+  try {
+    // Atomic transaction: scan upload + results + report all succeed or all rollback
+    const scanUpload = await prisma.$transaction(async (tx) => {
+      const upload = await tx.scanUpload.create({
+        data: {
+          userId: session.user.id,
+          assetId: assetId || null,
+          fileName: file.name,
+          originalName: target,
+          status: 'analyzed',
+          score,
+          critical,
+          high,
+          medium,
+          low,
+          rawResult: JSON.stringify(scanData),
+          findings: JSON.stringify(findings),
         },
       });
 
-      const mappingByCheckId = new Map<string, Array<{ controlId: string; impactLevel: string }>>();
-      for (const mapping of vulnMappings) {
-        if (!mappingByCheckId.has(mapping.checkId)) {
-          mappingByCheckId.set(mapping.checkId, []);
-        }
-        mappingByCheckId.get(mapping.checkId)!.push({
-          controlId: mapping.controlId,
-          impactLevel: mapping.impactLevel,
-        });
-      }
-
-      const scanResults: Array<{
-        userId: string;
-        scanUploadId: string;
-        complianceItemId: string;
-        linkageType: string;
-        relevanceScore: number;
-        impactAnalysis: string | null;
-        recommendation: string | null;
-      }> = [];
-
-      const processedPairs = new Set<string>();
-      const controlIdsToLookup = new Set<string>();
-
-      // 1st pass: collect all unique controlIds
-      for (const finding of findings) {
-        const codeMatch = (finding.title as string)?.match(/^\[([^\]]+)\]/);
-        const findingCode = codeMatch ? codeMatch[1] : null;
-        if (!findingCode) continue;
-
-        const matchedMappings = mappingByCheckId.get(findingCode) || [];
-        for (const matched of matchedMappings) {
-          const pairKey = `${findingCode}-${matched.controlId}`;
-          if (processedPairs.has(pairKey)) continue;
-          processedPairs.add(pairKey);
-          controlIdsToLookup.add(matched.controlId);
-        }
-      }
-
-      // Batch lookup all controls at once (N+1 → 1 query)
-      const existingControls = new Set<string>();
-      if (controlIdsToLookup.size > 0) {
-        const controls = await prisma.iSMSControl.findMany({
-          where: { code: { in: Array.from(controlIdsToLookup) } },
-          select: { code: true },
-        });
-        controls.forEach((c) => existingControls.add(c.code));
-      }
-
-      // 2nd pass: build scanResults from matched data
-      const severityScores: Record<string, number> = {
-        critical: 1.0,
-        high: 0.75,
-        medium: 0.5,
-        low: 0.25,
-      };
-
-      processedPairs.clear();
-      for (const finding of findings) {
-        const codeMatch = (finding.title as string)?.match(/^\[([^\]]+)\]/);
-        const findingCode = codeMatch ? codeMatch[1] : null;
-        if (!findingCode) continue;
-
-        const matchedMappings = mappingByCheckId.get(findingCode) || [];
-        for (const matched of matchedMappings) {
-          const pairKey = `${findingCode}-${matched.controlId}`;
-          if (processedPairs.has(pairKey)) continue;
-          processedPairs.add(pairKey);
-
-          if (!existingControls.has(matched.controlId)) continue;
-
-          const severity = (finding.severity as string)?.toLowerCase() || 'medium';
-          const relevanceScore = severityScores[severity] || 0.5;
-
-          scanResults.push({
-            userId: session.user.id,
-            scanUploadId: scanUpload.id,
-            complianceItemId: matched.controlId,
-            linkageType: 'direct',
-            relevanceScore,
-            impactAnalysis: finding.description as string || null,
-            recommendation: finding.recommendation as string || null,
-          });
-        }
-      }
-
       if (scanResults.length > 0) {
-        await prisma.scanResult.createMany({
-          data: scanResults,
+        await tx.scanResult.createMany({
+          data: scanResults.map((r) => ({ ...r, scanUploadId: upload.id })),
           skipDuplicates: true,
         });
       }
-    } catch (mappingError) {
-      console.error('[Scan Result Mapping Error]', mappingError);
-    }
 
-    // 자동 보고서 생성
-    const asset = assetId ? await prisma.asset.findUnique({ where: { id: assetId } }) : null;
-    await prisma.report.create({
-      data: {
-        userId: session.user.id,
-        assetId: assetId || null,
-        title: `${asset?.name || target} 진단 보고서`,
-        type: 'summary',
-        content: JSON.stringify({
-          scanUploadId: scanUpload.id,
-          summary: { score, critical, high, medium, low },
-          findings,
-          target,
-          scannedAt: new Date().toISOString(),
-        }),
-        status: 'draft',
-        version: '1.0',
-      },
+      await tx.report.create({
+        data: {
+          userId: session.user.id,
+          assetId: assetId || null,
+          title: `${asset?.name || target} 진단 보고서`,
+          type: 'summary',
+          content: JSON.stringify({
+            scanUploadId: upload.id,
+            summary: { score, critical, high, medium, low },
+            findings,
+            target,
+            scannedAt: new Date().toISOString(),
+          }),
+          status: 'draft',
+          version: '1.0',
+        },
+      });
+
+      return upload;
     });
 
     return NextResponse.json({
@@ -321,5 +316,6 @@ export async function GET(req: Request) {
   return NextResponse.json({ 
     scans,
     assetGroups: Object.values(assetGroups),
+    pagination: { page, pageSize, totalCount, totalPages: Math.ceil(totalCount / pageSize) },
   });
 }

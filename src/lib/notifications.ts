@@ -1,4 +1,5 @@
 import prisma from '@/lib/prisma';
+import { Prisma } from '@prisma/client';
 
 type NotificationType = 'welcome' | 'diagnostic_done' | 'spec_submitted' | 'spec_approved' | 'spec_rejected' | 'payment_success' | 'payment_expiring' | 'system' | 'upgrade_request' | 'payment_complete_admin' | 'enterprise_feature_available' | 'plan_upgrade_reminder' | 'security_alert';
 
@@ -87,13 +88,13 @@ export async function getUnreadCount(userId: string): Promise<number> {
 }
 
 export async function getNotifications(userId: string, limit = 20, plan?: UserPlan, role?: UserRole) {
-  const whereClause: { userId: string; OR?: Array<{ plan?: string | null; role?: string | null }> } = { userId };
+  const whereClause: Prisma.NotificationWhereInput = { userId };
   
   // 플랜 필터링 (해당 플랜 알림만)
   if (plan) {
     whereClause.OR = [
       { plan: null }, // 플랜이 지정되지 않은 알림 (모두에게 보이는 알림)
-      { plan: plan }  // 해당 플랜 알림
+      { plan },       // 해당 플랜 알림
     ];
   }
   
@@ -104,7 +105,7 @@ export async function getNotifications(userId: string, limit = 20, plan?: UserPl
     }
     whereClause.OR.push(
       { role: null }, // 역할이 지정되지 않은 알림 (모두에게 보이는 알림)
-      { role: role }  // 해당 역할 알림
+      { role },       // 해당 역할 알림
     );
   }
   

@@ -13,6 +13,9 @@ export async function GET(req: Request) {
 
     const { searchParams } = new URL(req.url);
     const tab = searchParams.get('tab') || 'users';
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1'));
+    const pageSize = Math.min(100, Math.max(1, parseInt(searchParams.get('pageSize') || '50')));
+    const skip = (page - 1) * pageSize;
 
   const totalUsers = await prisma.user.count({
     where: {
@@ -309,14 +312,18 @@ export async function GET(req: Request) {
       return NextResponse.json({ users, stats, totalCount, page, pageSize });
 
    } else if (tab === 'scans') {
-    const scans = await prisma.scanUpload.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-      select: {
-        id: true, fileName: true, originalName: true, status: true, score: true,
-        critical: true, high: true, medium: true, low: true, createdAt: true, userId: true, assetId: true,
-      },
-    });
+    const [scans, totalCount] = await Promise.all([
+      prisma.scanUpload.findMany({
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: pageSize,
+        select: {
+          id: true, fileName: true, originalName: true, status: true, score: true,
+          critical: true, high: true, medium: true, low: true, createdAt: true, userId: true, assetId: true,
+        },
+      }),
+      prisma.scanUpload.count(),
+    ]);
     const userIds = Array.from(new Set(scans.map(s => s.userId).filter(Boolean))) as string[];
     const assetIds = Array.from(new Set(scans.map(s => s.assetId).filter(Boolean))) as string[];
     const [users, assets] = await Promise.all([
@@ -330,96 +337,124 @@ export async function GET(req: Request) {
       user: userMap.get(s.userId) || { name: null, email: null },
       asset: s.assetId ? (assetMap.get(s.assetId) || null) : null,
     }));
-    return NextResponse.json({ scans: scansWithData, stats });
+    return NextResponse.json({ scans: scansWithData, stats, pagination: { page, pageSize, totalCount, totalPages: Math.ceil(totalCount / pageSize) } });
   }
 
     if (tab === 'inquiries') {
-      const inquiries = await prisma.inquiry.findMany({
-        orderBy: { createdAt: 'desc' },
-        take: 100,
-        select: {
-          id: true,
-          title: true,
-          content: true,
-          status: true,
-          createdAt: true,
-          updatedAt: true,
-          userId: true,
-          guestName: true,
-          guestEmail: true,
-          user: { select: { name: true, email: true } },
-        },
-      });
+      const [inquiries, totalCount] = await Promise.all([
+        prisma.inquiry.findMany({
+          orderBy: { createdAt: 'desc' },
+          skip,
+          take: pageSize,
+          select: {
+            id: true,
+            title: true,
+            content: true,
+            status: true,
+            createdAt: true,
+            updatedAt: true,
+            userId: true,
+            guestName: true,
+            guestEmail: true,
+            user: { select: { name: true, email: true } },
+          },
+        }),
+        prisma.inquiry.count(),
+      ]);
       const formattedInquiries = inquiries.map((inq) => ({
         ...inq,
         displayName: inq.user?.name || inq.guestName || '알 수 없음',
         displayEmail: inq.user?.email || inq.guestEmail || '이메일 없음',
       }));
-      return NextResponse.json({ inquiries: formattedInquiries, stats });
+      return NextResponse.json({ inquiries: formattedInquiries, stats, pagination: { page, pageSize, totalCount, totalPages: Math.ceil(totalCount / pageSize) } });
     }
 
   if (tab === 'notices') {
-    const notices = await prisma.notice.findMany({
-      orderBy: [{ pinned: 'desc' }, { createdAt: 'desc' }],
-      take: 100,
-      include: {
-        attachments: {
-          select: { id: true, fileName: true, fileSize: true, mimeType: true, fileUrl: true, createdAt: true },
-          orderBy: { createdAt: 'desc' },
+    const [notices, totalCount] = await Promise.all([
+      prisma.notice.findMany({
+        orderBy: [{ pinned: 'desc' }, { createdAt: 'desc' }],
+        skip,
+        take: pageSize,
+        include: {
+          attachments: {
+            select: { id: true, fileName: true, fileSize: true, mimeType: true, fileUrl: true, createdAt: true },
+            orderBy: { createdAt: 'desc' },
+          },
         },
-      },
-    });
-    return NextResponse.json({ notices, stats });
+      }),
+      prisma.notice.count(),
+    ]);
+    return NextResponse.json({ notices, stats, pagination: { page, pageSize, totalCount, totalPages: Math.ceil(totalCount / pageSize) } });
   }
 
   if (tab === 'manuals') {
-    const manuals = await prisma.operationManual.findMany({
-      orderBy: { createdAt: 'desc' },
-      include: { user: { select: { name: true, email: true } } },
-      take: 100,
-    });
-    return NextResponse.json({ manuals, stats });
+    const [manuals, totalCount] = await Promise.all([
+      prisma.operationManual.findMany({
+        orderBy: { createdAt: 'desc' },
+        include: { user: { select: { name: true, email: true } } },
+        skip,
+        take: pageSize,
+      }),
+      prisma.operationManual.count(),
+    ]);
+    return NextResponse.json({ manuals, stats, pagination: { page, pageSize, totalCount, totalPages: Math.ceil(totalCount / pageSize) } });
   }
 
   if (tab === 'assets') {
-    const assets = await prisma.asset.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-      include: { user: { select: { name: true, email: true } } },
-    });
-    return NextResponse.json({ assets, stats });
+    const [assets, totalCount] = await Promise.all([
+      prisma.asset.findMany({
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: pageSize,
+        include: { user: { select: { name: true, email: true } } },
+      }),
+      prisma.asset.count(),
+    ]);
+    return NextResponse.json({ assets, stats, pagination: { page, pageSize, totalCount, totalPages: Math.ceil(totalCount / pageSize) } });
   }
 
   if (tab === 'scripts') {
-    const scripts = await prisma.scanScript.findMany({
-      orderBy: { createdAt: 'desc' },
-      include: { user: { select: { name: true, email: true } } },
-      take: 100,
-    });
-    return NextResponse.json({ scripts, stats });
+    const [scripts, totalCount] = await Promise.all([
+      prisma.scanScript.findMany({
+        orderBy: { createdAt: 'desc' },
+        include: { user: { select: { name: true, email: true } } },
+        skip,
+        take: pageSize,
+      }),
+      prisma.scanScript.count(),
+    ]);
+    return NextResponse.json({ scripts, stats, pagination: { page, pageSize, totalCount, totalPages: Math.ceil(totalCount / pageSize) } });
   }
 
   if (tab === 'reports') {
-    const reports = await prisma.report.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-      include: { 
-        user: { select: { name: true, email: true } },
-        asset: { select: { name: true, type: true } },
-      },
-    });
-    return NextResponse.json({ reports, stats });
+    const [reports, totalCount] = await Promise.all([
+      prisma.report.findMany({
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: pageSize,
+        include: { 
+          user: { select: { name: true, email: true } },
+          asset: { select: { name: true, type: true } },
+        },
+      }),
+      prisma.report.count(),
+    ]);
+    return NextResponse.json({ reports, stats, pagination: { page, pageSize, totalCount, totalPages: Math.ceil(totalCount / pageSize) } });
   }
 
   if (tab === 'payments') {
-    const subscriptions = await prisma.subscription.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-      include: {
-        user: { select: { id: true, name: true, email: true, company: true } },
-      },
-    });
-    return NextResponse.json({ subscriptions, stats });
+    const [subscriptions, totalCount] = await Promise.all([
+      prisma.subscription.findMany({
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: pageSize,
+        include: {
+          user: { select: { id: true, name: true, email: true, company: true } },
+        },
+      }),
+      prisma.subscription.count(),
+    ]);
+    return NextResponse.json({ subscriptions, stats, pagination: { page, pageSize, totalCount, totalPages: Math.ceil(totalCount / pageSize) } });
   }
 
   if (tab === 'cleanup-orphaned-reports') {
@@ -980,20 +1015,20 @@ export async function DELETE(req: Request) {
   }
 
   if (scanId) {
-    // Cascade: CVE findings → Vulnerabilities → Reports → ScanUpload
-    await prisma.serverCVEFinding.deleteMany({ where: { scanUploadId: scanId } });
-    await prisma.vulnerability.deleteMany({ where: { scanUploadId: scanId } });
-    // Find & delete reports referencing this scan upload (via content JSON or assetId relation)
-    const scanUploadRec = await prisma.scanUpload.findUnique({ where: { id: scanId }, select: { assetId: true } });
-    await prisma.report.deleteMany({
-      where: {
-        OR: [
-          { content: { contains: scanId } },
-          ...(scanUploadRec?.assetId ? [{ assetId: scanUploadRec.assetId }] : []),
-        ],
-      },
+    await prisma.$transaction(async (tx) => {
+      await tx.serverCVEFinding.deleteMany({ where: { scanUploadId: scanId } });
+      await tx.vulnerability.deleteMany({ where: { scanUploadId: scanId } });
+      const scanUploadRec = await tx.scanUpload.findUnique({ where: { id: scanId }, select: { assetId: true } });
+      await tx.report.deleteMany({
+        where: {
+          OR: [
+            { content: { contains: scanId } },
+            ...(scanUploadRec?.assetId ? [{ assetId: scanUploadRec.assetId }] : []),
+          ],
+        },
+      });
+      await tx.scanUpload.delete({ where: { id: scanId } });
     });
-    await prisma.scanUpload.delete({ where: { id: scanId } });
     return NextResponse.json({ success: true });
   }
 
@@ -1013,32 +1048,27 @@ export async function DELETE(req: Request) {
   }
 
   if (assetId) {
-    // Cascade delete: Diagnostics (and their evaluations) → ScanUploads → Reports → Asset
-    // 1. Delete reports linked to this asset
-    await prisma.report.deleteMany({ where: { assetId } });
-    // 2. Delete scan uploads linked to this asset (& cascade vulnerabilities, CVE findings)
-    const scanUploads = await prisma.scanUpload.findMany({ where: { assetId }, select: { id: true } });
-    const scanUploadIds = scanUploads.map(s => s.id);
-    if (scanUploadIds.length > 0) {
-      await prisma.serverCVEFinding.deleteMany({ where: { scanUploadId: { in: scanUploadIds } } });
-      await prisma.vulnerability.deleteMany({ where: { scanUploadId: { in: scanUploadIds } } });
-      // Also delete any reports referencing these scan uploads
-      for (const sid of scanUploadIds) {
-        await prisma.report.deleteMany({ where: { content: { contains: sid } } });
+    await prisma.$transaction(async (tx) => {
+      const scanUploads = await tx.scanUpload.findMany({ where: { assetId }, select: { id: true } });
+      const scanUploadIds = scanUploads.map(s => s.id);
+      if (scanUploadIds.length > 0) {
+        await tx.serverCVEFinding.deleteMany({ where: { scanUploadId: { in: scanUploadIds } } });
+        await tx.vulnerability.deleteMany({ where: { scanUploadId: { in: scanUploadIds } } });
+        for (const sid of scanUploadIds) {
+          await tx.report.deleteMany({ where: { content: { contains: sid } } });
+        }
+        await tx.scanUpload.deleteMany({ where: { id: { in: scanUploadIds } } });
       }
-      await prisma.scanUpload.deleteMany({ where: { id: { in: scanUploadIds } } });
-    }
-    // 3. Delete diagnostics linked to this asset (& cascade evaluations)
-    const diagnostics = await prisma.diagnostic.findMany({ where: { assetId }, select: { id: true } });
-    const diagnosticIds = diagnostics.map(d => d.id);
-    if (diagnosticIds.length > 0) {
-      await prisma.evaluation.deleteMany({ where: { diagnosticId: { in: diagnosticIds } } });
-      await prisma.diagnostic.deleteMany({ where: { id: { in: diagnosticIds } } });
-    }
-    // 4. Delete scan scripts linked to this asset
-    await prisma.scanScript.deleteMany({ where: { assetId } });
-    // 5. Finally delete the asset
-    await prisma.asset.delete({ where: { id: assetId } });
+      await tx.report.deleteMany({ where: { assetId } });
+      const diagnostics = await tx.diagnostic.findMany({ where: { assetId }, select: { id: true } });
+      const diagnosticIds = diagnostics.map(d => d.id);
+      if (diagnosticIds.length > 0) {
+        await tx.evaluation.deleteMany({ where: { diagnosticId: { in: diagnosticIds } } });
+        await tx.diagnostic.deleteMany({ where: { id: { in: diagnosticIds } } });
+      }
+      await tx.scanScript.deleteMany({ where: { assetId } });
+      await tx.asset.delete({ where: { id: assetId } });
+    });
     return NextResponse.json({ success: true });
   }
 

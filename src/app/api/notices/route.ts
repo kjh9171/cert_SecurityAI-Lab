@@ -3,36 +3,48 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
+    const { searchParams } = new URL(req.url);
+    const page = Math.max(1, parseInt(searchParams.get('page') || '1'));
+    const pageSize = Math.min(100, Math.max(1, parseInt(searchParams.get('pageSize') || '50')));
+    const skip = (page - 1) * pageSize;
     const now = new Date();
-    const notices = await prisma.notice.findMany({
-      where: {
-        isPublished: true,
-        deletedAt: null,
-        OR: [
-          { startDate: null },
-          { startDate: { lte: now } },
-        ],
-        AND: [
-          {
-            OR: [
-              { endDate: null },
-              { endDate: { gte: now } },
-            ],
-          },
-        ],
-      },
-      include: {
-        attachments: {
-          select: { id: true, fileName: true, fileSize: true, mimeType: true, fileUrl: true, createdAt: true },
-          orderBy: { createdAt: 'desc' },
+
+    const where = {
+      isPublished: true,
+      deletedAt: null,
+      OR: [
+        { startDate: null },
+        { startDate: { lte: now } },
+      ],
+      AND: [
+        {
+          OR: [
+            { endDate: null },
+            { endDate: { gte: now } },
+          ],
         },
-      },
-      orderBy: [{ pinned: 'desc' }, { createdAt: 'desc' }],
-      take: 50,
-    });
-    return NextResponse.json({ notices });
+      ],
+    };
+
+    const [notices, totalCount] = await Promise.all([
+      prisma.notice.findMany({
+        where,
+        include: {
+          attachments: {
+            select: { id: true, fileName: true, fileSize: true, mimeType: true, fileUrl: true, createdAt: true },
+            orderBy: { createdAt: 'desc' },
+          },
+        },
+        orderBy: [{ pinned: 'desc' }, { createdAt: 'desc' }],
+        skip,
+        take: pageSize,
+      }),
+      prisma.notice.count({ where }),
+    ]);
+
+    return NextResponse.json({ notices, pagination: { page, pageSize, totalCount, totalPages: Math.ceil(totalCount / pageSize) } });
   } catch (error) {
     console.error('Notices fetch error:', error);
     return NextResponse.json(
