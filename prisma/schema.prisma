@@ -552,22 +552,36 @@ model ManualVersion {
 }
 
 model Notice {
-  id          String     @id @default(cuid())
+  id          String             @id @default(cuid())
   title       String
   content     String
-  type        NoticeType @default(GENERAL)
+  type        NoticeType         @default(GENERAL)
   videoUrl    String?
-  pinned      Boolean    @default(false)
+  pinned      Boolean            @default(false)
   createdBy   String
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
   endDate     DateTime?
-  isPublished Boolean    @default(false)
+  isPublished Boolean            @default(false)
   startDate   DateTime?
   deletedAt   DateTime?
+  attachments NoticeAttachment[]
 
   @@index([type])
   @@index([isPublished])
+}
+
+model NoticeAttachment {
+  id        String   @id @default(cuid())
+  noticeId  String
+  fileName  String
+  fileSize  Int
+  mimeType  String
+  fileUrl   String
+  createdAt DateTime @default(now())
+  notice    Notice   @relation(fields: [noticeId], references: [id], onDelete: Cascade)
+
+  @@index([noticeId])
 }
 
 model Notification {

@@ -12,6 +12,13 @@ interface Notice {
   pinned: boolean;
   createdAt: string;
   updatedAt: string;
+  attachments?: { id: string; fileName: string; fileSize: number; mimeType: string; fileUrl: string; createdAt: string }[];
+}
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes}B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -170,6 +177,34 @@ export default function Notices() {
           <div className="border-t border-[rgba(255,255,255,0.05)] pt-6">
             <ContentWithYouTube text={selected.content} />
           </div>
+
+          {selected.attachments && selected.attachments.length > 0 && (
+            <div className="border-t border-[rgba(255,255,255,0.05)] pt-6 mt-6">
+              <h3 className="text-sm font-semibold text-white mb-3">📎 첨부파일</h3>
+              <div className="space-y-2">
+                {selected.attachments.map((file) => (
+                  <a
+                    key={file.id}
+                    href={file.fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 bg-[#0A0E1A] border border-[rgba(0,212,255,0.08)] rounded-lg px-4 py-2.5 hover:border-[rgba(0,212,255,0.25)] transition-all group"
+                  >
+                    <svg className="w-5 h-5 shrink-0 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm text-slate-300 group-hover:text-white transition-colors truncate">{file.fileName}</p>
+                      <p className="text-xs text-slate-500">{formatFileSize(file.fileSize)}</p>
+                    </div>
+                    <svg className="w-4 h-4 shrink-0 text-slate-500 group-hover:text-cyan-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );

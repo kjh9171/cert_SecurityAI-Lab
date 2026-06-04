@@ -23,6 +23,12 @@ export async function GET() {
           },
         ],
       },
+      include: {
+        attachments: {
+          select: { id: true, fileName: true, fileSize: true, mimeType: true, fileUrl: true, createdAt: true },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
       orderBy: [{ pinned: 'desc' }, { createdAt: 'desc' }],
     });
     return NextResponse.json({ notices });

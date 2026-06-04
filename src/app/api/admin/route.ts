@@ -353,6 +353,12 @@ export async function GET(req: Request) {
   if (tab === 'notices') {
     const notices = await prisma.notice.findMany({
       orderBy: [{ pinned: 'desc' }, { createdAt: 'desc' }],
+      include: {
+        attachments: {
+          select: { id: true, fileName: true, fileSize: true, mimeType: true, fileUrl: true, createdAt: true },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
     });
     return NextResponse.json({ notices, stats });
   }
@@ -522,7 +528,7 @@ export async function PATCH(req: Request) {
   }
 
   if (action === 'updateNotice') {
-    const { id, title, content, type, pinned, videoUrl, startDate, endDate, isPublished } = body;
+    const { id, title, content, type, pinned, videoUrl, startDate, endDate, isPublished, attachments: attachmentData } = body;
     if (!id) return NextResponse.json({ message: 'ID 필요' }, { status: 400 });
     const notice = await prisma.notice.update({
       where: { id },
@@ -536,7 +542,29 @@ export async function PATCH(req: Request) {
         endDate: endDate !== undefined ? (endDate ? new Date(endDate) : null) : undefined,
         isPublished: isPublished ?? undefined,
       },
+      include: {
+        attachments: {
+          select: { id: true, fileName: true, fileSize: true, mimeType: true, fileUrl: true, createdAt: true },
+        },
+      },
     });
+
+    // Handle attachments if provided: replace existing with new list
+    if (Array.isArray(attachmentData) && attachmentData.length > 0) {
+      // Delete all existing attachments
+      await prisma.noticeAttachment.deleteMany({ where: { noticeId: id } });
+      // Create new attachments
+      await prisma.noticeAttachment.createMany({
+        data: attachmentData.map((a: { name: string; size: number; type: string; url: string }) => ({
+          noticeId: id,
+          fileName: a.name,
+          fileSize: a.size,
+          mimeType: a.type,
+          fileUrl: a.url,
+        })),
+      });
+    }
+
     return NextResponse.json({ notice });
   }
 
@@ -852,7 +880,7 @@ export async function POST(req: Request) {
   const { action } = body;
 
   if (action === 'createNotice') {
-    const { title, content, type, pinned, videoUrl, startDate, endDate, isPublished } = body;
+    const { title, content, type, pinned, videoUrl, startDate, endDate, isPublished, attachments: attachmentData } = body;
     if (!title || !content) return NextResponse.json({ message: '제목과 내용 필요' }, { status: 400 });
     const notice = await prisma.notice.create({
       data: {
@@ -865,6 +893,23 @@ export async function POST(req: Request) {
         startDate: startDate ? new Date(startDate) : null,
         endDate: endDate ? new Date(endDate) : null,
         isPublished: isPublished !== undefined ? isPublished : true,
+        ...(Array.isArray(attachmentData) && attachmentData.length > 0
+          ? {
+              attachments: {
+                create: attachmentData.map((a: { name: string; size: number; type: string; url: string }) => ({
+                  fileName: a.name,
+                  fileSize: a.size,
+                  mimeType: a.type,
+                  fileUrl: a.url,
+                })),
+              },
+            }
+          : {}),
+      },
+      include: {
+        attachments: {
+          select: { id: true, fileName: true, fileSize: true, mimeType: true, fileUrl: true, createdAt: true },
+        },
       },
     });
     return NextResponse.json({ notice });

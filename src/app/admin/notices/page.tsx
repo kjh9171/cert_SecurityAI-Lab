@@ -1,11 +1,28 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import dynamic from 'next/dynamic';
 
 const RichTextEditor = dynamic(() => import('@/components/admin/RichTextEditor'), { ssr: false });
+
+interface AttachmentFile {
+  id?: string;
+  name: string;
+  size: number;
+  type: string;
+  url: string;
+}
+
+interface NoticeAttachmentData {
+  id: string;
+  fileName: string;
+  fileSize: number;
+  mimeType: string;
+  fileUrl: string;
+  createdAt: string;
+}
 
 interface NoticeRecord {
   id: string;
@@ -18,6 +35,13 @@ interface NoticeRecord {
   endDate: string | null;
   isPublished: boolean;
   createdAt: string;
+  attachments?: NoticeAttachmentData[];
+}
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes}B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
 }
 
 function extractYouTubeId(url: string): string | null {
@@ -44,6 +68,83 @@ function YouTubeEmbed({ url }: { url: string }) {
   );
 }
 
+function FileUploadArea({
+  files,
+  onAdd,
+  onRemove,
+}: {
+  files: AttachmentFile[];
+  onAdd: (f: AttachmentFile) => void;
+  onRemove: (index: number) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch('/api/upload/notice', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        onAdd({ name: data.name, size: data.size, type: data.type, url: data.url });
+      } else {
+        const err = await res.json();
+        alert(err.error || '업로드 실패');
+      }
+    } catch {
+      alert('업로드 중 오류가 발생했습니다.');
+    }
+    setUploading(false);
+    if (inputRef.current) inputRef.current.value = '';
+  };
+
+  return (
+    <div className="space-y-2">
+      <label className="text-xs text-gray-400 block">첨부파일</label>
+      <div className="flex flex-wrap gap-2">
+        <input ref={inputRef} type="file" onChange={handleUpload} className="hidden" />
+        <Button variant="outline" className="text-xs py-1 h-auto" onClick={() => inputRef.current?.click()} isLoading={uploading}>
+          + 파일 선택
+        </Button>
+      </div>
+      {files.length > 0 && (
+        <div className="space-y-1">
+          {files.map((f, i) => (
+            <div key={i} className="flex items-center justify-between bg-slate-800 border border-slate-700 rounded px-3 py-1.5">
+              <div className="flex items-center gap-2 min-w-0">
+                <svg className="w-4 h-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span className="text-xs text-slate-300 truncate">{f.name}</span>
+                <span className="text-[10px] text-slate-500 shrink-0">({formatFileSize(f.size)})</span>
+              </div>
+              <button
+                onClick={() => onRemove(i)}
+                className="text-slate-500 hover:text-red-400 transition shrink-0 ml-2"
+                title="삭제"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminNoticesPage() {
   const [notices, setNotices] = useState<NoticeRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,6 +157,8 @@ export default function AdminNoticesPage() {
   const [noticeStartDate, setNoticeStartDate] = useState('');
   const [noticeEndDate, setNoticeEndDate] = useState('');
   const [noticeIsPublished, setNoticeIsPublished] = useState(true);
+  const [noticeAttachments, setNoticeAttachments] = useState<AttachmentFile[]>([]);
+
   const [editingNotice, setEditingNotice] = useState<string | null>(null);
   const [editNoticeTitle, setEditNoticeTitle] = useState('');
   const [editNoticeContent, setEditNoticeContent] = useState('');
@@ -65,6 +168,7 @@ export default function AdminNoticesPage() {
   const [editNoticeStartDate, setEditNoticeStartDate] = useState('');
   const [editNoticeEndDate, setEditNoticeEndDate] = useState('');
   const [editNoticeIsPublished, setEditNoticeIsPublished] = useState(true);
+  const [editNoticeAttachments, setEditNoticeAttachments] = useState<AttachmentFile[]>([]);
 
   useEffect(() => { loadNotices(); }, []);
 
@@ -96,6 +200,7 @@ export default function AdminNoticesPage() {
           startDate: noticeStartDate || null,
           endDate: noticeEndDate || null,
           isPublished: noticeIsPublished,
+          attachments: noticeAttachments,
         }),
       });
       if (res.ok) {
@@ -107,6 +212,7 @@ export default function AdminNoticesPage() {
         setNoticeStartDate('');
         setNoticeEndDate('');
         setNoticeIsPublished(true);
+        setNoticeAttachments([]);
         setShowNoticeForm(false);
         loadNotices();
       }
@@ -130,6 +236,7 @@ export default function AdminNoticesPage() {
           startDate: editNoticeStartDate || null,
           endDate: editNoticeEndDate || null,
           isPublished: editNoticeIsPublished,
+          attachments: editNoticeAttachments,
         }),
       });
       if (res.ok) {
@@ -171,6 +278,7 @@ export default function AdminNoticesPage() {
             <input type="text" value={noticeTitle} onChange={(e) => setNoticeTitle(e.target.value)}
               className="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="제목" />
             <RichTextEditor content={noticeContent} onChange={setNoticeContent} placeholder="내용을 입력하세요..." />
+            <FileUploadArea files={noticeAttachments} onAdd={(f) => setNoticeAttachments([...noticeAttachments, f])} onRemove={(i) => setNoticeAttachments(noticeAttachments.filter((_, idx) => idx !== i))} />
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs text-gray-400 block mb-1">유형</label>
@@ -254,6 +362,13 @@ export default function AdminNoticesPage() {
                           setEditNoticeStartDate(notice.startDate ? new Date(notice.startDate).toISOString().slice(0, 16) : '');
                           setEditNoticeEndDate(notice.endDate ? new Date(notice.endDate).toISOString().slice(0, 16) : '');
                           setEditNoticeIsPublished(notice.isPublished);
+                          setEditNoticeAttachments(notice.attachments?.map((a) => ({
+                            id: a.id,
+                            name: a.fileName,
+                            size: a.fileSize,
+                            type: a.mimeType,
+                            url: a.fileUrl,
+                          })) || []);
                         }}>수정</Button>
                       <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700" onClick={() => handleDeleteNotice(notice.id)}>삭제</Button>
                     </div>
@@ -273,6 +388,7 @@ export default function AdminNoticesPage() {
             <input type="text" value={editNoticeTitle} onChange={(e) => setEditNoticeTitle(e.target.value)}
               className="w-full bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white" placeholder="제목" />
             <RichTextEditor content={editNoticeContent} onChange={setEditNoticeContent} />
+            <FileUploadArea files={editNoticeAttachments} onAdd={(f) => setEditNoticeAttachments([...editNoticeAttachments, f])} onRemove={(i) => setEditNoticeAttachments(editNoticeAttachments.filter((_, idx) => idx !== i))} />
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs text-gray-400 block mb-1">유형</label>
