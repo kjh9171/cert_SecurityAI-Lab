@@ -99,7 +99,7 @@ export async function POST(req: Request) {
         high: analysis.high,
         medium: analysis.medium,
         low: analysis.low,
-        rawResult: JSON.stringify({ raw: fileContent.slice(0, 50000) }),
+        rawResult: JSON.stringify({ raw: fileContent.slice(0, 50000), osInfo }),
         findings: JSON.stringify(analysis.findings),
       },
     });

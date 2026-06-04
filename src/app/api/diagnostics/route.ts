@@ -72,6 +72,7 @@ export async function GET(req: Request) {
       return NextResponse.json({
         diagnostic: {
           ...diagnostic,
+          osInfo: diagnostic.osInfo ? JSON.parse(diagnostic.osInfo) : null,
           openPorts: diagnostic.openPorts ? JSON.parse(diagnostic.openPorts) : null,
           services: diagnostic.services ? JSON.parse(diagnostic.services) : null,
           vulnerabilities: parsedVulns,

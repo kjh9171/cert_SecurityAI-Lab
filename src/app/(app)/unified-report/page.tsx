@@ -87,57 +87,38 @@ export default function UnifiedReportPage() {
 
    const handleScanSelect = async (scan: ScanUpload) => {
      setSelectedScan(scan);
-     
-     // Fetch detailed scan data to initialize editor state
-     try {
-       const res = await fetch(`/api/unified-view?type=scan-data&scanId=${scan.id}`);
-       if (res.ok) {
-         const data = await res.json();
-         const scanData = data.scan;
-         
-         // Extract dates from scan or use defaults
-         const scanDate = scanData.createdAt ? new Date(scanData.createdAt) : new Date();
-         const startDate = scanDate.toISOString().split('T')[0];
-         const endDate = scanDate.toISOString().split('T')[0];
-         
-          // Initialize editor state with scan data
-          // severity 매핑: 상=(critical+high), 중=medium, 하=low
-          const criticalCount = scanData.critical || 0;
-          const highCount = scanData.high || 0;
-          const mediumCount = scanData.medium || 0;
-          const lowCount = scanData.low || 0;
-          setEditorState({
-            title: scanData.originalName.replace('.json', '').replace('.txt', '') + ' 보안점검 결과 보고서',
-            startDate: startDate,
-            endDate: endDate,
-            officer: '',
-            manager: '',
-            director: '',
-            highOk: '0',
-            highNok: String(criticalCount + highCount),
-            midOk: '0',
-            midNok: String(mediumCount),
-            lowOk: '0',
-            lowNok: String(lowCount),
-            diskRoot: '0',
-            diskHome: '0',
-            diskBoot: '0',
-          });
-       }
-     } catch (error) {
-       console.error('Failed to load scan data:', error);
-       // Fallback to basic initialization
-       setEditorState(prev => ({
-         ...prev,
-         title: scan.originalName.replace('.json', '').replace('.txt', '') + ' 보안점검 결과 보고서',
-         startDate: new Date().toISOString().split('T')[0],
-         endDate: new Date().toISOString().split('T')[0],
-       }));
-     }
-     
-     // Trigger preview update
-     updatePreview();
-   };
+
+     // Compute new editor state eagerly so updatePreview gets fresh data
+     const scanDate = scan.createdAt ? new Date(scan.createdAt) : new Date();
+     const startDate = scanDate.toISOString().split('T')[0];
+     const endDate = scanDate.toISOString().split('T')[0];
+     const criticalCount = scan.critical || 0;
+     const highCount = scan.high || 0;
+     const mediumCount = scan.medium || 0;
+     const lowCount = scan.low || 0;
+     const newState: ReportEditorState = {
+       title: scan.originalName.replace(/\.(json|txt)$/i, '') + ' 보안점검 결과 보고서',
+       startDate,
+       endDate,
+       officer: '',
+       manager: '',
+       director: '',
+       highOk: '0',
+       highNok: String(criticalCount + highCount),
+       midOk: '0',
+       midNok: String(mediumCount),
+       lowOk: '0',
+       lowNok: String(lowCount),
+       diskRoot: '0',
+       diskHome: '0',
+       diskBoot: '0',
+     };
+
+     setEditorState(newState);
+     updatePreview(newState);
+       };
+
+  let previewUpdateTimeout: NodeJS.Timeout;
 
   const handleEditorChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
@@ -152,29 +133,30 @@ export default function UnifiedReportPage() {
     }, 300);
   };
 
-  let previewUpdateTimeout: NodeJS.Timeout;
+  const updatePreview = (stateOverride?: ReportEditorState) => {
+    // Use override state if provided (for async setEditorState before flush)
+    const state = stateOverride || editorState;
+    const scan = stateOverride ? selectedScan : selectedScan;
 
-  const updatePreview = () => {
-    // Read severity counts from editor state
-    // severity 매핑: 상(high) = critical + high combined, 중(mid) = medium, 하(low) = low
-    const highNok = parseInt(editorState.highNok) || 0;
-    const midNok = parseInt(editorState.midNok) || 0;
-    const lowNok = parseInt(editorState.lowNok) || 0;
+    // severity 매핑: 상(highNok) = critical + high 합계, 중(midNok) = medium, 하(lowNok) = low
+    const highNok = parseInt(state.highNok) || 0;
+    const midNok = parseInt(state.midNok) || 0;
+    const lowNok = parseInt(state.lowNok) || 0;
 
-    // If scan data is available, use original severity split for the report
+    // Split 상(highNok) into critical + high using original scan ratio if available
     let criticalCount = Math.round(highNok * 0.5);
     let highCount = Math.round(highNok * 0.5);
-    if (selectedScan) {
-      const totalOrigin = (selectedScan.critical || 0) + (selectedScan.high || 0);
+    if (scan) {
+      const totalOrigin = (scan.critical || 0) + (scan.high || 0);
       if (totalOrigin > 0 && highNok > 0) {
         const ratio = highNok / totalOrigin;
-        criticalCount = Math.round((selectedScan.critical || 0) * ratio);
+        criticalCount = Math.round((scan.critical || 0) * ratio);
         highCount = highNok - criticalCount;
       }
     }
 
     // Build action items from selected scan findings
-    const findings = (selectedScan?.findings as Array<Record<string, unknown>>) || [];
+    const findings = (scan?.findings as Array<Record<string, unknown>>) || [];
     const actionItems = findings.map((f: any) => ({
       priority: f.severity === 'critical' ? '1' : f.severity === 'high' ? '2' : f.severity === 'medium' ? '3' : '4',
       severity: f.severity || 'medium',
@@ -189,16 +171,20 @@ export default function UnifiedReportPage() {
       evidenceLog: f.evidence || f.evidenceLog || '',
     }));
 
+    // Simple scoring based on vulnerability counts (uses state override)
+    const totalVulns = highNok + midNok + lowNok;
+    const score = Math.max(0, 100 - (totalVulns * 10));
+
     const reportData = {
-      targetName: editorState.title || '서버 보안점검 결과 보고서',
+      targetName: state.title || '서버 보안점검 결과 보고서',
       version: '1.0',
-      score: calculateScore(),
-          severityCounts: {
-            critical: parseInt(editorState.highNok) || 0,
-            high: parseInt(editorState.highNok) || 0,
-            medium: parseInt(editorState.midNok) || 0,
-            low: parseInt(editorState.lowNok) || 0,
-          },
+      score,
+      severityCounts: {
+        critical: criticalCount,
+        high: highCount,
+        medium: midNok,
+        low: lowNok,
+      },
       actionItems,
     };
 
@@ -206,22 +192,13 @@ export default function UnifiedReportPage() {
     setPreviewContent(html);
   };
 
-  const calculateScore = () => {
-    // Simple scoring based on vulnerability counts
-    const total = (parseInt(editorState.highNok) || 0) + 
-                 (parseInt(editorState.midNok) || 0) + 
-                 (parseInt(editorState.lowNok) || 0);
-    // This is a simplified scoring - in reality would be more complex
-    return Math.max(0, 100 - (total * 10)); // Deduct 10 points per vulnerability
-  };
-
    const handleGenerateReport = async () => {
      if (!selectedScan) return;
      
      setGenerating(true);
      try {
-       // Save editor state to database
-       await fetch(`/api/unified-view`, {
+       // Save editor state to database (best-effort, non-blocking for report)
+       fetch(`/api/unified-view`, {
          method: 'POST',
          headers: {
            'Content-Type': 'application/json',
@@ -230,7 +207,7 @@ export default function UnifiedReportPage() {
            scanId: selectedScan.id,
            editorState: editorState,
          }),
-       });
+       }).catch(() => {}); // fire-and-forget — non-critical
        
        // Generate report via API (uses Prisma server-side)
        const res = await fetch('/api/reports', {
@@ -253,9 +230,10 @@ export default function UnifiedReportPage() {
          const errData = await res.json();
          throw new Error(errData.message || '보고서 생성 실패');
        }
-     } catch (error) {
-       console.error('Failed to generate report:', error);
-       alert('보고서 생성 중 오류가 발생했습니다.');
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : '알 수 없는 오류';
+        console.error('Failed to generate report:', error);
+        alert(`보고서 생성 중 오류가 발생했습니다: ${msg}`);
      } finally {
        setGenerating(false);
      }

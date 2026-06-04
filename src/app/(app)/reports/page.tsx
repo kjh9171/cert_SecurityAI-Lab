@@ -166,7 +166,13 @@ export default function ReportsPage() {
   const loadScanData = async () => {
     // ── 1. Load user profile (name, company) ──
     try {
-      const profileRes = await fetch('/api/users/me');
+      const [profileRes, assetsRes, scanRes] = await Promise.all([
+        fetch('/api/users/me'),
+        fetch('/api/assets'),
+        fetch('/api/scan'),
+      ]);
+
+      // ── Load user profile ──
       if (profileRes.ok) {
         const profile = await profileRes.json();
         setData(prev => ({
@@ -176,11 +182,8 @@ export default function ReportsPage() {
           company: profile.user?.company || prev.company,
         }));
       }
-    } catch { /* ignore */ }
 
-    // ── 2. Load registered assets as target servers ──
-    try {
-      const assetsRes = await fetch('/api/assets');
+      // ── Load registered assets as target servers ──
       if (assetsRes.ok) {
         const assetsData = await assetsRes.json();
         const assets = assetsData.assets || [];
@@ -195,9 +198,64 @@ export default function ReportsPage() {
           setData(prev => ({ ...prev, targets }));
         }
       }
+
+      // ── PRIMARY: load scan upload data (ScanUpload) as single source of truth ──
+      if (scanRes.ok) {
+        const scanData = await scanRes.json();
+        const scans = scanData.scans || [];
+        if (scans.length > 0) {
+          const latest = scans[0];
+          const stats: StatRow[] = [
+            { importance: '상', total: (latest.critical || 0) + (latest.high || 0), ok: 0, nok: (latest.critical || 0) + (latest.high || 0) },
+            { importance: '중', total: latest.medium || 0, ok: 0, nok: latest.medium || 0 },
+            { importance: '하', total: latest.low || 0, ok: 0, nok: latest.low || 0 },
+          ];
+
+          // Map findings to check items and remediations from scan findings
+          const findings = latest.findings || [];
+          let checkItems: CheckItem[] = [];
+          let remediations: Remediation[] = [];
+
+          if (findings.length > 0) {
+            checkItems = findings.map((f: any, i: number) => ({
+              id: `${i + 1}`,
+              category: f.category || '취약점',
+              title: f.title || f.name || `취약점 항목 ${i + 1}`,
+              importance: f.severity === 'critical' || f.severity === 'high' ? '상' : f.severity === 'medium' ? '중' : '하',
+              score: f.severity === 'critical' ? 3 : f.severity === 'high' ? 3 : f.severity === 'medium' ? 2 : 1,
+              status: f.status === 'PASS' ? '양호' : '취약',
+              code: f.code || f.checkItemCode || '',
+            }));
+
+            remediations = findings.map((f: any, i: number) => ({
+              id: `${i + 1}`,
+              importance: f.severity === 'critical' || f.severity === 'high' ? '상' : f.severity === 'medium' ? '중' : '하',
+              category: f.category || '취약점',
+              title: f.title || f.name || `취약점 항목 ${i + 1}`,
+              desc: f.description || f.desc || '',
+              impact: f.impact || (f.severity === 'critical' ? '치명적 - 시스템 전체 장악 위험' : f.severity === 'high' ? '높음 - 주요 데이터 유출 위험' : f.severity === 'medium' ? '보통 - 제한적 영향' : '낮음 - 장기적 보안 수준 저하'),
+              evidenceLog: f.evidence || f.evidenceLog || '',
+              recommendation: f.recommendation || f.remediation || '',
+            }));
+          }
+
+          setData(prev => ({
+            ...prev,
+            stats,
+            ...(checkItems.length > 0 ? { checkItems } : {}),
+            ...(remediations.length > 0 ? { remediations } : {}),
+            title: latest.originalName
+              ? `${latest.originalName} 보안점검 결과 보고서`
+              : prev.title,
+          }));
+
+          // ScanUpload data loaded successfully — skip diagnostics fallback
+          return;
+        }
+      }
     } catch { /* ignore */ }
 
-    // ── 3. Load diagnostic data for check items & stats ──
+    // ── FALLBACK: Load diagnostic data (when no ScanUpload exists) ──
     try {
       const diagRes = await fetch('/api/diagnostics');
       if (diagRes.ok) {
@@ -205,7 +263,6 @@ export default function ReportsPage() {
         const diags = diagData.diagnostics || [];
         if (diags.length > 0) {
           const latest = diags[0];
-          // Load detailed diagnostic to get evaluation/check results
           const detailRes = await fetch(`/api/diagnostics?id=${latest.id}`);
           if (detailRes.ok) {
             const detail = await detailRes.json();
@@ -235,7 +292,6 @@ export default function ReportsPage() {
               setData(prev => ({ ...prev, stats }));
             }
 
-            // Map diagnostic vulnerabilities to remediations
             const vulns = diagnostic?.vulnerabilities || [];
             if (Array.isArray(vulns) && vulns.length > 0) {
               const rems: Remediation[] = vulns.map((v: any, i: number) => ({
@@ -249,87 +305,6 @@ export default function ReportsPage() {
                 recommendation: v.recommendation || v.remediation || '',
               }));
               if (rems.length > 0) setData(prev => ({ ...prev, remediations: rems }));
-            }
-
-            // Set hostname / IP from asset info
-            if (diagnostic?.asset?.name && diagnostic?.hostname) {
-              setData(prev => ({
-                ...prev,
-                title: `${diagnostic.asset.name} 보안점검 결과 보고서`,
-              }));
-            }
-          }
-        }
-      }
-    } catch { /* ignore */ }
-
-    // ── 4. Primary: load scan upload data (ScanUpload) ──
-    try {
-      const scanRes = await fetch('/api/scan');
-      if (scanRes.ok) {
-        const scanData = await scanRes.json();
-        const scans = scanData.scans || [];
-        if (scans.length > 0) {
-          const latest = scans[0];
-          const stats: StatRow[] = [
-            { importance: '상', total: (latest.critical || 0) + (latest.high || 0), ok: 0, nok: (latest.critical || 0) + (latest.high || 0) },
-            { importance: '중', total: latest.medium || 0, ok: 0, nok: latest.medium || 0 },
-            { importance: '하', total: latest.low || 0, ok: 0, nok: latest.low || 0 },
-          ];
-          setData(prev => ({ ...prev, stats }));
-
-          // Map findings to check items and remediations
-          const findings = latest.findings || [];
-          if (findings.length > 0) {
-            const items: CheckItem[] = findings.map((f: any, i: number) => ({
-              id: `${i + 1}`,
-              category: f.category || '취약점',
-              title: f.title || f.name || `취약점 항목 ${i + 1}`,
-              importance: f.severity === 'critical' || f.severity === 'high' ? '상' : f.severity === 'medium' ? '중' : '하',
-              score: f.severity === 'critical' ? 3 : f.severity === 'high' ? 3 : f.severity === 'medium' ? 2 : 1,
-              status: f.status === 'PASS' ? '양호' : '취약',
-              code: f.code || f.checkItemCode || '',
-            }));
-            if (items.length > 0) setData(prev => ({ ...prev, checkItems: items }));
-
-            // Also map findings to remediations (조치 권고)
-            const rems: Remediation[] = findings.map((f: any, i: number) => ({
-              id: `${i + 1}`,
-              importance: f.severity === 'critical' || f.severity === 'high' ? '상' : f.severity === 'medium' ? '중' : '하',
-              category: f.category || '취약점',
-              title: f.title || f.name || `취약점 항목 ${i + 1}`,
-              desc: f.description || f.desc || '',
-              impact: f.impact || (f.severity === 'critical' ? '치명적 - 시스템 전체 장악 위험' : f.severity === 'high' ? '높음 - 주요 데이터 유출 위험' : f.severity === 'medium' ? '보통 - 제한적 영향' : '낮음 - 장기적 보안 수준 저하'),
-              evidenceLog: f.evidence || f.evidenceLog || '',
-              recommendation: f.recommendation || f.remediation || '',
-            }));
-            if (rems.length > 0) setData(prev => ({ ...prev, remediations: rems }));
-          }
-
-          if (latest.originalName) {
-            setData(prev => ({ ...prev, title: `${latest.originalName} 보안점검 결과 보고서` }));
-          }
-        }
-      }
-    } catch { /* ignore */ }
-
-    // ── 5. Try loading disk usage from diagnostic detail ──
-    try {
-      const diagRes = await fetch('/api/diagnostics');
-      if (diagRes.ok) {
-        const diagData = await diagRes.json();
-        const diags = diagData.diagnostics || [];
-        if (diags.length > 0) {
-          const detailRes = await fetch(`/api/diagnostics?id=${diags[0].id}`);
-          if (detailRes.ok) {
-            const detail = await detailRes.json();
-            const unified = detail.unifiedReport;
-            if (unified?.osInfo?.services?.length) {
-              // Not direct disk info, but indicates we have system data — set generic default
-              setData(prev => prev.diskUsage.length === 0 ? {
-                ...prev,
-                diskUsage: [{ mount: '/', usage: 0 }],
-              } : prev);
             }
           }
         }
