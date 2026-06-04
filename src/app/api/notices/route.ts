@@ -30,6 +30,7 @@ export async function GET() {
         },
       },
       orderBy: [{ pinned: 'desc' }, { createdAt: 'desc' }],
+      take: 50,
     });
     return NextResponse.json({ notices });
   } catch (error) {

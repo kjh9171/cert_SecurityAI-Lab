@@ -108,45 +108,67 @@ export async function POST(req: Request) {
       }> = [];
 
       const processedPairs = new Set<string>();
+      const controlIdsToLookup = new Set<string>();
 
+      // 1st pass: collect all unique controlIds
       for (const finding of findings) {
         const codeMatch = (finding.title as string)?.match(/^\[([^\]]+)\]/);
         const findingCode = codeMatch ? codeMatch[1] : null;
         if (!findingCode) continue;
 
         const matchedMappings = mappingByCheckId.get(findingCode) || [];
+        for (const matched of matchedMappings) {
+          const pairKey = `${findingCode}-${matched.controlId}`;
+          if (processedPairs.has(pairKey)) continue;
+          processedPairs.add(pairKey);
+          controlIdsToLookup.add(matched.controlId);
+        }
+      }
 
+      // Batch lookup all controls at once (N+1 → 1 query)
+      const existingControls = new Set<string>();
+      if (controlIdsToLookup.size > 0) {
+        const controls = await prisma.iSMSControl.findMany({
+          where: { code: { in: Array.from(controlIdsToLookup) } },
+          select: { code: true },
+        });
+        controls.forEach((c) => existingControls.add(c.code));
+      }
+
+      // 2nd pass: build scanResults from matched data
+      const severityScores: Record<string, number> = {
+        critical: 1.0,
+        high: 0.75,
+        medium: 0.5,
+        low: 0.25,
+      };
+
+      processedPairs.clear();
+      for (const finding of findings) {
+        const codeMatch = (finding.title as string)?.match(/^\[([^\]]+)\]/);
+        const findingCode = codeMatch ? codeMatch[1] : null;
+        if (!findingCode) continue;
+
+        const matchedMappings = mappingByCheckId.get(findingCode) || [];
         for (const matched of matchedMappings) {
           const pairKey = `${findingCode}-${matched.controlId}`;
           if (processedPairs.has(pairKey)) continue;
           processedPairs.add(pairKey);
 
-          const control = await prisma.iSMSControl.findUnique({
-            where: { code: matched.controlId },
-            select: { id: true },
+          if (!existingControls.has(matched.controlId)) continue;
+
+          const severity = (finding.severity as string)?.toLowerCase() || 'medium';
+          const relevanceScore = severityScores[severity] || 0.5;
+
+          scanResults.push({
+            userId: session.user.id,
+            scanUploadId: scanUpload.id,
+            complianceItemId: matched.controlId,
+            linkageType: 'direct',
+            relevanceScore,
+            impactAnalysis: finding.description as string || null,
+            recommendation: finding.recommendation as string || null,
           });
-
-          if (control) {
-            // 영향도: critical=1.0, high=0.75, medium=0.5, low=0.25
-            const severityScores: Record<string, number> = {
-              critical: 1.0,
-              high: 0.75,
-              medium: 0.5,
-              low: 0.25,
-            };
-            const severity = (finding.severity as string)?.toLowerCase() || 'medium';
-            const relevanceScore = severityScores[severity] || 0.5;
-
-            scanResults.push({
-              userId: session.user.id,
-              scanUploadId: scanUpload.id,
-              complianceItemId: matched.controlId,
-              linkageType: 'direct',
-              relevanceScore,
-              impactAnalysis: finding.description as string || null,
-              recommendation: finding.recommendation as string || null,
-            });
-          }
         }
       }
 
@@ -203,22 +225,31 @@ export async function POST(req: Request) {
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
 
-  const uploads = await prisma.scanUpload.findMany({
-    where: { userId: session.user.id },
-    select: {
-      id: true, fileName: true, originalName: true, status: true, score: true, 
-      critical: true, high: true, medium: true, low: true, findings: true, 
-      assetId: true, createdAt: true,
-    },
-    orderBy: { createdAt: 'desc' },
-    take: 50,
-  });
+  const { searchParams } = new URL(req.url);
+  const page = Math.max(1, parseInt(searchParams.get('page') || '1'));
+  const pageSize = Math.min(100, Math.max(1, parseInt(searchParams.get('pageSize') || '50')));
+  const skip = (page - 1) * pageSize;
+
+  const [uploads, totalCount] = await Promise.all([
+    prisma.scanUpload.findMany({
+      where: { userId: session.user.id },
+      select: {
+        id: true, fileName: true, originalName: true, status: true, score: true, 
+        critical: true, high: true, medium: true, low: true, findings: true, 
+        assetId: true, createdAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+      skip,
+      take: pageSize,
+    }),
+    prisma.scanUpload.count({ where: { userId: session.user.id } }),
+  ]);
 
   const scans = uploads.map((u) => ({
     id: u.id,

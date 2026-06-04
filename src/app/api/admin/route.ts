@@ -265,6 +265,8 @@ export async function GET(req: Request) {
     }
 
     if (tab === 'users') {
+      const page = parseInt(searchParams.get('page') || '1');
+      const pageSize = parseInt(searchParams.get('pageSize') || '50');
       const users = await prisma.user.findMany({
         where: {
           NOT: {
@@ -274,6 +276,8 @@ export async function GET(req: Request) {
           },
         },
         orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
          select: {
             id: true,
             name: true,
@@ -299,7 +303,10 @@ export async function GET(req: Request) {
          },
       });
       
-      return NextResponse.json({ users, stats });
+      const totalCount = await prisma.user.count({
+        where: { NOT: { email: { startsWith: 'guest_' } } },
+      });
+      return NextResponse.json({ users, stats, totalCount, page, pageSize });
 
    } else if (tab === 'scans') {
     const scans = await prisma.scanUpload.findMany({
@@ -329,6 +336,7 @@ export async function GET(req: Request) {
     if (tab === 'inquiries') {
       const inquiries = await prisma.inquiry.findMany({
         orderBy: { createdAt: 'desc' },
+        take: 100,
         select: {
           id: true,
           title: true,
@@ -353,6 +361,7 @@ export async function GET(req: Request) {
   if (tab === 'notices') {
     const notices = await prisma.notice.findMany({
       orderBy: [{ pinned: 'desc' }, { createdAt: 'desc' }],
+      take: 100,
       include: {
         attachments: {
           select: { id: true, fileName: true, fileSize: true, mimeType: true, fileUrl: true, createdAt: true },
@@ -367,6 +376,7 @@ export async function GET(req: Request) {
     const manuals = await prisma.operationManual.findMany({
       orderBy: { createdAt: 'desc' },
       include: { user: { select: { name: true, email: true } } },
+      take: 100,
     });
     return NextResponse.json({ manuals, stats });
   }
@@ -384,6 +394,7 @@ export async function GET(req: Request) {
     const scripts = await prisma.scanScript.findMany({
       orderBy: { createdAt: 'desc' },
       include: { user: { select: { name: true, email: true } } },
+      take: 100,
     });
     return NextResponse.json({ scripts, stats });
   }

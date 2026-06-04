@@ -29,7 +29,6 @@ model User {
   accounts                 Account[]
   activityLogs             ActivityLog[]
   assets                   Asset[]
-  checklistAnswers         ChecklistAnswer[]
   diagnostics              Diagnostic[]
   evaluations              Evaluation[]
   gapAnalyses              GapAnalysis[]
@@ -39,7 +38,9 @@ model User {
   approvedManuals          OperationManual[]    @relation("ApprovedManuals")
   operationManuals         OperationManual[]    @relation("UserManuals")
   reports                  Report[]
+  unifiedReports           UnifiedReport[]
   scanHistories            ScanHistory[]
+  checklistAnswers         ChecklistAnswer[]
   scanScripts              ScanScript[]
   scanUploads              ScanUpload[]
   sessions                 Session[]
@@ -48,6 +49,10 @@ model User {
   subscriptions            Subscription[]
   yearAssessments          YearAssessmentFinalization[]
   unifiedReportEditorStates UnifiedReportEditorState[] @relation("UnifiedReportEditorState")
+
+  @@index([role])
+  @@index([plan])
+  @@index([status])
 }
 
 model Account {
@@ -120,9 +125,9 @@ model Diagnostic {
   ipAddress       String
   hostname        String?
   osInfo          String?
-  openPorts       String?
-  services        String?
-  vulnerabilities String?
+  openPorts       String?    @db.Text
+  services        String?    @db.Text
+  vulnerabilities String?    @db.Text
   status          String
   startedAt       DateTime?
   completedAt     DateTime?
@@ -187,6 +192,9 @@ model Inquiry {
   updatedAt    DateTime      @updatedAt
 
   user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([userId])
 }
 
 model ScanHistory {
@@ -200,10 +208,14 @@ model ScanHistory {
   high      Int      @default(0)
   medium    Int      @default(0)
   low       Int      @default(0)
-  rawResult String?
+  rawResult String?    @db.Text
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, target, status])
+  @@index([target])
+  @@index([status])
 }
 
 model ChecklistAnswer {
@@ -286,6 +298,7 @@ model ISMSSpec {
   @@index([userId])
   @@index([status])
   @@index([complianceStatus])
+  @@index([userId, status, complianceStatus])
 }
 
 model VulnISMSMapping {
@@ -312,13 +325,13 @@ model GapAnalysis {
   status           String
   operationStatus  String?
   certType         String?
-  operationDetail  String?
-  relatedDocs      String?
-  evidenceRecords  String?
-  evidence         String?
-  assessment       String?
-  remediation      String?
-  relatedEvidence  String?
+  operationDetail  String?     @db.Text
+  relatedDocs      String?     @db.Text
+  evidenceRecords  String?     @db.Text
+  evidence         String?     @db.Text
+  assessment       String?     @db.Text
+  remediation      String?     @db.Text
+  relatedEvidence  String?     @db.Text
   interviewee      String?
   score            Int         @default(0)
   managerName      String?
@@ -389,8 +402,8 @@ model ScanUpload {
   high            Int
   medium          Int
   low             Int
-  rawResult       String?
-  findings        String?
+  rawResult       String?    @db.Text
+  findings        String?    @db.Text
   createdAt       DateTime @default(now())
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   scanResults     ScanResult[]
@@ -428,6 +441,8 @@ model Vulnerability {
   updatedAt      DateTime @updatedAt
   scanResults    ScanResult[]
 
+  @@index([scanUploadId])
+  @@index([severity])
   @@map("vulnerabilities")
 }
 
@@ -479,7 +494,7 @@ model Report {
   assetId   String?
   title     String
   type      String
-  content   String
+  content   String   @db.Text
   status    String   @default("draft")
   version   String   @default("1.0")
   createdAt DateTime @default(now())
@@ -512,7 +527,7 @@ model OperationManual {
   title        String
   domain       String?
   area         String?
-  content      String
+  content      String          @db.Text
   status       String          @default("draft")
   version      String          @default("1.0")
   approvedBy   String?
@@ -536,12 +551,12 @@ model ManualVersion {
   manualId  String
   userId    String
   title     String
-  content   String
+  content   String     @db.Text
   version   String
   status    String
   domain    String?
   area      String?
-  changeLog String?
+  changeLog String?    @db.Text
   createdAt DateTime        @default(now())
   manual    OperationManual @relation(fields: [manualId], references: [id], onDelete: Cascade)
   user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -565,10 +580,11 @@ model Notice {
   isPublished Boolean            @default(false)
   startDate   DateTime?
   deletedAt   DateTime?
-  attachments NoticeAttachment[]
+  attachments   NoticeAttachment[]
 
   @@index([type])
   @@index([isPublished])
+  @@index([createdAt])
 }
 
 model NoticeAttachment {
@@ -593,8 +609,8 @@ model Notification {
   isRead    Boolean  @default(false)
   link      String?
   priority  String   @default("medium")
-  plan      String?
-  role      String?
+  plan      Plan?
+  role      Role?
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -623,7 +639,7 @@ model Subscription {
   createdAt     DateTime  @default(now())
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId])
+  @@index([userId, paymentStatus])
   @@index([paymentStatus])
   @@map("subscriptions")
 }
@@ -675,8 +691,8 @@ model GapAnalysisResult {
   partialCount   Int      @default(0)
   gapCount       Int      @default(0)
   overallScore   Float    @default(0)
-  categoryScores String?
-  controlResults String?
+  categoryScores String?  @db.Text
+  controlResults String?  @db.Text
   createdAt      DateTime @default(now())
 
   @@index([userId])
@@ -724,22 +740,24 @@ model UnifiedReport {
   reportType       String     @default("comprehensive") // comprehensive, gap-only, scan-only
   year             Int
   status           String     @default("draft")
-  summary          String?
-  scanResults      String?     // JSON 형식의 스캔 결과 요약
-  gapAnalysis      String?     // JSON 형식의 갭 분석 요약
-  manualContent    String?     // JSON 형식의 운영 매뉴얼 요약
+  summary          String?    @db.Text
+  scanResults      String?    @db.Text // JSON 형식의 스캔 결과 요약
+  gapAnalysis      String?    @db.Text // JSON 형식의 갭 분석 요약
+  manualContent    String?    @db.Text // JSON 형식의 운영 매뉴얼 요약
   complianceScore  Float?
-  recommendations  String?
+  recommendations  String?    @db.Text
   finalizedAt      DateTime?
   createdAt        DateTime   @default(now())
   updatedAt        DateTime   @updatedAt
   
+  user             User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   gapAnalyses      GapAnalysis[] @relation("GapUnifiedReports")
   
   @@unique([userId, year, reportType])
-  @@index([userId])
+  @@index([userId, year])
   @@index([year])
   @@index([reportType])
+  @@index([status])
 }
 
 // ============================================================
