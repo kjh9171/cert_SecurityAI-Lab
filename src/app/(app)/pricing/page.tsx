@@ -40,14 +40,15 @@ const PLANS = [
     period: '영구 무료',
     highlight: false,
     features: [
-      { ok: true, text: '자산 등록 1 개' },
-      { ok: true, text: '스크립트 진단 1 회' },
-      { ok: true, text: 'AI 분석 1 회' },
+      { ok: true, text: '자산 등록 (1개)' },
+      { ok: true, text: 'ISMS-P 체크리스트 진단' },
+      { ok: true, text: 'AI 취약점 분석 (1회)' },
       { ok: true, text: '기본 대시보드' },
+      { ok: true, text: '위험분석 평가 도구' },
       { ok: false, text: 'ISMS-P Gap 분석' },
       { ok: false, text: '운영명세서 관리' },
-      { ok: false, text: '보고서 서비스 (PDF)' },
-      { ok: false, text: '팀 협업' },
+      { ok: false, text: '통합 보고서 (PDF)' },
+      { ok: false, text: '팀 협업 기능' },
     ],
   },
   {
@@ -58,13 +59,14 @@ const PLANS = [
     highlight: true,
     features: [
       { ok: true, text: '자산 등록 무제한' },
-      { ok: true, text: '스크립트 진단 무제한' },
-      { ok: true, text: 'AI 분석 무제한' },
-      { ok: true, text: '기본 대시보드' },
-      { ok: true, text: '조치 가이드 전체' },
-      { ok: true, text: '팀 협업 (최대 3 인)' },
+      { ok: true, text: 'ISMS-P 체크리스트 진단' },
+      { ok: true, text: 'AI 취약점 분석 무제한' },
+      { ok: true, text: '고급 대시보드' },
+      { ok: true, text: '위험분석 평가 도구' },
+      { ok: true, text: '취약점 조치 가이드' },
+      { ok: true, text: '팀 협업 (최대 3인)' },
       { ok: true, text: '정기 진단 예약' },
-      { ok: false, text: '보고서 서비스 (PDF)' },
+      { ok: false, text: '통합 보고서 (PDF)' },
       { ok: false, text: 'ISMS-P Gap 분석' },
       { ok: false, text: '운영명세서 관리' },
       { ok: false, text: '전문가 컨설팅' },
@@ -78,12 +80,12 @@ const PLANS = [
     highlight: false,
     features: [
       { ok: true, text: 'Pro 플랜 전체 기능' },
-      { ok: true, text: '보고서 서비스 (PDF)' },
+      { ok: true, text: '통합 보고서 (PDF)' },
       { ok: true, text: 'ISMS-P Gap 분석' },
-      { ok: true, text: '운영명세서 관리' },
-      { ok: true, text: '정보보안전문가 컨설팅' },
-      { ok: true, text: '365 일/24 시간 기술지원' },
-      { ok: true, text: '화이트라벨 리포트' },
+      { ok: true, text: 'ISMS 통제항목 운영명세서 관리' },
+      { ok: true, text: '위험분석 고급 템플릿' },
+      { ok: true, text: '정보보안 전문가 컨설팅' },
+      { ok: true, text: '365일/24시간 기술지원' },
       { ok: true, text: '사용자 무제한' },
       { ok: true, text: '전담 매니저 배정' },
     ],
@@ -331,7 +333,7 @@ export default function Pricing() {
     const isEnter = planData.name === 'Enterprise';
     if (currentPlan === 'FREE') {
       return {
-        label: isPro ? 'Pro 업그레이드' : isEnter ? 'Enterprise 구매' : planData.name,
+        label: isPro ? 'PayPal로 Pro 결제' : isEnter ? 'PayPal로 Enterprise 결제' : planData.name,
         href: undefined,
         disabled: false,
         variant: isPro ? 'primary' : 'outline',
@@ -339,13 +341,16 @@ export default function Pricing() {
     }
     if (currentPlan === 'PRO' && isEnter) {
       return {
-        label: 'Enterprise 업그레이드',
+        label: 'PayPal로 Enterprise 업그레이드',
         href: undefined,
         disabled: false,
-        variant: 'outline',
+        variant: 'primary',
       };
     }
-    return { label: '문의하기', href: '/inquiry', disabled: false, variant: 'outline' };
+    if (currentPlan === 'ENTERPRISE' && planData.name === 'Free') {
+      return { label: 'Free 전환 문의', href: '/inquiry', disabled: false, variant: 'outline' };
+    }
+    return { label: '플랜 변경 문의', href: '/inquiry', disabled: false, variant: 'outline' };
   };
 
   const getStatusBadge = (status?: string) => {
@@ -560,9 +565,19 @@ export default function Pricing() {
                 <span className="text-4xl font-extrabold text-white">{plan.price}</span>
                 <span className="text-slate-400 ml-1 text-sm">{plan.period}</span>
               </div>
-              <div className="text-sm text-slate-500 mb-6">
+              <div className="text-sm text-slate-500 mb-3">
                 (환율 적용 약 {plan.wonPrice}/월)
               </div>
+
+              {/* PayPal 결제 뱃지 (Pro/Enterprise 만) */}
+              {(plan.name === 'Pro' || plan.name === 'Enterprise') && (
+                <div className="flex items-center gap-1.5 mb-5 px-3 py-1.5 bg-blue-900/20 border border-blue-700/30 rounded-lg">
+                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="#009CDF">
+                    <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.972.382-1.053.9l-1.12 7.106z"/>
+                  </svg>
+                  <span className="text-[10px] font-medium text-blue-300">PayPal로 안전하게 결제</span>
+                </div>
+              )}
 
               {/* 기능 목록 */}
               <ul className="space-y-3 mb-8 flex-1">

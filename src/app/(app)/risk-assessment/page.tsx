@@ -124,6 +124,14 @@ export default function RiskAssessmentPage() {
 
   // ── State ──────────────────────────────────────────────────
   const [editMode, setEditMode] = useState(false);
+  const [reportList, setReportList] = useState<{ id: string; title: string; createdAt: string; status: string }[]>([]);
+  const [showReportHistory, setShowReportHistory] = useState(false);
+  const [savingToDB, setSavingToDB] = useState(false);
+  const [loadingReports, setLoadingReports] = useState(false);
+  const [dbMessage, setDbMessage] = useState<string | null>(null);
+  const [showGapData, setShowGapData] = useState(false);
+  const [gapSummary, setGapSummary] = useState<{ complianceRate: number; total: number; compliant: number; partial: number; nonCompliant: number } | null>(null);
+
   const currentDate = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit' });
   const [globalData, setGlobalData] = useState<GlobalData>({
     company: '',
@@ -159,7 +167,120 @@ export default function RiskAssessmentPage() {
     setRiskList(DEFAULT_RISKS);
     // Try to load user profile for manager/director
     loadUserProfile();
+    loadLatestRiskReport();
   }, []);
+
+  // ── DB 저장 ────────────────────────────────────────────────
+  const saveReportToDB = async () => {
+    setSavingToDB(true);
+    setDbMessage(null);
+    try {
+      const res = await fetch('/api/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: `위험분석 평가 보고서 - ${globalData.company || '미지정'}`,
+          type: 'risk_assessment',
+          content: JSON.stringify({ globalData, sec1, assetList, riskList }),
+          status: 'draft',
+        }),
+      });
+      if (res.ok) {
+        setDbMessage('✅ 위험분석 보고서가 DB에 저장되었습니다.');
+        loadReportList();
+      } else {
+        setDbMessage('❌ 저장 실패: ' + ((await res.json()).message || ''));
+      }
+    } catch {
+      setDbMessage('❌ 서버 연결 실패');
+    }
+    setSavingToDB(false);
+    setTimeout(() => setDbMessage(null), 4000);
+  };
+
+  // ── DB에서 보고서 목록 불러오기 ──────────────────────────
+  const loadReportList = async () => {
+    setLoadingReports(true);
+    try {
+      const res = await fetch('/api/reports?limit=20');
+      if (res.ok) {
+        const data = await res.json();
+        setReportList((data.reports || []).map((r: any) => ({
+          id: r.id,
+          title: r.title,
+          createdAt: r.createdAt,
+          status: r.status,
+        })));
+      }
+    } catch { /* ignore */ }
+    setLoadingReports(false);
+  };
+
+  // ── DB에서 가장 최근 위험분석 보고서 불러오기 (초기 로드) ──
+  const loadLatestRiskReport = async () => {
+    try {
+      const res = await fetch('/api/reports?limit=5');
+      if (res.ok) {
+        const data = await res.json();
+        const riskReports = (data.reports || []).filter((r: any) => r.type === 'risk_assessment');
+        if (riskReports.length > 0) {
+          const latest = riskReports[0];
+          const detailRes = await fetch(`/api/reports?id=${latest.id}&includeDetails=true`);
+          if (detailRes.ok) {
+            const detail = await detailRes.json();
+            if (detail.report?.parsedContent) {
+              const content = detail.report.parsedContent;
+              if (content.globalData) setGlobalData(content.globalData);
+              if (content.sec1) setSec1(content.sec1);
+              if (content.assetList) setAssetList(content.assetList);
+              if (content.riskList) setRiskList(content.riskList);
+            }
+          }
+        }
+      }
+    } catch { /* ignore */ }
+  };
+
+  // ── DB에서 특정 보고서 불러오기 ──────────────────────────
+  const loadReportFromDB = async (reportId: string) => {
+    try {
+      const res = await fetch(`/api/reports?id=${reportId}&includeDetails=true`);
+      if (res.ok) {
+        const result = await res.json();
+        if (result.report?.parsedContent) {
+          const content = result.report.parsedContent;
+          if (content.globalData) setGlobalData(content.globalData);
+          if (content.sec1) setSec1(content.sec1);
+          if (content.assetList) setAssetList(content.assetList);
+          if (content.riskList) setRiskList(content.riskList);
+          setDbMessage('✅ 보고서를 불러왔습니다.');
+          setShowReportHistory(false);
+        }
+      }
+    } catch {
+      setDbMessage('❌ 보고서 불러오기 실패');
+    }
+    setTimeout(() => setDbMessage(null), 3000);
+  };
+
+  // ── Gap 분석 데이터 불러오기 ─────────────────────────────
+  const loadGapData = async () => {
+    try {
+      const res = await fetch('/api/gap/summary?year=2026');
+      if (res.ok) {
+        const gapData = await res.json();
+        if (gapData.summary) {
+          setGapSummary({
+            complianceRate: gapData.summary.complianceRate || 0,
+            total: gapData.summary.total || 0,
+            compliant: gapData.summary.compliant || 0,
+            partial: gapData.summary.partial || 0,
+            nonCompliant: gapData.summary.nonCompliant || 0,
+          });
+        }
+      }
+    } catch { /* ignore */ }
+  };
 
   const loadUserProfile = async () => {
     // ── 1. Load user profile (name, company) ──
@@ -339,6 +460,24 @@ export default function RiskAssessmentPage() {
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={editMode ? "M15 12a3 3 0 11-6 0 3 3 0 016 0z" : "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"} /></svg>
             {editMode ? '최종 보고서 보기' : '내용 수정하기'}
           </button>
+          {/* DB 저장 */}
+          <button onClick={saveReportToDB} disabled={savingToDB}
+            className="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-50">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
+            {savingToDB ? '저장 중...' : 'DB 저장'}
+          </button>
+          {/* DB에서 불러오기 */}
+          <button onClick={() => { loadReportList(); setShowReportHistory(prev => !prev); }}
+            className="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" /></svg>
+            불러오기
+          </button>
+          {/* Gap 데이터 연동 */}
+          <button onClick={() => { loadGapData(); setShowGapData(prev => !prev); }}
+            className="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /></svg>
+            Gap 분석
+          </button>
           <button onClick={handlePrint}
             className="bg-emerald-500 hover:bg-emerald-600 text-slate-900 px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
@@ -420,6 +559,64 @@ export default function RiskAssessmentPage() {
               <p className="text-slate-600">파란색 테두리 상자는 <strong className="text-blue-600">직접 클릭하여 수정</strong>할 수 있습니다.</p>
               <p className="text-slate-600">표 하단의 ⊕ 단추로 새 자산과 위협을 등록하세요.</p>
             </div>
+
+            {/* ── DB 메시지 토스트 ── */}
+            {dbMessage && (
+              <div className="bg-slate-800 text-white border border-slate-600 rounded-lg px-3 py-2 text-xs">
+                {dbMessage}
+              </div>
+            )}
+
+            {/* ── Gap 데이터 패널 ── */}
+            {showGapData && gapSummary !== null && gapSummary.total > 0 && (
+              <div className="bg-white p-4 rounded-xl border border-amber-200 shadow-sm">
+                <h4 className="text-xs font-bold text-amber-600 uppercase tracking-wide mb-2 flex items-center gap-1.5">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /></svg>
+                  Gap 분석 현황
+                </h4>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="bg-amber-50 rounded p-2 text-center">
+                    <div className="text-lg font-bold text-amber-600">{gapSummary.complianceRate}%</div>
+                    <div className="text-amber-500/70">준수율</div>
+                  </div>
+                  <div className="bg-slate-50 rounded p-2 text-center">
+                    <div className="text-lg font-bold text-slate-700">{gapSummary.total}</div>
+                    <div className="text-slate-400">전체 항목</div>
+                  </div>
+                  <div className="bg-green-50 rounded p-2 text-center">
+                    <div className="text-lg font-bold text-green-600">{gapSummary.compliant}</div>
+                    <div className="text-green-500/70">적합</div>
+                  </div>
+                  <div className="bg-red-50 rounded p-2 text-center">
+                    <div className="text-lg font-bold text-red-600">{gapSummary.nonCompliant}</div>
+                    <div className="text-red-500/70">부적합</div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ── 보고서 히스토리 패널 ── */}
+            {showReportHistory && (
+              <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">저장된 보고서</h4>
+                {loadingReports ? (
+                  <p className="text-xs text-slate-400">불러오는 중...</p>
+                ) : reportList.length === 0 ? (
+                  <p className="text-xs text-slate-400">저장된 보고서가 없습니다.</p>
+                ) : (
+                  <div className="space-y-1 max-h-40 overflow-y-auto">
+                    {reportList.map(r => (
+                      <button key={r.id}
+                        onClick={() => loadReportFromDB(r.id)}
+                        className="w-full text-left bg-slate-50 hover:bg-slate-100 rounded px-2 py-1.5 text-xs text-slate-700 transition flex items-center justify-between gap-2">
+                        <span className="truncate">{r.title}</span>
+                        <span className="shrink-0 text-slate-400 text-[10px]">{r.createdAt ? new Date(r.createdAt).toLocaleDateString('ko-KR') : ''}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </aside>
 

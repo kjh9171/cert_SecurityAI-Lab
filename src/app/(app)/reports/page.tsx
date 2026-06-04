@@ -139,6 +139,15 @@ export default function ReportsPage() {
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [loaded, setLoaded] = useState(false);
 
+  // DB 저장/불러오기 상태
+  const [reportList, setReportList] = useState<{ id: string; title: string; createdAt: string; status: string }[]>([]);
+  const [showReportHistory, setShowReportHistory] = useState(false);
+  const [savingToDB, setSavingToDB] = useState(false);
+  const [loadingReports, setLoadingReports] = useState(false);
+  const [dbMessage, setDbMessage] = useState<string | null>(null);
+  const [showGapData, setShowGapData] = useState(false);
+  const [gapSummary, setGapSummary] = useState<{ complianceRate: number; total: number; compliant: number; partial: number; nonCompliant: number } | null>(null);
+
   // ── Load from localStorage / API ───────────────────────────
   useEffect(() => {
     const saved = localStorage.getItem(LS_KEY);
@@ -315,7 +324,89 @@ export default function ReportsPage() {
     } catch { /* ignore */ }
   };
 
-  // ── Persistence ────────────────────────────────────────────
+  // ── Gap 분석 데이터 불러오기 ─────────────────────────────
+  const loadGapData = async () => {
+    try {
+      const res = await fetch('/api/gap/summary?year=2026');
+      if (res.ok) {
+        const gapData = await res.json();
+        if (gapData.summary) {
+          setGapSummary({
+            complianceRate: gapData.summary.complianceRate || 0,
+            total: gapData.summary.total || 0,
+            compliant: gapData.summary.compliant || 0,
+            partial: gapData.summary.partial || 0,
+            nonCompliant: gapData.summary.nonCompliant || 0,
+          });
+        }
+      }
+    } catch { /* ignore */ }
+  };
+
+  // ── DB 저장 ────────────────────────────────────────────────
+  const saveReportToDB = async () => {
+    setSavingToDB(true);
+    setDbMessage(null);
+    try {
+      const reportContent = JSON.stringify(data);
+      const res = await fetch('/api/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: data.title,
+          type: 'security_audit',
+          content: reportContent,
+          status: 'draft',
+        }),
+      });
+      if (res.ok) {
+        setDbMessage('✅ 보고서가 DB에 저장되었습니다.');
+        loadReportList();
+      } else {
+        setDbMessage('❌ 저장 실패: ' + ((await res.json()).message || ''));
+      }
+    } catch {
+      setDbMessage('❌ 서버 연결 실패');
+    }
+    setSavingToDB(false);
+  };
+
+  // ── DB에서 보고서 목록 불러오기 ──────────────────────────
+  const loadReportList = async () => {
+    setLoadingReports(true);
+    try {
+      const res = await fetch('/api/reports?limit=20');
+      if (res.ok) {
+        const data = await res.json();
+        setReportList((data.reports || []).map((r: any) => ({
+          id: r.id,
+          title: r.title,
+          createdAt: r.createdAt,
+          status: r.status,
+        })));
+      }
+    } catch { /* ignore */ }
+    setLoadingReports(false);
+  };
+
+  // ── DB에서 특정 보고서 불러오기 ──────────────────────────
+  const loadReportFromDB = async (reportId: string) => {
+    try {
+      const res = await fetch(`/api/reports?id=${reportId}&includeDetails=true`);
+      if (res.ok) {
+        const result = await res.json();
+        if (result.report?.parsedContent) {
+          setData(prev => ({ ...prev, ...result.report.parsedContent }));
+          setDbMessage('✅ 보고서를 불러왔습니다.');
+          setShowReportHistory(false);
+        }
+      }
+    } catch {
+      setDbMessage('❌ 보고서 불러오기 실패');
+    }
+  };
+
+  // ── 로컬 Persistence ──────────────────────────────────────
   const saveState = useCallback(() => {
     localStorage.setItem(LS_KEY, JSON.stringify(data));
   }, [data]);
@@ -425,6 +516,24 @@ export default function ReportsPage() {
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
+          {/* DB 저장 */}
+          <button onClick={saveReportToDB} disabled={savingToDB}
+            className="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-50">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
+            {savingToDB ? '저장 중...' : 'DB 저장'}
+          </button>
+          {/* DB에서 불러오기 */}
+          <button onClick={() => { loadReportList(); setShowReportHistory(prev => !prev); }}
+            className="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" /></svg>
+            불러오기
+          </button>
+          {/* Gap 데이터 연동 */}
+          <button onClick={() => { loadGapData(); setShowGapData(prev => !prev); }}
+            className="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /></svg>
+            Gap 분석
+          </button>
           <button onClick={handlePrint}
             className="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
@@ -613,6 +722,61 @@ export default function ReportsPage() {
                 rows={6}
                 className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500 resize-y" />
             </section>
+
+            {/* ── DB 메시지 토스트 ── */}
+            {dbMessage && (
+              <div className="bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-xs text-slate-200">
+                {dbMessage}
+              </div>
+            )}
+
+            {/* ── Gap 데이터 패널 ── */}
+            {showGapData && gapSummary !== null && gapSummary.total > 0 && (
+              <section className="bg-amber-950/30 border border-amber-800/50 rounded-lg p-3">
+                <h4 className="text-xs font-bold text-amber-300 uppercase tracking-wide mb-2">Gap 분석 현황</h4>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="bg-amber-900/20 rounded p-2 text-center">
+                    <div className="text-lg font-bold text-amber-300">{gapSummary.complianceRate}%</div>
+                    <div className="text-amber-400/70">준수율</div>
+                  </div>
+                  <div className="bg-amber-900/20 rounded p-2 text-center">
+                    <div className="text-lg font-bold text-slate-200">{gapSummary.total}</div>
+                    <div className="text-slate-400">전체 항목</div>
+                  </div>
+                  <div className="bg-green-900/20 rounded p-2 text-center">
+                    <div className="text-lg font-bold text-green-400">{gapSummary.compliant}</div>
+                    <div className="text-green-400/70">적합</div>
+                  </div>
+                  <div className="bg-red-900/20 rounded p-2 text-center">
+                    <div className="text-lg font-bold text-red-400">{gapSummary.nonCompliant}</div>
+                    <div className="text-red-400/70">부적합</div>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* ── 보고서 히스토리 패널 ── */}
+            {showReportHistory && (
+              <section className="bg-slate-800/50 border border-slate-700 rounded-lg p-3">
+                <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wide mb-2">저장된 보고서</h4>
+                {loadingReports ? (
+                  <p className="text-xs text-slate-400">불러오는 중...</p>
+                ) : reportList.length === 0 ? (
+                  <p className="text-xs text-slate-400">저장된 보고서가 없습니다.</p>
+                ) : (
+                  <div className="space-y-1 max-h-40 overflow-y-auto">
+                    {reportList.map(r => (
+                      <button key={r.id}
+                        onClick={() => loadReportFromDB(r.id)}
+                        className="w-full text-left bg-slate-700/50 hover:bg-slate-700 rounded px-2 py-1.5 text-xs text-slate-200 transition flex items-center justify-between gap-2">
+                        <span className="truncate">{r.title}</span>
+                        <span className="shrink-0 text-slate-400 text-[10px]">{r.createdAt ? new Date(r.createdAt).toLocaleDateString('ko-KR') : ''}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
 
             {/* ── Print Button ── */}
             <div className="bg-indigo-950 border border-indigo-800 rounded-lg p-4">
