@@ -135,7 +135,7 @@ export default function GapAnalysis() {
   const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
   const [creatingYear, setCreatingYear] = useState(false);
 
-    // ISMS Editor State (for detail tab)
+  // ISMS Editor State (for detail tab)
   const [ismSearchQuery, setIsmSearchQuery] = useState('');
   const [ismDomainFilter, setIsmDomainFilter] = useState('all');
   const [ismStatusFilter, setIsmStatusFilter] = useState('all');
@@ -513,13 +513,13 @@ export default function GapAnalysis() {
               onClick={() => setActiveTab('detail')}
               className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'detail' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}
             >
-              Gap 상세 결과
+              Gap 운영현황 작성
             </button>
             <button
               onClick={() => setActiveTab('manual')}
               className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'manual' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}
             >
-              운영명세서
+              Gap 운영명세서 검토및승인
             </button>
           </div>
         </div>
@@ -663,7 +663,7 @@ export default function GapAnalysis() {
       )}
 
       {/* ============================================================ */}
-      {/* 탭 2: Gap 상세 결과 (ISMS 운영명세서 에디터) */}
+      {/* 탭 2: Gap 운영현황 (ISMS 운영명세서 에디터) */}
       {/* ============================================================ */}
       {activeTab === 'detail' && (() => {
         const yCount = items.filter(i => i.gap?.status === 'Y').length;
@@ -765,9 +765,9 @@ export default function GapAnalysis() {
                   <circle cx="18" cy="18" r="15.915" fill="none" stroke="var(--bg-elevated)" strokeWidth="3" />
                   {assessedCount > 0 && (
                     <>
-                      <circle cx="18" cy="18" r="15.915" fill="none" stroke="#10B981" strokeWidth="3" strokeDasharray={`${(yCount/assessedCount)*100} 100`} strokeDashoffset="25" />
-                      <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F59E0B" strokeWidth="3" strokeDasharray={`${(pCount/assessedCount)*100} 100`} strokeDashoffset={`${25 - (yCount/assessedCount)*100}`} />
-                      <circle cx="18" cy="18" r="15.915" fill="none" stroke="#EF4444" strokeWidth="3" strokeDasharray={`${(nCount/assessedCount)*100} 100`} strokeDashoffset={`${25 - ((yCount+pCount)/assessedCount)*100}`} />
+                      <circle cx="18" cy="18" r="15.915" fill="none" stroke="#10B981" strokeWidth="3" strokeDasharray={`${(yCount / assessedCount) * 100} 100`} strokeDashoffset="25" />
+                      <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F59E0B" strokeWidth="3" strokeDasharray={`${(pCount / assessedCount) * 100} 100`} strokeDashoffset={`${25 - (yCount / assessedCount) * 100}`} />
+                      <circle cx="18" cy="18" r="15.915" fill="none" stroke="#EF4444" strokeWidth="3" strokeDasharray={`${(nCount / assessedCount) * 100} 100`} strokeDashoffset={`${25 - ((yCount + pCount) / assessedCount) * 100}`} />
                     </>
                   )}
                   <text x="18" y="18" textAnchor="middle" dominantBaseline="central" className="text-[8px] font-bold fill-[--text-primary]">{complianceScore}%</text>
@@ -879,11 +879,10 @@ export default function GapAnalysis() {
                               <button
                                 key={s}
                                 onClick={() => setEditForm({ ...editForm, status: s })}
-                                className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold transition ${
-                                  editForm.status === s
-                                    ? s === 'Y' ? 'bg-emerald-500 text-white' : s === 'P' ? 'bg-amber-500 text-white' : s === 'N' ? 'bg-red-500 text-white' : 'bg-gray-500 text-white'
-                                    : 'bg-[--bg-elevated] text-[--text-secondary] border border-[--border-default]'
-                                }`}
+                                className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold transition ${editForm.status === s
+                                  ? s === 'Y' ? 'bg-emerald-500 text-white' : s === 'P' ? 'bg-amber-500 text-white' : s === 'N' ? 'bg-red-500 text-white' : 'bg-gray-500 text-white'
+                                  : 'bg-[--bg-elevated] text-[--text-secondary] border border-[--border-default]'
+                                  }`}
                               >
                                 {s}
                               </button>
@@ -1003,22 +1002,22 @@ export default function GapAnalysis() {
               </div>
               <div className="flex gap-2">
                 <button
-                    onClick={() => {
-                      setIsAddingApproval(true);
-                      setFinalizeForm({ approverName: '', approverComment: '' });
-                      setShowFinalizeModal(true);
-                    }}
+                  onClick={() => {
+                    setIsAddingApproval(true);
+                    setFinalizeForm({ approverName: '', approverComment: '' });
+                    setShowFinalizeModal(true);
+                  }}
                   className="px-4 py-2 bg-[--accent-cyan] text-white text-xs font-bold rounded-lg hover:bg-[--accent-cyan]/80 transition"
                 >
                   + 승인 추가
                 </button>
                 {finalization?.status !== 'approved' && (
                   <button
-                      onClick={() => {
-                        setIsAddingApproval(false);
-                        setFinalizeForm({ approverName: finalization?.approvedBy || '', approverComment: finalization?.approverComment || '' });
-                        setShowFinalizeModal(true);
-                      }}
+                    onClick={() => {
+                      setIsAddingApproval(false);
+                      setFinalizeForm({ approverName: finalization?.approvedBy || '', approverComment: finalization?.approverComment || '' });
+                      setShowFinalizeModal(true);
+                    }}
                     className="px-4 py-2 bg-emerald-500/20 text-emerald-400 text-xs font-bold rounded-lg border border-emerald-500/30 hover:bg-emerald-500/30 transition"
                   >
                     최종승인
@@ -1120,7 +1119,7 @@ export default function GapAnalysis() {
             </div>
 
             {showFinalizeModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => { setShowFinalizeModal(false); setIsAddingApproval(false); }}>
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => { setShowFinalizeModal(false); setIsAddingApproval(false); }}>
                 <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl shadow-2xl w-full max-w-md" onClick={e => e.stopPropagation()}>
                   <div className="flex items-center justify-between p-4 border-b border-[--border-default]">
                     <h3 className="font-bold text-[--text-primary]">최종결제 승인</h3>
@@ -1147,8 +1146,8 @@ export default function GapAnalysis() {
                     </div>
                     <div className="flex gap-2 justify-end pt-2">
                       <button onClick={() => setShowFinalizeModal(false)} className="px-4 py-2 border border-[--border-default] text-[--text-secondary] text-xs font-bold rounded-lg hover:bg-[--bg-hover] transition">취소</button>
-                       <button onClick={() => handleSaveFinalization('approved', isAddingApproval)} disabled={savingFinalize} className="px-4 py-2 bg-[--accent-cyan] text-white text-xs font-bold rounded-lg hover:bg-[--accent-cyan]/80 transition disabled:opacity-50">
-                         {savingFinalize ? '처리 중...' : isAddingApproval ? '승인 추가' : '최종결제 완료'}
+                      <button onClick={() => handleSaveFinalization('approved', isAddingApproval)} disabled={savingFinalize} className="px-4 py-2 bg-[--accent-cyan] text-white text-xs font-bold rounded-lg hover:bg-[--accent-cyan]/80 transition disabled:opacity-50">
+                        {savingFinalize ? '처리 중...' : isAddingApproval ? '승인 추가' : '최종결제 완료'}
                       </button>
                     </div>
                   </div>
@@ -1159,54 +1158,54 @@ export default function GapAnalysis() {
         );
       })()}
 
-    {/* 업그레이드 모달 */}
-    {showUpgradeModal && (
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6 max-w-md w-full shadow-2xl">
-          <div className="text-center">
-            <div className="w-16 h-16 bg-[--accent-cyan]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-              <span className="text-3xl">🔒</span>
-            </div>
-            <h3 className="text-lg font-bold text-[--text-primary] mb-2">Pro 플랜 업그레이드 필요</h3>
-            <p className="text-sm text-[--text-secondary] mb-6">
-              Gap 분석 기능은 <span className="font-bold text-[--accent-cyan]">Pro 플랜 이상</span>에서 사용 가능합니다.<br/>
-              전문적인 ISMS-P 진단을 위해 업그레이드하세요.
-            </p>
-            <div className="bg-[--bg-elevated] border border-[--border-default] rounded-xl p-4 mb-6 text-left">
-              <div className="flex items-center gap-3 mb-3">
-                <span className="text-2xl">⭐</span>
-                <div>
-                  <p className="font-bold text-[--text-primary]">Pro 플랜</p>
-                  <p className="text-xs text-[--text-muted]">$69/월</p>
-                </div>
+      {/* 업그레이드 모달 */}
+      {showUpgradeModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6 max-w-md w-full shadow-2xl">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-[--accent-cyan]/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span className="text-3xl">🔒</span>
               </div>
-              <ul className="text-xs text-[--text-secondary] space-y-1.5">
-                <li>✅ Gap 분석 전체 기능</li>
-                <li>✅ AI 취약점 스캔</li>
-                <li>✅ 운영명세서 관리</li>
-                <li>✅ 보고서 다운로드</li>
-              </ul>
-            </div>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setShowUpgradeModal(false)}
-                className="flex-1 px-4 py-2.5 border border-[--border-default] text-[--text-secondary] text-sm font-bold rounded-lg hover:bg-[--bg-hover] transition"
-              >
-                나중에
-              </button>
-              <a
-                href="https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 px-4 py-2.5 bg-[--accent-cyan] text-white text-sm font-bold rounded-lg hover:bg-[--accent-cyan]/80 transition text-center"
-              >
-                Pro 플랜 업그레이드
-              </a>
+              <h3 className="text-lg font-bold text-[--text-primary] mb-2">Pro 플랜 업그레이드 필요</h3>
+              <p className="text-sm text-[--text-secondary] mb-6">
+                Gap 분석 기능은 <span className="font-bold text-[--accent-cyan]">Pro 플랜 이상</span>에서 사용 가능합니다.<br />
+                전문적인 ISMS-P 진단을 위해 업그레이드하세요.
+              </p>
+              <div className="bg-[--bg-elevated] border border-[--border-default] rounded-xl p-4 mb-6 text-left">
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="text-2xl">⭐</span>
+                  <div>
+                    <p className="font-bold text-[--text-primary]">Pro 플랜</p>
+                    <p className="text-xs text-[--text-muted]">$69/월</p>
+                  </div>
+                </div>
+                <ul className="text-xs text-[--text-secondary] space-y-1.5">
+                  <li>✅ Gap 분석 전체 기능</li>
+                  <li>✅ AI 취약점 스캔</li>
+                  <li>✅ 운영명세서 관리</li>
+                  <li>✅ 보고서 다운로드</li>
+                </ul>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setShowUpgradeModal(false)}
+                  className="flex-1 px-4 py-2.5 border border-[--border-default] text-[--text-secondary] text-sm font-bold rounded-lg hover:bg-[--bg-hover] transition"
+                >
+                  나중에
+                </button>
+                <a
+                  href="https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 px-4 py-2.5 bg-[--accent-cyan] text-white text-sm font-bold rounded-lg hover:bg-[--accent-cyan]/80 transition text-center"
+                >
+                  Pro 플랜 업그레이드
+                </a>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    )}
+      )}
     </div>
   );
 }

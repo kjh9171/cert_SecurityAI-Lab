@@ -575,8 +575,7 @@ function MainDashboardSection({
           </button>
         </Card>
 
-        {/* Compliance - Enterprise 사용자만 표시 */}
-        {userPlan === 'ENTERPRISE' ? (
+        {/* 컴플라이언스 */}
           <Card>
             <CardTitle
               icon={
@@ -585,17 +584,16 @@ function MainDashboardSection({
                 </svg>
               }
               label="컴플라이언스"
-              action={<SectionLink onClick={() => router.push('/gap')} label="상세 보기" />}
+              action={<SectionLink onClick={() => router.push('/checklist')} label="자가진단 하기" />}
             />
             <div className="space-y-5">
               {compliance.length > 0 ? compliance.map((c) => (
-                <button
-                  key={c.standard}
-                  onClick={() => router.push(`/gap?standard=${encodeURIComponent(c.standard)}`)}
+                <div
+                  key={c.standard + c.category}
                   className="w-full text-left group"
                 >
                   <div className="flex justify-between text-xs font-bold mb-1.5">
-                    <span className="text-slate-200 group-hover:text-cyan-400 transition-colors">{c.standard}</span>
+                    <span className="text-slate-200 group-hover:text-cyan-400 transition-colors">{c.category}</span>
                     <span className={c.progress >= 80 ? 'text-emerald-400' : c.progress >= 50 ? 'text-amber-400' : 'text-red-400'}>
                       {c.progress}%
                     </span>
@@ -612,34 +610,15 @@ function MainDashboardSection({
                       }}
                     />
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-1 group-hover:text-cyan-400/70 transition-colors">{c.category} · {c.completedItems}/{c.totalItems} 항목</p>
-                </button>
+                  <p className="text-[11px] text-slate-500 mt-1 group-hover:text-cyan-400/70 transition-colors">ISMS-P · {c.completedItems}/{c.totalItems} 항목</p>
+                </div>
               )) : (
-                <EmptySection msg="컴플라이언스 데이터가 없습니다. Gap 분석을 먼저 진행해주세요." />
+                <EmptySection msg="아직 체크리스트를 작성하지 않았습니다. 보안 자가진단을 먼저 진행해주세요." />
               )}
             </div>
           </Card>
-        ) : (
-          <Card>
-            <CardTitle
-              icon={
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-              }
-              label="컴플라이언스"
-            />
-            <div className="py-8 text-center">
-              <p className="text-xs text-slate-500 mb-2">Enterprise 플랜에서 이용 가능</p>
-              <button onClick={() => router.push('/pricing')} className="text-[10px] text-cyan-400 hover:text-cyan-300 transition-colors">
-                업그레이드 하기 →
-              </button>
-            </div>
-          </Card>
-        )}
 
-        {/* 진단 분석 결과 - Enterprise 사용자만 표시 */}
-        {userPlan === 'ENTERPRISE' ? (
+        {/* 진단 분석 결과 */}
           <Card>
             <CardTitle
               icon={
@@ -700,24 +679,6 @@ function MainDashboardSection({
               </div>
             )}
           </Card>
-        ) : (
-          <Card>
-            <CardTitle
-              icon={
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-              }
-              label="진단 분석 결과"
-            />
-            <div className="py-8 text-center">
-              <p className="text-xs text-slate-500 mb-2">Enterprise 플랜에서 이용 가능</p>
-              <button onClick={() => router.push('/pricing')} className="text-[10px] text-cyan-400 hover:text-cyan-300 transition-colors">
-                업그레이드 하기 →
-              </button>
-            </div>
-          </Card>
-        )}
       </div>
 
       {/* Row 4: Recent Notifications */}
@@ -729,7 +690,7 @@ function MainDashboardSection({
             </svg>
           }
           label="알림"
-          action={<SectionLink onClick={() => router.push('/contact')} label="전체 보기" />}
+          action={<SectionLink onClick={() => router.push('/inquiry')} label="전체 보기" />}
         />
         <NotificationWidget />
       </Card>

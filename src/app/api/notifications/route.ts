@@ -14,17 +14,46 @@ export async function GET(request: Request) {
       return NextResponse.json({ notifications: [], unreadCount: 0 }, { status: 200 });
     }
 
-    // URL 파라미터에서 플랜 및 역할 필터링 정보 가져오기
     const { searchParams } = new URL(request.url);
     const plan = searchParams.get('plan') as UserPlan | null;
     const role = searchParams.get('role') as UserRole | null;
 
-    // Logic only runs if authenticated user is present
-    const [notifications, unreadCount] = await Promise.all([
+    let [notifications, unreadCount] = await Promise.all([
       getNotifications(session.user.id, 20, plan || undefined, role || undefined),
       getUnreadCount(session.user.id),
     ]);
-    return NextResponse.json({ notifications, unreadCount });
+
+    // 알림이 전혀 없으면 환영 알림 자동 생성
+    if (notifications.length === 0) {
+      const { createNotification } = await import('@/lib/notifications');
+      await createNotification({
+        userId: session.user.id,
+        type: 'welcome',
+        title: '👋 CERT SecuAudit에 오신 것을 환영합니다',
+        message: '첫 진단을 시작하려면 자산을 등록하고 진단 스크립트를 실행해보세요.',
+        link: '/assets',
+        priority: 'medium',
+      });
+      // 다시 조회
+      [notifications, unreadCount] = await Promise.all([
+        getNotifications(session.user.id, 20, plan || undefined, role || undefined),
+        getUnreadCount(session.user.id),
+      ]);
+    }
+
+    // Prisma isRead 필드를 프론트엔드 기대 필드 read로 매핑
+    const mapped = notifications.map((n: any) => ({
+      id: n.id,
+      type: n.type,
+      title: n.title,
+      message: n.message,
+      read: n.isRead,
+      createdAt: n.createdAt,
+      priority: n.priority,
+      link: n.link,
+    }));
+
+    return NextResponse.json({ notifications: mapped, unreadCount });
   } catch (error) {
     console.error('[Notifications GET Error]', error);
     // Always return empty/safe state on error for public consumption

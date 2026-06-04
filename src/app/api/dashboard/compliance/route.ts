@@ -3,6 +3,13 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
+// ============================================================
+// GET /api/dashboard/compliance
+//
+// 우리 서비스 자체 컴플라이언스 현황 조회
+// iSMS-P 통제항목(iSMSControl) 대비 사용자의 체크리스트 답변(ChecklistAnswer) 진행률
+// 도메인별로 그룹화하여 반환
+// ============================================================
 export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
@@ -11,55 +18,69 @@ export async function GET() {
 
   try {
     const userId = session.user.id;
-    const totalItems = await prisma.iSMSControl.count();
-    const completedItems = await prisma.gapAnalysis.count({
-      where: {
-        userId,
-        status: { in: ['Y', 'P'] },
-      },
+
+    // 1. 전체 ISMS-P 통제항목을 도메인별로 집계
+    const domainGroups = await prisma.iSMSControl.groupBy({
+      by: ['domain'],
+      _count: { id: true },
+      orderBy: { domain: 'asc' },
     });
 
-    // Calculate ISMS-P progress (items in management/protection domains)
-    const ismsTotal = await prisma.iSMSControl.count({
-      where: {
-        domain: { in: ['관리체계', '보호대책'] },
-      },
+    // 2. 사용자가 답변한 체크리스트 항목을 category별로 집계
+    const answeredGroups = await prisma.checklistAnswer.groupBy({
+      by: ['category'],
+      where: { userId },
+      _count: { id: true },
     });
-    const ismsCompleted = await prisma.gapAnalysis.count({
-      where: {
-        userId,
-        status: { in: ['Y', 'P'] },
-        complianceItem: {
-          domain: { in: ['관리체계', '보호대책'] },
-        },
-      },
-    });
+    const answeredMap = new Map(answeredGroups.map(g => [g.category, g._count.id]));
 
-    const compliance = [
-      {
+    // 3. 도메인별 compliance 계산
+    const compliance = domainGroups.map((dg) => {
+      const domainName = dg.domain;
+      const totalItems = dg._count.id;
+
+      const keyword = domainName.replace(/^\d+\.\s*/, '');
+      let answeredCount = 0;
+      answeredMap.forEach((count, category) => {
+        if (category?.includes(keyword) || keyword.includes(category || '')) {
+          answeredCount += count;
+        }
+      });
+
+      const progress = totalItems > 0 ? Math.round((answeredCount / totalItems) * 100) : 0;
+      return {
         standard: 'ISMS-P',
-        category: '정보보호 관리체계',
-        progress: ismsTotal > 0 ? Math.round((ismsCompleted / ismsTotal) * 100) : 0,
-        totalItems: ismsTotal,
-        completedItems: ismsCompleted,
-      },
-      {
-        standard: 'ISO 27001',
-        category: '정보보호 경영시스템',
-        progress: totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0,
+        category: domainName,
+        progress,
         totalItems,
-        completedItems,
-      },
-    ];
+        completedItems: answeredCount,
+      };
+    });
 
-    return NextResponse.json({ compliance });
+    // 4. 전체 종합 항목 추가
+    const totalItems = domainGroups.reduce((sum, dg) => sum + dg._count.id, 0);
+    const totalAnswered = Array.from(answeredMap.values()).reduce((sum, c) => sum + c, 0);
+
+    return NextResponse.json({
+      compliance: [
+        ...compliance,
+        {
+          standard: 'ISMS-P 종합',
+          category: '전체 통제항목',
+          progress: totalItems > 0 ? Math.round((totalAnswered / totalItems) * 100) : 0,
+          totalItems,
+          completedItems: totalAnswered,
+        },
+      ],
+    });
   } catch (error) {
     console.error('[Compliance API Error]', error);
     return NextResponse.json(
       {
         compliance: [
-          { standard: 'ISMS-P', category: '정보보호 관리체계', progress: 0, totalItems: 0, completedItems: 0 },
-          { standard: 'ISO 27001', category: '정보보호 경영시스템', progress: 0, totalItems: 0, completedItems: 0 },
+          { standard: 'ISMS-P', category: '관리체계 수립 및 운영', progress: 0, totalItems: 0, completedItems: 0 },
+          { standard: 'ISMS-P', category: '보호대책 요구사항', progress: 0, totalItems: 0, completedItems: 0 },
+          { standard: 'ISMS-P', category: '개인정보보호', progress: 0, totalItems: 0, completedItems: 0 },
         ],
       },
       { status: 200 }

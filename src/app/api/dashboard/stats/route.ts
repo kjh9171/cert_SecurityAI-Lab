@@ -54,11 +54,17 @@ export async function GET() {
       ? Math.round(((gapCompliant * 1.0 + gapPartial * 0.5) / validDenominator) * 100)
       : 0;
 
-    // Vulnerability 통계 (취약점)
-    const vulnCritical = await prisma.vulnerability.count({ where: { severity: 'critical' } });
-    const vulnHigh = await prisma.vulnerability.count({ where: { severity: 'high' } });
-    const vulnMedium = await prisma.vulnerability.count({ where: { severity: 'medium' } });
-    const vulnLow = await prisma.vulnerability.count({ where: { severity: 'low' } });
+    const userScanIds = (
+      await prisma.scanUpload.findMany({
+        where: { userId },
+        select: { id: true },
+      })
+    ).map(s => s.id);
+    const vulnWhere = userScanIds.length > 0 ? { scanUploadId: { in: userScanIds } } : { scanUploadId: '' };
+    const vulnCritical = await prisma.vulnerability.count({ where: { ...vulnWhere, severity: 'critical' } });
+    const vulnHigh = await prisma.vulnerability.count({ where: { ...vulnWhere, severity: 'high' } });
+    const vulnMedium = await prisma.vulnerability.count({ where: { ...vulnWhere, severity: 'medium' } });
+    const vulnLow = await prisma.vulnerability.count({ where: { ...vulnWhere, severity: 'low' } });
 
     return NextResponse.json({
       stats: {
