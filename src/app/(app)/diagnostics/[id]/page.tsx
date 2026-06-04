@@ -147,7 +147,7 @@ export default function DiagnosticDetailPage() {
         </button>
         <Card>
           <div className="flex items-center gap-3 mb-4">
-            <Badge level={selectedRemediation.severity.toLowerCase() as 'critical' | 'high' | 'medium' | 'low'}>
+            <Badge variant={selectedRemediation.severity.toLowerCase() as 'critical' | 'high' | 'medium' | 'low'}>
               {SEVERITY_CONFIG[selectedRemediation.severity]?.label || selectedRemediation.severity}
             </Badge>
             <span className="text-text-secondary text-sm">#{selectedRemediation.priority}</span>
@@ -265,11 +265,11 @@ export default function DiagnosticDetailPage() {
         <div className="flex items-start gap-4">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
-              <Badge level={diagnostic.status === 'completed' ? 'low' : 'medium'}>
+              <Badge variant={diagnostic.status === 'completed' ? 'low' : 'medium'}>
                 {diagnostic.status === 'completed' ? '진단완료' : diagnostic.status === 'PENDING' ? '대기중' : diagnostic.status}
               </Badge>
               {diagnostic.asset && (
-                <Badge level="neutral">
+                <Badge variant="neutral">
                   {ASSET_TYPE_LABELS[diagnostic.asset.type] || diagnostic.asset.type}
                 </Badge>
               )}
@@ -497,7 +497,7 @@ export default function DiagnosticDetailPage() {
                     className="flex items-start gap-3 p-3 border border-[--border-default] rounded-lg hover:bg-[--bg-hover] cursor-pointer transition"
                     onClick={() => setSelectedRemediation(item)}
                   >
-                    <Badge level={item.severity.toLowerCase() as 'critical' | 'high' | 'medium' | 'low'}>
+                    <Badge variant={item.severity.toLowerCase() as 'critical' | 'high' | 'medium' | 'low'}>
                       {SEVERITY_CONFIG[item.severity]?.label || item.severity}
                     </Badge>
                     <div className="flex-1 min-w-0">

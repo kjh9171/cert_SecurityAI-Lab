@@ -84,7 +84,7 @@ export default function ChecklistPage() {
                       <div className="flex justify-between items-start">
                         <div>
                           <h3 className="font-bold text-text-primary">{checklist.title || '취약점 조치 가이드'}</h3>
-                          <Badge level={(checklist.severity as any) || 'medium'}>{(checklist.severity as any) || '중등도'}</Badge>
+                          <Badge variant={(checklist.severity as any) || 'medium'}>{(checklist.severity as any) || '중등도'}</Badge>
                         </div>
                         <Button 
                           variant="outline" 

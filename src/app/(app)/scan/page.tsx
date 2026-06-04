@@ -509,7 +509,7 @@ const handleScanReport = async (scan: ScanResult) => {
                 </div>
               </div>
             )}
-            <Button variant="secondary" onClick={() => setStep(2)}>
+            <Button variant="outline" onClick={() => setStep(2)}>
                 결과 파일 업로드 →
               </Button>
             </div>
@@ -832,7 +832,7 @@ const handleScanReport = async (scan: ScanResult) => {
                     </p>
                   </div>
                   {scan.score !== null && <span className="text-sm font-bold text-brand-primary mr-3">{scan.score}점</span>}
-                  <Badge level={scan.status === 'analyzed' ? 'low' : 'medium'}>
+                  <Badge variant={scan.status === 'analyzed' ? 'low' : 'medium'}>
                     {scan.status === 'analyzed' ? '분석완료' : '대기중'}
                   </Badge>
                 </Link>

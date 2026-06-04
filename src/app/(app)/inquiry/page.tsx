@@ -73,9 +73,9 @@ export default function InquiryPage() {
 
   const statusBadge = (status: string) => {
     switch (status) {
-      case 'ANSWERED': return <Badge level="low">답변완료</Badge>;
-      case 'CLOSED': return <Badge level="neutral">종료</Badge>;
-      default: return <Badge level="medium">대기중</Badge>;
+      case 'ANSWERED': return <Badge variant="low">답변완료</Badge>;
+      case 'CLOSED': return <Badge variant="neutral">종료</Badge>;
+      default: return <Badge variant="medium">대기중</Badge>;
     }
   };
 

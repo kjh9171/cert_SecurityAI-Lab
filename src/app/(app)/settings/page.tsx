@@ -210,9 +210,9 @@ export default function SettingsPage() {
           </div>
           <div className="flex items-center gap-3 pt-2">
             <span className="text-xs text-slate-500">권한:</span>
-            <Badge level={user?.role === 'ADMIN' ? 'critical' : user?.role === 'MANAGER' ? 'high' : 'neutral'}>{user?.role}</Badge>
+            <Badge variant={user?.role === 'ADMIN' ? 'critical' : user?.role === 'MANAGER' ? 'high' : 'neutral'}>{user?.role}</Badge>
             <span className="text-xs text-slate-500">플랜:</span>
-            <Badge level={planInfo?.level || 'low'}>{planInfo?.label || 'Free'}</Badge>
+            <Badge variant={planInfo?.level || 'low'}>{planInfo?.label || 'Free'}</Badge>
           </div>
           <div className="pt-2">
             <Button variant="primary" onClick={handleUpdateProfile} isLoading={saving}>
@@ -279,13 +279,13 @@ export default function SettingsPage() {
            <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
              <div className="flex items-center justify-between mb-2">
                <span className="text-sm text-slate-400">현재 플랜</span>
-               <Badge level={planInfo?.level || 'low'}>{planInfo?.label || 'Free'}</Badge>
+               <Badge variant={planInfo?.level || 'low'}>{planInfo?.label || 'Free'}</Badge>
              </div>
              {latestSub && (
                <>
                  <div className="flex items-center justify-between mb-2">
                    <span className="text-sm text-slate-400">결제 상태</span>
-                   <Badge level={latestSub.paymentStatus === 'completed' ? 'medium' : 'low'}>
+                   <Badge variant={latestSub.paymentStatus === 'completed' ? 'medium' : 'low'}>
                      {latestSub.paymentStatus}
                    </Badge>
                  </div>
@@ -326,7 +326,7 @@ export default function SettingsPage() {
                            <h5 className="text-base font-bold text-white">PRO</h5>
                            <p className="text-sm text-slate-400 mt-1">$69/월 - 기업용 보안 진단</p>
                          </div>
-                         <Badge level="medium">신규</Badge>
+                         <Badge variant="medium">신규</Badge>
                        </div>
 
                        {/* 기능 목록 */}
@@ -351,7 +351,7 @@ export default function SettingsPage() {
                           <h5 className="text-base font-bold text-white">Enterprise</h5>
                           <p className="text-sm text-slate-400 mt-1">$499/월 - 프리미엄 보안 솔루션</p>
                         </div>
-                        <Badge level="high" className="bg-gradient-to-r from-purple-500 to-pink-500">
+                        <Badge variant="high" className="bg-gradient-to-r from-purple-500 to-pink-500">
                           프리미엄
                         </Badge>
                       </div>
@@ -379,7 +379,7 @@ export default function SettingsPage() {
                          <h5 className="text-base font-bold text-white">Enterprise</h5>
                          <p className="text-sm text-slate-400 mt-1">$499/월 - 프리미엄 보안 솔루션</p>
                        </div>
-                         <Badge level="high" className="bg-gradient-to-r from-purple-500 to-pink-500">
+                         <Badge variant="high" className="bg-gradient-to-r from-purple-500 to-pink-500">
                            프리미엄
                          </Badge>
                      </div>
@@ -409,14 +409,14 @@ export default function SettingsPage() {
                    {subscriptions.map((sub) => (
                      <div key={sub.id} className="flex items-center justify-between bg-slate-800/30 border border-slate-700/50 rounded-lg px-3 py-2">
                        <div className="flex items-center gap-2">
-                         <Badge level={sub.plan === 'ENTERPRISE' ? 'high' : sub.plan === 'PRO' ? 'medium' : 'low'}>
+                         <Badge variant={sub.plan === 'ENTERPRISE' ? 'high' : sub.plan === 'PRO' ? 'medium' : 'low'}>
                            {sub.plan}
                          </Badge>
                          <span className="text-xs text-slate-500">
                            {new Date(sub.createdAt).toLocaleDateString('ko-KR')}
                          </span>
                        </div>
-                       <Badge level={sub.paymentStatus === 'completed' ? 'medium' : sub.paymentStatus === 'pending' ? 'low' : 'critical'}>
+                       <Badge variant={sub.paymentStatus === 'completed' ? 'medium' : sub.paymentStatus === 'pending' ? 'low' : 'critical'}>
                          {sub.paymentStatus}
                        </Badge>
                      </div>

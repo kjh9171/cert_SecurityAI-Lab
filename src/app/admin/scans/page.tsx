@@ -356,9 +356,9 @@ export default function AdminScansPage() {
                       ) : (
                         <>
                           <td className="px-3 py-2 font-medium text-white">{asset.name}</td>
-                          <td className="px-3 py-2"><Badge level="neutral">{asset.type}</Badge></td>
+                          <td className="px-3 py-2"><Badge variant="neutral">{asset.type}</Badge></td>
                           <td className="px-3 py-2 text-slate-400 font-mono text-[10px]">{asset.address}</td>
-                          <td className="px-3 py-2"><Badge level={asset.status === 'active' ? 'low' : 'medium'}>{asset.status === 'active' ? '활성' : '비활성'}</Badge></td>
+                          <td className="px-3 py-2"><Badge variant={asset.status === 'active' ? 'low' : 'medium'}>{asset.status === 'active' ? '활성' : '비활성'}</Badge></td>
                           <td className="px-3 py-2 text-slate-400">{asset.user?.name || asset.user?.email || '-'}</td>
                           <td className="px-3 py-2 text-slate-400">{new Date(asset.createdAt).toLocaleDateString('ko-KR')}</td>
                           <td className="px-3 py-2">
@@ -505,7 +505,7 @@ export default function AdminScansPage() {
                             </div>
                           </td>
                           <td className="px-3 py-2">
-                            <Badge level={scan.status === 'analyzed' ? 'low' : scan.status === 'failed' ? 'critical' : 'medium'}>
+                            <Badge variant={scan.status === 'analyzed' ? 'low' : scan.status === 'failed' ? 'critical' : 'medium'}>
                               {SCAN_STATUS_STYLES[scan.status]?.label || scan.status}
                             </Badge>
                           </td>
@@ -550,10 +550,10 @@ export default function AdminScansPage() {
                   {reports.map((report) => (
                     <tr key={report.id} className="border-b border-slate-700 hover:bg-slate-800/50">
                       <td className="px-3 py-2 font-medium text-white">{report.title}</td>
-                      <td className="px-3 py-2"><Badge level="neutral">{report.type}</Badge></td>
+                      <td className="px-3 py-2"><Badge variant="neutral">{report.type}</Badge></td>
                       <td className="px-3 py-2 text-slate-400">{report.user?.name || report.user?.email || '-'}</td>
                       <td className="px-3 py-2 text-slate-400">{report.asset?.name || '-'}</td>
-                      <td className="px-3 py-2"><Badge level={report.status === 'published' ? 'low' : 'medium'}>{report.status}</Badge></td>
+                      <td className="px-3 py-2"><Badge variant={report.status === 'published' ? 'low' : 'medium'}>{report.status}</Badge></td>
                       <td className="px-3 py-2 font-mono text-[10px] text-slate-400">v{report.version}</td>
                       <td className="px-3 py-2 text-slate-400">{new Date(report.createdAt).toLocaleDateString('ko-KR')}</td>
                       <td className="px-3 py-2">

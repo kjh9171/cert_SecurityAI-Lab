@@ -230,10 +230,10 @@ export default function AdminNoticesPage() {
               {notices.map((notice) => (
                 <tr key={notice.id} className="border-b border-slate-700 hover:bg-slate-800/50">
                   <td className="px-3 py-2 font-medium text-white max-w-[300px] truncate">{notice.title}</td>
-                  <td className="px-3 py-2"><Badge level={notice.type === 'SECURITY' ? 'high' : notice.type === 'UPDATE' ? 'medium' : 'neutral'}>{notice.type}</Badge></td>
+                  <td className="px-3 py-2"><Badge variant={notice.type === 'SECURITY' ? 'high' : notice.type === 'UPDATE' ? 'medium' : 'neutral'}>{notice.type}</Badge></td>
                   <td className="px-3 py-2">{notice.pinned ? <span className="text-amber-400">📌</span> : '-'}</td>
                   <td className="px-3 py-2">
-                    <Badge level={isNoticeActive(notice) ? 'low' : 'critical'}>
+                    <Badge variant={isNoticeActive(notice) ? 'low' : 'critical'}>
                       {isNoticeActive(notice) ? '게시중' : notice.isPublished ? '기간종료' : '비게시'}
                     </Badge>
                   </td>

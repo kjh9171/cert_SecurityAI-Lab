@@ -230,20 +230,20 @@ export default function AdminUsersPage() {
                       <select value={editRole} onChange={(e) => setEditRole(e.target.value)} className="bg-slate-800 border border-slate-600 rounded px-1 py-0.5 text-[10px] text-white">
                         <option value="USER">USER</option><option value="MANAGER">MANAGER</option><option value="ADMIN">ADMIN</option>
                       </select>
-                    ) : <Badge level={user.role === 'ADMIN' ? 'critical' : user.role === 'MANAGER' ? 'high' : 'neutral'}>{user.role}</Badge>}
+                    ) : <Badge variant={user.role === 'ADMIN' ? 'critical' : user.role === 'MANAGER' ? 'high' : 'neutral'}>{user.role}</Badge>}
                   </td>
                   <td className="px-3 py-2">
                     {editingUser === user.id ? (
                       <select value={editPlan} onChange={(e) => setEditPlan(e.target.value)} className="bg-slate-800 border border-slate-600 rounded px-1 py-0.5 text-[10px] text-white">
                         <option value="FREE">FREE</option><option value="PRO">PRO</option><option value="ENTERPRISE">ENTERPRISE</option>
                       </select>
-                    ) : <Badge level={user.plan === 'ENTERPRISE' ? 'high' : user.plan === 'PRO' ? 'medium' : 'low'}>{user.plan}</Badge>}
+                    ) : <Badge variant={user.plan === 'ENTERPRISE' ? 'high' : user.plan === 'PRO' ? 'medium' : 'low'}>{user.plan}</Badge>}
                   </td>
                   <td className="px-3 py-2">
                     {user.status === 'SUSPENDED' ? (
-                      <Badge level="high">정지</Badge>
+                      <Badge variant="high">정지</Badge>
                     ) : (
-                      <Badge level="low">활성</Badge>
+                      <Badge variant="low">활성</Badge>
                     )}
                   </td>
                   <td className="px-3 py-2 text-slate-300">{user._count.assets}</td>
@@ -395,7 +395,7 @@ export default function AdminUsersPage() {
                     <div key={override.id} className="flex items-center justify-between bg-slate-800/30 rounded-lg p-3 border border-slate-700/50">
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
-                          <Badge level={override.access === 'ALLOW' ? 'low' : 'high'}>
+                          <Badge variant={override.access === 'ALLOW' ? 'low' : 'high'}>
                             {override.access === 'ALLOW' ? '허용' : '차단'}
                           </Badge>
                           <span className="text-sm text-white font-medium">{override.pagePath}</span>

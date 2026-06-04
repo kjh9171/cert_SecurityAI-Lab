@@ -44,7 +44,7 @@ export class UserService {
          const allowedFields: Array<keyof User> = ['company', 'phone', 'plan']; // Whitelist fields
         const sensitiveFields: Set<string> = new Set(['passwordHash']); // Blacklist fields
 
-        let filteredPayload: Partial<User> = {};
+        const filteredPayload: Partial<User> = {};
         for (const key in attributesPayload) {
             const fieldKey = key as keyof User;
             const value = attributesPayload[fieldKey];
@@ -65,7 +65,9 @@ export class UserService {
                  continue;
              }
 
-              filteredPayload[fieldKey] = value as any;
+                if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+                  (filteredPayload as any)[fieldKey] = value;
+                }
         }
 
         if (Object.keys(filteredPayload).length === 0) {

@@ -46,7 +46,7 @@ export default function ContactMinePage() {
         <Card className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-white">{selected.title}</h2>
-            <Badge level={statusInfo.level}>{statusInfo.label}</Badge>
+            <Badge variant={statusInfo.level}>{statusInfo.label}</Badge>
           </div>
           <p className="text-xs text-slate-500">
             {new Date(selected.createdAt).toLocaleString('ko-KR')}
@@ -57,7 +57,7 @@ export default function ContactMinePage() {
           {selected.answer && (
             <div className="border-t border-slate-700 pt-4">
               <div className="flex items-center gap-2 mb-2">
-                <Badge level="medium">관리자 답변</Badge>
+                <Badge variant="medium">관리자 답변</Badge>
                 {selected.answeredAt && (
                   <span className="text-xs text-slate-500">
                     {new Date(selected.answeredAt).toLocaleString('ko-KR')}
@@ -114,7 +114,7 @@ export default function ContactMinePage() {
               >
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="text-white font-semibold text-sm">{inquiry.title}</h3>
-                  <Badge level={statusInfo.level}>{statusInfo.label}</Badge>
+                  <Badge variant={statusInfo.level}>{statusInfo.label}</Badge>
                 </div>
                 <p className="text-slate-400 text-xs line-clamp-2 mb-2">{inquiry.content}</p>
                 <div className="flex items-center justify-between">

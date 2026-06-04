@@ -2,12 +2,11 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { adminRouteGuard } from '@/lib/permissions';
 
 export async function POST(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id || session.user.role !== 'ADMIN') {
-    return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
-  }
+  const guard = await adminRouteGuard('POST');
+  if (!guard.allowed) return guard.response!;
 
   const body = await req.json();
   const { ids, dateRange, status } = body;

@@ -169,7 +169,7 @@ export default function AdminCVEPage() {
                       <td className="px-3 py-2 font-mono text-cyan-400">{cve.cveId}</td>
                       <td className="px-3 py-2 font-mono text-slate-400">{cve.cweId || '-'}</td>
                       <td className="px-3 py-2">
-                        <Badge level={sevInfo.level}>{sevInfo.label}</Badge>
+                        <Badge variant={sevInfo.level}>{sevInfo.label}</Badge>
                       </td>
                       <td className="px-3 py-2 text-slate-300">
                         {cve.cvssScore != null ? cve.cvssScore.toFixed(1) : '-'}

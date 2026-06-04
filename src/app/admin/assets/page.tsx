@@ -87,9 +87,9 @@ export default function AdminAssetsPage() {
               {assets.map((asset) => (
                 <tr key={asset.id} className="border-b border-slate-700 hover:bg-slate-800/50">
                   <td className="px-3 py-2 font-medium text-white">{asset.name}</td>
-                  <td className="px-3 py-2"><Badge level="neutral">{asset.type}</Badge></td>
+                  <td className="px-3 py-2"><Badge variant="neutral">{asset.type}</Badge></td>
                   <td className="px-3 py-2 text-slate-400 font-mono text-[10px]">{asset.address}</td>
-                  <td className="px-3 py-2"><Badge level={asset.status === 'active' ? 'low' : 'medium'}>{asset.status === 'active' ? '활성' : '비활성'}</Badge></td>
+                  <td className="px-3 py-2"><Badge variant={asset.status === 'active' ? 'low' : 'medium'}>{asset.status === 'active' ? '활성' : '비활성'}</Badge></td>
                   <td className="px-3 py-2 text-slate-400">{asset.user?.name || asset.user?.email || '-'}</td>
                   <td className="px-3 py-2 text-slate-400">{new Date(asset.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td className="px-3 py-2">

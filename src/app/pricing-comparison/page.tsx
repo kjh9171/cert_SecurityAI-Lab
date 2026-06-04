@@ -85,7 +85,7 @@ export default function PricingComparison() {
       cta: {
         label: '엔터프라이즈 구매',
         href: 'https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2',
-        variant: 'secondary' as const,
+        variant: 'outline' as const,
       },
     },
   ];

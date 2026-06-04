@@ -261,10 +261,10 @@ export default function ISMSSpecTree() {
                               <span className="text-sm text-gray-700 truncate">{item.title}</span>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              <Badge level={statusInfo.color as 'low' | 'medium' | 'critical' | 'neutral'}>
+                              <Badge variant={statusInfo.color as 'low' | 'medium' | 'critical' | 'neutral'}>
                                 {statusInfo.label}
                               </Badge>
-                              <Badge level={gapInfo.color as 'low' | 'medium' | 'critical' | 'neutral'}>
+                              <Badge variant={gapInfo.color as 'low' | 'medium' | 'critical' | 'neutral'}>
                                 {gapInfo.label}
                               </Badge>
                               {spec?.gapScore !== null && spec?.gapScore !== undefined && (

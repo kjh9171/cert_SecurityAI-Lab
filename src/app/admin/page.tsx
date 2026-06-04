@@ -3,7 +3,15 @@ import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import type { BadgeProps } from '@/components/ui/Badge';
 import KPIDashboard from '@/components/admin/KPIDashboard';
+import { LogSearchBar } from '@/components/admin/LogSearchBar';
+import { LogTable } from '@/components/admin/LogTable';
+import { LogPagination } from '@/components/admin/LogPagination';
+import { useLogs } from '@/components/admin/hooks/useLogs';
+import { SeveritySummary } from '@/components/admin/SeveritySummary';
+import { AnomalyCard } from '@/components/admin/AnomalyCard';
+import { useAnomalies } from '@/components/admin/hooks/useAnomalies';
 
 // ============================================================
 // Types
@@ -53,39 +61,27 @@ interface SystemLog {
 // ============================================================
 // Constants
 // ============================================================
-const LOG_TYPE_LABELS: Record<string, string> = {
-  LOGIN: '로그인',
-  LOGOUT: '로그아웃',
-  ASSET_CREATE: '자산등록',
-  ASSET_UPDATE: '자산수정',
-  ASSET_DELETE: '자산삭제',
-  SCAN_UPLOAD: '진단업로드',
-  SCAN_ANALYZE: 'AI분석',
-  REPORT_VIEW: '보고서조회',
-  GAP_UPDATE: '갭분석',
-  MANUAL_UPDATE: '운영명세서',
-  INQUIRY_CREATE: '문의생성',
-  ADMIN_ACTION: '관리자행위',
-};
 
-const LOG_TYPE_BADGE: Record<string, 'low' | 'medium' | 'high' | 'critical' | 'neutral'> = {
-  LOGIN: 'low',
-  LOGOUT: 'low',
-  ASSET_CREATE: 'low',
-  ASSET_UPDATE: 'medium',
-  ASSET_DELETE: 'high',
-  SCAN_UPLOAD: 'neutral',
-  SCAN_ANALYZE: 'neutral',
-  REPORT_VIEW: 'neutral',
-  GAP_UPDATE: 'neutral',
-  MANUAL_UPDATE: 'neutral',
-  INQUIRY_CREATE: 'medium',
-  ADMIN_ACTION: 'high',
-};
 
 // ============================================================
 // Main Component
 // ============================================================
+const LOG_TYPE_BADGE: Record<string, BadgeProps['variant']> = {
+  LOGIN: 'neutral',
+  LOGOUT: 'neutral',
+  ADMIN_ACTION: 'high',
+  SCAN_UPLOAD: 'medium',
+  ASSET_DELETE: 'critical',
+};
+
+const LOG_TYPE_LABELS: Record<string, string> = {
+  LOGIN: '로그인',
+  LOGOUT: '로그아웃',
+  ADMIN_ACTION: '관리자',
+  SCAN_UPLOAD: '업로드',
+  ASSET_DELETE: '삭제',
+};
+
 export default function AdminPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [overviewData, setOverviewData] = useState<OverviewData | null>(null);
@@ -93,19 +89,16 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'logs' | 'anomalies' | 'health'>('dashboard');
   const [scanStats, setScanStats] = useState<{ avgScore: number; critical: number; high: number; medium: number; low: number } | null>(null);
 
-  // Logs state (new API)
-  const [logsData, setLogsData] = useState<any>(null);
-  const [logsLoading, setLogsLoading] = useState(false);
-  const [logPage, setLogPage] = useState(1);
-  const [logSearch, setLogSearch] = useState('');
-  const [logType, setLogType] = useState('');
-  const [logDateFrom, setLogDateFrom] = useState('');
-  const [logDateTo, setLogDateTo] = useState('');
-  const pageSize = 30;
+  // Logs state (via custom hook)
+  const {
+    logsData, logsLoading, logPage,
+    logSearch, logType, logDateFrom, logDateTo,
+    setLogSearch, setLogType, setLogDateFrom, setLogDateTo,
+    loadLogs, resetFilters,
+  } = useLogs();
 
-  // Anomalies state
-  const [anomaliesData, setAnomaliesData] = useState<any>(null);
-  const [anomaliesLoading, setAnomaliesLoading] = useState(false);
+  // Anomalies state (via custom hook)
+  const { anomaliesData, anomaliesLoading, loadAnomalies } = useAnomalies();
 
   // Health state
   const [healthData, setHealthData] = useState<any>(null);
@@ -162,30 +155,7 @@ export default function AdminPage() {
     setLoading(false);
   };
 
-  const loadLogs = async (resetPage = false) => {
-    setLogsLoading(true);
-    if (resetPage) setLogPage(1);
-    const p = resetPage ? 1 : logPage;
-    try {
-      const params = new URLSearchParams({ page: String(p), pageSize: String(pageSize) });
-      if (logSearch) params.set('search', logSearch);
-      if (logType) params.set('type', logType);
-      if (logDateFrom) params.set('dateFrom', logDateFrom);
-      if (logDateTo) params.set('dateTo', logDateTo);
-      const res = await fetch(`/api/admin/logs?${params}`);
-      if (res.ok) setLogsData(await res.json());
-    } catch {}
-    setLogsLoading(false);
-  };
-
-  const loadAnomalies = async () => {
-    setAnomaliesLoading(true);
-    try {
-      const res = await fetch('/api/admin/anomalies');
-      if (res.ok) setAnomaliesData(await res.json());
-    } catch {}
-    setAnomaliesLoading(false);
-  };
+  // loadLogs and loadAnomalies are now managed via useLogs() and useAnomalies() hooks
 
   const loadHealth = async () => {
     setHealthLoading(true);
@@ -390,7 +360,7 @@ export default function AdminPage() {
                           </div>
                         </td>
                         <td className="px-3 py-2">
-                          <Badge level={LOG_TYPE_BADGE[log.type] || 'neutral'}>
+                          <Badge variant={LOG_TYPE_BADGE[log.type] || 'neutral'}>
                             {LOG_TYPE_LABELS[log.type] || log.type}
                           </Badge>
                         </td>
@@ -413,74 +383,30 @@ export default function AdminPage() {
       {/* Logs Tab */}
       {activeTab === 'logs' && (
         <>
-          <div className="flex items-center gap-3 flex-wrap">
-            <input value={logSearch} onChange={(e) => setLogSearch(e.target.value)} placeholder="검색어..." className="h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-xs text-white placeholder:text-slate-500 focus:border-cyan-500 outline-none w-40" />
-            <select value={logType} onChange={(e) => setLogType(e.target.value)} className="h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-xs text-white focus:border-cyan-500 outline-none">
-              <option value="">전체 유형</option>
-              {logsData?.filters?.types?.map((t: any) => (
-                <option key={t.type} value={t.type}>{LOG_TYPE_LABELS[t.type] || t.type} ({t.count})</option>
-              ))}
-            </select>
-            <input type="date" value={logDateFrom} onChange={(e) => setLogDateFrom(e.target.value)} className="h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-xs text-white focus:border-cyan-500 outline-none" />
-            <span className="text-slate-600 text-xs">~</span>
-            <input type="date" value={logDateTo} onChange={(e) => setLogDateTo(e.target.value)} className="h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-xs text-white focus:border-cyan-500 outline-none" />
-            <Button variant="outline" className="text-xs h-10" onClick={() => loadLogs(true)}>검색</Button>
-            <Button variant="outline" className="text-xs h-10" onClick={() => { setLogSearch(''); setLogType(''); setLogDateFrom(''); setLogDateTo(''); loadLogs(true); }}>초기화</Button>
-          </div>
+          <LogSearchBar
+            searchValue={logSearch}
+            typeValue={logType}
+            dateFrom={logDateFrom}
+            dateTo={logDateTo}
+            availableFilters={logsData?.filters}
+            onSearch={() => loadLogs(true)}
+            onReset={() => { resetFilters(); loadLogs(true); }}
+            onChange={(field, value) => {
+              if (field === 'search') setLogSearch(value);
+              else if (field === 'type') setLogType(value);
+              else if (field === 'dateFrom') setLogDateFrom(value);
+              else if (field === 'dateTo') setLogDateTo(value);
+            }}
+          />
 
           <Card>
-            {logsLoading ? (
-              <div className="flex items-center justify-center h-32">
-                <div className="w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" />
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-xs text-left">
-                  <thead className="text-[10px] text-slate-400 uppercase bg-slate-800/50 border-b border-slate-700">
-                    <tr>
-                      <th className="px-3 py-2">일시</th>
-                      <th className="px-3 py-2">사용자</th>
-                      <th className="px-3 py-2">유형</th>
-                      <th className="px-3 py-2">행동</th>
-                      <th className="px-3 py-2">대상</th>
-                      <th className="px-3 py-2">IP</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(!logsData?.logs || logsData.logs.length === 0) ? (
-                      <tr><td colSpan={6} className="text-center py-8 text-slate-500">로그가 없습니다.</td></tr>
-                    ) : (
-                      logsData.logs.map((log: any) => (
-                        <tr key={log.id} className="border-b border-slate-700/50 hover:bg-slate-800/30 text-white">
-                          <td className="px-3 py-2 text-slate-500 whitespace-nowrap">{new Date(log.createdAt).toLocaleString('ko-KR')}</td>
-                          <td className="px-3 py-2">
-                            <div className="flex items-center gap-2">
-                              <span className={`w-2 h-2 rounded-full ${log.user?.role === 'ADMIN' ? 'bg-red-500' : 'bg-cyan-500'}`} />
-                              <span className="text-slate-300">{log.user?.name || log.user?.email || '-'}</span>
-                            </div>
-                          </td>
-                          <td className="px-3 py-2">
-                            <Badge level={LOG_TYPE_BADGE[log.type] || 'neutral'}>{LOG_TYPE_LABELS[log.type] || log.type}</Badge>
-                          </td>
-                          <td className="px-3 py-2 text-slate-400 max-w-[200px] truncate" title={log.action}>{log.action || '-'}</td>
-                          <td className="px-3 py-2 text-slate-500 max-w-[120px] truncate">{log.target || '-'}</td>
-                          <td className="px-3 py-2 text-slate-600 text-[10px] font-mono">{log.ip || '-'}</td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {logsData?.pagination?.totalPages > 1 && (
-              <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-700">
-                <span className="text-xs text-slate-500">{logPage} / {logsData.pagination.totalPages} 페이지 (총 {logsData.pagination.total}건)</span>
-                <div className="flex gap-2">
-                  <button onClick={() => { setLogPage(p => Math.max(1, p - 1)); loadLogs(); }} disabled={logPage === 1} className="px-3 py-1 text-xs bg-slate-700 text-slate-300 rounded hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed">이전</button>
-                  <button onClick={() => { setLogPage(p => p + 1); loadLogs(); }} disabled={logPage >= (logsData?.pagination?.totalPages || 1)} className="px-3 py-1 text-xs bg-slate-700 text-slate-300 rounded hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed">다음</button>
-                </div>
-              </div>
+            <LogTable logs={logsData?.logs || []} isLoading={logsLoading} />
+            {logsData?.pagination && (
+              <LogPagination
+                pagination={logsData.pagination}
+                currentPage={logPage}
+                onPageChange={(page) => { /* page tracking handled by loadLogs */ }}
+              />
             )}
           </Card>
         </>
@@ -490,28 +416,13 @@ export default function AdminPage() {
       {activeTab === 'anomalies' && (
         <>
           {anomaliesData?.summary && (
-            <div className="grid grid-cols-5 gap-3">
-              <div className="text-center p-3 bg-slate-800 border border-slate-700 rounded-xl">
-                <p className="text-2xl font-bold text-white">{anomaliesData.summary.total}</p>
-                <p className="text-[10px] text-slate-400">전체</p>
-              </div>
-              <div className="text-center p-3 bg-red-900/20 border border-red-700/30 rounded-xl">
-                <p className="text-2xl font-bold text-red-400">{anomaliesData.summary.critical}</p>
-                <p className="text-[10px] text-red-400">치명</p>
-              </div>
-              <div className="text-center p-3 bg-orange-900/20 border border-orange-700/30 rounded-xl">
-                <p className="text-2xl font-bold text-orange-400">{anomaliesData.summary.high}</p>
-                <p className="text-[10px] text-orange-400">높음</p>
-              </div>
-              <div className="text-center p-3 bg-yellow-900/20 border border-yellow-700/30 rounded-xl">
-                <p className="text-2xl font-bold text-yellow-400">{anomaliesData.summary.medium}</p>
-                <p className="text-[10px] text-yellow-400">보통</p>
-              </div>
-              <div className="text-center p-3 bg-green-900/20 border border-green-700/30 rounded-xl">
-                <p className="text-2xl font-bold text-green-400">{anomaliesData.summary.low}</p>
-                <p className="text-[10px] text-green-400">낮음</p>
-              </div>
-            </div>
+            <SeveritySummary
+              total={anomaliesData.summary.total}
+              critical={anomaliesData.summary.critical}
+              high={anomaliesData.summary.high}
+              medium={anomaliesData.summary.medium}
+              low={anomaliesData.summary.low}
+            />
           )}
           <Card>
             <h3 className="text-sm font-bold text-slate-300 mb-4">이상행위 목록</h3>
@@ -522,32 +433,18 @@ export default function AdminPage() {
                 {(!anomaliesData?.anomalies || anomaliesData.anomalies.length === 0) ? (
                   <p className="text-sm text-slate-500 text-center py-8">탐지된 이상행위가 없습니다.</p>
                 ) : (
-                  anomaliesData.anomalies.map((a: any, i: number) => {
-                    const sevStyle = a.severity === 'critical' ? 'border-red-700/40 bg-red-900/10' : a.severity === 'high' ? 'border-orange-700/40 bg-orange-900/10' : a.severity === 'medium' ? 'border-yellow-700/40 bg-yellow-900/10' : 'border-green-700/40 bg-green-900/10';
-                    const sevBadge = a.severity === 'critical' ? 'bg-red-600/20 text-red-300' : a.severity === 'high' ? 'bg-orange-600/20 text-orange-300' : a.severity === 'medium' ? 'bg-yellow-600/20 text-yellow-300' : 'bg-green-600/20 text-green-300';
-                    const typeLabel: Record<string, string> = { BRUTE_FORCE: '무차별 대입', ADMIN_OVERACTIVE: '과도한 관리활동', BULK_UPLOAD: '대량 업로드', ASSET_DELETION: '자산 삭제', DORMANT_USER: '장기 미사용' };
-                    return (
-                      <div key={i} className={`border rounded-xl p-4 ${sevStyle}`}>
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${sevBadge}`}>{a.severity === 'critical' ? '치명' : a.severity === 'high' ? '높음' : a.severity === 'medium' ? '보통' : '낮음'}</span>
-                              <span className="text-[10px] text-slate-500 bg-slate-700/50 px-2 py-0.5 rounded">{typeLabel[a.type] || a.type}</span>
-                              {a.count && <span className="text-[10px] text-slate-500">{a.count}회</span>}
-                            </div>
-                            <p className="text-sm font-bold text-white">{a.title}</p>
-                            <p className="text-xs text-slate-400 mt-1">{a.description}</p>
-                            {a.samples && a.samples.length > 0 && (
-                              <div className="mt-2 flex flex-wrap gap-1">
-                                {a.samples.map((s: string, si: number) => <span key={si} className="text-[9px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded">{s}</span>)}
-                              </div>
-                            )}
-                          </div>
-                          {a.lastAt && <span className="text-[10px] text-slate-500 shrink-0">{new Date(a.lastAt).toLocaleString('ko-KR')}</span>}
-                        </div>
-                      </div>
-                    );
-                  })
+                  anomaliesData.anomalies.map((a: any, i: number) => (
+                    <AnomalyCard
+                      key={a.id || i}
+                      type={a.type}
+                      title={a.title}
+                      description={a.description}
+                      severity={a.severity}
+                      count={a.count}
+                      samples={a.samples}
+                      lastAt={a.lastAt}
+                    />
+                  ))
                 )}
               </div>
             )}

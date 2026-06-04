@@ -421,13 +421,13 @@ export default function GapAnalysis() {
   }, [items, ismSearchQuery, ismDomainFilter, ismStatusFilter]);
 
   const getStatusBadge = (status: string | null) => {
-    if (!status) return <Badge level="neutral">미평가</Badge>;
+    if (!status) return <Badge variant="neutral">미평가</Badge>;
     switch (status) {
-      case 'Y': return <Badge level="low">이행(Y)</Badge>;
-      case 'P': return <Badge level="medium">부분이행(P)</Badge>;
-      case 'N': return <Badge level="critical">미이행(N)</Badge>;
-      case 'NA': return <Badge level="neutral">해당없음(NA)</Badge>;
-      default: return <Badge level="neutral">미평가</Badge>;
+      case 'Y': return <Badge variant="low">이행(Y)</Badge>;
+      case 'P': return <Badge variant="medium">부분이행(P)</Badge>;
+      case 'N': return <Badge variant="critical">미이행(N)</Badge>;
+      case 'NA': return <Badge variant="neutral">해당없음(NA)</Badge>;
+      default: return <Badge variant="neutral">미평가</Badge>;
     }
   };
 
@@ -437,10 +437,10 @@ export default function GapAnalysis() {
 
   const getManualStatusBadge = (status: string) => {
     switch (status) {
-      case 'published': return <Badge level="low">승인됨</Badge>;
-      case 'submitted': return <Badge level="medium">검토중</Badge>;
-      case 'rejected': return <Badge level="critical">반려됨</Badge>;
-      default: return <Badge level="neutral">임시저장</Badge>;
+      case 'published': return <Badge variant="low">승인됨</Badge>;
+      case 'submitted': return <Badge variant="medium">검토중</Badge>;
+      case 'rejected': return <Badge variant="critical">반려됨</Badge>;
+      default: return <Badge variant="neutral">임시저장</Badge>;
     }
   };
 

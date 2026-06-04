@@ -5,13 +5,11 @@ import prisma from '@/lib/prisma';
 import { sendPaymentAlert } from '@/lib/telegram';
 import { logActivity } from '@/lib/activity';
 import { createNotification } from '@/lib/notifications';
+import { adminRouteGuard } from '@/lib/permissions';
 
 export async function GET(req: Request) {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id || session.user.role !== 'ADMIN') {
-      return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
-    }
+  const guard = await adminRouteGuard('GET');
+  if (!guard.allowed) return guard.response!;
 
     const { searchParams } = new URL(req.url);
     const tab = searchParams.get('tab') || 'users';
@@ -434,18 +432,13 @@ export async function GET(req: Request) {
   }
 
   return NextResponse.json({ stats });
-  } catch (error) {
-    console.error('Admin GET error:', error);
-    return NextResponse.json({ message: '데이터를 불러오는 중 오류가 발생했습니다.' }, { status: 500 });
-  }
 }
 
 export async function PATCH(req: Request) {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id || session.user.role !== 'ADMIN') {
-      return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
-    }
+  const guard = await adminRouteGuard('PATCH');
+  if (!guard.allowed) return guard.response!;
+  const session = await getServerSession(authOptions);
+  if (!session) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
 
   const body = await req.json();
   const { action } = body;
@@ -847,18 +840,13 @@ export async function PATCH(req: Request) {
   }
 
   return NextResponse.json({ message: '알 수 없는 액션' }, { status: 400 });
-  } catch (error) {
-    console.error('Admin PATCH error:', error);
-    return NextResponse.json({ message: '업데이트 중 오류가 발생했습니다.' }, { status: 500 });
-  }
 }
 
 export async function POST(req: Request) {
-  try {
-    const session = await getServerSession(authOptions);
-  if (!session?.user?.id || session.user.role !== 'ADMIN') {
-    return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
-  }
+  const guard = await adminRouteGuard('POST');
+  if (!guard.allowed) return guard.response!;
+  const session = await getServerSession(authOptions);
+  if (!session) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
 
   const body = await req.json();
   const { action } = body;
@@ -901,18 +889,13 @@ export async function POST(req: Request) {
   }
 
   return NextResponse.json({ message: '알 수 없는 액션' }, { status: 400 });
-  } catch (error) {
-    console.error('Admin POST error:', error);
-    return NextResponse.json({ message: '생성 중 오류가 발생했습니다.' }, { status: 500 });
-  }
 }
 
 export async function DELETE(req: Request) {
-  try {
-    const session = await getServerSession(authOptions);
-  if (!session?.user?.id || session.user.role !== 'ADMIN') {
-    return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
-  }
+  const guard = await adminRouteGuard('DELETE');
+  if (!guard.allowed) return guard.response!;
+  const session = await getServerSession(authOptions);
+  if (!session) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
 
   const { searchParams } = new URL(req.url);
   const userId = searchParams.get('userId');
@@ -1004,9 +987,4 @@ export async function DELETE(req: Request) {
   }
 
   return NextResponse.json({ message: '삭제 대상 필요' }, { status: 400 });
-  } catch (error) {
-    const errMsg = error instanceof Error ? error.message : 'Unknown error';
-    console.error('[Admin DELETE Error]', errMsg, error);
-    return NextResponse.json({ message: `삭제 중 오류가 발생했습니다: ${errMsg}` }, { status: 500 });
-  }
 }

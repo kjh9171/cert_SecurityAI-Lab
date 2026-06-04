@@ -118,7 +118,7 @@ interface PlanCTA {
   label: string;
   href?: string;
   disabled: boolean;
-  variant: 'primary' | 'secondary' | 'outline';
+  variant: 'primary' | 'outline';
 }
 
 export default function Pricing() {
@@ -334,7 +334,7 @@ export default function Pricing() {
         label: isPro ? 'Pro 업그레이드' : isEnter ? 'Enterprise 구매' : planData.name,
         href: undefined,
         disabled: false,
-        variant: isPro ? 'primary' : 'secondary',
+        variant: isPro ? 'primary' : 'outline',
       };
     }
     if (currentPlan === 'PRO' && isEnter) {
@@ -342,7 +342,7 @@ export default function Pricing() {
         label: 'Enterprise 업그레이드',
         href: undefined,
         disabled: false,
-        variant: 'secondary',
+        variant: 'outline',
       };
     }
     return { label: '문의하기', href: '/inquiry', disabled: false, variant: 'outline' };

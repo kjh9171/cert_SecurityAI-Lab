@@ -253,7 +253,7 @@ export default function Assets() {
                           <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase border ${tc.bg} ${tc.text} ${tc.border}`}>
                             {TYPE_LABELS[asset.type] || asset.type}
                           </span>
-                          <Badge level={asset.status === 'active' ? 'low' : 'neutral'}>
+                          <Badge variant={asset.status === 'active' ? 'low' : 'neutral'}>
                             {asset.status === 'active' ? '활성' : asset.status === 'inactive' ? '비활성' : '폐기'}
                           </Badge>
                         </div>

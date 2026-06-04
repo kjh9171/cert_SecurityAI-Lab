@@ -297,7 +297,7 @@ export default function AdminScriptsPage() {
               </button>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <Badge level="neutral">{script.assetType}</Badge>
+                  <Badge variant="neutral">{script.assetType}</Badge>
                   <span className="text-xs font-bold text-white truncate">{script.fileName}</span>
                   <span className="text-[10px] text-slate-500">v{script.version}</span>
                   {!script.isActive && (

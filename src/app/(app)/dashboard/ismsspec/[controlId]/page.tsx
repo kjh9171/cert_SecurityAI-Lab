@@ -285,7 +285,7 @@ export default function ISMSSpecForm() {
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <Badge level="medium">{control.code}</Badge>
+            <Badge variant="medium">{control.code}</Badge>
             <span className="text-xs text-text-secondary">{control.domain} &gt; {control.area}</span>
           </div>
           <h1 className="text-2xl font-bold text-[--text-primary]">{control.title}</h1>

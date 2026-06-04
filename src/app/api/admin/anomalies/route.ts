@@ -1,19 +1,16 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { adminRouteGuard } from '@/lib/permissions';
 
 export const dynamic = 'force-dynamic';
 
 const ANOMALY_WINDOW_MS = 30 * 60 * 1000; // 30 minutes
 
 export async function GET() {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id || session.user.role !== 'ADMIN') {
-      return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
-    }
+  const guard = await adminRouteGuard('GET');
+  if (!guard.allowed) return guard.response!;
 
+  try {
     const now = new Date();
     const windowStart = new Date(now.getTime() - ANOMALY_WINDOW_MS);
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());

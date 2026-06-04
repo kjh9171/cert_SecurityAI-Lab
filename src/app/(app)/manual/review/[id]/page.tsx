@@ -182,7 +182,7 @@ export default function ReviewManualDetail() {
                     {manual.domain && `${manual.domain} > `}{manual.area}
                   </p>
                 </div>
-                <Badge level="neutral">v{manual.version}</Badge>
+                <Badge variant="neutral">v{manual.version}</Badge>
               </div>
 
               <div className="flex items-center gap-4 text-xs text-slate-400 border-t border-slate-800 pt-3">

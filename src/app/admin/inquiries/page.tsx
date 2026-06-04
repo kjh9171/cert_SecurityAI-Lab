@@ -58,7 +58,7 @@ export default function AdminInquiriesPage() {
                   <td className="px-3 py-2 font-medium text-white max-w-[200px] truncate">{inquiry.title}</td>
                   <td className="px-3 py-2 text-slate-400">{inquiry.user?.name || inquiry.user?.email || '-'}</td>
                   <td className="px-3 py-2">
-                    <Badge level={inquiry.status === 'ANSWERED' ? 'low' : inquiry.status === 'PENDING' ? 'medium' : 'neutral'}>
+                    <Badge variant={inquiry.status === 'ANSWERED' ? 'low' : inquiry.status === 'PENDING' ? 'medium' : 'neutral'}>
                       {inquiry.status === 'ANSWERED' ? '답변완료' : inquiry.status === 'PENDING' ? '대기' : '종료'}
                     </Badge>
                   </td>

@@ -7,19 +7,13 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { adminRouteGuard } from '@/lib/permissions';
 
-// ============================================================
-// GET: 전체 페이지 접근 오버라이드 목록 조회
-// 사용자 정보(이름, 이메일, 플랜)를 포함하여 반환한다.
-// ============================================================
 export async function GET() {
-  try {
-    // 관리자 권한 확인
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id || session.user.role !== 'ADMIN') {
-      return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
-    }
+  const guard = await adminRouteGuard('GET');
+  if (!guard.allowed) return guard.response!;
 
+  try {
     // 모든 오버라이드를 사용자 정보와 함께 조회 (최신순)
     const overrides = await prisma.pageAccessOverride.findMany({
       orderBy: { createdAt: 'desc' },

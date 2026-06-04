@@ -131,7 +131,7 @@ export default function AdminPaymentsPage() {
                 <tr key={sub.id} className="border-b border-slate-700 hover:bg-slate-800/50">
                   <td className="px-3 py-2 font-medium text-white">{sub.user.name || sub.user.email}</td>
                   <td className="px-3 py-2 text-slate-400">{sub.user.company || '-'}</td>
-                  <td className="px-3 py-2"><Badge level={sub.plan === 'ENTERPRISE' ? 'high' : sub.plan === 'PRO' ? 'medium' : 'low'}>{sub.plan}</Badge></td>
+                  <td className="px-3 py-2"><Badge variant={sub.plan === 'ENTERPRISE' ? 'high' : sub.plan === 'PRO' ? 'medium' : 'low'}>{sub.plan}</Badge></td>
                   <td className="px-3 py-2 text-white font-medium">{sub.amount ? `${sub.amount.toLocaleString()} ${sub.currency}` : '-'}</td>
                   <td className="px-3 py-2 font-mono text-[10px] text-cyan-400">
                     {sub.paymentId || '-'}
@@ -142,7 +142,7 @@ export default function AdminPaymentsPage() {
                     )}
                   </td>
                   <td className="px-3 py-2">
-                    <Badge level={sub.paymentStatus === 'completed' ? 'low' : sub.paymentStatus === 'pending' ? (sub.paymentId ? 'medium' : 'low') : sub.paymentStatus === 'refunded' ? 'high' : 'critical'}>
+                    <Badge variant={sub.paymentStatus === 'completed' ? 'low' : sub.paymentStatus === 'pending' ? (sub.paymentId ? 'medium' : 'low') : sub.paymentStatus === 'refunded' ? 'high' : 'critical'}>
                       {sub.paymentStatus === 'completed' ? '승인완료' : sub.paymentStatus === 'pending' ? (sub.paymentId ? '증빙 제출' : '대기') : sub.paymentStatus === 'rejected' ? '거절' : sub.paymentStatus === 'refunded' ? '환불' : sub.paymentStatus === 'cancelled' ? '취소' : sub.paymentStatus}
                     </Badge>
                   </td>
