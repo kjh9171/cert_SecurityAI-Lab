@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react';
 
 // ── Types ──────────────────────────────────────────────────────
 interface TargetServer {
+  id?: string;
   name: string;
   hostname: string;
   ip: string;
@@ -143,8 +144,10 @@ export default function ReportsPage() {
   const [reportList, setReportList] = useState<{ id: string; title: string; createdAt: string; status: string }[]>([]);
   const [showReportHistory, setShowReportHistory] = useState(false);
   const [savingToDB, setSavingToDB] = useState(false);
+  const [savingTargets, setSavingTargets] = useState(false);
   const [loadingReports, setLoadingReports] = useState(false);
   const [dbMessage, setDbMessage] = useState<string | null>(null);
+  const [targetsMessage, setTargetsMessage] = useState<string | null>(null);
   const [showGapData, setShowGapData] = useState(false);
   const [gapSummary, setGapSummary] = useState<{ complianceRate: number; total: number; compliant: number; partial: number; nonCompliant: number } | null>(null);
 
@@ -155,10 +158,9 @@ export default function ReportsPage() {
       try {
         const parsed = JSON.parse(saved);
         setData(prev => ({ ...prev, ...parsed }));
-        setLoaded(true);
-        return;
       } catch { /* fall through */ }
     }
+    // Always load fresh data from API to override stale localStorage
     loadScanData();
     setLoaded(true);
   }, []);
@@ -189,6 +191,7 @@ export default function ReportsPage() {
         const assets = assetsData.assets || [];
         if (assets.length > 0) {
           const targets: TargetServer[] = assets.map((a: any) => ({
+            id: a.id,
             name: a.name,
             hostname: a.name,
             ip: a.address || (a.ipAddresses?.length ? a.ipAddresses.join(', ') : ''),
@@ -359,6 +362,27 @@ export default function ReportsPage() {
     setSavingToDB(false);
   };
 
+  // ── 타겟 서버 DB 저장 ──────────────────────────────────────
+  const saveTargets = useCallback(async () => {
+    setSavingTargets(true);
+    setTargetsMessage(null);
+    try {
+      for (const t of data.targets) {
+        if (t.id) {
+          await fetch('/api/assets', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: t.id, address: t.ip, os: t.os, name: t.name }),
+          });
+        }
+      }
+      setTargetsMessage('자산 정보가 저장되었습니다.');
+    } catch {
+      setTargetsMessage('저장 실패');
+    }
+    setSavingTargets(false);
+  }, [data.targets]);
+
   // ── DB에서 보고서 목록 불러오기 ──────────────────────────
   const loadReportList = async () => {
     setLoadingReports(true);
@@ -439,6 +463,94 @@ export default function ReportsPage() {
     setData(prev => ({
       ...prev,
       targets: prev.targets.map((t, i) => i === index ? { ...t, [field]: value } : t),
+    }));
+  };
+
+  // Save a single target's changes back to /api/assets (PATCH for existing, POST for new)
+  const saveTargetToServer = async (target: TargetServer) => {
+    try {
+      const body: Record<string, unknown> = {
+        name: target.name,
+        type: 'SERVER',
+        address: target.ip,
+        os: target.os || null,
+        description: target.note || null,
+        location: null,
+      };
+      if (target.id) {
+        // Update existing asset
+        body.id = target.id;
+        const res = await fetch('/api/assets', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.message || '저장 실패');
+        }
+      } else {
+        // Create new asset
+        const res = await fetch('/api/assets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.message || '저장 실패');
+        }
+        const result = await res.json();
+        // Update local state with the new server-assigned id
+        setData(prev => ({
+          ...prev,
+          targets: prev.targets.map(t =>
+            t.name === target.name && !t.id ? { ...t, id: result.asset?.id } : t
+          ),
+        }));
+      }
+      return true;
+    } catch (e) {
+      alert('서버 정보 저장 실패: ' + (e instanceof Error ? e.message : '알 수 없는 오류'));
+      return false;
+    }
+  };
+
+  // Save ALL targets to /api/assets
+  const saveAllTargets = async () => {
+    for (const target of data.targets) {
+      await saveTargetToServer(target);
+    }
+    alert('✅ 모든 서버 정보가 저장되었습니다.');
+  };
+
+  // Add a new target server (local only — save to persist)
+  const addTarget = () => {
+    setData(prev => ({
+      ...prev,
+      targets: [...prev.targets, { name: '신규서버', hostname: '신규서버', ip: '', os: '', note: '' }],
+    }));
+  };
+
+  // Remove target from local state (and from server if it has an id)
+  const removeTarget = async (index: number) => {
+    const target = data.targets[index];
+    if (target.id) {
+      if (!confirm(`서버 "${target.name}"를 삭제하시겠습니까?`)) return;
+      try {
+        const res = await fetch(`/api/assets?id=${target.id}`, { method: 'DELETE' });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.message || '삭제 실패');
+        }
+      } catch (e) {
+        alert('삭제 실패: ' + (e instanceof Error ? e.message : '알 수 없는 오류'));
+        return;
+      }
+    }
+    setData(prev => ({
+      ...prev,
+      targets: prev.targets.filter((_, i) => i !== index),
     }));
   };
 
@@ -653,8 +765,14 @@ export default function ReportsPage() {
             <section>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">4. 점검 대상 서버</h3>
               {data.targets.map((t, i) => (
-                <details key={t.name} className="mb-2 bg-slate-800/50 rounded border border-slate-700">
-                  <summary className="px-3 py-1.5 text-xs font-medium cursor-pointer hover:text-indigo-300">{t.name}</summary>
+                <details key={t.name + i} className="mb-2 bg-slate-800/50 rounded border border-slate-700">
+                  <summary className="px-3 py-1.5 text-xs font-medium cursor-pointer hover:text-indigo-300 flex items-center justify-between">
+                    <span>{t.name}</span>
+                    <button onClick={(e) => { e.preventDefault(); removeTarget(i); }}
+                      className="text-red-400 hover:text-red-300 ml-2 p-0.5" title="삭제">
+                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                    </button>
+                  </summary>
                   <div className="px-3 pb-2 space-y-1.5 text-xs">
                     <input type="text" value={t.hostname} onChange={e => updateTarget(i, 'hostname', e.target.value)}
                       className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-white" placeholder="Hostname" />
@@ -664,9 +782,30 @@ export default function ReportsPage() {
                       className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-white" placeholder="OS" />
                     <input type="text" value={t.note} onChange={e => updateTarget(i, 'note', e.target.value)}
                       className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-white" placeholder="비고" />
+                    <button onClick={() => saveTargetToServer(t)}
+                      className="mt-1 w-full bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] py-1 rounded font-semibold transition">
+                      서버 정보 저장
+                    </button>
                   </div>
                 </details>
               ))}
+              {data.targets.length === 0 && (
+                <p className="text-xs text-slate-500 text-center py-4">등록된 점검 대상 서버가 없습니다.</p>
+              )}
+              <div className="flex gap-2 mt-2">
+                <button onClick={addTarget}
+                  className="flex-1 text-xs text-indigo-400 hover:text-indigo-300 flex items-center justify-center gap-1 py-1.5 border border-dashed border-slate-700 rounded-lg">
+                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
+                  서버 추가
+                </button>
+                {data.targets.length > 0 && (
+                  <button onClick={saveAllTargets}
+                    className="flex-1 text-xs bg-emerald-700 hover:bg-emerald-600 text-white py-1.5 rounded-lg font-semibold transition flex items-center justify-center gap-1">
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
+                    전체 저장
+                  </button>
+                )}
+              </div>
             </section>
 
             {/* ── 5. Company Info ── */}

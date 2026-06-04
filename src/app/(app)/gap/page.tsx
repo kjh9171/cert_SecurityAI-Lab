@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import Link from 'next/link';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
@@ -492,6 +493,14 @@ export default function GapAnalysis() {
               {creatingYear ? '생성 중...' : '+ 연도 추가'}
             </button>
           </div>
+          {/* 통제항목 관리 링크 */}
+          <Link
+            href="/gap/isms-manuals"
+            className="px-3 py-1.5 text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/30 rounded-lg hover:bg-purple-500/20 transition flex items-center gap-1"
+          >
+            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+            통제항목 관리
+          </Link>
           {/* 탭 전환 */}
           <div className="flex bg-[--bg-elevated] p-1 rounded-xl">
             <button

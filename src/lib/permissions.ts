@@ -63,6 +63,12 @@ export function canAccessRoute(user: RBACUser | null, pathname: string): boolean
 
   if (pathname.startsWith('/gap') || pathname.startsWith('/manual') || pathname.startsWith('/reports') || pathname.startsWith('/consulting')) {
     if (user.plan === 'ENTERPRISE') return true;
+
+    // MANAGER/ADMIN can access ISMS manuals under gap service
+    if (pathname.startsWith('/gap/isms-manuals') && (user.role === 'ADMIN' || user.role === 'MANAGER' || user.canInitiateIsmsReview === true)) {
+      return true;
+    }
+
     if (pathname.startsWith('/manual/review') && (user.role === 'ADMIN' || user.role === 'MANAGER' || user.canInitiateIsmsReview === true)) {
       return true;
     }

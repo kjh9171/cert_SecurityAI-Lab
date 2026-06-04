@@ -28,19 +28,16 @@ export class DiagnosticReportGeneratorService {
         const vulnerabilityIds = scanResult.findings.map(finding => finding.id);
         
         // 2. Fetch all necessary control mappings associated with the scan result.
-        console.log("Starting data fetch: Retrieving control mappings...");
         const mappingResult = await this.mappingRepository.findMappingsByFindings(vulnerabilityIds);
         
         // 3. Extract unique control IDs from all mappings to minimize repository calls.
         const requiredControlIds = Array.from(mappingResult.controls);
-        console.log(`Found ${requiredControlIds.length} unique control IDs. Fetching detailed controls...`);
 
         // 4. Bulk fetch the full details for all required controls.
         const controlsMap: Map<string, ISMSPControl> = new Map();
         try {
             const fetchedControls = await this.controlRepository.findControlsByIds(requiredControlIds);
             fetchedControls.forEach((control: ISMSPControl) => controlsMap.set(control.id, control));
-            console.log("Successfully fetched detailed control information.");
         } catch (error) {
             console.error("Error fetching required ISMS controls:", error);
             throw new Error("Failed to fetch necessary compliance control details from the repository.");
@@ -51,7 +48,6 @@ export class DiagnosticReportGeneratorService {
         let compliantControlsCount = 0;
 
         // 6. Iterate through raw findings and build structured compliance mapping.
-        console.log("Processing findings to build structured compliance mapping...");
         for (const finding of scanResult.findings) {
             // Get the set of control IDs mapped to this finding
             const mappedControlIds = mappingResult.mapping.get(finding.id) || new Set();
@@ -139,7 +135,6 @@ export class DiagnosticReportGeneratorService {
             generatedAt: new Date()
         };
 
-        console.log("Diagnostic Report generation complete.");
         return report;
     }
 }

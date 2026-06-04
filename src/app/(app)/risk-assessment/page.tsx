@@ -151,21 +151,22 @@ export default function RiskAssessmentPage() {
 
   // ── Load from localStorage / API ───────────────────────────
   useEffect(() => {
+    // Always load latest data from APIs — localStorage serves only as cache
     const savedGlobal = localStorage.getItem(LS_KEYS.global);
     const savedAssets = localStorage.getItem(LS_KEYS.assets);
     const savedRisks = localStorage.getItem(LS_KEYS.risks);
-    if (savedGlobal && savedAssets && savedRisks) {
-      try {
-        setGlobalData(JSON.parse(savedGlobal));
-        setAssetList(JSON.parse(savedAssets));
-        setRiskList(JSON.parse(savedRisks));
-        return;
-      } catch { /* fall through */ }
+    if (savedGlobal) {
+      try { setGlobalData(JSON.parse(savedGlobal)); } catch { /* fall through */ }
     }
-    // Default init
-    setAssetList(DEFAULT_ASSETS);
-    setRiskList(DEFAULT_RISKS);
-    // Try to load user profile for manager/director
+    if (savedAssets) {
+      try { setAssetList(JSON.parse(savedAssets)); } catch { /* fall through */ }
+    }
+    if (savedRisks) {
+      try { setRiskList(JSON.parse(savedRisks)); } catch { /* fall through */ }
+    } else {
+      setRiskList(DEFAULT_RISKS);
+    }
+    // Always fetch fresh data from APIs
     loadUserProfile();
     loadLatestRiskReport();
   }, []);
@@ -402,6 +403,50 @@ export default function RiskAssessmentPage() {
     setRiskList(prev => prev.filter(r => r.id !== id));
   };
 
+  // ── Save assets to server (persist to /api/assets) ───────
+  const [savingAssets, setSavingAssets] = useState(false);
+  const saveAssetsToServer = async () => {
+    setSavingAssets(true);
+    try {
+      for (const asset of assetList) {
+        const body: Record<string, unknown> = {
+          name: asset.name,
+          type: asset.type === '서버' ? 'SERVER' : asset.type === 'DBMS' ? 'DATABASE' : asset.type === '웹서비스' ? 'WEB' : 'SERVER',
+          address: asset.name,
+          description: `${asset.type}, CIA: ${asset.c}/${asset.i}/${asset.a}`,
+        };
+        const assetId = asset.id.startsWith('AST') ? asset.id : null;
+        if (assetId && assetList.find(a => a.id === assetId)) {
+          // Check if this asset exists in the DB by searching by name
+          const searchRes = await fetch('/api/assets');
+          if (searchRes.ok) {
+            const { assets: existingAssets } = await searchRes.json();
+            const match = existingAssets.find((a: any) => a.name === asset.name);
+            if (match) {
+              body.id = match.id;
+              await fetch('/api/assets', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+              });
+              continue;
+            }
+          }
+        }
+        await fetch('/api/assets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+      }
+      setDbMessage('✅ 자산 정보가 서버에 저장되었습니다.');
+    } catch {
+      setDbMessage('❌ 자산 저장 중 오류 발생');
+    }
+    setSavingAssets(false);
+    setTimeout(() => setDbMessage(null), 4000);
+  };
+
   // ── Print ──────────────────────────────────────────────────
   const handlePrint = () => {
     setEditMode(false);
@@ -494,70 +539,77 @@ export default function RiskAssessmentPage() {
         {/* ── Sidebar (no-print) ── */}
         <aside className="w-full md:w-72 flex-shrink-0 flex flex-col gap-4 no-print">
           {/* Global Controls */}
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div className="bg-slate-900 p-4 rounded-xl border border-slate-700 shadow-sm">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
               <svg className="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
               글로벌 평가 변수
             </h3>
             <div className="mb-4">
               <div className="flex justify-between items-center mb-1">
-                <label className="text-xs font-medium text-slate-700">위험허용 한계치 (DoA)</label>
-                <span className="text-xs font-bold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded">≤ {globalData.doa}</span>
+                <label className="text-xs font-medium text-slate-300">위험허용 한계치 (DoA)</label>
+                <span className="text-xs font-bold bg-emerald-900/50 text-emerald-400 px-2 py-0.5 rounded">≤ {globalData.doa}</span>
               </div>
               <input type="range" min={15} max={30} step={1} value={globalData.doa}
                 onChange={e => setGlobalData(prev => ({ ...prev, doa: Number(e.target.value) }))}
-                className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-500" />
+                className="w-full h-1.5 bg-slate-600 rounded-lg appearance-none cursor-pointer accent-emerald-500" />
               <p className="text-[10px] text-slate-400 mt-1">DoA 초과 위험도는 위험 조치 대상입니다.</p>
             </div>
-            <hr className="border-slate-100 my-3" />
+            <hr className="border-slate-700 my-3" />
             <div className="space-y-2">
               <div>
-                <label className="text-[10px] text-slate-500 block mb-0.5">발행 기관</label>
+                <label className="text-[10px] text-slate-400 block mb-0.5">발행 기관</label>
                 <input type="text" value={globalData.company} onChange={e => setGlobalData(prev => ({ ...prev, company: e.target.value }))}
-                  className="w-full px-2 py-1 text-xs rounded border border-slate-200 bg-slate-50 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+                  className="w-full px-2 py-1 text-xs rounded border border-slate-600 bg-slate-800 text-white focus:outline-none focus:ring-1 focus:ring-emerald-500" />
               </div>
               <div>
-                <label className="text-[10px] text-slate-500 block mb-0.5">발행 일자</label>
+                <label className="text-[10px] text-slate-400 block mb-0.5">발행 일자</label>
                 <input type="text" value={globalData.date} onChange={e => setGlobalData(prev => ({ ...prev, date: e.target.value }))}
-                  className="w-full px-2 py-1 text-xs rounded border border-slate-200 bg-slate-50 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+                  className="w-full px-2 py-1 text-xs rounded border border-slate-600 bg-slate-800 text-white focus:outline-none focus:ring-1 focus:ring-emerald-500" />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[10px] text-slate-500 block mb-0.5">담당자</label>
+                  <label className="text-[10px] text-slate-400 block mb-0.5">담당자</label>
                   <input type="text" value={globalData.manager} onChange={e => setGlobalData(prev => ({ ...prev, manager: e.target.value }))}
-                    className="w-full px-2 py-1 text-xs rounded border border-slate-200 bg-slate-50 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+                    className="w-full px-2 py-1 text-xs rounded border border-slate-600 bg-slate-800 text-white focus:outline-none focus:ring-1 focus:ring-emerald-500" />
                 </div>
                 <div>
-                  <label className="text-[10px] text-slate-500 block mb-0.5">책임자</label>
+                  <label className="text-[10px] text-slate-400 block mb-0.5">책임자</label>
                   <input type="text" value={globalData.director} onChange={e => setGlobalData(prev => ({ ...prev, director: e.target.value }))}
-                    className="w-full px-2 py-1 text-xs rounded border border-slate-200 bg-slate-50 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+                    className="w-full px-2 py-1 text-xs rounded border border-slate-600 bg-slate-800 text-white focus:outline-none focus:ring-1 focus:ring-emerald-500" />
                 </div>
               </div>
             </div>
+            {editMode && (
+              <button onClick={saveAssetsToServer} disabled={savingAssets}
+                className="mt-3 w-full bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] py-1.5 rounded-lg font-semibold transition flex items-center justify-center gap-1 disabled:opacity-50">
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
+                {savingAssets ? '저장 중...' : '자산 서버 저장'}
+              </button>
+            )}
           </div>
 
           {/* Navigation */}
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm md:sticky md:top-24">
+          <div className="bg-slate-900 p-4 rounded-xl border border-slate-700 shadow-sm md:sticky md:top-24">
             <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
               <svg className="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>
               보고서 목차
             </h3>
             <nav className="space-y-0.5 text-xs">
-              <a href="#sec-cover" className="block px-2 py-1.5 text-slate-600 hover:bg-slate-50 hover:text-emerald-600 rounded transition-colors font-medium">표지 / 서명 날인</a>
-              <a href="#sec-1" className="block px-2 py-1.5 text-slate-600 hover:bg-slate-50 hover:text-emerald-600 rounded transition-colors font-medium">1. 위험평가 개요</a>
-              <a href="#sec-1-1" className="block pl-4 pr-2 py-1 text-slate-500 hover:text-emerald-600 border-l border-slate-100 ml-2">1.1 위험평가 목적</a>
-              <a href="#sec-1-2" className="block pl-4 pr-2 py-1 text-slate-500 hover:text-emerald-600 border-l border-slate-100 ml-2">1.2 대상 범위</a>
-              <a href="#sec-1-3" className="block pl-4 pr-2 py-1 text-slate-500 hover:text-emerald-600 border-l border-slate-100 ml-2">1.3 수행절차 및 방법</a>
-              <a href="#sec-2" className="block px-2 py-1.5 text-slate-600 hover:bg-slate-50 hover:text-emerald-600 rounded transition-colors font-medium">2. 위험평가 수행결과</a>
-              <a href="#sec-2-1" className="block pl-4 pr-2 py-1 text-slate-500 hover:text-emerald-600 border-l border-slate-100 ml-2">2.1 자산 분석</a>
-              <a href="#sec-2-2" className="block pl-4 pr-2 py-1 text-slate-500 hover:text-emerald-600 border-l border-slate-100 ml-2">2.2 잠재위험 분석</a>
-              <a href="#sec-2-3" className="block pl-4 pr-2 py-1 text-slate-500 hover:text-emerald-600 border-l border-slate-100 ml-2">2.3 기존 보호대책 분석</a>
-              <a href="#sec-2-4" className="block pl-4 pr-2 py-1 text-slate-500 hover:text-emerald-600 border-l border-slate-100 ml-2">2.4 위험도 평가</a>
+              <a href="#sec-cover" className="block px-2 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-emerald-400 rounded transition-colors font-medium">표지 / 서명 날인</a>
+              <a href="#sec-1" className="block px-2 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-emerald-400 rounded transition-colors font-medium">1. 위험평가 개요</a>
+              <a href="#sec-1-1" className="block pl-4 pr-2 py-1 text-slate-400 hover:text-emerald-400 border-l border-slate-700 ml-2">1.1 위험평가 목적</a>
+              <a href="#sec-1-2" className="block pl-4 pr-2 py-1 text-slate-400 hover:text-emerald-400 border-l border-slate-700 ml-2">1.2 대상 범위</a>
+              <a href="#sec-1-3" className="block pl-4 pr-2 py-1 text-slate-400 hover:text-emerald-400 border-l border-slate-700 ml-2">1.3 수행절차 및 방법</a>
+              <a href="#sec-2" className="block px-2 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-emerald-400 rounded transition-colors font-medium">2. 위험평가 수행결과</a>
+              <a href="#sec-2-1" className="block pl-4 pr-2 py-1 text-slate-400 hover:text-emerald-400 border-l border-slate-700 ml-2">2.1 자산 분석</a>
+              <a href="#sec-2-2" className="block pl-4 pr-2 py-1 text-slate-400 hover:text-emerald-400 border-l border-slate-700 ml-2">2.2 잠재위험 분석</a>
+              <a href="#sec-2-3" className="block pl-4 pr-2 py-1 text-slate-400 hover:text-emerald-400 border-l border-slate-700 ml-2">2.3 기존 보호대책 분석</a>
+              <a href="#sec-2-4" className="block pl-4 pr-2 py-1 text-slate-400 hover:text-emerald-400 border-l border-slate-700 ml-2">2.4 위험도 평가</a>
             </nav>
-            <div className="mt-4 p-2.5 rounded-lg bg-slate-100 border border-slate-300 text-[10px] text-slate-700 space-y-1">
-              <p className="font-semibold text-slate-800">💡 팁</p>
-              <p className="text-slate-600">파란색 테두리 상자는 <strong className="text-blue-600">직접 클릭하여 수정</strong>할 수 있습니다.</p>
-              <p className="text-slate-600">표 하단의 ⊕ 단추로 새 자산과 위협을 등록하세요.</p>
+            <div className="mt-4 p-2.5 rounded-lg bg-slate-800 border border-slate-700 text-[10px] text-slate-300 space-y-1">
+              <p className="font-semibold text-slate-200">💡 팁</p>
+              <p className="text-slate-400">파란색 테두리 상자는 <strong className="text-blue-400">직접 클릭하여 수정</strong>할 수 있습니다.</p>
+              <p className="text-slate-400">표 하단의 ⊕ 단추로 새 자산과 위협을 등록하세요.</p>
             </div>
 
             {/* ── DB 메시지 토스트 ── */}
@@ -569,27 +621,27 @@ export default function RiskAssessmentPage() {
 
             {/* ── Gap 데이터 패널 ── */}
             {showGapData && gapSummary !== null && gapSummary.total > 0 && (
-              <div className="bg-white p-4 rounded-xl border border-amber-200 shadow-sm">
-                <h4 className="text-xs font-bold text-amber-600 uppercase tracking-wide mb-2 flex items-center gap-1.5">
+              <div className="bg-slate-900 p-4 rounded-xl border border-amber-800/50 shadow-sm">
+                <h4 className="text-xs font-bold text-amber-400 uppercase tracking-wide mb-2 flex items-center gap-1.5">
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /></svg>
                   Gap 분석 현황
                 </h4>
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="bg-amber-50 rounded p-2 text-center">
-                    <div className="text-lg font-bold text-amber-600">{gapSummary.complianceRate}%</div>
-                    <div className="text-amber-500/70">준수율</div>
+                  <div className="bg-amber-900/30 rounded p-2 text-center">
+                    <div className="text-lg font-bold text-amber-400">{gapSummary.complianceRate}%</div>
+                    <div className="text-amber-400/70">준수율</div>
                   </div>
-                  <div className="bg-slate-50 rounded p-2 text-center">
-                    <div className="text-lg font-bold text-slate-700">{gapSummary.total}</div>
+                  <div className="bg-slate-800 rounded p-2 text-center">
+                    <div className="text-lg font-bold text-slate-200">{gapSummary.total}</div>
                     <div className="text-slate-400">전체 항목</div>
                   </div>
-                  <div className="bg-green-50 rounded p-2 text-center">
-                    <div className="text-lg font-bold text-green-600">{gapSummary.compliant}</div>
-                    <div className="text-green-500/70">적합</div>
+                  <div className="bg-green-900/30 rounded p-2 text-center">
+                    <div className="text-lg font-bold text-green-400">{gapSummary.compliant}</div>
+                    <div className="text-green-400/70">적합</div>
                   </div>
-                  <div className="bg-red-50 rounded p-2 text-center">
-                    <div className="text-lg font-bold text-red-600">{gapSummary.nonCompliant}</div>
-                    <div className="text-red-500/70">부적합</div>
+                  <div className="bg-red-900/30 rounded p-2 text-center">
+                    <div className="text-lg font-bold text-red-400">{gapSummary.nonCompliant}</div>
+                    <div className="text-red-400/70">부적합</div>
                   </div>
                 </div>
               </div>
@@ -597,8 +649,8 @@ export default function RiskAssessmentPage() {
 
             {/* ── 보고서 히스토리 패널 ── */}
             {showReportHistory && (
-              <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">저장된 보고서</h4>
+              <div className="bg-slate-900 p-4 rounded-xl border border-slate-700 shadow-sm">
+                <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wide mb-2">저장된 보고서</h4>
                 {loadingReports ? (
                   <p className="text-xs text-slate-400">불러오는 중...</p>
                 ) : reportList.length === 0 ? (
@@ -608,7 +660,7 @@ export default function RiskAssessmentPage() {
                     {reportList.map(r => (
                       <button key={r.id}
                         onClick={() => loadReportFromDB(r.id)}
-                        className="w-full text-left bg-slate-50 hover:bg-slate-100 rounded px-2 py-1.5 text-xs text-slate-700 transition flex items-center justify-between gap-2">
+                        className="w-full text-left bg-slate-800 hover:bg-slate-700 rounded px-2 py-1.5 text-xs text-slate-200 transition flex items-center justify-between gap-2">
                         <span className="truncate">{r.title}</span>
                         <span className="shrink-0 text-slate-400 text-[10px]">{r.createdAt ? new Date(r.createdAt).toLocaleDateString('ko-KR') : ''}</span>
                       </button>
@@ -621,7 +673,7 @@ export default function RiskAssessmentPage() {
         </aside>
 
         {/* ── Main Content ── */}
-        <div ref={printRef} className="flex-grow bg-white p-6 md:p-12 rounded-2xl shadow-md border border-slate-200 print:shadow-none print:border-none max-w-full overflow-x-auto print-container">
+        <div ref={printRef} className="flex-grow bg-white p-6 md:p-12 rounded-2xl shadow-md border border-slate-200 print:shadow-none print:border-none max-w-full overflow-x-auto print-container [&_input]:text-gray-900 [&_textarea]:text-gray-900 [&_select]:text-gray-900">
           {/* ══════ COVER ══════ */}
           <section id="sec-cover" className="min-h-[500px] flex flex-col justify-between py-8 relative">
             {editMode && (
@@ -769,12 +821,12 @@ export default function RiskAssessmentPage() {
                     <div className="relative z-10">
                       <span className="bg-emerald-50 text-emerald-600 font-bold px-1.5 py-0.5 rounded text-[10px]">{step.phase}</span>
                       {editMode ? (
-                        <input type="text" value={step.title} onChange={e => { const s = [...sec1.steps]; s[i] = { ...s[i], title: e.target.value }; setSec1(p => ({ ...p, steps: s })); }} className="w-full text-xs font-semibold border-b border-blue-300 focus:outline-none mt-1" />
+                        <input type="text" value={step.title} onChange={e => { const s = [...sec1.steps]; s[i] = { ...s[i], title: e.target.value }; setSec1(p => ({ ...p, steps: s })); }} className="w-full text-xs font-semibold border-b border-blue-300 focus:outline-none mt-1 bg-white" />
                       ) : (
                         <h4 className="font-bold text-slate-800 text-xs mt-1">{step.title}</h4>
                       )}
                       {editMode ? (
-                        <textarea value={step.desc} onChange={e => { const s = [...sec1.steps]; s[i] = { ...s[i], desc: e.target.value }; setSec1(p => ({ ...p, steps: s })); }} className="w-full text-[10px] h-12 border border-blue-300 rounded p-0.5 mt-0.5 focus:outline-none" />
+                        <textarea value={step.desc} onChange={e => { const s = [...sec1.steps]; s[i] = { ...s[i], desc: e.target.value }; setSec1(p => ({ ...p, steps: s })); }} className="w-full text-[10px] h-12 border border-blue-300 rounded p-0.5 mt-0.5 focus:outline-none bg-white" />
                       ) : (
                         <p className="text-[10px] text-slate-500 leading-relaxed mt-1">{step.desc}</p>
                       )}
@@ -1064,7 +1116,7 @@ export default function RiskAssessmentPage() {
                             </td>
                             <td className="p-2 border-r border-slate-100 text-left text-slate-600">
                               {editMode ? (
-                                <textarea value={risk.scenario} onChange={e => setRiskList(prev => prev.map(r => r.id === risk.id ? { ...r, scenario: e.target.value } : r))} className="w-full p-0.5 text-xs border border-blue-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" rows={2} />
+                                <textarea value={risk.scenario} onChange={e => setRiskList(prev => prev.map(r => r.id === risk.id ? { ...r, scenario: e.target.value } : r))} className="w-full p-0.5 text-xs border border-blue-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white" rows={2} />
                               ) : <span className="text-[10px]">{risk.scenario}</span>}
                             </td>
                             <td className="p-2 border-r border-slate-100">
@@ -1093,7 +1145,7 @@ export default function RiskAssessmentPage() {
                                   {rv > globalData.doa ? '⚠️ 위험 감소 대상' : '✅ 위험수용 허용'}
                                 </span>
                                 {editMode ? (
-                                  <input type="text" value={risk.action} onChange={e => setRiskList(prev => prev.map(r => r.id === risk.id ? { ...r, action: e.target.value } : r))} className="w-full text-[9px] border border-blue-200 rounded px-0.5" placeholder="조치 방안" />
+                                  <input type="text" value={risk.action} onChange={e => setRiskList(prev => prev.map(r => r.id === risk.id ? { ...r, action: e.target.value } : r))} className="w-full text-[9px] border border-blue-200 rounded px-0.5 bg-white" placeholder="조치 방안" />
                                 ) : (
                                   <span className="text-[9px] text-slate-500 truncate max-w-[120px] block" title={risk.action}>{risk.action}</span>
                                 )}

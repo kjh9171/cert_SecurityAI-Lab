@@ -16,12 +16,10 @@ export class TokenException extends Error {
 // Assume Redis client is initialized and available globally or passed into the service constructor
 const redisClient = {
     set: async (key: string, value: string, exSeconds: number): Promise<string> => {
-        console.log(`[MOCK REDIS] Setting key ${key} with expiry of ${exSeconds} seconds.`);
         // Simulate successful storage
         return "OK";
     },
     get: async (key: string): Promise<string | null> => {
-        console.log(`[MOCK REDIS] Retrieving key ${key}.`);
         // Simulate token lookup
         return null; 
     }
@@ -31,7 +29,6 @@ const redisClient = {
  * @description Simulates sending an email. Must be replaced with actual mailer service call.
  */
 const sendPasswordResetEmail = async (userEmail: string, resetToken: string): Promise<void> => {
-    console.log(`[EMAIL SERVICE] Successfully triggered password reset email for ${userEmail}. Token provided in the body.`);
     // TODO: Implement actual mailer service call here (e.g., using SendGrid or AWS SES)
 };
 

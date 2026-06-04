@@ -12,8 +12,6 @@ export async function POST(req: Request) {
     const eventType = body.event_type;
     const resource = body.resource;
 
-    console.log('[PayPal Webhook] Received event:', eventType);
-
     // Verify webhook signature (simplified - in production use PayPal SDK verification)
     const paypalMode = process.env.PAYPAL_MODE || 'live';
     const webhookId = process.env.PAYPAL_WEBHOOK_ID;
@@ -65,7 +63,6 @@ export async function POST(req: Request) {
           link: '/dashboard',
         });
 
-        console.log(`[PayPal] User ${userId} upgraded to ${newPlan}`);
         break;
       }
 
@@ -111,7 +108,7 @@ export async function POST(req: Request) {
       }
 
       default:
-        console.log('[PayPal] Unhandled event type:', eventType);
+        console.warn('[PayPal] Unhandled event type:', eventType);
     }
 
     return NextResponse.json({ received: true });
