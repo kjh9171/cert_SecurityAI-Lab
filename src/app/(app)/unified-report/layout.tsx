@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import '../../globals.css';
+import './unified-report-layout.css';
 
 export const metadata: Metadata = {
   title: '통합 보고서 에디터 - CERT SecuAudit 2.0',
@@ -20,40 +21,5 @@ export default function UnifiedReportLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <>
-      {children}
-      <style>{`
-        /* 전역 스타일 오버라이드 */
-        html, body {
-          height: 100%;
-          margin: 0;
-          padding: 0;
-        }
-        body {
-          background-color: #f8fafc;
-          font-family: 'Inter', 'Noto Sans KR', sans-serif;
-        }
-        /* 인쇄 시 흰 배경 강제 */
-        @media print {
-          body {
-            background-color: white !important;
-            color: black !important;
-          }
-          .no-print {
-            display: none !important;
-          }
-          .print-page {
-            border: none !important;
-            box-shadow: none !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            page-break-after: always;
-          }
-        }
-      `}</style>
-    </>
-  );
+  return <>{children}</>;
 }

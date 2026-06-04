@@ -789,16 +789,18 @@ export default function ReportsPage() {
               {/* Signature Table */}
               <div className="flex justify-end mb-16">
                 <table className="border-collapse border border-slate-300 text-xs w-64 text-center">
-                  <tr className="bg-slate-50">
-                    <td className="border border-slate-300 py-1 w-1/3 text-slate-600 font-medium">담당자</td>
-                    <td className="border border-slate-300 py-1 w-1/3 text-slate-600 font-medium">관리자</td>
-                    <td className="border border-slate-300 py-1 w-1/3 text-slate-600 font-medium">책임자</td>
-                  </tr>
-                  <tr className="h-16">
-                    <td className="border border-slate-300 px-1 pt-12 relative align-bottom text-[10px] text-slate-400 font-semibold">{data.officer} (인)</td>
-                    <td className="border border-slate-300 px-1 pt-12 relative align-bottom text-[10px] text-slate-400 font-semibold">{data.manager} (인)</td>
-                    <td className="border border-slate-300 px-1 pt-12 relative align-bottom text-[10px] text-slate-400 font-semibold">{data.director} (인)</td>
-                  </tr>
+                  <tbody>
+                    <tr className="bg-slate-50">
+                      <td className="border border-slate-300 py-1 w-1/3 text-slate-600 font-medium">담당자</td>
+                      <td className="border border-slate-300 py-1 w-1/3 text-slate-600 font-medium">관리자</td>
+                      <td className="border border-slate-300 py-1 w-1/3 text-slate-600 font-medium">책임자</td>
+                    </tr>
+                    <tr className="h-16">
+                      <td className="border border-slate-300 px-1 pt-12 relative align-bottom text-[10px] text-slate-400 font-semibold">{data.officer} (인)</td>
+                      <td className="border border-slate-300 px-1 pt-12 relative align-bottom text-[10px] text-slate-400 font-semibold">{data.manager} (인)</td>
+                      <td className="border border-slate-300 px-1 pt-12 relative align-bottom text-[10px] text-slate-400 font-semibold">{data.director} (인)</td>
+                    </tr>
+                  </tbody>
                 </table>
               </div>
 

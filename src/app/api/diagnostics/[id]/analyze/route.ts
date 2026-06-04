@@ -31,8 +31,18 @@ export async function POST(
     });
 
     // Run AI analysis
-    const vulnJson = diagnostic.vulnerabilities || '[]';
-    const analysisResult = await analyzeScanContent(vulnJson, `diagnostic_${id}.json`);
+    // Wrap the stored vulnerabilities array in a diagnostic-result envelope
+    // so basicAnalyze() can digest it even without Gemini (array starts with [,
+    // not {, so it would otherwise fall through to TXT parsing and fail)
+    const vulnArray = diagnostic.vulnerabilities || '[]';
+    let analysisInput: string;
+    try {
+      const parsed = JSON.parse(vulnArray);
+      analysisInput = JSON.stringify({ findings: Array.isArray(parsed) ? parsed : [] });
+    } catch {
+      analysisInput = vulnArray;
+    }
+    const analysisResult = await analyzeScanContent(analysisInput, `diagnostic_${id}.json`);
 
     // Update diagnostic with analysis results
     await prisma.diagnostic.update({

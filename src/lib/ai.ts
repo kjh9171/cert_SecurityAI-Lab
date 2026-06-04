@@ -128,6 +128,7 @@ function parseTxtResult(fileContent: string): AIAnalysisResult | null {
   let currentCheckName = '';
   let currentResult = '';
   let currentStandard = '';
+  let currentSeverity = '';
   let currentEvidence = '';
   let inCheckSection = false;
   let systemInfo = '';
@@ -163,7 +164,7 @@ function parseTxtResult(fileContent: string): AIAnalysisResult | null {
     if (checklistMatch) {
       // 이전 체크 항목 처리
       if (currentCheckId && currentResult) {
-        processCheckResult(currentCheckId, currentCheckName, currentResult, currentStandard, currentEvidence, findings);
+        processCheckResult(currentCheckId, currentCheckName, currentResult, currentStandard, currentEvidence, findings, currentSeverity || undefined);
         if (currentResult === 'GOOD' || currentResult === 'PASS' || currentResult.includes('양호')) passedChecks++;
         else if (currentResult === 'BAD' || currentResult === 'FAIL' || currentResult.includes('취약')) failedChecks++;
         else if (currentResult === 'N/A') naChecks++;
@@ -175,6 +176,7 @@ function parseTxtResult(fileContent: string): AIAnalysisResult | null {
       currentCheckName = '';
       currentResult = '';
       currentStandard = '';
+      currentSeverity = '';
       currentEvidence = '';
       inCheckSection = true;
       continue;
@@ -211,6 +213,14 @@ function parseTxtResult(fileContent: string): AIAnalysisResult | null {
       continue;
     }
 
+    // 심각도 감지 (Severity: critical/high/medium/low)
+    const severityMatch = line.match(/Severity\s*:\s*(critical|high|medium|low)/i) ||
+                          line.match(/심각도\s*:\s*(critical|high|medium|low)/i);
+    if (severityMatch) {
+      currentSeverity = severityMatch[1].toLowerCase();
+      continue;
+    }
+
     // 시스템 정보/증적 수집 (파일 경로 또는 명령어 출력)
     if (inCheckSection) {
       if (line.startsWith('[') && line.endsWith(']')) {
@@ -238,7 +248,7 @@ function parseTxtResult(fileContent: string): AIAnalysisResult | null {
 
   // 마지막 체크 항목 처리
   if (currentCheckId && currentResult) {
-    processCheckResult(currentCheckId, currentCheckName, currentResult, currentStandard, currentEvidence, findings);
+    processCheckResult(currentCheckId, currentCheckName, currentResult, currentStandard, currentEvidence, findings, currentSeverity || undefined);
     if (currentResult === 'GOOD' || currentResult === 'PASS' || currentResult.includes('양호')) passedChecks++;
     else if (currentResult === 'BAD' || currentResult === 'FAIL' || currentResult.includes('취약')) failedChecks++;
     else if (currentResult === 'N/A') naChecks++;
@@ -286,10 +296,28 @@ function processCheckResult(
     severity: 'critical' | 'high' | 'medium' | 'low';
     recommendation: string;
     evidence?: string;
-  }>
+  }>,
+  explicitSeverity?: string,
 ): void {
   if (result === 'BAD' || result === 'FAIL') {
     let severity: 'critical' | 'high' | 'medium' | 'low' = 'medium';
+
+    // Explicit severity from TXT Severity: field takes priority
+    if (explicitSeverity) {
+      const sevLower = explicitSeverity.toLowerCase();
+      if (['critical', 'high', 'medium', 'low'].includes(sevLower)) {
+        severity = sevLower as 'critical' | 'high' | 'medium' | 'low';
+        const evidenceText = evidence.trim() || `${checkName} 항목이 취약 상태입니다.`;
+        findings.push({
+          title: `[${checkId}] ${checkName || '점검 항목'}`,
+          description: standard || `${checkId} 항목의 보안 설정이 미흡합니다.`,
+          severity,
+          recommendation: standard || '점검 기준을 참조하여 보안 설정을 변경하세요.',
+          evidence: evidenceText,
+        });
+        return;
+      }
+    }
     // Parse major.minor version properly (avoid parseFloat truncation: "1.10" -> 1.1)
     const parts = checkId.replace(/\.+$/, '').split('.');
     const major = parseInt(parts[0], 10);
@@ -412,6 +440,54 @@ export function basicAnalyze(fileContent: string): AIAnalysisResult {
       };
     } catch {
       // JSON 파싱 실패, TXT 형식으로 시도
+    }
+  }
+
+  // JSON 배열 형식 시도 (예: [{id,title,severity,result}, ...])
+  // diagnostics analyze route passes stored vulnerabilities as a JSON array
+  if (fileContent.trim().startsWith('[')) {
+    try {
+      const items = JSON.parse(fileContent);
+      if (Array.isArray(items) && items.length > 0) {
+        const failedItems = items.filter((f: any) => {
+          const r = (f.result || f.status || '').toString().toUpperCase();
+          return r === 'BAD' || r === 'FAIL' || r === 'WARNING' || r === 'CRITICAL';
+        });
+        const total = items.length;
+        const passed = items.filter((f: any) => {
+          const r = (f.result || f.status || '').toString().toUpperCase();
+          return r === 'GOOD' || r === 'PASS';
+        }).length;
+        const score = total > 0 ? Math.round((passed / total) * 100) : 100;
+
+        const critical = items.filter((f: any) => {
+          const s = (f.severity || '').toString().toUpperCase();
+          return s === 'CRITICAL' || s === 'HIGH';
+        }).length;
+        const high = 0; // folded into critical above for this simple pass
+        const medium = items.filter((f: any) => (f.severity || '').toString().toUpperCase() === 'MEDIUM').length;
+        const low = items.filter((f: any) => (f.severity || '').toString().toUpperCase() === 'LOW').length;
+
+        return {
+          isValid: true,
+          errorCode: null,
+          errorMessage: null,
+          score,
+          critical,
+          high,
+          medium,
+          low,
+          summary: `진단 결과 분석 완료. 총 ${total}개 항목 중 ${passed}개 양호, ${failedItems.length}개 취약.`,
+          findings: failedItems.map((f: any) => ({
+            title: f.title || f.checkName || f.name || '점검 항목',
+            description: f.description || f.evidence || '',
+            severity: (f.severity || 'medium').toLowerCase() as 'critical' | 'high' | 'medium' | 'low',
+            recommendation: f.recommendation || f.remediation || '보안 설정 조치 권고',
+          })),
+        };
+      }
+    } catch {
+      // JSON 배열 파싱 실패, TXT 형식으로 시도
     }
   }
 

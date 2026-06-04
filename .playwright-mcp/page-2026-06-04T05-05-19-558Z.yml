@@ -1,0 +1,546 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - img "CERT SecuAudit Logo" [ref=e8]
+          - generic [ref=e9]:
+            - generic [ref=e10]: CERT SecuAudit
+            - text: KISA 기반 AI 보안 진단
+        - button "알림" [ref=e12] [cursor=pointer]:
+          - img [ref=e13]
+      - generic [ref=e15]:
+        - link "대시보드" [ref=e16] [cursor=pointer]:
+          - /url: /dashboard
+          - img [ref=e18]
+          - text: 대시보드
+        - link "자산관리" [ref=e20] [cursor=pointer]:
+          - /url: /assets
+          - img [ref=e22]
+          - text: 자산관리
+        - link "서버진단" [ref=e24] [cursor=pointer]:
+          - /url: /scan
+          - img [ref=e26]
+          - text: 서버진단
+        - link "진단&보고서" [ref=e28] [cursor=pointer]:
+          - /url: /reports
+          - img [ref=e30]
+          - text: 진단&보고서
+        - link "위험분석" [ref=e32] [cursor=pointer]:
+          - /url: /risk-assessment
+          - img [ref=e34]
+          - text: 위험분석
+        - link "갭분석&운영명세서" [ref=e36] [cursor=pointer]:
+          - /url: /gap
+          - img [ref=e38]
+          - text: 갭분석&운영명세서
+        - link "공지사항" [ref=e40] [cursor=pointer]:
+          - /url: /dashboard/notices
+          - img [ref=e42]
+          - text: 공지사항
+        - link "문의사항" [ref=e44] [cursor=pointer]:
+          - /url: /inquiry
+          - img [ref=e46]
+          - text: 문의사항
+        - link "요금제" [ref=e48] [cursor=pointer]:
+          - /url: /pricing
+          - img [ref=e50]
+          - text: 요금제
+      - button "김 김종환 ENTERPRISE PLAN USER" [ref=e52] [cursor=pointer]:
+        - generic [ref=e53]:
+          - generic [ref=e54]: 김
+          - generic [ref=e55]:
+            - paragraph [ref=e56]: 김종환
+            - paragraph [ref=e57]: ENTERPRISE PLAN USER
+          - img [ref=e58]
+      - link "관리자 페이지" [ref=e60] [cursor=pointer]:
+        - /url: /admin
+        - img [ref=e61]
+        - text: 관리자 페이지
+        - img [ref=e64]
+      - button "로그아웃" [ref=e66] [cursor=pointer]:
+        - img [ref=e67]
+        - text: 로그아웃
+    - main [ref=e70]:
+      - generic [ref=e71]:
+        - generic [ref=e72]:
+          - generic [ref=e73]:
+            - img [ref=e75]
+            - generic [ref=e77]:
+              - heading "서버 보안점검 결과 보고서" [level=1] [ref=e78]
+              - paragraph [ref=e79]: 값을 바꾸면 실시간으로 우측에 반영됩니다
+          - generic [ref=e80]:
+            - button "DB 저장" [ref=e81] [cursor=pointer]:
+              - img [ref=e82]
+              - text: DB 저장
+            - button "불러오기" [ref=e84] [cursor=pointer]:
+              - img [ref=e85]
+              - text: 불러오기
+            - button "Gap 분석" [ref=e87] [cursor=pointer]:
+              - img [ref=e88]
+              - text: Gap 분석
+            - button "인쇄 / PDF 저장" [ref=e90] [cursor=pointer]:
+              - img [ref=e91]
+              - text: 인쇄 / PDF 저장
+            - button "초기화" [ref=e93] [cursor=pointer]:
+              - img [ref=e94]
+              - text: 초기화
+        - generic [ref=e96]:
+          - complementary [ref=e97]:
+            - generic [ref=e98]:
+              - generic [ref=e99]:
+                - heading "1. 기본정보 편집" [level=3] [ref=e100]
+                - generic [ref=e101]:
+                  - generic [ref=e102]:
+                    - generic [ref=e103]: 보고서 제목
+                    - textbox [ref=e104]: 통합_취약점_스캔_결과.json 보안점검 결과 보고서
+                  - generic [ref=e105]:
+                    - generic [ref=e106]:
+                      - generic [ref=e107]: 시작일
+                      - textbox [ref=e108]: 2026-06-04
+                    - generic [ref=e109]:
+                      - generic [ref=e110]: 종료일
+                      - textbox [ref=e111]: 2026-06-04
+                  - generic [ref=e112]:
+                    - generic [ref=e113]:
+                      - generic [ref=e114]: 담당자
+                      - textbox [ref=e115]: 김종환
+                    - generic [ref=e116]:
+                      - generic [ref=e117]: 관리자
+                      - textbox [ref=e118]: 김종환
+                    - generic [ref=e119]:
+                      - generic [ref=e120]: 책임자
+                      - textbox [ref=e121]
+              - generic [ref=e122]:
+                - heading "2. 위험도 통계 편집" [level=3] [ref=e123]
+                - generic [ref=e124]:
+                  - generic [ref=e125]:
+                    - generic [ref=e127]: 전체
+                    - generic [ref=e128]: 양호
+                    - generic [ref=e129]: 취약
+                  - generic [ref=e130]:
+                    - generic [ref=e131]: 상
+                    - spinbutton [ref=e133]: "12"
+                    - spinbutton [ref=e135]: "0"
+                    - spinbutton [ref=e137]: "12"
+                  - generic [ref=e138]:
+                    - generic [ref=e139]: 중
+                    - spinbutton [ref=e141]: "5"
+                    - spinbutton [ref=e143]: "0"
+                    - spinbutton [ref=e145]: "5"
+                  - generic [ref=e146]:
+                    - generic [ref=e147]: 하
+                    - spinbutton [ref=e149]: "0"
+                    - spinbutton [ref=e151]: "0"
+                    - spinbutton [ref=e153]: "0"
+              - generic [ref=e154]:
+                - heading "3. 디스크 사용률 (%)" [level=3] [ref=e155]
+                - button "마운트 추가" [ref=e157] [cursor=pointer]:
+                  - img [ref=e158]
+                  - text: 마운트 추가
+              - generic [ref=e160]:
+                - heading "4. 점검 대상 서버" [level=3] [ref=e161]
+                - group [ref=e162]:
+                  - generic "DESKTOP-A3B8C2" [ref=e163] [cursor=pointer]
+                - group [ref=e164]:
+                  - generic "ip-10-0-1-50" [ref=e165] [cursor=pointer]
+                - group [ref=e166]:
+                  - generic "web-was-01" [ref=e167] [cursor=pointer]
+                - group [ref=e168]:
+                  - generic "db-master-01" [ref=e169] [cursor=pointer]
+                - group [ref=e170]:
+                  - generic "core-sw-01" [ref=e171] [cursor=pointer]
+                - group [ref=e172]:
+                  - generic "svr-web-001" [ref=e173] [cursor=pointer]
+              - generic [ref=e174]:
+                - heading "5. 회사 정보" [level=3] [ref=e175]
+                - generic [ref=e176]:
+                  - generic [ref=e177]:
+                    - generic [ref=e178]: 회사명
+                    - textbox [ref=e179]
+                  - generic [ref=e180]:
+                    - generic [ref=e181]: 부서
+                    - textbox [ref=e182]
+                  - generic [ref=e183]:
+                    - generic [ref=e184]:
+                      - generic [ref=e185]: 발행일자
+                      - textbox [ref=e186]: 2026-06-04
+                    - generic [ref=e187]:
+                      - generic [ref=e188]: 분류
+                      - textbox [ref=e189]: 대외비 (Confidential)
+              - generic [ref=e190]:
+                - heading "6. 총평 및 권고사항" [level=3] [ref=e191]
+                - textbox [ref=e192]
+              - generic [ref=e193]:
+                - heading "인쇄 및 PDF 다운로드" [level=4] [ref=e194]
+                - paragraph [ref=e195]: 아래 버튼을 누르면 브라우저의 기본 인쇄 창이 열려 A4 포맷 PDF로 저장이 가능합니다.
+                - button "결과 보고서 인쇄 / PDF 저장" [ref=e196] [cursor=pointer]:
+                  - img [ref=e197]
+                  - text: 결과 보고서 인쇄 / PDF 저장
+              - paragraph [ref=e199]: CERT SecuAudit 2.0 • Server Auditing Tool
+          - generic [ref=e201]:
+            - generic [ref=e202]:
+              - table [ref=e204]:
+                - rowgroup [ref=e205]:
+                  - row "담당자 관리자 책임자" [ref=e206]:
+                    - cell "담당자" [ref=e207]
+                    - cell "관리자" [ref=e208]
+                    - cell "책임자" [ref=e209]
+                  - row "김종환 (인) 김종환 (인) (인)" [ref=e210]:
+                    - cell "김종환 (인)" [ref=e211]
+                    - cell "김종환 (인)" [ref=e212]
+                    - cell "(인)" [ref=e213]
+              - generic [ref=e214]:
+                - generic [ref=e215]: TECHNICAL SECURITY AUDIT
+                - heading "통합_취약점_스캔_결과.json 보안점검 결과 보고서" [level=1] [ref=e216]
+                - paragraph [ref=e217]: "점검 기간: 2026.06.04 ~ 2026.06.04"
+              - generic [ref=e218]:
+                - generic [ref=e219]:
+                  - paragraph
+                  - paragraph [ref=e220]: "기준: 주요정보통신기반시설 취약점 분석·평가 기준"
+                - generic [ref=e221]:
+                  - paragraph [ref=e222]: "발행일자: 2026-06-04"
+                  - paragraph [ref=e223]: "분류: 대외비 (Confidential)"
+            - generic [ref=e224]:
+              - heading "목 차" [level=2] [ref=e225]
+              - generic [ref=e226]:
+                - generic [ref=e227]:
+                  - generic [ref=e228]:
+                    - generic [ref=e229]: 1. 개요
+                    - generic [ref=e231]: "3"
+                  - generic [ref=e232]:
+                    - generic [ref=e233]: 1.1 목적
+                    - generic [ref=e235]: "3"
+                  - generic [ref=e236]:
+                    - generic [ref=e237]: 1.2 점검 대상
+                    - generic [ref=e239]: "3"
+                  - generic [ref=e240]:
+                    - generic [ref=e241]: 1.3 점검 방법
+                    - generic [ref=e243]: "3"
+                  - generic [ref=e244]:
+                    - generic [ref=e245]: 1.4 점검 항목
+                    - generic [ref=e247]: "3"
+                - generic [ref=e248]:
+                  - generic [ref=e249]:
+                    - generic [ref=e250]: 2. 보안 점검 수행내역
+                    - generic [ref=e252]: "5"
+                  - generic [ref=e253]:
+                    - generic [ref=e254]: 2.1 보안점검 결과 요약
+                    - generic [ref=e256]: "5"
+                  - generic [ref=e257]:
+                    - generic [ref=e258]: 2.2 시스템 분석 지표
+                    - generic [ref=e260]: "5"
+                - generic [ref=e261]:
+                  - generic [ref=e262]:
+                    - generic [ref=e263]: 3. 상세 보안 점검 결과
+                    - generic [ref=e265]: "7"
+                  - generic [ref=e266]:
+                    - generic [ref=e267]: 3.1 위험도별 취약점 상세 결과
+                    - generic [ref=e269]: "7"
+                  - generic [ref=e270]:
+                    - generic [ref=e271]: 3.2 서버별 조치 권고 가이드
+                    - generic [ref=e273]: "7"
+                - generic [ref=e275]:
+                  - generic [ref=e276]: 4. 총평 및 권고사항
+                  - generic [ref=e278]: "9"
+            - generic [ref=e279]:
+              - heading "1 1. 개 요" [level=2] [ref=e280]:
+                - generic [ref=e281]: "1"
+                - text: 1. 개 요
+              - generic [ref=e282]:
+                - generic [ref=e283]:
+                  - heading "1.1 목 적" [level=3] [ref=e284]
+                  - paragraph [ref=e285]: 본 보고서는 운영 중인 주요 시스템 서버들을 대상으로 내부 보안 가이드라인 및 주요 정보통신 기반시설 취약점 분석·평가 가이드를 적용하여 보안점검을 수행하였습니다. 이를 통해 발견된 취약점들의 기술적인 원인을 규명하고, 대책 수립을 유도함으로써 서비스의 연속성 및 신뢰성을 향상시키는 것을 목표로 합니다.
+                - generic [ref=e286]:
+                  - heading "1.2 점검 대상" [level=3] [ref=e287]
+                  - table [ref=e289]:
+                    - rowgroup [ref=e290]:
+                      - row "순번 서버이름 HostName IP Address OS/Version 비고" [ref=e291]:
+                        - columnheader "순번" [ref=e292]
+                        - columnheader "서버이름" [ref=e293]
+                        - columnheader "HostName" [ref=e294]
+                        - columnheader "IP Address" [ref=e295]
+                        - columnheader "OS/Version" [ref=e296]
+                        - columnheader "비고" [ref=e297]
+                    - rowgroup [ref=e298]:
+                      - row "1 DESKTOP-A3B8C2 DESKTOP-A3B8C2 192.168.1.100 Windows 11 Pro 23H2 22631.2861 Windows 11 Enterprise Desktop" [ref=e299]:
+                        - cell "1" [ref=e300]
+                        - cell "DESKTOP-A3B8C2" [ref=e301]
+                        - cell "DESKTOP-A3B8C2" [ref=e302]
+                        - cell "192.168.1.100" [ref=e303]
+                        - cell "Windows 11 Pro 23H2 22631.2861" [ref=e304]
+                        - cell "Windows 11 Enterprise Desktop" [ref=e305]
+                      - row "2 ip-10-0-1-50 ip-10-0-1-50 10.0.1.50 Amazon Linux 2023 6.1.75-99.163 AWS EC2 Instance (Docker + Nginx)" [ref=e306]:
+                        - cell "2" [ref=e307]
+                        - cell "ip-10-0-1-50" [ref=e308]
+                        - cell "ip-10-0-1-50" [ref=e309]
+                        - cell "10.0.1.50" [ref=e310]
+                        - cell "Amazon Linux 2023 6.1.75-99.163" [ref=e311]
+                        - cell "AWS EC2 Instance (Docker + Nginx)" [ref=e312]
+                      - row "3 web-was-01 web-was-01 10.10.3.20 Rocky Linux 8.8 4.18.0-477 Web Application Server (Apache + PHP + Java)" [ref=e313]:
+                        - cell "3" [ref=e314]
+                        - cell "web-was-01" [ref=e315]
+                        - cell "web-was-01" [ref=e316]
+                        - cell "10.10.3.20" [ref=e317]
+                        - cell "Rocky Linux 8.8 4.18.0-477" [ref=e318]
+                        - cell "Web Application Server (Apache + PHP + Java)" [ref=e319]
+                      - row "4 db-master-01 db-master-01 10.10.2.5 CentOS 7.9 3.10.0-1160 MySQL/PostgreSQL Database Server" [ref=e320]:
+                        - cell "4" [ref=e321]
+                        - cell "db-master-01" [ref=e322]
+                        - cell "db-master-01" [ref=e323]
+                        - cell "10.10.2.5" [ref=e324]
+                        - cell "CentOS 7.9 3.10.0-1160" [ref=e325]
+                        - cell "MySQL/PostgreSQL Database Server" [ref=e326]
+                      - row "5 core-sw-01 core-sw-01 10.10.0.1 Cisco IOS XE 17.3 Core Switch" [ref=e327]:
+                        - cell "5" [ref=e328]
+                        - cell "core-sw-01" [ref=e329]
+                        - cell "core-sw-01" [ref=e330]
+                        - cell "10.10.0.1" [ref=e331]
+                        - cell "Cisco IOS XE 17.3" [ref=e332]
+                        - cell "Core Switch" [ref=e333]
+                      - row "6 svr-web-001 svr-web-001 10.10.1.10 Ubuntu 22.04 LTS 5.15.0-86-generic Web Application Server" [ref=e334]:
+                        - cell "6" [ref=e335]
+                        - cell "svr-web-001" [ref=e336]
+                        - cell "svr-web-001" [ref=e337]
+                        - cell "10.10.1.10" [ref=e338]
+                        - cell "Ubuntu 22.04 LTS 5.15.0-86-generic" [ref=e339]
+                        - cell "Web Application Server" [ref=e340]
+                - generic [ref=e341]:
+                  - heading "1.3 점검 방법" [level=3] [ref=e342]
+                  - paragraph [ref=e343]: 보안 취약점 진단 도구 및 자체 개발 기술 진단 스크립트를 원격 또는 대상 서버 내 로컬로 실행하여 출력된 설정 파일, 서비스 포트, 파일 권한 등의 상태 정보 로그를 기초 원본 데이터로 수집하였습니다.
+                  - table [ref=e344]:
+                    - rowgroup [ref=e345]:
+                      - row "구분 점검 방법 비고" [ref=e346]:
+                        - cell "구분" [ref=e347]
+                        - cell "점검 방법" [ref=e348]
+                        - cell "비고" [ref=e349]
+                    - rowgroup [ref=e350]:
+                      - row "체크리스트 기반 가이드라인 매칭식 수동 점검 및 계정 현황 검토 인터뷰 병행" [ref=e351]:
+                        - cell "체크리스트 기반" [ref=e352]
+                        - cell "가이드라인 매칭식 수동 점검 및 계정 현황 검토" [ref=e353]
+                        - cell "인터뷰 병행" [ref=e354]
+                      - row "스크립트 자동 진단 보안 진단 스크립트 실행을 통한 시스템 권한 및 취약 로깅 수집 Shell Script" [ref=e355]:
+                        - cell "스크립트 자동 진단" [ref=e356]
+                        - cell "보안 진단 스크립트 실행을 통한 시스템 권한 및 취약 로깅 수집" [ref=e357]
+                        - cell "Shell Script" [ref=e358]
+            - generic [ref=e359]:
+              - heading "2 2. 보안 점검 수행내역" [level=2] [ref=e360]:
+                - generic [ref=e361]: "2"
+                - text: 2. 보안 점검 수행내역
+              - generic [ref=e362]:
+                - generic [ref=e363]:
+                  - heading "2.1 보안점검 결과 요약" [level=3] [ref=e364]
+                  - paragraph [ref=e365]:
+                    - text: 서버 주요 시스템에 대한 보안점검 결과, 전체 점검항목 중 위험도에 따른 취약점이 발견되었습니다. 전체 점검항목 7개 항목 중 취약
+                    - generic [ref=e366]: 5개
+                    - text: ", 양호"
+                    - generic [ref=e367]: 2개
+                    - text: 로 나타났습니다.
+                  - generic [ref=e368]:
+                    - generic [ref=e369]:
+                      - heading "전체 진단 통계 (등급별)" [level=4] [ref=e370]
+                      - table [ref=e371]:
+                        - rowgroup [ref=e372]:
+                          - row "위험도 항목 수 양호 취약" [ref=e373]:
+                            - columnheader "위험도" [ref=e374]
+                            - columnheader "항목 수" [ref=e375]
+                            - columnheader "양호" [ref=e376]
+                            - columnheader "취약" [ref=e377]
+                        - rowgroup [ref=e378]:
+                          - row "상 12 0 12" [ref=e379]:
+                            - cell "상" [ref=e380]
+                            - cell "12" [ref=e381]
+                            - cell "0" [ref=e382]
+                            - cell "12" [ref=e383]
+                          - row "중 5 0 5" [ref=e384]:
+                            - cell "중" [ref=e385]
+                            - cell "5" [ref=e386]
+                            - cell "0" [ref=e387]
+                            - cell "5" [ref=e388]
+                          - row "하 0 0 0" [ref=e389]:
+                            - cell "하" [ref=e390]
+                            - cell "0" [ref=e391]
+                            - cell "0" [ref=e392]
+                            - cell "0" [ref=e393]
+                    - generic [ref=e394]:
+                      - heading "위험 비율 분석" [level=4] [ref=e395]
+                      - generic [ref=e396]:
+                        - img [ref=e397]
+                        - generic [ref=e400]:
+                          - generic [ref=e403]: 양호율 (29%)
+                          - generic [ref=e406]: 취약율 (71%)
+                - generic [ref=e407]:
+                  - heading "2.2 시스템 분석 지표 데이터" [level=3] [ref=e408]
+                  - generic [ref=e409]:
+                    - heading "디스크 사용률 현황" [level=4] [ref=e411]
+                    - generic [ref=e412]:
+                      - heading "네트워크 인터페이스별 트래픽" [level=4] [ref=e413]
+                      - table [ref=e414]:
+                        - rowgroup [ref=e415]:
+                          - row "인터페이스 수신(RX) 송신(TX)" [ref=e416]:
+                            - columnheader "인터페이스" [ref=e417]
+                            - columnheader "수신(RX)" [ref=e418]
+                            - columnheader "송신(TX)" [ref=e419]
+                        - rowgroup
+            - generic [ref=e420]:
+              - heading "3 3. 상세 보안 점검 결과" [level=2] [ref=e421]:
+                - generic [ref=e422]: "3"
+                - text: 3. 상세 보안 점검 결과
+              - generic [ref=e423]:
+                - generic [ref=e424]: "목록 필터:"
+                - generic [ref=e425]:
+                  - button "전체" [ref=e426] [cursor=pointer]
+                  - button "상" [ref=e427] [cursor=pointer]
+                  - button "중" [ref=e428] [cursor=pointer]
+                  - button "하" [ref=e429] [cursor=pointer]
+                - generic [ref=e430]:
+                  - button "모든 결과" [ref=e431] [cursor=pointer]
+                  - button "취약" [ref=e432] [cursor=pointer]
+                  - button "양호" [ref=e433] [cursor=pointer]
+              - table [ref=e435]:
+                - rowgroup [ref=e436]:
+                  - row "순번 카테고리 점검 항목 중요도 점수 결과" [ref=e437]:
+                    - columnheader "순번" [ref=e438]
+                    - columnheader "카테고리" [ref=e439]
+                    - columnheader "점검 항목" [ref=e440]
+                    - columnheader "중요도" [ref=e441]
+                    - columnheader "점수" [ref=e442]
+                    - columnheader "결과" [ref=e443]
+                - rowgroup [ref=e444]:
+                  - row "1 네트워크 불필요한 포트 오픈 중 2점 취약" [ref=e445]:
+                    - cell "1" [ref=e446]
+                    - cell "네트워크" [ref=e447]
+                    - cell "불필요한 포트 오픈" [ref=e448]
+                    - cell "중" [ref=e449]
+                    - cell "2점" [ref=e450]
+                    - cell "취약" [ref=e451]
+                  - row "2 계정관리 패스워드 정책 미흡 상 3점 취약" [ref=e452]:
+                    - cell "2" [ref=e453]
+                    - cell "계정관리" [ref=e454]
+                    - cell "패스워드 정책 미흡" [ref=e455]
+                    - cell "상" [ref=e456]
+                    - cell "3점" [ref=e457]
+                    - cell "취약" [ref=e458]
+                  - row "3 클라우드 S3 퍼블릭 액세스 상 3점 취약" [ref=e459]:
+                    - cell "3" [ref=e460]
+                    - cell "클라우드" [ref=e461]
+                    - cell "S3 퍼블릭 액세스" [ref=e462]
+                    - cell "상" [ref=e463]
+                    - cell "3점" [ref=e464]
+                    - cell "취약" [ref=e465]
+                  - row "4 암호화 SSL/TLS 설정 취약 상 3점 취약" [ref=e466]:
+                    - cell "4" [ref=e467]
+                    - cell "암호화" [ref=e468]
+                    - cell "SSL/TLS 설정 취약" [ref=e469]
+                    - cell "상" [ref=e470]
+                    - cell "3점" [ref=e471]
+                    - cell "취약" [ref=e472]
+                  - row "5 계정관리 불필요한 계정 존재 중 2점 양호" [ref=e473]:
+                    - cell "5" [ref=e474]
+                    - cell "계정관리" [ref=e475]
+                    - cell "불필요한 계정 존재" [ref=e476]
+                    - cell "중" [ref=e477]
+                    - cell "2점" [ref=e478]
+                    - cell "양호" [ref=e479]
+                  - row "6 백업 백업 미수행 상 3점 취약" [ref=e480]:
+                    - cell "6" [ref=e481]
+                    - cell "백업" [ref=e482]
+                    - cell "백업 미수행" [ref=e483]
+                    - cell "상" [ref=e484]
+                    - cell "3점" [ref=e485]
+                    - cell "취약" [ref=e486]
+                  - row "7 로그관리 로깅 미설정 중 2점 양호" [ref=e487]:
+                    - cell "7" [ref=e488]
+                    - cell "로그관리" [ref=e489]
+                    - cell "로깅 미설정" [ref=e490]
+                    - cell "중" [ref=e491]
+                    - cell "2점" [ref=e492]
+                    - cell "양호" [ref=e493]
+              - generic [ref=e494]:
+                - heading "3.2 주요 취약점 조치 권고 가이드" [level=3] [ref=e495]
+                - group [ref=e496]:
+                  - generic "중 네트워크 불필요한 포트 오픈" [ref=e497] [cursor=pointer]:
+                    - generic [ref=e498]:
+                      - generic [ref=e499]: 중
+                      - generic [ref=e500]:
+                        - generic [ref=e501]: 네트워크
+                        - text: 불필요한 포트 오픈
+                    - img [ref=e502]
+                - group [ref=e504]:
+                  - generic "상 계정관리 패스워드 정책 미흡" [ref=e505] [cursor=pointer]:
+                    - generic [ref=e506]:
+                      - generic [ref=e507]: 상
+                      - generic [ref=e508]:
+                        - generic [ref=e509]: 계정관리
+                        - text: 패스워드 정책 미흡
+                    - img [ref=e510]
+                - group [ref=e512]:
+                  - generic "상 클라우드 S3 퍼블릭 액세스" [ref=e513] [cursor=pointer]:
+                    - generic [ref=e514]:
+                      - generic [ref=e515]: 상
+                      - generic [ref=e516]:
+                        - generic [ref=e517]: 클라우드
+                        - text: S3 퍼블릭 액세스
+                    - img [ref=e518]
+                - group [ref=e520]:
+                  - generic "상 암호화 SSL/TLS 설정 취약" [ref=e521] [cursor=pointer]:
+                    - generic [ref=e522]:
+                      - generic [ref=e523]: 상
+                      - generic [ref=e524]:
+                        - generic [ref=e525]: 암호화
+                        - text: SSL/TLS 설정 취약
+                    - img [ref=e526]
+                - group [ref=e528]:
+                  - generic "중 계정관리 불필요한 계정 존재" [ref=e529] [cursor=pointer]:
+                    - generic [ref=e530]:
+                      - generic [ref=e531]: 중
+                      - generic [ref=e532]:
+                        - generic [ref=e533]: 계정관리
+                        - text: 불필요한 계정 존재
+                    - img [ref=e534]
+                - group [ref=e536]:
+                  - generic "상 백업 백업 미수행" [ref=e537] [cursor=pointer]:
+                    - generic [ref=e538]:
+                      - generic [ref=e539]: 상
+                      - generic [ref=e540]:
+                        - generic [ref=e541]: 백업
+                        - text: 백업 미수행
+                    - img [ref=e542]
+                - group [ref=e544]:
+                  - generic "중 로그관리 로깅 미설정" [ref=e545] [cursor=pointer]:
+                    - generic [ref=e546]:
+                      - generic [ref=e547]: 중
+                      - generic [ref=e548]:
+                        - generic [ref=e549]: 로그관리
+                        - text: 로깅 미설정
+                    - img [ref=e550]
+            - generic [ref=e552]:
+              - heading "4 4. 총평 및 권고사항" [level=2] [ref=e553]:
+                - generic [ref=e554]: "4"
+                - text: 4. 총평 및 권고사항
+              - generic [ref=e555]:
+                - paragraph
+              - generic [ref=e556]:
+                - generic [ref=e557]:
+                  - heading "종합 진단 결과" [level=4] [ref=e558]:
+                    - img [ref=e559]
+                    - text: 종합 진단 결과
+                  - paragraph [ref=e561]:
+                    - text: 전체 점검 항목
+                    - strong [ref=e562]: 7개
+                    - text: 중
+                    - strong [ref=e563]: 2개 양호
+                    - text: ","
+                    - strong [ref=e564]: 5개 취약
+                    - text: 으로 종합 준수율
+                    - strong [ref=e565]: 29%
+                    - text: 입니다. 체계적인 보안 개선이 필요합니다.
+                - generic [ref=e566]:
+                  - heading "우선 조치 권고 사항" [level=4] [ref=e567]:
+                    - img [ref=e568]
+                    - text: 우선 조치 권고 사항
+                  - paragraph [ref=e570]: 상위 위험도(12건) 항목에 대해 1차적인 긴급 조치를 진행하고, 중위험 항목은 단계별 개선 계획을 수립하여 이행하시기 바랍니다. 조치 완료 후 재진단을 통해 개선 여부를 확인해야 합니다.
+            - generic [ref=e571]:
+              - paragraph [ref=e572]: © . All Rights Reserved.
+              - paragraph [ref=e573]: Generated by CERT SecuAudit 2.0
+  - alert [ref=e574]

@@ -6,7 +6,7 @@ import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
 import Link from 'next/link';
-import { getAllItems } from '@/data/unix-security-checklist';
+import { getAllItems as getKisaItems } from '@/data/unix-security-checklist';
 import type { SecurityCheckItem } from '@/data/unix-security-checklist';
 
 interface Asset {
@@ -41,6 +41,7 @@ interface CheckResult {
   score: number;
   maxScore: number;
   detail?: string;
+  remediation?: string;
 }
 
 interface RemediationItem {
@@ -285,7 +286,13 @@ export default function DiagnosticDetailPage() {
               {diagnostic.osInfo && (
                 <div>
                   <p className="text-[10px] text-text-secondary">OS 정보</p>
-                  <p className="text-sm text-text-primary">{diagnostic.osInfo}</p>
+                  <p className="text-sm text-text-primary">
+                    {typeof diagnostic.osInfo === 'string'
+                      ? diagnostic.osInfo
+                      : (diagnostic.osInfo as any).osName
+                        ? `${(diagnostic.osInfo as any).osName}${(diagnostic.osInfo as any).osVersion ? ` / ${(diagnostic.osInfo as any).osVersion}` : ''}`
+                        : JSON.stringify(diagnostic.osInfo)}
+                  </p>
                 </div>
               )}
               {diagnostic.asset?.address && (
@@ -378,34 +385,40 @@ export default function DiagnosticDetailPage() {
             </Card>
           </div>
 
-          {/* Check Results Table - 전체 보안 점검 항목 표시 */}
+          {/* Check Results Table - 진단 결과 항목 표시 */}
           <Card>
             <h3 className="text-sm font-medium mb-4 text-text-secondary uppercase tracking-wide">점검 항목별 진단 결과</h3>
             <p className="text-xs text-text-secondary mb-4">
-              ISMS-P/KISA 기준 30개 전 항목에 대한 진단 결과를 확인할 수 있습니다.
-              AI 분석 결과가 매핑된 항목은 양호/취약으로 표시되며, 미매핑 항목은 '미점검'으로 표시됩니다.
+              진단 결과 항목별 상세 내역입니다. 양호/취약 상태와 심각도를 한눈에 확인할 수 있습니다.
+              {report.assetType === 'SERVER' && ' ISMS-P/KISA 기준 30개 항목과 매핑되어 표시됩니다.'}
             </p>
 
             {/* 전체 통계 요약 */}
             {(() => {
-              const allItems = getAllItems();
-              const passed = allItems.filter(i => report.checkResults?.find((c: CheckResult) => c.code === i.order)?.result === 'PASS').length;
-              const failed = allItems.filter(i => report.checkResults?.find((c: CheckResult) => c.code === i.order)?.result === 'FAIL').length;
-              const unchecked = allItems.length - passed - failed;
+              const totalItems = report.totalItems || report.checkResults.length;
+              const passedItems = report.passedItems || report.checkResults.filter((c: CheckResult) => c.result === 'PASS').length;
+              const failedItems = report.failedItems || report.checkResults.filter((c: CheckResult) => c.result === 'FAIL').length;
+              const naItems = report.naItems || report.checkResults.filter((c: CheckResult) => c.result === 'N/A').length;
+              const uncheckedItems = totalItems - passedItems - failedItems - naItems;
               return (
                 <div className="flex flex-wrap gap-3 mb-4">
                   <span className="text-xs px-3 py-1 bg-slate-800 rounded-full">
-                    전체: <strong className="text-text-primary">{allItems.length}</strong>개
+                    전체: <strong className="text-text-primary">{totalItems}</strong>개
                   </span>
                   <span className="text-xs px-3 py-1 bg-green-900/30 text-green-400 rounded-full">
-                    양호: <strong>{passed}</strong>개
+                    양호: <strong>{passedItems}</strong>개
                   </span>
                   <span className="text-xs px-3 py-1 bg-red-900/30 text-red-400 rounded-full">
-                    취약: <strong>{failed}</strong>개
+                    취약: <strong>{failedItems}</strong>개
                   </span>
                   <span className="text-xs px-3 py-1 bg-slate-700/50 text-slate-400 rounded-full">
-                    미점검: <strong>{unchecked}</strong>개
+                    N/A: <strong>{naItems}</strong>개
                   </span>
+                  {uncheckedItems > 0 && (
+                    <span className="text-xs px-3 py-1 bg-slate-700/50 text-slate-400 rounded-full">
+                      미점검: <strong>{uncheckedItems}</strong>개
+                    </span>
+                  )}
                 </div>
               );
             })()}
@@ -419,57 +432,69 @@ export default function DiagnosticDetailPage() {
                     <th className="px-3 py-2 text-center w-14">중요도</th>
                     <th className="px-3 py-2 text-center w-14">점수</th>
                     <th className="px-3 py-2 text-center w-20">진단 결과</th>
-                    <th className="px-3 py-2 text-left">점검 기준</th>
-                    <th className="px-3 py-2 text-center w-16">상세</th>
+                    <th className="px-3 py-2 text-left">상세 설명 / 점검 기준</th>
+                    <th className="px-3 py-2 text-center w-16">조치</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[--border-default]">
                   {(() => {
-                    const allItems = getAllItems();
-                    const checkResultsMap = new Map<string, CheckResult>();
-                    report.checkResults?.forEach((cr: CheckResult) => checkResultsMap.set(cr.code, cr));
+                    const kisaItems = getKisaItems();
+                    const kisaMap = new Map<string, SecurityCheckItem>();
+                    kisaItems.forEach((ki: SecurityCheckItem) => kisaMap.set(ki.id, ki));
 
-                    return allItems.map((checkItem: SecurityCheckItem) => {
-                      const scanResult = checkResultsMap.get(checkItem.order);
-                      const resultValue = scanResult?.result || null;
-                      const importanceLabel = checkItem.importance === '상' ? '상' : checkItem.importance === '중' ? '중' : '하';
-                      const importanceBg = checkItem.importance === '상' ? 'bg-red-900/30 text-red-300' :
-                        checkItem.importance === '중' ? 'bg-amber-900/30 text-amber-300' :
-                        'bg-blue-900/30 text-blue-300';
+                    const results = report.checkResults || [];
+                    if (results.length === 0) {
+                      return (
+                        <tr>
+                          <td colSpan={7} className="px-3 py-8 text-center text-text-secondary">
+                            진단 결과 항목이 없습니다.
+                          </td>
+                        </tr>
+                      );
+                    }
+
+                    return results.map((cr: CheckResult, idx: number) => {
+                      const matchedKisa = kisaMap.get(cr.code);
+                      const sev = (cr.severity || 'medium').toUpperCase();
+                      const severityLabel = SEVERITY_CONFIG[sev]?.label || (sev === 'CRITICAL' || sev === 'HIGH' ? '높음' : sev === 'MEDIUM' ? '보통' : '낮음');
+                      const severityBg = SEVERITY_CONFIG[cr.severity?.toUpperCase()]?.bg || 'bg-slate-900/20 text-slate-300';
 
                       return (
-                        <tr key={checkItem.id} className={`hover:bg-[--bg-hover] transition ${resultValue ? (resultValue === 'PASS' ? 'bg-green-900/5' : 'bg-red-900/5') : ''}`}>
-                          <td className="px-3 py-2 font-mono text-brand-accent text-[10px]">{checkItem.order}</td>
+                        <tr key={cr.code || idx} className={`hover:bg-[--bg-hover] transition ${cr.result === 'PASS' ? 'bg-green-900/5' : cr.result === 'FAIL' ? 'bg-red-900/5' : ''}`}>
+                          <td className="px-3 py-2 font-mono text-brand-accent text-[10px]">{cr.code}</td>
                           <td className="px-3 py-2">
-                            <span className="font-medium text-text-primary">{checkItem.checkItem}</span>
+                            <span className="font-medium text-text-primary">{cr.checkName}</span>
+                            {cr.category && <span className="ml-1.5 text-[10px] text-slate-500">[{cr.category}]</span>}
                           </td>
                           <td className="px-3 py-2 text-center">
-                            <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${importanceBg}`}>
-                              {importanceLabel}
+                            <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${severityBg}`}>
+                              {severityLabel}
                             </span>
                           </td>
-                          <td className="px-3 py-2 text-center font-mono text-text-secondary">{checkItem.score}</td>
+                          <td className="px-3 py-2 text-center font-mono text-text-secondary">{cr.score}/{cr.maxScore}</td>
                           <td className="px-3 py-2 text-center">
-                            {resultValue === 'PASS' ? (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-green-900/20 text-green-400">양호</span>
-                            ) : resultValue === 'FAIL' ? (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-900/20 text-red-400">취약</span>
-                            ) : (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-900/20 text-slate-400">미점검</span>
-                            )}
+                            {getResultBadge(cr.result)}
                           </td>
                           <td className="px-3 py-2 text-text-secondary max-w-xs">
-                            <p className="leading-relaxed line-clamp-2">{checkItem.checkStandard}</p>
-                            {checkItem.checkMethod && (
+                            <p className="leading-relaxed line-clamp-2">
+                              {cr.detail || (matchedKisa?.checkStandard || '')}
+                            </p>
+                            {cr.remediation && (
+                              <details className="mt-1">
+                                <summary className="text-[10px] text-brand-accent cursor-pointer hover:underline">조치 방법</summary>
+                                <p className="text-[10px] text-text-secondary mt-1 font-mono bg-slate-800 p-2 rounded whitespace-pre-wrap">{cr.remediation}</p>
+                              </details>
+                            )}
+                            {!cr.remediation && matchedKisa?.checkMethod && (
                               <details className="mt-1">
                                 <summary className="text-[10px] text-brand-accent cursor-pointer hover:underline">점검 방법</summary>
-                                <p className="text-[10px] text-text-secondary mt-1 font-mono bg-slate-800 p-2 rounded whitespace-pre-wrap">{checkItem.checkMethod}</p>
+                                <p className="text-[10px] text-text-secondary mt-1 font-mono bg-slate-800 p-2 rounded whitespace-pre-wrap">{matchedKisa.checkMethod}</p>
                               </details>
                             )}
                           </td>
                           <td className="px-3 py-2 text-center">
-                            {scanResult?.detail ? (
-                              <span className="text-[10px] text-brand-accent cursor-help" title={scanResult.detail}>📋</span>
+                            {cr.remediation ? (
+                              <span className="text-[10px] text-brand-accent cursor-help" title={cr.remediation}>📋</span>
                             ) : (
                               <span className="text-[10px] text-slate-600">-</span>
                             )}
@@ -481,6 +506,12 @@ export default function DiagnosticDetailPage() {
                 </tbody>
               </table>
             </div>
+            {report.checkResults && report.checkResults.length > 0 && (
+              <div className="mt-3 pt-3 border-t border-[--border-default] flex justify-between text-[10px] text-text-secondary">
+                <span>준수율: {report.complianceRate}%</span>
+                <span>보안 점수: {report.score}점 / 100점</span>
+              </div>
+            )}
           </Card>
 
           {/* Priority Remediations */}

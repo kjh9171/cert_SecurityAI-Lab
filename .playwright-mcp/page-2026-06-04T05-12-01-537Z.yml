@@ -1,0 +1,424 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e4]:
+      - generic [ref=e6]:
+        - img "CERT SecuAudit Logo" [ref=e8]
+        - generic [ref=e9]:
+          - generic [ref=e10]: CERT SecuAudit
+          - text: KISA 기반 AI 보안 진단
+      - generic [ref=e11]:
+        - link "대시보드" [ref=e12] [cursor=pointer]:
+          - /url: /dashboard
+          - img [ref=e14]
+          - text: 대시보드
+        - link "자산관리" [ref=e16] [cursor=pointer]:
+          - /url: /assets
+          - img [ref=e18]
+          - text: 자산관리
+        - link "서버진단" [ref=e20] [cursor=pointer]:
+          - /url: /scan
+          - img [ref=e22]
+          - text: 서버진단
+        - link "진단&보고서" [ref=e24] [cursor=pointer]:
+          - /url: /reports
+          - img [ref=e26]
+          - text: 진단&보고서
+        - link "위험분석" [ref=e28] [cursor=pointer]:
+          - /url: /risk-assessment
+          - img [ref=e30]
+          - text: 위험분석
+        - link "갭분석&운영명세서" [ref=e32] [cursor=pointer]:
+          - /url: /gap
+          - img [ref=e34]
+          - text: 갭분석&운영명세서
+        - link "공지사항" [ref=e36] [cursor=pointer]:
+          - /url: /dashboard/notices
+          - img [ref=e38]
+          - text: 공지사항
+        - link "문의사항" [ref=e40] [cursor=pointer]:
+          - /url: /inquiry
+          - img [ref=e42]
+          - text: 문의사항
+        - link "요금제" [ref=e44] [cursor=pointer]:
+          - /url: /pricing
+          - img [ref=e46]
+          - text: 요금제
+      - button "U PLAN USER" [ref=e48] [cursor=pointer]:
+        - generic [ref=e49]:
+          - generic [ref=e50]: U
+          - generic [ref=e51]:
+            - paragraph
+            - paragraph [ref=e52]: PLAN USER
+          - img [ref=e53]
+      - button "로그아웃" [ref=e55] [cursor=pointer]:
+        - img [ref=e56]
+        - text: 로그아웃
+    - main [ref=e59]:
+      - generic [ref=e60]:
+        - generic [ref=e61]:
+          - generic [ref=e62]:
+            - img [ref=e64]
+            - generic [ref=e66]:
+              - heading "위험분석 및 평가 보고서" [level=1] [ref=e67]
+              - paragraph [ref=e68]: ISMS 인증 대비 위험 평가 도구
+          - generic [ref=e69]:
+            - button "내용 수정하기" [ref=e70] [cursor=pointer]:
+              - img [ref=e71]
+              - text: 내용 수정하기
+            - button "DB 저장" [ref=e73] [cursor=pointer]:
+              - img [ref=e74]
+              - text: DB 저장
+            - button "불러오기" [ref=e76] [cursor=pointer]:
+              - img [ref=e77]
+              - text: 불러오기
+            - button "Gap 분석" [ref=e79] [cursor=pointer]:
+              - img [ref=e80]
+              - text: Gap 분석
+            - button "인쇄 / PDF 저장" [ref=e82] [cursor=pointer]:
+              - img [ref=e83]
+              - text: 인쇄 / PDF 저장
+            - button "초기화" [ref=e85] [cursor=pointer]:
+              - img [ref=e86]
+              - text: 초기화
+        - generic [ref=e88]:
+          - complementary [ref=e89]:
+            - generic [ref=e90]:
+              - heading "글로벌 평가 변수" [level=3] [ref=e91]:
+                - img [ref=e92]
+                - text: 글로벌 평가 변수
+              - generic [ref=e94]:
+                - generic [ref=e95]:
+                  - generic [ref=e96]: 위험허용 한계치 (DoA)
+                  - generic [ref=e97]: ≤ 22
+                - slider [ref=e98] [cursor=pointer]: "22"
+                - paragraph [ref=e99]: DoA 초과 위험도는 위험 조치 대상입니다.
+              - separator [ref=e100]
+              - generic [ref=e101]:
+                - generic [ref=e102]:
+                  - generic [ref=e103]: 발행 기관
+                  - textbox [ref=e104]
+                - generic [ref=e105]:
+                  - generic [ref=e106]: 발행 일자
+                  - textbox [ref=e107]: 2026. 6.
+                - generic [ref=e108]:
+                  - generic [ref=e109]:
+                    - generic [ref=e110]: 담당자
+                    - textbox [ref=e111]
+                  - generic [ref=e112]:
+                    - generic [ref=e113]: 책임자
+                    - textbox [ref=e114]
+            - generic [ref=e115]:
+              - heading "보고서 목차" [level=3] [ref=e116]:
+                - img [ref=e117]
+                - text: 보고서 목차
+              - navigation [ref=e119]:
+                - link "표지 / 서명 날인" [ref=e120] [cursor=pointer]:
+                  - /url: "#sec-cover"
+                - link "1. 위험평가 개요" [ref=e121] [cursor=pointer]:
+                  - /url: "#sec-1"
+                - link "1.1 위험평가 목적" [ref=e122] [cursor=pointer]:
+                  - /url: "#sec-1-1"
+                - link "1.2 대상 범위" [ref=e123] [cursor=pointer]:
+                  - /url: "#sec-1-2"
+                - link "1.3 수행절차 및 방법" [ref=e124] [cursor=pointer]:
+                  - /url: "#sec-1-3"
+                - link "2. 위험평가 수행결과" [ref=e125] [cursor=pointer]:
+                  - /url: "#sec-2"
+                - link "2.1 자산 분석" [ref=e126] [cursor=pointer]:
+                  - /url: "#sec-2-1"
+                - link "2.2 잠재위험 분석" [ref=e127] [cursor=pointer]:
+                  - /url: "#sec-2-2"
+                - link "2.3 기존 보호대책 분석" [ref=e128] [cursor=pointer]:
+                  - /url: "#sec-2-3"
+                - link "2.4 위험도 평가" [ref=e129] [cursor=pointer]:
+                  - /url: "#sec-2-4"
+              - generic [ref=e130]:
+                - paragraph [ref=e131]: 💡 팁
+                - paragraph [ref=e132]:
+                  - text: 파란색 테두리 상자는
+                  - strong [ref=e133]: 직접 클릭하여 수정
+                  - text: 할 수 있습니다.
+                - paragraph [ref=e134]: 표 하단의 ⊕ 단추로 새 자산과 위협을 등록하세요.
+          - generic [ref=e135]:
+            - generic [ref=e136]:
+              - table [ref=e138]:
+                - rowgroup [ref=e139]:
+                  - row "결재 담당자 책임자" [ref=e140]:
+                    - cell "결재" [ref=e141]
+                    - cell "담당자" [ref=e142]
+                    - cell "책임자" [ref=e143]
+                  - row [ref=e144]:
+                    - cell [ref=e145]
+                    - cell [ref=e146]
+              - generic [ref=e147]:
+                - paragraph [ref=e148]: Information Security Risk Assessment
+                - heading "위험분석 및 평가 보고서" [level=1] [ref=e149]
+                - paragraph [ref=e152]: 정보보안 위험평가 보고서
+              - generic [ref=e154]:
+                - generic [ref=e155]:
+                  - paragraph
+                  - paragraph [ref=e156]: 정보보호 관리체계(ISMS) 전담 조직
+                - paragraph [ref=e158]: 2026. 6.
+            - generic [ref=e159]:
+              - generic [ref=e160]:
+                - generic [ref=e161]: "1"
+                - heading "위험평가 개요" [level=2] [ref=e162]
+              - generic [ref=e163]:
+                - heading "1.1 위험평가 목적" [level=3] [ref=e164]: 1.1 위험평가 목적
+                - generic [ref=e166]:
+                  - paragraph [ref=e167]: 회사의 정보보호관리체계 범위 내 정보자산을 대상으로 발생 가능한 잠재 위험을 식별 및 측정하고, 측정된 위험의 허용 여부를 판단할 수 있는 근거를 마련하기 위함이다.
+                  - paragraph [ref=e168]: 정보자산 위험평가 결과에 따라, 각 위험에 대한 효과적인 대응책을 수립하여 자산의 위험수준을 감소시키는데 그 목적이 있다.
+              - generic [ref=e169]:
+                - heading "1.2 위험평가 대상 범위" [level=3] [ref=e170]: 1.2 위험평가 대상 범위
+                - paragraph [ref=e172]: 본 위험평가의 대상은 정보보호관리체계(ISMS) 인증 범위 내에 종속된 정보자산 일체이며, 주요 자산 유형 분류 및 범위 정의는 다음과 같습니다.
+                - table [ref=e174]:
+                  - rowgroup [ref=e175]:
+                    - row "자산 유형 주요 내역 및 범위 설명" [ref=e176]:
+                      - columnheader "자산 유형" [ref=e177]
+                      - columnheader "주요 내역 및 범위 설명" [ref=e178]
+                  - rowgroup [ref=e179]:
+                    - row "서버 업무를 위하여 대·내외적으로 사용되고 있는 운영체계가 설치된 서버 장비(EC2)" [ref=e180]:
+                      - cell "서버" [ref=e181]
+                      - cell "업무를 위하여 대·내외적으로 사용되고 있는 운영체계가 설치된 서버 장비(EC2)" [ref=e182]
+                    - row "DBMS 업무를 위하여 대·내외적으로 사용되고 있는 Database 시스템(RDS)" [ref=e183]:
+                      - cell "DBMS" [ref=e184]
+                      - cell "업무를 위하여 대·내외적으로 사용되고 있는 Database 시스템(RDS)" [ref=e185]
+                    - row "웹서비스 서비스 제공 및 업무 수행 목적으로 개발/구축한 웹어플리케이션 도메인 및 모바일 어플" [ref=e186]:
+                      - cell "웹서비스" [ref=e187]
+                      - cell "서비스 제공 및 업무 수행 목적으로 개발/구축한 웹어플리케이션 도메인 및 모바일 어플" [ref=e188]
+                    - row "네트워크 장비 라우터, 스위치 등 서비스 운영 및 제반 업무를 위해 설치된 네트워크 장비" [ref=e189]:
+                      - cell "네트워크 장비" [ref=e190]
+                      - cell "라우터, 스위치 등 서비스 운영 및 제반 업무를 위해 설치된 네트워크 장비" [ref=e191]
+                    - row "정보보호시스템 서비스 보안 운영을 위한 방화벽, IDS 및 DDoS 대응 등의 보안 장비 및 솔루션" [ref=e192]:
+                      - cell "정보보호시스템" [ref=e193]
+                      - cell "서비스 보안 운영을 위한 방화벽, IDS 및 DDoS 대응 등의 보안 장비 및 솔루션" [ref=e194]
+                    - row "PC 업무 수행 목적으로 정보를 처리하는 단말기 (PC, 노트북 등의 이동형 단말기)" [ref=e195]:
+                      - cell "PC" [ref=e196]
+                      - cell "업무 수행 목적으로 정보를 처리하는 단말기 (PC, 노트북 등의 이동형 단말기)" [ref=e197]
+                    - row "소프트웨어 서비스 운영 및 업무용 패키지(개발 툴, DBMS 및 업무용 Utility 프로그램)" [ref=e198]:
+                      - cell "소프트웨어" [ref=e199]
+                      - cell "서비스 운영 및 업무용 패키지(개발 툴, DBMS 및 업무용 Utility 프로그램)" [ref=e200]
+                    - row "문서정보 정보보호 및 서비스 보안 운영상에서 발생하는 사내 지침서, 대외비 성격의 보고서 및 설계서" [ref=e201]:
+                      - cell "문서정보" [ref=e202]
+                      - cell "정보보호 및 서비스 보안 운영상에서 발생하는 사내 지침서, 대외비 성격의 보고서 및 설계서" [ref=e203]
+              - generic [ref=e204]:
+                - heading "1.3 위험평가 수행절차 및 방법" [level=3] [ref=e205]: 1.3 위험평가 수행절차 및 방법
+                - generic [ref=e207]:
+                  - generic [ref=e208]:
+                    - generic [ref=e209]: "1"
+                    - generic [ref=e210]:
+                      - text: 1단계
+                      - heading "자산분석" [level=4] [ref=e211]
+                      - paragraph [ref=e212]: 정보보호관리체계 범위 내 정보자산 식별 및 CIA 중요성 평가 실시
+                  - generic [ref=e213]:
+                    - generic [ref=e214]: "2"
+                    - generic [ref=e215]:
+                      - text: 2단계
+                      - heading "잠재위험 분석" [level=4] [ref=e216]
+                      - paragraph [ref=e217]: 식별된 자산 별 잠재 위협 시나리오 도출 및 발생 빈도 평가
+                  - generic [ref=e218]:
+                    - generic [ref=e219]: "3"
+                    - generic [ref=e220]:
+                      - text: 3단계
+                      - heading "보호대책 분석" [level=4] [ref=e221]
+                      - paragraph [ref=e222]: 자산별 실 운용 환경 취약점 진단 및 인증기준 GAP 분석을 통한 수준 평가
+                  - generic [ref=e223]:
+                    - generic [ref=e224]: "4"
+                    - generic [ref=e225]:
+                      - text: 4단계
+                      - heading "위험도 평가" [level=4] [ref=e226]
+                      - paragraph [ref=e227]: 잠재위험 및 보호 대책 강도 기반 위험도 산출 및 허용 위험(DoA) 결정
+                  - generic [ref=e228]:
+                    - generic [ref=e229]: "5"
+                    - generic [ref=e230]:
+                      - text: 5단계
+                      - heading "이행계획 수립" [level=4] [ref=e231]
+                      - paragraph [ref=e232]: 수용 기준 초과 위험 감소를 위한 최적 통제 계획 및 담당자 매핑
+                - generic [ref=e233]:
+                  - generic [ref=e234]:
+                    - text: 정량적 기법
+                    - list [ref=e235]:
+                      - listitem [ref=e236]: 화폐 단위로 손실 수치를 식별 가능 시 사용
+                      - listitem [ref=e237]: "장점: 정량 자료로 비용 대비 효과가 직관적"
+                      - listitem [ref=e238]: "단점: 신뢰도 높은 기준 자료 수집에 많은 리소스"
+                  - generic [ref=e239]:
+                    - text: 정성적 기법 (적용)
+                    - list [ref=e240]:
+                      - listitem [ref=e241]: 위험의 세기를 구간이나 기술변수(상/중/하)로 표현
+                      - listitem [ref=e242]: "장점: 정량화 불가 정보 평가 용이 및 빠른 평가"
+                      - listitem [ref=e243]: "단점: 평가 과정에 주관적 개입 여지 다수"
+            - generic [ref=e244]:
+              - generic [ref=e245]:
+                - generic [ref=e246]: "2"
+                - heading "위험평가 수행결과" [level=2] [ref=e247]
+              - generic [ref=e248]:
+                - heading "2.1 자산 분석" [level=3] [ref=e249]: 2.1 자산 분석
+                - paragraph [ref=e251]: 자산분석은 회사 자산의 중요성(CIA)을 정의하여 정보보호 가중치를 산정하는 기초 분석 과정입니다.
+                - generic [ref=e252]:
+                  - generic [ref=e253]:
+                    - generic [ref=e254]:
+                      - generic [ref=e255]: 기밀성 (Confidentiality)
+                      - generic [ref=e256]: 🔒
+                    - generic [ref=e257]:
+                      - generic [ref=e258]:
+                        - generic [ref=e259]: 3점 (H)
+                        - generic [ref=e260]: 유출 시 대외 이미지 및 중대 손실
+                      - generic [ref=e261]:
+                        - generic [ref=e262]: 2점 (M)
+                        - generic [ref=e263]: 유출 시 조직 내 부분적 손실
+                      - generic [ref=e264]:
+                        - generic [ref=e265]: 1점 (L)
+                        - generic [ref=e266]: 대외 공개 가능하며 영향도 거의 없음
+                  - generic [ref=e267]:
+                    - generic [ref=e268]:
+                      - generic [ref=e269]: 무결성 (Integrity)
+                      - generic [ref=e270]: ✓
+                    - generic [ref=e271]:
+                      - generic [ref=e272]:
+                        - generic [ref=e273]: 3점 (H)
+                        - generic [ref=e274]: 변조 시 금융사고 또는 복구 불가
+                      - generic [ref=e275]:
+                        - generic [ref=e276]: 2점 (M)
+                        - generic [ref=e277]: 변조 시 업무 지연이나 검증 가능
+                      - generic [ref=e278]:
+                        - generic [ref=e279]: 1점 (L)
+                        - generic [ref=e280]: 변조 가능성 희박하며 영향 미미
+                  - generic [ref=e281]:
+                    - generic [ref=e282]:
+                      - generic [ref=e283]: 가용성 (Availability)
+                      - generic [ref=e284]: ⚡
+                    - generic [ref=e285]:
+                      - generic [ref=e286]:
+                        - generic [ref=e287]: 3점 (H)
+                        - generic [ref=e288]: 사고 시 즉각 핵심 서비스 중단
+                      - generic [ref=e289]:
+                        - generic [ref=e290]: 2점 (M)
+                        - generic [ref=e291]: 장애 시 서비스 마비 방어되나 능률 감소
+                      - generic [ref=e292]:
+                        - generic [ref=e293]: 1점 (L)
+                        - generic [ref=e294]: 장애 시 우회 처리 가능 또는 지장 없음
+                - generic [ref=e295]:
+                  - generic [ref=e296]:
+                    - paragraph [ref=e297]:
+                      - img [ref=e298]
+                      - text: "[첨부1] 정보자산 식별 대장 및 보안 등급 평가표"
+                    - generic [ref=e300]: C, I, A 변경 시 자동 재계산
+                  - table [ref=e302]:
+                    - rowgroup [ref=e303]:
+                      - row "번호 자산명 자산 유형 C I A 합계 보안 등급" [ref=e304]:
+                        - columnheader "번호" [ref=e305]
+                        - columnheader "자산명" [ref=e306]
+                        - columnheader "자산 유형" [ref=e307]
+                        - columnheader "C" [ref=e308]
+                        - columnheader "I" [ref=e309]
+                        - columnheader "A" [ref=e310]
+                        - columnheader "합계" [ref=e311]
+                        - columnheader "보안 등급" [ref=e312]
+                    - rowgroup
+              - generic [ref=e313]:
+                - heading "2.2 잠재위험 분석" [level=3] [ref=e314]: 2.2 잠재위험 분석
+                - paragraph [ref=e316]: 잠재위험 분석은 자산이 보유한 취약점을 침해하여 조직에 정보 보안 문제를 유발하는 시나리오를 정의하고 분석하는 단계입니다.
+                - generic [ref=e317]:
+                  - generic [ref=e318]:
+                    - heading "고의적 위협" [level=4] [ref=e319]:
+                      - img [ref=e320]
+                      - text: 고의적 위협
+                    - paragraph [ref=e322]: 사람에 의한 의도적 침해 활동 (외부 해커 침해, 자원 오남용, 핵심 데이터 도난, 물리적 단말 및 문서 탈취 등)
+                  - generic [ref=e323]:
+                    - heading "비고의적 위협" [level=4] [ref=e324]:
+                      - img [ref=e325]
+                      - text: 비고의적 위협
+                    - paragraph [ref=e327]: 내부 관리자의 인적 실수 또는 장애 (사용자 권한 오설정, 랜섬웨어 등 감염, 시스템 및 서비스 장애, 인프라 단절 등)
+                  - generic [ref=e328]:
+                    - heading "환경적 위협" [level=4] [ref=e329]:
+                      - img [ref=e330]
+                      - text: 환경적 위협
+                    - paragraph [ref=e332]: 천재지변 등 외부 물리 요인 (서버실 화재, IDC 정전, 침수 피해, 물리 백업 전력 공급 차단 등)
+                - generic [ref=e333]:
+                  - heading "💡 잠재위험 발생빈도 및 위협 점수 기준" [level=4] [ref=e334]
+                  - generic [ref=e335]:
+                    - generic [ref=e336]:
+                      - strong [ref=e337]: "상 (3점):"
+                      - text: 매주 1회 이상 높은 빈도로 예상되거나 벌금 및 과징금을 수반하는 강력한 컴플라이언스 훼손 위협
+                    - generic [ref=e338]:
+                      - strong [ref=e339]: "중 (2점):"
+                      - text: 한 달에 1회 이상 발생하여 시스템 성능에 고부하가 생기거나 부분적 정보 훼손 위협
+                    - generic [ref=e340]:
+                      - strong [ref=e341]: "하 (1점):"
+                      - text: 자연재해 수준의 이례적인 주기이거나 복원 절차가 단순하고 가벼운 취약 요소
+              - generic [ref=e342]:
+                - heading "2.3 기존 보호대책 분석 및 미흡 수준(취약점) 산출" [level=3] [ref=e343]: 2.3 기존 보호대책 분석 및 미흡 수준(취약점) 산출
+                - paragraph [ref=e345]:
+                  - text: 기존 보호대책의 완성도에 따라 잠재 위험의 발생 확률이 감소합니다. 각 위험 통제 항목별로 평가 값(
+                  - strong [ref=e346]: "1: 최우수, 0: 미구현"
+                  - text: )을 산정해 잔존 노출위험 계산에 사용합니다.
+                - generic [ref=e347]:
+                  - generic [ref=e348]:
+                    - generic [ref=e349]: Y (1.0)
+                    - generic [ref=e350]: 취약점을 완전히 보완하는 기존 보안 대책이 올바르게 설계 및 실시간 운용 중임
+                  - generic [ref=e351]:
+                    - generic [ref=e352]: P (0.5)
+                    - generic [ref=e353]: 보안 기능이 기획 또는 구축 중이나, 완벽히 보편화되지 않아 잠재 우려가 남아있음
+                  - generic [ref=e354]:
+                    - generic [ref=e355]: N (0.0)
+                    - generic [ref=e356]: 보안 대책이 전무하거나, 설계와 다른 치명적 예외 운영 등으로 통제할 수 없음
+              - generic [ref=e357]:
+                - heading "2.4 위험도 평가 및 위험 허용 수준(DoA) 대응" [level=3] [ref=e358]: 2.4 위험도 평가 및 위험 허용 수준(DoA) 대응
+                - generic [ref=e360]:
+                  - heading "위험도(RV) 최종 계산식" [level=4] [ref=e361]:
+                    - img [ref=e362]
+                    - text: 위험도(RV) 최종 계산식
+                  - generic [ref=e364]:
+                    - generic [ref=e365]:
+                      - generic [ref=e366]: 노출위험
+                      - generic [ref=e367]: ERV = (잠재위험 값 - (잠재위험 값 × 기존 보호대책 값)) × 2
+                    - generic [ref=e368]:
+                      - generic [ref=e369]: 최종 위험도
+                      - generic [ref=e370]: RV = RV(C) + RV(I) + RV(A)
+                    - generic [ref=e371]:
+                      - paragraph [ref=e372]: • RV(X) = ERV + 자산 중요도(X) + 자산등급 가중치 점수
+                      - paragraph [ref=e373]: "• 자산등급 가중치 점수 ━ 1등급: 3점, 2등급: 2점, 3등급: 1점"
+                - generic [ref=e374]:
+                  - generic [ref=e375]:
+                    - paragraph [ref=e376]:
+                      - img [ref=e377]
+                      - text: "[첨부5] 위험평가 상세 결과표"
+                    - generic [ref=e379]: "DoA 기준: 22 점 이하 수용"
+                  - table [ref=e381]:
+                    - rowgroup [ref=e382]:
+                      - row "자산 정보 잠재위험 시나리오 위협(T) 대책수준 ERV RV 대응 판정" [ref=e383]:
+                        - columnheader "자산 정보" [ref=e384]
+                        - columnheader "잠재위험 시나리오" [ref=e385]
+                        - columnheader "위협(T)" [ref=e386]
+                        - columnheader "대책수준" [ref=e387]
+                        - columnheader "ERV" [ref=e388]
+                        - columnheader "RV" [ref=e389]
+                        - columnheader "대응 판정" [ref=e390]
+                    - rowgroup
+                - generic [ref=e391]:
+                  - generic [ref=e392]:
+                    - heading "위험 평가 현황" [level=4] [ref=e393]:
+                      - img [ref=e394]
+                      - text: 위험 평가 현황
+                    - generic [ref=e396]:
+                      - generic [ref=e397]:
+                        - paragraph [ref=e398]: 총 시나리오
+                        - paragraph [ref=e399]: "0"
+                      - generic [ref=e400]:
+                        - paragraph [ref=e401]: 감소 조치 대상
+                        - paragraph [ref=e402]: "0"
+                      - generic [ref=e403]:
+                        - paragraph [ref=e404]: 수용 가능
+                        - paragraph [ref=e405]: "0"
+                  - generic [ref=e406]:
+                    - heading "위험처리 사후 절차 방침" [level=4] [ref=e407]:
+                      - img [ref=e408]
+                      - text: 위험처리 사후 절차 방침
+                    - paragraph [ref=e410]:
+                      - text: 위험 감소 대상(위험도 초과 자산)은 통제 설계 기준에 따라 보안 조치 이행 계획서를 수립하여 담당자 및 목표 일정을 배정해야 하며, 최종 잔존위험도가 본
+                      - generic [ref=e411]: DoA 이하(≤ 22)
+                      - text: 로 수렴되는 것을 목표로 통제 검증을 진행해야 합니다.
+            - generic [ref=e412]:
+              - paragraph [ref=e413]: © . All Rights Reserved. 본 문서는 대외비 정보 자산으로 인가되지 않은 무단 복제 및 전재를 전면 금지합니다.
+              - paragraph [ref=e414]: Printed by Risk Assessment System v2.0
+  - alert [ref=e415]

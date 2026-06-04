@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { extractOSInfo } from '@/lib/cve-analyzer';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -44,6 +45,9 @@ export async function POST(
     const filePath = path.join(uploadDir, file.name);
     fs.writeFileSync(filePath, fileContent);
 
+    // Extract OS info from file content
+    const osInfo = extractOSInfo(fileContent);
+
     // Try to parse JSON to extract vulnerabilities
     let vulnerabilities: Array<Record<string, unknown>> = [];
     let vulnCount = 0;
@@ -51,6 +55,12 @@ export async function POST(
     let highCount = 0;
     let mediumCount = 0;
     let lowCount = 0;
+
+    // Extract hostname from file content for diagnostic record
+    let hostname = '';
+    const hnMatch = fileContent.match(/hostname[\s:]+([^\s]+)/i) ||
+                    fileContent.match(/호스트명[\s:]+(.+)/);
+    if (hnMatch) hostname = hnMatch[1].trim();
 
     try {
       const parsed = JSON.parse(fileContent);
@@ -83,14 +93,18 @@ export async function POST(
       vulnerabilities = [];
     }
 
-    // Update diagnostic record
+    // Update diagnostic record with osInfo and hostname
+    const updateData: Record<string, unknown> = {
+      status: 'COMPLETED',
+      vulnerabilities: JSON.stringify(vulnerabilities),
+      osInfo: JSON.stringify(osInfo),
+      completedAt: new Date(),
+    };
+    if (hostname) updateData.hostname = hostname;
+
     await prisma.diagnostic.update({
       where: { id },
-      data: {
-        status: 'COMPLETED',
-        vulnerabilities: JSON.stringify(vulnerabilities),
-        completedAt: new Date(),
-      },
+      data: updateData,
     });
 
     return NextResponse.json({
@@ -101,6 +115,7 @@ export async function POST(
       high: highCount,
       medium: mediumCount,
       low: lowCount,
+      osInfo,
       message: `${file.name} 업로드 완료 (${vulnCount}개 취약점 발견)`,
     });
   } catch (error) {

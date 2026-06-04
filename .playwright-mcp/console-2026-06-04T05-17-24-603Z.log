@@ -1,0 +1,34 @@
+[     697ms] [LOG] [Fast Refresh] rebuilding @ webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:186
+[    1391ms] [LOG] [Fast Refresh] done in 694ms @ webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:43
+[    1732ms] [ERROR] Failed to fetch RSC payload for http://localhost:3001/diagnostics/cmpz129jl004b13zc6w6a29o8. Falling back to browser navigation. TypeError: Failed to fetch
+    at fetchServerResponse (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/router-reducer/fetch-server-response.js:59:27)
+    at fastRefreshReducerImpl (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/router-reducer/reducers/fast-refresh-reducer.js:33:67)
+    at clientReducer (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/router-reducer/router-reducer.js:41:67)
+    at Object.action (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/shared/lib/router/action-queue.js:150:55)
+    at runAction (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/shared/lib/router/action-queue.js:56:38)
+    at dispatchAction (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/shared/lib/router/action-queue.js:113:9)
+    at Object.dispatch (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/shared/lib/router/action-queue.js:145:40)
+    at eval (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/use-reducer-with-devtools.js:130:21)
+    at eval (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/app-router.js:304:25)
+    at startTransition (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/compiled/react/cjs/react.development.js:2597:25)
+    at Object.fastRefresh (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/app-router.js:303:48)
+    at processMessage (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:297:31)
+    at WebSocket.handler (webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/components/react-dev-overlay/app/hot-reloader-client.js:395:17) @ webpack-internal:///(app-pages-browser)/./node_modules/next/dist/client/app-index.js:32
+[    1742ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://localhost:3001/dashboard:0
+[    1946ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ webpack-internal:///./node_modules/react-dom/cjs/react-dom.development.js:29889
+[    1988ms] TypeError: Cannot read properties of undefined (reading 'call')
+    at Object.__webpack_require__ [as require] (file:///Users/gimjonghwan319/Downloads/audit2microsaas/.next/server/webpack-runtime.js:33:43)
+    at require (file:///Users/gimjonghwan319/Downloads/audit2microsaas/node_modules/next/dist/compiled/next-server/app-page.runtime.dev.js:40:20064)
+    at <unknown> (file:///Users/gimjonghwan319/Downloads/audit2microsaas/node_modules/next/dist/compiled/next-server/app-page.runtime.dev.js:35:108376)
+    at ea (file:///Users/gimjonghwan319/Downloads/audit2microsaas/node_modules/next/dist/compiled/next-server/app-page.runtime.dev.js:35:108583)
+    at <unknown> (file:///Users/gimjonghwan319/Downloads/audit2microsaas/node_modules/next/dist/compiled/next-server/app-page.runtime.dev.js:35:110813)
+    at Object._fromJSON (file:///Users/gimjonghwan319/Downloads/audit2microsaas/node_modules/next/dist/compiled/next-server/app-page.runtime.dev.js:35:111370)
+    at JSON.parse (<anonymous>)
+    at ec (file:///Users/gimjonghwan319/Downloads/audit2microsaas/node_modules/next/dist/compiled/next-server/app-page.runtime.dev.js:35:109078)
+    at eo (file:///Users/gimjonghwan319/Downloads/audit2microsaas/node_modules/next/dist/compiled/next-server/app-page.runtime.dev.js:35:108123)
+    at <unknown> (file:///Users/gimjonghwan319/Downloads/audit2microsaas/node_modules/next/dist/compiled/next-server/app-page.runtime.dev.js:35:115291)
+    at <unknown> (file:///Users/gimjonghwan319/Downloads/audit2microsaas/node_modules/next/dist/compiled/next-server/app-page.runtime.dev.js:35:115308)
+    at <unknown> (file:///Users/gimjonghwan319/Downloads/audit2microsaas/node_modules/next/dist/compiled/next-server/app-page.runtime.dev.js:35:115341)
+    at <unknown> (file:///Users/gimjonghwan319/Downloads/audit2microsaas/node_modules/next/dist/compiled/next-server/app-page.runtime.dev.js:35:115358)
+    at t (file:///Users/gimjonghwan319/Downloads/audit2microsaas/node_modules/next/dist/compiled/next-server/app-page.runtime.dev.js:35:115581)
+[    1977ms] [LOG] [HMR] connected @ webpack-internal:///./node_modules/next/dist/client/components/react-dev-overlay/pages/websocket.js:38

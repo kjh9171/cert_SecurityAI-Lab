@@ -41,7 +41,7 @@ export async function GET(req: Request) {
         e.isCompleted ? 'Y' : 'N',
         e.isVerified ? 'Y' : 'N',
         e.diagnostic?.ipAddress || '',
-        e.diagnostic?.osInfo || '',
+        (() => { try { const o = JSON.parse(e.diagnostic?.osInfo || '{}'); return o.osName || o.osType || e.diagnostic?.osInfo || ''; } catch { return e.diagnostic?.osInfo || ''; } })(),
         e.createdAt.toISOString(),
       ]);
 
@@ -71,7 +71,7 @@ export async function GET(req: Request) {
       isVerified: e.isVerified,
       ismsControls: e.ismsControls,
       diagnosticIp: e.diagnostic?.ipAddress,
-      diagnosticOs: e.diagnostic?.osInfo,
+      diagnosticOs: (() => { try { const o = JSON.parse(e.diagnostic?.osInfo || '{}'); return o.osName || o.osType || e.diagnostic?.osInfo; } catch { return e.diagnostic?.osInfo; } })(),
       diagnosticDate: e.diagnostic?.createdAt,
       evaluatedAt: e.createdAt,
       updatedAt: e.updatedAt,
