@@ -922,7 +922,7 @@ export default function ReportsPage() {
 
         {/* ── Main Content (A4 Preview) ── */}
         <div ref={printRef} className="flex-1 p-4 md:p-8 lg:p-12 xl:p-16 flex justify-center bg-slate-50">
-          <div className="w-full max-w-4xl bg-white shadow-2xl border border-slate-200 p-6 md:p-12 print-page">
+          <div className="w-full max-w-4xl bg-white shadow-2xl border border-slate-200 p-6 md:p-12 print-page text-slate-900">
             {/* ══════ COVER PAGE ══════ */}
             <div className="min-h-[1000px] flex flex-col justify-between border-b border-slate-100 pb-16 print:border-none print:min-h-0 print:pb-0">
               {/* Signature Table */}

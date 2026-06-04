@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { NoticeHtmlContent } from '@/components/NoticeHtmlContent';
 
 interface Notice {
   id: string;
@@ -99,9 +100,7 @@ export default function NoticePopup() {
           {new Date(activeNotice.createdAt || '').toLocaleDateString('ko-KR')}
         </p>
         <div className="mb-4">
-          <p className="text-slate-300 leading-relaxed whitespace-pre-wrap">
-            {activeNotice.content}
-          </p>
+          <NoticeHtmlContent html={activeNotice.content} />
         </div>
         <div className="flex items-center space-x-3">
           <label className="flex items-center space-x-2 text-slate-400 text-sm cursor-pointer">

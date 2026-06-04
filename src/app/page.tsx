@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import LoginPanel from './LoginPanel';
 import NoticePopup from './components/NoticePopup';
+import { NoticeHtmlContent } from '@/components/NoticeHtmlContent';
 
 /* ───────── 데이터 ───────── */
 const flowSteps = [
@@ -108,9 +109,7 @@ function NoticePreview() {
             <p className="text-slate-500 text-xs mb-2">
               {new Date(selectedNotice.createdAt).toLocaleDateString('ko-KR')}
             </p>
-            <div className="text-slate-300 leading-relaxed whitespace-pre-wrap">
-              {selectedNotice.content}
-            </div>
+            <NoticeHtmlContent html={selectedNotice.content} />
           </div>
         </div>
       )}
