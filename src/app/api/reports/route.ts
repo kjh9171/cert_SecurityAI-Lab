@@ -111,35 +111,26 @@ export async function POST(req: Request) {
   if (!session?.user?.id) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
 
   const body = await req.json();
-  const { title, type, content, assetId, status, version, diagnosticId, assetType: bodyAssetType } = body;
+  const { title, type, content, assetId, status, version, diagnosticId, scanUploadId, assetType: bodyAssetType } = body;
 
   // ============================================================
   // diagnosticId가 제공된 경우 통합 보고서 자동 생성
-  // generateUnifiedReport()를 통해 모든 진단 데이터를 집계하여
-  // 보안 점수, 취약점 분포, ISMS-P 매핑, 권고사항을 생성합니다.
   // ============================================================
   if (diagnosticId) {
-    // 진단 정보 조회
     const diagnostic = await prisma.diagnostic.findUnique({
       where: { id: diagnosticId, userId: session.user.id },
       include: { asset: { select: { name: true, type: true, address: true } } },
     });
-
     if (!diagnostic) {
       return NextResponse.json({ message: '진단 정보를 찾을 수 없습니다.' }, { status: 404 });
     }
-
-    // 통합 보고서 생성
     const unifiedReport = await generateUnifiedReport({
       diagnosticId,
       targetName: diagnostic.asset?.name || diagnostic.hostname || diagnostic.ipAddress,
       assetType: bodyAssetType || diagnostic.asset?.type || 'SERVER',
       assetAddress: diagnostic.asset?.address || diagnostic.ipAddress,
     });
-
-    // 생성된 통합 보고서를 JSON 문자열로 변환하여 content 필드에 저장
     const reportContent = JSON.stringify(unifiedReport);
-
     const report = await prisma.report.create({
       data: {
         userId: session.user.id,
@@ -152,10 +143,44 @@ export async function POST(req: Request) {
       },
       include: { asset: { select: { name: true, type: true, address: true } } },
     });
-
     return NextResponse.json({ 
       report: { ...report, parsedContent: unifiedReport },
       message: '통합 취약점 진단 결과 보고서가 생성되었습니다.',
+    });
+  }
+
+  // ============================================================
+  // scanUploadId가 제공된 경우 ScanUpload 기반 통합 보고서 생성
+  // ============================================================
+  if (scanUploadId) {
+    const scanUpload = await prisma.scanUpload.findUnique({
+      where: { id: scanUploadId, userId: session.user.id },
+    });
+    if (!scanUpload) {
+      return NextResponse.json({ message: '스캔 데이터를 찾을 수 없습니다.' }, { status: 404 });
+    }
+    const unifiedReport = await generateUnifiedReport({
+      scanUploadId,
+      targetName: title || scanUpload.originalName,
+      assetType: bodyAssetType || 'SERVER',
+      assetAddress: '',
+    });
+    const reportContent = JSON.stringify(unifiedReport);
+    const report = await prisma.report.create({
+      data: {
+        userId: session.user.id,
+        assetId: assetId || scanUpload.assetId || null,
+        title: title || unifiedReport.title,
+        type: type || 'unified_assessment',
+        content: reportContent,
+        status: status || 'draft',
+        version: version || '1.0',
+      },
+      include: { asset: { select: { name: true, type: true, address: true } } },
+    });
+    return NextResponse.json({ 
+      report: { ...report, parsedContent: unifiedReport },
+      message: '스캔 기반 통합 보고서가 생성되었습니다.',
     });
   }
 

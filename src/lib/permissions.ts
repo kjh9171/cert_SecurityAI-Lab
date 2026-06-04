@@ -36,6 +36,9 @@ export async function adminRouteGuard(method: string): Promise<{
       id: session.user.id,
       role: (session.user.role as Role) || 'USER',
       plan: (session.user.plan as 'FREE' | 'PRO' | 'ENTERPRISE') || 'FREE',
+      name: session.user.name,
+      email: session.user.email,
+      company: (session.user as any).company,
       canInitiateIsmsReview: session.user.canInitiateIsmsReview ?? false,
       isSecurityOfficer: session.user.isSecurityOfficer ?? false,
     };

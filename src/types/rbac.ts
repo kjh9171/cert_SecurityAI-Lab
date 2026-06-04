@@ -19,6 +19,9 @@ export interface RBACUser {
   id: string;
   role: Role;
   plan: Plan;
+  name?: string | null;
+  email?: string | null;
+  company?: string | null;
   canInitiateIsmsReview?: boolean;
   isSecurityOfficer?: boolean;
 }

@@ -263,7 +263,7 @@ export default function ReportsPage() {
       }
     } catch { /* ignore */ }
 
-    // ── 4. Fallback: try loading scan upload data ──
+    // ── 4. Primary: load scan upload data (ScanUpload) ──
     try {
       const scanRes = await fetch('/api/scan');
       if (scanRes.ok) {
@@ -278,19 +278,32 @@ export default function ReportsPage() {
           ];
           setData(prev => ({ ...prev, stats }));
 
-          // Map findings to check items
+          // Map findings to check items and remediations
           const findings = latest.findings || [];
           if (findings.length > 0) {
             const items: CheckItem[] = findings.map((f: any, i: number) => ({
               id: `${i + 1}`,
-              category: f.category || '기타',
+              category: f.category || '취약점',
               title: f.title || f.name || `취약점 항목 ${i + 1}`,
-              importance: f.severity === 'critical' ? '상' : f.severity === 'high' ? '상' : f.severity === 'medium' ? '중' : '하',
+              importance: f.severity === 'critical' || f.severity === 'high' ? '상' : f.severity === 'medium' ? '중' : '하',
               score: f.severity === 'critical' ? 3 : f.severity === 'high' ? 3 : f.severity === 'medium' ? 2 : 1,
               status: f.status === 'PASS' ? '양호' : '취약',
               code: f.code || f.checkItemCode || '',
             }));
             if (items.length > 0) setData(prev => ({ ...prev, checkItems: items }));
+
+            // Also map findings to remediations (조치 권고)
+            const rems: Remediation[] = findings.map((f: any, i: number) => ({
+              id: `${i + 1}`,
+              importance: f.severity === 'critical' || f.severity === 'high' ? '상' : f.severity === 'medium' ? '중' : '하',
+              category: f.category || '취약점',
+              title: f.title || f.name || `취약점 항목 ${i + 1}`,
+              desc: f.description || f.desc || '',
+              impact: f.impact || (f.severity === 'critical' ? '치명적 - 시스템 전체 장악 위험' : f.severity === 'high' ? '높음 - 주요 데이터 유출 위험' : f.severity === 'medium' ? '보통 - 제한적 영향' : '낮음 - 장기적 보안 수준 저하'),
+              evidenceLog: f.evidence || f.evidenceLog || '',
+              recommendation: f.recommendation || f.remediation || '',
+            }));
+            if (rems.length > 0) setData(prev => ({ ...prev, remediations: rems }));
           }
 
           if (latest.originalName) {

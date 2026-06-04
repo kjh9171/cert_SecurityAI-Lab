@@ -367,19 +367,23 @@ export async function generateUnifiedReport(params: {
           ? JSON.parse(diagnostic.vulnerabilities) as Array<Record<string, unknown>>
           : [];
 
-        checkResults = vulnerabilities.map((v, idx) => ({
-          id: `vuln-${idx}`,
-          code: (v.code as string) || `V-${String(idx + 1).padStart(2, '0')}`,
-          category: v.category as string || '취약점',
-          checkName: v.title as string || '미분류 취약점',
-          checkStandard: v.description as string || '',
-          severity: v.severity as string || 'medium',
-          importance: SEVERITY_TO_IMPORTANCE[(v.severity as string)?.toLowerCase()] || '중',
-          result: 'FAIL' as const,
-          score: 0,
-          maxScore: IMPORTANCE_WEIGHTS[SEVERITY_TO_IMPORTANCE[(v.severity as string)?.toLowerCase()]] || 2,
-          remediation: v.recommendation as string || '',
-        }));
+        checkResults = vulnerabilities.map((v, idx) => {
+          const severity = (v.severity as string) || 'medium';
+          const isPass = (v.status as string) === 'PASS' || (v.result as string) === '양호';
+          return {
+            id: `vuln-${idx}`,
+            code: (v.code as string) || `V-${String(idx + 1).padStart(2, '0')}`,
+            category: v.category as string || '취약점',
+            checkName: v.title as string || '미분류 취약점',
+            checkStandard: v.description as string || '',
+            severity,
+            importance: SEVERITY_TO_IMPORTANCE[severity.toLowerCase()] || '중',
+            result: isPass ? ('PASS' as const) : ('FAIL' as const),
+            score: isPass ? (IMPORTANCE_WEIGHTS[SEVERITY_TO_IMPORTANCE[severity.toLowerCase()]] || 2) : 0,
+            maxScore: IMPORTANCE_WEIGHTS[SEVERITY_TO_IMPORTANCE[severity.toLowerCase()]] || 2,
+            remediation: v.recommendation as string || '',
+          };
+        });
       }
     } catch (error) {
       console.error('[Report Generator] Failed to load diagnostic:', error);
@@ -398,19 +402,23 @@ export async function generateUnifiedReport(params: {
           ? JSON.parse(upload.findings) as Array<Record<string, unknown>>
           : [];
 
-        checkResults = findings.map((f, idx) => ({
-          id: `finding-${idx}`,
-          code: f.code as string || `F-${String(idx + 1).padStart(2, '0')}`,
-          category: f.category as string || '취약점',
-          checkName: f.title as string || '미분류 취약점',
-          checkStandard: f.description as string || '',
-          severity: f.severity as string || 'medium',
-          importance: SEVERITY_TO_IMPORTANCE[(f.severity as string)?.toLowerCase()] || '중',
-          result: 'FAIL' as const,
-          score: 0,
-          maxScore: IMPORTANCE_WEIGHTS[SEVERITY_TO_IMPORTANCE[(f.severity as string)?.toLowerCase()]] || 2,
-          remediation: f.recommendation as string || '',
-        }));
+        checkResults = findings.map((f, idx) => {
+          const severity = (f.severity as string) || 'medium';
+          const isPass = (f.status as string) === 'PASS' || (f.result as string) === '양호';
+          return {
+            id: `finding-${idx}`,
+            code: f.code as string || `F-${String(idx + 1).padStart(2, '0')}`,
+            category: f.category as string || '취약점',
+            checkName: f.title as string || '미분류 취약점',
+            checkStandard: f.description as string || '',
+            severity,
+            importance: SEVERITY_TO_IMPORTANCE[severity.toLowerCase()] || '중',
+            result: isPass ? ('PASS' as const) : ('FAIL' as const),
+            score: isPass ? (IMPORTANCE_WEIGHTS[SEVERITY_TO_IMPORTANCE[severity.toLowerCase()]] || 2) : 0,
+            maxScore: IMPORTANCE_WEIGHTS[SEVERITY_TO_IMPORTANCE[severity.toLowerCase()]] || 2,
+            remediation: f.recommendation as string || '',
+          };
+        });
       }
     } catch (error) {
       console.error('[Report Generator] Failed to load scan upload:', error);

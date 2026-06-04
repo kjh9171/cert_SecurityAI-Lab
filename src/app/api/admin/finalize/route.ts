@@ -1,16 +1,13 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { adminRouteGuard } from '@/lib/permissions';
 import { logActivity } from '@/lib/activity';
 
 export async function GET(req: Request) {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id || (session.user.role !== 'ADMIN' && session.user.role !== 'MANAGER')) {
-      return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
-    }
+  const guard = await adminRouteGuard('GET');
+  if (!guard.allowed) return guard.response!;
 
+  try {
     const { searchParams } = new URL(req.url);
     const year = searchParams.get('year');
     const userId = searchParams.get('userId');
@@ -19,9 +16,9 @@ export async function GET(req: Request) {
     if (year) where.year = parseInt(year);
     if (userId) where.userId = userId;
 
-    if (session.user.role === 'MANAGER' && session.user.company) {
+    if (guard.user?.role === 'MANAGER' && guard.user?.company) {
       const companyUsers = await prisma.user.findMany({
-        where: { company: session.user.company },
+        where: { company: guard.user.company },
         select: { id: true },
       });
       where.userId = { in: companyUsers.map(u => u.id) };
@@ -45,12 +42,10 @@ export async function GET(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id || session.user.role !== 'ADMIN') {
-      return NextResponse.json({ message: '슈퍼어드민 권한이 필요합니다.' }, { status: 403 });
-    }
+  const guard = await adminRouteGuard('PATCH');
+  if (!guard.allowed) return guard.response!;
 
+  try {
     const body = await req.json();
     const { id, status, approvedBy, approverComment } = body;
 
@@ -81,7 +76,7 @@ export async function PATCH(req: Request) {
     });
 
     await logActivity({
-      userId: session.user.id,
+      userId: guard.user!.id,
       type: 'ADMIN_ACTION',
       action: `최종결제 수정: ${finalization.user.name || finalization.user.email} - ${finalization.year}년`,
       target: id,
@@ -95,12 +90,10 @@ export async function PATCH(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id || session.user.role !== 'ADMIN') {
-      return NextResponse.json({ message: '슈퍼어드민 권한이 필요합니다.' }, { status: 403 });
-    }
+  const guard = await adminRouteGuard('DELETE');
+  if (!guard.allowed) return guard.response!;
 
+  try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
 
@@ -124,7 +117,7 @@ export async function DELETE(req: Request) {
     await prisma.yearAssessmentFinalization.delete({ where: { id } });
 
     await logActivity({
-      userId: session.user.id,
+      userId: guard.user!.id,
       type: 'ADMIN_ACTION',
       action: `최종결제 삭제: ${finalization.user.name || finalization.user.email} - ${finalization.year}년`,
       target: id,

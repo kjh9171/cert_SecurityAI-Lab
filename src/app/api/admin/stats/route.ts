@@ -1,18 +1,12 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { adminRouteGuard } from '@/lib/permissions';
 
 export async function GET(req: Request) {
+  const guard = await adminRouteGuard('GET');
+  if (!guard.allowed) return guard.response!;
+
   try {
-    // Admin-only access check
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id || session.user.role !== 'ADMIN') {
-      return NextResponse.json(
-        { message: '관리자 권한이 필요합니다.' },
-        { status: 403 }
-      );
-    }
 
     // Aggregate statistics across all models using parallel execution for efficiency
     const [

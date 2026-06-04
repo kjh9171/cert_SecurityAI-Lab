@@ -6,10 +6,6 @@ import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
 import Link from 'next/link';
 import { generateReportHtml } from '@/app/(app)/reports/reportHtmlTemplate';
-import { generateUnifiedReport } from '@/lib/services/report-generator';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import prisma from '@/lib/prisma';
 
 interface ScanUpload {
   id: string;
@@ -70,17 +66,10 @@ export default function UnifiedReportPage() {
   const [previewContent, setPreviewContent] = useState<string>('');
   const [generating, setGenerating] = useState(false);
   const reportRef = useRef<HTMLDivElement>(null);
-  const [session, setSession] = useState<null | any>(null);
 
   useEffect(() => {
-    loadSession();
     loadScans();
   }, []);
-
-  const loadSession = async () => {
-    const session = await getServerSession(authOptions);
-    setSession(session);
-  };
 
   const loadScans = async () => {
     setLoading(true);
@@ -111,24 +100,29 @@ export default function UnifiedReportPage() {
          const startDate = scanDate.toISOString().split('T')[0];
          const endDate = scanDate.toISOString().split('T')[0];
          
-         // Initialize editor state with scan data
-         setEditorState({
-           title: scanData.originalName.replace('.json', '').replace('.txt', '') + ' 보안점검 결과 보고서',
-           startDate: startDate,
-           endDate: endDate,
-           officer: '', // Would be filled from user profile in real implementation
-           manager: '',
-           director: '',
-           highOk: '0',
-           highNok: String(scanData.critical || 0),
-           midOk: '0',
-           midNok: String(scanData.high || 0),
-           lowOk: '0',
-           lowNok: String(scanData.medium || 0),
-           diskRoot: '0',
-           diskHome: '0',
-           diskBoot: '0',
-         });
+          // Initialize editor state with scan data
+          // severity 매핑: 상=(critical+high), 중=medium, 하=low
+          const criticalCount = scanData.critical || 0;
+          const highCount = scanData.high || 0;
+          const mediumCount = scanData.medium || 0;
+          const lowCount = scanData.low || 0;
+          setEditorState({
+            title: scanData.originalName.replace('.json', '').replace('.txt', '') + ' 보안점검 결과 보고서',
+            startDate: startDate,
+            endDate: endDate,
+            officer: '',
+            manager: '',
+            director: '',
+            highOk: '0',
+            highNok: String(criticalCount + highCount),
+            midOk: '0',
+            midNok: String(mediumCount),
+            lowOk: '0',
+            lowNok: String(lowCount),
+            diskRoot: '0',
+            diskHome: '0',
+            diskBoot: '0',
+          });
        }
      } catch (error) {
        console.error('Failed to load scan data:', error);
@@ -161,18 +155,51 @@ export default function UnifiedReportPage() {
   let previewUpdateTimeout: NodeJS.Timeout;
 
   const updatePreview = () => {
-    // Generate report data from editor state and selected scan
+    // Read severity counts from editor state
+    // severity 매핑: 상(high) = critical + high combined, 중(mid) = medium, 하(low) = low
+    const highNok = parseInt(editorState.highNok) || 0;
+    const midNok = parseInt(editorState.midNok) || 0;
+    const lowNok = parseInt(editorState.lowNok) || 0;
+
+    // If scan data is available, use original severity split for the report
+    let criticalCount = Math.round(highNok * 0.5);
+    let highCount = Math.round(highNok * 0.5);
+    if (selectedScan) {
+      const totalOrigin = (selectedScan.critical || 0) + (selectedScan.high || 0);
+      if (totalOrigin > 0 && highNok > 0) {
+        const ratio = highNok / totalOrigin;
+        criticalCount = Math.round((selectedScan.critical || 0) * ratio);
+        highCount = highNok - criticalCount;
+      }
+    }
+
+    // Build action items from selected scan findings
+    const findings = (selectedScan?.findings as Array<Record<string, unknown>>) || [];
+    const actionItems = findings.map((f: any) => ({
+      priority: f.severity === 'critical' ? '1' : f.severity === 'high' ? '2' : f.severity === 'medium' ? '3' : '4',
+      severity: f.severity || 'medium',
+      title: f.title || f.name || '',
+      desc: f.description || f.desc || '',
+      recommendation: f.recommendation || f.remediation || '',
+      checkItemCode: f.code || f.checkItemCode || '',
+      checkItemName: f.title || f.name || '',
+      description: f.description || f.desc || '',
+      remediation: f.recommendation || f.remediation || '',
+      impact: f.impact || '',
+      evidenceLog: f.evidence || f.evidenceLog || '',
+    }));
+
     const reportData = {
       targetName: editorState.title || '서버 보안점검 결과 보고서',
       version: '1.0',
       score: calculateScore(),
-      severityCounts: {
-        critical: parseInt(editorState.highNok) || 0,
-        high: parseInt(editorState.midNok) || 0,
-        medium: parseInt(editorState.lowNok) || 0,
-        low: 0, // Assuming low vulnerabilities are not tracked separately in editor
-      },
-      actionItems: [], // Would be populated from scan findings in a real implementation
+          severityCounts: {
+            critical: parseInt(editorState.highNok) || 0,
+            high: parseInt(editorState.highNok) || 0,
+            medium: parseInt(editorState.midNok) || 0,
+            low: parseInt(editorState.lowNok) || 0,
+          },
+      actionItems,
     };
 
     const html = generateReportHtml(reportData);
@@ -205,29 +232,27 @@ export default function UnifiedReportPage() {
          }),
        });
        
-       // Generate unified report from scan data
-       const unifiedReport = await generateUnifiedReport({
-         scanUploadId: selectedScan.id,
-         targetName: editorState.title || selectedScan.originalName,
-         assetType: 'SERVER', // Would come from asset data in real implementation
-         assetAddress: '', // Would come from asset data
-       });
-       
-       // Save report to database
-       const reportContent = JSON.stringify(unifiedReport);
-       await prisma.report.create({
-         data: {
-           userId: session?.user?.id || '',
-           title: editorState.title || unifiedReport.title,
+       // Generate report via API (uses Prisma server-side)
+       const res = await fetch('/api/reports', {
+         method: 'POST',
+         headers: {
+           'Content-Type': 'application/json',
+         },
+         body: JSON.stringify({
+           scanUploadId: selectedScan.id,
+           title: editorState.title || selectedScan.originalName + ' 보안점검 결과 보고서',
            type: 'unified_assessment',
-           content: reportContent,
            status: 'completed',
            version: '1.0',
-         },
+         }),
        });
        
-       // Show success message (in a real app, you'd use a toast notification)
-       alert('통합 보고서가 성공적으로 생성 및 저장되었습니다.');
+       if (res.ok) {
+         alert('통합 보고서가 성공적으로 생성 및 저장되었습니다.');
+       } else {
+         const errData = await res.json();
+         throw new Error(errData.message || '보고서 생성 실패');
+       }
      } catch (error) {
        console.error('Failed to generate report:', error);
        alert('보고서 생성 중 오류가 발생했습니다.');
@@ -253,19 +278,6 @@ export default function UnifiedReportPage() {
       );
     }
 
-
-   if (!session?.user?.id) {
-     return (
-       <div className="flex h-screen items-center justify-center">
-         <div className="text-center">
-           <p className="text-text-secondary">인증이 필요합니다. 로그인해주세요.</p>
-           <Link href="/auth/login" className="mt-4 inline-block text-brand-accent hover:underline">
-             로그인하기
-           </Link>
-         </div>
-        </div>
-      );
-    }
 
      return (
        <div className="flex flex-col lg:flex-row min-h-screen bg-slate-50">

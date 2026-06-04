@@ -1,14 +1,11 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { adminRouteGuard } from '@/lib/permissions';
 import { notifySpecApproved, notifySpecRejected } from '@/lib/notifications';
 
 export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id || session.user.role !== 'ADMIN') {
-    return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
-  }
+  const guard = await adminRouteGuard('GET');
+  if (!guard.allowed) return guard.response!;
 
   try {
     const manuals = await prisma.operationManual.findMany({
@@ -27,10 +24,8 @@ export async function GET() {
 }
 
 export async function PATCH(req: Request) {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.id || session.user.role !== 'ADMIN') {
-    return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
-  }
+  const guard = await adminRouteGuard('PATCH');
+  if (!guard.allowed) return guard.response!;
 
   try {
     const { id, status, adminComment } = await req.json();
@@ -57,10 +52,10 @@ export async function PATCH(req: Request) {
       status,
     };
     if (status === 'published') {
-      updateData.approvedBy = session.user.name || session.user.email;
-      updateData.approvedById = session.user.id;
+      updateData.approvedBy = guard.user?.name || guard.user?.email || '관리자';
+      updateData.approvedById = guard.user!.id;
       updateData.approvedAt = new Date();
-      updateData.signature = `${session.user.name || session.user.email} (서명)`;
+      updateData.signature = `${guard.user?.name || guard.user?.email || '관리자'} (서명)`;
     } else if (status === 'draft') {
       updateData.rejectReason = adminComment || '검토 결과 반려';
     }
@@ -81,7 +76,7 @@ export async function PATCH(req: Request) {
     // Create activity log
     await prisma.activityLog.create({
       data: {
-        userId: session.user.id,
+        userId: guard.user!.id,
         type: 'ADMIN_ACTION',
         action: status === 'published' ? '운영명세서 승인' : '운영명세서 반려',
         target: `manual:${id}`,
