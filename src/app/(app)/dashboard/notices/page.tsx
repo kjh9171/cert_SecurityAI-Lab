@@ -22,7 +22,7 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 const TYPE_COLORS: Record<string, string> = {
-  GENERAL: 'bg-slate-500/15 text-slate-400 border-slate-500/30',
+  GENERAL: 'bg-slate-500/15 text-slate-200 border-slate-500/30',
   UPDATE: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
   SECURITY: 'bg-red-500/15 text-red-400 border-red-500/30',
   MAINTENANCE: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
@@ -68,12 +68,25 @@ function YouTubeEmbed({ url }: { url: string }) {
   );
 }
 
+function stripHtml(html: string): string {
+  return html.replace(/<[^>]+>/g, '');
+}
+
+function NoticeHtmlContent({ html }: { html: string }) {
+  return (
+    <div
+      className="text-slate-300 leading-relaxed [&_a]:text-cyan-400 [&_a]:underline [&_a]:hover:text-cyan-300 [&_h1]:text-white [&_h1]:text-xl [&_h1]:font-bold [&_h2]:text-white [&_h2]:text-lg [&_h2]:font-bold [&_h3]:text-white [&_h3]:text-base [&_h3]:font-bold [&_strong]:text-white [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mb-1"
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}
+
 function ContentWithYouTube({ text }: { text: string }) {
   const YOUTUBE_REGEX = /(https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)[a-zA-Z0-9_-]+(?:\?[^\s]*)?)/g;
 
   const parts = text.split(YOUTUBE_REGEX);
   if (parts.length === 1) {
-    return <div className="text-slate-300 leading-relaxed whitespace-pre-wrap">{text}</div>;
+    return <NoticeHtmlContent html={text} />;
   }
 
   return (
@@ -84,7 +97,7 @@ function ContentWithYouTube({ text }: { text: string }) {
           return <YouTubeEmbed key={i} url={part} />;
         }
         return part ? (
-          <div key={i} className="text-slate-300 leading-relaxed whitespace-pre-wrap">{part}</div>
+          <NoticeHtmlContent key={i} html={part} />
         ) : null;
       })}
     </div>
@@ -158,7 +171,7 @@ export default function DashboardNotices() {
           </div>
 
           <h1 className="text-2xl font-bold text-white mb-2">{selected.title}</h1>
-          <p className="text-xs text-slate-500 mb-6">
+          <p className="text-xs text-slate-300 mb-6">
             {new Date(selected.createdAt).toLocaleDateString('ko-KR', {
               year: 'numeric', month: 'long', day: 'numeric',
             })}
@@ -180,7 +193,7 @@ export default function DashboardNotices() {
     <div>
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white">📢 공지사항</h1>
-        <p className="text-slate-400 text-sm mt-1">
+        <p className="text-slate-200 text-sm mt-1">
           CERT SecuAudit 서비스 업데이트 및 주요 안내사항
         </p>
       </div>
@@ -200,7 +213,7 @@ export default function DashboardNotices() {
             className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
               filter === tab.key
                 ? 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30'
-                : 'bg-transparent text-slate-400 border-[rgba(255,255,255,0.08)] hover:border-[rgba(0,212,255,0.2)] hover:text-slate-300'
+                : 'bg-transparent text-slate-200 border-[rgba(255,255,255,0.08)] hover:border-[rgba(0,212,255,0.2)] hover:text-slate-300'
             }`}
           >
             {tab.label}
@@ -209,12 +222,12 @@ export default function DashboardNotices() {
       </div>
 
       {loading ? (
-        <div className="text-center py-16 text-slate-500">로딩 중...</div>
+        <div className="text-center py-16 text-slate-300">로딩 중...</div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16">
           <div className="text-4xl mb-4">📢</div>
           <p className="text-white font-semibold mb-1">공지사항이 없습니다</p>
-          <p className="text-slate-500 text-sm">새로운 공지가 올라오면 이곳에 표시됩니다.</p>
+          <p className="text-slate-300 text-sm">새로운 공지가 올라오면 이곳에 표시됩니다.</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -230,12 +243,12 @@ export default function DashboardNotices() {
                 <span className={`text-xs font-medium px-2 py-0.5 rounded-full border ${TYPE_COLORS[n.type] || TYPE_COLORS.GENERAL}`}>
                   {TYPE_LABELS[n.type] || '일반'}
                 </span>
-                <span className="text-xs text-slate-500 ml-auto">
+                <span className="text-xs text-slate-300 ml-auto">
                   {new Date(n.createdAt).toLocaleDateString('ko-KR')}
                 </span>
               </div>
               <h3 className="text-white font-semibold">{n.title}</h3>
-              <p className="text-slate-400 text-sm mt-1 line-clamp-2">{n.content}</p>
+              <p className="text-slate-200 text-sm mt-1 line-clamp-2">{stripHtml(n.content)}</p>
               <div className="flex items-center gap-2 mt-3">
                 {n.type === 'VIDEO' && (
                   <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30">
@@ -257,12 +270,12 @@ export default function DashboardNotices() {
                 <span className={`text-xs font-medium px-2 py-0.5 rounded-full border ${TYPE_COLORS[n.type] || TYPE_COLORS.GENERAL}`}>
                   {TYPE_LABELS[n.type] || '일반'}
                 </span>
-                <span className="text-xs text-slate-500 ml-auto">
+                <span className="text-xs text-slate-300 ml-auto">
                   {new Date(n.createdAt).toLocaleDateString('ko-KR')}
                 </span>
               </div>
               <h3 className="text-white font-semibold">{n.title}</h3>
-              <p className="text-slate-400 text-sm mt-1 line-clamp-2">{n.content}</p>
+              <p className="text-slate-200 text-sm mt-1 line-clamp-2">{stripHtml(n.content)}</p>
               <div className="flex items-center gap-2 mt-3">
                 {n.type === 'VIDEO' && (
                   <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30">

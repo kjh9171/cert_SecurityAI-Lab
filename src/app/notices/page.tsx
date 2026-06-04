@@ -68,12 +68,25 @@ function YouTubeEmbed({ url }: { url: string }) {
   );
 }
 
+function stripHtml(html: string): string {
+  return html.replace(/<[^>]+>/g, '');
+}
+
+function NoticeHtmlContent({ html }: { html: string }) {
+  return (
+    <div
+      className="text-slate-300 leading-relaxed [&_a]:text-cyan-400 [&_a]:underline [&_a]:hover:text-cyan-300 [&_h1]:text-white [&_h1]:text-xl [&_h1]:font-bold [&_h2]:text-white [&_h2]:text-lg [&_h2]:font-bold [&_h3]:text-white [&_h3]:text-base [&_h3]:font-bold [&_strong]:text-white [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mb-1"
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}
+
 function ContentWithYouTube({ text }: { text: string }) {
   const YOUTUBE_REGEX = /(https?:\/\/(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)[a-zA-Z0-9_-]+(?:\?[^\s]*)?)/g;
 
   const parts = text.split(YOUTUBE_REGEX);
   if (parts.length === 1) {
-    return <div className="text-slate-300 leading-relaxed whitespace-pre-wrap">{text}</div>;
+    return <NoticeHtmlContent html={text} />;
   }
 
   return (
@@ -84,7 +97,7 @@ function ContentWithYouTube({ text }: { text: string }) {
           return <YouTubeEmbed key={i} url={part} />;
         }
         return part ? (
-          <div key={i} className="text-slate-300 leading-relaxed whitespace-pre-wrap">{part}</div>
+          <NoticeHtmlContent key={i} html={part} />
         ) : null;
       })}
     </div>
@@ -230,7 +243,7 @@ export default function Notices() {
                 </span>
               </div>
               <h3 className="text-white font-semibold">{n.title}</h3>
-              <p className="text-slate-400 text-sm mt-1 line-clamp-2">{n.content}</p>
+              <p className="text-slate-400 text-sm mt-1 line-clamp-2">{stripHtml(n.content)}</p>
               <div className="flex items-center gap-2 mt-3">
                 {n.type === 'VIDEO' && (
                   <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30">
@@ -257,7 +270,7 @@ export default function Notices() {
                 </span>
               </div>
               <h3 className="text-white font-semibold">{n.title}</h3>
-              <p className="text-slate-400 text-sm mt-1 line-clamp-2">{n.content}</p>
+              <p className="text-slate-400 text-sm mt-1 line-clamp-2">{stripHtml(n.content)}</p>
               <div className="flex items-center gap-2 mt-3">
                 {n.type === 'VIDEO' && (
                   <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30">

@@ -100,7 +100,7 @@ function NoticePreview() {
               <h2 className="text-xl font-bold text-white">{selectedNotice.title}</h2>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="text-slate-400 hover:text-cyan-400 transition-colors"
+                className="text-slate-300 hover:text-cyan-400 transition-colors"
               >
                 ×
               </button>
@@ -159,7 +159,7 @@ function Footer() {
               <ul className="space-y-2">
                 {links.map(({ label, href }) => (
                   <li key={label}>
-                    <Link href={href} className="text-slate-400 hover:text-cyan-400 text-sm transition-colors">
+                    <Link href={href} className="text-slate-300 hover:text-cyan-400 text-sm transition-colors">
                       {label}
                     </Link>
                   </li>
@@ -170,7 +170,7 @@ function Footer() {
 
           <div className="relative">
             <h4 className="text-xs text-slate-500 uppercase tracking-widest mb-3">고객지원</h4>
-            <ul className="space-y-2 text-sm text-slate-400">
+            <ul className="space-y-2 text-sm text-slate-300">
               <li>📧 gimjonghwan319@gmail.com</li>
               <li>
                 <Link href="/contact" className="hover:text-cyan-400 transition-colors">
@@ -186,7 +186,7 @@ function Footer() {
                         href="https://certlab.gimjonghwan319.workers.dev/"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center space-x-2 w-full text-slate-400 hover:text-cyan-400"
+                        className="flex items-center space-x-2 w-full text-slate-300 hover:text-cyan-400"
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round"
@@ -202,7 +202,7 @@ function Footer() {
                         href="https://www.youtube.com/@zerotrust-AI-Lab"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center space-x-2 w-full text-slate-400 hover:text-cyan-400"
+                        className="flex items-center space-x-2 w-full text-slate-300 hover:text-cyan-400"
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round"
@@ -217,7 +217,7 @@ function Footer() {
             </ul>
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="mt-2 flex w-full items-center justify-between p-2 text-left text-sm font-medium text-slate-400 bg-transparent border-0 hover:text-cyan-400 transition-colors focus:outline-none"
+              className="mt-2 flex w-full items-center justify-between p-2 text-left text-sm font-medium text-slate-300 bg-transparent border-0 hover:text-cyan-400 transition-colors focus:outline-none"
             >
               <span>더보기 ▾</span>
               <svg className={`w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
@@ -278,7 +278,7 @@ export default function Home() {
                 <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-400">신뢰를 빠르게</span>
               </h1>
-              <p className="text-base text-slate-400 max-w-lg leading-relaxed">
+              <p className="text-base text-slate-300 max-w-lg leading-relaxed">
                 자산 등록 → 스크립트 다운로드 → 결과 업로드 → AI 분석 → 보고서
                 <br />
                 단 5단계로 회사의 보안 현황을 파악하세요.
@@ -310,7 +310,7 @@ export default function Home() {
                 <div key={i} className={`bg-gradient-to-br ${v.from} ${v.to} border border-[rgba(0,212,255,0.1)] rounded-xl p-5`}>
                   <div className={`text-2xl ${v.iconColor} mb-3`}>{v.icon}</div>
                   <h3 className="text-sm font-bold text-white mb-1">{v.title}</h3>
-                  <p className="text-[11px] text-slate-400 leading-relaxed">{v.desc}</p>
+                  <p className="text-[11px] text-slate-300 leading-relaxed">{v.desc}</p>
                 </div>
               ))}
             </div>
@@ -353,7 +353,7 @@ export default function Home() {
             <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-400">신뢰를 빠르게</span>
           </h1>
-          <p className="text-sm text-slate-400 mb-6">단 5단계로 회사의 보안 현황을 파악하세요.</p>
+          <p className="text-sm text-slate-300 mb-6">단 5단계로 회사의 보안 현황을 파악하세요.</p>
 
           <div className="grid grid-cols-3 gap-2 mb-6">
             {flowSteps.map((step, i) => (
@@ -370,7 +370,7 @@ export default function Home() {
                 <div className={`text-xl ${v.iconColor} shrink-0 mt-0.5`}>{v.icon}</div>
                 <div>
                   <h3 className="text-sm font-bold text-white">{v.title}</h3>
-                  <p className="text-[11px] text-slate-400">{v.desc}</p>
+                  <p className="text-[11px] text-slate-300">{v.desc}</p>
                 </div>
               </div>
             ))}

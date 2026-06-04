@@ -276,7 +276,7 @@ export default function UnifiedReportPage() {
           <div className="space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-200 pb-2">1. 기본정보 편집</h3>
             <div>
-              <label className="block text-xs mb-1 text-slate-300">보고서 제목</label>
+              <label className="block text-xs mb-1 text-slate-700">보고서 제목</label>
               <input
                 type="text"
                 id="title"
@@ -287,7 +287,7 @@ export default function UnifiedReportPage() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-xs mb-1 text-slate-300">시작일</label>
+                <label className="block text-xs mb-1 text-slate-700">시작일</label>
                 <input
                   type="date"
                   id="startDate"
@@ -297,7 +297,7 @@ export default function UnifiedReportPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs mb-1 text-slate-300">종료일</label>
+                <label className="block text-xs mb-1 text-slate-700">종료일</label>
                 <input
                   type="date"
                   id="endDate"
@@ -309,7 +309,7 @@ export default function UnifiedReportPage() {
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="block text-xs mb-1 text-slate-300">담당자</label>
+                <label className="block text-xs mb-1 text-slate-700">담당자</label>
                 <input
                   type="text"
                   id="officer"
@@ -319,7 +319,7 @@ export default function UnifiedReportPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs mb-1 text-slate-300">관리자</label>
+                <label className="block text-xs mb-1 text-slate-700">관리자</label>
                 <input
                   type="text"
                   id="manager"
@@ -329,7 +329,7 @@ export default function UnifiedReportPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs mb-1 text-slate-300">책임자</label>
+                <label className="block text-xs mb-1 text-slate-700">책임자</label>
                 <input
                   type="text"
                   id="director"
@@ -346,11 +346,11 @@ export default function UnifiedReportPage() {
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-200 pb-2">2. 위험도 통계 편집 (요약표용)</h3>
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
               <div></div>
-              <div className="text-green-400 font-medium">양호</div>
-              <div className="text-red-400 font-medium">취약</div>
+              <div className="text-green-600 font-semibold">양호</div>
+              <div className="text-red-600 font-semibold">취약</div>
             </div>
             <div className="grid grid-cols-3 gap-2 items-center">
-              <span className="text-xs text-slate-300">상 (총 12개)</span>
+              <span className="text-xs text-slate-700">상 (총 12개)</span>
               <input
                 type="number"
                 id="highOk"
@@ -367,7 +367,7 @@ export default function UnifiedReportPage() {
               />
             </div>
             <div className="grid grid-cols-3 gap-2 items-center">
-              <span className="text-xs text-slate-300">중 (총 11개)</span>
+              <span className="text-xs text-slate-700">중 (총 11개)</span>
               <input
                 type="number"
                 id="midOk"
@@ -384,7 +384,7 @@ export default function UnifiedReportPage() {
               />
             </div>
             <div className="grid grid-cols-3 gap-2 items-center">
-              <span className="text-xs text-slate-300">하 (총 7개)</span>
+              <span className="text-xs text-slate-700">하 (총 7개)</span>
               <input
                 type="number"
                 id="lowOk"
@@ -407,7 +407,7 @@ export default function UnifiedReportPage() {
             <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-200 pb-2">3. 디스크 사용률 (%)</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-xs mb-1 text-slate-300">/ (Root)</label>
+                <label className="block text-xs mb-1 text-slate-700">/ (Root)</label>
                 <input
                   type="number"
                   id="diskRoot"
@@ -417,7 +417,7 @@ export default function UnifiedReportPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs mb-1 text-slate-300">/home</label>
+                <label className="block text-xs mb-1 text-slate-700">/home</label>
                 <input
                   type="number"
                   id="diskHome"
@@ -427,7 +427,7 @@ export default function UnifiedReportPage() {
                 />
               </div>
               <div className="col-span-2">
-                <label className="block text-xs mb-1 text-slate-300">/boot</label>
+                <label className="block text-xs mb-1 text-slate-700">/boot</label>
                 <input
                   type="number"
                   id="diskBoot"
