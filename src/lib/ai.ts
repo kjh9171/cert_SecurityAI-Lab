@@ -725,3 +725,314 @@ export function analyzeChecklistResults(
 
   return { score, critical, high, medium, low, findings };
 }
+
+// ============================================================
+// AI 네트워크 토폴로지 구성도 생성
+// 사용자의 자연어 프롬프트 + 등록된 자산 정보를 결합하여
+// 노드(장비)와 엣지(연결선) JSON 구조로 즉석 매핑/렌더링
+// ============================================================
+
+export interface RegisteredAssetSummary {
+  id: string;
+  name: string;
+  type: string;
+  address: string;
+  ipAddresses: string[];
+  networkZone: string | null;
+  status: string;
+  os?: string | null;
+  model?: string | null;
+}
+
+export interface TopologyNode {
+  id: string;
+  label: string;
+  type: 'router' | 'firewall' | 'switch' | 'server' | 'cloud' | 'client';
+  ip: string;
+  status?: 'online' | 'offline';
+  layer?: number;
+  x?: number;
+  y?: number;
+  assetId?: string | null;
+  model?: string | null;
+}
+
+export interface TopologyEdge {
+  id: string;
+  source: string;
+  target: string;
+  type: 'wan' | 'lan' | 'vpn' | 'db';
+  label?: string;
+}
+
+export interface NetworkTopologyResult {
+  nodes: TopologyNode[];
+  edges: TopologyEdge[];
+  summary?: string;
+  usedAssetIds: string[];
+  newNodes: string[];
+}
+
+/**
+ * 자연어 프롬프트 + 등록된 자산 목록을 기반으로 네트워크 토폴로지를 생성한다.
+ * 1) Gemini 가용 시 AI 매핑
+ * 2) 실패 시 룰 기반 휴리스틱 fallback
+ */
+export async function generateNetworkTopology(params: {
+  prompt: string;
+  assets: RegisteredAssetSummary[];
+}): Promise<NetworkTopologyResult> {
+  if (!params.prompt.trim()) {
+    throw new Error('프롬프트가 비어있습니다.');
+  }
+
+  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    try {
+      return await aiGenerateNetworkTopology(params.prompt, params.assets);
+    } catch (e) {
+      console.error('Gemini network topology generation failed, falling back to heuristic:', e);
+    }
+  }
+
+  return heuristicGenerateNetworkTopology(params);
+}
+
+async function aiGenerateNetworkTopology(
+  userPrompt: string,
+  assets: RegisteredAssetSummary[],
+): Promise<NetworkTopologyResult> {
+  const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+
+  const assetContext = assets.length > 0
+    ? `\n\n[현재 등록된 자산 목록]\n${JSON.stringify(assets, null, 2)}\n\n위 자산들 중 사용자의 요청에 부합하는 자산은 가능한 한 ID 를 그대로 사용하여 노드로 재사용하세요. 사용자가 언급한 장비가 목록에 없으면 새로운 노드를 생성하세요.`
+    : '\n\n[현재 등록된 자산 없음 — 모든 노드를 새로 생성하세요.]';
+
+  const systemInstruction = `You are an expert Network Architect for enterprise IT infrastructure.
+Your task: read the user's natural-language request and the current registered assets, then produce a structured network topology as JSON.
+
+CRITICAL RULES:
+1. Use the existing asset ID (string starting with "asset-") as the node id when you reuse a registered asset. This binds the diagram to the user's real asset database.
+2. If a device is needed but not in the registered list, generate a new node id like "ai-node-<random>". Do NOT invent IDs that collide with existing assets.
+3. Arrange nodes into clear horizontal layers (no vertical overlap within a layer). Layer values:
+   - 1: Backbone / Internet / Cloud (WAN)
+   - 2: Firewall / Perimeter security
+   - 3: L2/L3 Switches
+   - 4: Application / WAS servers / clients
+   - 5: Database servers
+4. All edges must reference valid node ids from your nodes[] output.
+5. status defaults to "online" unless the user explicitly says otherwise.
+6. ip must be a valid IPv4 string. If unknown for a newly generated node, use a sensible RFC1918 address (e.g. 10.0.x.y) consistent with the layer.
+
+Return ONLY a valid JSON object with this exact schema (no markdown, no code fences, no commentary):
+{
+  "nodes": [
+    {
+      "id": "string",
+      "label": "string (Korean recommended)",
+      "type": "router|firewall|switch|server|cloud|client",
+      "ip": "string (IPv4)",
+      "status": "online|offline",
+      "layer": 1|2|3|4|5,
+      "model": "string or null",
+      "assetId": "string (the registered asset id) or null"
+    }
+  ],
+  "edges": [
+    {
+      "id": "string (e.g. e-ai-xxx)",
+      "source": "node id",
+      "target": "node id",
+      "type": "wan|lan|vpn|db",
+      "label": "string or empty"
+    }
+  ],
+  "summary": "string (1-2 sentence Korean summary of the topology)"
+}`;
+
+  const userMessage = `[User Request]\n${userPrompt}${assetContext}`;
+
+  const result = await model.generateContent({
+    contents: [{ role: 'user', parts: [{ text: userMessage }] }],
+    systemInstruction: { role: 'system', parts: [{ text: systemInstruction }] },
+    generationConfig: {
+      responseMimeType: 'application/json',
+      temperature: 0.4,
+    },
+  });
+
+  const text = result.response.text();
+  const cleaned = text.replace(/```json\s*/gi, '').replace(/```\s*$/g, '').trim();
+  const parsed = JSON.parse(cleaned) as {
+    nodes: TopologyNode[];
+    edges: TopologyEdge[];
+    summary?: string;
+  };
+
+  // 검증 및 정규화
+  const validTypes: TopologyNode['type'][] = ['router', 'firewall', 'switch', 'server', 'cloud', 'client'];
+  const validEdgeTypes: TopologyEdge['type'][] = ['wan', 'lan', 'vpn', 'db'];
+  const assetById = new Map(assets.map((a) => [a.id, a]));
+  const validNodeIds = new Set<string>();
+
+  const nodes: TopologyNode[] = (parsed.nodes || []).map((raw) => {
+    const type = validTypes.includes(raw.type) ? raw.type : 'server';
+    const isRegistered = assetById.has(raw.id);
+    const matchedAsset = isRegistered ? assetById.get(raw.id)! : null;
+    const layer = typeof raw.layer === 'number' ? Math.max(1, Math.min(5, raw.layer)) : inferLayerFromType(type);
+    validNodeIds.add(raw.id);
+    return {
+      id: raw.id,
+      label: raw.label || matchedAsset?.name || '장비',
+      type,
+      ip: raw.ip || matchedAsset?.address || '0.0.0.0',
+      status: raw.status === 'offline' ? 'offline' : 'online',
+      layer,
+      x: undefined,
+      y: undefined,
+      assetId: matchedAsset?.id || null,
+      model: raw.model || matchedAsset?.model || null,
+    };
+  });
+
+  const usedAssetIds = Array.from(
+    new Set(nodes.map((n) => n.assetId).filter((id): id is string => !!id)),
+  );
+
+  const edges: TopologyEdge[] = (parsed.edges || [])
+    .filter((e) => validNodeIds.has(e.source) && validNodeIds.has(e.target))
+    .map((e) => ({
+      id: e.id || `e-ai-${Math.random().toString(36).slice(2, 8)}`,
+      source: e.source,
+      target: e.target,
+      type: validEdgeTypes.includes(e.type as TopologyEdge['type']) ? e.type : 'lan',
+      label: e.label || undefined,
+    }));
+
+  return {
+    nodes,
+    edges,
+    summary: parsed.summary,
+    usedAssetIds,
+    newNodes: nodes.filter((n) => !n.assetId).map((n) => n.label),
+  };
+}
+
+function inferLayerFromType(type: TopologyNode['type']): number {
+  switch (type) {
+    case 'router': return 1;
+    case 'cloud': return 1;
+    case 'firewall': return 2;
+    case 'switch': return 3;
+    case 'server': return 4;
+    case 'client': return 4;
+    default: return 3;
+  }
+}
+
+/**
+ * AI 호출 실패 또는 키 부재 시 사용하는 휴리스틱.
+ * 자산이 있으면 그대로 표시하고, 프롬프트 키워드로 계층적 토폴로지를 구성한다.
+ */
+function heuristicGenerateNetworkTopology(params: {
+  prompt: string;
+  assets: RegisteredAssetSummary[];
+}): NetworkTopologyResult {
+  const { prompt, assets } = params;
+  const nodes: TopologyNode[] = [];
+  const edges: TopologyEdge[] = [];
+  const usedAssetIds: string[] = [];
+
+  for (const a of assets) {
+    const type = mapAssetTypeToNodeType(a.type);
+    nodes.push({
+      id: a.id,
+      label: a.name,
+      type,
+      ip: a.address || (a.ipAddresses[0] ?? '0.0.0.0'),
+      status: a.status === 'active' ? 'online' : 'offline',
+      layer: inferLayerFromType(type),
+      assetId: a.id,
+      model: a.model || null,
+    });
+    usedAssetIds.push(a.id);
+  }
+
+  const lower = prompt.toLowerCase();
+  const wantCloud = lower.includes('aws') || lower.includes('cloud') || lower.includes('클라우드');
+  const wantRouter = lower.includes('라우터') || lower.includes('router') || lower.includes('wan');
+
+  if (wantRouter && !nodes.some((n) => n.type === 'router')) {
+    nodes.push({
+      id: `ai-node-router-${Date.now()}`,
+      label: '외부 백본 라우터',
+      type: 'router',
+      ip: '210.123.45.1',
+      status: 'online',
+      layer: 1,
+      assetId: null,
+    });
+  }
+  if (wantCloud && !nodes.some((n) => n.type === 'cloud')) {
+    nodes.push({
+      id: `ai-node-cloud-${Date.now()}`,
+      label: '퍼블릭 클라우드',
+      type: 'cloud',
+      ip: '13.124.0.1',
+      status: 'online',
+      layer: 1,
+      assetId: null,
+    });
+  }
+  if (nodes.length === 0) {
+    nodes.push(
+      { id: `ai-node-r-${Date.now()}`, label: '외부 라우터', type: 'router', ip: '203.0.113.1', status: 'online', layer: 1, assetId: null },
+      { id: `ai-node-fw-${Date.now() + 1}`, label: '보안 방화벽', type: 'firewall', ip: '192.168.1.1', status: 'online', layer: 2, assetId: null },
+      { id: `ai-node-sw-${Date.now() + 2}`, label: 'L3 스위치', type: 'switch', ip: '192.168.10.1', status: 'online', layer: 3, assetId: null },
+      { id: `ai-node-srv-${Date.now() + 3}`, label: '웹 서버', type: 'server', ip: '192.168.10.11', status: 'online', layer: 4, assetId: null },
+    );
+  }
+
+  const byLayer = new Map<number, TopologyNode[]>();
+  for (const n of nodes) {
+    const l = n.layer || 3;
+    if (!byLayer.has(l)) byLayer.set(l, []);
+    byLayer.get(l)!.push(n);
+  }
+  const sortedLayers = Array.from(byLayer.keys()).sort((a, b) => a - b);
+  for (let i = 0; i < sortedLayers.length - 1; i++) {
+    const upper = byLayer.get(sortedLayers[i])!;
+    const lowerLayer = byLayer.get(sortedLayers[i + 1])!;
+    for (const u of upper) {
+      const target = lowerLayer[0];
+      if (u.id === target.id) continue;
+      edges.push({
+        id: `e-ai-${u.id}-${target.id}`,
+        source: u.id,
+        target: target.id,
+        type: u.type === 'router' || u.type === 'cloud' ? 'wan' : 'lan',
+        label: '',
+      });
+    }
+  }
+
+  return {
+    nodes,
+    edges,
+    summary: 'AI 호출이 불가하여 등록된 자산과 프롬프트 키워드 기반으로 기본 토폴로지를 구성했습니다.',
+    usedAssetIds,
+    newNodes: nodes.filter((n) => !n.assetId).map((n) => n.label),
+  };
+}
+
+function mapAssetTypeToNodeType(assetType: string): TopologyNode['type'] {
+  const t = (assetType || '').toUpperCase();
+  if (t.includes('SERVER') || t.includes('DATABASE') || t.includes('DB')) return 'server';
+  if (t.includes('NETWORK')) return 'switch';
+  if (t.includes('WEB')) return 'server';
+  if (t.includes('CLOUD')) return 'cloud';
+  if (t.includes('ENDPOINT') || t.includes('CLIENT')) return 'client';
+  if (t.includes('FIREWALL')) return 'firewall';
+  if (t.includes('ROUTER')) return 'router';
+  return 'server';
+}
+

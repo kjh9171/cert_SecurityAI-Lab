@@ -49,6 +49,7 @@ model User {
   subscriptions            Subscription[]
   yearAssessments          YearAssessmentFinalization[]
   unifiedReportEditorStates UnifiedReportEditorState[] @relation("UnifiedReportEditorState")
+  networkTopologies        NetworkTopology[]
 
   @@index([role])
   @@index([plan])
@@ -700,9 +701,30 @@ model GapAnalysisResult {
 }
 
 // ============================================================
-// ScanResult: 스캔 결과와 통제항목 간의 연결 모델
-// AI 스캔 결과를 특정 통제항목과 직접 연결하여 통합 보고서 생성
+// NetworkTopology: AI 네트워크 구성도 영속화 모델
+// 사용자가 자산 + 자연어 프롬프트로부터 생성한 토폴로지(노드/엣지)를 저장
+// diagramData 는 { nodes: TopologyNode[], edges: TopologyEdge[] } JSON 구조
 // ============================================================
+model NetworkTopology {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  prompt      String?  @db.Text
+  // { nodes: [...], edges: [...] } 직렬화
+  diagramData Json
+  // 사용된 등록 자산 ID 목록 (asset 연결 추적용)
+  assetIds    String[] @default([])
+  // AI 생성 여부
+  generatedByAI Boolean @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("network_topologies")
+}
 model ScanResult {
   id              String   @id @default(cuid())
   userId          String

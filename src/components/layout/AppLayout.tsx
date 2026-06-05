@@ -19,9 +19,27 @@ interface ProfileData {
   mustChangePassword: boolean;
 }
 
-const navigation = [
+type NavItem = {
+  name: string;
+  href: string;
+  icon: React.ReactNode;
+  children?: { name: string; href: string; icon?: React.ReactNode }[];
+};
+
+const navigation: NavItem[] = [
   { name: '대시보드', href: '/dashboard', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg> },
-  { name: '자산관리', href: '/assets', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg> },
+  {
+    name: '자산관리',
+    href: '/assets',
+    icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>,
+    children: [
+      {
+        name: 'AI 네트워크 구성도 생성',
+        href: '/assets/network-diagram',
+        icon: <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>,
+      },
+    ],
+  },
   { name: '서버진단', href: '/scan', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg> },
   { name: '진단&보고서', href: '/reports', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg> },
   { name: '위험분석', href: '/risk-assessment', icon: <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg> },
@@ -168,20 +186,58 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
           <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
             {navItems.map((item) => {
-              const isActive = pathname?.startsWith(item.href);
+              const isActive = pathname === item.href || pathname?.startsWith(item.href + '/');
+              const hasChildren = item.children && item.children.length > 0;
+              const isChildActive = hasChildren
+                ? item.children!.some((c) => pathname === c.href || pathname?.startsWith(c.href + '/'))
+                : false;
+              const expanded = isActive || isChildActive;
+
               return (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-200 ${
-                    isActive
-                      ? 'bg-cyan-500/10 text-cyan-400 border-l-4 border-cyan-500'
-                      : 'text-gray-400 hover:text-white hover:bg-white/5 border border-transparent'
-                  }`}
-                >
-                  <span className={isActive ? '' : 'opacity-60'}>{item.icon}</span>
-                  {item.name}
-                </Link>
+                <div key={item.name} className="space-y-0.5">
+                  <Link
+                    href={item.href}
+                    className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-200 ${
+                      isActive
+                        ? 'bg-cyan-500/10 text-cyan-400 border-l-4 border-cyan-500'
+                        : isChildActive
+                        ? 'text-cyan-300 border border-cyan-500/20 bg-cyan-500/5'
+                        : 'text-gray-400 hover:text-white hover:bg-white/5 border border-transparent'
+                    }`}
+                  >
+                    <span className={isActive || isChildActive ? '' : 'opacity-60'}>{item.icon}</span>
+                    <span className="flex-1">{item.name}</span>
+                    {hasChildren ? (
+                      <svg
+                        className={`w-3.5 h-3.5 transition-transform ${expanded ? 'rotate-90' : ''} ${isActive || isChildActive ? 'text-cyan-400' : 'text-gray-500'}`}
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+                      </svg>
+                    ) : null}
+                  </Link>
+                  {hasChildren && expanded ? (
+                    <div className="ml-3 pl-3 border-l border-gray-800 space-y-0.5">
+                      {item.children!.map((child) => {
+                        const childActive = pathname === child.href || pathname?.startsWith(child.href + '/');
+                        return (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            className={`flex items-center gap-2.5 px-3 py-2 text-xs font-medium rounded-lg transition-all duration-200 ${
+                              childActive
+                                ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
+                                : 'text-gray-400 hover:text-white hover:bg-white/5 border border-transparent'
+                            }`}
+                          >
+                            {child.icon ? <span className={childActive ? '' : 'opacity-60'}>{child.icon}</span> : <span className="w-1 h-1 rounded-full bg-current opacity-50" />}
+                            {child.name}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </div>
               );
             })}
           </div>
@@ -341,6 +397,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <span className="mt-0.5">{item.name}</span>
             </Link>
           ))}
+          <Link
+            href="/assets/network-diagram"
+            className={`flex flex-col items-center px-2 py-1 text-xs transition-colors ${
+              pathname?.startsWith('/assets/network-diagram') ? 'text-cyan-400' : 'text-gray-400'
+            }`}
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+            <span className="mt-0.5">AI 구성도</span>
+          </Link>
         </div>
       </div>
 
