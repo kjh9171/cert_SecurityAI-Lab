@@ -1,0 +1,83 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e63]:
+    - generic [ref=e65]:
+      - generic [ref=e66]:
+        - generic [ref=e67]:
+          - img "CERT SecuAudit Logo" [ref=e69]
+          - generic [ref=e70]:
+            - generic [ref=e71]: CERT SecuAudit
+            - text: KISA 기반 AI 보안 진단
+        - button "알림" [ref=e73] [cursor=pointer]:
+          - img [ref=e74]
+          - generic [ref=e76]: "1"
+      - generic [ref=e77]:
+        - link "대시보드" [ref=e79] [cursor=pointer]:
+          - /url: /dashboard
+          - img [ref=e81]
+          - generic [ref=e83]: 대시보드
+        - link "자산관리" [ref=e85] [cursor=pointer]:
+          - /url: /assets
+          - img [ref=e87]
+          - generic [ref=e89]: 자산관리
+          - img [ref=e90]
+        - link "서버진단" [ref=e93] [cursor=pointer]:
+          - /url: /scan
+          - img [ref=e95]
+          - generic [ref=e97]: 서버진단
+        - link "진단&보고서" [ref=e99] [cursor=pointer]:
+          - /url: /reports
+          - img [ref=e101]
+          - generic [ref=e103]: 진단&보고서
+        - link "위험분석" [ref=e105] [cursor=pointer]:
+          - /url: /risk-assessment
+          - img [ref=e107]
+          - generic [ref=e109]: 위험분석
+        - link "갭분석&운영명세서" [ref=e111] [cursor=pointer]:
+          - /url: /gap
+          - img [ref=e113]
+          - generic [ref=e115]: 갭분석&운영명세서
+        - link "공지사항" [ref=e117] [cursor=pointer]:
+          - /url: /dashboard/notices
+          - img [ref=e119]
+          - generic [ref=e121]: 공지사항
+        - link "문의사항" [ref=e123] [cursor=pointer]:
+          - /url: /inquiry
+          - img [ref=e125]
+          - generic [ref=e127]: 문의사항
+        - link "요금제" [ref=e129] [cursor=pointer]:
+          - /url: /pricing
+          - img [ref=e131]
+          - generic [ref=e133]: 요금제
+      - button "김 김유신 FREE PLAN USER" [ref=e134] [cursor=pointer]:
+        - generic [ref=e135]:
+          - generic [ref=e136]: 김
+          - generic [ref=e137]:
+            - paragraph [ref=e138]: 김유신
+            - paragraph [ref=e139]: FREE PLAN USER
+          - img [ref=e140]
+      - button "로그아웃" [ref=e142] [cursor=pointer]:
+        - img [ref=e143]
+        - text: 로그아웃
+    - main [ref=e146]:
+      - generic [ref=e148]:
+        - generic [ref=e150]:
+          - heading "대시보드" [level=1] [ref=e151]
+          - paragraph [ref=e152]: 인프라 취약점 진단 및 ISMS-P 준수 현황
+        - generic [ref=e153]:
+          - img [ref=e155]
+          - heading "첫 진단을 시작해보세요" [level=2] [ref=e157]
+          - paragraph [ref=e158]: 자산을 등록하고 보안 진단을 시작하면 대시보드에 결과가 표시됩니다.
+          - button "첫 번째 자산 등록하기 →" [ref=e159] [cursor=pointer]
+          - generic [ref=e161]:
+            - generic [ref=e162]: STEP
+            - generic [ref=e163]:
+              - generic [ref=e164]:
+                - generic [ref=e165]: →
+                - generic [ref=e166]: 자산 등록하기
+              - generic [ref=e167]:
+                - generic [ref=e168]: →
+                - generic [ref=e169]: 스크립트 다운로드하기
+              - generic [ref=e170]:
+                - generic [ref=e171]: →
+                - generic [ref=e172]: 결과 업로드하기
+  - alert [ref=e58]

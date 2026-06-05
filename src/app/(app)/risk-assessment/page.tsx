@@ -1003,9 +1003,9 @@ export default function RiskAssessmentPage() {
                 <table className="w-full text-[10px] border-collapse">
                   <thead><tr className="bg-blue-100 text-blue-900"><th className="p-1.5 text-left">등급</th><th className="p-1.5 text-left">자산 중요도 합계</th><th className="p-1.5 text-left">관리 강도</th></tr></thead>
                   <tbody>
-                    <tr className="border-t border-blue-200"><td className="p-1.5 font-bold text-red-700">1등급 (상)</td><td className="p-1.5">7 ~ 9점</td><td className="p-1.5">최우선 보안관리 대상, 전건 위험조치</td></tr>
-                    <tr className="border-t border-blue-200"><td className="p-1.5 font-bold text-amber-700">2등급 (중)</td><td className="p-1.5">5 ~ 6점</td><td className="p-1.5">중요 자산, DoA(22) 초과 시 전건 위험조치</td></tr>
-                    <tr className="border-t border-blue-200"><td className="p-1.5 font-bold text-slate-700">3등급 (하)</td><td className="p-1.5">3 ~ 4점</td><td className="p-1.5">일반 자산, 위험 수용 검토 가능</td></tr>
+                    <tr className="border-t border-blue-200"><td className="p-1.5 font-bold text-red-700">1등급 (상)</td><td className="p-1.5 text-slate-800">7 ~ 9점</td><td className="p-1.5 text-slate-800">최우선 보안관리 대상, 전건 위험조치</td></tr>
+                    <tr className="border-t border-blue-200"><td className="p-1.5 font-bold text-amber-700">2등급 (중)</td><td className="p-1.5 text-slate-800">5 ~ 6점</td><td className="p-1.5 text-slate-800">중요 자산, DoA(22) 초과 시 전건 위험조치</td></tr>
+                    <tr className="border-t border-blue-200"><td className="p-1.5 font-bold text-slate-700">3등급 (하)</td><td className="p-1.5 text-slate-800">3 ~ 4점</td><td className="p-1.5 text-slate-800">일반 자산, 위험 수용 검토 가능</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -1058,9 +1058,9 @@ export default function RiskAssessmentPage() {
                 <table className="w-full text-[10px] border-collapse">
                   <thead><tr className="bg-amber-100 text-amber-900"><th className="p-1.5 text-left">평가</th><th className="p-1.5">가치</th><th className="p-1.5 text-left">평가 기준</th></tr></thead>
                   <tbody>
-                    <tr className="border-t border-amber-200"><td className="p-1.5 font-bold text-red-700">상 (H)</td><td className="p-1.5 text-center">3</td><td className="p-1.5">취약성을 이용해 위협이 실현될 가능성이 <strong>큰</strong> 위험 — 1주 1회 이상 발생 가능 또는 1주 1회 이하이나 법규위반(벌금·과태료) 수반</td></tr>
-                    <tr className="border-t border-amber-200"><td className="p-1.5 font-bold text-amber-700">중 (M)</td><td className="p-1.5 text-center">2</td><td className="p-1.5">위협 실현 가능성이 <strong>있는</strong> 위험 — 1개월 1회 이상 발생 가능 또는 1개월 1회 이하이나 주요 업무에 높은 영향</td></tr>
-                    <tr className="border-t border-amber-200"><td className="p-1.5 font-bold text-slate-700">하 (L)</td><td className="p-1.5 text-center">1</td><td className="p-1.5">위협 실현 가능성이 <strong>거의 없는</strong> 위험 — 발생 가능성 희박, 1년 1회 이하, 주요업무 미미한 영향</td></tr>
+                    <tr className="border-t border-amber-200"><td className="p-1.5 font-bold text-red-700">상 (H)</td><td className="p-1.5 text-center text-slate-800">3</td><td className="p-1.5 text-slate-800">취약성을 이용해 위협이 실현될 가능성이 <strong>큰</strong> 위험 — 1주 1회 이상 발생 가능 또는 1주 1회 이하이나 법규위반(벌금·과태료) 수반</td></tr>
+                    <tr className="border-t border-amber-200"><td className="p-1.5 font-bold text-amber-700">중 (M)</td><td className="p-1.5 text-center text-slate-800">2</td><td className="p-1.5 text-slate-800">위협 실현 가능성이 <strong>있는</strong> 위험 — 1개월 1회 이상 발생 가능 또는 1개월 1회 이하이나 주요 업무에 높은 영향</td></tr>
+                    <tr className="border-t border-amber-200"><td className="p-1.5 font-bold text-slate-700">하 (L)</td><td className="p-1.5 text-center text-slate-800">1</td><td className="p-1.5 text-slate-800">위협 실현 가능성이 <strong>거의 없는</strong> 위험 — 발생 가능성 희박, 1년 1회 이하, 주요업무 미미한 영향</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -1087,9 +1087,9 @@ export default function RiskAssessmentPage() {
                 <table className="w-full text-[10px] border-collapse">
                   <thead><tr className="bg-emerald-100 text-emerald-900"><th className="p-1.5 text-left">평가결과</th><th className="p-1.5 text-left">통제항목별 이행현황</th><th className="p-1.5">부여 점수</th></tr></thead>
                   <tbody>
-                    <tr className="border-t border-emerald-200"><td className="p-1.5 font-bold text-emerald-700">Y (적용)</td><td className="p-1.5">잠재위험을 잘 방지할 수 있을 수준으로 현재 보호대책이 잘 적용되어 있음</td><td className="p-1.5 text-center font-bold">1.0</td></tr>
-                    <tr className="border-t border-emerald-200"><td className="p-1.5 font-bold text-amber-700">P (부분)</td><td className="p-1.5">잠재위험을 일부 방지할 수 있을 수준으로 보호대책이 부분적으로 적용됨 (이행 수준에 따라 0.2~0.9)</td><td className="p-1.5 text-center font-bold">0.2 ~ 0.9</td></tr>
-                    <tr className="border-t border-emerald-200"><td className="p-1.5 font-bold text-red-700">N (미적용)</td><td className="p-1.5">잠재위험을 방지하기 위한 보호대책이 적용되지 않음</td><td className="p-1.5 text-center font-bold">0.0</td></tr>
+                    <tr className="border-t border-emerald-200"><td className="p-1.5 font-bold text-emerald-700">Y (적용)</td><td className="p-1.5 text-slate-800">잠재위험을 잘 방지할 수 있을 수준으로 현재 보호대책이 잘 적용되어 있음</td><td className="p-1.5 text-center font-bold text-slate-800">1.0</td></tr>
+                    <tr className="border-t border-emerald-200"><td className="p-1.5 font-bold text-amber-700">P (부분)</td><td className="p-1.5 text-slate-800">잠재위험을 일부 방지할 수 있을 수준으로 보호대책이 부분적으로 적용됨 (이행 수준에 따라 0.2~0.9)</td><td className="p-1.5 text-center font-bold text-slate-800">0.2 ~ 0.9</td></tr>
+                    <tr className="border-t border-emerald-200"><td className="p-1.5 font-bold text-red-700">N (미적용)</td><td className="p-1.5 text-slate-800">잠재위험을 방지하기 위한 보호대책이 적용되지 않음</td><td className="p-1.5 text-center font-bold text-slate-800">0.0</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -1132,9 +1132,9 @@ export default function RiskAssessmentPage() {
                   <table className="w-full text-[10px] border-collapse">
                     <thead><tr className="bg-red-100 text-red-900"><th className="p-1 text-left">자산유형</th><th className="p-1 text-left">고려요소</th><th className="p-1">예상 DoA</th></tr></thead>
                     <tbody>
-                      <tr className="border-t border-red-200"><td className="p-1">공통자산</td><td className="p-1">조치 이행이 법적 요구사항 (벌금·과태료)</td><td className="p-1 text-center font-bold">26</td></tr>
-                      <tr className="border-t border-red-200"><td className="p-1">공통자산</td><td className="p-1">관리과정 통제영역, 기존 보호대책 ≥0.8</td><td className="p-1 text-center font-bold">26</td></tr>
-                      <tr className="border-t border-red-200"><td className="p-1">정보자산</td><td className="p-1">자산등급 2등급 이상 (자산평가 합계 5점+)</td><td className="p-1 text-center font-bold">22</td></tr>
+                      <tr className="border-t border-red-200"><td className="p-1 text-slate-800">공통자산</td><td className="p-1 text-slate-800">조치 이행이 법적 요구사항 (벌금·과태료)</td><td className="p-1 text-center font-bold text-slate-800">26</td></tr>
+                      <tr className="border-t border-red-200"><td className="p-1 text-slate-800">공통자산</td><td className="p-1 text-slate-800">관리과정 통제영역, 기존 보호대책 ≥0.8</td><td className="p-1 text-center font-bold text-slate-800">26</td></tr>
+                      <tr className="border-t border-red-200"><td className="p-1 text-slate-800">정보자산</td><td className="p-1 text-slate-800">자산등급 2등급 이상 (자산평가 합계 5점+)</td><td className="p-1 text-center font-bold text-slate-800">22</td></tr>
                     </tbody>
                   </table>
                   <p className="text-[10px] text-slate-600 mt-1.5">※ 사용자 입력 DoA: <strong className="text-red-700">{globalData.doa}점</strong>{globalData.doaBasis ? ` · 근거: ${globalData.doaBasis}` : ''}</p>
@@ -1146,10 +1146,10 @@ export default function RiskAssessmentPage() {
                   <table className="w-full text-[10px] border-collapse">
                     <thead><tr className="bg-purple-100 text-purple-900"><th className="p-1 text-left">구분</th><th className="p-1 text-left">처리 방안</th></tr></thead>
                     <tbody>
-                      <tr className="border-t border-purple-200"><td className="p-1 font-bold text-emerald-700">위험 수용</td><td className="p-1">비용효율 불리하거나 위험이 작아 별도 활동 없음 (예: 백업센터 구축 전 자연재해 수용)</td></tr>
-                      <tr className="border-t border-purple-200"><td className="p-1 font-bold text-amber-700">위험 감소</td><td className="p-1">보호대책을 적용하여 취약성 제거 → 위험도 감소 (예: 서버 보안설정 적용)</td></tr>
-                      <tr className="border-t border-purple-200"><td className="p-1 font-bold text-blue-700">위험 회피</td><td className="p-1">위험 근본 원인 제거 (예: 서비스 폐지, 서버 폐기)</td></tr>
-                      <tr className="border-t border-purple-200"><td className="p-1 font-bold text-purple-700">위험 전이</td><td className="p-1">간접 대응 (예: 보험 가입)</td></tr>
+                    <tr className="border-t border-purple-200"><td className="p-1 font-bold text-emerald-700">위험 수용</td><td className="p-1 text-slate-800">비용효율 불리하거나 위험이 작아 별도 활동 없음 (예: 백업센터 구축 전 자연재해 수용)</td></tr>
+                    <tr className="border-t border-purple-200"><td className="p-1 font-bold text-amber-700">위험 감소</td><td className="p-1 text-slate-800">보호대책을 적용하여 취약성 제거 → 위험도 감소 (예: 서버 보안설정 적용)</td></tr>
+                    <tr className="border-t border-purple-200"><td className="p-1 font-bold text-blue-700">위험 회피</td><td className="p-1 text-slate-800">위험 근본 원인 제거 (예: 서비스 폐지, 서버 폐기)</td></tr>
+                    <tr className="border-t border-purple-200"><td className="p-1 font-bold text-purple-700">위험 전이</td><td className="p-1 text-slate-800">간접 대응 (예: 보험 가입)</td></tr>
                     </tbody>
                   </table>
                 </div>

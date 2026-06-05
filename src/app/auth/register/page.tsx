@@ -43,6 +43,7 @@ function PasswordStrengthBar({ password }: { password: string }) {
 export default function Register() {
   const router = useRouter();
   const [name, setName] = useState('');
+  const [companyName, setCompanyName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [agreeTerms, setAgreeTerms] = useState(false);
@@ -51,6 +52,10 @@ export default function Register() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!name.trim() && !companyName.trim()) {
+      setError('이름 또는 회사명을 입력해주세요.');
+      return;
+    }
     if (!agreeTerms) {
       setError('이용약관 및 개인정보처리방침에 동의해주세요.');
       return;
@@ -62,7 +67,7 @@ export default function Register() {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ name, companyName, email, password }),
       });
 
       if (res.ok) {
@@ -147,12 +152,18 @@ export default function Register() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input
-              label="이름 또는 회사명"
+              label="이름"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="홍길동 / (주)보안회사"
-              required
+              placeholder="홍길동"
+            />
+            <Input
+              label="회사명"
+              type="text"
+              value={companyName}
+              onChange={(e) => setCompanyName(e.target.value)}
+              placeholder="(주)보안회사"
             />
             <Input
               label="업무용 이메일"
@@ -243,12 +254,18 @@ export default function Register() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <Input
-                label="이름 또는 회사명"
+                label="이름"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="홍길동 / (주)보안회사"
-                required
+                placeholder="홍길동"
+              />
+              <Input
+                label="회사명"
+                type="text"
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+                placeholder="(주)보안회사"
               />
               <Input
                 label="업무용 이메일"

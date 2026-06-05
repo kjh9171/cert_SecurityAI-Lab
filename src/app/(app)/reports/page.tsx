@@ -382,6 +382,16 @@ export default function ReportsPage() {
   }, [data.targets]);
 
   // ── 가장 최근 저장된 보고서 자동 불러오기 ───────────────────
+  // Text-only fields safe to merge from saved drafts.
+  // Data-derived fields (targets, checkItems, remediations, diskUsage, netInterfaces, stats)
+  // are ALWAYS reloaded from /api/assets and /api/scan to prevent stale phantom entries
+  // (e.g., assets that no longer exist in DB).
+  const TEXT_ONLY_KEYS: (keyof ReportState)[] = [
+    'title', 'startDate', 'endDate',
+    'officer', 'manager', 'director',
+    'purpose', 'methodDescription', 'summaryText', 'opinion',
+    'company', 'department', 'issueDate', 'classification',
+  ];
   const loadLatestSavedReport = async () => {
     try {
       const res = await fetch('/api/reports?type=security_audit&limit=1');
@@ -392,8 +402,17 @@ export default function ReportsPage() {
           const detailRes = await fetch(`/api/reports?id=${latest.id}&includeDetails=true`);
           if (detailRes.ok) {
             const detail = await detailRes.json();
-            if (detail.report?.parsedContent) {
-              setData(prev => ({ ...prev, ...detail.report.parsedContent }));
+            const saved = detail.report?.parsedContent;
+            if (saved && typeof saved === 'object') {
+              const textOnly: Partial<ReportState> = {};
+              for (const key of TEXT_ONLY_KEYS) {
+                if (saved[key] !== undefined && saved[key] !== null) {
+                  (textOnly as any)[key] = saved[key];
+                }
+              }
+              if (Object.keys(textOnly).length > 0) {
+                setData(prev => ({ ...prev, ...textOnly }));
+              }
             }
           }
         }
@@ -531,23 +550,26 @@ export default function ReportsPage() {
   // Remove target from local state (and from server if it has an id)
   const removeTarget = async (index: number) => {
     const target = data.targets[index];
+    let deleteWarning: string | null = null;
     if (target.id) {
       if (!confirm(`서버 "${target.name}"를 삭제하시겠습니까?`)) return;
       try {
         const res = await fetch(`/api/assets?id=${target.id}`, { method: 'DELETE' });
         if (!res.ok) {
-          const err = await res.json();
-          throw new Error(err.message || '삭제 실패');
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || err.error || '삭제 실패');
         }
       } catch (e) {
-        alert('삭제 실패: ' + (e instanceof Error ? e.message : '알 수 없는 오류'));
-        return;
+        // Stale IDs (e.g., from deleted assets) cause the API to 500.
+        // Fall through to local removal so the user isn't stuck.
+        deleteWarning = '서버 삭제 실패 (DB에 없는 자산일 수 있음): ' + (e instanceof Error ? e.message : '알 수 없는 오류');
       }
     }
     setData(prev => ({
       ...prev,
       targets: prev.targets.filter((_, i) => i !== index),
     }));
+    if (deleteWarning) alert(deleteWarning);
   };
 
   const updateCheckItem = (index: number, field: keyof CheckItem, value: string | number) => {

@@ -1,0 +1,59 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - img [ref=e8]
+        - generic [ref=e10]:
+          - text: CERT SecuAudit
+          - superscript [ref=e11]: "2.0"
+      - generic [ref=e12]:
+        - generic [ref=e13]:
+          - img [ref=e14]
+          - text: KISA 기반 취약점 분석
+        - generic [ref=e16]:
+          - img [ref=e17]
+          - text: ISMS-P 80개 항목 자동 매핑
+        - generic [ref=e19]:
+          - img [ref=e20]
+          - text: AI 기반 즉시 보고서
+    - generic [ref=e23]:
+      - link "CERT SecuAudit" [ref=e24] [cursor=pointer]:
+        - /url: /
+        - img [ref=e26]
+        - generic [ref=e28]: CERT SecuAudit
+      - heading "무료 회원가입" [level=2] [ref=e29]
+      - paragraph [ref=e30]: 지금 가입하고 보안을 무료로 점검하세요.
+      - generic [ref=e31]:
+        - generic [ref=e32]:
+          - generic [ref=e33]: 이름
+          - textbox "홍길동" [ref=e34]: 김유신
+        - generic [ref=e35]:
+          - generic [ref=e36]: 회사명
+          - textbox "(주)보안회사" [ref=e37]: (주)테스트컴퍼니
+        - generic [ref=e38]:
+          - generic [ref=e39]: 업무용 이메일
+          - textbox "example@company.com" [ref=e40]: ui-test-1780640259@test.com
+        - generic [ref=e41]:
+          - generic [ref=e42]:
+            - generic [ref=e43]: 비밀번호
+            - textbox "8자 이상 입력" [ref=e44]: Test1234!
+          - paragraph [ref=e62]: 강함
+        - paragraph [ref=e46]:
+          - generic [ref=e47]: ✓ 자산 1개 무료 등록
+          - generic [ref=e48]: ✓ AI 보안 진단 1회 무료
+          - generic [ref=e49]: ✓ 신용카드 불필요
+        - generic [ref=e50] [cursor=pointer]:
+          - checkbox "이용약관 및 개인정보처리방침에 동의합니다. 이용약관 및 개인정보처리방침" [checked] [active] [ref=e51]
+          - generic [ref=e52]:
+            - text: 이용약관 및 개인정보처리방침에 동의합니다.
+            - link "이용약관" [ref=e53]:
+              - /url: /terms
+            - text: 및
+            - link "개인정보처리방침" [ref=e54]:
+              - /url: /privacy
+        - button "회원가입 완료" [ref=e55] [cursor=pointer]
+      - paragraph [ref=e56]:
+        - text: 이미 계정이 있으신가요?
+        - link "로그인" [ref=e57] [cursor=pointer]:
+          - /url: /auth/login
+  - alert [ref=e58]
