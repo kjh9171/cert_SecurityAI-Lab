@@ -16,7 +16,14 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { generateScriptForAssetType, getAllScriptMeta, getSupportedDistros, LinuxDistro } from '@/lib/services/script-generator';
+import {
+  generateScriptForAssetType,
+  getAllScriptMeta,
+  getSupportedDistros,
+  LinuxDistro,
+  getKisaScript,
+  listKisaScripts,
+} from '@/lib/services/script-generator';
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -30,6 +37,8 @@ export async function GET(req: Request) {
   const allMeta = searchParams.get('all') === 'true';
   const distro = searchParams.get('distro') as LinuxDistro | null;
   const listDistros = searchParams.get('listDistros') === 'true';
+  const kisa = searchParams.get('kisa') === 'true';
+  const kisaDomain = searchParams.get('domain');
 
   // 지원 배포판 목록 조회
   if (listDistros) {
@@ -40,6 +49,35 @@ export async function GET(req: Request) {
   if (allMeta) {
     const allScripts = await getAllScriptMeta();
     return NextResponse.json(allScripts);
+  }
+
+  // KISA 정적 스크립트 서빙 (디스크의 scripts/kisa-*.*)
+  if (kisa) {
+    if (!kisaDomain) {
+      return NextResponse.json({ kisaScripts: listKisaScripts() });
+    }
+    const script = getKisaScript(kisaDomain);
+    if (!script) {
+      return NextResponse.json(
+        { message: `KISA domain '${kisaDomain}' not found or script not on disk.` },
+        { status: 404 },
+      );
+    }
+    if (metaOnly) {
+      const { content: _content, ...meta } = script;
+      void _content;
+      return NextResponse.json(meta);
+    }
+    return new NextResponse(script.content, {
+      headers: {
+        'Content-Type': script.contentType,
+        'Content-Disposition': `attachment; filename="${script.fileName}"`,
+        'X-Script-Domain': script.domain,
+        'X-Script-Checksum-Sha256': script.checksumSha256,
+        'X-Script-File-Size': String(script.fileSize),
+        'X-Script-Label': encodeURIComponent(script.label),
+      },
+    });
   }
 
   // DB 기반 스크립트 동적 생성

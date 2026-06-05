@@ -15,6 +15,8 @@
 
 import prisma from '@/lib/prisma';
 import { createHash } from 'crypto';
+import { existsSync, readFileSync } from 'fs';
+import { join } from 'path';
 
 // ============================================================
 // 타입 정의
@@ -536,4 +538,113 @@ export function getSupportedDistros(): Array<{ id: LinuxDistro; name: string; de
     { id: 'rhel', name: 'RHEL', description: 'Red Hat Enterprise Linux 7/8/9' },
     { id: 'generic', name: '범용 Linux', description: '호환 가능한 범용 Bash 스크립트' },
   ];
+}
+
+// ============================================================
+// KISA 정적 스크립트 (KISA-CIIP-2026 기반)
+// DB 기반 동적 생성과는 별개로, 디스크의 scripts/kisa-*.* 정적 파일을 서빙
+// ============================================================
+
+/**
+ * KISA 진단 스크립트 도메인 정의 (총 7개 자산 유형)
+ *
+ * 정적 파일은 프로젝트 루트의 scripts/ 디렉터리에 위치:
+ *   - server-linux: kisa-server-linux.sh
+ *   - server-windows: kisa-server-windows.ps1
+ *   - network: kisa-network.sh
+ *   - database: kisa-database.sh
+ *   - cloud: kisa-cloud.sh
+ *   - web: kisa-web.sh
+ *   - pc: kisa-pc.sh
+ */
+export const KISA_DOMAINS: ReadonlyArray<{
+  id: 'server-linux' | 'server-windows' | 'network' | 'database' | 'cloud' | 'web' | 'pc';
+  fileName: string;
+  contentType: 'text/x-sh' | 'text/x-powershell';
+  label: string;
+}> = [
+  { id: 'server-linux',   fileName: 'kisa-server-linux.sh',   contentType: 'text/x-sh',          label: 'KISA Linux 서버 (Ubuntu/CentOS/Rocky/Amazon)' },
+  { id: 'server-windows', fileName: 'kisa-server-windows.ps1', contentType: 'text/x-powershell', label: 'KISA Windows Server (2019/2022)' },
+  { id: 'network',        fileName: 'kisa-network.sh',         contentType: 'text/x-sh',          label: 'KISA 네트워크 장비 (Cisco/Linux router)' },
+  { id: 'database',       fileName: 'kisa-database.sh',        contentType: 'text/x-sh',          label: 'KISA DBMS (MySQL/PostgreSQL/Oracle/MSSQL)' },
+  { id: 'cloud',          fileName: 'kisa-cloud.sh',           contentType: 'text/x-sh',          label: 'KISA 클라우드 (AWS/Azure/GCP)' },
+  { id: 'web',            fileName: 'kisa-web.sh',             contentType: 'text/x-sh',          label: 'KISA 웹 서버 (Apache/Nginx/IIS)' },
+  { id: 'pc',             fileName: 'kisa-pc.sh',              contentType: 'text/x-sh',          label: 'KISA PC (Windows/macOS)' },
+];
+
+export interface KisaScriptResult {
+  domain: string;
+  fileName: string;
+  contentType: 'text/x-sh' | 'text/x-powershell';
+  content: string;
+  contentSize: number;
+  fileSize: number;          // 디스크 상의 byte 크기 (UTF-8)
+  checksumSha256: string;
+  label: string;
+}
+
+const KISA_SCRIPTS_DIR = join(process.cwd(), 'scripts');
+
+/**
+ * 주어진 KISA 도메인 ID에 해당하는 정적 스크립트 파일을 읽어 반환.
+ * - 파일이 없거나 domain id가 KISA_DOMAINS에 없으면 null 반환
+ * - disk read 실패(권한 등)도 null 반환
+ */
+export function getKisaScript(
+  domainId: typeof KISA_DOMAINS[number]['id'] | string,
+): KisaScriptResult | null {
+  const entry = KISA_DOMAINS.find(d => d.id === domainId);
+  if (!entry) return null;
+
+  const filePath = join(KISA_SCRIPTS_DIR, entry.fileName);
+  if (!existsSync(filePath)) return null;
+
+  let content: string;
+  try {
+    content = readFileSync(filePath, 'utf-8');
+  } catch (err) {
+    console.error(`[ScriptGenerator] Failed to read KISA script ${filePath}:`, err);
+    return null;
+  }
+
+  const checksumSha256 = createHash('sha256').update(content, 'utf-8').digest('hex');
+  const fileSize = Buffer.byteLength(content, 'utf-8');
+
+  return {
+    domain: entry.id,
+    fileName: entry.fileName,
+    contentType: entry.contentType,
+    content,
+    contentSize: content.length,
+    fileSize,
+    checksumSha256,
+    label: entry.label,
+  };
+}
+
+export interface KisaScriptMeta {
+  domain: string;
+  fileName: string;
+  contentType: 'text/x-sh' | 'text/x-powershell';
+  contentSize: number;
+  fileSize: number;
+  checksumSha256: string;
+  label: string;
+}
+
+/**
+ * 디스크에 실제로 존재하는 KISA 정적 스크립트의 메타데이터 배열 반환.
+ * 파일이 아직 작성되지 않은 도메인은 자동으로 제외됨.
+ */
+export function listKisaScripts(): KisaScriptMeta[] {
+  const out: KisaScriptMeta[] = [];
+  for (const entry of KISA_DOMAINS) {
+    const script = getKisaScript(entry.id);
+    if (script) {
+      const { content: _content, ...meta } = script;
+      void _content;
+      out.push(meta);
+    }
+  }
+  return out;
 }

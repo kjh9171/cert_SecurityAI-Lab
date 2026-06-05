@@ -10,6 +10,7 @@ import { sendTelegramAlert } from '@/lib/telegram';
 import { notifyDiagnosticComplete } from '@/lib/notifications';
 import { extractOSInfo, searchRelatedCVEs, saveCVEFindings, generateCVEFindingSummary } from '@/lib/cve-analyzer';
 import { generateUnifiedReport } from '@/lib/services/report-generator';
+import { extractKisaFindingRowsFromJson } from '@/lib/services/kisa-parser';
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ['application/json', 'text/plain', 'application/octet-stream'];
@@ -103,6 +104,41 @@ export async function POST(req: Request) {
         findings: JSON.stringify(analysis.findings),
       },
     });
+
+    try {
+      const { codes: kisaControlCodes, rows: kisaFindingRows } =
+        extractKisaFindingRowsFromJson(fileContent);
+      if (kisaControlCodes.length > 0) {
+        const kisaControls = await prisma.kisaControl.findMany({
+          where: { code: { in: kisaControlCodes } },
+          select: { id: true, code: true },
+        });
+        const codeToId = new Map(kisaControls.map((kc) => [kc.code, kc.id]));
+        const findingRows = kisaFindingRows
+          .filter((f) => codeToId.has(f.controlCode))
+          .map((f) => ({
+            scanUploadId: scanUpload.id,
+            controlCode: f.controlCode,
+            controlName: f.controlName,
+            category: f.category,
+            severity: f.severity,
+            title: f.title,
+            description: f.description,
+            recommendation: f.recommendation,
+            evidence: f.evidence,
+            status: f.status,
+            scriptName: f.scriptName,
+            kisaControlId: codeToId.get(f.controlCode) || null,
+          }));
+        if (findingRows.length > 0) {
+          await prisma.finding.createMany({ data: findingRows });
+        }
+      }
+    } catch (parseErr) {
+      if (!(parseErr instanceof SyntaxError)) {
+        console.warn('[scan/upload] KISA 파싱 실패 (무시):', parseErr);
+      }
+    }
 
     await saveCVEFindings(session.user.id, scanUpload.id, relatedCVEs, osInfo);
 
