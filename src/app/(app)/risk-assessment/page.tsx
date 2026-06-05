@@ -24,6 +24,8 @@ interface AssetItem {
   a: number;
 }
 
+type RiskResponse = '미판정' | '수용' | '감소' | '회피' | '전이';
+
 interface RiskItem {
   id: string;
   assetId: string;
@@ -31,6 +33,8 @@ interface RiskItem {
   t: number; // threat level
   control: number; // control level (1, 0.8, 0.5, 0.2, 0)
   action: string;
+  response?: RiskResponse;
+  rationale?: string;
 }
 
 interface GlobalData {
@@ -39,6 +43,7 @@ interface GlobalData {
   manager: string;
   director: string;
   doa: number;
+  doaBasis?: string;
 }
 
 interface Section1Data {
@@ -103,12 +108,20 @@ const DEFAULT_ASSETS: AssetItem[] = [
 ];
 
 const DEFAULT_RISKS: RiskItem[] = [
-  { id: 'RSK01', assetId: 'AST01', scenario: '외부 DDoS 공격 발생으로 인한 백엔드 API 서비스 일시 마비 및 비정상 요청 유입', t: 3, control: 0.8, action: '안티 DDoS 및 CDN 서비스 우회 경로 고도화' },
-  { id: 'RSK02', assetId: 'AST02', scenario: '랜섬웨어 감염 및 비인가 SQL Injection 인젝션에 의한 고객 거래 원장 변조 위협', t: 3, control: 1.0, action: 'DB 접근 제어 규제 강화 및 주기적 감사 기록 보관' },
-  { id: 'RSK03', assetId: 'AST03', scenario: '개발 환경 내 유해 소스코드 주입 및 비인가 접근에 의한 중요 소스 노출 및 유출', t: 2, control: 0.5, action: '개발 서버 통합 인증 모듈(IAM) 탑재 및 이중 인증(MFA) 도입' },
-  { id: 'RSK04', assetId: 'AST04', scenario: '임직원 사내 업무망 메일 침투 피싱 사이트 유도를 통한 관리 계정 탈취 위협', t: 2, control: 0.2, action: 'PC 가상 영역 백신 검사 고도화 및 정기 모의 훈련' },
-  { id: 'RSK05', assetId: 'AST05', scenario: '정보보호 시스템 관리 정책 미흡으로 백도어 공격 유입에 의한 전체 세션 장악', t: 2, control: 1.0, action: 'CISO 인가자 이외 방화벽 Rule 변경 불허 정책' },
-  { id: 'RSK06', assetId: 'AST06', scenario: '가상자산 월렛 키를 물리 보관하지 않고 개인 계정에 노출 보관하여 키 탈취 위협', t: 3, control: 0.0, action: '하드웨어 콜드 월렛 소산 보관 도입 시급' },
+  { id: 'RSK01', assetId: 'AST01', scenario: '외부 DDoS 공격 발생으로 인한 백엔드 API 서비스 일시 마비 및 비정상 요청 유입', t: 3, control: 0.8, action: '안티 DDoS 및 CDN 서비스 우회 경로 고도화', response: '미판정' },
+  { id: 'RSK02', assetId: 'AST02', scenario: '랜섬웨어 감염 및 비인가 SQL Injection 인젝션에 의한 고객 거래 원장 변조 위협', t: 3, control: 1.0, action: 'DB 접근 제어 규제 강화 및 주기적 감사 기록 보관', response: '미판정' },
+  { id: 'RSK03', assetId: 'AST03', scenario: '개발 환경 내 유해 소스코드 주입 및 비인가 접근에 의한 중요 소스 노출 및 유출', t: 2, control: 0.5, action: '개발 서버 통합 인증 모듈(IAM) 탑재 및 이중 인증(MFA) 도입', response: '미판정' },
+  { id: 'RSK04', assetId: 'AST04', scenario: '임직원 사내 업무망 메일 침투 피싱 사이트 유도를 통한 관리 계정 탈취 위협', t: 2, control: 0.2, action: 'PC 가상 영역 백신 검사 고도화 및 정기 모의 훈련', response: '미판정' },
+  { id: 'RSK05', assetId: 'AST05', scenario: '정보보호 시스템 관리 정책 미흡으로 백도어 공격 유입에 의한 전체 세션 장악', t: 2, control: 1.0, action: 'CISO 인가자 이외 방화벽 Rule 변경 불허 정책', response: '미판정' },
+  { id: 'RSK06', assetId: 'AST06', scenario: '가상자산 월렛 키를 물리 보관하지 않고 개인 계정에 노출 보관하여 키 탈취 위협', t: 3, control: 0.0, action: '하드웨어 콜드 월렛 소산 보관 도입 시급', response: '미판정' },
+];
+
+const RISK_RESPONSE_OPTIONS: { value: RiskResponse; label: string; color: string; desc: string }[] = [
+  { value: '미판정', label: '미판정', color: 'slate', desc: '판정 미완료' },
+  { value: '수용', label: '위험수용', color: 'emerald', desc: '비용 대비 위험이 작아 현재 수준 유지' },
+  { value: '감소', label: '위험감소', color: 'amber', desc: '보호대책을 적용하여 위험도를 감소시킴' },
+  { value: '회피', label: '위험회피', color: 'blue', desc: '위험이 발생하는 근본 원인을 제거' },
+  { value: '전이', label: '위험전이', color: 'purple', desc: '보험 가입 등 간접 대응으로 전가' },
 ];
 
 const LS_KEYS = {
@@ -136,6 +149,7 @@ export default function RiskAssessmentPage() {
     manager: '',
     director: '',
     doa: 22,
+    doaBasis: '',
   });
   const [sec1, setSec1] = useState<Section1Data>({
     purpose: '회사의 정보보호관리체계 범위 내 정보자산을 대상으로 발생 가능한 잠재 위험을 식별 및 측정하고, 측정된 위험의 허용 여부를 판단할 수 있는 근거를 마련하기 위함이다.',
@@ -158,13 +172,17 @@ export default function RiskAssessmentPage() {
       try { setAssetList(JSON.parse(savedAssets)); } catch { /* fall through */ }
     }
     if (savedRisks) {
-      try { setRiskList(JSON.parse(savedRisks)); } catch { /* fall through */ }
+      try {
+        const parsed = JSON.parse(savedRisks) as RiskItem[];
+        setRiskList(parsed.map(r => ({ ...r, response: r.response || '미판정' })));
+      } catch { setRiskList(DEFAULT_RISKS); }
     } else {
       setRiskList(DEFAULT_RISKS);
     }
     loadUserProfile();
     loadLatestRiskReport();
     loadGapData();
+    loadScanResults();
   }, []);
 
   // ── 자동 저장 (debounced 1.2s) ──────────────────────────────
@@ -210,7 +228,7 @@ export default function RiskAssessmentPage() {
               if (content.globalData) setGlobalData(content.globalData);
               if (content.sec1) setSec1(content.sec1);
               if (content.assetList) setAssetList(content.assetList);
-              if (content.riskList) setRiskList(content.riskList);
+              if (content.riskList) setRiskList(content.riskList.map((r: RiskItem) => ({ ...r, response: r.response || '미판정' })));
             }
           }
         }
@@ -233,6 +251,49 @@ export default function RiskAssessmentPage() {
             nonCompliant: gapData.summary.nonCompliant || 0,
           });
         }
+      }
+    } catch { /* ignore */ }
+  };
+
+  // ── 진단 결과 자동 불러오기 (Critical/High 취약점 → 위험 시나리오) ──
+  const loadScanResults = async () => {
+    try {
+      const res = await fetch('/api/scan?limit=10');
+      if (!res.ok) return;
+      const data = await res.json();
+      const scans: Array<{ id?: string; target?: string; vulnerabilities?: Array<{ severity?: string; title?: string; cveId?: string }>; score?: number }> = data.scans || data || [];
+      const newRisks: RiskItem[] = [];
+      let counter = 0;
+      for (const scan of scans) {
+        const vulns = scan.vulnerabilities || [];
+        for (const v of vulns) {
+          const sev = (v.severity || '').toUpperCase();
+          if (sev !== 'CRITICAL' && sev !== 'HIGH') continue;
+          counter += 1;
+          const t = sev === 'CRITICAL' ? 3 : 2;
+          const control = sev === 'CRITICAL' ? 0 : 0.2;
+          newRisks.push({
+            id: `RSK_SCAN_${String(counter).padStart(2, '0')}`,
+            assetId: assetList[0]?.id || 'AST01',
+            scenario: `[진단결과] ${scan.target || '서버'} — ${v.title || v.cveId || '취약점'} (심각도: ${sev})`,
+            t, control,
+            action: `${v.cveId || '해당 취약점'} 패치 적용 및 보안 설정 강화`,
+            response: '미판정',
+            rationale: `진단(${scan.id || 'scan'})에서 자동 추출`,
+          });
+          if (newRisks.length >= 20) break;
+        }
+        if (newRisks.length >= 20) break;
+      }
+      if (newRisks.length > 0) {
+        setRiskList(prev => {
+          const existingIds = new Set(prev.map(r => r.id));
+          const merged = [...prev];
+          for (const nr of newRisks) {
+            if (!existingIds.has(nr.id)) merged.push(nr);
+          }
+          return merged;
+        });
       }
     } catch { /* ignore */ }
   };
@@ -350,7 +411,7 @@ export default function RiskAssessmentPage() {
   const addRiskRow = () => {
     if (assetList.length === 0) return alert('먼저 최소 1개 이상의 정보자산을 등록하셔야 합니다.');
     const newId = `RSK${String(riskList.length + 1).padStart(2, '0')}`;
-    setRiskList(prev => [...prev, { id: newId, assetId: assetList[0].id, scenario: '신규 위협 시나리오 내용을 입력해 주세요.', t: 2, control: 0.5, action: '대응 조치 방안 마련' }]);
+    setRiskList(prev => [...prev, { id: newId, assetId: assetList[0].id, scenario: '신규 위협 시나리오 내용을 입력해 주세요.', t: 2, control: 0.5, action: '대응 조치 방안 마련', response: '미판정' }]);
   };
   const removeRiskRow = (id: string) => {
     if (riskList.length <= 1) return alert('최소 한 개 이상의 위험 분석 시나리오 항목이 존재해야 합니다.');
@@ -412,7 +473,7 @@ export default function RiskAssessmentPage() {
       localStorage.removeItem(LS_KEYS.global);
       localStorage.removeItem(LS_KEYS.assets);
       localStorage.removeItem(LS_KEYS.risks);
-      setGlobalData({ company: '', date: currentDate, manager: session?.user?.name || '', director: '', doa: 22 });
+      setGlobalData({ company: '', date: currentDate, manager: session?.user?.name || '', director: '', doa: 22, doaBasis: '' });
       setSec1({ purpose: '위험평가 목적', purposeDetail: '', assetClassification: [...DEFAULT_ASSET_CLASSIFICATION], steps: [...DEFAULT_STEPS] });
       setAssetList(DEFAULT_ASSETS);
       setRiskList(DEFAULT_RISKS);
@@ -497,14 +558,39 @@ export default function RiskAssessmentPage() {
               글로벌 평가 변수
             </h3>
             <div className="mb-4">
-              <div className="flex justify-between items-center mb-1">
+              <div className="flex justify-between items-center mb-1.5">
                 <label className="text-xs font-medium text-slate-300">위험허용 한계치 (DoA)</label>
-                <span className="text-xs font-bold bg-emerald-900/50 text-emerald-400 px-2 py-0.5 rounded">≤ {globalData.doa}</span>
+                <span className="text-xs font-bold bg-emerald-900/50 text-emerald-400 px-2 py-0.5 rounded">≤ {globalData.doa} 점</span>
               </div>
-              <input type="range" min={15} max={30} step={1} value={globalData.doa}
-                onChange={e => setGlobalData(prev => ({ ...prev, doa: Number(e.target.value) }))}
-                className="w-full h-1.5 bg-slate-600 rounded-lg appearance-none cursor-pointer accent-emerald-500" />
-              <p className="text-[10px] text-slate-400 mt-1">DoA 초과 위험도는 위험 조치 대상입니다.</p>
+              <div className="flex items-center gap-1.5 mb-1">
+                <button type="button" onClick={() => setGlobalData(prev => ({ ...prev, doa: Math.max(15, prev.doa - 1) }))} className="bg-slate-700 hover:bg-slate-600 text-white w-6 h-6 rounded text-xs font-bold">−</button>
+                <input type="number" min={15} max={30} step={1} value={globalData.doa}
+                  onChange={e => setGlobalData(prev => ({ ...prev, doa: Math.min(30, Math.max(15, Number(e.target.value) || 22)) }))}
+                  className="flex-1 text-center text-sm font-bold text-slate-800 bg-white border border-slate-500 rounded px-1 py-1 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+                <button type="button" onClick={() => setGlobalData(prev => ({ ...prev, doa: Math.min(30, prev.doa + 1) }))} className="bg-slate-700 hover:bg-slate-600 text-white w-6 h-6 rounded text-xs font-bold">+</button>
+              </div>
+              <p className="text-[10px] text-slate-400 mb-2">15~30점 범위 · DoA 초과 위험도는 위험 조치 대상</p>
+
+              <details className="text-[10px]">
+                <summary className="cursor-pointer text-slate-300 hover:text-white font-medium">📋 DoA 산출 기준 (ISMS-RI-01 §2.4)</summary>
+                <table className="w-full mt-1.5 text-[9px] text-slate-300 border border-slate-700">
+                  <thead className="bg-slate-800 text-slate-200">
+                    <tr><th className="p-1 text-left">자산유형</th><th className="p-1 text-left">고려요소</th><th className="p-1">예상 DoA</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr className="border-t border-slate-700"><td className="p-1">공통자산</td><td className="p-1">법적 요구사항 미준수 시 벌금·과태료</td><td className="p-1 text-center font-bold">26</td></tr>
+                    <tr className="border-t border-slate-700"><td className="p-1">공통자산</td><td className="p-1">관리과정 통제영역, 기존 보호대책 ≥0.8</td><td className="p-1 text-center font-bold">26</td></tr>
+                    <tr className="border-t border-slate-700"><td className="p-1">정보자산</td><td className="p-1">자산등급 2등급 이상 (자산평가 합계 5점+)</td><td className="p-1 text-center font-bold">22</td></tr>
+                  </tbody>
+                </table>
+                <p className="mt-1.5 text-slate-400 leading-tight">※ 공통자산 = ISMS 인증 통제항목 80개 / 정보자산 = 서버·DBMS·웹 등</p>
+                <p className="text-slate-400 leading-tight">※ DoA 초과건은 이행계획 수립, 수용건도 필요 시 포함 가능</p>
+              </details>
+
+              <div className="mt-2">
+                <label className="text-[10px] text-slate-300 font-medium">DoA 산출 근거 (선택)</label>
+                <textarea value={globalData.doaBasis || ''} onChange={e => setGlobalData(prev => ({ ...prev, doaBasis: e.target.value }))} rows={2} placeholder="예: 정보자산 2등급 이상 다수, 법적 요구사항 준수 필요" className="w-full text-[10px] text-slate-800 bg-white border border-slate-500 rounded px-1.5 py-1 mt-0.5 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+              </div>
             </div>
             <hr className="border-slate-700 my-3" />
             <div className="space-y-2">
@@ -909,6 +995,20 @@ export default function RiskAssessmentPage() {
                   </div>
                 )}
               </div>
+
+              {/* 자산 보안등급 산정 기준 */}
+              <div className="mt-4 bg-blue-50 border-l-4 border-blue-500 p-3 rounded-r">
+                <h4 className="text-xs font-bold text-blue-900 mb-2">📐 자산 보안등급 산정 기준</h4>
+                <p className="text-[10px] text-slate-700 mb-2">자산 중요도 합계 = 기밀성(C) + 무결성(I) + 가용성(A). 합계 점수에 따라 아래 등급을 부여합니다 (1등급 자산의 점수 분포를 가장 넓게하여 중요자산 보안관리 강화).</p>
+                <table className="w-full text-[10px] border-collapse">
+                  <thead><tr className="bg-blue-100 text-blue-900"><th className="p-1.5 text-left">등급</th><th className="p-1.5 text-left">자산 중요도 합계</th><th className="p-1.5 text-left">관리 강도</th></tr></thead>
+                  <tbody>
+                    <tr className="border-t border-blue-200"><td className="p-1.5 font-bold text-red-700">1등급 (상)</td><td className="p-1.5">7 ~ 9점</td><td className="p-1.5">최우선 보안관리 대상, 전건 위험조치</td></tr>
+                    <tr className="border-t border-blue-200"><td className="p-1.5 font-bold text-amber-700">2등급 (중)</td><td className="p-1.5">5 ~ 6점</td><td className="p-1.5">중요 자산, DoA(22) 초과 시 전건 위험조치</td></tr>
+                    <tr className="border-t border-blue-200"><td className="p-1.5 font-bold text-slate-700">3등급 (하)</td><td className="p-1.5">3 ~ 4점</td><td className="p-1.5">일반 자산, 위험 수용 검토 가능</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
 
             {/* 2.2 Threat Analysis */}
@@ -951,6 +1051,19 @@ export default function RiskAssessmentPage() {
                   <div><strong className="text-slate-800">하 (1점):</strong> 자연재해 수준의 이례적인 주기이거나 복원 절차가 단순하고 가벼운 취약 요소</div>
                 </div>
               </div>
+
+              <div className="mt-4 bg-amber-50 border-l-4 border-amber-500 p-3 rounded-r">
+                <h4 className="text-xs font-bold text-amber-900 mb-2">📐 잠재위험 수준 평가 기준 (ISMS-RI-01 §2.2 [표7])</h4>
+                <p className="text-[10px] text-slate-700 mb-2">각 자산별 잠재위험 시나리오에 대해 위협이 실현될 가능성(발생빈도 × 영향도)을 다음 3단계로 평가합니다.</p>
+                <table className="w-full text-[10px] border-collapse">
+                  <thead><tr className="bg-amber-100 text-amber-900"><th className="p-1.5 text-left">평가</th><th className="p-1.5">가치</th><th className="p-1.5 text-left">평가 기준</th></tr></thead>
+                  <tbody>
+                    <tr className="border-t border-amber-200"><td className="p-1.5 font-bold text-red-700">상 (H)</td><td className="p-1.5 text-center">3</td><td className="p-1.5">취약성을 이용해 위협이 실현될 가능성이 <strong>큰</strong> 위험 — 1주 1회 이상 발생 가능 또는 1주 1회 이하이나 법규위반(벌금·과태료) 수반</td></tr>
+                    <tr className="border-t border-amber-200"><td className="p-1.5 font-bold text-amber-700">중 (M)</td><td className="p-1.5 text-center">2</td><td className="p-1.5">위협 실현 가능성이 <strong>있는</strong> 위험 — 1개월 1회 이상 발생 가능 또는 1개월 1회 이하이나 주요 업무에 높은 영향</td></tr>
+                    <tr className="border-t border-amber-200"><td className="p-1.5 font-bold text-slate-700">하 (L)</td><td className="p-1.5 text-center">1</td><td className="p-1.5">위협 실현 가능성이 <strong>거의 없는</strong> 위험 — 발생 가능성 희박, 1년 1회 이하, 주요업무 미미한 영향</td></tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
 
             {/* 2.3 Control Analysis */}
@@ -966,6 +1079,19 @@ export default function RiskAssessmentPage() {
                 <div className="flex items-center gap-2"><span className="bg-emerald-500 text-white w-12 font-bold text-center py-0.5 rounded text-[9px]">Y (1.0)</span><span className="text-slate-600">취약점을 완전히 보완하는 기존 보안 대책이 올바르게 설계 및 실시간 운용 중임</span></div>
                 <div className="flex items-center gap-2"><span className="bg-amber-500 text-white w-12 font-bold text-center py-0.5 rounded text-[9px]">P (0.5)</span><span className="text-slate-600">보안 기능이 기획 또는 구축 중이나, 완벽히 보편화되지 않아 잠재 우려가 남아있음</span></div>
                 <div className="flex items-center gap-2"><span className="bg-red-500 text-white w-12 font-bold text-center py-0.5 rounded text-[9px]">N (0.0)</span><span className="text-slate-600">보안 대책이 전무하거나, 설계와 다른 치명적 예외 운영 등으로 통제할 수 없음</span></div>
+              </div>
+
+              <div className="mt-4 bg-emerald-50 border-l-4 border-emerald-500 p-3 rounded-r">
+                <h4 className="text-xs font-bold text-emerald-900 mb-2">📐 기존 보호대책 수준 평가 기준 (ISMS-RI-01 §2.3 [표8])</h4>
+                <p className="text-[10px] text-slate-700 mb-2">각 통제항목별 이행현황에 따라 다음 점수를 부여하여 잠재위험 감소 효과를 산출합니다. P(부분이행)는 이행 수준에 따라 0.2~0.9까지 세분화됩니다.</p>
+                <table className="w-full text-[10px] border-collapse">
+                  <thead><tr className="bg-emerald-100 text-emerald-900"><th className="p-1.5 text-left">평가결과</th><th className="p-1.5 text-left">통제항목별 이행현황</th><th className="p-1.5">부여 점수</th></tr></thead>
+                  <tbody>
+                    <tr className="border-t border-emerald-200"><td className="p-1.5 font-bold text-emerald-700">Y (적용)</td><td className="p-1.5">잠재위험을 잘 방지할 수 있을 수준으로 현재 보호대책이 잘 적용되어 있음</td><td className="p-1.5 text-center font-bold">1.0</td></tr>
+                    <tr className="border-t border-emerald-200"><td className="p-1.5 font-bold text-amber-700">P (부분)</td><td className="p-1.5">잠재위험을 일부 방지할 수 있을 수준으로 보호대책이 부분적으로 적용됨 (이행 수준에 따라 0.2~0.9)</td><td className="p-1.5 text-center font-bold">0.2 ~ 0.9</td></tr>
+                    <tr className="border-t border-emerald-200"><td className="p-1.5 font-bold text-red-700">N (미적용)</td><td className="p-1.5">잠재위험을 방지하기 위한 보호대책이 적용되지 않음</td><td className="p-1.5 text-center font-bold">0.0</td></tr>
+                  </tbody>
+                </table>
               </div>
             </div>
 
@@ -995,6 +1121,37 @@ export default function RiskAssessmentPage() {
                     <p>• RV(X) = ERV + 자산 중요도(X) + 자산등급 가중치 점수</p>
                     <p>• 자산등급 가중치 점수 ━ 1등급: 3점, 2등급: 2점, 3등급: 1점</p>
                   </div>
+                </div>
+              </div>
+
+              {/* DoA 산출 기준 + 위험처리 방안 */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-5">
+                <div className="bg-red-50 border-l-4 border-red-500 p-3 rounded-r">
+                  <h4 className="text-xs font-bold text-red-900 mb-2">📐 DoA(위험허용수준) 산출 기준 (ISMS-RI-01 §2.4)</h4>
+                  <p className="text-[10px] text-slate-700 mb-2">자산유형별 고려요소를 검토하여 수용 가능한 위험수준(DoA)을 선정합니다. 공통자산은 법적 요건 준수를 위해 더 엄격한 DoA를 적용합니다.</p>
+                  <table className="w-full text-[10px] border-collapse">
+                    <thead><tr className="bg-red-100 text-red-900"><th className="p-1 text-left">자산유형</th><th className="p-1 text-left">고려요소</th><th className="p-1">예상 DoA</th></tr></thead>
+                    <tbody>
+                      <tr className="border-t border-red-200"><td className="p-1">공통자산</td><td className="p-1">조치 이행이 법적 요구사항 (벌금·과태료)</td><td className="p-1 text-center font-bold">26</td></tr>
+                      <tr className="border-t border-red-200"><td className="p-1">공통자산</td><td className="p-1">관리과정 통제영역, 기존 보호대책 ≥0.8</td><td className="p-1 text-center font-bold">26</td></tr>
+                      <tr className="border-t border-red-200"><td className="p-1">정보자산</td><td className="p-1">자산등급 2등급 이상 (자산평가 합계 5점+)</td><td className="p-1 text-center font-bold">22</td></tr>
+                    </tbody>
+                  </table>
+                  <p className="text-[10px] text-slate-600 mt-1.5">※ 사용자 입력 DoA: <strong className="text-red-700">{globalData.doa}점</strong>{globalData.doaBasis ? ` · 근거: ${globalData.doaBasis}` : ''}</p>
+                </div>
+
+                <div className="bg-purple-50 border-l-4 border-purple-500 p-3 rounded-r">
+                  <h4 className="text-xs font-bold text-purple-900 mb-2">📐 위험처리 방안 4유형 (ISMS-RI-01 §2.4 [표9])</h4>
+                  <p className="text-[10px] text-slate-700 mb-2">식별된 모든 위험을 처리하기에는 시간·비용 비효율. 위험 특성에 따라 4가지 방안 중 선택합니다.</p>
+                  <table className="w-full text-[10px] border-collapse">
+                    <thead><tr className="bg-purple-100 text-purple-900"><th className="p-1 text-left">구분</th><th className="p-1 text-left">처리 방안</th></tr></thead>
+                    <tbody>
+                      <tr className="border-t border-purple-200"><td className="p-1 font-bold text-emerald-700">위험 수용</td><td className="p-1">비용효율 불리하거나 위험이 작아 별도 활동 없음 (예: 백업센터 구축 전 자연재해 수용)</td></tr>
+                      <tr className="border-t border-purple-200"><td className="p-1 font-bold text-amber-700">위험 감소</td><td className="p-1">보호대책을 적용하여 취약성 제거 → 위험도 감소 (예: 서버 보안설정 적용)</td></tr>
+                      <tr className="border-t border-purple-200"><td className="p-1 font-bold text-blue-700">위험 회피</td><td className="p-1">위험 근본 원인 제거 (예: 서비스 폐지, 서버 폐기)</td></tr>
+                      <tr className="border-t border-purple-200"><td className="p-1 font-bold text-purple-700">위험 전이</td><td className="p-1">간접 대응 (예: 보험 가입)</td></tr>
+                    </tbody>
+                  </table>
                 </div>
               </div>
 
@@ -1037,26 +1194,26 @@ export default function RiskAssessmentPage() {
                             )}
                             <td className="p-2 border-r border-slate-100 text-left text-slate-700 font-semibold">
                               {editMode ? (
-                                <select value={risk.assetId} onChange={e => setRiskList(prev => prev.map(r => r.id === risk.id ? { ...r, assetId: e.target.value } : r))} className="w-full p-0.5 text-xs border border-blue-200 rounded bg-white">
+                                <select value={risk.assetId} onChange={e => setRiskList(prev => prev.map(r => r.id === risk.id ? { ...r, assetId: e.target.value } : r))} className="w-full p-0.5 text-xs text-slate-800 border border-blue-200 rounded bg-white" style={{ color: '#1e293b' }}>
                                   {assetList.map(ast => <option key={ast.id} value={ast.id}>{ast.name}</option>)}
                                 </select>
                               ) : <span>{getAssetName(risk.assetId)}</span>}
                             </td>
                             <td className="p-2 border-r border-slate-100 text-left text-slate-600">
                               {editMode ? (
-                                <textarea value={risk.scenario} onChange={e => setRiskList(prev => prev.map(r => r.id === risk.id ? { ...r, scenario: e.target.value } : r))} className="w-full p-0.5 text-xs border border-blue-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white" rows={2} />
+                                <textarea value={risk.scenario} onChange={e => setRiskList(prev => prev.map(r => r.id === risk.id ? { ...r, scenario: e.target.value } : r))} className="w-full p-0.5 text-xs text-slate-800 border border-blue-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 bg-white" style={{ color: '#1e293b' }} rows={2} />
                               ) : <span className="text-[10px]">{risk.scenario}</span>}
                             </td>
                             <td className="p-2 border-r border-slate-100">
                               {editMode ? (
-                                <select value={risk.t} onChange={e => setRiskList(prev => prev.map(r => r.id === risk.id ? { ...r, t: Number(e.target.value) } : r))} className="w-full text-center border rounded p-0.5 text-xs bg-white border-blue-200">
+                                <select value={risk.t} onChange={e => setRiskList(prev => prev.map(r => r.id === risk.id ? { ...r, t: Number(e.target.value) } : r))} className="w-full text-center border rounded p-0.5 text-xs font-bold text-slate-800 bg-white border-blue-200" style={{ color: '#1e293b' }}>
                                   {THREAT_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
                                 </select>
-                              ) : <span className="font-bold">{risk.t}</span>}
+                              ) : <span className="font-bold text-slate-800">{risk.t}</span>}
                             </td>
                             <td className="p-2 border-r border-slate-100">
                               {editMode ? (
-                                <select value={risk.control} onChange={e => setRiskList(prev => prev.map(r => r.id === risk.id ? { ...r, control: Number(e.target.value) } : r))} className="w-full text-center border rounded p-0.5 text-xs bg-white border-blue-200">
+                                <select value={risk.control} onChange={e => setRiskList(prev => prev.map(r => r.id === risk.id ? { ...r, control: Number(e.target.value) } : r))} className="w-full text-center border rounded p-0.5 text-xs font-bold text-slate-800 bg-white border-blue-200" style={{ color: '#1e293b' }}>
                                   {CONTROL_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
                                 </select>
                               ) : (
@@ -1066,14 +1223,22 @@ export default function RiskAssessmentPage() {
                               )}
                             </td>
                             <td className="p-2 border-r border-slate-100 font-mono font-bold text-slate-700 bg-slate-50">{erv}</td>
-                            <td className="p-2 border-r border-slate-100 font-mono font-bold text-white bg-slate-800">{rv}</td>
+                            <td className={`p-2 border-r border-slate-100 font-mono font-bold ${rv > globalData.doa ? 'text-white bg-red-700' : 'text-white bg-slate-800'}`}>{rv}</td>
                             <td className="p-2">
                               <div className="flex flex-col items-center gap-0.5">
-                                <span className={`inline-block text-[9px] font-extrabold px-1.5 py-0.5 rounded-md ${rv > globalData.doa ? 'bg-red-100 text-red-800 border border-red-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200'}`}>
-                                  {rv > globalData.doa ? '⚠️ 위험 감소 대상' : '✅ 위험수용 허용'}
-                                </span>
                                 {editMode ? (
-                                  <input type="text" value={risk.action} onChange={e => setRiskList(prev => prev.map(r => r.id === risk.id ? { ...r, action: e.target.value } : r))} className="w-full text-[9px] border border-blue-200 rounded px-0.5 bg-white" placeholder="조치 방안" />
+                                  <select value={risk.response || '미판정'} onChange={e => setRiskList(prev => prev.map(r => r.id === risk.id ? { ...r, response: e.target.value as RiskResponse } : r))} className="w-full text-center border rounded p-0.5 text-[9px] font-extrabold text-slate-800 bg-white border-blue-200" style={{ color: '#1e293b' }}>
+                                    {RISK_RESPONSE_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+                                  </select>
+                                ) : (() => {
+                                  const resp = risk.response || '미판정';
+                                  const opt = RISK_RESPONSE_OPTIONS.find(o => o.value === resp) || RISK_RESPONSE_OPTIONS[0];
+                                  const colorClass = { slate: 'bg-slate-100 text-slate-700 border-slate-200', emerald: 'bg-emerald-100 text-emerald-800 border-emerald-200', amber: 'bg-amber-100 text-amber-800 border-amber-200', blue: 'bg-blue-100 text-blue-800 border-blue-200', purple: 'bg-purple-100 text-purple-800 border-purple-200' }[opt.color];
+                                  const icon = { 수용: '✅', 감소: '⚠️', 회피: '🚫', 전이: '↗️', 미판정: '❓' }[resp];
+                                  return <span className={`inline-block text-[9px] font-extrabold px-1.5 py-0.5 rounded-md border ${colorClass}`}>{icon} {opt.label}</span>;
+                                })()}
+                                {editMode ? (
+                                  <input type="text" value={risk.action} onChange={e => setRiskList(prev => prev.map(r => r.id === risk.id ? { ...r, action: e.target.value } : r))} className="w-full text-[9px] text-slate-800 border border-blue-200 rounded px-0.5 bg-white" style={{ color: '#1e293b' }} placeholder="조치 방안" />
                                 ) : (
                                   <span className="text-[9px] text-slate-500 truncate max-w-[120px] block" title={risk.action}>{risk.action}</span>
                                 )}
