@@ -2,7 +2,11 @@ import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 import { canAccessRoute } from "@/lib/permissions";
 
-const ENTERPRISE_ROUTES = ['/gap', '/manual', '/reports', '/consulting'];
+// 플랜별 라우트 가드 (v2.x — plan matrix 리팩토링)
+//  FREE + (모든 인증 사용자): /reports, /risk-assessment, /scan
+//  PRO + :                  /gap, /manual (갭분석&운영명세서)
+//  ENTERPRISE only:         /consulting (보안 컨설팅)
+const ENTERPRISE_ROUTES = ['/consulting'];
 
 function restrictDelete(req: any) {
   const { pathname } = req.nextUrl;
@@ -58,7 +62,7 @@ export default withAuth(
       }
     }
 
-    const PRO_ROUTES = ['/scan/results', '/reports/summary'];
+    const PRO_ROUTES = ['/gap', '/manual', '/scan/results', '/reports/summary'];
     for (const route of PRO_ROUTES) {
       if (pathname === route || pathname.startsWith(route + '/')) {
         if (token?.plan === 'FREE') {

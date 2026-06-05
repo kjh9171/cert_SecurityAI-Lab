@@ -61,17 +61,25 @@ describe('RBAC Security Tests', () => {
     expect(hasPermission(userUser, 'write')).toBe(false);
   });
 
-  // S5: Enterprise route protection
-  test('S5: FREE plan cannot access enterprise routes', () => {
-    const enterpriseRoutes = ['/gap', '/manual', '/reports'];
-    enterpriseRoutes.forEach(route => {
-      expect(canAccessRoute(userUser, route)).toBe(false);
-    });
+  // S5: FREE plan route rules (new v2.x plan matrix)
+  test('S5: FREE plan can access /reports but NOT /gap /manual /consulting', () => {
+    expect(canAccessRoute(userUser, '/reports')).toBe(true);
+    expect(canAccessRoute(userUser, '/gap')).toBe(false);
+    expect(canAccessRoute(userUser, '/manual')).toBe(false);
+    expect(canAccessRoute(userUser, '/consulting')).toBe(false);
   });
 
-  test('S5b: ENTERPRISE plan can access enterprise routes', () => {
-    const enterpriseRoutes = ['/gap', '/manual', '/reports'];
-    enterpriseRoutes.forEach(route => {
+  test('S5a: PRO plan can access /reports /gap /manual but NOT /consulting', () => {
+    const proUser: RBACUser = { id: '5', role: 'USER', plan: 'PRO' };
+    expect(canAccessRoute(proUser, '/reports')).toBe(true);
+    expect(canAccessRoute(proUser, '/gap')).toBe(true);
+    expect(canAccessRoute(proUser, '/manual')).toBe(true);
+    expect(canAccessRoute(proUser, '/consulting')).toBe(false);
+  });
+
+  test('S5b: ENTERPRISE plan can access all gated routes', () => {
+    const allRoutes = ['/reports', '/gap', '/manual', '/consulting'];
+    allRoutes.forEach(route => {
       expect(canAccessRoute(enterpriseUser, route)).toBe(true);
     });
   });

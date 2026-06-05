@@ -140,16 +140,13 @@ export default function ReportsPage() {
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [loaded, setLoaded] = useState(false);
 
-  // DB 저장/불러오기 상태
-  const [reportList, setReportList] = useState<{ id: string; title: string; createdAt: string; status: string }[]>([]);
-  const [showReportHistory, setShowReportHistory] = useState(false);
   const [savingToDB, setSavingToDB] = useState(false);
   const [savingTargets, setSavingTargets] = useState(false);
-  const [loadingReports, setLoadingReports] = useState(false);
   const [dbMessage, setDbMessage] = useState<string | null>(null);
   const [targetsMessage, setTargetsMessage] = useState<string | null>(null);
-  const [showGapData, setShowGapData] = useState(false);
   const [gapSummary, setGapSummary] = useState<{ complianceRate: number; total: number; compliant: number; partial: number; nonCompliant: number } | null>(null);
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
+  const autoSaveTimer = useRef<NodeJS.Timeout | null>(null);
 
   // ── Load from localStorage / API ───────────────────────────
   useEffect(() => {
@@ -162,6 +159,8 @@ export default function ReportsPage() {
     }
     // Always load fresh data from API to override stale localStorage
     loadScanData();
+    loadGapData();
+    loadLatestSavedReport();
     setLoaded(true);
   }, []);
 
@@ -334,10 +333,9 @@ export default function ReportsPage() {
     } catch { /* ignore */ }
   };
 
-  // ── DB 저장 ────────────────────────────────────────────────
+  // ── 자동 저장 (debounced 1s) ─────────────────────────────────
   const saveReportToDB = async () => {
     setSavingToDB(true);
-    setDbMessage(null);
     try {
       const reportContent = JSON.stringify(data);
       const res = await fetch('/api/reports', {
@@ -351,10 +349,10 @@ export default function ReportsPage() {
         }),
       });
       if (res.ok) {
-        setDbMessage('✅ 보고서가 DB에 저장되었습니다.');
-        loadReportList();
+        setLastSavedAt(new Date());
+        setDbMessage(null);
       } else {
-        setDbMessage('❌ 저장 실패: ' + ((await res.json()).message || ''));
+        setDbMessage('❌ 자동 저장 실패');
       }
     } catch {
       setDbMessage('❌ 서버 연결 실패');
@@ -383,39 +381,24 @@ export default function ReportsPage() {
     setSavingTargets(false);
   }, [data.targets]);
 
-  // ── DB에서 보고서 목록 불러오기 ──────────────────────────
-  const loadReportList = async () => {
-    setLoadingReports(true);
+  // ── 가장 최근 저장된 보고서 자동 불러오기 ───────────────────
+  const loadLatestSavedReport = async () => {
     try {
-      const res = await fetch('/api/reports?limit=20');
-      if (res.ok) {
-        const data = await res.json();
-        setReportList((data.reports || []).map((r: any) => ({
-          id: r.id,
-          title: r.title,
-          createdAt: r.createdAt,
-          status: r.status,
-        })));
-      }
-    } catch { /* ignore */ }
-    setLoadingReports(false);
-  };
-
-  // ── DB에서 특정 보고서 불러오기 ──────────────────────────
-  const loadReportFromDB = async (reportId: string) => {
-    try {
-      const res = await fetch(`/api/reports?id=${reportId}&includeDetails=true`);
+      const res = await fetch('/api/reports?type=security_audit&limit=1');
       if (res.ok) {
         const result = await res.json();
-        if (result.report?.parsedContent) {
-          setData(prev => ({ ...prev, ...result.report.parsedContent }));
-          setDbMessage('✅ 보고서를 불러왔습니다.');
-          setShowReportHistory(false);
+        const latest = (result.reports || [])[0];
+        if (latest?.id) {
+          const detailRes = await fetch(`/api/reports?id=${latest.id}&includeDetails=true`);
+          if (detailRes.ok) {
+            const detail = await detailRes.json();
+            if (detail.report?.parsedContent) {
+              setData(prev => ({ ...prev, ...detail.report.parsedContent }));
+            }
+          }
         }
       }
-    } catch {
-      setDbMessage('❌ 보고서 불러오기 실패');
-    }
+    } catch { /* ignore */ }
   };
 
   // ── 로컬 Persistence ──────────────────────────────────────
@@ -426,6 +409,19 @@ export default function ReportsPage() {
   useEffect(() => {
     if (loaded) saveState();
   }, [data, loaded, saveState]);
+
+  // ── 자동 저장 트리거 (debounced 1.2s, 초기 로드 후부터) ─────
+  useEffect(() => {
+    if (!loaded) return;
+    if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
+    autoSaveTimer.current = setTimeout(() => {
+      saveReportToDB();
+    }, 1200);
+    return () => {
+      if (autoSaveTimer.current) clearTimeout(autoSaveTimer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, loaded]);
 
   // ── Derived Values ─────────────────────────────────────────
   const allFiltered = data.checkItems.filter(item => {
@@ -566,9 +562,11 @@ export default function ReportsPage() {
   };
 
   const handleReset = () => {
-    if (confirm('모든 수정 내용이 초기 템플릿 데이터로 되돌아갑니다. 초기화하시겠습니까?')) {
+    if (confirm('모든 수정 내용이 초기 진단 데이터로 되돌아갑니다. 초기화하시겠습니까?')) {
       localStorage.removeItem(LS_KEY);
       setData(DEFAULT_STATE);
+      setLastSavedAt(null);
+      loadScanData();
     }
   };
 
@@ -616,24 +614,15 @@ export default function ReportsPage() {
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          {/* DB 저장 */}
-          <button onClick={saveReportToDB} disabled={savingToDB}
-            className="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 disabled:opacity-50">
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
-            {savingToDB ? '저장 중...' : 'DB 저장'}
-          </button>
-          {/* DB에서 불러오기 */}
-          <button onClick={() => { loadReportList(); setShowReportHistory(prev => !prev); }}
-            className="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" /></svg>
-            불러오기
-          </button>
-          {/* Gap 데이터 연동 */}
-          <button onClick={() => { loadGapData(); setShowGapData(prev => !prev); }}
-            className="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /></svg>
-            Gap 분석
-          </button>
+          <span className="text-[10px] text-slate-400 flex items-center gap-1.5 px-2">
+            {savingToDB ? (
+              <><span className="w-1.5 h-1.5 bg-amber-400 rounded-full animate-pulse" /> 저장 중…</>
+            ) : lastSavedAt ? (
+              <><span className="w-1.5 h-1.5 bg-emerald-400 rounded-full" /> 자동 저장됨 · {lastSavedAt.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</>
+            ) : (
+              <><span className="w-1.5 h-1.5 bg-slate-500 rounded-full" /> 자동 저장 대기</>
+            )}
+          </span>
           <button onClick={handlePrint}
             className="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
@@ -850,17 +839,15 @@ export default function ReportsPage() {
                 className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500 resize-y" />
             </section>
 
-            {/* ── DB 메시지 토스트 ── */}
             {dbMessage && (
               <div className="bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-xs text-slate-200">
                 {dbMessage}
               </div>
             )}
 
-            {/* ── Gap 데이터 패널 ── */}
-            {showGapData && gapSummary !== null && gapSummary.total > 0 && (
+            {gapSummary !== null && gapSummary.total > 0 && (
               <section className="bg-amber-950/30 border border-amber-800/50 rounded-lg p-3">
-                <h4 className="text-xs font-bold text-amber-300 uppercase tracking-wide mb-2">Gap 분석 현황</h4>
+                <h4 className="text-xs font-bold text-amber-300 uppercase tracking-wide mb-2">Gap 분석 현황 (자동 연동)</h4>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="bg-amber-900/20 rounded p-2 text-center">
                     <div className="text-lg font-bold text-amber-300">{gapSummary.complianceRate}%</div>
@@ -882,30 +869,6 @@ export default function ReportsPage() {
               </section>
             )}
 
-            {/* ── 보고서 히스토리 패널 ── */}
-            {showReportHistory && (
-              <section className="bg-slate-800/50 border border-slate-700 rounded-lg p-3">
-                <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wide mb-2">저장된 보고서</h4>
-                {loadingReports ? (
-                  <p className="text-xs text-slate-400">불러오는 중...</p>
-                ) : reportList.length === 0 ? (
-                  <p className="text-xs text-slate-400">저장된 보고서가 없습니다.</p>
-                ) : (
-                  <div className="space-y-1 max-h-40 overflow-y-auto">
-                    {reportList.map(r => (
-                      <button key={r.id}
-                        onClick={() => loadReportFromDB(r.id)}
-                        className="w-full text-left bg-slate-700/50 hover:bg-slate-700 rounded px-2 py-1.5 text-xs text-slate-200 transition flex items-center justify-between gap-2">
-                        <span className="truncate">{r.title}</span>
-                        <span className="shrink-0 text-slate-400 text-[10px]">{r.createdAt ? new Date(r.createdAt).toLocaleDateString('ko-KR') : ''}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </section>
-            )}
-
-            {/* ── Print Button ── */}
             <div className="bg-indigo-950 border border-indigo-800 rounded-lg p-4">
               <h4 className="text-xs font-bold text-indigo-300 uppercase tracking-wide mb-1">인쇄 및 PDF 다운로드</h4>
               <p className="text-xs text-indigo-200 mb-3 leading-relaxed">아래 버튼을 누르면 브라우저의 기본 인쇄 창이 열려 A4 포맷 PDF로 저장이 가능합니다.</p>

@@ -14,14 +14,15 @@ const PLAN_ORDER: Record<string, number> = {
 
 type PlanLevel = 'FREE' | 'PRO' | 'ENTERPRISE';
 
-// ============================================================
-// 페이지별로 접근에 필요한 최소 플랜 등급 정의
-// Route handler / API 레벨에서 체크할 때 사용
-// ============================================================
+// 페이지별 최소 플랜 등급 (v2.x — plan matrix 리팩토링)
+//  /reports  : FREE      (모든 인증 사용자)
+//  /gap      : PRO       (갭분석 — PRO 이상)
+//  /manual   : PRO       (운영명세서 — PRO 이상)
+//  /consulting: ENTERPRISE (보안 컨설팅)
 const PAGE_MIN_PLAN: Record<string, string> = {
-  '/reports': 'ENTERPRISE',
-  '/gap': 'ENTERPRISE',
-  '/manual': 'ENTERPRISE',
+  '/reports': 'FREE',
+  '/gap': 'PRO',
+  '/manual': 'PRO',
   '/consulting': 'ENTERPRISE',
 };
 

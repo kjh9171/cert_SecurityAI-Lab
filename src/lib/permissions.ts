@@ -61,8 +61,9 @@ export function canAccessRoute(user: RBACUser | null, pathname: string): boolean
     return user.role === 'ADMIN' || user.role === 'MANAGER' || user.canInitiateIsmsReview === true;
   }
 
-  if (pathname.startsWith('/gap') || pathname.startsWith('/manual') || pathname.startsWith('/reports') || pathname.startsWith('/consulting')) {
-    if (user.plan === 'ENTERPRISE') return true;
+  // /gap, /manual — PRO 플랜 이상 (갭분석&운영명세서)
+  if (pathname.startsWith('/gap') || pathname.startsWith('/manual')) {
+    if (user.plan === 'PRO' || user.plan === 'ENTERPRISE') return true;
 
     // MANAGER/ADMIN can access ISMS manuals under gap service
     if (pathname.startsWith('/gap/isms-manuals') && (user.role === 'ADMIN' || user.role === 'MANAGER' || user.canInitiateIsmsReview === true)) {
@@ -73,6 +74,17 @@ export function canAccessRoute(user: RBACUser | null, pathname: string): boolean
       return true;
     }
     return false;
+  }
+
+  // /consulting — Enterprise only
+  if (pathname.startsWith('/consulting')) {
+    if (user.plan === 'ENTERPRISE') return true;
+    return false;
+  }
+
+  // /reports (진단&보고서) — 모든 인증된 사용자에게 허용
+  if (pathname.startsWith('/reports')) {
+    return true;
   }
 
   return true;
