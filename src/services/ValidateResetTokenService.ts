@@ -36,7 +36,7 @@ export class ValidateResetTokenService {
 
   private static async hashPassword(password: string): Promise<string> {
     // Assuming bcrypt is used in the project
-    const bcrypt = await import('bcrypt');
+    const bcrypt = await import('bcryptjs');
     const saltRounds = 12;
     return bcrypt.hash(password, saltRounds);
   }

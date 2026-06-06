@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input';
 
 function ChangePasswordForm() {
   const router = useRouter();
+  const [currentPassword, setCurrentPassword] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [error, setError] = useState('');
@@ -17,6 +18,12 @@ function ChangePasswordForm() {
     e.preventDefault();
     setLoading(true);
     setError('');
+
+    if (!currentPassword) {
+      setError('현재 비밀번호를 입력해주세요.');
+      setLoading(false);
+      return;
+    }
 
     if (password !== confirm) {
       setError('비밀번호가 일치하지 않습니다.');
@@ -32,9 +39,9 @@ function ChangePasswordForm() {
 
     try {
       const res = await fetch('/api/change-password', {
-        method: 'PUT',
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ newPassword: password }),
+        body: JSON.stringify({ currentPassword, newPassword: password }),
       });
       const data = await res.json();
       if (res.ok) {
@@ -69,11 +76,19 @@ function ChangePasswordForm() {
     <div className="min-h-screen flex items-center justify-center bg-neutral-bg px-4">
       <div className="max-w-md w-full bg-surface border border-white/10 p-8 rounded-xl shadow-soft">
         <div className="text-center mb-8">
-          <h1 className="text-xl font-bold text-white">새 비밀번호 설정</h1>
-          <p className="text-slate-400 text-sm mt-1">새로운 비밀번호를 입력해주세요.</p>
+          <h1 className="text-xl font-bold text-white">비밀번호 변경</h1>
+          <p className="text-slate-400 text-sm mt-1">현재 비밀번호와 새 비밀번호를 입력해주세요.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          <Input
+            label="현재 비밀번호"
+            type="password"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            placeholder="현재 비밀번호 입력"
+            required
+          />
           <Input
             label="새 비밀번호"
             type="password"
