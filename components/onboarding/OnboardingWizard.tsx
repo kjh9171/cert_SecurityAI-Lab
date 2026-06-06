@@ -10,7 +10,7 @@ export default function OnboardingWizard() {
         <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-indigo-600 to-indigo-700 rounded-2xl mb-4 shadow-lg">
           <Shield className="w-8 h-8 text-white" />
         </div>
-        <h1 className="text-3xl font-bold text-slate-800 mb-3">CERT SecuAudit 2.0</h1>
+        <h1 className="text-3xl font-bold text-slate-800 mb-3">CERT SecurityAI Lab</h1>
         <p className="text-lg text-slate-600">보안 자동 진단 플랫폼</p>
         <p className="text-sm text-slate-500 mt-2">SMB 와 스타트업의 보안을 위한 최고의 솔루션</p>
       </header>
@@ -55,7 +55,7 @@ export default function OnboardingWizard() {
         </div>
 
         <footer className="mt-12 text-center text-sm text-slate-500 max-w-4xl mx-auto">
-          <p>© 2024 CERT Security Lab • 주서트</p>
+          <p>© 2024 CERT SecurityAI Lab</p>
           <p className="mt-1">보안 자동 진단 플랫폼</p>
         </footer>
       </main>

@@ -1,6 +1,6 @@
 
 
-**CERT SecuAudit 2.0**
+**CERT SecurityAI Lab**
 
 전체 시스템 설계 문서
 
@@ -10,13 +10,13 @@ KISA ISMS-P 기반 AI 취약점 진단 SaaS 플랫폼
 
 # **1\. 문서 개요**
 
-본 문서는 CERT SecuAudit 2.0 서비스를 처음부터 설계 및 구현할 때 참조할 수 있도록 작성된 종합 설계 명세서입니다. 아키텍처, 데이터베이스 스키마, API 설계, 화면 구성, 스크립트 명세, 결제 연동, 관리자 기능 등 전체 시스템을 빠짐없이 기술합니다.
+본 문서는 CERT SecurityAI Lab 서비스를 처음부터 설계 및 구현할 때 참조할 수 있도록 작성된 종합 설계 명세서입니다. 아키텍처, 데이터베이스 스키마, API 설계, 화면 구성, 스크립트 명세, 결제 연동, 관리자 기능 등 전체 시스템을 빠짐없이 기술합니다.
 
 ## **1.1 현재 서비스 현황 (audit2microsaas.vercel.app 기준)**
 
 | 항목 | 내용 |
 | ----- | ----- |
-| 서비스명 | CERT SecuAudit 2.0 (구: SecuAudit AI) |
+| 서비스명 | CERT SecurityAI Lab (구: SecuAudit AI) |
 | 브랜드 | CERT Security Lab (주서트) |
 | URL | https://audit2microsaas.vercel.app/ |
 | 핵심 가치 | 5단계 흐름으로 취약점 자동 진단: 자산선택→스크립트 다운로드→서버실행→결과업로드→AI분석→보고서 |
@@ -382,7 +382,7 @@ KISA ISMS-P 기반 AI 취약점 진단 SaaS 플랫폼
 
 모든 스크립트는 아래 형식으로 결과를 출력합니다. 이 형식을 AI 분석 프롬프트 입력으로 사용합니다.
 
-\=== CERT SecuAudit Diagnosis Result \===
+\=== CERT SecurityAI Lab Diagnosis Result \===
 
 TOOL\_VERSION: 1.3
 

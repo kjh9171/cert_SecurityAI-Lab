@@ -40,9 +40,9 @@ describe('RBAC Security Tests', () => {
     expect(canAccessApi(adminUser, '/api/admin', 'DELETE').allowed).toBe(true);
   });
 
-  // S3: MANAGER has limited permissions
-  test('S3: MANAGER has read-only API access', () => {
-    expect(canAccessApi(managerUser, '/api/admin', 'GET').allowed).toBe(true);
+  // S3: MANAGER no longer has admin API access — ADMIN only
+  test('S3: MANAGER has no admin API access', () => {
+    expect(canAccessApi(managerUser, '/api/admin', 'GET').allowed).toBe(false);
     expect(canAccessApi(managerUser, '/api/admin', 'POST').allowed).toBe(false);
     expect(canAccessApi(managerUser, '/api/admin', 'DELETE').allowed).toBe(false);
   });

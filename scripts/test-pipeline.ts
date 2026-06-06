@@ -29,7 +29,7 @@ function generateSimulatedResult(assetType: string): SimulatedResult {
   
   // Header matching the generated script output format
   lines.push('========================================================================');
-  lines.push('===                    CERT SecuAudit 보안 진단 결과                    ===');
+  lines.push('===                    CERT SecurityAI Lab 보안 진단 결과                    ===');
   lines.push('========================================================================');
   lines.push('');
   lines.push(`진단 대상: test-${assetType.toLowerCase()}-001`);
@@ -201,7 +201,7 @@ function generateSimulatedResult(assetType: string): SimulatedResult {
   lines.push(`보안 점수: ${score}점 / 100점`);
   lines.push('');
   lines.push('========================================================================');
-  lines.push('===                    CERT SecuAudit 보안 진단 완료                    ===');
+  lines.push('===                    CERT SecurityAI Lab 보안 진단 완료                    ===');
   lines.push('========================================================================');
   
   return {
@@ -213,7 +213,7 @@ function generateSimulatedResult(assetType: string): SimulatedResult {
 
 async function main() {
   console.log('='.repeat(80));
-  console.log('CERT SecuAudit - 자산별 진단 파이프라인 종합 테스트');
+  console.log('CERT SecurityAI Lab - 자산별 진단 파이프라인 종합 테스트');
   console.log('='.repeat(80));
   console.log();
   

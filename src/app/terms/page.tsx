@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: '이용약관',
-  description: 'CERT SecuAudit 서비스 이용약관 — 보안 진단 플랫폼 이용 조건 및 규정',
+  description: 'CERT SecurityAI Lab 서비스 이용약관 — ISMS-P 기반 AI 보안 진단 플랫폼 이용 조건 및 규정',
 };
 
 export default function Terms() {
@@ -19,7 +19,7 @@ export default function Terms() {
           <div className="space-y-8 text-sm text-slate-300 leading-relaxed">
             <section>
               <h2 className="text-lg font-bold text-cyan-400 mb-3">제1조 (목적)</h2>
-              <p>이 약관은 CERT SecuAudit(이하 &quot;서비스&quot;)가 제공하는 보안 자동 진단 플랫폼의 이용과 관련하여 회사와 이용자 간의 권리, 의무 및 책임사항을 규정함을 목적으로 합니다.</p>
+              <p>이 약관은 CERT SecurityAI Lab(이하 &quot;서비스&quot;)가 제공하는 보안 자동 진단 플랫폼의 이용과 관련하여 회사와 이용자 간의 권리, 의무 및 책임사항을 규정함을 목적으로 합니다.</p>
             </section>
 
             <section>
@@ -64,7 +64,14 @@ export default function Terms() {
               <h2 className="text-lg font-bold text-brand-primary mb-3">제6조 (요금제 및 결제)</h2>
               <p>① 서비스의 요금제는 Free, Pro, Enterprise로 구분되며, 각 플랜의 기능과 요금은 요금제 페이지에 명시된 바에 따릅니다.</p>
               <p>② Pro 및 Enterprise 플랜의 결제는 PayPal을 통해 이루어지며, 월 정기결제 방식으로 운영됩니다.</p>
-              <p>③ 환불 정책은 결제일로부터 7일 이내에 한하여 전액 환불이 가능하며, 이후에는 일할 계산하여 환불합니다.</p>
+              <p>③ 환불 정책은 다음과 같습니다:</p>
+              <ul className="list-disc list-inside mt-2 space-y-1">
+                <li><strong>청약 철회:</strong> 결제일로부터 7일 이내에 전액 환불이 가능합니다. (디지털 콘텐츠 이용 이력이 없는 경우에 한함)</li>
+                <li><strong>중도 해지:</strong> 7일 이후 해지 시 잔여 기간에 대해 일할 계산하여 환불합니다.</li>
+                <li><strong>Enterprise:</strong> 연간 계약의 경우 계약 조건에 따라 환불이 처리됩니다.</li>
+                <li><strong>환불 절차:</strong> 문의하기 페이지를 통해 환불 요청을 접수하시면, 영업일 기준 7일 이내에 처리됩니다.</li>
+                <li><strong>결제 오류:</strong> 중복 결제 또는 시스템 오류로 인한 결제는 전액 환불됩니다.</li>
+              </ul>
             </section>
 
             <section>

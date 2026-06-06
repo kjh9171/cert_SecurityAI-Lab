@@ -19,8 +19,11 @@ export default function AdminInquiriesPage() {
 
   const loadInquiries = async () => {
     setLoading(true);
-    try { const res = await fetch('/api/admin?tab=inquiries'); if (res.ok) { const d = await res.json(); setInquiries(d.inquiries || []); } } catch {}
-    setLoading(false);
+    try { const res = await fetch('/api/admin?tab=inquiries'); if (res.ok) { const d = await res.json(); setInquiries(d.inquiries || []); } } catch (err) {
+      console.error('Failed to load inquiries:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleAnswerInquiry = async (inquiryId: string) => {

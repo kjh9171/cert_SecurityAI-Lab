@@ -5,10 +5,10 @@ import { Toaster } from 'react-hot-toast';
 
 export const metadata: Metadata = {
   title: {
-    default: "CERT SecuAudit | KISA 기반 AI 보안 자동 진단",
-    template: "%s | CERT SecuAudit",
+    default: "CERT SecurityAI Lab | KISA 기반 AI 보안 자동 진단",
+    template: "%s | CERT SecurityAI Lab",
   },
-  description: "KISA 기반 AI 보안 자동 진단 플랫폼 — ISMS-P 대응, 취약점 분석, Gap 분석",
+  description: "CERT SecurityAI Lab — KISA ISMS-P 기반 AI 보안 자동 진단 플랫폼. 취약점 분석, Gap 분석, 운영명세서 관리",
 };
 
 export default function RootLayout({

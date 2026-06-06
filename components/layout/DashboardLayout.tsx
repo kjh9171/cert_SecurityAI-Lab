@@ -17,7 +17,7 @@ export default function DashboardLayout() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold text-t0 mb-2">보안 대시보드</h1>
-            <p className="text-t1">CERT Security Lab • 종합 보안 상태 모니터링</p>
+            <p className="text-t1">CERT SecurityAI Lab • 종합 보안 상태 모니터링</p>
           </div>
 
           <div className="flex items-center gap-4">
@@ -142,7 +142,7 @@ export default function DashboardLayout() {
       <footer className="mt-8 pt-6 border-t border-b">
         <div className="flex items-center justify-between">
           <p className="text-xs text-t1">
-            © 2024 CERT Security Lab • 주서트 • All rights reserved
+            © 2024 CERT SecurityAI Lab • All rights reserved
           </p>
           <div className="flex items-center gap-6 text-sm text-t1">
             <a href="/dashboard/settings" className="hover:text-acc transition-colors">설정</a>

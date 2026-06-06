@@ -221,7 +221,7 @@ export default function DashboardNotices() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white">📢 공지사항</h1>
         <p className="text-slate-200 text-sm mt-1">
-          CERT SecuAudit 서비스 업데이트 및 주요 안내사항
+          CERT SecurityAI Lab 서비스 업데이트 및 주요 안내사항
         </p>
       </div>
 

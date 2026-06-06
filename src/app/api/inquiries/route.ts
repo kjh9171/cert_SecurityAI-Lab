@@ -110,7 +110,7 @@ export async function POST(req: Request) {
     try {
       await sendMail(
         recipientEmail,
-        '[CERT SecuAudit] 문의가 접수되었습니다.',
+        '[CERT SecurityAI Lab] 문의가 접수되었습니다.',
         `
           <div style="font-family: sans-serif; max-width: 560px; margin: 0 auto;">
             <h2 style="color: #00D4FF;">문의 접수 확인</h2>
@@ -124,7 +124,7 @@ export async function POST(req: Request) {
             </table>
             <p style="color: #666; font-size: 13px;">빠른 시일 내에 답변드리겠습니다.</p>
             <hr style="border: none; border-top: 1px solid #222; margin: 20px 0;" />
-            <p style="color: #555; font-size: 12px;">CERT SecuAudit | KISA 기반 AI 보안 자동 진단 플랫폼</p>
+            <p style="color: #555; font-size: 12px;">CERT SecurityAI Lab | KISA 기반 AI 보안 자동 진단 플랫폼</p>
           </div>
         `
       );

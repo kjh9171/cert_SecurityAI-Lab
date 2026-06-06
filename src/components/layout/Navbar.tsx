@@ -34,8 +34,9 @@ export function Navbar() {
               </svg>
             </div>
             <Link href="/" className="text-lg font-bold text-white tracking-tight">
-              CERT SecuAudit
+              CERT SecurityAI Lab
             </Link>
+            <sup className="text-[9px] text-cyan-400 bg-cyan-400/15 px-1.5 rounded font-semibold ml-0.5">Beta</sup>
           </div>
           <div className="flex items-center space-x-3">
             <Link href="/pricing-comparison" className="text-xs text-slate-400 hover:text-white transition hidden sm:block">

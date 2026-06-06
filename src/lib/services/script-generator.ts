@@ -227,7 +227,7 @@ function generateBashScript(
 
   lines.push(config.shebang);
   lines.push(`${config.commentChar} ============================================================`);
-  lines.push(`${config.commentChar} CERT SecuAudit - ${assetType} 보안 진단 스크립트`);
+  lines.push(`${config.commentChar} CERT SecurityAI Lab - ${assetType} 보안 진단 스크립트`);
   lines.push(`${config.commentChar} 자동 생성됨 (관리자 보안 점검 항목 기반)`);
   lines.push(`${config.commentChar} 생성 시간: $(date)`);
   lines.push(`${config.commentChar} ============================================================`);
@@ -246,7 +246,7 @@ function generateBashScript(
   
   lines.push('cat >> "$OUTPUT_FILE" << EOFHEADER');
   lines.push('========================================================================');
-  lines.push('===                    CERT SecuAudit 보안 진단 결과                    ===');
+  lines.push('===                    CERT SecurityAI Lab 보안 진단 결과                    ===');
   lines.push('========================================================================');
   lines.push('');
   lines.push('진단 대상: $TARGET');
@@ -321,10 +321,10 @@ function generateBashScript(
   lines.push('보안 점수: $SCORE점 / 100점');
   lines.push('');
   lines.push('========================================================================');
-  lines.push('===                    CERT SecuAudit 보안 진단 완료                    ===');
+  lines.push('===                    CERT SecurityAI Lab 보안 진단 완료                    ===');
   lines.push('========================================================================');
   lines.push('');
-  lines.push('위 결과 파일을 CERT SecuAudit 대시보드에 업로드하세요.');
+  lines.push('위 결과 파일을 CERT SecurityAI Lab 대시보드에 업로드하세요.');
   lines.push('EOFSUMMARY');
   lines.push('');
   
@@ -352,7 +352,7 @@ function generatePowerShellScript(
 
   lines.push('<#');
   lines.push('.SYNOPSIS');
-  lines.push(`  CERT SecuAudit - ${assetType} 보안 진단 스크립트`);
+  lines.push(`  CERT SecurityAI Lab - ${assetType} 보안 진단 스크립트`);
   lines.push('.DESCRIPTION');
   lines.push('  자동 생성됨 (관리자 보안 점검 항목 기반)');
   lines.push(`  생성 시간: $(Get-Date)`);

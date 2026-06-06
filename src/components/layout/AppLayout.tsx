@@ -174,10 +174,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center justify-between h-16 px-6 border-b border-gray-800">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white shadow-lg overflow-hidden">
-                <img src="/logo.svg" alt="CERT SecuAudit Logo" className="w-7 h-7" />
+                <img src="/logo.svg" alt="CERT SecurityAI Lab Logo" className="w-7 h-7" />
               </div>
               <div>
-                <span className="text-xs font-bold text-white tracking-tight block">CERT SecuAudit</span>
+                <span className="text-xs font-bold text-white tracking-tight block">CERT SecurityAI Lab</span>
                 <span className="text-[10px] text-cyan-400/80">KISA 기반 AI 보안 진단</span>
               </div>
             </div>

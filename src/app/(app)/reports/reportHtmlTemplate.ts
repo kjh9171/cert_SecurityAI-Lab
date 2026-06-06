@@ -141,7 +141,7 @@ export function generateReportHtml(data: ReportHtmlData): string {
             <div style="width:80px;height:80px;margin:0 auto 16px;background:linear-gradient(135deg,#3B82F6,#06B6D4);border-radius:20px;display:flex;align-items:center;justify-content:center;">
                 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
             </div>
-            <p style="color:#06B6D4;font-size:14px;font-weight:600;letter-spacing:2px;margin-bottom:8px;text-transform:uppercase;">CERT SecuAudit 2.0</p>
+            <p style="color:#06B6D4;font-size:14px;font-weight:600;letter-spacing:2px;margin-bottom:8px;text-transform:uppercase;">CERT SecurityAI Lab</p>
             <h1 style="font-size:32px;font-weight:800;color:#111827;margin-bottom:8px;letter-spacing:-1px;">서버 보안 진단 보고서</h1>
             <div style="width:100px;height:4px;background:linear-gradient(90deg,#3B82F6,#06B6D4);margin:16px auto;border-radius:2px;"></div>
             <p style="font-size:16px;color:#6B7280;font-weight:400;">Server Security Diagnostic Report</p>
@@ -298,7 +298,7 @@ export function generateReportHtml(data: ReportHtmlData): string {
 
         <div style="text-align:center;border-top:1px solid #E5E7EB;padding-top:24px;margin-top:40px;">
             <p style="font-size:11px;color:#9CA3AF;">© ${new Date().getFullYear()} ${company} - All Rights Reserved</p>
-            <p style="font-size:10px;color:#D1D5DB;margin-top:4px;">본 보고서는 CERT SecuAudit 2.0 AI 엔진에 의해 자동 생성되었습니다. 최종 판단은 보안 전문가의 검토를 권장합니다.</p>
+            <p style="font-size:10px;color:#D1D5DB;margin-top:4px;">본 보고서는 CERT SecurityAI Lab AI 엔진에 의해 자동 생성되었습니다. 최종 판단은 보안 전문가의 검토를 권장합니다.</p>
         </div>
     </div>
 

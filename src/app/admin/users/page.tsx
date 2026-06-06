@@ -63,8 +63,11 @@ export default function AdminUsersPage() {
         const data = await res.json();
         setUsers(data.users || []);
       }
-    } catch {}
-    setLoading(false);
+    } catch (err) {
+      console.error('Failed to load users:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSaveUser = async (userId: string) => {

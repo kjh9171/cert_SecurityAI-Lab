@@ -89,7 +89,7 @@ export default function ReportTemplate({ data }: ReportTemplateProps) {
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
             </svg>
           </div>
-          <p className="text-cyan-500 text-sm font-semibold tracking-widest mb-2 uppercase">CERT SecuAudit 2.0</p>
+          <p className="text-cyan-500 text-sm font-semibold tracking-widest mb-2 uppercase">CERT SecurityAI Lab</p>
           <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-3 tracking-tight">
             서버 보안 진단 보고서
           </h1>
@@ -312,7 +312,7 @@ export default function ReportTemplate({ data }: ReportTemplateProps) {
 
         <div className="text-center border-t border-gray-200 pt-6 mt-8">
           <p className="text-[10px] text-gray-400">© {new Date().getFullYear()} {company} - All Rights Reserved</p>
-          <p className="text-[9px] text-gray-300 mt-1">본 보고서는 CERT SecuAudit 2.0 AI 엔진에 의해 자동 생성되었습니다. 최종 판단은 보안 전문가의 검토를 권장합니다.</p>
+          <p className="text-[9px] text-gray-300 mt-1">본 보고서는 CERT SecurityAI Lab AI 엔진에 의해 자동 생성되었습니다. 최종 판단은 보안 전문가의 검토를 권장합니다.</p>
         </div>
       </section>
     </div>

@@ -107,19 +107,34 @@ export default function Notices() {
   const { data: session } = useSession();
 
   useEffect(() => {
-    document.title = '공지사항 | CERT SecuAudit';
+    if (typeof document !== 'undefined') {
+      document.title = '공지사항 | CERT SecurityAI Lab';
+    }
   }, []);
 
   const [notices, setNotices] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Notice | null>(null);
   const [filter, setFilter] = useState('ALL');
 
   useEffect(() => {
     fetch('/api/notices')
-      .then((r) => r.json())
-      .then((d) => setNotices(d.notices || []))
-      .catch(() => {})
+      .then((r) => {
+        if (!r.ok) throw new Error('공지사항을 불러오지 못했습니다');
+        return r.json();
+      })
+      .then((d) => {
+        if (d.error) {
+          console.error('Notices API error:', d.error);
+          return;
+        }
+        setNotices(d.notices || []);
+      })
+      .catch((err) => {
+        console.error('Failed to load notices:', err);
+        setError(err.message || '공지사항을 불러오는 중 오류가 발생했습니다.');
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -216,7 +231,7 @@ export default function Notices() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-white">📢 공지사항</h1>
         <p className="text-slate-400 text-sm mt-1">
-          CERT SecuAudit 서비스 업데이트 및 주요 안내사항
+          CERT SecurityAI Lab 서비스 업데이트 및 주요 안내사항
         </p>
       </div>
 
@@ -245,6 +260,16 @@ export default function Notices() {
 
       {loading ? (
         <div className="text-center py-16 text-slate-500">로딩 중...</div>
+      ) : error ? (
+        <div className="bg-red-900/20 border border-red-700/30 rounded-xl p-8 text-center">
+          <div className="w-14 h-14 rounded-full bg-red-500/10 mx-auto flex items-center justify-center mb-4">
+            <svg className="w-7 h-7 text-red-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+          </div>
+          <p className="text-red-400 font-semibold mb-2">공지사항 로딩 실패</p>
+          <p className="text-sm text-slate-400">{error}</p>
+        </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16">
           <div className="text-4xl mb-4">📢</div>

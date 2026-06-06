@@ -1,4 +1,4 @@
-# CERT SecuAudit 2.0
+# CERT SecurityAI Lab
 
 > KISA 기반 AI 보안 자동 진단 플랫폼 — ISMS-P 대응 SaaS
 

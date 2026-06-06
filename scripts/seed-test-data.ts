@@ -180,7 +180,7 @@ function pickRandom<T>(arr: T[]): T {
 }
 
 async function main() {
-  console.log('=== CERT SecuAudit Test Data Seed ===\n');
+  console.log('=== CERT SecurityAI Lab Test Data Seed ===\n');
 
   // 1. Find or create the user
   let user = await prisma.user.findFirst({ where: { email: 'gimjonghwan319@gmail.com' } });
@@ -470,7 +470,7 @@ async function main() {
       content: `# 정보보호 관리체계 운영 명세서
 
 ## 1. 목적
-본 운영명세서는 CERT SecuAudit 플랫폼의 정보보호 관리체계(ISMS-P) 운영을 위한 
+본 운영명세서는 CERT SecurityAI Lab 플랫폼의 정보보호 관리체계(ISMS-P) 운영을 위한 
 세부 절차와 책임을 정의합니다.
 
 ## 2. 적용 범위

@@ -3,22 +3,126 @@ import prisma from '@/lib/prisma';
 import { createNotification } from '@/lib/notifications';
 
 /**
+ * Get PayPal API access token using Client ID + Secret
+ */
+async function getPayPalAccessToken(): Promise<string | null> {
+  const clientId = process.env.PAYPAL_CLIENT_ID;
+  const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
+  if (!clientId || !clientSecret) return null;
+
+  const baseUrl = process.env.PAYPAL_MODE === 'sandbox'
+    ? 'https://api-m.sandbox.paypal.com'
+    : 'https://api-m.paypal.com';
+
+  try {
+    const res = await fetch(`${baseUrl}/v1/oauth2/token`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: 'grant_type=client_credentials',
+    });
+    const data = await res.json();
+    return data.access_token || null;
+  } catch (err) {
+    console.error('[PayPal] Failed to get access token:', err);
+    return null;
+  }
+}
+
+/**
+ * Verify PayPal webhook signature using PayPal REST API.
+ * Returns true if verified, false otherwise.
+ */
+async function verifyWebhookSignature(
+  req: Request,
+  bodyText: string
+): Promise<boolean> {
+  const webhookId = process.env.PAYPAL_WEBHOOK_ID;
+  if (!webhookId) {
+    console.warn('[PayPal] PAYPAL_WEBHOOK_ID not configured — skipping signature verification');
+    return true; // Allow unverified when not configured (dev mode)
+  }
+
+  const authAlgo = req.headers.get('paypal-auth-algo');
+  const certUrl = req.headers.get('paypal-cert-url');
+  const transmissionId = req.headers.get('paypal-transmission-id');
+  const transmissionSig = req.headers.get('paypal-transmission-sig');
+  const transmissionTime = req.headers.get('paypal-transmission-time');
+
+  if (!authAlgo || !certUrl || !transmissionId || !transmissionSig || !transmissionTime) {
+    console.warn('[PayPal] Missing webhook signature headers');
+    return false;
+  }
+
+  const accessToken = await getPayPalAccessToken();
+  if (!accessToken) {
+    console.warn('[PayPal] Cannot verify webhook — no access token');
+    return false;
+  }
+
+  const baseUrl = process.env.PAYPAL_MODE === 'sandbox'
+    ? 'https://api-m.sandbox.paypal.com'
+    : 'https://api-m.paypal.com';
+
+  try {
+    const res = await fetch(`${baseUrl}/v1/notifications/verify-webhook-signature`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        auth_algo: authAlgo,
+        cert_url: certUrl,
+        transmission_id: transmissionId,
+        transmission_sig: transmissionSig,
+        transmission_time: transmissionTime,
+        webhook_id: webhookId,
+        webhook_event: JSON.parse(bodyText),
+      }),
+    });
+
+    const result = await res.json();
+    const verified = result.verification_status === 'SUCCESS';
+
+    if (!verified) {
+      console.warn('[PayPal] Webhook signature verification failed:', result.verification_status);
+    }
+
+    return verified;
+  } catch (err) {
+    console.error('[PayPal] Webhook signature verification error:', err);
+    return false;
+  }
+}
+
+/**
  * PayPal Webhook handler
  * Handles PAYMENT.SALE.COMPLETED, BILLING.SUBSCRIPTION.CANCELLED, PAYMENT.SALE.REFUNDED
  */
 export async function POST(req: Request) {
+  // Read body text first (needed for signature verification before JSON parse)
+  const bodyText = await req.text();
+  let body: any;
   try {
-    const body = await req.json();
-    const eventType = body.event_type;
-    const resource = body.resource;
+    body = JSON.parse(bodyText);
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+  }
 
-    // Verify webhook signature (simplified - in production use PayPal SDK verification)
-    const paypalMode = process.env.PAYPAL_MODE || 'live';
-    const webhookId = process.env.PAYPAL_WEBHOOK_ID;
+  const eventType = body.event_type;
+  const resource = body.resource;
 
-    // In production, verify PayPal-Signature header here
-    // For now, log and process
+  // Verify webhook signature
+  const verified = await verifyWebhookSignature(req, bodyText);
+  if (!verified) {
+    console.error('[PayPal] Webhook rejected — signature verification failed');
+    return NextResponse.json({ error: 'Verification failed' }, { status: 401 });
+  }
 
+  try {
     switch (eventType) {
       case 'PAYMENT.SALE.COMPLETED': {
         const customId = resource.custom_id || '';
@@ -33,6 +137,19 @@ export async function POST(req: Request) {
           return NextResponse.json({ received: true });
         }
 
+        // Check for duplicate payment
+        const existingSub = await prisma.subscription.findFirst({
+          where: { paymentId },
+        });
+        if (existingSub) {
+          console.log('[PayPal] Duplicate payment event ignored:', paymentId);
+          return NextResponse.json({ received: true });
+        }
+
+        // Get exchange rate for KRW display (한국은행 고시 기준)
+        const exchangeRate = 1380; // Default: 1 USD = 1,380 KRW
+        const exchangeRateDate = new Date();
+
         // Create subscription record
         await prisma.subscription.create({
           data: {
@@ -42,17 +159,19 @@ export async function POST(req: Request) {
             paymentStatus: 'active',
             amount,
             currency: resource.amount?.currency || 'USD',
+            exchangeRate,
+            exchangeRateDate,
             startedAt: new Date(),
             expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
           },
         });
 
-         // Update user plan
-         const newPlan = plan === 'enterprise' ? 'ENTERPRISE' : 'PRO';
-          await prisma.user.update({
-            where: { id: userId },
-            data: { plan: newPlan },
-          });
+        // Update user plan
+        const newPlan = plan === 'enterprise' ? 'ENTERPRISE' : 'PRO';
+        await prisma.user.update({
+          where: { id: userId },
+          data: { plan: newPlan },
+        });
 
         // Send notification
         await createNotification({
@@ -114,6 +233,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ received: true });
   } catch (error) {
     console.error('[PayPal Webhook Error]', error);
-    return NextResponse.json({ received: true }, { status: 200 }); // Always return 200 to acknowledge
+    return NextResponse.json({ received: true }, { status: 200 });
   }
 }

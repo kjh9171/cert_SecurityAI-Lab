@@ -29,7 +29,7 @@ export async function GET(request: Request) {
       await createNotification({
         userId: session.user.id,
         type: 'welcome',
-        title: '👋 CERT SecuAudit에 오신 것을 환영합니다',
+        title: '👋 CERT SecurityAI Lab에 오신 것을 환영합니다',
         message: '첫 진단을 시작하려면 자산을 등록하고 진단 스크립트를 실행해보세요.',
         link: '/assets',
         priority: 'medium',

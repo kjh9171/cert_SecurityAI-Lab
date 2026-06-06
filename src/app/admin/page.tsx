@@ -86,6 +86,7 @@ export default function AdminPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [overviewData, setOverviewData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'dashboard' | 'logs' | 'anomalies' | 'health'>('dashboard');
   const [scanStats, setScanStats] = useState<{ avgScore: number; critical: number; high: number; medium: number; low: number } | null>(null);
 
@@ -107,51 +108,70 @@ export default function AdminPage() {
   useEffect(() => { loadData(); }, []);
 
   useEffect(() => {
-    if (activeTab === 'logs') loadLogs();
-    if (activeTab === 'anomalies') loadAnomalies();
-    if (activeTab === 'health') loadHealth();
+    if (activeTab === 'logs') { setError(null); loadLogs(); }
+    if (activeTab === 'anomalies') { setError(null); loadAnomalies(); }
+    if (activeTab === 'health') { setError(null); loadHealth(); }
   }, [activeTab]);
 
   const loadData = async () => {
     setLoading(true);
+    setError(null);
+    const timeoutId = setTimeout(() => {
+      setError('데이터를 불러오는 중 시간이 초과되었습니다. 서버 상태를 확인해주세요.');
+      setLoading(false);
+    }, 15000);
     try {
       const [overviewRes, statsRes] = await Promise.all([
         fetch('/api/admin?tab=overview'),
         fetch('/api/admin/stats'),
       ]);
       
+      clearTimeout(timeoutId);
+      
       if (overviewRes.ok) {
         const d = await overviewRes.json();
-        setOverviewData(d.overview);
+        if (d && d.overview) {
+          setOverviewData(d.overview);
+        } else {
+          setError('관리자 데이터를 불러올 수 없습니다. 데이터베이스 연결을 확인해주세요.');
+        }
+      } else {
+        setError(`API 오류 (${overviewRes.status}): 관리자 데이터를 불러올 수 없습니다.`);
       }
       
       if (statsRes.ok) {
         const d = await statsRes.json();
         const s = d.stats;
-        setStats({
-          totalUsers: s.totalUsers,
-          freeUsers: s.planDistribution.FREE,
-          proUsers: s.planDistribution.PRO,
-          enterpriseUsers: s.planDistribution.ENTERPRISE,
-          totalScans: s.totalScans,
-          totalChecklists: 0,
-          totalGapAnalyses: 0,
-          totalInquiries: s.totalInquiries,
-          pendingInquiries: s.pendingInquiries,
-          totalNotices: s.totalNotices,
-          totalManuals: 0,
-          totalReports: 0,
-          mrr: s.planDistribution.PRO * 95220 + s.planDistribution.ENTERPRISE * 688620,
-        });
-        setScanStats({
-          avgScore: s.avgScore,
-          critical: s.critical,
-          high: s.high,
-          medium: s.medium,
-          low: s.low,
-        });
+        if (s) {
+          setStats({
+            totalUsers: s.totalUsers,
+            freeUsers: s.planDistribution?.FREE || 0,
+            proUsers: s.planDistribution?.PRO || 0,
+            enterpriseUsers: s.planDistribution?.ENTERPRISE || 0,
+            totalScans: s.totalScans,
+            totalChecklists: 0,
+            totalGapAnalyses: 0,
+            totalInquiries: s.totalInquiries,
+            pendingInquiries: s.pendingInquiries,
+            totalNotices: s.totalNotices,
+            totalManuals: 0,
+            totalReports: 0,
+            mrr: (s.planDistribution?.PRO || 0) * 95220 + (s.planDistribution?.ENTERPRISE || 0) * 688620,
+          });
+          setScanStats({
+            avgScore: s.avgScore,
+            critical: s.critical,
+            high: s.high,
+            medium: s.medium,
+            low: s.low,
+          });
+        }
       }
-    } catch {}
+    } catch (err) {
+      clearTimeout(timeoutId);
+      setError('서버 연결에 실패했습니다. 네트워크 상태를 확인하고 다시 시도해주세요.');
+      console.error('Admin load error:', err);
+    }
     setLoading(false);
   };
 
@@ -162,16 +182,43 @@ export default function AdminPage() {
     try {
       const res = await fetch('/api/admin/health');
       if (res.ok) setHealthData(await res.json());
-    } catch {}
+    } catch (err) {
+      console.error('Health check failed:', err);
+    }
     setHealthLoading(false);
   };
 
-  if (loading) {
+  if (loading && !error) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" />
           <p className="text-slate-400 text-sm">로딩 중...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold text-cyan-400">관리자 대시보드</h1>
+        </div>
+        <div className="bg-red-900/20 border border-red-700/30 rounded-xl p-8 text-center">
+          <div className="w-14 h-14 rounded-full bg-red-500/10 mx-auto flex items-center justify-center mb-4">
+            <svg className="w-7 h-7 text-red-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+          </div>
+          <p className="text-red-400 font-semibold mb-2">데이터 로딩 실패</p>
+          <p className="text-sm text-slate-400 mb-4">{error}</p>
+          <button
+            onClick={() => { setError(null); loadData(); }}
+            className="px-4 py-2 bg-cyan-500 text-white rounded-lg text-sm font-bold hover:bg-cyan-600 transition"
+          >
+            다시 시도
+          </button>
         </div>
       </div>
     );

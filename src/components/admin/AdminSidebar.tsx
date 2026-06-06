@@ -275,7 +275,7 @@ export default function AdminSidebar({ isMobileOpen, onCloseMobile }: AdminSideb
             </svg>
           </div>
           <div>
-            <p className="text-sm font-bold text-white tracking-tight">CERT SecuAudit</p>
+            <p className="text-sm font-bold text-white tracking-tight">CERT SecurityAI Lab</p>
             <p className="text-[10px] text-slate-400">관리자 대시보드</p>
           </div>
         </Link>
@@ -302,7 +302,7 @@ export default function AdminSidebar({ isMobileOpen, onCloseMobile }: AdminSideb
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-xs font-medium text-white truncate">관리자</p>
-            <p className="text-[10px] text-slate-400 truncate">admin@certsecuaudit.com</p>
+            <p className="text-[10px] text-slate-400 truncate">gimjonghwan319@gmail.com</p>
           </div>
         </div>
       </div>

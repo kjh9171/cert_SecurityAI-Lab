@@ -1,4 +1,4 @@
-# CERT SecuAudit 2.0 - Agent Guidelines
+# CERT SecurityAI Lab - Agent Guidelines
 
 ## 🔑 Key Project Facts
 - **Stack**: Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS

@@ -1,6 +1,6 @@
 # Admin API 분석 보고서
 
-CERT SecuAudit 2.0 - 관리자 API 엔드포인트 분석
+CERT SecurityAI Lab - 관리자 API 엔드포인트 분석
 
 **작성일**: 2026-06-03  
 **분석 대상**: `/api/admin/*` 모든 라우트  

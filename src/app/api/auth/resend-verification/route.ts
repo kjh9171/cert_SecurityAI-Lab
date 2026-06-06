@@ -15,11 +15,11 @@ export async function POST(req: Request) {
       const { sendMail } = await import('@/lib/mailer');
       await sendMail(
         email,
-        '[CERT SecuAudit] 이메일 인증 안내',
+        '[CERT SecurityAI Lab] 이메일 인증 안내',
         `
         <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto;">
           <h2 style="color: #06B6D4;">이메일 인증</h2>
-          <p>CERT SecuAudit 회원가입을 환영합니다!</p>
+          <p>CERT SecurityAI Lab 회원가입을 환영합니다!</p>
           <p>아래 링크를 클릭하여 이메일 인증을 완료해주세요.</p>
           <p style="margin: 24px 0;">
             <a href="${process.env.CLIENT_URL || 'http://localhost:3001'}/auth/login" 

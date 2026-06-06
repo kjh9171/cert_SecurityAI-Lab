@@ -58,7 +58,12 @@ export function canAccessRoute(user: RBACUser | null, pathname: string): boolean
   if (!user) return false;
 
   if (pathname.startsWith('/admin')) {
-    return user.role === 'ADMIN' || user.role === 'MANAGER' || user.canInitiateIsmsReview === true;
+    // /admin/isms-specs: ISMS 검토제출은 canInitiateIsmsReview 사용자도 접근 가능
+    if (pathname.startsWith('/admin/isms-specs') || pathname.startsWith('/admin/isms-review')) {
+      return user.role === 'ADMIN' || user.canInitiateIsmsReview === true;
+    }
+    // 그 외 모든 /admin 경로는 ADMIN만 접근 가능
+    return user.role === 'ADMIN';
   }
 
   // /gap, /manual — PRO 플랜 이상 (갭분석&운영명세서)
@@ -96,15 +101,8 @@ export function canAccessApi(user: RBACUser | null, pathname: string, method: st
   }
 
   if (pathname.startsWith('/api/admin')) {
-    const isReadOnly = method === 'GET';
     if (user.role === 'ADMIN') {
       return { allowed: true, status: 200, message: '' };
-    }
-    if (user.role === 'MANAGER' && isReadOnly) {
-      return { allowed: true, status: 200, message: '' };
-    }
-    if (user.role === 'MANAGER' && !isReadOnly) {
-      return { allowed: false, status: 403, message: 'MANAGER는 읽기 전용 작업만 가능합니다.' };
     }
     return { allowed: false, status: 403, message: '관리자 권한이 필요합니다.' };
   }

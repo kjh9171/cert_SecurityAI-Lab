@@ -74,8 +74,11 @@ export default function AdminScriptsPage() {
         const d = await res.json();
         setScripts(d.scripts || []);
       }
-    } catch {}
-    setLoading(false);
+    } catch (err) {
+      console.error('Failed to load scripts:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const filteredScripts = scripts.filter((s) => {

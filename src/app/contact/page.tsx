@@ -6,7 +6,7 @@ import Link from 'next/link';
 
 export default function ContactPage() {
   useEffect(() => {
-    document.title = '문의하기 | CERT SecuAudit';
+    document.title = '문의하기 | CERT SecurityAI Lab';
   }, []);
 
   const [showForm, setShowForm] = useState(false);

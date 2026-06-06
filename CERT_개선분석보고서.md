@@ -1,4 +1,4 @@
-# CERT SecuAudit 2.0 — 서비스 구조 분석 및 개선 보고서
+# CERT SecurityAI Lab — 서비스 구조 분석 및 개선 보고서
 
 > **분석 대상:** https://audit2microsaas.vercel.app/  
 > **분석 일자:** 2026년 6월 1일  
@@ -22,7 +22,7 @@
 
 ## 1. Executive Summary
 
-현재 CERT SecuAudit 2.0은 **기능은 존재하나 기능 간 연결고리가 없는 상태**입니다.  
+현재 CERT SecurityAI Lab은 **기능은 존재하나 기능 간 연결고리가 없는 상태**입니다.  
 이용자 흐름, 관리자 기능, 과금 체계가 각각 독립적으로 작동하고 있어 서비스의 가치가 파편화되어 있습니다.
 
 | 평가 항목 | 현재 상태 | 심각도 |
@@ -113,7 +113,7 @@
 
 | 페이지 | 표시 이름 |
 |--------|----------|
-| 메인(`/`) | CERT SecuAudit 2.0 |
+| 메인(`/`) | CERT SecurityAI Lab |
 | 이용약관(`/terms`) | SecuAudit AI - 통합 보안 컨설팅 플랫폼 |
 | 개인정보처리방침(`/privacy`) | SecuAudit AI - 통합 보안 컨설팅 플랫폼 |
 | 문의하기(`/contact`) | SecuAudit AI — 중소기업 보안 진단 플랫폼 |
@@ -230,7 +230,7 @@
 |---|------|------|
 | 1 | 로그인 페이지 복구 | `/auth/login` 빈 화면 렌더링 오류 수정 |
 | 2 | 허위 연락처 수정 | 전화번호·이메일을 실제 운영 정보로 교체 |
-| 3 | 브랜드명 통일 | 전 페이지 "CERT SecuAudit" 또는 "SecuAudit AI" 중 하나로 단일화 |
+| 3 | 브랜드명 통일 | 전 페이지 "CERT SecurityAI Lab" 또는 "SecuAudit AI" 중 하나로 단일화 |
 | 4 | 공지사항 API 연결 | 로딩 실패 원인 수정 또는 정적 공지 임시 적용 |
 
 ### P1 — 2주 내 개선 (핵심 SaaS 기능)
@@ -338,7 +338,7 @@ Week 1-2 (P0 긴급 수정)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  ✦ 로그인 페이지 빈 화면 버그 수정
  ✦ 연락처 정보 실제 정보로 전면 교체
- ✦ 브랜드명 전 페이지 통일 ("CERT SecuAudit")
+ ✦ 브랜드명 전 페이지 통일 ("CERT SecurityAI Lab")
  ✦ 공지사항 정적 더미 데이터라도 표시
 
 Week 3-4 (P1 결제·관리 기반)
@@ -370,7 +370,7 @@ Month 3 (P3 서비스 고도화)
 - [ ] `/auth/login` 빈 화면 원인 파악 및 수정
 - [ ] `/contact` 페이지 전화번호 삭제 or 실제 번호로 교체
 - [ ] `/contact` 이메일을 `gimjonghwan319@gmail.com` 으로 통일
-- [ ] 모든 페이지 `<title>` 태그를 "CERT SecuAudit" 통일
+- [ ] 모든 페이지 `<title>` 태그를 "CERT SecurityAI Lab" 통일
 - [ ] `/notices` 공지사항 API 오류 수정 또는 임시 정적 공지 표시
 - [ ] `/pricing-comparison` 환율 정보에 "기준일 YYYY-MM-DD" 명시
 - [ ] PayPal 결제 후 수동 플랜 변경 임시 프로세스라도 SOP 문서화

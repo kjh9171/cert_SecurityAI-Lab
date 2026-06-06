@@ -131,7 +131,7 @@ function Footer() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
               </div>
-              <span className="text-white font-bold text-lg">CERT SecuAudit</span>
+              <span className="text-white font-bold text-lg">CERT SecurityAI Lab</span>
             </div>
             <p className="text-slate-500 text-sm mt-2">KISA 기반 AI 보안 자동 진단 플랫폼</p>
           </div>
@@ -149,7 +149,6 @@ function Footer() {
               category: '법적고지', links: [
                 { label: '이용약관', href: '/terms' },
                 { label: '개인정보처리방침', href: '/privacy' },
-                { label: '보안 정책', href: '/privacy' },
               ]
             },
           ].map(({ category, links }) => (
@@ -191,7 +190,7 @@ function Footer() {
                           <path strokeLinecap="round" strokeLinejoin="round"
                             d="M3 7h18m-9 4v6m6-4V7m6 4H9m6 0H3" />
                         </svg>
-                        <span>서트랩 홈페이지</span>
+                        <span>CERT SecurityAI Lab 홈페이지</span>
                       </a>
                     </div>
                   </li>
@@ -231,9 +230,31 @@ function Footer() {
           </div>
         </div>
 
-        <div className="border-t border-[rgba(255,255,255,0.05)] mt-8 pt-8 flex flex-col md:flex-row justify-between gap-2">
-          <p className="text-slate-600 text-xs">© 2026 CERT Security Lab (서트랩). All rights reserved.</p>
-          <p className="text-slate-600 text-xs">김종환</p>
+        {/* Business Info */}
+        <div className="border-t border-[rgba(255,255,255,0.05)] mt-8 pt-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[11px] text-slate-600 leading-relaxed">
+            <div>
+              <p><strong className="text-slate-500">상호명:</strong> CERT SecurityAI Lab</p>
+              <p><strong className="text-slate-500">대표:</strong> 김종환</p>
+              <p><strong className="text-slate-500">사업자등록번호:</strong> (준비중)</p>
+            </div>
+            <div>
+              <p><strong className="text-slate-500">통신판매업신고:</strong> (준비중)</p>
+              <p><strong className="text-slate-500">대표 이메일:</strong> gimjonghwan319@gmail.com</p>
+              <p><strong className="text-slate-500">고객센터:</strong> 평일 09:00–18:00 (KST)</p>
+            </div>
+          </div>
+        </div>
+        <div className="border-t border-[rgba(255,255,255,0.05)] mt-6 pt-6 flex flex-col md:flex-row justify-between gap-2">
+          <div>
+            <p className="text-slate-600 text-xs">© 2026 CERT SecurityAI Lab. All rights reserved.</p>
+            <p className="text-slate-600 text-xs mt-2 leading-relaxed">
+              상호: CERT SecurityAI Lab | 대표: 김종환<br />
+              사업자등록번호: 000-00-00000 | 통신판매업신고: 제2026-서울-00000호<br />
+              주소: 서울특별시 | 이메일: gimjonghwan319@gmail.com
+            </p>
+          </div>
+          <p className="text-slate-600 text-xs mt-2 md:mt-0 md:text-right">CERT SecurityAI Lab — KISA ISMS-P 기반 AI 보안 자동 진단 플랫폼</p>
         </div>
       </div>
     </footer>
@@ -261,7 +282,7 @@ export default function Home() {
                 </svg>
               </div>
               <div>
-                <span className="text-lg font-bold text-white tracking-tight">CERT SecuAudit</span>
+                <span className="text-lg font-bold text-white tracking-tight">CERT SecurityAI Lab</span>
                 <p className="text-[10px] text-slate-500 -mt-0.5">KISA 기반 AI 보안 진단</p>
               </div>
             </div>
@@ -337,7 +358,7 @@ export default function Home() {
               </svg>
             </div>
             <div>
-              <span className="text-lg font-bold text-white">CERT SecuAudit</span>
+              <span className="text-lg font-bold text-white">CERT SecurityAI Lab</span>
               <p className="text-[10px] text-slate-500">KISA 기반 AI 보안 자동 진단</p>
             </div>
           </div>

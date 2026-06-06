@@ -625,22 +625,24 @@ model Notification {
 }
 
 model Subscription {
-  id            String    @id @default(cuid())
-  userId        String
-  plan          String
-  paymentId     String?
-  paymentStatus String    @default("pending")
-  amount        Float?
-  currency      String    @default("USD")
-  startedAt     DateTime?
-  expiresAt     DateTime?
-  cancelledAt   DateTime?
-  refundedAt    DateTime?
-  refundReason  String?
-  approvedAt    DateTime?
-  approvedBy    String?
-  createdAt     DateTime  @default(now())
-  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                String    @id @default(cuid())
+  userId            String
+  plan              String
+  paymentId         String?
+  paymentStatus     String    @default("pending")
+  amount            Float?
+  currency          String    @default("USD")
+  exchangeRate      Float?    // 결제 시점 USD/KRW 환율 (원화 표시용)
+  exchangeRateDate  DateTime? // 환율 기준일
+  startedAt         DateTime?
+  expiresAt         DateTime?
+  cancelledAt       DateTime?
+  refundedAt        DateTime?
+  refundReason      String?
+  approvedAt        DateTime?
+  approvedBy        String?
+  createdAt         DateTime  @default(now())
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, paymentStatus])
   @@index([paymentStatus])

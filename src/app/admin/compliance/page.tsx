@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { Card } from '@/app/(app)/ui/Card';
-import { Button } from '@/app/(app)/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 
 interface ComplianceItem {

@@ -50,8 +50,11 @@ export default function AdminPaymentsPage() {
         const data = await res.json();
         setSubscriptions(data.subscriptions || []);
       }
-    } catch {}
-    setLoading(false);
+    } catch (err) {
+      console.error('Failed to load payments:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleEditClick = (sub: SubscriptionRecord) => {

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
 import { Navbar } from '@/components/layout/Navbar';
 
+// 환율 정보: 1 USD = 1,380 KRW (기준일: 2026년 6월 1일, 한국은행 고시)
 const EXCHANGE_RATE = 1380;
 
 export default function PricingComparison() {
@@ -43,6 +44,8 @@ export default function PricingComparison() {
       key: 'PRO',
       price: '$69',
       wonPrice: `₩${Math.round(69 * EXCHANGE_RATE).toLocaleString()}`,
+      annualPrice: `₩${Math.round(69 * EXCHANGE_RATE * 12 * 0.8).toLocaleString()}`,
+      annualSavings: '20% 할인',
       period: '/ 월',
       highlight: true,
       features: [
@@ -69,6 +72,8 @@ export default function PricingComparison() {
       key: 'ENTERPRISE',
       price: '$499',
       wonPrice: `₩${Math.round(499 * EXCHANGE_RATE).toLocaleString()}`,
+      annualPrice: `₩${Math.round(499 * EXCHANGE_RATE * 12 * 0.8).toLocaleString()}`,
+      annualSavings: '20% 할인',
       period: '/ 월',
       highlight: false,
       features: [
@@ -158,10 +163,20 @@ export default function PricingComparison() {
                   <span className="text-4xl font-extrabold text-brand-primary">{plan.price}</span>
                   <span className="text-gray-500 ml-1">{plan.period}</span>
                 </div>
-                  <div className="text-sm text-gray-500 mb-6">
+                  <div className="text-sm text-gray-500 mb-4">
                     (환율 적용 약 {plan.wonPrice}/월)
                     <span className="block text-[10px] text-gray-400 mt-0.5">* 기준일: 2026-06-01 (USD/KRW 1380)</span>
                   </div>
+                  {(plan as any).annualPrice && (
+                    <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-6">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-green-700 font-medium">연간 결제 시</span>
+                        <span className="text-xs bg-green-500 text-white px-2 py-0.5 rounded-full font-bold">{(plan as any).annualSavings}</span>
+                      </div>
+                      <p className="text-sm font-bold text-green-800 mt-1">{(plan as any).annualPrice}/년</p>
+                      <p className="text-[10px] text-green-600">월 기준 {(plan as any).wonPrice} × 12개월의 80%</p>
+                    </div>
+                  )}
                 <ul className="space-y-3 mb-8 flex-1">
                   {plan.features.map((f, j) => (
                     <li
@@ -244,7 +259,7 @@ export default function PricingComparison() {
         </div>
 
         <div className="bg-white border border-gray-100 rounded-xl p-8">
-                <h3 className="text-lg font-bold text-brand-primary mb-4 text-center">CERT SecuAudit 이용 흐름</h3>
+                <h3 className="text-lg font-bold text-brand-primary mb-4 text-center">CERT SecurityAI Lab 이용 흐름</h3>
           <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
             {['자산선택', '스크립트 다운로드', '실행 후 결과 업로드', 'AI 분석', '보고서'].map((step, i) => (
               <div key={i} className="flex items-center gap-4">

@@ -108,7 +108,7 @@ Analyze thoroughly. Remember, return ONLY the raw JSON output.`;
 /**
  * TXT 형식의 진단 결과 파일 파싱
  * 지원 형식:
- * 1. CERT SecuAudit 스크립트 출력 형식 (체크리스트 + GOOD/BAD/N/A)
+ * 1. CERT SecurityAI Lab 스크립트 출력 형식 (체크리스트 + GOOD/BAD/N/A)
  * 2. 커스텀 체크리스트 형식 (Checklist X.X + Result : GOOD/BAD/N/A)
  */
 function parseTxtResult(fileContent: string): AIAnalysisResult | null {

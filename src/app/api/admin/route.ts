@@ -11,21 +11,22 @@ export async function GET(req: Request) {
   const guard = await adminRouteGuard('GET');
   if (!guard.allowed) return guard.response!;
 
+  try {
     const { searchParams } = new URL(req.url);
     const tab = searchParams.get('tab') || 'users';
     const page = Math.max(1, parseInt(searchParams.get('page') || '1'));
     const pageSize = Math.min(100, Math.max(1, parseInt(searchParams.get('pageSize') || '50')));
     const skip = (page - 1) * pageSize;
 
-  const totalUsers = await prisma.user.count({
-    where: {
-      NOT: {
-        email: {
-          startsWith: 'guest_',
+    const totalUsers = await prisma.user.count({
+      where: {
+        NOT: {
+          email: {
+            startsWith: 'guest_',
+          },
         },
       },
-    },
-  });
+    });
      const freeUsers = await prisma.user.count({
        where: {
          plan: 'FREE',
@@ -484,6 +485,13 @@ export async function GET(req: Request) {
   }
 
   return NextResponse.json({ stats });
+  } catch (error) {
+    console.error('Admin API GET error:', error);
+    return NextResponse.json(
+      { message: '데이터를 불러오는 중 오류가 발생했습니다.' },
+      { status: 500 }
+    );
+  }
 }
 
 export async function PATCH(req: Request) {

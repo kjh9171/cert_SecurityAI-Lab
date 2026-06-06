@@ -572,7 +572,7 @@ export default function DiagnosticDetailPage() {
 
       {/* Footer */}
       <div className="text-center text-[10px] text-text-secondary pb-8">
-        <p>© 2026 CERT SecuAudit 2.0 - AI 기반 보안 자동 진단 플랫폼</p>
+        <p>© 2026 CERT SecurityAI Lab - AI 기반 보안 자동 진단 플랫폼</p>
         <p>본 보고서는 자동 생성된 것이며, 최종 판단은 보안 전문가의 검토를 권장합니다.</p>
       </div>
     </div>
