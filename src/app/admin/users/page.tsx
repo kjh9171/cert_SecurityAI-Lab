@@ -41,6 +41,7 @@ export default function AdminUsersPage() {
   const [resetPwConfirmPassword, setResetPwConfirmPassword] = useState('');
   const [resetPwError, setResetPwError] = useState('');
 
+  const [loadError, setLoadError] = useState<string | null>(null);
   // Page Access Override state
   const [showPageAccessModal, setShowPageAccessModal] = useState(false);
   const [pageAccessUserId, setPageAccessUserId] = useState('');
@@ -57,18 +58,43 @@ export default function AdminUsersPage() {
 
   const loadUsers = async () => {
     setLoading(true);
+    setLoadError(null);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
     try {
-      const res = await fetch('/api/admin?tab=users');
+      const res = await fetch('/api/admin?tab=users', { signal: controller.signal });
+      clearTimeout(timeoutId);
       if (res.ok) {
         const data = await res.json();
         setUsers(data.users || []);
+      } else {
+        setLoadError(`API 오류 (${res.status}): 데이터를 불러올 수 없습니다.`);
       }
-    } catch (err) {
-      console.error('Failed to load users:', err);
+    } catch (err: any) {
+      clearTimeout(timeoutId);
+      if (err.name === 'AbortError') {
+        setLoadError('요청 시간이 초과되었습니다. 서버 상태를 확인해주세요.');
+      } else {
+        setLoadError('서버 연결에 실패했습니다. 네트워크 상태를 확인해주세요.');
+        console.error('Failed to load users:', err);
+      }
     } finally {
       setLoading(false);
     }
   };
+
+  if (loadError) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold text-cyan-400">회원 관리</h1>
+        <div className="bg-red-900/20 border border-red-700/30 rounded-xl p-8 text-center">
+          <p className="text-red-400 font-semibold mb-2">데이터 로딩 실패</p>
+          <p className="text-sm text-slate-400 mb-4">{loadError}</p>
+          <button onClick={() => { setLoadError(null); loadUsers(); }} className="px-4 py-2 bg-cyan-500 text-white rounded-lg text-sm font-bold hover:bg-cyan-600 transition">다시 시도</button>
+        </div>
+      </div>
+    );
+  }
 
   const handleSaveUser = async (userId: string) => {
     setSaving(true);

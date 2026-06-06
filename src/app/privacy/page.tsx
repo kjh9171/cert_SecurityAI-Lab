@@ -95,7 +95,7 @@ export default function Privacy() {
               <p>회사는 이용자의 개인정보를 보호하고 개인정보와 관련한 불만을 처리하기 위하여 개인정보 보호책임자를 지정하고 있습니다.</p>
               <ul className="list-disc list-inside mt-2 space-y-1">
                 <li><strong>담당자:</strong> 고객센터</li>
-                <li><strong>이메일:</strong> gimjonghwan319@gmail.com</li>
+                <li><strong>이메일:</strong> privacy@certsecuaudit.ai</li>
                 <li>이용자는 회사의 서비스를 이용하며 발생하는 모든 개인정보 보호 관련 문의를 통해 권익 구제를 받을 수 있습니다.</li>
               </ul>
             </section>

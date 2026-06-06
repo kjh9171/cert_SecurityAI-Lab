@@ -119,7 +119,7 @@ export default function AdminPage() {
     const timeoutId = setTimeout(() => {
       setError('데이터를 불러오는 중 시간이 초과되었습니다. 서버 상태를 확인해주세요.');
       setLoading(false);
-    }, 15000);
+    }, 10000);
     try {
       const [overviewRes, statsRes] = await Promise.all([
         fetch('/api/admin?tab=overview'),

@@ -26,6 +26,7 @@ interface SubscriptionRecord {
 export default function AdminPaymentsPage() {
   const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [paymentFilter, setPaymentFilter] = useState('');
   const [showRefundModal, setShowRefundModal] = useState(false);
   const [refundSubId, setRefundSubId] = useState('');
@@ -44,18 +45,48 @@ export default function AdminPaymentsPage() {
 
   const loadSubscriptions = async () => {
     setLoading(true);
+    setLoadError(null);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
     try {
-      const res = await fetch('/api/admin?tab=payments');
+      const res = await fetch('/api/admin?tab=payments', { signal: controller.signal });
+      clearTimeout(timeoutId);
       if (res.ok) {
         const data = await res.json();
         setSubscriptions(data.subscriptions || []);
+      } else {
+        setLoadError(`API 오류 (${res.status}): 데이터를 불러올 수 없습니다.`);
       }
-    } catch (err) {
-      console.error('Failed to load payments:', err);
+    } catch (err: any) {
+      clearTimeout(timeoutId);
+      if (err.name === 'AbortError') {
+        setLoadError('요청 시간이 초과되었습니다. 서버 상태를 확인해주세요.');
+      } else {
+        setLoadError('서버 연결에 실패했습니다.');
+        console.error('Failed to load payments:', err);
+      }
     } finally {
       setLoading(false);
     }
   };
+
+  if (loadError) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold text-cyan-400">결제 관리</h1>
+        <div className="bg-red-900/20 border border-red-700/30 rounded-xl p-8 text-center">
+          <div className="w-14 h-14 rounded-full bg-red-500/10 mx-auto flex items-center justify-center mb-4">
+            <svg className="w-7 h-7 text-red-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+          </div>
+          <p className="text-red-400 font-semibold mb-2">데이터 로딩 실패</p>
+          <p className="text-sm text-slate-400 mb-4">{loadError}</p>
+          <button onClick={() => { setLoadError(null); loadSubscriptions(); }} className="px-4 py-2 bg-cyan-500 text-white rounded-lg text-sm font-bold hover:bg-cyan-600 transition">다시 시도</button>
+        </div>
+      </div>
+    );
+  }
 
   const handleEditClick = (sub: SubscriptionRecord) => {
     setEditSub(sub);

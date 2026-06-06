@@ -165,7 +165,7 @@ export default function PricingComparison() {
                 </div>
                   <div className="text-sm text-gray-500 mb-4">
                     (환율 적용 약 {plan.wonPrice}/월)
-                    <span className="block text-[10px] text-gray-400 mt-0.5">* 기준일: 2026-06-01 (USD/KRW 1380)</span>
+                    <span className="block text-[10px] text-gray-400 mt-0.5">* 기준일: 2026-06-01 (한국은행 고시 기준, USD/KRW 1380)</span>
                   </div>
                   {(plan as any).annualPrice && (
                     <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-6">
@@ -175,6 +175,7 @@ export default function PricingComparison() {
                       </div>
                       <p className="text-sm font-bold text-green-800 mt-1">{(plan as any).annualPrice}/년</p>
                       <p className="text-[10px] text-green-600">월 기준 {(plan as any).wonPrice} × 12개월의 80%</p>
+                      <Link href="/contact" className="text-[10px] text-cyan-600 underline mt-1 inline-block hover:text-cyan-700 transition-colors">연간 결제는 문의하기 →</Link>
                     </div>
                   )}
                 <ul className="space-y-3 mb-8 flex-1">

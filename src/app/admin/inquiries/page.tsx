@@ -12,6 +12,7 @@ interface InquiryRecord {
 export default function AdminInquiriesPage() {
   const [inquiries, setInquiries] = useState<InquiryRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [editingInquiry, setEditingInquiry] = useState<string | null>(null);
   const [inquiryAnswer, setInquiryAnswer] = useState('');
 
@@ -19,12 +20,48 @@ export default function AdminInquiriesPage() {
 
   const loadInquiries = async () => {
     setLoading(true);
-    try { const res = await fetch('/api/admin?tab=inquiries'); if (res.ok) { const d = await res.json(); setInquiries(d.inquiries || []); } } catch (err) {
-      console.error('Failed to load inquiries:', err);
+    setLoadError(null);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    try {
+      const res = await fetch('/api/admin?tab=inquiries', { signal: controller.signal });
+      clearTimeout(timeoutId);
+      if (res.ok) {
+        const d = await res.json();
+        setInquiries(d.inquiries || []);
+      } else {
+        setLoadError(`API 오류 (${res.status}): 데이터를 불러올 수 없습니다.`);
+      }
+    } catch (err: any) {
+      clearTimeout(timeoutId);
+      if (err.name === 'AbortError') {
+        setLoadError('요청 시간이 초과되었습니다. 서버 상태를 확인해주세요.');
+      } else {
+        setLoadError('서버 연결에 실패했습니다.');
+        console.error('Failed to load inquiries:', err);
+      }
     } finally {
       setLoading(false);
     }
   };
+
+  if (loadError) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold text-cyan-400">문의사항 관리</h1>
+        <div className="bg-red-900/20 border border-red-700/30 rounded-xl p-8 text-center">
+          <div className="w-14 h-14 rounded-full bg-red-500/10 mx-auto flex items-center justify-center mb-4">
+            <svg className="w-7 h-7 text-red-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+          </div>
+          <p className="text-red-400 font-semibold mb-2">데이터 로딩 실패</p>
+          <p className="text-sm text-slate-400 mb-4">{loadError}</p>
+          <button onClick={() => { setLoadError(null); loadInquiries(); }} className="px-4 py-2 bg-cyan-500 text-white rounded-lg text-sm font-bold hover:bg-cyan-600 transition">다시 시도</button>
+        </div>
+      </div>
+    );
+  }
 
   const handleAnswerInquiry = async (inquiryId: string) => {
     if (!inquiryAnswer.trim()) return;
