@@ -149,6 +149,26 @@ export default function ReportsPage() {
   const autoSaveTimer = useRef<NodeJS.Timeout | null>(null);
 
   // ── Load from localStorage / API ───────────────────────────
+  const loadSavedReportById = async (id: string) => {
+    try {
+      const res = await fetch(`/api/reports?id=${id}&includeDetails=true`);
+      if (res.ok) {
+        const detail = await res.json();
+        const saved = detail.report?.parsedContent;
+        if (saved && typeof saved === 'object') {
+          // 상세내역 세팅
+          setData(prev => ({
+            ...prev,
+            ...saved,
+            title: detail.report?.title || saved.title || prev.title,
+          }));
+        }
+      }
+    } catch (e) {
+      console.error('Failed to load report by id:', e);
+    }
+  };
+
   useEffect(() => {
     const saved = localStorage.getItem(LS_KEY);
     if (saved) {
@@ -157,12 +177,102 @@ export default function ReportsPage() {
         setData(prev => ({ ...prev, ...parsed }));
       } catch { /* fall through */ }
     }
-    // Always load fresh data from API to override stale localStorage
-    loadScanData();
+    // URL에서 id 파라미터 확인
+    const urlReportId = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('id') : null;
+    if (urlReportId) {
+      loadSavedReportById(urlReportId);
+    } else {
+      // 기본 로드 진행
+      loadScanData();
+      loadLatestSavedReport();
+    }
     loadGapData();
-    loadLatestSavedReport();
     setLoaded(true);
   }, []);
+
+  // KISA 체크리스트 표준 카테고리 매핑 테이블
+  const KISA_CATEGORIES: Record<string, string> = {
+    '1.1': '계정 관리',
+    '1.2': '계정 관리',
+    '1.3': '계정 관리',
+    '1.4': '파일 및 디렉터리 관리',
+    '1.5': '파일 및 디렉터리 관리',
+    '1.6': '파일 및 디렉터리 관리',
+    '1.7': '파일 및 디렉터리 관리',
+    '1.8': '계정 관리',
+    '1.9': '계정 관리',
+    '1.10': '계정 관리',
+    '2.1': '파일 및 디렉터리 관리',
+    '2.2': '서비스 관리',
+    '2.3': '서비스 관리',
+    '2.4': '서비스 관리',
+    '2.5': '서비스 관리',
+    '2.6': '서비스 관리',
+    '2.7': '서비스 관리',
+    '3.1': '파일 및 디렉터리 관리',
+    '3.2': '파일 및 디렉터리 관리',
+    '3.3': '파일 및 디렉터리 관리',
+    '3.4': '파일 및 디렉터리 관리',
+    '3.5': '파일 및 디렉터리 관리',
+    '3.6': '파일 및 디렉터리 관리',
+    '4.1': '파일 및 디렉터리 관리',
+    '4.2': '서비스 관리',
+    '4.3': '서비스 관리',
+    '4.4': '서비스 관리',
+    '5.1': '패치 및 로그 관리',
+    '5.2': '패치 및 로그 관리',
+    '5.3': '패치 및 로그 관리',
+  };
+
+  // ── KISA 체크리스트 카테고리 매핑 (번호 기반 자동 분류) ──
+  const getKisaCategory = (checkId: string): string => {
+    const cleanId = checkId.replace(/\[|\]/g, '').trim();
+    if (KISA_CATEGORIES[cleanId]) {
+      return KISA_CATEGORIES[cleanId];
+    }
+    const parts = cleanId.split('.');
+    const major = parseInt(parts[0], 10);
+    if (major === 1) return '계정 관리';
+    if (major === 2) return '서비스 관리';
+    if (major === 3) return '파일 및 디렉터리 관리';
+    if (major === 4) return '서비스 관리';
+    if (major === 5) return '패치 및 로그 관리';
+    return '기타';
+  };
+
+  // KISA 체크리스트 항목명 표준 매핑
+  const KISA_CHECK_NAMES: Record<string, string> = {
+    '1.1': 'root 이외의 UID가 0인 계정 존재 여부',
+    '1.2': '패스워드 복잡성 설정',
+    '1.3': '계정 잠금 임계값 설정',
+    '1.4': '패스워드 파일 보호',
+    '1.5': '/etc/passwd 파일 소유자 및 권한 설정',
+    '1.6': '/etc/shadow 파일 소유자 및 권한 설정',
+    '1.7': '/etc/hosts 파일 소유자 및 권한 설정',
+    '1.8': '패스워드 최소 길이 설정',
+    '1.9': '패스워드 최대 사용 기간 설정',
+    '1.10': '패스워드 복잡도 만족 여부',
+    '2.1': 'su 명령어 접근 제한',
+    '2.2': 'telnet 서비스 제한',
+    '2.3': 'FTP 서비스 접근 제한',
+    '2.4': 'FTP 익명 접속 허용 여부',
+    '2.5': '세션 타임아웃 설정',
+    '2.6': 'r 서비스 비활성화',
+    '2.7': 'NFS 서비스 제한',
+    '3.1': 'cron 관련 파일 권한 설정',
+    '3.2': 'PATH 환경변수 설정',
+    '3.3': 'umask 설정',
+    '3.4': '/etc/hosts 파일 권한 설정',
+    '3.5': '/etc/inetd.conf 파일 권한 설정',
+    '3.6': '/etc/hosts.equiv 파일 권한 설정',
+    '4.1': '/etc/services 파일 권한 설정',
+    '4.2': '불필요한 서비스 제한',
+    '4.3': '배너 정보 숨기기',
+    '4.4': 'SNMP Community String 설정',
+    '5.1': '시스템 로그 설정',
+    '5.2': '인증 로그 설정',
+    '5.3': '적절한 패치 적용 여부',
+  };
 
   const loadScanData = async () => {
     // ── 1. Load user profile (name, company) ──
@@ -207,45 +317,68 @@ export default function ReportsPage() {
         const scans = scanData.scans || [];
         if (scans.length > 0) {
           const latest = scans[0];
+          const findings = latest.findings || [];
+
+          // ── 취약 항목 → KISA 카테고리 기반으로 checkItems 생성 ──
+          const vulnerableItems = findings.map((f: any, i: number) => {
+            // "[1.3]" 형식에서 KISA 코드 추출
+            const codeMatch = (f.title || '').match(/\[([^\]]+)\]/);
+            const checkId = codeMatch ? codeMatch[1] : String(i + 1);
+            const category = getKisaCategory(checkId);
+            // KISA 표준 항목명 우선 사용, 없으면 findings title 사용
+            const checkName = KISA_CHECK_NAMES[checkId] || (f.title || '').replace(/\[[^\]]+\]\s*/, '') || f.title || `취약점 항목 ${i + 1}`;
+            const imp = f.severity === 'critical' || f.severity === 'high' ? '상' : f.severity === 'medium' ? '중' : '하';
+            return { id: checkId, category, title: checkName, importance: imp, score: 0, status: '취약', code: checkId, _f: f };
+          });
+
+          // ── 양호 항목 생성: KISA 표준 항목 중 취약 목록에 없는 항목 ──
+          const vulnIds = new Set(vulnerableItems.map((v: any) => v.id));
+          const passItems: CheckItem[] = [];
+          for (const [code, name] of Object.entries(KISA_CHECK_NAMES)) {
+            if (!vulnIds.has(code)) {
+              const imp: '상' | '중' | '하' = code.startsWith('1.') || (code.startsWith('2.') && parseInt(code.split('.')[1]) <= 5) ? '상' : code.startsWith('5.') ? '하' : '중';
+              passItems.push({ id: code, category: getKisaCategory(code), title: name, importance: imp, score: 1, status: '양호', code });
+            }
+          }
+
+          // ── 전체 checkItems: 코드 번호 기준 정렬 ──
+          const allItems: CheckItem[] = [
+            ...vulnerableItems.map((v: any) => ({ id: v.id, category: v.category, title: v.title, importance: v.importance as '상' | '중' | '하', score: v.score, status: v.status, code: v.code })),
+            ...passItems,
+          ].sort((a, b) => {
+            const [aMaj, aMin = '0'] = a.id.split('.');
+            const [bMaj, bMin = '0'] = b.id.split('.');
+            const majDiff = parseInt(aMaj) - parseInt(bMaj);
+            return majDiff !== 0 ? majDiff : parseInt(aMin) - parseInt(bMin);
+          });
+
+          // ── 통계 재계산 (양호/취약 모두 포함) ──
+          const countBy = (items: CheckItem[], imp: string, status: string) =>
+            items.filter(i => i.importance === imp && i.status === status).length;
+
           const stats: StatRow[] = [
-            { importance: '상', total: (latest.critical || 0) + (latest.high || 0), ok: 0, nok: (latest.critical || 0) + (latest.high || 0) },
-            { importance: '중', total: latest.medium || 0, ok: 0, nok: latest.medium || 0 },
-            { importance: '하', total: latest.low || 0, ok: 0, nok: latest.low || 0 },
+            { importance: '상', total: countBy(allItems, '상', '취약') + countBy(allItems, '상', '양호'), ok: countBy(allItems, '상', '양호'), nok: countBy(allItems, '상', '취약') },
+            { importance: '중', total: countBy(allItems, '중', '취약') + countBy(allItems, '중', '양호'), ok: countBy(allItems, '중', '양호'), nok: countBy(allItems, '중', '취약') },
+            { importance: '하', total: countBy(allItems, '하', '취약') + countBy(allItems, '하', '양호'), ok: countBy(allItems, '하', '양호'), nok: countBy(allItems, '하', '취약') },
           ];
 
-          // Map findings to check items and remediations from scan findings
-          const findings = latest.findings || [];
-          let checkItems: CheckItem[] = [];
-          let remediations: Remediation[] = [];
-
-          if (findings.length > 0) {
-            checkItems = findings.map((f: any, i: number) => ({
-              id: `${i + 1}`,
-              category: f.category || '취약점',
-              title: f.title || f.name || `취약점 항목 ${i + 1}`,
-              importance: f.severity === 'critical' || f.severity === 'high' ? '상' : f.severity === 'medium' ? '중' : '하',
-              score: f.severity === 'critical' ? 3 : f.severity === 'high' ? 3 : f.severity === 'medium' ? 2 : 1,
-              status: f.status === 'PASS' ? '양호' : '취약',
-              code: f.code || f.checkItemCode || '',
-            }));
-
-            remediations = findings.map((f: any, i: number) => ({
-              id: `${i + 1}`,
-              importance: f.severity === 'critical' || f.severity === 'high' ? '상' : f.severity === 'medium' ? '중' : '하',
-              category: f.category || '취약점',
-              title: f.title || f.name || `취약점 항목 ${i + 1}`,
-              desc: f.description || f.desc || '',
-              impact: f.impact || (f.severity === 'critical' ? '치명적 - 시스템 전체 장악 위험' : f.severity === 'high' ? '높음 - 주요 데이터 유출 위험' : f.severity === 'medium' ? '보통 - 제한적 영향' : '낮음 - 장기적 보안 수준 저하'),
-              evidenceLog: f.evidence || f.evidenceLog || '',
-              recommendation: f.recommendation || f.remediation || '',
-            }));
-          }
+          // ── 조치 가이드(remediations) 생성 ──
+          const remediations: Remediation[] = vulnerableItems.map((v: any, i: number) => ({
+            id: String(i + 1),
+            importance: v.importance,
+            category: v.category,
+            title: v.title,
+            desc: v._f.description || v._f.desc || `${v.title} 항목의 보안 설정이 기준에 미흡합니다.`,
+            impact: v._f.impact || (v.importance === '상' ? '높음 - 시스템 보안에 중대한 영향' : v.importance === '중' ? '보통 - 제한적 보안 영향' : '낮음 - 장기적 보안 수준 저하'),
+            evidenceLog: v._f.evidence || v._f.evidenceLog || '',
+            recommendation: v._f.recommendation || v._f.remediation || `${v.title} 항목의 보안 설정을 점검 기준에 맞게 수정하세요.`,
+          }));
 
           setData(prev => ({
             ...prev,
             stats,
-            ...(checkItems.length > 0 ? { checkItems } : {}),
-            ...(remediations.length > 0 ? { remediations } : {}),
+            checkItems: allItems.length > 0 ? allItems : prev.checkItems,
+            remediations: remediations.length > 0 ? remediations : DEFAULT_REMEDIATIONS,
             title: latest.originalName
               ? `${latest.originalName} 보안점검 결과 보고서`
               : prev.title,

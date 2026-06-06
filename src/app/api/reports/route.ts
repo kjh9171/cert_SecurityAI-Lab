@@ -206,3 +206,43 @@ export async function POST(req: Request) {
 
   return NextResponse.json({ report });
 }
+
+/** 보고서 삭제 */
+export async function DELETE(req: Request) {
+  const session = await getServerSession(authOptions);
+  // 인증 체크
+  if (!session?.user?.id) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
+
+  const { searchParams } = new URL(req.url);
+  const id = searchParams.get('id');
+  // ID 누락 검증
+  if (!id) {
+    return NextResponse.json({ message: '삭제할 보고서 ID가 필요합니다.' }, { status: 400 });
+  }
+
+  try {
+    const report = await prisma.report.findFirst({
+      // 소유권 확인
+      where: { id, userId: session.user.id },
+    });
+    // 보고서 존재 확인
+    if (!report) {
+      return NextResponse.json({ message: '보고서를 찾을 수 없거나 권한이 없습니다.' }, { status: 404 });
+    }
+
+    // 보고서 레코드 삭제
+    await prisma.report.delete({
+      where: { id },
+    });
+
+    // 성공 응답 반환
+    return NextResponse.json({ message: '보고서가 성공적으로 삭제되었습니다.' });
+  } catch (error) {
+    // 예외 오류 처리
+    return NextResponse.json({
+      message: '보고서 삭제 중 오류가 발생했습니다.',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    }, { status: 500 });
+  }
+}
+

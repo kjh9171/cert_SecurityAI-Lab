@@ -822,7 +822,7 @@ const handleScanReport = async (scan: ScanResult) => {
           </div>
           <div className="space-y-2">
             {history.slice(0, 5).map((scan) => (
-              <div key={scan.id} className="flex items-center p-3 border border-slate-700/50 rounded-lg transition">
+              <div key={scan.id} className="flex items-center p-3 border border-slate-700/50 rounded-lg hover:border-brand-accent/50 transition">
                 <Link href="/reports" className="flex items-center flex-1">
                   <span className="text-xl mr-3">📊</span>
                   <div className="flex-1">
@@ -836,9 +836,8 @@ const handleScanReport = async (scan: ScanResult) => {
                     {scan.status === 'analyzed' ? '분석완료' : '대기중'}
                   </Badge>
                 </Link>
-                {/* 통합 결과 및 보고서 링크 */}
-                <Link href="/scan/results" className="text-brand-accent text-xs hover:underline ml-2 shrink-0">결과</Link>
-                <Link href="/reports" className="text-brand-accent text-xs hover:underline ml-2 shrink-0">보고서</Link>
+                {/* 보고서 링크만 유지 (결과 링크 제거) */}
+                <Link href="/reports" className="text-brand-accent text-xs hover:underline ml-3 shrink-0 font-medium">보고서</Link>
               </div>
             ))}
           </div>
