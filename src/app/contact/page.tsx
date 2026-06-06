@@ -62,8 +62,8 @@ export default function ContactPage() {
         {/* Contact Info Strip */}
         <div className="bg-[#0F1629]/60 border border-[rgba(0,212,255,0.08)] rounded-xl p-4 mb-6 text-left">
           <p className="text-xs font-semibold text-slate-400 mb-2">📧 대표 이메일</p>
-          <a href="mailto:support@certsecuaudit.ai" className="text-sm text-cyan-400 hover:text-cyan-300 transition-colors font-medium">
-            support@certsecuaudit.ai
+          <a href="mailto:gimjonghwan319@gmail.com" className="text-sm text-cyan-400 hover:text-cyan-300 transition-colors font-medium">
+            gimjonghwan319@gmail.com
           </a>
           <p className="text-xs text-slate-500 mt-1.5">🕐 평일 09:00–18:00 (KST)</p>
         </div>

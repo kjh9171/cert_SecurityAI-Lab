@@ -169,7 +169,7 @@ function Footer() {
           <div className="relative">
             <h4 className="text-xs text-slate-500 uppercase tracking-widest mb-3">고객지원</h4>
             <ul className="space-y-2 text-sm text-slate-300">
-              <li>📧 support@certsecuaudit.ai</li>
+              <li>📧 gimjonghwan319@gmail.com</li>
               <li>
                 <Link href="/contact" className="hover:text-cyan-400 transition-colors">
                   💬 고객센터 문의하기
@@ -240,7 +240,7 @@ function Footer() {
             </div>
             <div>
               <p><strong className="text-slate-500">통신판매업신고:</strong> (준비중)</p>
-              <p><strong className="text-slate-500">대표 이메일:</strong> support@certsecuaudit.ai</p>
+              <p><strong className="text-slate-500">대표 이메일:</strong> gimjonghwan319@gmail.com</p>
               <p><strong className="text-slate-500">고객센터:</strong> 평일 09:00–18:00 (KST)</p>
             </div>
           </div>
@@ -251,7 +251,7 @@ function Footer() {
             <p className="text-slate-600 text-xs mt-2 leading-relaxed">
               상호: CERT SecurityAI Lab | 대표: 김종환<br />
               사업자등록번호: 000-00-00000 | 통신판매업신고: 제2026-서울-00000호<br />
-              주소: 서울특별시 | 이메일: support@certsecuaudit.ai
+              주소: 서울특별시 | 이메일: gimjonghwan319@gmail.com
             </p>
           </div>
           <p className="text-slate-600 text-xs mt-2 md:mt-0 md:text-right">CERT SecurityAI Lab — KISA ISMS-P 기반 AI 보안 자동 진단 플랫폼</p>

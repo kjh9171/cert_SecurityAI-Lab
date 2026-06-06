@@ -5,12 +5,17 @@ import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
 import { Navbar } from '@/components/layout/Navbar';
 
-// 환율 정보: 1 USD = 1,380 KRW (기준일: 2026년 6월 1일, 한국은행 고시)
-const EXCHANGE_RATE = 1380;
+interface ExchangeRateInfo {
+  rate: number;
+  date: string;
+  source: string;
+}
 
 export default function PricingComparison() {
   const { data: session } = useSession();
   const [userPlan, setUserPlan] = useState('FREE');
+  const [exchangeRate, setExchangeRate] = useState<ExchangeRateInfo | null>(null);
+  const [rateLoading, setRateLoading] = useState(true);
   const isAuthenticated = !!session?.user;
 
   useEffect(() => {
@@ -19,14 +24,34 @@ export default function PricingComparison() {
     }
   }, [session]);
 
+  useEffect(() => {
+    fetch('/api/exchange-rate')
+      .then((r) => r.json())
+      .then((data: ExchangeRateInfo) => {
+        setExchangeRate(data);
+        setRateLoading(false);
+      })
+      .catch(() => {
+        setExchangeRate({ rate: 1380, date: new Date().toISOString().slice(0, 10), source: '기준 환율 (API 조회 실패)' });
+        setRateLoading(false);
+      });
+  }, []);
+
+  const rate = exchangeRate?.rate ?? 1380;
+  const rateDate = exchangeRate?.date ?? '';
+  const rateSource = exchangeRate?.source ?? '';
+
+  const formatWon = (usd: number) => `₩${Math.round(usd * rate).toLocaleString()}`;
+
   const plans = [
     {
       name: 'Free',
       key: 'FREE',
       price: '$0',
-      wonPrice: '₩0',
+      usdPrice: 0,
       period: '영구 무료',
       highlight: false,
+      hasAnnual: false,
       features: [
         { ok: true, text: '자산 등록 1개' },
         { ok: true, text: '스크립트 진단 1회' },
@@ -43,11 +68,10 @@ export default function PricingComparison() {
       name: 'Pro',
       key: 'PRO',
       price: '$69',
-      wonPrice: `₩${Math.round(69 * EXCHANGE_RATE).toLocaleString()}`,
-      annualPrice: `₩${Math.round(69 * EXCHANGE_RATE * 12 * 0.8).toLocaleString()}`,
-      annualSavings: '20% 할인',
+      usdPrice: 69,
       period: '/ 월',
       highlight: true,
+      hasAnnual: true,
       features: [
         { ok: true, text: '자산 등록 무제한' },
         { ok: true, text: '스크립트 진단 무제한' },
@@ -71,11 +95,10 @@ export default function PricingComparison() {
       name: 'Enterprise',
       key: 'ENTERPRISE',
       price: '$499',
-      wonPrice: `₩${Math.round(499 * EXCHANGE_RATE).toLocaleString()}`,
-      annualPrice: `₩${Math.round(499 * EXCHANGE_RATE * 12 * 0.8).toLocaleString()}`,
-      annualSavings: '20% 할인',
+      usdPrice: 499,
       period: '/ 월',
       highlight: false,
+      hasAnnual: true,
       features: [
         { ok: true, text: 'Pro 플랜 전체 기능' },
         { ok: true, text: '보고서 서비스 (PDF)' },
@@ -164,17 +187,20 @@ export default function PricingComparison() {
                   <span className="text-gray-500 ml-1">{plan.period}</span>
                 </div>
                   <div className="text-sm text-gray-500 mb-4">
-                    (환율 적용 약 {plan.wonPrice}/월)
-                    <span className="block text-[10px] text-gray-400 mt-0.5">* 기준일: 2026-06-01 (한국은행 고시 기준, USD/KRW 1380)</span>
+                    (환율 적용 약 {rateLoading ? '₩...' : `${formatWon(plan.usdPrice)}/월`})
+                    <span className="block text-[10px] text-gray-400 mt-0.5">
+                      * 기준일: {rateDate || '조회 중'} | {rateSource || 'USD/KRW'} | {rateLoading ? '조회 중' : `USD/KRW ${rate.toLocaleString()}`}
+                      {rateLoading && <span className="ml-1 animate-pulse">·</span>}
+                    </span>
                   </div>
-                  {(plan as any).annualPrice && (
+                  {plan.hasAnnual && (
                     <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-6">
                       <div className="flex items-center justify-between">
                         <span className="text-xs text-green-700 font-medium">연간 결제 시</span>
-                        <span className="text-xs bg-green-500 text-white px-2 py-0.5 rounded-full font-bold">{(plan as any).annualSavings}</span>
+                        <span className="text-xs bg-green-500 text-white px-2 py-0.5 rounded-full font-bold">20% 할인</span>
                       </div>
-                      <p className="text-sm font-bold text-green-800 mt-1">{(plan as any).annualPrice}/년</p>
-                      <p className="text-[10px] text-green-600">월 기준 {(plan as any).wonPrice} × 12개월의 80%</p>
+<p className="text-sm font-bold text-green-800 mt-1">{formatWon(plan.usdPrice * 12 * 0.8)}/년</p>
+                       <p className="text-[10px] text-green-600">월 기준 {formatWon(plan.usdPrice)} × 12개월의 80% (USD ${Math.round(plan.usdPrice * 12 * 0.8)})</p>
                       <Link href="/contact" className="text-[10px] text-cyan-600 underline mt-1 inline-block hover:text-cyan-700 transition-colors">연간 결제는 문의하기 →</Link>
                     </div>
                   )}

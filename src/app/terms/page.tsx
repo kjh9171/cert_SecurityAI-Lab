@@ -2,7 +2,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { viewport: { width: 'device-width', initialScale: 1, maximumScale: 1 },
   title: '이용약관',
   description: 'CERT SecurityAI Lab 서비스 이용약관 — ISMS-P 기반 AI 보안 진단 플랫폼 이용 조건 및 규정',
 };

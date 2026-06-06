@@ -2,7 +2,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = { viewport: { width: 'device-width', initialScale: 1, maximumScale: 1 },
   title: '개인정보처리방침',
   description: 'CERT SecurityAI Lab 개인정보처리방침 — ISMS-P 기반 AI 보안 진단 플랫폼 개인정보 수집, 이용, 보호 정책',
 };
@@ -95,7 +95,7 @@ export default function Privacy() {
               <p>회사는 이용자의 개인정보를 보호하고 개인정보와 관련한 불만을 처리하기 위하여 개인정보 보호책임자를 지정하고 있습니다.</p>
               <ul className="list-disc list-inside mt-2 space-y-1">
                 <li><strong>담당자:</strong> 고객센터</li>
-                <li><strong>이메일:</strong> privacy@certsecuaudit.ai</li>
+                <li><strong>이메일:</strong> gimjonghwan319@gmail.com</li>
                 <li>이용자는 회사의 서비스를 이용하며 발생하는 모든 개인정보 보호 관련 문의를 통해 권익 구제를 받을 수 있습니다.</li>
               </ul>
             </section>
