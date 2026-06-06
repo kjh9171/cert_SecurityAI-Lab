@@ -678,9 +678,6 @@ const handleScanReport = async (scan: ScanResult) => {
             </div>
             <div className="flex gap-3 justify-center flex-wrap items-center">
               <Button variant="outline" onClick={resetScan}>🔄 새 진단 시작</Button>
-              <Link href="/scan/results">
-                <Button variant="primary">📋 결과 내역 보기</Button>
-              </Link>
             </div>
             {checkItemResults && checkItemResults.length > 0 && (
               <div className="mt-3 text-xs text-green-400 bg-green-900/20 border border-green-900/50 rounded-lg p-3">
@@ -808,38 +805,61 @@ const handleScanReport = async (scan: ScanResult) => {
         </div>
       )}
 
-      {/* History */}
+      {/* History - grouped by asset */}
       {step === 0 && history.length > 0 && (
         <Card>
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-lg font-medium text-text-primary">진단 이력</h3>
-              <p className="text-xs text-text-secondary">진단 이력을 클릭하면 해당 보고서를 확인할 수 있습니다.</p>
-            </div>
-            <Link href="/scan/results">
-              <Button variant="outline" className="text-xs py-1.5 h-auto">📋 결과 내역</Button>
-            </Link>
-          </div>
-          <div className="space-y-2">
-            {history.slice(0, 5).map((scan) => (
-              <div key={scan.id} className="flex items-center p-3 border border-slate-700/50 rounded-lg hover:border-brand-accent/50 transition">
-                <Link href="/reports" className="flex items-center flex-1">
-                  <span className="text-xl mr-3">📊</span>
-                  <div className="flex-1">
-                    <p className="font-medium text-sm text-text-primary">{scan.originalName}</p>
-                    <p className="text-xs text-text-secondary">
-                      {new Date(scan.createdAt).toLocaleDateString('ko-KR')}
-                    </p>
+          <h3 className="text-lg font-medium text-text-primary mb-4">진단 이력</h3>
+          <p className="text-xs text-text-secondary mb-4">자산별 진단 이력을 확인하고 클릭하면 상세 결과를 볼 수 있습니다.</p>
+          <div className="space-y-4">
+            {(() => {
+              // Group history by asset (using originalName as proxy for asset)
+              const grouped: Record<string, typeof history> = {};
+              history.forEach((scan) => {
+                const key = scan.originalName || '알 수 없는 자산';
+                if (!grouped[key]) grouped[key] = [];
+                grouped[key].push(scan);
+              });
+              return Object.entries(grouped).map(([assetName, scans]) => {
+                // Sort by date descending (latest first)
+                scans.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+                return (
+                  <div key={assetName} className="space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-cyan-400">
+                      <span>🖥️</span>
+                      <span>{assetName}</span>
+                      <span className="text-slate-500 ml-2">({scans.length}건)</span>
+                    </div>
+                    <div className="space-y-2 ml-6 border-l border-slate-700/50 pl-3">
+                      {scans.map((scan) => (
+                        <div
+                          key={scan.id}
+                          className="flex items-center p-3 border border-slate-700/50 rounded-lg hover:border-brand-accent/50 hover:bg-slate-800/50 transition cursor-pointer"
+                          onClick={() => window.location.href = `/scan/results?scanId=${scan.id}`}
+                        >
+                          <span className="text-xl mr-3">📊</span>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-sm text-text-primary truncate">{scan.originalName || '파일명 없음'}</p>
+                            <p className="text-xs text-text-secondary">
+                              {new Date(scan.createdAt).toLocaleDateString('ko-KR', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </p>
+                          </div>
+                          {scan.score !== null && <span className="text-sm font-bold text-brand-primary mr-3">{scan.score}점</span>}
+                          <Badge variant={scan.status === 'analyzed' ? 'low' : 'medium'}>
+                            {scan.status === 'analyzed' ? '분석완료' : '대기중'}
+                          </Badge>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  {scan.score !== null && <span className="text-sm font-bold text-brand-primary mr-3">{scan.score}점</span>}
-                  <Badge variant={scan.status === 'analyzed' ? 'low' : 'medium'}>
-                    {scan.status === 'analyzed' ? '분석완료' : '대기중'}
-                  </Badge>
-                </Link>
-                {/* 보고서 링크만 유지 (결과 링크 제거) */}
-                <Link href="/reports" className="text-brand-accent text-xs hover:underline ml-3 shrink-0 font-medium">보고서</Link>
-              </div>
-            ))}
+                );
+              });
+            })()}
           </div>
         </Card>
       )}

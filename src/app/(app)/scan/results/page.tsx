@@ -1,8 +1,9 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 
 // 스캔 결과 정보
 interface ScanUpload {
@@ -31,7 +32,10 @@ interface AssetGroup {
   improvement: { score: number; critical: number; high: number } | null;
 }
 
-export default function ScanResults() {
+function ScanResultsContent() {
+  const searchParams = useSearchParams();
+  const urlScanId = searchParams?.get('scanId') ?? null;
+
   // 진단이력 데이터
   const [scans, setScans] = useState<ScanUpload[]>([]);
   // 자산그룹 데이터
@@ -51,6 +55,16 @@ export default function ScanResults() {
     initData();
   }, []);
 
+  // URL에서 scanId가 있으면 해당 스캔 자동 선택
+  useEffect(() => {
+    if (urlScanId && scans.length > 0) {
+      const targetScan = scans.find((s) => s.id === urlScanId);
+      if (targetScan) {
+        setSelectedScan(targetScan);
+      }
+    }
+  }, [urlScanId, scans]);
+
   // 진단목록 조회
   const loadScans = async () => {
     try {
@@ -64,7 +78,6 @@ export default function ScanResults() {
       console.error('Failed to load scans');
     }
   };
-
 
   const scoreColor = (score: number | null) => {
     if (score == null) return 'text-slate-400';
@@ -291,3 +304,10 @@ export default function ScanResults() {
   );
 }
 
+export default function ScanResults() {
+  return (
+    <Suspense fallback={<div className="text-center py-12 text-text-secondary">로딩 중...</div>}>
+      <ScanResultsContent />
+    </Suspense>
+  );
+}
