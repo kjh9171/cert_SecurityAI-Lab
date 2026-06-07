@@ -128,9 +128,8 @@ function GapAnalysis() {
     } else {
       if (data.upgrade) {
         setShowUpgradeModal(true);
-      } else {
-        showToast(data.message || '저장에 실패했습니다.', 'danger');
       }
+      throw new Error(data.message || '저장에 실패했습니다.');
     }
   };
 

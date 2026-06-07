@@ -78,7 +78,7 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
     Object.values(multiYearData).forEach(scores => scores.forEach(s => allAreas.add(s.area)));
 
     return Array.from(allAreas).map(area => {
-      const entry: Record<string, string | number> = { area: area.length > 22 ? area.substring(0, 20) + '...' : area };
+      const entry: Record<string, string | number> = { area };
       entry[String(year)] = currentYearScores.find(s => s.area === area)?.score ?? 0;
       Object.entries(multiYearData).forEach(([y, scores]) => {
         entry[y] = scores.find(s => s.area === area)?.score ?? 0;
@@ -213,50 +213,51 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
       )}
 
       {/* 통제항목별 준수달성도 - 방사형 차트 (연도별 비교) */}
-      <Card>
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2">
-            <Target className="w-4 h-4 text-[--accent-cyan]" />
-            <h3 className="text-sm font-medium text-[--text-secondary] uppercase tracking-wider">통제항목별 준수달성도 (영역별 연도 비교)</h3>
+        <Card>
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Target className="w-4 h-4 text-[--accent-cyan]" />
+              <h3 className="text-sm font-medium text-[--text-secondary] uppercase tracking-wider">통제항목별 준수달성도 (영역별 연도 비교)</h3>
+            </div>
+            {loadingYears && <span className="text-[10px] text-[--text-muted] animate-pulse">연도 데이터 로딩...</span>}
           </div>
-          {loadingYears && <span className="text-[10px] text-[--text-muted] animate-pulse">연도 데이터 로딩...</span>}
-        </div>
-        {radarData.length > 0 ? (
-          <ResponsiveContainer width="100%" height={Math.max(400, radarData.length * 28)}>
-            <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="75%">
-              <PolarGrid />
-              <PolarAngleAxis dataKey="area" fontSize={9} tick={{ fill: 'var(--text-secondary)' }} />
-              <PolarRadiusAxis domain={[0, 100]} fontSize={9} />
-              {radarKeys.map((key, i) => (
-                <Radar
-                  key={key}
-                  name={`${key}년`}
-                  dataKey={key}
-                  stroke={YEAR_COLORS[i % YEAR_COLORS.length]}
-                  fill={YEAR_COLORS[i % YEAR_COLORS.length]}
-                  fillOpacity={i === 0 ? 0.25 : 0.08}
-                  strokeWidth={i === 0 ? 2 : 1}
+          {radarData.length > 0 ? (
+            <ResponsiveContainer width="100%" height={Math.max(450, radarData.length * 30)}>
+              <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="70%">
+                <PolarGrid />
+                <PolarAngleAxis dataKey="area" fontSize={9} tick={{ fill: 'var(--text-secondary)' }} />
+                <PolarRadiusAxis domain={[0, 100]} fontSize={9} tickCount={5} />
+                {radarKeys.map((key, i) => (
+                  <Radar
+                    key={key}
+                    name={`${key}년`}
+                    dataKey={key}
+                    stroke={YEAR_COLORS[i % YEAR_COLORS.length]}
+                    fill={YEAR_COLORS[i % YEAR_COLORS.length]}
+                    fillOpacity={0.35}
+                    strokeWidth={2}
+                    strokeOpacity={0.9}
+                  />
+                ))}
+                <Tooltip
+                  content={({ active, payload }) => {
+                    if (!active || !payload?.length) return null;
+                    return (
+                      <div className="bg-[--bg-surface] border border-[--border-default] rounded-lg p-3 text-xs shadow-xl">
+                        <p className="font-bold text-[--text-primary] mb-1">{payload[0]?.payload?.area}</p>
+                        {payload.map((p, i) => (
+                          <p key={i} style={{ color: p.color }}>{p.name}: {p.value}점</p>
+                        ))}
+                      </div>
+                    );
+                  }}
                 />
-              ))}
-              <Tooltip
-                content={({ active, payload }) => {
-                  if (!active || !payload?.length) return null;
-                  return (
-                    <div className="bg-[--bg-surface] border border-[--border-default] rounded-lg p-3 text-xs shadow-xl">
-                      <p className="font-bold text-[--text-primary] mb-1">{payload[0]?.payload?.area}</p>
-                      {payload.map((p, i) => (
-                        <p key={i} style={{ color: p.color }}>{p.name}: {p.value}점</p>
-                      ))}
-                    </div>
-                  );
-                }}
-              />
-              <Legend />
-            </RadarChart>
-          </ResponsiveContainer>
-        ) : (
-          <p className="text-xs text-[--text-muted] text-center py-8">표시할 데이터가 없습니다.</p>
-        )}
+                <Legend />
+              </RadarChart>
+            </ResponsiveContainer>
+          ) : (
+            <p className="text-xs text-[--text-muted] text-center py-8">표시할 데이터가 없습니다.</p>
+          )}
       </Card>
 
       {/* Summary Table */}

@@ -254,10 +254,12 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
       try {
         await onSave(selectedItem.id, editFormRef.current);
         setAutoSaved(true);
-        setTimeout(() => setAutoSaved(false), 2000);
-      } catch { /* */ }
-    }, 1000);
-  }, [selectedItem, onSave]);
+        setTimeout(() => setAutoSaved(false), 3000);
+      } catch {
+        showToast('자동 저장에 실패했습니다. 수동 저장을 사용해주세요.', 'danger');
+      }
+    }, 1500);
+  }, [selectedItem, onSave, showToast]);
 
   const handleFormChange = (field: string, value: string) => {
     setEditForm(prev => {

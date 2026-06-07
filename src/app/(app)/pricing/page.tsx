@@ -76,8 +76,16 @@ const PLANS = [
     period: '/ 월',
     highlight: false,
     features: [
+      { ok: true, text: '자산등록 (무제한)' },
+      { ok: true, text: 'AI 서버진단 (무제한)' },
+      { ok: true, text: '대시보드' },
+      { ok: true, text: '진단 & 보고서' },
+      { ok: true, text: '위협분석' },
+      { ok: true, text: '갭분석 & 운영명세서' },
+      { ok: true, text: '공지사항' },
+      { ok: true, text: '문의사항' },
       { ok: true, text: '보안전문가 컨설팅' },
-      { ok: true, text: '365일 24시간 기술지원' },
+      { ok: true, text: '365일 24시간 기술지원 서비스' },
     ],
   },
 ];
