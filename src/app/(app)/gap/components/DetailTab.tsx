@@ -31,13 +31,14 @@ interface ComplianceItem {
 
 interface DetailTabProps {
   items: ComplianceItem[];
-  selectedId: string | null;
-  onSelect: (item: ComplianceItem) => void;
-  onSave: (item: ComplianceItem, data: GapData) => Promise<void>;
-  onPrev: () => void;
-  onNext: () => void;
+  selectedId?: string | null;
+  onSelect?: (item: ComplianceItem) => void;
+  onSave: (itemId: string, data: Record<string, unknown>) => Promise<void>;
+  showToast: (message: string, type?: 'success' | 'warning' | 'danger') => void;
+  onPrev?: () => void;
+  onNext?: () => void;
   year: number;
-  loading: boolean;
+  loading?: boolean;
   stats?: {
     total: number;
     compliant: number;
@@ -64,7 +65,7 @@ const TEMPLATE_5W1H = `[누가 — 담당 직무 기재]
 [어떻게 — 프로세스 기술]
 점검 체크리스트에 의거하여 승인 이력을 도출하고 경영진 승인 절차를 완료하고 있음.`;
 
-export function DetailTab({ items, selectedId, onSelect, onSave, onPrev, onNext, year, loading, stats }: DetailTabProps) {
+export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPrev, onNext, year, loading, stats }: DetailTabProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [domainFilter, setDomainFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -86,6 +87,10 @@ export function DetailTab({ items, selectedId, onSelect, onSave, onPrev, onNext,
   const [aiResponse, setAiResponse] = useState('');
   const [autoSaved, setAutoSaved] = useState(false);
   const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const selectedItem = useMemo(() => {
+    return items.find(i => i.id === selectedId) || null;
+  }, [items, selectedId]);
 
   const domains = useMemo(() => {
     const domainSet = new Set(items.map(i => i.domain));
@@ -148,6 +153,14 @@ export function DetailTab({ items, selectedId, onSelect, onSave, onPrev, onNext,
     return Array.from(domainSet);
   };
 
+  const selectItem = (index: number) => {
+    const item = filteredItems[index];
+    if (item) {
+      setSelectedIndex(index);
+      onSelect?.(item);
+    }
+  };
+
   // Get currently selected item's gap data
   const selectedGap = selectedItem?.gap || {};
 
@@ -168,17 +181,17 @@ export function DetailTab({ items, selectedId, onSelect, onSave, onPrev, onNext,
       return;
     }
 
-    const gap = selectedItem.gap || {};
+    const gap = selectedItem.gap;
     setEditForm({
-      status: gap.status || 'Y',
-      operationDetail: gap.operationDetail || '',
-      certType: gap.certType || 'ISMS 예비인증',
-      relatedDocs: gap.relatedDocs || '',
-      evidenceRecords: gap.evidenceRecords || '',
-      evidence: gap.evidence || '',
-      assessment: gap.assessment || '',
-      remediation: gap.remediation || '',
-      managerName: gap.managerName || '',
+      status: gap?.status || 'Y',
+      operationDetail: gap?.operationDetail || '',
+      certType: gap?.certType || 'ISMS 예비인증',
+      relatedDocs: gap?.relatedDocs || '',
+      evidenceRecords: gap?.evidenceRecords || '',
+      evidence: gap?.evidence || '',
+      assessment: gap?.assessment || '',
+      remediation: gap?.remediation || '',
+      managerName: gap?.managerName || '',
     });
 
     // Reset to edit tab when item changes
@@ -189,7 +202,7 @@ export function DetailTab({ items, selectedId, onSelect, onSave, onPrev, onNext,
     if (!selectedItem) return;
     setSaving(true);
     try {
-      await onSave(selectedItem, editForm);
+      await onSave(selectedItem.id, editForm);
     } catch {
       // silently fail
     }
@@ -296,35 +309,6 @@ export function DetailTab({ items, selectedId, onSelect, onSave, onPrev, onNext,
 
   return (
     <div className="space-y-4">
-      {/* 통계 바 */}
-      <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 flex flex-col md:flex-row items-center gap-6">
-        <div className="flex-grow w-full">
-          <p className="text-[10px] text-[--text-muted] font-bold mb-2 uppercase tracking-wider">실시간 인증 수립율 통계</p>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-2.5 text-center">
-              <span className="text-[10px] font-bold text-emerald-400 block">이행 완료 (Y)</span>
-              <div className="text-lg font-extrabold text-emerald-400 mt-0.5">{items.filter(i => i.gap?.status === 'Y').length}</div>
-            </div>
-            <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5 text-center">
-              <span className="text-[10px] font-bold text-amber-400 block">부분 결여 (P)</span>
-              <div className="text-lg font-extrabold text-amber-400 mt-0.5">{items.filter(i => i.gap?.status === 'P').length}</div>
-            </div>
-            <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-2.5 text-center">
-              <span className="text-[10px] font-bold text-red-400 block">미이행 (N)</span>
-              <div className="text-lg font-extrabold text-red-400 mt-0.5">{items.filter(i => i.gap?.status === 'N').length}</div>
-            </div>
-            <div className="bg-[--bg-elevated] border border-[--border-default] rounded-lg p-2.5 text-center">
-              <span className="text-[10px] font-bold text-[--text-muted] block">해당없음 (NA)</span>
-              <div className="text-lg font-extrabold text-[--text-secondary] mt-0.5">{items.filter(i => i.gap?.status === 'NA').length}</div>
-            </div>
-            <div className="bg-[--accent-cyan]/10 border border-[--accent-cyan]/30 rounded-lg p-2.5 text-center col-span-2 md:col-span-1">
-              <span className="text-[10px] font-bold text-[--accent-cyan] block">전체</span>
-              <div className="text-lg font-extrabold text-[--accent-cyan] mt-0.5">{items.length}개</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* 마스터-디테일 레이아웃 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* 좌측: 마스터 리스트 */}
