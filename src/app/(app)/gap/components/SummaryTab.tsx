@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useMemo } from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Legend, ComposedChart, Line } from 'recharts';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, BarChart, Bar, CartesianGrid, XAxis, YAxis, Legend, Tooltip, ResponsiveContainer } from 'recharts';
 import { Award, Target } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
@@ -11,10 +11,85 @@ interface SummaryTabProps {
   summary: GapSummary;
   items: ComplianceItem[];
   year: number;
+  availableYears?: number[];
 }
 
-export function SummaryTab({ summary, items, year }: SummaryTabProps) {
-  if (!summary) return null;
+interface YearAreaScore {
+  area: string;
+  fullArea: string;
+  score: number;
+}
+
+const YEAR_COLORS = ['#00D4FF', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+
+export function SummaryTab({ summary, items, year, availableYears = [] }: SummaryTabProps) {
+  const [multiYearData, setMultiYearData] = useState<Record<number, YearAreaScore[]>>({});
+  const [loadingYears, setLoadingYears] = useState(false);
+
+  const computeAreaScores = useCallback((areaItems: ComplianceItem[]): YearAreaScore[] => {
+    const areaMap: Record<string, ComplianceItem[]> = {};
+    areaItems.forEach(item => {
+      const key = `${item.domain} > ${item.area}`;
+      if (!areaMap[key]) areaMap[key] = [];
+      areaMap[key].push(item);
+    });
+    return Object.entries(areaMap).map(([areaKey, group]) => {
+      const y = group.filter(i => i.gap?.status === 'Y').length;
+      const p = group.filter(i => i.gap?.status === 'P').length;
+      const na = group.filter(i => i.gap?.status === 'NA').length;
+      const total = group.length;
+      const valid = total - na > 0 ? total - na : total;
+      const score = valid > 0 ? Math.round(((y * 1.0 + p * 0.5) / valid) * 100) : 0;
+      return { area: areaKey, fullArea: areaKey, score };
+    });
+  }, []);
+
+  const currentYearScores = useMemo(() => computeAreaScores(items), [items, computeAreaScores]);
+
+  useEffect(() => {
+    if (availableYears.length <= 1) return;
+    const otherYears = availableYears.filter(y => y !== year);
+    if (otherYears.length === 0) return;
+
+    setLoadingYears(true);
+    Promise.all(
+      otherYears.map(async (y) => {
+        try {
+          const res = await fetch(`/api/unified-view?year=${y}`, { cache: 'no-store' });
+          if (!res.ok) return [y, [] as YearAreaScore[]] as const;
+          const data = await res.json();
+          const detailItems: ComplianceItem[] = data.gapDetail || [];
+          return [y, computeAreaScores(detailItems)] as const;
+        } catch {
+          return [y, [] as YearAreaScore[]] as const;
+        }
+      })
+    ).then(results => {
+      const map: Record<number, YearAreaScore[]> = {};
+      results.forEach(([y, scores]) => { map[y] = scores; });
+      setMultiYearData(map);
+      setLoadingYears(false);
+    });
+  }, [availableYears, year, computeAreaScores]);
+
+  const radarData = useMemo(() => {
+    const allAreas = new Set<string>();
+    currentYearScores.forEach(s => allAreas.add(s.area));
+    Object.values(multiYearData).forEach(scores => scores.forEach(s => allAreas.add(s.area)));
+
+    return Array.from(allAreas).map(area => {
+      const entry: Record<string, string | number> = { area: area.length > 22 ? area.substring(0, 20) + '...' : area };
+      entry[String(year)] = currentYearScores.find(s => s.area === area)?.score ?? 0;
+      Object.entries(multiYearData).forEach(([y, scores]) => {
+        entry[y] = scores.find(s => s.area === area)?.score ?? 0;
+      });
+      return entry;
+    });
+  }, [currentYearScores, multiYearData, year]);
+
+  const radarKeys = useMemo(() => {
+    return [String(year), ...Object.keys(multiYearData).filter(k => Number(k) !== year)];
+  }, [year, multiYearData]);
 
   const domainScores = useMemo(() => {
     const domainMap: Record<string, ComplianceItem[]> = {};
@@ -25,7 +100,6 @@ export function SummaryTab({ summary, items, year }: SummaryTabProps) {
     return Object.entries(domainMap).map(([domain, domainItems]) => {
       const y = domainItems.filter(i => i.gap?.status === 'Y').length;
       const p = domainItems.filter(i => i.gap?.status === 'P').length;
-      const n = domainItems.filter(i => i.gap?.status === 'N').length;
       const na = domainItems.filter(i => i.gap?.status === 'NA').length;
       const total = domainItems.length - na;
       const score = total > 0 ? Math.round(((y + p * 0.5) / total) * 100) : 0;
@@ -49,34 +123,6 @@ export function SummaryTab({ summary, items, year }: SummaryTabProps) {
       groups[item.domain][item.area].push(item);
     });
     return groups;
-  }, [items]);
-
-  const areaScores = useMemo(() => {
-    const areaMap: Record<string, ComplianceItem[]> = {};
-    items.forEach(item => {
-      const key = `${item.domain} > ${item.area}`;
-      if (!areaMap[key]) areaMap[key] = [];
-      areaMap[key].push(item);
-    });
-    return Object.entries(areaMap).map(([areaKey, areaItems]) => {
-      const y = areaItems.filter(i => i.gap?.status === 'Y').length;
-      const p = areaItems.filter(i => i.gap?.status === 'P').length;
-      const n = areaItems.filter(i => i.gap?.status === 'N').length;
-      const na = areaItems.filter(i => i.gap?.status === 'NA').length;
-      const total = areaItems.length;
-      const valid = total - na > 0 ? total - na : total;
-      const score = valid > 0 ? Math.round(((y * 1.0 + p * 0.5) / valid) * 100) : 0;
-      return {
-        area: areaKey.length > 20 ? areaKey.substring(0, 18) + '...' : areaKey,
-        fullArea: areaKey,
-        total,
-        y,
-        p,
-        n,
-        na,
-        score,
-      };
-    }).sort((a, b) => a.score - b.score);
   }, [items]);
 
   return (
@@ -166,46 +212,51 @@ export function SummaryTab({ summary, items, year }: SummaryTabProps) {
         </Card>
       )}
 
-      {/* 통제항목별 준수달성도 */}
+      {/* 통제항목별 준수달성도 - 방사형 차트 (연도별 비교) */}
       <Card>
-        <div className="flex items-center gap-2 mb-4">
-          <Target className="w-4 h-4 text-[--accent-cyan]" />
-          <h3 className="text-sm font-medium text-[--text-secondary] uppercase tracking-wider">통제항목별 준수달성도 (영역)</h3>
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <Target className="w-4 h-4 text-[--accent-cyan]" />
+            <h3 className="text-sm font-medium text-[--text-secondary] uppercase tracking-wider">통제항목별 준수달성도 (영역별 연도 비교)</h3>
+          </div>
+          {loadingYears && <span className="text-[10px] text-[--text-muted] animate-pulse">연도 데이터 로딩...</span>}
         </div>
-        <ResponsiveContainer width="100%" height={Math.max(300, areaScores.length * 32)}>
-          <ComposedChart layout="vertical" data={areaScores} margin={{ left: 20, right: 20 }}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis type="number" domain={[0, 100]} fontSize={10} />
-            <YAxis dataKey="area" type="category" width={160} fontSize={9} tick={{ fill: 'var(--text-secondary)' }} />
-            <Tooltip
-              content={({ active, payload }) => {
-                if (!active || !payload?.length) return null;
-                const d = payload[0].payload;
-                return (
-                  <div className="bg-[--bg-surface] border border-[--border-default] rounded-lg p-3 text-xs shadow-xl">
-                    <p className="font-bold text-[--text-primary] mb-1">{d.fullArea}</p>
-                    <p className="text-[--text-secondary]">총 {d.total}개 항목</p>
-                    <p className="text-[--accent-green]">이행(Y): {d.y}건</p>
-                    <p className="text-[--accent-yellow]">부분이행(P): {d.p}건</p>
-                    <p className="text-[--accent-red]">미이행(N): {d.n}건</p>
-                    <p className="text-[--text-muted]">해당없음(NA): {d.na}건</p>
-                    <p className="font-bold mt-1" style={{ color: d.score >= 80 ? '#10B981' : d.score >= 60 ? '#F59E0B' : '#EF4444' }}>
-                      점수: {d.score}점
-                    </p>
-                  </div>
-                );
-              }}
-            />
-            <Bar dataKey="score" radius={[0, 4, 4, 0]}>
-              {areaScores.map((entry, index) => (
-                <Cell
-                  key={`cell-${index}`}
-                  fill={entry.score >= 80 ? '#10B981' : entry.score >= 60 ? '#F59E0B' : '#EF4444'}
+        {radarData.length > 0 ? (
+          <ResponsiveContainer width="100%" height={Math.max(400, radarData.length * 28)}>
+            <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="75%">
+              <PolarGrid />
+              <PolarAngleAxis dataKey="area" fontSize={9} tick={{ fill: 'var(--text-secondary)' }} />
+              <PolarRadiusAxis domain={[0, 100]} fontSize={9} />
+              {radarKeys.map((key, i) => (
+                <Radar
+                  key={key}
+                  name={`${key}년`}
+                  dataKey={key}
+                  stroke={YEAR_COLORS[i % YEAR_COLORS.length]}
+                  fill={YEAR_COLORS[i % YEAR_COLORS.length]}
+                  fillOpacity={i === 0 ? 0.25 : 0.08}
+                  strokeWidth={i === 0 ? 2 : 1}
                 />
               ))}
-            </Bar>
-          </ComposedChart>
-        </ResponsiveContainer>
+              <Tooltip
+                content={({ active, payload }) => {
+                  if (!active || !payload?.length) return null;
+                  return (
+                    <div className="bg-[--bg-surface] border border-[--border-default] rounded-lg p-3 text-xs shadow-xl">
+                      <p className="font-bold text-[--text-primary] mb-1">{payload[0]?.payload?.area}</p>
+                      {payload.map((p, i) => (
+                        <p key={i} style={{ color: p.color }}>{p.name}: {p.value}점</p>
+                      ))}
+                    </div>
+                  );
+                }}
+              />
+              <Legend />
+            </RadarChart>
+          </ResponsiveContainer>
+        ) : (
+          <p className="text-xs text-[--text-muted] text-center py-8">표시할 데이터가 없습니다.</p>
+        )}
       </Card>
 
       {/* Summary Table */}

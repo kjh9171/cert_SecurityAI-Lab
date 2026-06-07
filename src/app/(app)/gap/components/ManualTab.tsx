@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
-import { CheckSquare, Plus, X, FileText, ChevronDown, ChevronRight, Clock, CheckCircle, AlertCircle } from 'lucide-react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { CheckSquare, Plus, X, FileText, ChevronDown, ChevronRight, Clock, CheckCircle, AlertCircle, Edit3, Save, Trash2 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 
@@ -12,6 +12,32 @@ interface ComplianceItem {
   area: string;
   title: string;
   gap: { status: string; operationDetail: string | null; managerName: string | null; reviewDate: string | null } | null;
+}
+
+interface ManualVersion {
+  id: string;
+  version: string;
+  status: string;
+  changeLog: string | null;
+  createdAt: string;
+}
+
+interface OperationManualItem {
+  id: string;
+  title: string;
+  content: string;
+  version: string;
+  status: string;
+  domain: string | null;
+  area: string | null;
+  submittedAt: string | null;
+  approvedBy: string | null;
+  approvedAt: string | null;
+  rejectReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+  approver?: { name: string | null; email: string | null } | null;
+  versions?: ManualVersion[];
 }
 
 interface FinalizationApproval {
@@ -46,6 +72,28 @@ export function ManualTab({
   const [savingFinalize, setSavingFinalize] = useState(false);
   const [expandedDomains, setExpandedDomains] = useState<Record<string, boolean>>({});
   const [selectedItem, setSelectedItem] = useState<ComplianceItem | null>(null);
+  const [manuals, setManuals] = useState<OperationManualItem[]>([]);
+  const [loadingManuals, setLoadingManuals] = useState(false);
+  const [selectedManual, setSelectedManual] = useState<OperationManualItem | null>(null);
+  const [editManual, setEditManual] = useState(false);
+  const [manualForm, setManualForm] = useState({ title: '', content: '', version: '1.0' });
+  const [savingManual, setSavingManual] = useState(false);
+
+  const fetchManuals = useCallback(async () => {
+    setLoadingManuals(true);
+    try {
+      const res = await fetch('/api/manual', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.manuals) setManuals(data.manuals);
+      }
+    } catch { /* */ }
+    setLoadingManuals(false);
+  }, []);
+
+  useEffect(() => {
+    fetchManuals();
+  }, [fetchManuals]);
 
   const groupedByDomain = useMemo(() => {
     const groups: Record<string, ComplianceItem[]> = {};
@@ -76,7 +124,9 @@ export function ManualTab({
         isAddingApproval ? finalizeForm : undefined
       );
       setShowFinalizeModal(false);
+      setFinalizeForm({ approverName: '', approverComment: '' });
       showToast(isAddingApproval ? '승인이 추가되었습니다.' : '최종승인이 완료되었습니다.', 'success');
+      fetchManuals();
     } catch {
       showToast('저장 중 오류가 발생했습니다.', 'danger');
     }
@@ -85,6 +135,88 @@ export function ManualTab({
 
   const toggleDomain = (domain: string) => {
     setExpandedDomains(prev => ({ ...prev, [domain]: !prev[domain] }));
+  };
+
+  const handleSelectManual = (manual: OperationManualItem) => {
+    setSelectedManual(manual);
+    setManualForm({ title: manual.title, content: manual.content, version: manual.version });
+    setEditManual(false);
+  };
+
+  const handleSaveManual = async () => {
+    if (!selectedManual) return;
+    setSavingManual(true);
+    try {
+      const res = await fetch('/api/manual', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: selectedManual.id,
+          title: manualForm.title,
+          content: manualForm.content,
+          version: manualForm.version,
+        }),
+      });
+      if (res.ok) {
+        showToast('운영명세서가 저장되었습니다.', 'success');
+        setEditManual(false);
+        fetchManuals();
+      } else {
+        showToast('저장에 실패했습니다.', 'danger');
+      }
+    } catch {
+      showToast('저장 중 오류가 발생했습니다.', 'danger');
+    }
+    setSavingManual(false);
+  };
+
+  const handleDeleteManual = async (id: string) => {
+    if (!confirm('이 운영명세서를 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/manual?id=${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        showToast('운영명세서가 삭제되었습니다.', 'success');
+        setSelectedManual(null);
+        fetchManuals();
+      }
+    } catch {
+      showToast('삭제 중 오류가 발생했습니다.', 'danger');
+    }
+  };
+
+  const handleCreateManualFromItem = async (item: ComplianceItem) => {
+    if (!item.gap?.operationDetail) {
+      showToast('해당 항목의 운영현황이 작성되지 않았습니다.', 'warning');
+      return;
+    }
+    setSavingManual(true);
+    try {
+      const res = await fetch('/api/manual', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: `${item.code} ${item.title} 운영명세서`,
+          content: item.gap.operationDetail,
+          version: '1.0',
+        }),
+      });
+      if (res.ok) {
+        showToast('운영명세서가 생성되었습니다.', 'success');
+        fetchManuals();
+      }
+    } catch {
+      showToast('생성 중 오류가 발생했습니다.', 'danger');
+    }
+    setSavingManual(false);
+  };
+
+  const getManualStatusBadge = (status: string) => {
+    switch (status) {
+      case 'published': return <Badge variant="low">승인됨</Badge>;
+      case 'submitted': return <Badge variant="medium">검토중</Badge>;
+      case 'rejected': return <Badge variant="critical">반려됨</Badge>;
+      default: return <Badge variant="neutral">임시저장</Badge>;
+    }
   };
 
   return (
@@ -96,7 +228,7 @@ export function ManualTab({
             운영명세서 검토 및 승인
           </h2>
           <p className="text-xs text-[--text-secondary] mt-1">
-            Gap 운영현황 작성 탭에서 작성한 내용을 검토하고 최종 승인합니다.
+            Gap 운영현황 작성 탭에서 작성한 내용을 검토하고, 운영명세서를 생성 및 승인합니다.
           </p>
         </div>
         <div className="flex gap-2">
@@ -146,13 +278,13 @@ export function ManualTab({
           <span className="text-[10px] text-[--text-muted]">/ {items.length}개 항목</span>
         </div>
         <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
-          <span className="text-[10px] font-bold text-[--text-muted] block">미검토</span>
-          <div className="text-2xl font-extrabold text-amber-400 mt-1">{notReviewedCount}</div>
-          <span className="text-[10px] text-[--text-muted]">개 항목</span>
+          <span className="text-[10px] font-bold text-[--text-muted] block">운영명세서</span>
+          <div className="text-2xl font-extrabold text-purple-400 mt-1">{manuals.length}</div>
+          <span className="text-[10px] text-[--text-muted]">개 문서</span>
         </div>
         <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
           <span className="text-[10px] font-bold text-[--text-muted] block">승인 이력</span>
-          <div className="text-2xl font-extrabold text-purple-400 mt-1">{finalization?.approvals?.length || 0}</div>
+          <div className="text-2xl font-extrabold text-amber-400 mt-1">{finalization?.approvals?.length || 0}</div>
           <span className="text-[10px] text-[--text-muted]">건</span>
         </div>
         <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
@@ -177,116 +309,180 @@ export function ManualTab({
         </Card>
       )}
 
-      <Card>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-bold text-[--text-primary]">통제항목별 검토 현황</h3>
-          <span className="text-xs text-[--text-muted]">{reviewedCount}/{items.length} 검토 완료</span>
-        </div>
-
-        <div className="space-y-3">
-          {Object.entries(groupedByDomain).map(([domain, domainItems]) => {
-            const isExpanded = expandedDomains[domain] !== false;
-            const domainReviewed = domainItems.filter(i => i.gap?.operationDetail && i.gap.operationDetail.trim().length > 0).length;
-            const domainTotal = domainItems.length;
-
-            return (
-              <div key={domain} className="border border-[--border-default] rounded-lg overflow-hidden">
-                <button
-                  onClick={() => toggleDomain(domain)}
-                  className="w-full flex items-center justify-between p-3 bg-[--bg-elevated] hover:bg-[--bg-hover] transition text-left"
-                >
-                  <div className="flex items-center gap-2">
-                    {isExpanded ? <ChevronDown className="w-4 h-4 text-[--text-muted]" /> : <ChevronRight className="w-4 h-4 text-[--text-muted]" />}
-                    <span className="text-sm font-bold text-[--text-primary]">{domain}</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs text-[--text-muted]">{domainReviewed}/{domainTotal} 검토</span>
-                    <div className="w-24 h-1.5 bg-[--bg-surface] rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[--accent-cyan] rounded-full transition-all"
-                        style={{ width: `${domainTotal > 0 ? (domainReviewed / domainTotal) * 100 : 0}%` }}
-                      />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-bold text-[--text-primary]">통제항목별 검토 현황</h3>
+            <span className="text-xs text-[--text-muted]">{reviewedCount}/{items.length} 검토 완료</span>
+          </div>
+          <div className="space-y-3">
+            {Object.entries(groupedByDomain).map(([domain, domainItems]) => {
+              const isExpanded = expandedDomains[domain] !== false;
+              const domainReviewed = domainItems.filter(i => i.gap?.operationDetail && i.gap.operationDetail.trim().length > 0).length;
+              const domainTotal = domainItems.length;
+              return (
+                <div key={domain} className="border border-[--border-default] rounded-lg overflow-hidden">
+                  <button
+                    onClick={() => toggleDomain(domain)}
+                    className="w-full flex items-center justify-between p-3 bg-[--bg-elevated] hover:bg-[--bg-hover] transition text-left"
+                  >
+                    <div className="flex items-center gap-2">
+                      {isExpanded ? <ChevronDown className="w-4 h-4 text-[--text-muted]" /> : <ChevronRight className="w-4 h-4 text-[--text-muted]" />}
+                      <span className="text-sm font-bold text-[--text-primary]">{domain}</span>
                     </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs text-[--text-muted]">{domainReviewed}/{domainTotal}</span>
+                      <div className="w-20 h-1.5 bg-[--bg-surface] rounded-full overflow-hidden">
+                        <div className="h-full bg-[--accent-cyan] rounded-full transition-all" style={{ width: `${domainTotal > 0 ? (domainReviewed / domainTotal) * 100 : 0}%` }} />
+                      </div>
+                    </div>
+                  </button>
+                  {isExpanded && (
+                    <div className="divide-y divide-[--border-default]">
+                      {domainItems.map(item => {
+                        const hasOperation = item.gap?.operationDetail && item.gap.operationDetail.trim().length > 0;
+                        return (
+                          <button
+                            key={item.id}
+                            onClick={() => setSelectedItem(selectedItem?.id === item.id ? null : item)}
+                            className={`w-full text-left p-3 hover:bg-[--bg-hover]/30 transition ${selectedItem?.id === item.id ? 'bg-[--accent-cyan]/5' : ''}`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                {hasOperation ? <CheckCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> : <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                                <span className="text-xs font-bold text-[--text-muted]">{item.code}</span>
+                                <span className="text-xs text-[--text-primary] truncate max-w-[180px]">{item.title}</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                {hasOperation && (
+                                  <button
+                                    onClick={(e) => { e.stopPropagation(); handleCreateManualFromItem(item); }}
+                                    className="text-[10px] text-[--accent-cyan] hover:underline"
+                                  >
+                                    명세서 생성
+                                  </button>
+                                )}
+                                {hasOperation ? <Badge variant="low">작성완료</Badge> : <Badge variant="medium">미작성</Badge>}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+
+        <Card>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-bold text-[--text-primary]">운영명세서 목록</h3>
+            {loadingManuals && <span className="text-[10px] text-[--text-muted] animate-pulse">로딩...</span>}
+          </div>
+          {manuals.length === 0 ? (
+            <div className="p-8 text-center text-[--text-muted] text-xs">
+              <FileText className="w-10 h-10 mx-auto mb-2 text-slate-600" />
+              <p>생성된 운영명세서가 없습니다.</p>
+              <p className="mt-1">좌측 통제항목에서 "명세서 생성" 버튼을 클릭하세요.</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {manuals.map(manual => (
+                <button
+                  key={manual.id}
+                  onClick={() => handleSelectManual(manual)}
+                  className={`w-full text-left p-3 border rounded-lg transition ${selectedManual?.id === manual.id ? 'border-[--accent-cyan] bg-[--accent-cyan]/5' : 'border-[--border-default] hover:bg-[--bg-hover]/40'}`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="min-w-0">
+                      <h4 className="text-xs font-bold text-[--text-primary] truncate">{manual.title}</h4>
+                      <p className="text-[10px] text-[--text-muted] mt-0.5">v{manual.version} | {new Date(manual.updatedAt).toLocaleDateString('ko-KR')}</p>
+                    </div>
+                    {getManualStatusBadge(manual.status)}
                   </div>
                 </button>
-
-                {isExpanded && (
-                  <div className="divide-y divide-[--border-default]">
-                    {domainItems.map(item => {
-                      const hasOperation = item.gap?.operationDetail && item.gap.operationDetail.trim().length > 0;
-                      return (
-                        <button
-                          key={item.id}
-                          onClick={() => setSelectedItem(selectedItem?.id === item.id ? null : item)}
-                          className={`w-full text-left p-3 hover:bg-[--bg-hover]/30 transition ${selectedItem?.id === item.id ? 'bg-[--accent-cyan]/5' : ''}`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              {hasOperation ? (
-                                <CheckCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                              ) : (
-                                <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                              )}
-                              <span className="text-xs font-bold text-[--text-muted]">{item.code}</span>
-                              <span className="text-xs text-[--text-primary]">{item.title}</span>
-                            </div>
-                            {hasOperation ? (
-                              <Badge variant="low">검토완료</Badge>
-                            ) : (
-                              <Badge variant="medium">미검토</Badge>
-                            )}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </Card>
-
-      {selectedItem && (
-        <Card>
-          <div className="flex justify-between items-start mb-4">
-            <div>
-              <h3 className="font-bold text-[--text-primary]">{selectedItem.code} {selectedItem.title}</h3>
-              <p className="text-xs text-[--text-muted] mt-1">{selectedItem.domain} &gt; {selectedItem.area}</p>
+              ))}
             </div>
-            <button
-              onClick={() => setSelectedItem(null)}
-              className="text-[--text-muted] hover:text-[--text-primary] transition"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+          )}
 
-          {selectedItem.gap?.operationDetail ? (
-            <div className="space-y-3">
-              <div className="p-3 bg-[--bg-elevated] rounded-lg">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[10px] font-bold text-[--text-muted]">검토 상태</span>
-                  <Badge variant="low">검토완료</Badge>
+          {selectedManual && (
+            <div className="mt-4 border-t border-[--border-default] pt-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-bold text-[--text-primary]">상세 보기</h4>
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setEditManual(!editManual)}
+                    className="text-[10px] text-[--accent-cyan] hover:underline flex items-center gap-1"
+                  >
+                    <Edit3 className="w-3 h-3" /> {editManual ? '취소' : '편집'}
+                  </button>
+                  <button
+                    onClick={() => handleDeleteManual(selectedManual.id)}
+                    className="text-[10px] text-red-400 hover:underline flex items-center gap-1"
+                  >
+                    <Trash2 className="w-3 h-3" /> 삭제
+                  </button>
                 </div>
-                <p className="text-xs text-[--text-primary] leading-relaxed whitespace-pre-wrap">{selectedItem.gap.operationDetail}</p>
               </div>
-              {selectedItem.gap.managerName && (
-                <div className="flex items-center gap-4 text-xs text-[--text-muted]">
-                  <span>담당자: <strong className="text-[--text-primary]">{selectedItem.gap.managerName}</strong></span>
-                  {selectedItem.gap.reviewDate && <span>검토일: {new Date(selectedItem.gap.reviewDate).toLocaleDateString('ko-KR')}</span>}
+              <div>
+                <label className="block text-[10px] font-bold text-[--text-muted] mb-1">제목</label>
+                <input
+                  type="text"
+                  value={manualForm.title}
+                  onChange={(e) => setManualForm({ ...manualForm, title: e.target.value })}
+                  disabled={!editManual}
+                  className="w-full p-2 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan] disabled:opacity-50"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[10px] font-bold text-[--text-muted] mb-1">버전</label>
+                  <input
+                    type="text"
+                    value={manualForm.version}
+                    onChange={(e) => setManualForm({ ...manualForm, version: e.target.value })}
+                    disabled={!editManual}
+                    className="w-full p-2 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan] disabled:opacity-50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold text-[--text-muted] mb-1">상태</label>
+                  <div className="p-2">{getManualStatusBadge(selectedManual.status)}</div>
+                </div>
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold text-[--text-muted] mb-1">내용</label>
+                <textarea
+                  value={manualForm.content}
+                  onChange={(e) => setManualForm({ ...manualForm, content: e.target.value })}
+                  disabled={!editManual}
+                  rows={8}
+                  className="w-full p-2 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan] leading-relaxed disabled:opacity-50"
+                />
+              </div>
+              {editManual && (
+                <div className="flex justify-end gap-2 pt-2 border-t border-[--border-default]">
+                  <button
+                    onClick={() => { setEditManual(false); setManualForm({ title: selectedManual.title, content: selectedManual.content, version: selectedManual.version }); }}
+                    className="px-3 py-1.5 bg-[--bg-elevated] text-[--text-secondary] text-[10px] font-bold rounded-lg border border-[--border-default] hover:bg-[--bg-hover] transition"
+                  >
+                    취소
+                  </button>
+                  <button
+                    onClick={handleSaveManual}
+                    disabled={savingManual}
+                    className="px-3 py-1.5 bg-[--accent-cyan] hover:bg-[--accent-cyan]/80 text-white text-[10px] font-bold rounded-lg transition disabled:opacity-50 flex items-center gap-1"
+                  >
+                    <Save className="w-3 h-3" /> {savingManual ? '저장 중...' : '저장'}
+                  </button>
                 </div>
               )}
             </div>
-          ) : (
-            <div className="p-6 text-center text-[--text-muted] text-xs">
-              <AlertCircle className="w-8 h-8 mx-auto mb-2 text-amber-400" />
-              <p>아직 운영현황이 작성되지 않았습니다.</p>
-              <p className="mt-1">Gap 운영현황 작성 탭에서 해당 항목의 운영현황을 먼저 작성해주세요.</p>
-            </div>
           )}
         </Card>
-      )}
+      </div>
 
       {showFinalizeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">

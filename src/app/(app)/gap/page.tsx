@@ -286,7 +286,7 @@ function GapAnalysis() {
 
       {/* 탭 컨텐츠 */}
       {activeTab === 'summary' && summary && (
-        <SummaryTab summary={summary} items={items} year={year} />
+        <SummaryTab summary={summary} items={items} year={year} availableYears={availableYears} />
       )}
 
       {activeTab === 'detail' && (

@@ -87,6 +87,7 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
   const [aiResponse, setAiResponse] = useState('');
   const [autoSaved, setAutoSaved] = useState(false);
   const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const editFormRef = useRef(editForm);
 
   // Manage selection internally when selectedId is not provided by parent
   const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
@@ -176,8 +177,13 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
   const selectedGap = selectedItem?.gap || {};
 
   useEffect(() => {
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+      autoSaveTimerRef.current = null;
+    }
+
     if (!selectedItem) {
-      setEditForm({
+      const empty = {
         status: 'Y',
         operationDetail: '',
         certType: 'ISMS 예비인증',
@@ -187,13 +193,15 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
         assessment: '',
         remediation: '',
         managerName: '',
-      });
+      };
+      setEditForm(empty);
+      editFormRef.current = empty;
       setActiveTab('edit');
       return;
     }
 
     const gap = selectedItem.gap;
-    setEditForm({
+    const next = {
       status: gap?.status || 'Y',
       operationDetail: gap?.operationDetail || '',
       certType: gap?.certType || 'ISMS 예비인증',
@@ -203,7 +211,9 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
       assessment: gap?.assessment || '',
       remediation: gap?.remediation || '',
       managerName: gap?.managerName || '',
-    });
+    };
+    setEditForm(next);
+    editFormRef.current = next;
 
     // Reset to edit tab when item changes
     setActiveTab('edit');
@@ -242,15 +252,19 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
     if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
     autoSaveTimerRef.current = setTimeout(async () => {
       try {
-        await onSave(selectedItem.id, editForm);
+        await onSave(selectedItem.id, editFormRef.current);
         setAutoSaved(true);
         setTimeout(() => setAutoSaved(false), 2000);
       } catch { /* */ }
     }, 1000);
-  }, [selectedItem, editForm, onSave]);
+  }, [selectedItem, onSave]);
 
   const handleFormChange = (field: string, value: string) => {
-    setEditForm(prev => ({ ...prev, [field]: value }));
+    setEditForm(prev => {
+      const next = { ...prev, [field]: value };
+      editFormRef.current = next;
+      return next;
+    });
     handleAutoSave();
   };
 
