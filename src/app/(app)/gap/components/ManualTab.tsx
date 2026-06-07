@@ -1,29 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { CheckSquare, FileText, Printer, Plus, Trash2, Edit3, Save, X } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import React, { useState, useMemo } from 'react';
+import { CheckSquare, Plus, X, FileText, ChevronDown, ChevronRight, Clock, CheckCircle, AlertCircle } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { ProgressBar } from '@/components/ui/ProgressBar';
-
-interface ManualItem {
-  id: string;
-  title: string;
-  content: string;
-  version: string;
-  status: string;
-  domain: string | null;
-  area: string | null;
-  submittedAt: string | null;
-  approvedBy: string | null;
-  approvedAt: string | null;
-  rejectReason: string | null;
-  createdAt: string;
-  updatedAt: string;
-  approver?: { name: string | null; email: string | null } | null;
-  versions?: { id: string; version: string; status: string; changeLog: string | null; createdAt: string }[];
-}
 
 interface ComplianceItem {
   id: string;
@@ -31,7 +11,14 @@ interface ComplianceItem {
   domain: string;
   area: string;
   title: string;
-  gap: { status: string; operationDetail: string | null } | null;
+  gap: { status: string; operationDetail: string | null; managerName: string | null; reviewDate: string | null } | null;
+}
+
+interface FinalizationApproval {
+  id: string;
+  approverName: string;
+  approverComment?: string | null;
+  approvedAt: string;
 }
 
 interface Finalization {
@@ -40,71 +27,44 @@ interface Finalization {
   approvedBy?: string | null;
   approvedAt?: string | null;
   approverComment?: string | null;
-  approvals?: { id: string; approverName: string; approverComment?: string | null; approvedAt: string }[];
+  approvals?: FinalizationApproval[];
 }
 
 interface ManualTabProps {
-  manuals: ManualItem[];
   items: ComplianceItem[];
   finalization: Finalization | null;
-  onSaveManual: (data: { id?: string; title: string; content: string; version: string }) => Promise<void>;
-  onDeleteManual: (id: string) => Promise<void>;
   onSaveFinalization: (status: string, addApproval?: { approverName: string; approverComment: string }) => Promise<void>;
-  onRefresh: () => void;
   showToast: (message: string, type?: 'success' | 'warning' | 'danger') => void;
 }
 
 export function ManualTab({
-  manuals, items, finalization,
-  onSaveManual, onDeleteManual, onSaveFinalization, onRefresh, showToast
+  items, finalization, onSaveFinalization, showToast
 }: ManualTabProps) {
-  const [selectedManual, setSelectedManual] = useState<ManualItem | null>(null);
-  const [editMode, setEditMode] = useState(false);
-  const [form, setForm] = useState({ title: '', content: '', version: '1.0' });
-  const [saving, setSaving] = useState(false);
   const [showFinalizeModal, setShowFinalizeModal] = useState(false);
   const [isAddingApproval, setIsAddingApproval] = useState(false);
   const [finalizeForm, setFinalizeForm] = useState({ approverName: '', approverComment: '' });
   const [savingFinalize, setSavingFinalize] = useState(false);
+  const [expandedDomains, setExpandedDomains] = useState<Record<string, boolean>>({});
+  const [selectedItem, setSelectedItem] = useState<ComplianceItem | null>(null);
 
-  const yCount = items.filter(i => i.gap?.status === 'Y').length;
-  const pCount = items.filter(i => i.gap?.status === 'P').length;
-  const nCount = items.filter(i => i.gap?.status === 'N').length;
-  const naCount = items.filter(i => i.gap?.status === 'NA').length;
-  const assessed = yCount + pCount + nCount + naCount;
-  const score = assessed > 0 ? Math.round((yCount / assessed) * 100) : 0;
-  const writtenCount = items.filter(i => i.gap?.operationDetail && i.gap.operationDetail.trim().length > 0).length;
+  const groupedByDomain = useMemo(() => {
+    const groups: Record<string, ComplianceItem[]> = {};
+    items.forEach(item => {
+      if (!groups[item.domain]) groups[item.domain] = [];
+      groups[item.domain].push(item);
+    });
+    return groups;
+  }, [items]);
 
-  const getManualStatusBadge = (status: string) => {
+  const reviewedCount = items.filter(i => i.gap?.operationDetail && i.gap.operationDetail.trim().length > 0).length;
+  const notReviewedCount = items.length - reviewedCount;
+
+  const getFinalizationBadge = (status: string) => {
     switch (status) {
-      case 'published': return <Badge variant="low">승인됨</Badge>;
-      case 'submitted': return <Badge variant="medium">검토중</Badge>;
+      case 'approved': return <Badge variant="low">승인완료</Badge>;
+      case 'in_progress': return <Badge variant="medium">검토중</Badge>;
       case 'rejected': return <Badge variant="critical">반려됨</Badge>;
-      default: return <Badge variant="neutral">임시저장</Badge>;
-    }
-  };
-
-  const handleSaveManual = async () => {
-    setSaving(true);
-    try {
-      await onSaveManual(form);
-      setEditMode(false);
-      setSelectedManual(null);
-      showToast('운영명세서가 저장되었습니다.', 'success');
-    } catch {
-      showToast('저장 중 오류가 발생했습니다.', 'danger');
-    }
-    setSaving(false);
-  };
-
-  const handleDeleteManual = async (id: string) => {
-    if (!confirm('이 운영명세서를 삭제하시겠습니까?')) return;
-    try {
-      await onDeleteManual(id);
-      setSelectedManual(null);
-      showToast('운영명세서가 삭제되었습니다.', 'success');
-    } catch {
-      showToast('삭제 중 오류가 발생했습니다.', 'danger');
+      default: return <Badge variant="neutral">미검토</Badge>;
     }
   };
 
@@ -116,23 +76,28 @@ export function ManualTab({
         isAddingApproval ? finalizeForm : undefined
       );
       setShowFinalizeModal(false);
-      showToast(isAddingApproval ? '승인이 추가되었습니다.' : '최종결제가 완료되었습니다.', 'success');
+      showToast(isAddingApproval ? '승인이 추가되었습니다.' : '최종승인이 완료되었습니다.', 'success');
     } catch {
       showToast('저장 중 오류가 발생했습니다.', 'danger');
     }
     setSavingFinalize(false);
   };
 
+  const toggleDomain = (domain: string) => {
+    setExpandedDomains(prev => ({ ...prev, [domain]: !prev[domain] }));
+  };
+
   return (
     <div className="space-y-6">
-      {/* 헤더 */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h2 className="text-lg font-bold text-[--text-primary] flex items-center gap-2">
             <CheckSquare className="w-5 h-5 text-[--accent-cyan]" />
-            운영명세서 최종결제
+            운영명세서 검토 및 승인
           </h2>
-          <p className="text-xs text-[--text-secondary] mt-1">Gap 상세 결과에서 작성한 운영현황을 검토하고 최종 승인합니다.</p>
+          <p className="text-xs text-[--text-secondary] mt-1">
+            Gap 운영현황 작성 탭에서 작성한 내용을 검토하고 최종 승인합니다.
+          </p>
         </div>
         <div className="flex gap-2">
           <button
@@ -162,10 +127,9 @@ export function ManualTab({
         </div>
       </div>
 
-      {/* 최종결제 완료 상태 */}
       {finalization?.status === 'approved' && (
         <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl text-xs">
-          <p className="font-bold text-emerald-400">최종결제 완료</p>
+          <p className="font-bold text-emerald-400">최종승인 완료</p>
           <p className="text-[--text-secondary] mt-1">
             승인자: {finalization.approvedBy} | 승인일: {finalization.approvedAt ? new Date(finalization.approvedAt).toLocaleDateString('ko-KR') : '-'}
           </p>
@@ -175,200 +139,155 @@ export function ManualTab({
         </div>
       )}
 
-      {/* 승인 이력 */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
+          <span className="text-[10px] font-bold text-[--text-muted] block">검토 완료</span>
+          <div className="text-2xl font-extrabold text-[--accent-cyan] mt-1">{reviewedCount}</div>
+          <span className="text-[10px] text-[--text-muted]">/ {items.length}개 항목</span>
+        </div>
+        <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
+          <span className="text-[10px] font-bold text-[--text-muted] block">미검토</span>
+          <div className="text-2xl font-extrabold text-amber-400 mt-1">{notReviewedCount}</div>
+          <span className="text-[10px] text-[--text-muted]">개 항목</span>
+        </div>
+        <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
+          <span className="text-[10px] font-bold text-[--text-muted] block">승인 이력</span>
+          <div className="text-2xl font-extrabold text-purple-400 mt-1">{finalization?.approvals?.length || 0}</div>
+          <span className="text-[10px] text-[--text-muted]">건</span>
+        </div>
+        <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
+          <span className="text-[10px] font-bold text-[--text-muted] block">결제 상태</span>
+          <div className="mt-1">{getFinalizationBadge(finalization?.status || 'draft')}</div>
+        </div>
+      </div>
+
       {finalization?.approvals && finalization.approvals.length > 0 && (
-        <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4">
+        <Card>
           <h4 className="text-xs font-bold text-[--text-muted] mb-3">승인 이력</h4>
           <div className="space-y-2">
             {finalization.approvals.map((approval) => (
               <div key={approval.id} className="flex items-center gap-3 text-xs p-2 bg-[--bg-elevated] rounded-lg">
+                <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span className="font-bold text-[--text-primary]">{approval.approverName}</span>
                 {approval.approverComment && <span className="text-[--text-muted]">- {approval.approverComment}</span>}
                 <span className="ml-auto text-[--text-muted]">{new Date(approval.approvedAt).toLocaleDateString('ko-KR')}</span>
               </div>
             ))}
           </div>
-        </div>
-      )}
-
-      {/* 통계 카드 */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
-          <span className="text-[10px] font-bold text-[--text-muted] block">운영현황 작성 완료</span>
-          <div className="text-2xl font-extrabold text-[--accent-cyan] mt-1">{writtenCount}</div>
-          <span className="text-[10px] text-[--text-muted]">/ {items.length}개</span>
-        </div>
-        <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
-          <span className="text-[10px] font-bold text-[--text-muted] block">운영명세서</span>
-          <div className="text-2xl font-extrabold text-purple-400 mt-1">{manuals.length}</div>
-          <span className="text-[10px] text-[--text-muted]">개 문서</span>
-        </div>
-        <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
-          <span className="text-[10px] font-bold text-[--text-muted] block">컴플라이언스 점수</span>
-          <div className="text-2xl font-extrabold text-emerald-400 mt-1">{score}%</div>
-          <span className="text-[10px] text-[--text-muted]">이행률</span>
-        </div>
-        <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl p-4 text-center">
-          <span className="text-[10px] font-bold text-[--text-muted] block">결제 상태</span>
-          <div className="mt-1">{getManualStatusBadge(finalization?.status || 'draft')}</div>
-        </div>
-      </div>
-
-      {/* 진행률 */}
-      <Card>
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="font-medium text-[--text-primary]">운영현황 작성 진행률</h3>
-          <span className="text-xl font-bold text-[--accent-cyan]">{Math.round((writtenCount / items.length) * 100)}%</span>
-        </div>
-        <ProgressBar progress={Math.round((writtenCount / items.length) * 100)} label="작성 완료율" variant="success" />
-        <div className="mt-3 text-xs text-[--text-secondary]">
-          미작성 항목: {items.length - writtenCount}개
-        </div>
-      </Card>
-
-      {/* 운영명세서 목록 */}
-      <Card>
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="font-bold text-[--text-primary]">운영명세서 목록</h3>
-          <button
-            onClick={() => {
-              setForm({ title: '', content: '', version: '1.0' });
-              setEditMode(true);
-              setSelectedManual(null);
-            }}
-            className="px-3 py-1.5 bg-[--accent-cyan]/20 text-[--accent-cyan] text-[10px] font-bold rounded-lg border border-[--accent-cyan]/30 hover:bg-[--accent-cyan]/30 transition flex items-center gap-1"
-          >
-            <Plus className="w-3 h-3" />새 명세서
-          </button>
-        </div>
-
-        {manuals.length === 0 ? (
-          <div className="p-8 text-center text-[--text-muted] text-xs">
-            <FileText className="w-12 h-12 mx-auto mb-2 text-slate-600" />
-            <p>작성된 운영명세서가 없습니다.</p>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {manuals.map((manual) => (
-              <div
-                key={manual.id}
-                className={`p-3 border rounded-lg cursor-pointer transition ${selectedManual?.id === manual.id ? 'border-[--accent-cyan] bg-[--accent-cyan]/5' : 'border-[--border-default] hover:bg-[--bg-hover]/40'}`}
-                onClick={() => {
-                  setSelectedManual(manual);
-                  setForm({ title: manual.title, content: manual.content, version: manual.version });
-                  setEditMode(false);
-                }}
-              >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h4 className="text-sm font-bold text-[--text-primary]">{manual.title}</h4>
-                    <p className="text-[10px] text-[--text-muted] mt-0.5">v{manual.version} | {new Date(manual.updatedAt).toLocaleDateString('ko-KR')}</p>
-                  </div>
-                  {getManualStatusBadge(manual.status)}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </Card>
-
-      {/* 편집/상세 영역 */}
-      {(editMode || selectedManual) && (
-        <Card>
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="font-bold text-[--text-primary]">{editMode ? '새 운영명세서 작성' : '운영명세서 상세'}</h3>
-            <div className="flex gap-2">
-              <button
-                onClick={() => { setEditMode(false); setSelectedManual(null); }}
-                className="px-3 py-1.5 text-[10px] font-bold text-[--text-muted] hover:text-[--text-primary] transition"
-              >
-                <X className="w-3.5 h-3.5 inline" /> 닫기
-              </button>
-              {!editMode && selectedManual && (
-                <button
-                  onClick={() => setEditMode(true)}
-                  className="px-3 py-1.5 bg-[--bg-elevated] text-[--text-secondary] text-[10px] font-bold rounded-lg border border-[--border-default] hover:bg-[--bg-hover] transition flex items-center gap-1"
-                >
-                  <Edit3 className="w-3 h-3" /> 편집
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div>
-              <label className="block text-[10px] font-bold text-[--text-muted] mb-1">제목</label>
-              <input
-                type="text"
-                value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                disabled={!editMode}
-                className="w-full p-2 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan] disabled:opacity-50"
-                placeholder="운영명세서 제목"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-[10px] font-bold text-[--text-muted] mb-1">버전</label>
-                <input
-                  type="text"
-                  value={form.version}
-                  onChange={(e) => setForm({ ...form, version: e.target.value })}
-                  disabled={!editMode}
-                  className="w-full p-2 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan] disabled:opacity-50"
-                />
-              </div>
-              <div>
-                <label className="block text-[10px] font-bold text-[--text-muted] mb-1">상태</label>
-                <div className="p-2">{getManualStatusBadge(selectedManual?.status || 'draft')}</div>
-              </div>
-            </div>
-            <div>
-              <label className="block text-[10px] font-bold text-[--text-muted] mb-1">내용</label>
-              <textarea
-                value={form.content}
-                onChange={(e) => setForm({ ...form, content: e.target.value })}
-                disabled={!editMode}
-                rows={10}
-                className="w-full p-2 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan] leading-relaxed disabled:opacity-50"
-                placeholder="운영명세서 내용을 작성하세요."
-              />
-            </div>
-
-            {editMode && (
-              <div className="flex justify-end gap-2 pt-2 border-t border-[--border-default]">
-                <button
-                  onClick={() => { setEditMode(false); if (!selectedManual) setForm({ title: '', content: '', version: '1.0' }); }}
-                  className="px-4 py-2 bg-[--bg-elevated] text-[--text-secondary] text-xs font-bold rounded-lg border border-[--border-default] hover:bg-[--bg-hover] transition"
-                >
-                  취소
-                </button>
-                <button
-                  onClick={handleSaveManual}
-                  disabled={saving}
-                  className="px-4 py-2 bg-[--accent-cyan] hover:bg-[--accent-cyan]/80 text-white text-xs font-bold rounded-lg transition disabled:opacity-50 flex items-center gap-1"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  {saving ? '저장 중...' : '저장'}
-                </button>
-              </div>
-            )}
-
-            {!editMode && selectedManual && (
-              <div className="flex justify-end gap-2 pt-2 border-t border-[--border-default]">
-                <button
-                  onClick={() => handleDeleteManual(selectedManual.id)}
-                  className="px-3 py-1.5 bg-red-500/10 text-red-400 text-[10px] font-bold rounded-lg border border-red-500/30 hover:bg-red-500/20 transition flex items-center gap-1"
-                >
-                  <Trash2 className="w-3 h-3" /> 삭제
-                </button>
-              </div>
-            )}
-          </div>
         </Card>
       )}
 
-      {/* 최종결제 모달 */}
+      <Card>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-bold text-[--text-primary]">통제항목별 검토 현황</h3>
+          <span className="text-xs text-[--text-muted]">{reviewedCount}/{items.length} 검토 완료</span>
+        </div>
+
+        <div className="space-y-3">
+          {Object.entries(groupedByDomain).map(([domain, domainItems]) => {
+            const isExpanded = expandedDomains[domain] !== false;
+            const domainReviewed = domainItems.filter(i => i.gap?.operationDetail && i.gap.operationDetail.trim().length > 0).length;
+            const domainTotal = domainItems.length;
+
+            return (
+              <div key={domain} className="border border-[--border-default] rounded-lg overflow-hidden">
+                <button
+                  onClick={() => toggleDomain(domain)}
+                  className="w-full flex items-center justify-between p-3 bg-[--bg-elevated] hover:bg-[--bg-hover] transition text-left"
+                >
+                  <div className="flex items-center gap-2">
+                    {isExpanded ? <ChevronDown className="w-4 h-4 text-[--text-muted]" /> : <ChevronRight className="w-4 h-4 text-[--text-muted]" />}
+                    <span className="text-sm font-bold text-[--text-primary]">{domain}</span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-[--text-muted]">{domainReviewed}/{domainTotal} 검토</span>
+                    <div className="w-24 h-1.5 bg-[--bg-surface] rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[--accent-cyan] rounded-full transition-all"
+                        style={{ width: `${domainTotal > 0 ? (domainReviewed / domainTotal) * 100 : 0}%` }}
+                      />
+                    </div>
+                  </div>
+                </button>
+
+                {isExpanded && (
+                  <div className="divide-y divide-[--border-default]">
+                    {domainItems.map(item => {
+                      const hasOperation = item.gap?.operationDetail && item.gap.operationDetail.trim().length > 0;
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => setSelectedItem(selectedItem?.id === item.id ? null : item)}
+                          className={`w-full text-left p-3 hover:bg-[--bg-hover]/30 transition ${selectedItem?.id === item.id ? 'bg-[--accent-cyan]/5' : ''}`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              {hasOperation ? (
+                                <CheckCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                              ) : (
+                                <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                              )}
+                              <span className="text-xs font-bold text-[--text-muted]">{item.code}</span>
+                              <span className="text-xs text-[--text-primary]">{item.title}</span>
+                            </div>
+                            {hasOperation ? (
+                              <Badge variant="low">검토완료</Badge>
+                            ) : (
+                              <Badge variant="medium">미검토</Badge>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
+      {selectedItem && (
+        <Card>
+          <div className="flex justify-between items-start mb-4">
+            <div>
+              <h3 className="font-bold text-[--text-primary]">{selectedItem.code} {selectedItem.title}</h3>
+              <p className="text-xs text-[--text-muted] mt-1">{selectedItem.domain} &gt; {selectedItem.area}</p>
+            </div>
+            <button
+              onClick={() => setSelectedItem(null)}
+              className="text-[--text-muted] hover:text-[--text-primary] transition"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {selectedItem.gap?.operationDetail ? (
+            <div className="space-y-3">
+              <div className="p-3 bg-[--bg-elevated] rounded-lg">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-[10px] font-bold text-[--text-muted]">검토 상태</span>
+                  <Badge variant="low">검토완료</Badge>
+                </div>
+                <p className="text-xs text-[--text-primary] leading-relaxed whitespace-pre-wrap">{selectedItem.gap.operationDetail}</p>
+              </div>
+              {selectedItem.gap.managerName && (
+                <div className="flex items-center gap-4 text-xs text-[--text-muted]">
+                  <span>담당자: <strong className="text-[--text-primary]">{selectedItem.gap.managerName}</strong></span>
+                  {selectedItem.gap.reviewDate && <span>검토일: {new Date(selectedItem.gap.reviewDate).toLocaleDateString('ko-KR')}</span>}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="p-6 text-center text-[--text-muted] text-xs">
+              <AlertCircle className="w-8 h-8 mx-auto mb-2 text-amber-400" />
+              <p>아직 운영현황이 작성되지 않았습니다.</p>
+              <p className="mt-1">Gap 운영현황 작성 탭에서 해당 항목의 운영현황을 먼저 작성해주세요.</p>
+            </div>
+          )}
+        </Card>
+      )}
+
       {showFinalizeModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl w-full max-w-md shadow-2xl">

@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Legend } from 'recharts';
-import { Award } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Legend, ComposedChart, Line } from 'recharts';
+import { Award, Target } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import type { ComplianceItem, GapSummary } from './types';
@@ -49,6 +49,34 @@ export function SummaryTab({ summary, items, year }: SummaryTabProps) {
       groups[item.domain][item.area].push(item);
     });
     return groups;
+  }, [items]);
+
+  const areaScores = useMemo(() => {
+    const areaMap: Record<string, ComplianceItem[]> = {};
+    items.forEach(item => {
+      const key = `${item.domain} > ${item.area}`;
+      if (!areaMap[key]) areaMap[key] = [];
+      areaMap[key].push(item);
+    });
+    return Object.entries(areaMap).map(([areaKey, areaItems]) => {
+      const y = areaItems.filter(i => i.gap?.status === 'Y').length;
+      const p = areaItems.filter(i => i.gap?.status === 'P').length;
+      const n = areaItems.filter(i => i.gap?.status === 'N').length;
+      const na = areaItems.filter(i => i.gap?.status === 'NA').length;
+      const total = areaItems.length;
+      const valid = total - na > 0 ? total - na : total;
+      const score = valid > 0 ? Math.round(((y * 1.0 + p * 0.5) / valid) * 100) : 0;
+      return {
+        area: areaKey.length > 20 ? areaKey.substring(0, 18) + '...' : areaKey,
+        fullArea: areaKey,
+        total,
+        y,
+        p,
+        n,
+        na,
+        score,
+      };
+    }).sort((a, b) => a.score - b.score);
   }, [items]);
 
   return (
@@ -137,6 +165,48 @@ export function SummaryTab({ summary, items, year }: SummaryTabProps) {
           </ResponsiveContainer>
         </Card>
       )}
+
+      {/* 통제항목별 준수달성도 */}
+      <Card>
+        <div className="flex items-center gap-2 mb-4">
+          <Target className="w-4 h-4 text-[--accent-cyan]" />
+          <h3 className="text-sm font-medium text-[--text-secondary] uppercase tracking-wider">통제항목별 준수달성도 (영역)</h3>
+        </div>
+        <ResponsiveContainer width="100%" height={Math.max(300, areaScores.length * 32)}>
+          <ComposedChart layout="vertical" data={areaScores} margin={{ left: 20, right: 20 }}>
+            <CartesianGrid strokeDasharray="3 3" />
+            <XAxis type="number" domain={[0, 100]} fontSize={10} />
+            <YAxis dataKey="area" type="category" width={160} fontSize={9} tick={{ fill: 'var(--text-secondary)' }} />
+            <Tooltip
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const d = payload[0].payload;
+                return (
+                  <div className="bg-[--bg-surface] border border-[--border-default] rounded-lg p-3 text-xs shadow-xl">
+                    <p className="font-bold text-[--text-primary] mb-1">{d.fullArea}</p>
+                    <p className="text-[--text-secondary]">총 {d.total}개 항목</p>
+                    <p className="text-[--accent-green]">이행(Y): {d.y}건</p>
+                    <p className="text-[--accent-yellow]">부분이행(P): {d.p}건</p>
+                    <p className="text-[--accent-red]">미이행(N): {d.n}건</p>
+                    <p className="text-[--text-muted]">해당없음(NA): {d.na}건</p>
+                    <p className="font-bold mt-1" style={{ color: d.score >= 80 ? '#10B981' : d.score >= 60 ? '#F59E0B' : '#EF4444' }}>
+                      점수: {d.score}점
+                    </p>
+                  </div>
+                );
+              }}
+            />
+            <Bar dataKey="score" radius={[0, 4, 4, 0]}>
+              {areaScores.map((entry, index) => (
+                <Cell
+                  key={`cell-${index}`}
+                  fill={entry.score >= 80 ? '#10B981' : entry.score >= 60 ? '#F59E0B' : '#EF4444'}
+                />
+              ))}
+            </Bar>
+          </ComposedChart>
+        </ResponsiveContainer>
+      </Card>
 
       {/* Summary Table */}
       <Card>

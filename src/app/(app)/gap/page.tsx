@@ -8,7 +8,7 @@ import { SummaryTab } from './components/SummaryTab';
 import { DetailTab } from './components/DetailTab';
 import { ManualTab } from './components/ManualTab';
 import { ControlManagementModal } from './components/ControlManagementModal';
-import type { ComplianceItem, GapSummary, ManualItem, Finalization } from './components/types';
+import type { ComplianceItem, GapSummary, Finalization } from './components/types';
 
 // ============================================================
 // 메인 컴포넌트 (ToastProvider 래퍼)
@@ -39,7 +39,6 @@ function GapAnalysis() {
   // Gap 데이터
   const [items, setItems] = useState<ComplianceItem[]>([]);
   const [summary, setSummary] = useState<GapSummary | null>(null);
-  const [manuals, setManuals] = useState<ManualItem[]>([]);
   const [finalization, setFinalization] = useState<Finalization | null>(null);
 
   // ============================================================
@@ -57,7 +56,6 @@ function GapAnalysis() {
         if (data.gapSummary?.years?.length > 0) {
           setAvailableYears(data.gapSummary.years);
         }
-        if (data.manuals) setManuals(data.manuals);
       }
     } catch { /* silently fail */ }
     setLoading(false);
@@ -113,9 +111,6 @@ function GapAnalysis() {
     setCreatingYear(false);
   };
 
-  // ============================================================
-  // Gap 저장 핸들러
-  // ============================================================
   const handleSaveGap = async (itemId: string, formData: Record<string, unknown>) => {
     const res = await fetch('/api/gap', {
       method: 'POST',
@@ -137,25 +132,6 @@ function GapAnalysis() {
         showToast(data.message || '저장에 실패했습니다.', 'danger');
       }
     }
-  };
-
-  // ============================================================
-  // 운영명세서 핸들러
-  // ============================================================
-  const handleSaveManual = async (data: { id?: string; title: string; content: string; version: string }) => {
-    const res = await fetch('/api/manual', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
-    });
-    if (!res.ok) throw new Error('저장 실패');
-    loadData();
-  };
-
-  const handleDeleteManual = async (id: string) => {
-    const res = await fetch(`/api/manual?id=${id}`, { method: 'DELETE' });
-    if (!res.ok) throw new Error('삭제 실패');
-    loadData();
   };
 
   const handleSaveFinalization = async (status: string, addApproval?: { approverName: string; approverComment: string }) => {
@@ -325,13 +301,9 @@ function GapAnalysis() {
 
       {activeTab === 'manual' && (
         <ManualTab
-          manuals={manuals}
           items={items}
           finalization={finalization}
-          onSaveManual={handleSaveManual}
-          onDeleteManual={handleDeleteManual}
           onSaveFinalization={handleSaveFinalization}
-          onRefresh={loadData}
           showToast={showToast}
         />
       )}
