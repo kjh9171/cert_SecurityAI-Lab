@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
-import { ToastProvider, useToast } from './components/Toast';
+import { ToastProvider } from './components/Toast';
 import { StatCards } from './components/StatCards';
 import { SummaryTab } from './components/SummaryTab';
 import { DetailTab } from './components/DetailTab';
@@ -14,26 +14,22 @@ import type { ComplianceItem, GapSummary, Finalization } from './components/type
 // 메인 컴포넌트 (ToastProvider 래퍼)
 // ============================================================
 export default function GapAnalysisPage() {
-  return (
-    <ToastProvider>
-      <GapAnalysis />
-    </ToastProvider>
-  );
+  return <GapAnalysis />;
 }
 
 // ============================================================
-// 실제 갭분석 컴포넌트
+// Gap 분석 메인 컴포넌트
 // ============================================================
 function GapAnalysis() {
   const { showToast } = useToast();
 
   // 공통 상태
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [year, setYear] = useState(new Date().getFullYear());
-  const [availableYears, setAvailableYears] = useState<number[]>([new Date().getFullYear()]);
+  const [availableYears, setAvailableYears] = useState<number[]>([]);
   const [activeTab, setActiveTab] = useState<'summary' | 'detail' | 'manual'>('summary');
   const [showControlModal, setShowControlModal] = useState(false);
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [creatingYear, setCreatingYear] = useState(false);
 
   // Gap 데이터
@@ -42,25 +38,32 @@ function GapAnalysis() {
   const [finalization, setFinalization] = useState<Finalization | null>(null);
 
   // ============================================================
-  // 데이터 로딩
+  // 데이터 로딩 (unified-view API)
   // ============================================================
   const loadData = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
-      const params = new URLSearchParams({ year: String(year) });
-      const res = await fetch(`/api/unified-view?${params}`, { cache: 'no-store' });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.gapSummary) setSummary(data.gapSummary);
-        if (data.gapDetail) setItems(data.gapDetail);
-        if (data.gapSummary?.years?.length > 0) {
-          setAvailableYears(data.gapSummary.years);
-        }
+      const res = await fetch(`/api/unified-view?year=${year}`, { cache: 'no-store' });
+      if (!res.ok) {
+        throw new Error('데이터 로딩 실패');
       }
-    } catch { /* silently fail */ }
-    setLoading(false);
+      const data = await res.json();
+      if (data.gapSummary) setSummary(data.gapSummary);
+      if (data.gapDetail) setItems(data.gapDetail);
+      if (data.gapSummary?.years?.length > 0) {
+        setAvailableYears(data.gapSummary.years);
+      }
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : '데이터 로딩 중 오류가 발생했습니다.';
+      setError(errorMessage);
+      showToast(errorMessage, 'danger');
+    } finally {
+      setLoading(false);
+    }
   }, [year]);
 
+  // Finalization 데이터 로딩
   const loadFinalization = useCallback(async () => {
     try {
       const res = await fetch(`/api/manual/finalize?year=${year}`);
@@ -71,6 +74,7 @@ function GapAnalysis() {
     } catch { /* ignore */ }
   }, [year]);
 
+  // 데이터 자동 로딩 (연도 변경 시 + 초기 로드)
   useEffect(() => {
     loadData();
     loadFinalization();
@@ -111,6 +115,9 @@ function GapAnalysis() {
     setCreatingYear(false);
   };
 
+  // ============================================================
+  // 갭 분석 항목 저장 (POST /api/gap)
+  // ============================================================
   const handleSaveGap = async (itemId: string, formData: Record<string, unknown>) => {
     const res = await fetch('/api/gap', {
       method: 'POST',
@@ -123,45 +130,42 @@ function GapAnalysis() {
     });
     const data = await res.json();
     if (res.ok) {
+      showToast('저장되었습니다.', 'success');
       loadData();
     } else {
       if (data.upgrade) {
-        setShowUpgradeModal(true);
+        showToast('Pro 플랜 업그레이드가 필요합니다.', 'warning');
+      } else {
+        showToast(data.message || '저장에 실패했습니다.', 'danger');
       }
-      throw new Error(data.message || '저장에 실패했습니다.');
     }
   };
 
-  const handleAddApproval = async (approverName: string, approverComment: string) => {
-    const res = await fetch('/api/manual/finalize', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        year,
-        status: 'in_progress',
-        addApproval: { approverName, approverComment },
-      }),
-    });
-    if (!res.ok) throw new Error('저장 실패');
-    const result = await res.json();
-    setFinalization(result.finalization);
-  };
-
-  const handleFinalize = async (status: string, approverName?: string, approverComment?: string) => {
+  // ============================================================
+  // Finalization 저장 (POST /api/manual/finalize)
+  // ============================================================
+  const handleSaveFinalization = async (status: string, addApproval?: { approverName: string; approverComment: string }) => {
     const res = await fetch('/api/manual/finalize', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         year,
         status,
-        ...(approverName && approverComment ? { addApproval: { approverName, approverComment } } : {}),
+        ...(addApproval ? { addApproval } : {}),
       }),
     });
-    if (!res.ok) throw new Error('저장 실패');
+    if (!res.ok) {
+      showToast('최종 승인 저장에 실패했습니다.', 'danger');
+      return;
+    }
     const result = await res.json();
     setFinalization(result.finalization);
+    showToast('최종 승인이 완료되었습니다.', 'success');
   };
 
+  // ============================================================
+  // 커스텀 통제항목 추가 (POST /api/gap/custom-control)
+  // ============================================================
   const handleAddCustomControl = async (newItem: Omit<ComplianceItem, 'id' | 'order'>) => {
     const res = await fetch('/api/gap/custom-control', {
       method: 'POST',
@@ -183,13 +187,16 @@ function GapAnalysis() {
       loadData();
     } else {
       if (data.upgrade) {
-        setShowUpgradeModal(true);
+        showToast('Pro 플랜 업그레이드가 필요합니다.', 'warning');
       } else {
         showToast(data.message || '추가에 실패했습니다.', 'danger');
       }
     }
   };
 
+  // ============================================================
+  // 커스텀 통제항목 삭제 (DELETE /api/gap/custom-control)
+  // ============================================================
   const handleDeleteCustomControl = async (id: string) => {
     const item = items.find(i => i.id === id);
     if (!item || !item.code.startsWith('CUSTOM-')) {
@@ -213,173 +220,143 @@ function GapAnalysis() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-[--accent-cyan] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-[--text-secondary] text-sm">로딩 중...</p>
+        <div className="text-center space-y-3">
+          <div className="w-12 h-12 border-4 border-[--accent-cyan] border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-[--text-secondary] text-sm font-medium">로딩 중...</p>
         </div>
       </div>
     );
   }
 
   // ============================================================
-  // 렌더링
+  // 에러 상태
+  // ============================================================
+  if (error) {
+    return (
+      <div className="space-y-4 max-w-2xl mx-auto">
+        <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-xl text-center">
+          <p className="text-sm font-bold text-[--accent-red] mb-1">에러 발생</p>
+          <p className="text-xs text-[--text-secondary]">{error}</p>
+        </div>
+        <button
+          onClick={() => loadData()}
+          className="w-full px-4 py-2 bg-[--accent-cyan] text-white text-sm font-bold rounded-lg hover:bg-[--accent-cyan]/80 transition"
+        >
+          다시 시도
+        </button>
+      </div>
+    );
+  }
+
+  // ============================================================
+  // 렌더링 (모바일 반응형)
   // ============================================================
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
-      {/* 헤더 */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4 border-[--border-default]">
-        <div>
-          <h1 className="text-2xl font-bold text-[--accent-cyan]">갭분석 & 운영명세서</h1>
-          <p className="text-sm text-[--text-secondary] mt-1">
-            ISMS-P Gap 분석, 운영 현황, 운영명세서를 통합 관리하세요.
-          </p>
-        </div>
-        <div className="flex items-center gap-3 flex-wrap">
-          {/* 연도 선택 */}
-          <div className="flex items-center gap-2">
-            <label className="text-xs text-[--text-secondary] font-medium">연도</label>
-            <select
-              value={year}
-              onChange={(e) => { setYear(parseInt(e.target.value)); }}
-              className="bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg px-3 py-1.5 text-xs font-medium outline-none focus:border-[--accent-cyan]"
-            >
-              {availableYears.map((y) => (
-                <option key={y} value={y} className="bg-[--bg-elevated]">{y}년</option>
-              ))}
-              {!availableYears.includes(year) && (
-                <option value={year} className="bg-[--bg-elevated]">{year}년</option>
-              )}
-            </select>
-            <button
-              onClick={handleCreateYear}
-              disabled={creatingYear}
-              className="px-2.5 py-1.5 text-[10px] font-bold bg-[--accent-cyan]/10 text-[--accent-cyan] border border-[--accent-cyan]/30 rounded-lg hover:bg-[--accent-cyan]/20 transition disabled:opacity-50"
-            >
-              {creatingYear ? '생성 중...' : '+ 연도 추가'}
-            </button>
+    <ToastProvider>
+      <div className="space-y-6 max-w-6xl mx-auto">
+        {/* 헤더 */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4 border-[--border-default]">
+          <div>
+            <h1 className="text-2xl font-bold text-[--accent-cyan]">갭분석 & 운영명세서</h1>
+            <p className="text-sm text-[--text-secondary] mt-1">
+              ISMS-P Gap 분석, 운영 현황, 운영명세서를 통합 관리하세요.
+            </p>
           </div>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full sm:w-auto flex-wrap">
+            {/* 연도 선택 */}
+            <div className="flex items-center gap-2 min-w-[140px]">
+              <label className="text-xs text-[--text-secondary] font-medium whitespace-nowrap">연도</label>
+              <select
+                value={year}
+                onChange={(e) => { setYear(parseInt(e.target.value)); }}
+                className="bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg px-3 py-1.5 text-xs font-medium outline-none focus:border-[--accent-cyan] min-w-[100px]"
+              >
+                {availableYears.length === 0 && <option value={year}>{year}년 (초기)</option>}
+                {availableYears.map((y) => (
+                  <option key={y} value={y}>{y}년</option>
+                ))}
+                {!availableYears.includes(year) && <option value={year}>{year}년</option>}
+              </select>
+              <button
+                onClick={handleCreateYear}
+                disabled={creatingYear}
+                className="px-2.5 py-1.5 text-[10px] font-bold bg-[--accent-cyan]/10 text-[--accent-cyan] border border-[--accent-cyan]/30 rounded-lg hover:bg-[--accent-cyan]/20 transition disabled:opacity-50 whitespace-nowrap"
+              >
+                {creatingYear ? '생성 중...' : '+ 연도 추가'}
+              </button>
+            </div>
 
-          {/* 통제항목 관리 버튼 */}
-          <button
-            onClick={() => setShowControlModal(true)}
-            className="px-3 py-1.5 text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/30 rounded-lg hover:bg-purple-500/20 transition flex items-center gap-1"
-          >
-            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-            </svg>
-            통제항목 관리
-          </button>
-
-          {/* 탭 전환 */}
-          <div className="flex bg-[--bg-elevated] p-1 rounded-xl">
+            {/* 통제항목 관리 버튼 */}
             <button
-              onClick={() => setActiveTab('summary')}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'summary' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}
+              onClick={() => setShowControlModal(true)}
+              className="px-3 py-1.5 text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/30 rounded-lg hover:bg-purple-500/20 transition flex items-center gap-1 sm:whitespace-nowrap"
             >
-              Gap 분석 요약
+              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+              <span className="hidden sm:inline">통제항목 관리</span>
             </button>
-            <button
-              onClick={() => setActiveTab('detail')}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'detail' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}
-            >
-              Gap 운영현황 작성
-            </button>
-            <button
-              onClick={() => setActiveTab('manual')}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'manual' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}
-            >
-              Gap 운영명세서 검토및승인
-            </button>
-          </div>
-        </div>
-      </div>
 
-      {/* 통계 카드 */}
-      <StatCards items={items} />
-
-      {/* 탭 컨텐츠 */}
-      {activeTab === 'summary' && summary && (
-        <SummaryTab summary={summary} items={items} year={year} availableYears={availableYears} />
-      )}
-
-      {activeTab === 'detail' && (
-        <DetailTab
-          items={items}
-          year={year}
-          onSave={handleSaveGap}
-          showToast={showToast}
-          loading={loading}
-        />
-      )}
-
-      {activeTab === 'manual' && (
-        <ManualTab
-          items={items}
-          finalization={finalization}
-          onAddApproval={handleAddApproval}
-          onFinalize={handleFinalize}
-          showToast={showToast}
-        />
-      )}
-
-      {/* 통제항목 관리 모달 */}
-      <ControlManagementModal
-        isOpen={showControlModal}
-        onClose={() => setShowControlModal(false)}
-        items={items}
-        onAdd={handleAddCustomControl}
-        onDelete={handleDeleteCustomControl}
-        showToast={showToast}
-      />
-
-      {/* 업그레이드 모달 */}
-      {showUpgradeModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[--bg-surface] border border-[--border-default] rounded-2xl p-6 max-w-md w-full shadow-2xl">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-[--accent-cyan]/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-3xl">🔒</span>
-              </div>
-              <h3 className="text-lg font-bold text-[--text-primary] mb-2">Pro 플랜 업그레이드 필요</h3>
-              <p className="text-sm text-[--text-secondary] mb-6">
-                Gap 분석 기능은 <span className="font-bold text-[--accent-cyan]">Pro 플랜 이상</span>에서 사용 가능합니다.<br />
-                전문적인 ISMS-P 진단을 위해 업그레이드하세요.
-              </p>
-              <div className="bg-[--bg-elevated] border border-[--border-default] rounded-xl p-4 mb-6 text-left">
-                <div className="flex items-center gap-3 mb-3">
-                  <span className="text-2xl">⭐</span>
-                  <div>
-                    <p className="font-bold text-[--text-primary]">Pro 플랜</p>
-                    <p className="text-xs text-[--text-muted]">$69/월</p>
-                  </div>
-                </div>
-                <ul className="text-xs text-[--text-secondary] space-y-1.5">
-                  <li>✅ Gap 분석 전체 기능</li>
-                  <li>✅ AI 취약점 스캔</li>
-                  <li>✅ 운영명세서 관리</li>
-                  <li>✅ 보고서 다운로드</li>
-                </ul>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setShowUpgradeModal(false)}
-                  className="flex-1 px-4 py-2.5 border border-[--border-default] text-[--text-secondary] text-sm font-bold rounded-lg hover:bg-[--bg-hover] transition"
-                >
-                  나중에
-                </button>
-                <a
-                  href="https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 px-4 py-2.5 bg-[--accent-cyan] text-white text-sm font-bold rounded-lg hover:bg-[--accent-cyan]/80 transition text-center"
-                >
-                  Pro 플랜 업그레이드
-                </a>
-              </div>
+            {/* 탭 전환 (모바일: 스택, 데스크톱: 수평) */}
+            <div className="flex flex-col sm:flex-row bg-[--bg-elevated] p-1 rounded-xl w-full sm:w-auto">
+              <button
+                onClick={() => setActiveTab('summary')}
+                className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'summary' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}
+              >
+                Gap 분석 요약
+              </button>
+              <button
+                onClick={() => setActiveTab('detail')}
+                className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'detail' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}
+              >
+                Gap 운영현황 작성
+              </button>
+              <button
+                onClick={() => setActiveTab('manual')}
+                className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'manual' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}
+              >
+                Gap 운영명세서 검토 및 승인
+              </button>
             </div>
           </div>
         </div>
-      )}
-    </div>
+
+        {/* 통계 카드 */}
+        <StatCards items={items} />
+
+        {/* 탭 컨텐츠 */}
+        {activeTab === 'summary' && summary && (
+          <SummaryTab summary={summary} items={items} year={year} availableYears={availableYears} />
+        )}
+
+        {activeTab === 'detail' && (
+          <DetailTab
+            items={items}
+            year={year}
+            onSave={handleSaveGap}
+            showToast={showToast}
+          />
+        )}
+
+        {activeTab === 'manual' && (
+          <ManualTab
+            items={items}
+            finalization={finalization}
+            onSaveFinalization={handleSaveFinalization}
+            showToast={showToast}
+          />
+        )}
+
+        {/* 통제항목 관리 모달 */}
+        <ControlManagementModal
+          isOpen={showControlModal}
+          onClose={() => setShowControlModal(false)}
+          items={items}
+          onAdd={handleAddCustomControl}
+          onDelete={handleDeleteCustomControl}
+          showToast={showToast}
+        />
+      </div>
+    </ToastProvider>
   );
 }

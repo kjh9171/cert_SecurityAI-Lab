@@ -110,11 +110,11 @@ export function ManualTab({
         await onAddApproval(approverName, approverComment);
         showToast('승인이 추가되었습니다.', 'success');
       } else {
-        await onFinalize(
-          'approved',
-          approverName || finalization?.approvedBy,
-          approverComment || finalization?.approverComment
-        );
+          await onFinalize(
+            'approved',
+            approverName || finalization?.approvedBy ?? undefined,
+            approverComment || finalization?.approverComment ?? undefined
+          );
         showToast('최종결제가 완료되었습니다.', 'success');
       }
       setShowApprovalModal(false);
