@@ -93,23 +93,7 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
   const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
   const effectiveSelectedId = selectedId ?? internalSelectedId;
 
-  // 자동 저장 (debounce) - 1.5 초 딜레이
-  useEffect(() => {
-    if (!hasChanges || !selectedItem) return;
 
-    const timer = setTimeout(async () => {
-      if (selectedItem && selectedId !== selectedItem.id) {
-        try {
-          await onSave(selectedItem.id, editForm);
-          showToast('자동 저장됨', 'success');
-        } catch {
-          // 에러 무시 - 수동 저장으로 전환
-        }
-      }
-    }, 1500);
-
-    return () => clearTimeout(timer);
-  }, [editForm, hasChanges, selectedItem, selectedId, onSave, showToast]);
 
   const domains = useMemo(() => {
     const domainSet = new Set(items.map(i => i.domain));

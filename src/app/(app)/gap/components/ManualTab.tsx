@@ -166,12 +166,16 @@ export function ManualTab({
 
         <div className="flex gap-3 flex-wrap">
           {!isApproved && (
-            <Button variant="primary" onClick={() => handleOpenModal('add', true)} icon={<Plus className="w-4 h-4" />}>
-              승인 추가
-            </Button>
+<Button variant="primary" onClick={() => handleOpenModal('add', true)} icon={<Plus className="w-4 h-4" />} className="relative hover:scale-105 transition-transform">
+                승인 추가
+                <span className="absolute -top-2 -right-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-red-600 rounded-full animate-pulse">새</span>
+              </Button>
           )}
           {!isApproved && !isInProgress && (
-            <Button variant="outline" onClick={() => handleOpenModal('final', false)} icon={<CheckSquare className="w-4 h-4" />}>
+            <Button variant="outline" onClick={() => handleOpenModal('final', false)} icon={<CheckSquare className="w-4 h-4" />} className="relative hover:scale-105 transition-transform">
+                최종승인
+                <span className="absolute -top-2 -right-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-indigo-600 rounded-full animate-pulse">필수</span>
+              </Button>
               최종승인
             </Button>
           )}
