@@ -319,6 +319,7 @@ function GapAnalysis() {
           year={year}
           onSave={handleSaveGap}
           showToast={showToast}
+          loading={loading}
         />
       )}
 

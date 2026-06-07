@@ -88,9 +88,9 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
   const [autoSaved, setAutoSaved] = useState(false);
   const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const selectedItem = useMemo(() => {
-    return items.find(i => i.id === selectedId) || null;
-  }, [items, selectedId]);
+  // Manage selection internally when selectedId is not provided by parent
+  const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
+  const effectiveSelectedId = selectedId ?? internalSelectedId;
 
   const domains = useMemo(() => {
     const domainSet = new Set(items.map(i => i.domain));
@@ -107,6 +107,16 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
       return matchSearch && matchDomain && matchStatus;
     });
   }, [items, searchQuery, domainFilter, statusFilter]);
+
+  const selectedItem = useMemo(() => {
+    if (effectiveSelectedId) {
+      return items.find(i => i.id === effectiveSelectedId) || null;
+    }
+    if (selectedIndex !== null && filteredItems[selectedIndex]) {
+      return filteredItems[selectedIndex];
+    }
+    return null;
+  }, [items, effectiveSelectedId, selectedIndex, filteredItems]);
 
   // Filtered items for navigation (exclude NA)
   const navigableItems = useMemo(() => {
@@ -157,6 +167,7 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
     const item = filteredItems[index];
     if (item) {
       setSelectedIndex(index);
+      setInternalSelectedId(item.id);
       onSelect?.(item);
     }
   };
