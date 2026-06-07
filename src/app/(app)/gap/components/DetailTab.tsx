@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { ChevronLeft, ChevronRight, Save, FileText, Sparkles, Paperclip, AlertCircle, RotateCw } from 'lucide-react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { ChevronLeft, ChevronRight, Save, FileText, Sparkles, Paperclip, AlertCircle, RotateCw, SaveAll } from 'lucide-react';
 
 interface ComplianceItem {
   id: string;
@@ -65,31 +65,31 @@ const TEMPLATE_5W1H = `[누가 — 담당 직무 기재]
 [어떻게 — 프로세스 기술]
 점검 체크리스트에 의거하여 승인 이력을 도출하고 경영진 승인 절차를 완료하고 있음.`;
 
+const EMPTY_FORM = {
+  status: 'Y',
+  operationDetail: '',
+  certType: 'ISMS 예비인증',
+  relatedDocs: '',
+  evidenceRecords: '',
+  evidence: '',
+  assessment: '',
+  remediation: '',
+  managerName: '',
+};
+
 export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPrev, onNext, year, loading, stats }: DetailTabProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [domainFilter, setDomainFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<DetailTab>('edit');
-  const [editForm, setEditForm] = useState({
-    status: 'Y',
-    operationDetail: '',
-    certType: 'ISMS 예비인증',
-    relatedDocs: '',
-    evidenceRecords: '',
-    evidence: '',
-    assessment: '',
-    remediation: '',
-    managerName: '',
-  });
+  const [editForm, setEditForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [savingAll, setSavingAll] = useState(false);
   const [aiGenerating, setAiGenerating] = useState(false);
   const [aiResponse, setAiResponse] = useState('');
-  const [autoSaved, setAutoSaved] = useState(false);
-  const autoSaveTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const editFormRef = useRef(editForm);
+  const [hasChanges, setHasChanges] = useState(false);
 
-  // Manage selection internally when selectedId is not provided by parent
   const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
   const effectiveSelectedId = selectedId ?? internalSelectedId;
 
@@ -119,89 +119,26 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
     return null;
   }, [items, effectiveSelectedId, selectedIndex, filteredItems]);
 
-  // Filtered items for navigation (exclude NA)
-  const navigableItems = useMemo(() => {
-    return items.filter((i) => {
-      if (!i.gap?.status) return false;
-      const status = i.gap.status.toUpperCase();
-      return status !== 'NA';
-    });
-  }, [items]);
-
-  const currentIndex = useMemo(() => {
-    return navigableItems.findIndex((i) => i.id === selectedId);
-  }, [navigableItems, selectedId]);
-
-  const selectedItemData = useMemo(() => {
-    if (!selectedItem) return null;
-    // Find in navigable items for proper index calculation
-    const navItem = navigableItems.find(i => i.id === selectedItem.id);
-    return navItem || selectedItem;
-  }, [selectedItem, navigableItems]);
-
-  const filteredItemsForNav = useMemo(() => {
-    if (!selectedItem) return [];
-    const domainSet = new Set([
-      'all',
-      selectedItem.domain,
-      ...(items[0]?.domain ? [items.filter(i => i.domain !== selectedItem.domain).map(i => i.domain)] : []),
-    ]);
-    const domainOptions = Array.from(domainSet);
-    return items.filter((i) => {
-      const matchDomain = domainOptions.includes('all') || i.domain === selectedItem.domain;
-      const matchStatus = statusFilter === 'all' || i.gap?.status === statusFilter;
-      return matchDomain && matchStatus;
-    });
-  }, [selectedItem, items, statusFilter]);
-
-  const getDomainOptions = () => {
-    if (!selectedItem) return [];
-    const domainSet = new Set([
-      'all',
-      selectedItem.domain,
-      ...(items[0]?.domain ? [items.filter(i => i.domain !== selectedItem.domain).map(i => i.domain)] : []),
-    ]);
-    return Array.from(domainSet);
-  };
-
-  const selectItem = (index: number) => {
+  const selectItem = useCallback((index: number) => {
+    if (hasChanges && !window.confirm('저장하지 않은 변경사항이 있습니다. 이동하시겠습니까?')) return;
     const item = filteredItems[index];
     if (item) {
       setSelectedIndex(index);
       setInternalSelectedId(item.id);
       onSelect?.(item);
     }
-  };
-
-  // Get currently selected item's gap data
-  const selectedGap = selectedItem?.gap || {};
+  }, [filteredItems, hasChanges, onSelect]);
 
   useEffect(() => {
-    if (autoSaveTimerRef.current) {
-      clearTimeout(autoSaveTimerRef.current);
-      autoSaveTimerRef.current = null;
-    }
-
     if (!selectedItem) {
-      const empty = {
-        status: 'Y',
-        operationDetail: '',
-        certType: 'ISMS 예비인증',
-        relatedDocs: '',
-        evidenceRecords: '',
-        evidence: '',
-        assessment: '',
-        remediation: '',
-        managerName: '',
-      };
-      setEditForm(empty);
-      editFormRef.current = empty;
+      setEditForm(EMPTY_FORM);
+      setHasChanges(false);
       setActiveTab('edit');
       return;
     }
 
     const gap = selectedItem.gap;
-    const next = {
+    setEditForm({
       status: gap?.status || 'Y',
       operationDetail: gap?.operationDetail || '',
       certType: gap?.certType || 'ISMS 예비인증',
@@ -211,11 +148,8 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
       assessment: gap?.assessment || '',
       remediation: gap?.remediation || '',
       managerName: gap?.managerName || '',
-    };
-    setEditForm(next);
-    editFormRef.current = next;
-
-    // Reset to edit tab when item changes
+    });
+    setHasChanges(false);
     setActiveTab('edit');
   }, [selectedItem]);
 
@@ -224,20 +158,56 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
     setSaving(true);
     try {
       await onSave(selectedItem.id, editForm);
+      setHasChanges(false);
+      showToast('저장되었습니다.', 'success');
     } catch {
-      // silently fail
+      showToast('저장에 실패했습니다.', 'danger');
     }
     setSaving(false);
+  };
+
+  const handleSaveAll = async () => {
+    setSavingAll(true);
+    let saved = 0;
+    let failed = 0;
+    for (const item of items) {
+      if (!item.gap) continue;
+      const gap = item.gap;
+      const data = {
+        status: gap.status || 'Y',
+        operationDetail: gap.operationDetail || '',
+        certType: gap.certType || 'ISMS 예비인증',
+        relatedDocs: gap.relatedDocs || '',
+        evidenceRecords: gap.evidenceRecords || '',
+        evidence: gap.evidence || '',
+        assessment: gap.assessment || '',
+        remediation: gap.remediation || '',
+        managerName: gap.managerName || '',
+      };
+      try {
+        await onSave(item.id, data);
+        saved++;
+      } catch {
+        failed++;
+      }
+    }
+    setSavingAll(false);
+    setHasChanges(false);
+    if (failed === 0) {
+      showToast(`전체 저장 완료 (${saved}건)`, 'success');
+    } else {
+      showToast(`저장 완료: ${saved}건, 실패: ${failed}건`, 'warning');
+    }
   };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowDown' && selectedIndex !== null && selectedIndex < filteredItems.length - 1) {
         e.preventDefault();
-        setSelectedIndex(selectedIndex + 1);
+        selectItem(selectedIndex + 1);
       } else if (e.key === 'ArrowUp' && selectedIndex !== null && selectedIndex > 0) {
         e.preventDefault();
-        setSelectedIndex(selectedIndex - 1);
+        selectItem(selectedIndex - 1);
       } else if ((e.ctrlKey || e.metaKey) && e.key === 's') {
         e.preventDefault();
         handleSave();
@@ -245,29 +215,11 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedIndex, filteredItems.length, handleSave]);
-
-  const handleAutoSave = useCallback(() => {
-    if (!selectedItem) return;
-    if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
-    autoSaveTimerRef.current = setTimeout(async () => {
-      try {
-        await onSave(selectedItem.id, editFormRef.current);
-        setAutoSaved(true);
-        setTimeout(() => setAutoSaved(false), 3000);
-      } catch {
-        showToast('자동 저장에 실패했습니다. 수동 저장을 사용해주세요.', 'danger');
-      }
-    }, 1500);
-  }, [selectedItem, onSave, showToast]);
+  }, [selectedIndex, filteredItems.length, handleSave, selectItem]);
 
   const handleFormChange = (field: string, value: string) => {
-    setEditForm(prev => {
-      const next = { ...prev, [field]: value };
-      editFormRef.current = next;
-      return next;
-    });
-    handleAutoSave();
+    setEditForm(prev => ({ ...prev, [field]: value }));
+    setHasChanges(true);
   };
 
   const generateAIRecommendation = async () => {
@@ -281,10 +233,7 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
       const res = await fetch('/api/ai/gap-guide', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemPrompt,
-          userQuery,
-        }),
+        body: JSON.stringify({ systemPrompt, userQuery }),
       });
 
       if (res.ok) {
@@ -324,23 +273,11 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
     }
   };
 
-  const getStatusBg = (status: string | null) => {
-    switch (status) {
-      case 'Y': return 'bg-emerald-500/10 border-emerald-500/30';
-      case 'P': return 'bg-amber-500/10 border-amber-500/30';
-      case 'N': return 'bg-red-500/10 border-red-500/30';
-      case 'NA': return 'bg-slate-500/10 border-slate-500/30';
-      default: return 'bg-slate-800/50 border-slate-700/30';
-    }
-  };
-
   return (
     <div className="space-y-4">
-      {/* 마스터-디테일 레이아웃 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* 좌측: 마스터 리스트 */}
         <div className="lg:col-span-5 bg-[--bg-surface] border border-[--border-default] rounded-xl flex flex-col" style={{ height: 'calc(100vh - 280px)', minHeight: '500px' }}>
-          {/* 필터 헤더 */}
           <div className="p-3 border-b border-[--border-default] bg-[--bg-elevated] space-y-2">
             <div className="relative">
               <svg className="absolute left-3 top-2.5 w-4 h-4 text-[--text-muted]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
@@ -377,7 +314,6 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
             </div>
           </div>
 
-          {/* 스크롤 리스트 */}
           <div className="flex-grow overflow-y-auto divide-y divide-[--border-default]">
             {filteredItems.length === 0 ? (
               <div className="p-8 text-center text-[--text-muted] text-xs">
@@ -409,12 +345,16 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
           </div>
 
           {/* 리스트 푸터 */}
-          <div className="p-2 border-t border-[--border-default] bg-[--bg-elevated] text-[10px] text-[--text-muted] flex justify-between">
+          <div className="p-2 border-t border-[--border-default] bg-[--bg-elevated] text-[10px] text-[--text-muted] flex justify-between items-center">
             <span>총 {items.length}개 중 {filteredItems.length}개 표시</span>
-            <span className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
-              {autoSaved ? '저장 완료' : '자동 저장'}
-            </span>
+            <button
+              onClick={handleSaveAll}
+              disabled={savingAll}
+              className="px-3 py-1.5 bg-[--accent-cyan]/10 text-[--accent-cyan] border border-[--accent-cyan]/30 rounded-lg hover:bg-[--accent-cyan]/20 transition disabled:opacity-50 flex items-center gap-1 font-bold"
+            >
+              <SaveAll className="w-3 h-3" />
+              {savingAll ? '저장 중...' : '전체 저장'}
+            </button>
           </div>
         </div>
 
@@ -423,28 +363,30 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
           {selectedItem ? (
             <>
               <div className="flex-grow overflow-y-auto p-5 space-y-4">
-                {/* 항목 헤더 */}
                 <div className="border-b border-[--border-default] pb-3">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[--accent-cyan]/20 text-[--accent-cyan]">{selectedItem.code}</span>
                     <span className="text-[10px] text-[--text-muted]">{selectedItem.domain} → {selectedItem.area}</span>
+                    {hasChanges && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                        변경됨
+                      </span>
+                    )}
                   </div>
                   <h3 className="text-sm font-bold text-[--text-primary]">{selectedItem.title}</h3>
                 </div>
 
-                {/* 가이드라인 */}
                 <div className="bg-[--bg-elevated] border border-[--border-default] rounded-lg p-3 text-xs text-[--text-secondary] leading-relaxed">
                   <p className="font-bold text-[--text-primary] mb-1">인증기준 통제 상세요구사항:</p>
                   <p className="whitespace-pre-wrap">{selectedItem.description || selectedItem.requirement || '상세 설명 없음'}</p>
                 </div>
 
-                {/* 탭 네비게이션 */}
                 <div className="flex border-b border-[--border-default] gap-1">
-                  {[
+                  {([
                     { key: 'edit' as DetailTab, label: '운영현황 작성 (5W1H)', icon: <FileText className="w-3.5 h-3.5" /> },
                     { key: 'guide' as DetailTab, label: 'AI 실시간 심사 가이드', icon: <Sparkles className="w-3.5 h-3.5" /> },
                     { key: 'evidence' as DetailTab, label: '증적자료 매핑', icon: <Paperclip className="w-3.5 h-3.5" /> },
-                  ].map(({ key, label, icon }) => (
+                  ]).map(({ key, label, icon }) => (
                     <button
                       key={key}
                       onClick={() => setActiveTab(key)}
@@ -456,10 +398,8 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
                   ))}
                 </div>
 
-                {/* 탭 내용 */}
                 {activeTab === 'edit' && (
                   <div className="space-y-4">
-                    {/* 상태 선택기 */}
                     <div>
                       <label className="block text-[10px] font-bold text-[--text-muted] mb-1">운영여부</label>
                       <div className="flex gap-1.5">
@@ -478,7 +418,6 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
                       </div>
                     </div>
 
-                    {/* 5W1H 입력 */}
                     <div>
                       <div className="flex justify-between items-center mb-1">
                         <label className="text-[10px] font-bold text-[--text-muted]">실제 운영현황 (5W1H)</label>
@@ -510,7 +449,6 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
                       <p className="text-[10px] text-[--text-muted] text-right mt-0.5">글자 수: {(editForm.operationDetail || '').length}자</p>
                     </div>
 
-                    {/* 관련문서 */}
                     <div>
                       <label className="block text-[10px] font-bold text-[--text-muted] mb-1">관련문서</label>
                       <textarea
@@ -522,7 +460,6 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
                       />
                     </div>
 
-                    {/* 기록 (증적자료) */}
                     <div>
                       <label className="block text-[10px] font-bold text-[--text-muted] mb-1">기록 (증적자료)</label>
                       <textarea
@@ -578,7 +515,6 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
                       </div>
                     )}
 
-                    {/* 기본 가이드 */}
                     <div className="bg-slate-800/20 border border-[--border-default] rounded-xl p-4">
                       <p className="text-xs font-bold text-[--text-muted] mb-2">기본 규격 가이드:</p>
                       <p className="text-xs text-[--text-secondary] leading-relaxed">{selectedItem.description || selectedItem.requirement || '가이드 정보 없음'}</p>
@@ -642,7 +578,7 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
                   </button>
                   <button
                     onClick={handleSave}
-                    disabled={saving}
+                    disabled={saving || !hasChanges}
                     className="px-4 py-1.5 bg-[--accent-cyan] hover:bg-[--accent-cyan]/80 text-white text-[10px] font-bold rounded-lg transition disabled:opacity-50 flex items-center gap-1"
                   >
                     <Save className="w-3.5 h-3.5" />

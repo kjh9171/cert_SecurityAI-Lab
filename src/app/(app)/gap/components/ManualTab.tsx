@@ -298,11 +298,10 @@ export function ManualTab({
         </Card>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        <Card className="lg:col-span-2">
+      <Card>
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-bold text-[--text-primary] text-sm">통제항목별 검토</h3>
-            <span className="text-[10px] text-[--text-muted]">{reviewedCount}/{items.length}</span>
+            <h3 className="font-bold text-[--text-primary] text-sm">통제항목별 검토 현황</h3>
+            <span className="text-[10px] text-[--text-muted]">{reviewedCount}/{items.length} 검토 완료</span>
           </div>
           <div className="space-y-1.5 max-h-[500px] overflow-y-auto">
             {Object.entries(groupedByDomain).map(([domain, domainItems]) => {
@@ -325,12 +324,12 @@ export function ManualTab({
                     <div className="divide-y divide-[--border-default]">
                       {domainItems.map(item => {
                         const hasOperation = item.gap?.operationDetail && item.gap.operationDetail.trim().length > 0;
+                        const existingManual = manuals.find(m => m.title.startsWith(item.code));
                         return (
                           <button
                             key={item.id}
                             onClick={() => {
-                              const existing = manuals.find(m => m.title.startsWith(item.code));
-                              if (existing) handleSelectManual(existing);
+                              if (existingManual) handleSelectManual(existingManual);
                             }}
                             className="w-full text-left p-2 hover:bg-[--bg-hover]/30 transition flex items-center justify-between"
                           >
@@ -339,16 +338,17 @@ export function ManualTab({
                               <span className="text-[10px] font-bold text-[--text-muted] shrink-0">{item.code}</span>
                               <span className="text-[10px] text-[--text-primary] truncate">{item.title}</span>
                             </div>
-                            <div className="flex items-center gap-1 shrink-0 ml-1">
-                              {hasOperation && !manuals.find(m => m.title.startsWith(item.code)) && (
+                            <div className="flex items-center gap-1.5 shrink-0 ml-1">
+                              {hasOperation && !existingManual && (
                                 <button
                                   onClick={(e) => { e.stopPropagation(); handleCreateManualFromItem(item); }}
                                   className="text-[9px] text-[--accent-cyan] hover:underline"
                                 >
-                                  생성
+                                  명세서 생성
                                 </button>
                               )}
-                              {hasOperation ? <Badge variant="low">완료</Badge> : <Badge variant="medium">미작성</Badge>}
+                              {existingManual && getManualStatusBadge(existingManual.status)}
+                              {!existingManual && (hasOperation ? <Badge variant="low">완료</Badge> : <Badge variant="medium">미작성</Badge>)}
                             </div>
                           </button>
                         );
@@ -361,166 +361,134 @@ export function ManualTab({
           </div>
         </Card>
 
-        <Card className="lg:col-span-3">
+      {selectedManual && (
+        <Card>
           <div className="flex items-center justify-between mb-3">
-            <h3 className="font-bold text-[--text-primary] text-sm">운영명세서 목록</h3>
-            {loadingManuals && <span className="text-[10px] text-[--text-muted] animate-pulse">로딩...</span>}
+            <div>
+              <h3 className="font-bold text-[--text-primary] text-sm">{selectedManual.title}</h3>
+              <p className="text-[10px] text-[--text-muted] mt-0.5">v{selectedManual.version} | {getManualStatusBadge(selectedManual.status)}</p>
+            </div>
+            <div className="flex gap-1.5">
+              <button
+                onClick={() => setEditManual(!editManual)}
+                className="text-[10px] text-[--accent-cyan] hover:underline flex items-center gap-1"
+              >
+                <Edit3 className="w-3 h-3" /> {editManual ? '취소' : '편집'}
+              </button>
+            </div>
           </div>
-          {manuals.length === 0 ? (
-            <div className="p-8 text-center text-[--text-muted] text-xs">
-              <FileText className="w-10 h-10 mx-auto mb-2 text-slate-600" />
-              <p>생성된 운영명세서가 없습니다.</p>
-              <p className="mt-1">좌측 통제항목에서 "생성" 버튼을 클릭하세요.</p>
+          <div className="space-y-3">
+            <div>
+              <label className="block text-[10px] font-bold text-[--text-muted] mb-1">제목</label>
+              <input
+                type="text"
+                value={manualForm.title}
+                onChange={(e) => setManualForm({ ...manualForm, title: e.target.value })}
+                disabled={!editManual}
+                className="w-full p-2 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan] disabled:opacity-50"
+              />
             </div>
-          ) : (
-            <div className="space-y-1.5 max-h-[200px] overflow-y-auto">
-              {manuals.map(manual => (
-                <button
-                  key={manual.id}
-                  onClick={() => handleSelectManual(manual)}
-                  className={`w-full text-left p-2.5 border rounded-lg transition text-xs ${selectedManual?.id === manual.id ? 'border-[--accent-cyan] bg-[--accent-cyan]/5' : 'border-[--border-default] hover:bg-[--bg-hover]/40'}`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="min-w-0 flex-1">
-                      <div className="font-bold text-[--text-primary] truncate">{manual.title}</div>
-                      <div className="text-[10px] text-[--text-muted] mt-0.5">
-                        v{manual.version} | {new Date(manual.updatedAt).toLocaleDateString('ko-KR')}
-                        {manual.approvedBy && ` | 승인: ${manual.approvedBy}`}
-                        {manual.approvedAt && ` (${new Date(manual.approvedAt).toLocaleDateString('ko-KR')})`}
-                      </div>
-                    </div>
-                    {getManualStatusBadge(manual.status)}
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
-
-          {selectedManual && (
-            <div className="mt-4 border-t border-[--border-default] pt-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-[--text-primary]">상세 보기</h4>
-                <div className="flex gap-1.5">
-                  <button
-                    onClick={() => setEditManual(!editManual)}
-                    className="text-[10px] text-[--accent-cyan] hover:underline flex items-center gap-1"
-                  >
-                    <Edit3 className="w-3 h-3" /> {editManual ? '취소' : '편집'}
-                  </button>
-                </div>
-              </div>
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-bold text-[--text-muted] mb-1">제목</label>
+                <label className="block text-[10px] font-bold text-[--text-muted] mb-1">버전</label>
                 <input
                   type="text"
-                  value={manualForm.title}
-                  onChange={(e) => setManualForm({ ...manualForm, title: e.target.value })}
+                  value={manualForm.version}
+                  onChange={(e) => setManualForm({ ...manualForm, version: e.target.value })}
                   disabled={!editManual}
                   className="w-full p-2 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan] disabled:opacity-50"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[10px] font-bold text-[--text-muted] mb-1">버전</label>
-                  <input
-                    type="text"
-                    value={manualForm.version}
-                    onChange={(e) => setManualForm({ ...manualForm, version: e.target.value })}
-                    disabled={!editManual}
-                    className="w-full p-2 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan] disabled:opacity-50"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[10px] font-bold text-[--text-muted] mb-1">상태</label>
-                  <div className="p-2">{getManualStatusBadge(selectedManual.status)}</div>
-                </div>
-              </div>
               <div>
-                <label className="block text-[10px] font-bold text-[--text-muted] mb-1">내용</label>
-                <textarea
-                  value={manualForm.content}
-                  onChange={(e) => setManualForm({ ...manualForm, content: e.target.value })}
-                  disabled={!editManual}
-                  rows={6}
-                  className="w-full p-2 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan] leading-relaxed disabled:opacity-50"
-                />
+                <label className="block text-[10px] font-bold text-[--text-muted] mb-1">상태</label>
+                <div className="p-2">{getManualStatusBadge(selectedManual.status)}</div>
               </div>
-
-              {selectedManual.versions && selectedManual.versions.length > 0 && (
-                <div className="border-t border-[--border-default] pt-3">
-                  <h5 className="text-[10px] font-bold text-[--text-muted] mb-2">버전 이력</h5>
-                  <div className="space-y-1 max-h-[100px] overflow-y-auto">
-                    {selectedManual.versions.map(v => (
-                      <div key={v.id} className="flex items-center gap-2 text-[10px] p-1.5 bg-[--bg-elevated] rounded">
-                        <span className="font-bold text-[--text-primary]">v{v.version}</span>
-                        <span className="text-[--text-muted]">{new Date(v.createdAt).toLocaleDateString('ko-KR')}</span>
-                        {v.changeLog && <span className="text-[--text-muted] truncate">- {v.changeLog}</span>}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {editManual && (
-                <div className="flex justify-end gap-2 pt-2 border-t border-[--border-default]">
-                  <button
-                    onClick={() => { setEditManual(false); setManualForm({ title: selectedManual.title, content: selectedManual.content, version: selectedManual.version }); }}
-                    className="px-3 py-1.5 bg-[--bg-elevated] text-[--text-secondary] text-[10px] font-bold rounded-lg border border-[--border-default] hover:bg-[--bg-hover] transition"
-                  >
-                    취소
-                  </button>
-                  <button
-                    onClick={handleSaveManual}
-                    disabled={savingManual}
-                    className="px-3 py-1.5 bg-[--accent-cyan] hover:bg-[--accent-cyan]/80 text-white text-[10px] font-bold rounded-lg transition disabled:opacity-50 flex items-center gap-1"
-                  >
-                    <Save className="w-3 h-3" /> {savingManual ? '저장 중...' : '저장'}
-                  </button>
-                </div>
-              )}
-
-              {!editManual && (
-                <div className="flex gap-2 pt-2 border-t border-[--border-default]">
-                  {selectedManual.status === 'draft' && (
-                    <button
-                      onClick={() => handleSubmitForApproval(selectedManual.id)}
-                      className="px-3 py-1.5 bg-amber-500/20 text-amber-400 text-[10px] font-bold rounded-lg border border-amber-500/30 hover:bg-amber-500/30 transition flex items-center gap-1"
-                    >
-                      검토 요청
-                    </button>
-                  )}
-                  {selectedManual.status === 'submitted' && (
-                    <>
-                      <button
-                        onClick={() => setShowApprovalModal(true)}
-                        className="px-3 py-1.5 bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-lg border border-emerald-500/30 hover:bg-emerald-500/30 transition flex items-center gap-1"
-                      >
-                        <CheckSquare className="w-3 h-3" /> 승인
-                      </button>
-                      <button
-                        onClick={() => handleRejectManual(selectedManual.id)}
-                        className="px-3 py-1.5 bg-red-500/20 text-red-400 text-[10px] font-bold rounded-lg border border-red-500/30 hover:bg-red-500/30 transition flex items-center gap-1"
-                      >
-                        <X className="w-3 h-3" /> 반려
-                      </button>
-                    </>
-                  )}
-                  {selectedManual.status === 'published' && selectedManual.approvedBy && (
-                    <div className="flex items-center gap-2 text-[10px] p-2 bg-emerald-500/10 rounded-lg border border-emerald-500/30">
-                      <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="font-bold text-emerald-400">승인됨</span>
-                      <span className="text-[--text-muted]">by {selectedManual.approvedBy}</span>
-                      {selectedManual.approvedAt && (
-                        <span className="text-[--text-muted]">{new Date(selectedManual.approvedAt).toLocaleDateString('ko-KR')}</span>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
-          )}
+            <div>
+              <label className="block text-[10px] font-bold text-[--text-muted] mb-1">내용</label>
+              <textarea
+                value={manualForm.content}
+                onChange={(e) => setManualForm({ ...manualForm, content: e.target.value })}
+                disabled={!editManual}
+                rows={6}
+                className="w-full p-2 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan] leading-relaxed disabled:opacity-50"
+              />
+            </div>
+
+            {selectedManual.versions && selectedManual.versions.length > 0 && (
+              <div className="border-t border-[--border-default] pt-3">
+                <h5 className="text-[10px] font-bold text-[--text-muted] mb-2">버전 이력</h5>
+                <div className="space-y-1 max-h-[100px] overflow-y-auto">
+                  {selectedManual.versions.map(v => (
+                    <div key={v.id} className="flex items-center gap-2 text-[10px] p-1.5 bg-[--bg-elevated] rounded">
+                      <span className="font-bold text-[--text-primary]">v{v.version}</span>
+                      <span className="text-[--text-muted]">{new Date(v.createdAt).toLocaleDateString('ko-KR')}</span>
+                      {v.changeLog && <span className="text-[--text-muted] truncate">- {v.changeLog}</span>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {editManual && (
+              <div className="flex justify-end gap-2 pt-2 border-t border-[--border-default]">
+                <button
+                  onClick={() => { setEditManual(false); setManualForm({ title: selectedManual.title, content: selectedManual.content, version: selectedManual.version }); }}
+                  className="px-3 py-1.5 bg-[--bg-elevated] text-[--text-secondary] text-[10px] font-bold rounded-lg border border-[--border-default] hover:bg-[--bg-hover] transition"
+                >
+                  취소
+                </button>
+                <button
+                  onClick={handleSaveManual}
+                  disabled={savingManual}
+                  className="px-3 py-1.5 bg-[--accent-cyan] hover:bg-[--accent-cyan]/80 text-white text-[10px] font-bold rounded-lg transition disabled:opacity-50 flex items-center gap-1"
+                >
+                  <Save className="w-3 h-3" /> {savingManual ? '저장 중...' : '저장'}
+                </button>
+              </div>
+            )}
+
+            {!editManual && (
+              <div className="flex gap-2 pt-2 border-t border-[--border-default]">
+                {selectedManual.status === 'draft' && (
+                  <button
+                    onClick={() => handleSubmitForApproval(selectedManual.id)}
+                    className="px-3 py-1.5 bg-amber-500/20 text-amber-400 text-[10px] font-bold rounded-lg border border-amber-500/30 hover:bg-amber-500/30 transition flex items-center gap-1"
+                  >
+                    검토 요청
+                  </button>
+                )}
+                {selectedManual.status === 'submitted' && (
+                  <>
+                    <button
+                      onClick={() => setShowApprovalModal(true)}
+                      className="px-3 py-1.5 bg-emerald-500/20 text-emerald-400 text-[10px] font-bold rounded-lg border border-emerald-500/30 hover:bg-emerald-500/30 transition flex items-center gap-1"
+                    >
+                      <CheckSquare className="w-3 h-3" /> 승인
+                    </button>
+                    <button
+                      onClick={() => handleRejectManual(selectedManual.id)}
+                      className="px-3 py-1.5 bg-red-500/20 text-red-400 text-[10px] font-bold rounded-lg border border-red-500/30 hover:bg-red-500/30 transition flex items-center gap-1"
+                    >
+                      <X className="w-3 h-3" /> 반려
+                    </button>
+                  </>
+                )}
+                {selectedManual.status === 'published' && selectedManual.approvedBy && (
+                  <div className="flex items-center gap-2 text-[10px] p-2 bg-emerald-500/10 rounded-lg border border-emerald-500/30">
+                    <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="font-bold text-emerald-400">승인됨</span>
+                    <span className="text-[--text-muted]">by {selectedManual.approvedBy}</span>
+                    {selectedManual.approvedAt && (
+                      <span className="text-[--text-muted]">{new Date(selectedManual.approvedAt).toLocaleDateString('ko-KR')}</span>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </Card>
-      </div>
+      )}
 
       {showApprovalModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">

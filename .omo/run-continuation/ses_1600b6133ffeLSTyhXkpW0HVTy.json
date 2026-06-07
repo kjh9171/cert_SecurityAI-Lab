@@ -1,11 +1,10 @@
 {
   "sessionID": "ses_1600b6133ffeLSTyhXkpW0HVTy",
-  "updatedAt": "2026-06-07T03:44:20.838Z",
+  "updatedAt": "2026-06-07T04:23:32.727Z",
   "sources": {
     "background-task": {
-      "state": "active",
-      "reason": "1 background task(s) active",
-      "updatedAt": "2026-06-07T03:44:20.838Z"
+      "state": "idle",
+      "updatedAt": "2026-06-07T04:23:32.727Z"
     }
   }
 }

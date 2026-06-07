@@ -124,7 +124,6 @@ function GapAnalysis() {
     const data = await res.json();
     if (res.ok) {
       loadData();
-      showToast('저장되었습니다.', 'success');
     } else {
       if (data.upgrade) {
         setShowUpgradeModal(true);
