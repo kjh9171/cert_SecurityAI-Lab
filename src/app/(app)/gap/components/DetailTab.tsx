@@ -109,7 +109,7 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
     });
   }, [items, searchQuery, domainFilter, statusFilter]);
 
-  const [selectedItem, setSelectedItem] = useState(null);
+  const [selectedItem, setSelectedItem] = useState<ComplianceItem | null>(null);
 
   useEffect(() => {
     if (effectiveSelectedId) {
