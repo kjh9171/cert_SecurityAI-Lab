@@ -1,8 +1,10 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
-import { ToastProvider } from './components/Toast';
+import { ToastProvider, useToast } from './components/Toast';
 import { StatCards } from './components/StatCards';
 import { SummaryTab } from './components/SummaryTab';
 import { DetailTab } from './components/DetailTab';
@@ -14,7 +16,11 @@ import type { ComplianceItem, GapSummary, Finalization } from './components/type
 // 메인 컴포넌트 (ToastProvider 래퍼)
 // ============================================================
 export default function GapAnalysisPage() {
-  return <GapAnalysis />;
+  return (
+    <ToastProvider>
+      <GapAnalysis />
+    </ToastProvider>
+  );
 }
 
 // ============================================================
@@ -144,23 +150,42 @@ function GapAnalysis() {
   // ============================================================
   // Finalization 저장 (POST /api/manual/finalize)
   // ============================================================
-  const handleSaveFinalization = async (status: string, addApproval?: { approverName: string; approverComment: string }) => {
+  const handleAddApproval = async (approverName: string, approverComment: string) => {
+    const res = await fetch('/api/manual/approve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        year,
+        approverName,
+        approverComment,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showToast('승인 추가되었습니다.', 'success');
+      loadFinalization();
+    } else {
+      showToast(data.message || '승인 추가에 실패했습니다.', 'danger');
+    }
+  };
+
+  const handleFinalize = async (status: string, approverName?: string, approverComment?: string) => {
     const res = await fetch('/api/manual/finalize', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         year,
         status,
-        ...(addApproval ? { addApproval } : {}),
+        ...(approverName && approverComment ? { addApproval: { approverName, approverComment } } : {}),
       }),
     });
-    if (!res.ok) {
-      showToast('최종 승인 저장에 실패했습니다.', 'danger');
-      return;
+    const data = await res.json();
+    if (res.ok) {
+      setFinalization(data.finalization);
+      showToast('최종 승인이 완료되었습니다.', 'success');
+    } else {
+      showToast(data.message || '최종 승인에 실패했습니다.', 'danger');
     }
-    const result = await res.json();
-    setFinalization(result.finalization);
-    showToast('최종 승인이 완료되었습니다.', 'success');
   };
 
   // ============================================================
@@ -252,7 +277,6 @@ function GapAnalysis() {
   // 렌더링 (모바일 반응형)
   // ============================================================
   return (
-    <ToastProvider>
       <div className="space-y-6 max-w-6xl mx-auto">
         {/* 헤더 */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4 border-[--border-default]">
@@ -342,7 +366,8 @@ function GapAnalysis() {
           <ManualTab
             items={items}
             finalization={finalization}
-            onSaveFinalization={handleSaveFinalization}
+            onAddApproval={handleAddApproval}
+            onFinalize={handleFinalize}
             showToast={showToast}
           />
         )}
@@ -356,7 +381,6 @@ function GapAnalysis() {
           onDelete={handleDeleteCustomControl}
           showToast={showToast}
         />
-      </div>
-    </ToastProvider>
-  );
-}
+        </div>
+      );
+    }

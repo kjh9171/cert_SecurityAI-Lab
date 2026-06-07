@@ -112,8 +112,8 @@ export function ManualTab({
       } else {
           await onFinalize(
             'approved',
-            approverName || finalization?.approvedBy ?? undefined,
-            approverComment || finalization?.approverComment ?? undefined
+            approverName || finalization?.approvedBy || undefined,
+            approverComment || finalization?.approverComment || undefined
           );
         showToast('최종결제가 완료되었습니다.', 'success');
       }
@@ -263,7 +263,7 @@ export function ManualTab({
               </thead>
               <tbody className="divide-y divide-[--border-default]">
                 {items.map((item) => {
-                  const gap = item.gap || {};
+                  const gap = item.gap || { status: 'NA', operationDetail: '', relatedDocs: '' };
                   return (
                     <tr
                       key={item.id}
@@ -272,9 +272,9 @@ export function ManualTab({
                       <td className="p-3 font-mono font-bold text-[--text-primary]">{item.code}</td>
                       <td className="p-3 text-[--text-secondary] capitalize">{item.domain}</td>
                       <td className="p-3 max-w-[200px] truncate text-[--text-primary]">{item.title}</td>
-                      <td className="p-3 text-center">{getStatusBadge(gap.status)}</td>
+                      <td className="p-3 text-center">{getStatusBadge(gap?.status || '-')}</td>
                       <td className="p-3 max-w-[200px] truncate text-[--text-secondary]">
-                        {gap.operationDetail && gap.operationDetail.trim().length > 0 ? (
+                        {gap?.operationDetail && gap.operationDetail.trim().length > 0 ? (
                           <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[--accent-green]/10 text-emerald-600 border border-emerald-500/30">
                             <CheckSquare className="w-3 h-3" /> 작성됨
                           </span>
@@ -285,7 +285,7 @@ export function ManualTab({
                         )}
                       </td>
                       <td className="p-3 text-center">
-                        {gap.relatedDocs && gap.relatedDocs.trim().length > 0 ? (
+                        {gap?.relatedDocs && gap.relatedDocs.trim().length > 0 ? (
                           <Badge variant="low" size="sm">증적완료</Badge>
                         ) : (
                           <Badge variant="neutral" size="sm">미첨부</Badge>

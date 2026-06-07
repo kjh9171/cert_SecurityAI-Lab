@@ -89,12 +89,11 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
   const [aiGenerating, setAiGenerating] = useState(false);
   const [aiResponse, setAiResponse] = useState('');
   const [hasChanges, setHasChanges] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<ComplianceItem | null>(null);
   const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
   const effectiveSelectedId = selectedId ?? internalSelectedId;
 
-  // ============================================================
   // 자동 저장 (debounce) - 1.5 초 딜레이
-  // ============================================================
   useEffect(() => {
     if (!hasChanges || !selectedItem) return;
 
@@ -127,8 +126,6 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
       return matchSearch && matchDomain && matchStatus;
     });
   }, [items, searchQuery, domainFilter, statusFilter]);
-
-  const [selectedItem, setSelectedItem] = useState<ComplianceItem | null>(null);
 
   useEffect(() => {
     if (effectiveSelectedId) {
