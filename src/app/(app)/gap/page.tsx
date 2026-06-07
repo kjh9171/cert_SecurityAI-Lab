@@ -132,14 +132,29 @@ function GapAnalysis() {
     }
   };
 
-  const handleSaveFinalization = async (status: string, addApproval?: { approverName: string; approverComment: string }) => {
+  const handleAddApproval = async (approverName: string, approverComment: string) => {
+    const res = await fetch('/api/manual/finalize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        year,
+        status: 'in_progress',
+        addApproval: { approverName, approverComment },
+      }),
+    });
+    if (!res.ok) throw new Error('저장 실패');
+    const result = await res.json();
+    setFinalization(result.finalization);
+  };
+
+  const handleFinalize = async (status: string, approverName?: string, approverComment?: string) => {
     const res = await fetch('/api/manual/finalize', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         year,
         status,
-        ...(addApproval ? { addApproval } : {}),
+        ...(approverName && approverComment ? { addApproval: { approverName, approverComment } } : {}),
       }),
     });
     if (!res.ok) throw new Error('저장 실패');
@@ -301,7 +316,8 @@ function GapAnalysis() {
         <ManualTab
           items={items}
           finalization={finalization}
-          onSaveFinalization={handleSaveFinalization}
+          onAddApproval={handleAddApproval}
+          onFinalize={handleFinalize}
           showToast={showToast}
         />
       )}

@@ -109,14 +109,19 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
     });
   }, [items, searchQuery, domainFilter, statusFilter]);
 
-  const selectedItem = useMemo(() => {
+  const [selectedItem, setSelectedItem] = useState(null);
+
+  useEffect(() => {
     if (effectiveSelectedId) {
-      return items.find(i => i.id === effectiveSelectedId) || null;
+      const updatedItem = items.find(i => i.id === effectiveSelectedId);
+      if (updatedItem) {
+        setSelectedItem(updatedItem);
+      }
+    } else if (selectedIndex !== null && filteredItems[selectedIndex]) {
+      setSelectedItem(filteredItems[selectedIndex]);
+    } else {
+      setSelectedItem(null);
     }
-    if (selectedIndex !== null && filteredItems[selectedIndex]) {
-      return filteredItems[selectedIndex];
-    }
-    return null;
   }, [items, effectiveSelectedId, selectedIndex, filteredItems]);
 
   const selectItem = useCallback((index: number) => {
@@ -125,6 +130,7 @@ export function DetailTab({ items, selectedId, onSelect, onSave, showToast, onPr
     if (item) {
       setSelectedIndex(index);
       setInternalSelectedId(item.id);
+      setHasChanges(false);
       onSelect?.(item);
     }
   }, [filteredItems, hasChanges, onSelect]);
