@@ -1,0 +1,68 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - img "CERT SecurityAI Lab Logo" [ref=e8]
+          - generic [ref=e9]:
+            - generic [ref=e10]: CERT SecurityAI Lab
+            - text: KISA 기반 AI 보안 진단
+        - button "알림" [ref=e12] [cursor=pointer]:
+          - img [ref=e13]
+      - generic [ref=e15]:
+        - link "대시보드" [ref=e17] [cursor=pointer]:
+          - /url: /dashboard
+          - img [ref=e19]
+          - generic [ref=e21]: 대시보드
+        - link "자산관리" [ref=e23] [cursor=pointer]:
+          - /url: /assets
+          - img [ref=e25]
+          - generic [ref=e27]: 자산관리
+          - img [ref=e28]
+        - link "서버진단" [ref=e31] [cursor=pointer]:
+          - /url: /scan
+          - img [ref=e33]
+          - generic [ref=e35]: 서버진단
+        - link "진단&보고서" [ref=e37] [cursor=pointer]:
+          - /url: /reports
+          - img [ref=e39]
+          - generic [ref=e41]: 진단&보고서
+        - link "위험분석" [ref=e43] [cursor=pointer]:
+          - /url: /risk-assessment
+          - img [ref=e45]
+          - generic [ref=e47]: 위험분석
+        - link "갭분석&운영명세서" [ref=e49] [cursor=pointer]:
+          - /url: /gap
+          - img [ref=e51]
+          - generic [ref=e53]: 갭분석&운영명세서
+        - link "공지사항" [ref=e55] [cursor=pointer]:
+          - /url: /dashboard/notices
+          - img [ref=e57]
+          - generic [ref=e59]: 공지사항
+        - link "문의사항" [ref=e61] [cursor=pointer]:
+          - /url: /inquiry
+          - img [ref=e63]
+          - generic [ref=e65]: 문의사항
+        - link "요금제" [ref=e67] [cursor=pointer]:
+          - /url: /pricing
+          - img [ref=e69]
+          - generic [ref=e71]: 요금제
+      - button "관 관리자 ENTERPRISE PLAN USER" [ref=e72] [cursor=pointer]:
+        - generic [ref=e73]:
+          - generic [ref=e74]: 관
+          - generic [ref=e75]:
+            - paragraph [ref=e76]: 관리자
+            - paragraph [ref=e77]: ENTERPRISE PLAN USER
+          - img [ref=e78]
+      - link "관리자 페이지" [ref=e80] [cursor=pointer]:
+        - /url: /admin
+        - img [ref=e81]
+        - text: 관리자 페이지
+        - img [ref=e84]
+      - button "로그아웃" [ref=e86] [cursor=pointer]:
+        - img [ref=e87]
+        - text: 로그아웃
+    - main [ref=e90]:
+      - paragraph [ref=e94]: 로딩 중...
+      - region "알림"
+  - alert [ref=e95]

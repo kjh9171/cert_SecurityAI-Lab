@@ -1,0 +1,593 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - img "CERT SecurityAI Lab Logo" [ref=e8]
+          - generic [ref=e9]:
+            - generic [ref=e10]: CERT SecurityAI Lab
+            - text: KISA 기반 AI 보안 진단
+        - button "알림" [ref=e85] [cursor=pointer]:
+          - img [ref=e86]
+          - generic [ref=e88]: "1"
+      - generic [ref=e11]:
+        - link "대시보드" [ref=e13] [cursor=pointer]:
+          - /url: /dashboard
+          - img [ref=e15]
+          - generic [ref=e17]: 대시보드
+        - link "자산관리" [ref=e19] [cursor=pointer]:
+          - /url: /assets
+          - img [ref=e21]
+          - generic [ref=e23]: 자산관리
+          - img [ref=e24]
+        - link "서버진단" [ref=e27] [cursor=pointer]:
+          - /url: /scan
+          - img [ref=e29]
+          - generic [ref=e31]: 서버진단
+        - link "진단&보고서" [ref=e33] [cursor=pointer]:
+          - /url: /reports
+          - img [ref=e35]
+          - generic [ref=e37]: 진단&보고서
+        - link "위험분석" [ref=e39] [cursor=pointer]:
+          - /url: /risk-assessment
+          - img [ref=e41]
+          - generic [ref=e43]: 위험분석
+        - link "갭분석&운영명세서" [ref=e45] [cursor=pointer]:
+          - /url: /gap
+          - img [ref=e47]
+          - generic [ref=e49]: 갭분석&운영명세서
+        - link "공지사항" [ref=e51] [cursor=pointer]:
+          - /url: /dashboard/notices
+          - img [ref=e53]
+          - generic [ref=e55]: 공지사항
+        - link "문의사항" [ref=e57] [cursor=pointer]:
+          - /url: /inquiry
+          - img [ref=e59]
+          - generic [ref=e61]: 문의사항
+        - link "요금제" [ref=e63] [cursor=pointer]:
+          - /url: /pricing
+          - img [ref=e65]
+          - generic [ref=e67]: 요금제
+      - button "관 관리자 ENTERPRISE PLAN USER" [ref=e89] [cursor=pointer]:
+        - generic [ref=e69]:
+          - generic [ref=e70]: 관
+          - generic [ref=e71]:
+            - paragraph [ref=e90]: 관리자
+            - paragraph [ref=e72]: ENTERPRISE PLAN USER
+          - img [ref=e73]
+      - link "관리자 페이지" [ref=e91] [cursor=pointer]:
+        - /url: /admin
+        - img [ref=e92]
+        - text: 관리자 페이지
+        - img [ref=e95]
+      - button "로그아웃" [ref=e75] [cursor=pointer]:
+        - img [ref=e76]
+        - text: 로그아웃
+    - main [ref=e79]:
+      - generic [ref=e80]:
+        - generic [ref=e81]:
+          - generic [ref=e82]:
+            - heading "갭분석 & 운영명세서" [level=1] [ref=e97]
+            - paragraph [ref=e98]: ISMS-P Gap 분석, 운영 현황, 운영명세서를 통합 관리하세요.
+          - generic [ref=e99]:
+            - generic [ref=e100]:
+              - generic [ref=e101]: 연도
+              - combobox [ref=e102]:
+                - option "2026년" [selected]
+              - button "+ 연도 추가" [ref=e103] [cursor=pointer]
+            - button "통제항목 관리" [ref=e104] [cursor=pointer]:
+              - img [ref=e105]
+              - text: 통제항목 관리
+            - generic [ref=e107]:
+              - button "Gap 분석 요약" [ref=e108] [cursor=pointer]
+              - button "Gap 운영현황 작성" [active] [ref=e109] [cursor=pointer]
+              - button "Gap 운영명세서 검토및승인" [ref=e110] [cursor=pointer]
+        - generic [ref=e111]:
+          - generic [ref=e112]:
+            - generic [ref=e113]:
+              - generic [ref=e114]: 이행 완료 (Y)
+              - img [ref=e115]
+            - generic [ref=e118]:
+              - generic [ref=e119]: "0"
+              - generic [ref=e120]: 건
+          - generic [ref=e121]:
+            - generic [ref=e122]:
+              - generic [ref=e123]: 부분 결여 (P)
+              - img [ref=e124]
+            - generic [ref=e126]:
+              - generic [ref=e127]: "0"
+              - generic [ref=e128]: 건
+          - generic [ref=e129]:
+            - generic [ref=e130]:
+              - generic [ref=e131]: 미이행 (N)
+              - img [ref=e132]
+            - generic [ref=e136]:
+              - generic [ref=e137]: "0"
+              - generic [ref=e138]: 건
+          - generic [ref=e139]:
+            - generic [ref=e140]:
+              - generic [ref=e141]: 해당없음 (NA)
+              - img [ref=e142]
+            - generic [ref=e144]:
+              - generic [ref=e145]: "0"
+              - generic [ref=e146]: 건
+          - generic [ref=e147]:
+            - generic [ref=e148]:
+              - generic [ref=e149]: 미평가
+              - img [ref=e150]
+            - generic [ref=e153]:
+              - generic [ref=e154]: "84"
+              - generic [ref=e155]: 건
+          - generic [ref=e156]:
+            - generic [ref=e158]: 종합 완수율
+            - generic [ref=e159]:
+              - generic [ref=e160]: "0"
+              - generic [ref=e161]: "%"
+            - generic [ref=e162]: 0/84개 평가완료
+        - generic [ref=e422]:
+          - generic [ref=e424]:
+            - paragraph [ref=e425]: 실시간 인증 수립율 통계
+            - generic [ref=e426]:
+              - generic [ref=e427]:
+                - generic [ref=e428]: 이행 완료 (Y)
+                - generic [ref=e429]: "0"
+              - generic [ref=e430]:
+                - generic [ref=e431]: 부분 결여 (P)
+                - generic [ref=e432]: "0"
+              - generic [ref=e433]:
+                - generic [ref=e434]: 미이행 (N)
+                - generic [ref=e435]: "0"
+              - generic [ref=e436]:
+                - generic [ref=e437]: 해당없음 (NA)
+                - generic [ref=e438]: "0"
+              - generic [ref=e439]:
+                - generic [ref=e440]: 전체
+                - generic [ref=e441]: 84개
+          - generic [ref=e442]:
+            - generic [ref=e443]:
+              - generic [ref=e444]:
+                - generic [ref=e445]:
+                  - img [ref=e446]
+                  - textbox "ID 또는 통제항목명 검색..." [ref=e448]
+                - generic [ref=e449]:
+                  - combobox [ref=e450]:
+                    - option "전체 도메인" [selected]
+                    - option "1. 관리체계 수립 및 운영"
+                    - option "2. 보호대책 요구사항"
+                  - combobox [ref=e451]:
+                    - option "전체 상태" [selected]
+                    - option "Y (이행)"
+                    - option "P (미흡)"
+                    - option "N (미이행)"
+                    - option "NA (비대상)"
+              - generic [ref=e452]:
+                - generic [ref=e453] [cursor=pointer]:
+                  - generic [ref=e454]:
+                    - generic [ref=e456]: 1.1.1
+                    - heading "경영진의 참여" [level=4] [ref=e457]
+                  - generic [ref=e458]: "-"
+                - generic [ref=e459] [cursor=pointer]:
+                  - generic [ref=e460]:
+                    - generic [ref=e462]: 1.1.2
+                    - heading "최고책임자의 지정" [level=4] [ref=e463]
+                  - generic [ref=e464]: "-"
+                - generic [ref=e465] [cursor=pointer]:
+                  - generic [ref=e466]:
+                    - generic [ref=e468]: 1.1.3
+                    - heading "조직 구성" [level=4] [ref=e469]
+                  - generic [ref=e470]: "-"
+                - generic [ref=e471] [cursor=pointer]:
+                  - generic [ref=e472]:
+                    - generic [ref=e474]: 1.1.4
+                    - heading "범위 설정" [level=4] [ref=e475]
+                  - generic [ref=e476]: "-"
+                - generic [ref=e477] [cursor=pointer]:
+                  - generic [ref=e478]:
+                    - generic [ref=e480]: 1.1.5
+                    - heading "정책 수립" [level=4] [ref=e481]
+                  - generic [ref=e482]: "-"
+                - generic [ref=e483] [cursor=pointer]:
+                  - generic [ref=e484]:
+                    - generic [ref=e486]: 1.1.6
+                    - heading "자원 할당" [level=4] [ref=e487]
+                  - generic [ref=e488]: "-"
+                - generic [ref=e489] [cursor=pointer]:
+                  - generic [ref=e490]:
+                    - generic [ref=e492]: 1.2.1
+                    - heading "정보자산 식별" [level=4] [ref=e493]
+                  - generic [ref=e494]: "-"
+                - generic [ref=e495] [cursor=pointer]:
+                  - generic [ref=e496]:
+                    - generic [ref=e498]: 1.2.2
+                    - heading "현황 및 흐름분석" [level=4] [ref=e499]
+                  - generic [ref=e500]: "-"
+                - generic [ref=e501] [cursor=pointer]:
+                  - generic [ref=e502]:
+                    - generic [ref=e504]: 1.2.3
+                    - heading "위험 평가" [level=4] [ref=e505]
+                  - generic [ref=e506]: "-"
+                - generic [ref=e507] [cursor=pointer]:
+                  - generic [ref=e508]:
+                    - generic [ref=e510]: 1.2.4
+                    - heading "보호대책 선정" [level=4] [ref=e511]
+                  - generic [ref=e512]: "-"
+                - generic [ref=e513] [cursor=pointer]:
+                  - generic [ref=e514]:
+                    - generic [ref=e516]: 1.3.1
+                    - heading "보호대책 구현" [level=4] [ref=e517]
+                  - generic [ref=e518]: "-"
+                - generic [ref=e519] [cursor=pointer]:
+                  - generic [ref=e520]:
+                    - generic [ref=e522]: 1.3.2
+                    - heading "보호대책 공유" [level=4] [ref=e523]
+                  - generic [ref=e524]: "-"
+                - generic [ref=e525] [cursor=pointer]:
+                  - generic [ref=e526]:
+                    - generic [ref=e528]: 1.3.3
+                    - heading "운영현황 관리" [level=4] [ref=e529]
+                  - generic [ref=e530]: "-"
+                - generic [ref=e531] [cursor=pointer]:
+                  - generic [ref=e532]:
+                    - generic [ref=e534]: 1.4.1
+                    - heading "법적 요구사항 준수 검토" [level=4] [ref=e535]
+                  - generic [ref=e536]: "-"
+                - generic [ref=e537] [cursor=pointer]:
+                  - generic [ref=e538]:
+                    - generic [ref=e540]: 1.4.2
+                    - heading "관리체계 점검" [level=4] [ref=e541]
+                  - generic [ref=e542]: "-"
+                - generic [ref=e543] [cursor=pointer]:
+                  - generic [ref=e544]:
+                    - generic [ref=e546]: 1.4.3
+                    - heading "관리체계 개선" [level=4] [ref=e547]
+                  - generic [ref=e548]: "-"
+                - generic [ref=e549] [cursor=pointer]:
+                  - generic [ref=e550]:
+                    - generic [ref=e552]: 1.4.4
+                    - heading "보호대책 효과성 평가" [level=4] [ref=e553]
+                  - generic [ref=e554]: "-"
+                - generic [ref=e555] [cursor=pointer]:
+                  - generic [ref=e556]:
+                    - generic [ref=e558]: 1.4.5
+                    - heading "내부감사" [level=4] [ref=e559]
+                  - generic [ref=e560]: "-"
+                - generic [ref=e561] [cursor=pointer]:
+                  - generic [ref=e562]:
+                    - generic [ref=e564]: 2.1.1
+                    - heading "정책의 유지관리" [level=4] [ref=e565]
+                  - generic [ref=e566]: "-"
+                - generic [ref=e567] [cursor=pointer]:
+                  - generic [ref=e568]:
+                    - generic [ref=e570]: 2.1.2
+                    - heading "조직의 유지관리" [level=4] [ref=e571]
+                  - generic [ref=e572]: "-"
+                - generic [ref=e573] [cursor=pointer]:
+                  - generic [ref=e574]:
+                    - generic [ref=e576]: 2.1.3
+                    - heading "정보자산 관리" [level=4] [ref=e577]
+                  - generic [ref=e578]: "-"
+                - generic [ref=e579] [cursor=pointer]:
+                  - generic [ref=e580]:
+                    - generic [ref=e582]: 2.2.1
+                    - heading "주요 직무자 지정 및 관리" [level=4] [ref=e583]
+                  - generic [ref=e584]: "-"
+                - generic [ref=e585] [cursor=pointer]:
+                  - generic [ref=e586]:
+                    - generic [ref=e588]: 2.2.2
+                    - heading "직무 분리" [level=4] [ref=e589]
+                  - generic [ref=e590]: "-"
+                - generic [ref=e591] [cursor=pointer]:
+                  - generic [ref=e592]:
+                    - generic [ref=e594]: 2.2.3
+                    - heading "보안 서약" [level=4] [ref=e595]
+                  - generic [ref=e596]: "-"
+                - generic [ref=e597] [cursor=pointer]:
+                  - generic [ref=e598]:
+                    - generic [ref=e600]: 2.2.4
+                    - heading "인식제고 및 교육훈련" [level=4] [ref=e601]
+                  - generic [ref=e602]: "-"
+                - generic [ref=e603] [cursor=pointer]:
+                  - generic [ref=e604]:
+                    - generic [ref=e606]: 2.2.5
+                    - heading "퇴직 및 직무변경 관리" [level=4] [ref=e607]
+                  - generic [ref=e608]: "-"
+                - generic [ref=e609] [cursor=pointer]:
+                  - generic [ref=e610]:
+                    - generic [ref=e612]: 2.2.6
+                    - heading "보안 위반 시 조치" [level=4] [ref=e613]
+                  - generic [ref=e614]: "-"
+                - generic [ref=e615] [cursor=pointer]:
+                  - generic [ref=e616]:
+                    - generic [ref=e618]: 2.3.1
+                    - heading "외부자 현황 관리" [level=4] [ref=e619]
+                  - generic [ref=e620]: "-"
+                - generic [ref=e621] [cursor=pointer]:
+                  - generic [ref=e622]:
+                    - generic [ref=e624]: 2.3.2
+                    - heading "외부자 계약 시 보안" [level=4] [ref=e625]
+                  - generic [ref=e626]: "-"
+                - generic [ref=e627] [cursor=pointer]:
+                  - generic [ref=e628]:
+                    - generic [ref=e630]: 2.3.3
+                    - heading "외부자 보안 이행 관리" [level=4] [ref=e631]
+                  - generic [ref=e632]: "-"
+                - generic [ref=e633] [cursor=pointer]:
+                  - generic [ref=e634]:
+                    - generic [ref=e636]: 2.3.4
+                    - heading "외부자 계약 변경 및 만료" [level=4] [ref=e637]
+                  - generic [ref=e638]: "-"
+                - generic [ref=e639] [cursor=pointer]:
+                  - generic [ref=e640]:
+                    - generic [ref=e642]: 2.4.1
+                    - heading "보호구역 지정" [level=4] [ref=e643]
+                  - generic [ref=e644]: "-"
+                - generic [ref=e645] [cursor=pointer]:
+                  - generic [ref=e646]:
+                    - generic [ref=e648]: 2.4.2
+                    - heading "출입통제" [level=4] [ref=e649]
+                  - generic [ref=e650]: "-"
+                - generic [ref=e651] [cursor=pointer]:
+                  - generic [ref=e652]:
+                    - generic [ref=e654]: 2.4.3
+                    - heading "정보시스템 보호" [level=4] [ref=e655]
+                  - generic [ref=e656]: "-"
+                - generic [ref=e657] [cursor=pointer]:
+                  - generic [ref=e658]:
+                    - generic [ref=e660]: 2.4.4
+                    - heading "출입통제장비 관리" [level=4] [ref=e661]
+                  - generic [ref=e662]: "-"
+                - generic [ref=e663] [cursor=pointer]:
+                  - generic [ref=e664]:
+                    - generic [ref=e666]: 2.4.5
+                    - heading "보호구역 내 작업관리" [level=4] [ref=e667]
+                  - generic [ref=e668]: "-"
+                - generic [ref=e669] [cursor=pointer]:
+                  - generic [ref=e670]:
+                    - generic [ref=e672]: 2.4.6
+                    - heading "중요자산 반출입 통제" [level=4] [ref=e673]
+                  - generic [ref=e674]: "-"
+                - generic [ref=e675] [cursor=pointer]:
+                  - generic [ref=e676]:
+                    - generic [ref=e678]: 2.4.7
+                    - heading "업무용 단말기 보안" [level=4] [ref=e679]
+                  - generic [ref=e680]: "-"
+                - generic [ref=e681] [cursor=pointer]:
+                  - generic [ref=e682]:
+                    - generic [ref=e684]: 2.5.1
+                    - heading "사용자 식별 및 인증" [level=4] [ref=e685]
+                  - generic [ref=e686]: "-"
+                - generic [ref=e687] [cursor=pointer]:
+                  - generic [ref=e688]:
+                    - generic [ref=e690]: 2.5.2
+                    - heading "접근 권한 관리" [level=4] [ref=e691]
+                  - generic [ref=e692]: "-"
+                - generic [ref=e693] [cursor=pointer]:
+                  - generic [ref=e694]:
+                    - generic [ref=e696]: 2.5.3
+                    - heading "특수 권한 관리" [level=4] [ref=e697]
+                  - generic [ref=e698]: "-"
+                - generic [ref=e699] [cursor=pointer]:
+                  - generic [ref=e700]:
+                    - generic [ref=e702]: 2.5.4
+                    - heading "원격접속 보안" [level=4] [ref=e703]
+                  - generic [ref=e704]: "-"
+                - generic [ref=e705] [cursor=pointer]:
+                  - generic [ref=e706]:
+                    - generic [ref=e708]: 2.5.5
+                    - heading "세션 관리" [level=4] [ref=e709]
+                  - generic [ref=e710]: "-"
+                - generic [ref=e711] [cursor=pointer]:
+                  - generic [ref=e712]:
+                    - generic [ref=e714]: 2.5.6
+                    - heading "접근권한 검토" [level=4] [ref=e715]
+                  - generic [ref=e716]: "-"
+                - generic [ref=e717] [cursor=pointer]:
+                  - generic [ref=e718]:
+                    - generic [ref=e720]: 2.6.1
+                    - heading "네트워크 접근 통제" [level=4] [ref=e721]
+                  - generic [ref=e722]: "-"
+                - generic [ref=e723] [cursor=pointer]:
+                  - generic [ref=e724]:
+                    - generic [ref=e726]: 2.6.2
+                    - heading "시스템 접근 통제" [level=4] [ref=e727]
+                  - generic [ref=e728]: "-"
+                - generic [ref=e729] [cursor=pointer]:
+                  - generic [ref=e730]:
+                    - generic [ref=e732]: 2.6.3
+                    - heading "응용프로그램 접근 통제" [level=4] [ref=e733]
+                  - generic [ref=e734]: "-"
+                - generic [ref=e735] [cursor=pointer]:
+                  - generic [ref=e736]:
+                    - generic [ref=e738]: 2.6.4
+                    - heading "데이터 접근 통제" [level=4] [ref=e739]
+                  - generic [ref=e740]: "-"
+                - generic [ref=e741] [cursor=pointer]:
+                  - generic [ref=e742]:
+                    - generic [ref=e744]: 2.6.5
+                    - heading "무선 네트워크 접근 통제" [level=4] [ref=e745]
+                  - generic [ref=e746]: "-"
+                - generic [ref=e747] [cursor=pointer]:
+                  - generic [ref=e748]:
+                    - generic [ref=e750]: 2.6.6
+                    - heading "원격접근 통제" [level=4] [ref=e751]
+                  - generic [ref=e752]: "-"
+                - generic [ref=e753] [cursor=pointer]:
+                  - generic [ref=e754]:
+                    - generic [ref=e756]: 2.6.7
+                    - heading "인터넷 접속 통제" [level=4] [ref=e757]
+                  - generic [ref=e758]: "-"
+                - generic [ref=e759] [cursor=pointer]:
+                  - generic [ref=e760]:
+                    - generic [ref=e762]: 2.7.1
+                    - heading "저장 데이터 암호화" [level=4] [ref=e763]
+                  - generic [ref=e764]: "-"
+                - generic [ref=e765] [cursor=pointer]:
+                  - generic [ref=e766]:
+                    - generic [ref=e768]: 2.7.2
+                    - heading "전송 데이터 암호화" [level=4] [ref=e769]
+                  - generic [ref=e770]: "-"
+                - generic [ref=e771] [cursor=pointer]:
+                  - generic [ref=e772]:
+                    - generic [ref=e774]: 2.7.3
+                    - heading "암호키 관리" [level=4] [ref=e775]
+                  - generic [ref=e776]: "-"
+                - generic [ref=e777] [cursor=pointer]:
+                  - generic [ref=e778]:
+                    - generic [ref=e780]: 2.8.1
+                    - heading "보안 요구사항 정의" [level=4] [ref=e781]
+                  - generic [ref=e782]: "-"
+                - generic [ref=e783] [cursor=pointer]:
+                  - generic [ref=e784]:
+                    - generic [ref=e786]: 2.8.2
+                    - heading "개발환경 보안" [level=4] [ref=e787]
+                  - generic [ref=e788]: "-"
+                - generic [ref=e789] [cursor=pointer]:
+                  - generic [ref=e790]:
+                    - generic [ref=e792]: 2.8.3
+                    - heading "보안 테스트" [level=4] [ref=e793]
+                  - generic [ref=e794]: "-"
+                - generic [ref=e795] [cursor=pointer]:
+                  - generic [ref=e796]:
+                    - generic [ref=e798]: 2.8.4
+                    - heading "변경 관리" [level=4] [ref=e799]
+                  - generic [ref=e800]: "-"
+                - generic [ref=e801] [cursor=pointer]:
+                  - generic [ref=e802]:
+                    - generic [ref=e804]: 2.8.5
+                    - heading "시험데이터 보안" [level=4] [ref=e805]
+                  - generic [ref=e806]: "-"
+                - generic [ref=e807] [cursor=pointer]:
+                  - generic [ref=e808]:
+                    - generic [ref=e810]: 2.8.6
+                    - heading "소프트웨어 정합성 및 라이선스 관리" [level=4] [ref=e811]
+                  - generic [ref=e812]: "-"
+                - generic [ref=e813] [cursor=pointer]:
+                  - generic [ref=e814]:
+                    - generic [ref=e816]: 2.9.1
+                    - heading "운영 절차" [level=4] [ref=e817]
+                  - generic [ref=e818]: "-"
+                - generic [ref=e819] [cursor=pointer]:
+                  - generic [ref=e820]:
+                    - generic [ref=e822]: 2.9.2
+                    - heading "백업 관리" [level=4] [ref=e823]
+                  - generic [ref=e824]: "-"
+                - generic [ref=e825] [cursor=pointer]:
+                  - generic [ref=e826]:
+                    - generic [ref=e828]: 2.9.3
+                    - heading "용량 및 성능 관리" [level=4] [ref=e829]
+                  - generic [ref=e830]: "-"
+                - generic [ref=e831] [cursor=pointer]:
+                  - generic [ref=e832]:
+                    - generic [ref=e834]: 2.9.4
+                    - heading "악성코드 방어" [level=4] [ref=e835]
+                  - generic [ref=e836]: "-"
+                - generic [ref=e837] [cursor=pointer]:
+                  - generic [ref=e838]:
+                    - generic [ref=e840]: 2.9.5
+                    - heading "패치 관리" [level=4] [ref=e841]
+                  - generic [ref=e842]: "-"
+                - generic [ref=e843] [cursor=pointer]:
+                  - generic [ref=e844]:
+                    - generic [ref=e846]: 2.9.6
+                    - heading "로그 저장 및 백업" [level=4] [ref=e847]
+                  - generic [ref=e848]: "-"
+                - generic [ref=e849] [cursor=pointer]:
+                  - generic [ref=e850]:
+                    - generic [ref=e852]: 2.9.7
+                    - heading "시간 동기화" [level=4] [ref=e853]
+                  - generic [ref=e854]: "-"
+                - generic [ref=e855] [cursor=pointer]:
+                  - generic [ref=e856]:
+                    - generic [ref=e858]: 2.10.1
+                    - heading "취약점 관리" [level=4] [ref=e859]
+                  - generic [ref=e860]: "-"
+                - generic [ref=e861] [cursor=pointer]:
+                  - generic [ref=e862]:
+                    - generic [ref=e864]: 2.10.2
+                    - heading "보안감사 로그" [level=4] [ref=e865]
+                  - generic [ref=e866]: "-"
+                - generic [ref=e867] [cursor=pointer]:
+                  - generic [ref=e868]:
+                    - generic [ref=e870]: 2.10.3
+                    - heading "로그 모니터링" [level=4] [ref=e871]
+                  - generic [ref=e872]: "-"
+                - generic [ref=e873] [cursor=pointer]:
+                  - generic [ref=e874]:
+                    - generic [ref=e876]: 2.10.4
+                    - heading "클라이언트 단말 보안" [level=4] [ref=e877]
+                  - generic [ref=e878]: "-"
+                - generic [ref=e879] [cursor=pointer]:
+                  - generic [ref=e880]:
+                    - generic [ref=e882]: 2.10.5
+                    - heading "시스템 보안 설정" [level=4] [ref=e883]
+                  - generic [ref=e884]: "-"
+                - generic [ref=e885] [cursor=pointer]:
+                  - generic [ref=e886]:
+                    - generic [ref=e888]: 2.10.6
+                    - heading "DNS 보안" [level=4] [ref=e889]
+                  - generic [ref=e890]: "-"
+                - generic [ref=e891] [cursor=pointer]:
+                  - generic [ref=e892]:
+                    - generic [ref=e894]: 2.10.7
+                    - heading "이메일 보안" [level=4] [ref=e895]
+                  - generic [ref=e896]: "-"
+                - generic [ref=e897] [cursor=pointer]:
+                  - generic [ref=e898]:
+                    - generic [ref=e900]: 2.10.8
+                    - heading "웹/애플리케이션 보안" [level=4] [ref=e901]
+                  - generic [ref=e902]: "-"
+                - generic [ref=e903] [cursor=pointer]:
+                  - generic [ref=e904]:
+                    - generic [ref=e906]: 2.10.9
+                    - heading "데이터베이스 보안" [level=4] [ref=e907]
+                  - generic [ref=e908]: "-"
+                - generic [ref=e909] [cursor=pointer]:
+                  - generic [ref=e910]:
+                    - generic [ref=e912]: 2.11.1
+                    - heading "침해사고 대응 계획" [level=4] [ref=e913]
+                  - generic [ref=e914]: "-"
+                - generic [ref=e915] [cursor=pointer]:
+                  - generic [ref=e916]:
+                    - generic [ref=e918]: 2.11.2
+                    - heading "사고 보고" [level=4] [ref=e919]
+                  - generic [ref=e920]: "-"
+                - generic [ref=e921] [cursor=pointer]:
+                  - generic [ref=e922]:
+                    - generic [ref=e924]: 2.11.3
+                    - heading "사고 조사" [level=4] [ref=e925]
+                  - generic [ref=e926]: "-"
+                - generic [ref=e927] [cursor=pointer]:
+                  - generic [ref=e928]:
+                    - generic [ref=e930]: 2.11.4
+                    - heading "사고 복구" [level=4] [ref=e931]
+                  - generic [ref=e932]: "-"
+                - generic [ref=e933] [cursor=pointer]:
+                  - generic [ref=e934]:
+                    - generic [ref=e936]: 2.11.5
+                    - heading "모의훈련" [level=4] [ref=e937]
+                  - generic [ref=e938]: "-"
+                - generic [ref=e939] [cursor=pointer]:
+                  - generic [ref=e940]:
+                    - generic [ref=e942]: 2.12.1
+                    - heading "재해복구 계획" [level=4] [ref=e943]
+                  - generic [ref=e944]: "-"
+                - generic [ref=e945] [cursor=pointer]:
+                  - generic [ref=e946]:
+                    - generic [ref=e948]: 2.12.2
+                    - heading "재해복구 테스트" [level=4] [ref=e949]
+                  - generic [ref=e950]: "-"
+                - generic [ref=e951] [cursor=pointer]:
+                  - generic [ref=e952]:
+                    - generic [ref=e954]: 2.12.3
+                    - heading "가용성 및 중복성" [level=4] [ref=e955]
+                  - generic [ref=e956]: "-"
+              - generic [ref=e957]:
+                - generic [ref=e958]: 총 84개 중 84개 표시
+                - generic [ref=e959]: 자동 저장
+            - generic [ref=e963]:
+              - img [ref=e964]
+              - paragraph [ref=e967]: 좌측 목록에서 통제항목을 선택하세요
+              - paragraph [ref=e968]: ISMS-P 80개 주요확인사항 상세현황을 편집할 수 있습니다
+      - region "알림"
+  - alert [ref=e420]
+  - generic [ref=e421]: "0"
