@@ -6,16 +6,99 @@
 
 ---
 
+## 기술 스택
+
+| 계층 | 기술 | 버전 |
+|------|------|------|
+| **프레임워크** | Next.js 14 (App Router) | 14.2.x |
+| **UI** | React 18 + Tailwind CSS | 18.x |
+| **언어** | TypeScript | 5.x |
+| **인증** | NextAuth.js (JWT + Credentials) | 4.24.x |
+| **데이터베이스** | PostgreSQL (NeonDB) | 16.x |
+| **ORM** | Prisma | 5.22.x |
+| **AI** | Google Generative AI (Gemini) | 0.24.x |
+| **결제** | PayPal NCP | - |
+| **배포** | Vercel (서울 리전 icn1) | - |
+| **서버** | @swc/core | 1.15.x |
+| **유틸** | bcrypt, nodemailer, recharts, dompurify | - |
+
+---
+
+## 프로젝트 구조
+
+```
+src/app/
+├── (app)/          # 인증 필요 페이지 (15 개 주요 라우트)
+│   ├── admin/      # 관리자 대시보드 (users/scans/inquiries/notices/manuals/payments 등)
+│   ├── assets/     # 자산 관리 + 네트워크 다이어그램
+│   ├── checklist/  # ISMS-P 자가진단 체크리스트
+│   ├── dashboard/  # 메인 대시보드 (통계/위젯/공지사항)
+│   ├── diagnostics/# 진단 상세 페이지
+│   ├── gap/        # 갭분석 (Enterprise)
+│   ├── manual/     # 운영명세서 (Enterprise)
+│   ├── onboarding/ # 온보딩
+│   ├── pricing/    # 구독 플랜
+│   ├── reports/    # 통합 보고서 (Enterprise)
+│   ├── scan/       # 취약점 스캔
+│   ├── risk-assessment/ # 리스크 평가
+│   ├── unified-report/ # 통합 리포트 에디터
+│   ├── settings/   # 설정
+│   ├── contact/    # 문의
+│   └── auth/       # 로그인/회원가입/비밀번호 관리
+├── api/            # REST API (80+ route handlers)
+│   ├── admin/      # 관리자 CRUD + 통계 + 로그
+│   ├── auth/       # NextAuth + 회원가입 + 이메일 인증
+│   ├── scan/       # 진단 업로드/AI 분석 + 스크립트 관리
+│   ├── gap/        # 갭분석 연산 + 연도 생성
+│   ├── checklist/  # 체크리스트 CRUD + AI 초안
+│   ├── compliance/ # 컴플라이언스 관리
+│   ├── cve/        # CVE 검색 + 캐시
+│   ├── dashboard/  # 대시보드 통계
+│   ├── evaluations/# 평가 관리 + AI 초안 + export
+│   ├── gap-analysis/# 갭분석 리포트 + 점수 계산
+│   ├── ismsspec/   # ISMS 운영명세서
+│   ├── isms-manuals/# ISMS 매뉴얼
+│   ├── inquiries/  # 1:1 문의
+│   ├── manual/     # 운영명세서 버전 관리
+│   ├── notices/    # 공지사항
+│   ├── payments/   # 결제 + 구독 관리
+│   ├── reports/    # 보고서 관리
+│   ├── scan/       # 스캔 결과
+│   ├── unified-view/# 통합 뷰
+│   └── upload/     # 증적/공지 첨부파일
+├── auth/           # 인증 페이지 (login/register/password)
+├── components/     # 재사용 UI 컴포넌트
+│   ├── layout/     # AppLayout, Navbar, Sidebar
+│   └── ui/         # Button, Card, Input, Badge, ProgressBar, DataTable, Modal
+├── lib/            # 유틸리티 + 싱글톤
+│   ├── auth.ts     # NextAuth 설정 (JWT + Credentials)
+│   ├── prisma.ts   # Prisma 싱글톤 (로깅 설정)
+│   ├── ai.ts       # Gemini 분석 엔진
+│   ├── permissions.ts # 권한 체크 유틸
+│   ├── plan-guard.ts # 플랜 제한 검사
+│   ├── activity.ts # 활동 로그 기록
+│   ├── notifications.ts # 인앱 알림 발송
+│   └── telegram.ts # 텔레그램 알림 발송
+├── types/          # TypeScript 타입
+│   └── next-auth.d.ts # NextAuth 타입 확장
+├── middleware.ts   # 인증 + 권한 + 플랜 미들웨어
+├── layout.tsx      # 루트 레이아웃
+├── page.tsx        # 랜딩 페이지 (use client)
+├── privacy/page.tsx # 개인정보처리방침
+├── terms/page.tsx   # 이용약관
+└── pricing-comparison/page.tsx # 플랜 비교
+```
+
+---
+
 ## 목차
 
 - [서비스 설계 개요](#서비스-설계-개요)
 - [기능 정의서](#기능-정의서)
 - [시스템 아키텍처](#시스템-아키텍처)
-- [기술 스택](#기술-스택)
 - [데이터 모델](#데이터-모델)
 - [API 명세](#api-명세)
 - [인증 및 권한](#인증-및-권한)
-- [프로젝트 구조](#프로젝트-구조)
 - [시작하기](#시작하기)
 - [변경 이력](#변경-이력)
 - [배포 가이드](#배포-가이드)
