@@ -19,6 +19,7 @@ export async function GET(req: Request) {
       totalVulnerabilities,
       avgScoreResult,
       pendingInquiries,
+      mrrResult,
     ] = await Promise.all([
       // Total users (excluding guest accounts)
       prisma.user.count({
@@ -63,6 +64,12 @@ export async function GET(req: Request) {
       }),
 
       prisma.inquiry.count({ where: { status: 'PENDING' } }),
+
+      // MRR from completed subscriptions
+      prisma.subscription.findMany({
+        where: { paymentStatus: 'completed' },
+        select: { amount: true, plan: true },
+      }),
     ]);
 
     // Extract plan distribution counts
@@ -82,6 +89,12 @@ export async function GET(req: Request) {
       (vulnSums.medium || 0) +
       (vulnSums.low || 0);
 
+    // MRR: sum of actual completed subscription amounts
+    const PLAN_PRICES: Record<string, number> = { PRO: 95220, ENTERPRISE: 688620 };
+    const mrr = mrrResult.reduce((sum, sub) => {
+      return sum + (sub.amount ?? PLAN_PRICES[sub.plan] ?? 0);
+    }, 0);
+
     // Build response with all required metrics
     const stats = {
       totalUsers,
@@ -91,6 +104,7 @@ export async function GET(req: Request) {
         PRO: proUsers,
         ENTERPRISE: enterpriseUsers,
       },
+      mrr,
       totalInquiries,
       pendingInquiries,
       totalNotices,

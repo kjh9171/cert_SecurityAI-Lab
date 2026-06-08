@@ -156,7 +156,7 @@ export default function AdminPage() {
             totalNotices: s.totalNotices,
             totalManuals: 0,
             totalReports: 0,
-            mrr: (s.planDistribution?.PRO || 0) * 95220 + (s.planDistribution?.ENTERPRISE || 0) * 688620,
+            mrr: s.mrr || 0,
           });
           setScanStats({
             avgScore: s.avgScore,

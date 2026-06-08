@@ -54,7 +54,15 @@ export async function GET(req: Request) {
   const totalManuals = await prisma.operationManual.count();
   const totalReports = await prisma.report.count();
 
-  const mrr = proUsers * 95220 + enterpriseUsers * 688620;
+  // MRR from completed subscriptions
+  const completedSubs = await prisma.subscription.findMany({
+    where: { paymentStatus: 'completed' },
+    select: { amount: true, plan: true },
+  });
+  const PLAN_PRICES: Record<string, number> = { PRO: 95220, ENTERPRISE: 688620 };
+  const mrr = completedSubs.reduce((sum, sub) => {
+    return sum + (sub.amount ?? PLAN_PRICES[sub.plan] ?? 0);
+  }, 0);
 
   const stats = {
     totalUsers, freeUsers, proUsers, enterpriseUsers,
@@ -123,7 +131,15 @@ export async function GET(req: Request) {
         }),
       ]);
 
-      const mrr = proUsers * 95220 + enterpriseUsers * 688620;
+      // MRR: sum of actual completed subscriptions (amount field, or plan default)
+      const completedSubscriptions = await prisma.subscription.findMany({
+        where: { paymentStatus: 'completed' },
+        select: { amount: true, plan: true },
+      });
+      const PLAN_PRICES: Record<string, number> = { PRO: 95220, ENTERPRISE: 688620 };
+      const mrr = completedSubscriptions.reduce((sum, sub) => {
+        return sum + (sub.amount ?? PLAN_PRICES[sub.plan] ?? 0);
+      }, 0);
 
       // Subscription analytics
       const subStatusDistribution = await prisma.subscription.groupBy({
@@ -511,6 +527,28 @@ export async function PATCH(req: Request) {
       if (role && ['USER', 'MANAGER', 'ADMIN'].includes(role)) updateData.role = role;
      if (Object.keys(updateData).length === 0) return NextResponse.json({ message: '변경 항목 없음' }, { status: 400 });
      const user = await prisma.user.update({ where: { id: userId }, data: updateData });
+     // If plan changed to PRO/ENTERPRISE, create/update a completed subscription record
+     if (plan && plan !== 'FREE') {
+       const existingSub = await prisma.subscription.findFirst({
+         where: { userId, paymentStatus: 'completed' },
+       });
+       if (!existingSub) {
+         const SUB_PRICES: Record<string, number> = { PRO: 95220, ENTERPRISE: 688620 };
+         await prisma.subscription.create({
+           data: {
+             userId,
+             plan,
+             paymentStatus: 'completed',
+             amount: SUB_PRICES[plan] ?? null,
+             currency: 'KRW',
+             approvedAt: new Date(),
+             approvedBy: session.user.id,
+             startedAt: new Date(),
+             expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+           },
+         });
+       }
+     }
      return NextResponse.json({ user });
    }
 

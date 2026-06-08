@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
-import * as fs from 'fs/promises';
-import * as path from 'path';
+import { del } from '@vercel/blob';
 
 export async function GET(
   _req: NextRequest,
@@ -50,9 +49,8 @@ export async function DELETE(
       return NextResponse.json({ error: '첨부파일이 해당 공지사항에 속하지 않습니다.' }, { status: 400 });
     }
 
-    const filePath = path.join(process.cwd(), 'public', attachment.fileUrl);
     try {
-      await fs.unlink(filePath);
+      await del(attachment.fileUrl);
     } catch {
       // File may already be deleted
     }

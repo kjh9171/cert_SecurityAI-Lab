@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import * as fs from 'fs/promises';
-import * as path from 'path';
+import { put } from '@vercel/blob';
 
-const NOTICE_BASE_PATH = path.join(process.cwd(), 'public', 'uploads', 'notices');
 const ALLOWED_TYPES = [
   'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml',
   'application/pdf',
@@ -19,21 +17,6 @@ const ALLOWED_TYPES = [
   'application/x-zip-compressed',
 ];
 const MAX_SIZE = 50 * 1024 * 1024; // 50MB
-
-const ERROR_MESSAGES: Record<string, string> = {
-  ENOENT: '파일 저장 경로를 찾을 수 없습니다.',
-  EACCES: '파일 저장 권한이 없습니다.',
-  ENOSPC: '디스크 공간이 부족합니다.',
-  EEXIST: '파일이 이미 존재합니다.',
-};
-
-function getClientMessage(error: unknown): string {
-  if (error instanceof Error && 'code' in error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code && ERROR_MESSAGES[code]) return ERROR_MESSAGES[code];
-  }
-  return '파일 업로드 중 서버 오류가 발생했습니다.';
-}
 
 export async function POST(req: NextRequest) {
   let session: any;
@@ -79,40 +62,26 @@ export async function POST(req: NextRequest) {
       }, { status: 413 });
     }
 
-    const safeFileName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-    const filePath = path.join(NOTICE_BASE_PATH, safeFileName);
+    const safeFileName = `notices/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
 
+    let blob;
     try {
-      await fs.mkdir(NOTICE_BASE_PATH, { recursive: true });
-    } catch (mkdirError) {
-      console.error('[Notice Upload] Directory creation failed:', mkdirError);
-      return NextResponse.json({ error: '업로드 디렉토리를 생성할 수 없습니다.' }, { status: 500 });
+      blob = await put(safeFileName, file, {
+        access: 'public',
+        contentType: file.type,
+        addRandomSuffix: false,
+      });
+    } catch (blobError) {
+      console.error('[Notice Upload] Vercel Blob upload failed:', blobError);
+      return NextResponse.json({ error: '파일 업로드 중 오류가 발생했습니다. 스토리지 서비스를 확인해주세요.' }, { status: 500 });
     }
-
-    let arrayBuffer: ArrayBuffer;
-    try {
-      arrayBuffer = await file.arrayBuffer();
-    } catch (bufferError) {
-      console.error('[Notice Upload] Failed to read file buffer:', bufferError);
-      return NextResponse.json({ error: '파일 데이터를 읽을 수 없습니다.' }, { status: 500 });
-    }
-
-    try {
-      await fs.writeFile(filePath, Buffer.from(arrayBuffer));
-    } catch (writeError) {
-      console.error('[Notice Upload] File write failed:', writeError);
-      const clientMsg = getClientMessage(writeError);
-      return NextResponse.json({ error: clientMsg }, { status: 500 });
-    }
-
-    const fileUrl = `/uploads/notices/${safeFileName}`;
 
     return NextResponse.json({
       success: true,
       name: file.name,
       size: file.size,
       type: file.type,
-      url: fileUrl,
+      url: blob.url,
     }, { status: 201 });
   } catch (error) {
     console.error('[Notice Upload] Unexpected error:', error instanceof Error ? error.stack : error);
