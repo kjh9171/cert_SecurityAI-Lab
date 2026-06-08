@@ -38,7 +38,7 @@ export async function adminRouteGuard(method: string): Promise<{
       plan: (session.user.plan as 'FREE' | 'PRO' | 'ENTERPRISE') || 'FREE',
       name: session.user.name,
       email: session.user.email,
-      company: (session.user as any).company,
+      company: session.user.company,
       canInitiateIsmsReview: session.user.canInitiateIsmsReview ?? false,
       isSecurityOfficer: session.user.isSecurityOfficer ?? false,
     };
@@ -58,36 +58,17 @@ export function canAccessRoute(user: RBACUser | null, pathname: string): boolean
   if (!user) return false;
 
   if (pathname.startsWith('/admin')) {
-    // /admin/isms-specs: ISMS 검토제출은 canInitiateIsmsReview 사용자도 접근 가능
-    if (pathname.startsWith('/admin/isms-specs') || pathname.startsWith('/admin/isms-review')) {
-      return user.role === 'ADMIN' || user.canInitiateIsmsReview === true;
-    }
-    // 그 외 모든 /admin 경로는 ADMIN만 접근 가능
-    return user.role === 'ADMIN';
+    return checkAdminAccess(user, pathname);
   }
 
-  // /gap, /manual — PRO 플랜 이상 (갭분석&운영명세서)
   if (pathname.startsWith('/gap') || pathname.startsWith('/manual')) {
-    if (user.plan === 'PRO' || user.plan === 'ENTERPRISE') return true;
-
-    // MANAGER/ADMIN can access ISMS manuals under gap service
-    if (pathname.startsWith('/gap/isms-manuals') && (user.role === 'ADMIN' || user.role === 'MANAGER' || user.canInitiateIsmsReview === true)) {
-      return true;
-    }
-
-    if (pathname.startsWith('/manual/review') && (user.role === 'ADMIN' || user.role === 'MANAGER' || user.canInitiateIsmsReview === true)) {
-      return true;
-    }
-    return false;
+    return checkGapManualAccess(user, pathname);
   }
 
-  // /consulting — Enterprise only
   if (pathname.startsWith('/consulting')) {
-    if (user.plan === 'ENTERPRISE') return true;
-    return false;
+    return user.plan === 'ENTERPRISE';
   }
 
-  // /reports (진단&보고서) — 모든 인증된 사용자에게 허용
   if (pathname.startsWith('/reports')) {
     return true;
   }
@@ -95,7 +76,31 @@ export function canAccessRoute(user: RBACUser | null, pathname: string): boolean
   return true;
 }
 
-export function canAccessApi(user: RBACUser | null, pathname: string, method: string): { allowed: boolean; status: number; message: string } {
+function checkAdminAccess(user: RBACUser, pathname: string): boolean {
+  const isIsmsSpecOrReview = pathname.startsWith('/admin/isms-specs') || pathname.startsWith('/admin/isms-review');
+  if (isIsmsSpecOrReview) {
+    return user.role === 'ADMIN' || user.canInitiateIsmsReview === true;
+  }
+  return user.role === 'ADMIN';
+}
+
+function checkGapManualAccess(user: RBACUser, pathname: string): boolean {
+  if (user.plan === 'PRO' || user.plan === 'ENTERPRISE') return true;
+
+  const isIsmsManuals = pathname.startsWith('/gap/isms-manuals');
+  const isManualReview = pathname.startsWith('/manual/review');
+  
+  if ((isIsmsManuals || isManualReview) && 
+      (user.role === 'ADMIN' || user.role === 'MANAGER' || user.canInitiateIsmsReview === true)) {
+    return true;
+  }
+  
+  return false;
+}
+
+export function canAccessApi(user: RBACUser | null, pathname: string, _method: string): { allowed: boolean; status: number; message: string } {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const _ = _method;
   if (!user) {
     return { allowed: false, status: 401, message: '인증이 필요합니다.' };
   }

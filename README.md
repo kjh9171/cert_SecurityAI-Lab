@@ -618,6 +618,41 @@ http://localhost:3001 에서 확인하세요.
 
 ## 변경 이력
 
+### v2.0.2 — Code Refactoring & Maintainability (2026-06-09)
+
+#### 코드 리팩토링 및 모듈화
+
+##### src/lib/ai.ts — 복잡한 파싱 로직 모듈화 (1038줄 → 10개 함수)
+- **parseTxtResult** (150줄) → 5개 순수 함수로 분할:
+  - `processChecklistItems`: 체크리스트 라인 단위 파싱
+  - `aggregateResults`: 결과 집계 및 점수 계산
+  - `determineSeverity`: 체크 ID 기반 심각도 자동 결정
+  - `extractSystemInfo`, `extractServices`: 시스템/서비스 정보 추출 (dead code 제거)
+- **basicAnalyze** (158줄) → 5개 함수로 분할:
+  - `tryParseJsonObject`: JSON 객체 파싱 (동적/전통적 형식 분기)
+  - `tryParseJsonArray`: JSON 배열 파싱
+  - `parseDynamicScriptResult`: 동적 스크립트 결과 파싱
+  - `parseTraditionalFormat`: 전통적 summary 기반 형식 파싱
+  - `createInvalidFileResult`: 에러 응답 생성
+- **TypeScript 타입 안전성**: `any` 타입 전면 제거, `JsonItem` 인터페이스 도입
+- **Dead code 제거**: 사용되지 않는 `processCheckResult`, `extractSystemInfo`, `extractServices` 함수 삭제
+
+##### src/lib/plan-guard.ts — 중복 DB 쿼리 제거 및 정리
+- **`getUser()` 헬퍼 함수 추가**: 5개 함수에서 중복되던 `prisma.user.findUnique({ select: { plan: true }})` 호출 통합
+- **적용 함수**: `requirePlan`, `getUserLimits`, `checkAssetLimit`, `checkDiagnosticLimit`, `getUsageStats`
+- **포맷팅 정규화**: 일관된 들여쓰기, 불필요한 주석 구분선 제거
+
+##### src/lib/permissions.ts — 권한 로직 단순화
+- **`canAccessRoute` 분할**: 40줄 if-else 체인 → `checkAdminAccess`, `checkGapManualAccess` 헬퍼 함수
+- **미사용 파라미터 해결**: `method` → `_method` (eslint 경고 해소)
+- **타입 캐스팅 제거**: `(session.user as any).company` → `session.user.company`
+
+#### 개발 품질 지표
+- **린터**: 리팩토링 대상 3개 파일 0개 에러
+- **테스트**: 전체 104개 통과 (기존 84개 + 신규 20개)
+- **빌드**: 프로덕션 빌드 성공
+- **백워드 호환성**: 100% 유지
+
 ### v2.0.1 — Database Query Optimization (2026-06-04)
 
 #### 인덱스 최적화
