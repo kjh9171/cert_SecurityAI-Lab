@@ -19,13 +19,13 @@ export function UtilityBar({
 
   return (
     <div className="sticky bottom-0 z-30 border-t border-cyan-500/20 bg-slate-900/95 backdrop-blur-sm shadow-[0_-4px_20px_rgba(0,0,0,0.3)]">
-      <div className="flex items-center justify-between px-4 py-2.5">
+        <div className="flex items-center justify-between px-4 py-2.5 gap-2">
         {/* Left: Previous button */}
         <button
           onClick={onPrev}
           disabled={disabled || isFirst}
           className={`
-            px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200
+            shrink-0 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200
             flex items-center gap-1
             ${isFirst
               ? 'text-slate-600 opacity-40 cursor-not-allowed'
@@ -38,18 +38,18 @@ export function UtilityBar({
         </button>
 
         {/* Center: Progress indicator */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 text-xs">
+        <div className="flex items-center gap-3 flex-1 min-w-0 justify-center">
+          <div className="flex items-center gap-1.5 text-xs shrink-0">
             <span className="text-white font-bold">{currentIndex + 1}</span>
             <span className="text-slate-500">/</span>
             <span className="text-slate-400">{totalItems}</span>
           </div>
-          <div className="hidden sm:flex gap-1">
+          <div className="hidden sm:flex gap-1 overflow-hidden">
             {Array.from({ length: Math.min(totalItems, 84) }).map((_, i) => (
               <div
                 key={i}
                 className={`
-                  w-1.5 h-1.5 rounded-full transition-all duration-200
+                  shrink-0 w-1.5 h-1.5 rounded-full transition-all duration-200
                   ${i === currentIndex ? 'bg-cyan-400 scale-125' : 'bg-slate-700'}
                 `}
               />
@@ -58,7 +58,7 @@ export function UtilityBar({
         </div>
 
         {/* Right: Save + Next */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={onSave}
             disabled={disabled || saving || !hasChanges}
@@ -78,7 +78,7 @@ export function UtilityBar({
             onClick={onNext}
             disabled={disabled || isLast}
             className={`
-              px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200
+              shrink-0 px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all duration-200
               flex items-center gap-1
               ${isLast
                 ? 'text-slate-600 opacity-40 cursor-not-allowed'
