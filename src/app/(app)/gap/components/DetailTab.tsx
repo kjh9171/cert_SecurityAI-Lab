@@ -11,6 +11,7 @@ interface DetailTabProps {
   selectedId?: string | null;
   onSelect?: (item: ComplianceItem) => void;
   onSave: (itemId: string, data: Record<string, unknown>) => Promise<void>;
+  onSaveAll?: (items: ComplianceItem[]) => Promise<{ ok: boolean; saved: number; failed: number }>;
   showToast: (message: string, type?: 'success' | 'warning' | 'danger') => void;
   year: number;
   loading?: boolean;
@@ -41,7 +42,7 @@ const TABS: Array<{ key: ActiveTab; label: string; icon: React.ReactNode }> = [
 ];
 
 export function DetailTab({
-  items, selectedId, onSelect, onSave, showToast, year, loading, initialFilter = 'all', isFinalized = false
+  items, selectedId, onSelect, onSave, onSaveAll, showToast, year, loading, initialFilter = 'all', isFinalized = false
 }: DetailTabProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [domainFilter, setDomainFilter] = useState('all');
@@ -148,27 +149,35 @@ export function DetailTab({
     setSavingAll(true);
     let saved = 0;
     let failed = 0;
-    for (const item of items) {
-      if (!item.gap) continue;
-      const gap = item.gap;
-      const data = {
-        status: gap.status || 'Y',
-        operationDetail: gap.operationDetail || '',
-        certType: gap.certType || 'ISMS 예비인증',
-        relatedDocs: gap.relatedDocs || '',
-        evidenceRecords: gap.evidenceRecords || '',
-        evidence: gap.evidence || '',
-        assessment: gap.assessment || '',
-        remediation: gap.remediation || '',
-        managerName: gap.managerName || '',
-      };
-      try {
-        await onSave(item.id, data);
-        saved++;
-      } catch {
-        failed++;
+
+    if (onSaveAll) {
+      const result = await onSaveAll(items);
+      saved = result.saved;
+      failed = result.failed;
+    } else {
+      for (const item of items) {
+        if (!item.gap) continue;
+        const gap = item.gap;
+        const data = {
+          status: gap.status || 'Y',
+          operationDetail: gap.operationDetail || '',
+          certType: gap.certType || 'ISMS 예비인증',
+          relatedDocs: gap.relatedDocs || '',
+          evidenceRecords: gap.evidenceRecords || '',
+          evidence: gap.evidence || '',
+          assessment: gap.assessment || '',
+          remediation: gap.remediation || '',
+          managerName: gap.managerName || '',
+        };
+        try {
+          await onSave(item.id, data);
+          saved++;
+        } catch {
+          failed++;
+        }
       }
     }
+
     setSavingAll(false);
     setHasChanges(false);
     if (failed === 0) {

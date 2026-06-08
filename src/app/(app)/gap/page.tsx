@@ -11,7 +11,7 @@ import { SummaryTab } from './components/SummaryTab';
 import { DetailTab } from './components/DetailTab';
 import { ManualTab } from './components/ManualTab';
 import { ControlManagementModal } from './components/ControlManagementModal';
-import type { ComplianceItem, GapSummary, Finalization, FilterStatus, ChartDataPoint } from './components/types';
+import type { ComplianceItem, GapData, GapSummary, Finalization, FilterStatus, ChartDataPoint } from './components/types';
 
 // ============================================================
 // 메인 컴포넌트 (ToastProvider 래퍼)
@@ -277,6 +277,48 @@ function GapAnalysis() {
   };
 
   // ============================================================
+  // 갭 분석 항목 일괄 저장 (PATCH /api/gap)
+  // ============================================================
+  const handleSaveAllGaps = async (allItems: ComplianceItem[]): Promise<{ ok: boolean; saved: number; failed: number }> => {
+    const payload = allItems
+      .filter(item => item.gap)
+      .map(item => ({
+        complianceItemId: item.id,
+        status: item.gap!.status || 'Y',
+        operationDetail: item.gap!.operationDetail || '',
+        certType: item.gap!.certType || 'ISMS 예비인증',
+        relatedDocs: item.gap!.relatedDocs || '',
+        evidenceRecords: item.gap!.evidenceRecords || '',
+        evidence: item.gap!.evidence || '',
+        assessment: item.gap!.assessment || '',
+        remediation: item.gap!.remediation || '',
+        managerName: item.gap!.managerName || '',
+      }));
+
+    if (payload.length === 0) return { ok: true, saved: 0, failed: 0 };
+
+    const res = await fetch('/api/gap', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ year, items: payload }),
+    });
+    const data = await res.json();
+    if (res.ok && data.gaps) {
+      const updatedIds = new Set(data.gaps.map((g: Record<string, unknown>) => g.complianceItemId));
+      setItems(prev => prev.map(item =>
+        updatedIds.has(item.id)
+          ? {
+              ...item,
+              gap: data.gaps.find((g: Record<string, unknown>) => g.complianceItemId === item.id) as GapData,
+            }
+          : item
+      ));
+      return { ok: true, saved: data.saved, failed: data.failed };
+    }
+    return { ok: false, saved: 0, failed: payload.length };
+  };
+
+  // ============================================================
   // Finalization 저장 (POST /api/manual/finalize)
   // ============================================================
   const isFinalized = finalization?.status === 'approved';
@@ -506,6 +548,7 @@ function GapAnalysis() {
               items={items}
               year={year}
               onSave={handleSaveGap}
+              onSaveAll={handleSaveAllGaps}
               showToast={showToast}
               initialFilter={activeFilter}
               isFinalized={isFinalized}

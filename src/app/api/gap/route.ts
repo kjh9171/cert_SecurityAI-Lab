@@ -151,3 +151,85 @@ export async function POST(req: Request) {
     }, { status: 500 });
   }
 }
+
+export async function PATCH(req: Request) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) {
+    return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
+  }
+
+  if (!meetsPlan(session.user.plan, 'PRO')) {
+    return NextResponse.json({ upgrade: true }, { status: 403 });
+  }
+
+  const body = await req.json();
+  const { year, items } = body;
+  const targetYear = year || new Date().getFullYear();
+
+  if (!Array.isArray(items) || items.length === 0) {
+    return NextResponse.json({ message: '저장할 항목이 없습니다.' }, { status: 400 });
+  }
+
+  const finalization = await prisma.yearAssessmentFinalization.findUnique({
+    where: {
+      userId_year: { userId: session.user.id, year: targetYear },
+    },
+  });
+  if (finalization?.status === 'approved') {
+    return NextResponse.json({ message: '최종 승인된 연도는 수정할 수 없습니다. 관리자에게 문의하세요.', locked: true }, { status: 403 });
+  }
+
+  const userId = session.user.id;
+  const operations = items.map((item: any) => {
+    const score = item.status === 'Y' ? 100 : item.status === 'P' ? 50 : 0;
+    const data = {
+      status: item.status,
+      operationStatus: item.operationStatus || null,
+      certType: item.certType || null,
+      operationDetail: item.operationDetail || null,
+      relatedDocs: item.relatedDocs || null,
+      evidenceRecords: item.evidenceRecords || null,
+      evidence: item.evidence || null,
+      assessment: item.assessment || null,
+      remediation: item.remediation || null,
+      relatedEvidence: item.relatedEvidence || null,
+      interviewee: item.interviewee || null,
+      managerName: item.managerName || null,
+      reviewDate: item.reviewDate ? new Date(item.reviewDate) : null,
+      score,
+    };
+
+    return prisma.gapAnalysis.upsert({
+      where: {
+        userId_complianceItemId_year: {
+          userId,
+          complianceItemId: item.complianceItemId,
+          year: targetYear,
+        },
+      },
+      create: { ...data, userId, complianceItemId: item.complianceItemId, year: targetYear },
+      update: data,
+    });
+  });
+
+  try {
+    const results = await prisma.$transaction(operations);
+    const saved = results.length;
+
+    await logActivity({
+      userId: session.user.id,
+      type: 'GAP_UPDATE',
+      action: '갭분석 일괄 업데이트',
+      target: `${saved}개 항목 (${targetYear}년)`,
+    });
+
+    return NextResponse.json({ gaps: results, saved, failed: 0 });
+  } catch (error) {
+    return NextResponse.json({
+      message: '일괄 저장 중 오류가 발생했습니다.',
+      saved: 0,
+      failed: items.length,
+      error: error instanceof Error ? error.message : 'Unknown error',
+    }, { status: 500 });
+  }
+}
