@@ -230,8 +230,8 @@ export function DetailTab({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div className="lg:col-span-5 bg-[--bg-surface] border border-[--border-default] rounded-xl flex flex-col" style={{ height: 'calc(100vh - 280px)', minHeight: '500px' }}>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-5 bg-[--bg-surface] border border-[--border-default] rounded-xl flex flex-col min-h-[400px] max-h-[calc(100vh-340px)]">
           <div className="p-3 border-b border-[--border-default] bg-[--bg-elevated] space-y-2">
             <div className="relative">
               <Search className="absolute left-3 top-2.5 w-4 h-4 text-[--text-muted]" />
@@ -320,7 +320,7 @@ export function DetailTab({
           </div>
         </div>
 
-        <div className="lg:col-span-7 bg-[--bg-surface] border border-[--border-default] rounded-xl flex flex-col" style={{ height: 'calc(100vh - 280px)', minHeight: '500px' }}>
+        <div className="lg:col-span-7 bg-[--bg-surface] border border-[--border-default] rounded-xl flex flex-col min-h-[400px] max-h-[calc(100vh-340px)] overflow-hidden">
           {selectedItem ? (
             <>
               <div className="flex-1 flex flex-col min-h-0">

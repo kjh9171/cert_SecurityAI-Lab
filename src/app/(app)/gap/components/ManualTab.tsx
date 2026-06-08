@@ -52,14 +52,11 @@ export function ManualTab({
   const isApproved = finalization?.status === 'approved';
   const isInProgress = finalization?.status === 'in_progress';
   const approvals = (finalization?.approvals || []) as ApprovalItem[];
-  // 최종승인 비활성화 조건: 미평가 항목 또는 5W1H 미작성 항목이 하나라도 있으면 true
-  const unreviewedItemsExist = items.some(item => {
-    const gap = item.gap;
-    return !gap || !gap.status || !gap.operationDetail || gap.operationDetail.trim().length === 0;
-  });
+
+  // 검토 현황 통계 (최종승인 버튼의 맥락 정보로 활용)
+  const assessedForFinalize = items.filter(i => i.gap?.status !== undefined && i.gap?.status !== null && i.gap?.operationDetail && i.gap.operationDetail.trim().length > 0).length;
 
   const renderProgressRing = () => {
-    if (!stats) return null;
     const circumference = 2 * Math.PI;
     const strokeDashoffset = circumference - (complianceScore / 100) * circumference;
 
@@ -243,9 +240,13 @@ export function ManualTab({
                 <span className="font-bold text-red-400 ml-2">{nCount}개</span> 미이행 |
                 <span className="font-bold text-slate-400 ml-2">{naCount}개</span> N/A
               </div>
-              {/* 액션 버튼 — 목록 우측 상단에 배치 */}
+              {/* 액션 버튼 — 목록 우측 상단에 배치 & 검토 현황 요약 */}
               {!isApproved && (
                 <div className="flex items-center gap-2">
+                  <span className="hidden sm:inline text-[10px] text-[--text-muted] whitespace-nowrap">
+                    <span className="text-emerald-400 font-bold">{assessedForFinalize}</span>/
+                    <span className="text-[--text-secondary]">{items.length}</span>개 검토완료
+                  </span>
                   <button
                     onClick={() => handleOpenModal('add', true)}
                     className="px-3 py-1.5 text-[10px] font-bold rounded-lg border border-[--border-default] text-[--text-secondary] hover:bg-[--bg-hover] hover:text-[--text-primary] transition flex items-center gap-1.5"
@@ -255,13 +256,7 @@ export function ManualTab({
                   </button>
                   <button
                     onClick={() => handleOpenModal('final', false)}
-                    disabled={unreviewedItemsExist}
-                    title={unreviewedItemsExist ? '미검토 항목이 존재합니다. 모든 항목을 검토 후 최종승인해 주세요.' : '최종승인'}
-                    className={`px-3 py-1.5 text-[10px] font-bold rounded-lg transition flex items-center gap-1.5 ${
-                      unreviewedItemsExist
-                        ? 'bg-slate-700 text-slate-500 cursor-not-allowed'
-                        : 'bg-[--accent-cyan] text-white hover:bg-[--accent-cyan]/80 shadow-sm shadow-cyan-500/20'
-                    }`}
+                    className="px-3 py-1.5 text-[10px] font-bold rounded-lg bg-[--accent-cyan] text-white hover:bg-[--accent-cyan]/80 shadow-sm shadow-cyan-500/20 transition flex items-center gap-1.5"
                   >
                     <CheckSquare className="w-3.5 h-3.5" />
                     최종승인
@@ -300,15 +295,27 @@ export function ManualTab({
                       <td className="p-3 text-[--text-secondary] capitalize">{item.domain}</td>
                       <td className="p-3 max-w-[200px] truncate text-[--text-primary]">{item.title}</td>
                       <td className="p-3 text-center">{getStatusBadge(gap?.status || '-')}</td>
-                      <td className="p-3 max-w-[200px] truncate text-[--text-secondary]">
+                      <td className="p-3 max-w-[220px] text-[--text-secondary]">
                         {gap?.operationDetail && gap.operationDetail.trim().length > 0 ? (
-                          <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[--accent-green]/10 text-emerald-600 border border-emerald-500/30">
-                            <CheckSquare className="w-3 h-3" /> 작성됨
-                          </span>
+                          <div className="space-y-1">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[--accent-green]/10 text-emerald-500 border border-emerald-500/30">
+                              <CheckSquare className="w-2.5 h-2.5" /> 작성됨
+                            </span>
+                            <p className="text-[10px] text-[--text-muted] leading-tight line-clamp-2 break-words">
+                              {gap.operationDetail.length > 60
+                                ? gap.operationDetail.substring(0, 60) + '...'
+                                : gap.operationDetail}
+                            </p>
+                          </div>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[--bg-elevated] text-slate-500 border border-[--border-default]">
-                            <FileCheck className="w-3 h-3" /> 미작성
-                          </span>
+                          <div className="space-y-1">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[--bg-elevated] text-slate-500 border border-[--border-default]">
+                              <FileCheck className="w-2.5 h-2.5" /> 미작성
+                            </span>
+                            <p className="text-[10px] text-slate-600 italic">
+                              Gap 운영현황 작성탭에서 5W1H 작성 필요
+                            </p>
+                          </div>
                         )}
                       </td>
                       <td className="p-3 text-center">

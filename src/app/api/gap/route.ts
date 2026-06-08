@@ -87,16 +87,9 @@ export async function POST(req: Request) {
   const targetYear = year || new Date().getFullYear();
   const score = status === 'Y' ? 100 : status === 'P' ? 50 : status === 'N' ? 0 : 0;
 
-  // Use a transaction to safely upsert with the composite unique key
+  // Use upsert with the composite unique key for atomicity
+  // (userId + complianceItemId + year = @@unique)
   try {
-    const existing = await prisma.gapAnalysis.findFirst({
-      where: {
-        userId: session.user.id,
-        complianceItemId,
-        year: targetYear,
-      },
-    });
-
     const data = {
       status,
       operationStatus: operationStatus || null,
@@ -114,27 +107,27 @@ export async function POST(req: Request) {
       score,
     };
 
-    let gap;
-    if (existing) {
-      gap = await prisma.gapAnalysis.update({
-        where: { id: existing.id },
-        data,
-      });
-    } else {
-      gap = await prisma.gapAnalysis.create({
-        data: {
-          ...data,
+    const gap = await prisma.gapAnalysis.upsert({
+      where: {
+        userId_complianceItemId_year: {
           userId: session.user.id,
           complianceItemId,
           year: targetYear,
         },
-      });
-    }
+      },
+      create: {
+        ...data,
+        userId: session.user.id,
+        complianceItemId,
+        year: targetYear,
+      },
+      update: data,
+    });
 
     await logActivity({
       userId: session.user.id,
       type: 'GAP_UPDATE',
-      action: existing ? '갭분석 업데이트' : '갭분석 생성',
+      action: '갭분석 업데이트',
       target: `${gap.complianceItemId} (${targetYear}년)`,
     });
 

@@ -161,6 +161,8 @@ function GapAnalysis() {
         setError(errorMessage);
         showToast(errorMessage, 'danger');
       }
+      // showLoading=false(배경 갱신)에서도 오류를 호출자에게 전파
+      if (!showLoading) throw err;
     } finally {
       if (showLoading) setLoading(false);
     }
@@ -233,16 +235,13 @@ function GapAnalysis() {
     });
     const data = await res.json();
     if (res.ok) {
-      // Optimistic update: POST 응답 데이터로 items 로컬 상태 즉시 갱신
-      if (data.gap) {
-        setItems(prev => prev.map(item =>
-          item.id === itemId
-            ? { ...item, gap: { ...(item.gap || {}), ...data.gap } }
-            : item
-        ));
+      // 백그라운드에서 서버 데이터 재조회 (로딩 스피너 없음, 안정적인 upsert 기반)
+      try {
+        await loadData(false);
+      } catch {
+        // loadData 배경 갱신 실패시에도 최소 toast 제공
+        showToast('저장되었으나 화면 갱신 중 오류가 발생했습니다.', 'warning');
       }
-      // 백그라운드에서 서버 데이터 재조회 (로딩 스피너 없이)
-      await loadData(false);
       showToast('저장되었습니다.', 'success');
     } else {
       if (data.upgrade) {
@@ -258,17 +257,18 @@ function GapAnalysis() {
   // Finalization 저장 (POST /api/manual/finalize)
   // ============================================================
   const handleAddApproval = async (approverName: string, approverComment: string) => {
-    const res = await fetch('/api/manual/approve', {
+    const res = await fetch('/api/manual/finalize', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         year,
-        approverName,
-        approverComment,
+        status: 'in_progress',
+        addApproval: { approverName, approverComment },
       }),
     });
     const data = await res.json();
     if (res.ok) {
+      if (data.finalization) setFinalization(data.finalization);
       showToast('승인 추가되었습니다.', 'success');
       loadFinalization();
     } else {
