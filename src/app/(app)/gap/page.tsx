@@ -265,10 +265,6 @@ function GapAnalysis() {
             : item
         ));
       }
-      // 2순위: 서버 데이터 백그라운드 재조회 (실패해도 UI는 이미 POST 데이터로 최신 상태)
-      loadData(false).catch(() => {
-        showToast('저장되었으나 화면 갱신 중 오류가 발생했습니다.', 'warning');
-      });
       showToast('저장되었습니다.', 'success');
     } else {
       if (data.upgrade) {
