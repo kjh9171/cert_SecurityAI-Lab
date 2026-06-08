@@ -50,6 +50,7 @@ model User {
   yearAssessments           YearAssessmentFinalization[]
   unifiedReportEditorStates UnifiedReportEditorState[]   @relation("UnifiedReportEditorState")
   networkTopologies         NetworkTopology[]
+  diagnosticRuns            DiagnosticRun[]
 
   @@index([role])
   @@index([plan])
@@ -825,6 +826,28 @@ model ActivityLog {
   @@index([userId])
   @@index([type])
   @@index([createdAt])
+}
+
+// ============================================================
+// DiagnosticRun: 비동기 AI 분석 실행 이력
+// POST /api/diagnose 요청 시 즉시 IN_PROGRESS 레코드를 생성하고,
+// 백그라운드 Promise에서 AI 분석 완료 후 COMPLETED/FAILED로 갱신합니다.
+// 클라이언트는 runId로 폴링하여 완료를 감지합니다.
+// ============================================================
+model DiagnosticRun {
+  id        String   @id @default(cuid())
+  userId    String
+  status    String   @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED, FAILED
+  scanData  Json?    // 원본 스캔 데이터 (JSON)
+  aiReport  Json?    // AI 분석 결과 리포트
+  errorMsg  String?  // 실패 사유 (FAILED인 경우)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+  @@map("diagnostic_runs")
 }
 
 enum Role {

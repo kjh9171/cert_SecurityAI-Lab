@@ -224,7 +224,7 @@ function AssetModal({ isOpen, onClose, assets, router }: { isOpen: boolean; onCl
         </div>
         <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
           {assets.length === 0 ? (
-            <p className="text-xs text-gray-500 text-center py-6">등록된 자산이 없습니다.</p>
+              <p className="text-xs text-gray-500 text-center py-6">등록된 서버 자산이 없습니다. scan.sh 스크립트를 실행해 주세요.</p>
           ) : (
             assets.map(asset => {
               const scan = asset.latestScan;
@@ -565,7 +565,7 @@ function MainDashboardSection({
                 </button>
               );
             })}
-            {assets.length === 0 && <EmptySection msg="등록된 자산이 없습니다" />}
+            {assets.length === 0 && <EmptySection msg="등록된 서버 자산이 없습니다. scan.sh 스크립트를 실행해 주세요." />}
           </div>
           <button
             onClick={() => router.push('/assets')}

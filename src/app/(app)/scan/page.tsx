@@ -8,6 +8,7 @@ import { getAllItems, getChecklistByCategory, getStats } from '@/data/unix-secur
 import type { SecurityCheckItem, CheckResult } from '@/data/unix-security-checklist';
 import { CENTOS_SCAN_ACTUAL_RESULTS, toCheckResult, CENTOS_SERVER_INFO, CENTOS_SCAN_DETAILS } from '@/data/centos-scan-result';
 import PaywallModal from '@/components/plan/PaywallModal';
+import { usePolling } from '@/hooks/usePolling';
 
 interface Asset {
   id: string;
@@ -91,6 +92,27 @@ export default function Scan() {
   const [reportGenerated, setReportGenerated] = useState(false);
   
   // ============================================================
+  // 비동기 진단 폴링 상태 (Area 3)
+  // ============================================================
+  const [diagnoseRunId, setDiagnoseRunId] = useState<string | null>(null);
+  const [pollingStatus, setPollingStatus] = useState<'idle' | 'polling' | 'completed' | 'failed'>('idle');
+  
+  // usePolling 훅으로 비동기 진단 상태 폴링
+  const { data: diagnoseData, error: pollingError, loading: pollingLoading, isComplete: pollingComplete, stop: stopPolling } = usePolling(
+    async () => {
+      if (!diagnoseRunId) throw new Error('Run ID 없음');
+      const res = await fetch(`/api/diagnose/status/${diagnoseRunId}`);
+      if (!res.ok) throw new Error('상태 조회 실패');
+      return res.json();
+    },
+    {
+      interval: 3000,
+      stopCondition: (data) => data.status === 'COMPLETED' || data.status === 'FAILED',
+      maxAttempts: 200,
+    }
+  );
+   
+  // ============================================================
   // 통합 보고서 연동 상태 (점검 항목별 결과)
   // AI 분석 완료 후 unified report에서 추출한 항목별 점검 결과
   // ============================================================
@@ -115,6 +137,37 @@ export default function Scan() {
     fileSize?: number;
     itemCount?: number;
   }>>({});
+  
+  // 폴링 완료 시 처리
+  useEffect(() => {
+    if (pollingComplete && diagnoseData) {
+      setPollingStatus('completed');
+      if (diagnoseData.status === 'COMPLETED') {
+        const aiReport = diagnoseData.aiReport;
+        if (aiReport) {
+          setSelectedScan({
+            id: diagnoseRunId!,
+            fileName: 'async-scan.json',
+            originalName: '비동기 진단 결과',
+            status: 'analyzed',
+            score: aiReport.score,
+            critical: aiReport.critical,
+            high: aiReport.high,
+            medium: aiReport.medium,
+            low: aiReport.low,
+            findings: aiReport.findings,
+            createdAt: new Date().toISOString(),
+          });
+          setSuccess('✅ AI 분석이 완료되었습니다!');
+          setStep(4);
+        }
+      } else {
+        setError(diagnoseData.errorMsg || 'AI 분석에 실패했습니다.');
+        setPollingStatus('failed');
+      }
+      stopPolling();
+    }
+  }, [pollingComplete, diagnoseData, diagnoseRunId, stopPolling]);
 
   useEffect(() => {
     loadAssets();
@@ -226,6 +279,61 @@ export default function Scan() {
     return null;
   };
 
+  // 비동기 진단 시작 (Area 3 - POST /api/diagnose + 폴링)
+  const startAsyncDiagnose = async (file: File) => {
+    if (!selectedAsset) return;
+
+    setUploading(true);
+    setError('');
+    setSuccess('');
+    setUploadProgress(0);
+    setUploadProgressText('업로드 준비 중...');
+
+    try {
+      // 1) 파일 내용 읽기
+      const content = await file.text();
+      
+      // 2) 업로드 진행 시뮬레이션 (실제로는 JSON 직렬화라 빠름)
+      setUploadProgress(50);
+      setUploadProgressText('진단 데이터 전송 중...');
+      
+      // 3) 비동기 진단 API 호출 (즉시 runId 반환)
+      const res = await fetch('/api/diagnose', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          scanData: content,
+          fileName: file.name,
+          assetId: selectedAsset.id,
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.message || '진단 요청 실패');
+      }
+
+      const { runId } = await res.json();
+      setDiagnoseRunId(runId);
+      setUploadProgress(100);
+      setUploadProgressText('진단 요청 접수 완료! 분석 대기 중...');
+      setSuccess('✅ 진단 요청이 접수되었습니다. 분석을 기다리는 중...');
+      
+      // 4) Step 3 (AI 분석)로 이동 - 폴링 시작
+      setPollingStatus('polling');
+      setTimeout(() => {
+        setStep(3);
+        setUploading(false);
+        setUploadProgress(0);
+      }, 500);
+      
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '서버 오류');
+      setUploading(false);
+      setUploadProgress(0);
+    }
+  };
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -235,62 +343,8 @@ export default function Scan() {
       return;
     }
 
-    setUploading(true);
-    setError('');
-    setSuccess('');
-    setUploadProgress(0);
-    setUploadProgressText('업로드 준비 중...');
-
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      if (selectedAsset) formData.append('assetId', selectedAsset.id);
-
-      const xhr = new XMLHttpRequest();
-      xhr.upload.addEventListener('progress', (event) => {
-        if (event.lengthComputable) {
-          const pct = Math.round((event.loaded / event.total) * 100);
-          setUploadProgress(pct);
-          setUploadProgressText(`업로드 중... ${pct}% (${(event.loaded / 1024 / 1024).toFixed(1)}MB / ${(event.total / 1024 / 1024).toFixed(1)}MB)`);
-        }
-      });
-
-      const result = await new Promise<{ ok: boolean; data: Record<string, unknown> }>((resolve, reject) => {
-        xhr.addEventListener('load', () => {
-          try {
-            const data = JSON.parse(xhr.responseText);
-            resolve({ ok: xhr.status >= 200 && xhr.status < 300, data });
-          } catch {
-            reject(new Error('응답 파싱 실패'));
-          }
-        });
-        xhr.addEventListener('error', () => reject(new Error('네트워크 오류')));
-        xhr.addEventListener('abort', () => reject(new Error('업로드 취소됨')));
-        xhr.open('POST', '/api/scan/upload');
-        xhr.send(formData);
-      });
-
-      if (result.ok) {
-        setUploadProgressText('업로드 완료! AI 분석을 시작합니다...');
-        setSuccess('✅ 파일이 업로드되었습니다!');
-        setSelectedScan(result.data.scan as ScanResult);
-        setTimeout(() => {
-          setStep(3);
-          setProgress(0);
-          setAnalyzing(true);
-        }, 500);
-      } else {
-        if ((result.data.code as string) === 'PLAN_LIMIT') {
-          setShowPaywall(true);
-        } else {
-          setError((result.data.message as string) || '업로드 실패');
-        }
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '서버 오류');
-    }
-    setUploading(false);
-    setUploadProgress(0);
+    // 새로운 비동기 진단 흐름 사용
+    await startAsyncDiagnose(file);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -420,7 +474,7 @@ const handleScanReport = async (scan: ScanResult) => {
             </div>
           ) : (
             <div className="text-center py-8">
-              <p className="text-text-secondary mb-4">등록된 자산이 없습니다.</p>
+              <p className="text-text-secondary mb-4">등록된 서버 자산이 없습니다. scan.sh 스크립트를 실행해 주세요.</p>
               <Link href="/assets">
                 <Button variant="primary">자산 등록하러 가기</Button>
               </Link>
