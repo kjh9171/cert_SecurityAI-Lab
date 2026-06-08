@@ -136,7 +136,7 @@ export function DetailTab({
     try {
       await onSave(selectedItem.id, editForm);
       setHasChanges(false);
-      showToast('저장되었습니다.', 'success');
+      // 부모 handleSaveGap에서 토스트 처리하므로 중복 토스트 방지
     } catch {
       showToast('저장에 실패했습니다.', 'danger');
     }

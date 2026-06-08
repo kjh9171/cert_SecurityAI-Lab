@@ -52,6 +52,11 @@ export function ManualTab({
   const isApproved = finalization?.status === 'approved';
   const isInProgress = finalization?.status === 'in_progress';
   const approvals = (finalization?.approvals || []) as ApprovalItem[];
+  // 최종승인 비활성화 조건: 미평가 항목 또는 5W1H 미작성 항목이 하나라도 있으면 true
+  const unreviewedItemsExist = items.some(item => {
+    const gap = item.gap;
+    return !gap || !gap.status || !gap.operationDetail || gap.operationDetail.trim().length === 0;
+  });
 
   const renderProgressRing = () => {
     if (!stats) return null;
@@ -164,36 +169,24 @@ export function ManualTab({
           </div>
         </Card>
 
-        <div className="flex gap-3 flex-wrap">
-          {!isApproved && (
-<Button variant="primary" onClick={() => handleOpenModal('add', true)} icon={<Plus className="w-4 h-4" />} className="relative hover:scale-105 transition-transform">
-                승인 추가
-                <span className="absolute -top-2 -right-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-red-600 rounded-full animate-pulse">새</span>
-              </Button>
-          )}
-          {!isApproved && !isInProgress && (
-            <Button variant="outline" onClick={() => handleOpenModal('final', false)} icon={<CheckSquare className="w-4 h-4" />} className="relative hover:scale-105 transition-transform">
-  최종승인
-  <span className="absolute -top-2 -right-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-indigo-600 rounded-full animate-pulse">필수</span>
-</Button>
-          )}
-          {isApproved && (
-            <Card className="p-4 bg-emerald-500/10 border-emerald-500/30">
-              <div className="flex items-center gap-3 text-xs">
-                <CheckSquare className="w-5 h-5 text-emerald-400" />
-                <div>
-                  <p className="font-bold text-emerald-400">최종결제 완료</p>
-                  <p className="text-[--text-secondary] mt-1">
-                    승인자: {finalization?.approvedBy} | {finalization?.approvedAt ? new Date(finalization.approvedAt).toLocaleDateString('ko-KR') : '-'}
-                  </p>
-                  {finalization?.approverComment && (
-                    <p className="text-[--text-muted] mt-0.5">코멘트: {finalization.approverComment}</p>
-                  )}
-                </div>
+        {/* 승인 완료 시 상단에 표시되는 간략 상태 */}
+        {isApproved && (
+          <Card className="p-3 bg-emerald-500/10 border-emerald-500/30">
+            <div className="flex items-center gap-3 text-xs">
+              <CheckSquare className="w-5 h-5 text-emerald-400 shrink-0" />
+              <div>
+                <p className="font-bold text-emerald-400">최종결제 완료</p>
+                <p className="text-[--text-secondary] mt-0.5">
+                  승인자: {finalization?.approvedBy} |{' '}
+                  {finalization?.approvedAt ? new Date(finalization.approvedAt).toLocaleDateString('ko-KR') : '-'}
+                </p>
+                {finalization?.approverComment && (
+                  <p className="text-[--text-muted] mt-0.5">코멘트: {finalization.approverComment}</p>
+                )}
               </div>
-            </Card>
-          )}
-        </div>
+            </div>
+          </Card>
+        )}
       </div>
 
       {/* 통계 카드 영역 */}
@@ -240,14 +233,46 @@ export function ManualTab({
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-[--text-primary]">Gap 항목 검토 목록</h3>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[--accent-cyan]/10 text-[--accent-cyan] border border-[--accent-cyan]/30">
-                84 개
+                {items.length} 개
               </span>
             </div>
-            <div className="flex items-center gap-2 text-xs text-[--text-secondary]">
-              <span className="font-bold text-emerald-400">{yCount}개</span> 이행 |
-              <span className="font-bold text-amber-400 ml-2">{pCount}개</span> 부분 |
-              <span className="font-bold text-red-400 ml-2">{nCount}개</span> 미이행 |
-              <span className="font-bold text-slate-400 ml-2">{naCount}개</span> 해당없음
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 text-xs text-[--text-secondary] mr-2 border-r border-[--border-default] pr-3">
+                <span className="font-bold text-emerald-400">{yCount}개</span> 이행 |
+                <span className="font-bold text-amber-400 ml-2">{pCount}개</span> 부분 |
+                <span className="font-bold text-red-400 ml-2">{nCount}개</span> 미이행 |
+                <span className="font-bold text-slate-400 ml-2">{naCount}개</span> N/A
+              </div>
+              {/* 액션 버튼 — 목록 우측 상단에 배치 */}
+              {!isApproved && (
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handleOpenModal('add', true)}
+                    className="px-3 py-1.5 text-[10px] font-bold rounded-lg border border-[--border-default] text-[--text-secondary] hover:bg-[--bg-hover] hover:text-[--text-primary] transition flex items-center gap-1.5"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    승인 추가
+                  </button>
+                  <button
+                    onClick={() => handleOpenModal('final', false)}
+                    disabled={unreviewedItemsExist}
+                    title={unreviewedItemsExist ? '미검토 항목이 존재합니다. 모든 항목을 검토 후 최종승인해 주세요.' : '최종승인'}
+                    className={`px-3 py-1.5 text-[10px] font-bold rounded-lg transition flex items-center gap-1.5 ${
+                      unreviewedItemsExist
+                        ? 'bg-slate-700 text-slate-500 cursor-not-allowed'
+                        : 'bg-[--accent-cyan] text-white hover:bg-[--accent-cyan]/80 shadow-sm shadow-cyan-500/20'
+                    }`}
+                  >
+                    <CheckSquare className="w-3.5 h-3.5" />
+                    최종승인
+                  </button>
+                </div>
+              )}
+              {isApproved && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                  <CheckSquare className="w-3 h-3" /> 승인 완료
+                </span>
+              )}
             </div>
           </div>
 

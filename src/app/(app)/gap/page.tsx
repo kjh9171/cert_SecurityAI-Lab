@@ -139,9 +139,10 @@ function GapAnalysis() {
 
   // ============================================================
   // 데이터 로딩 (unified-view API)
+  // showLoading=false: 저장 후 백그라운드 갱신 (로딩 스피너 없음)
   // ============================================================
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     setError(null);
     try {
       const res = await fetch(`/api/unified-view?year=${year}`, { cache: 'no-store' });
@@ -156,10 +157,12 @@ function GapAnalysis() {
       }
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : '데이터 로딩 중 오류가 발생했습니다.';
-      setError(errorMessage);
-      showToast(errorMessage, 'danger');
+      if (showLoading) {
+        setError(errorMessage);
+        showToast(errorMessage, 'danger');
+      }
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   }, [year]);
 
@@ -230,14 +233,24 @@ function GapAnalysis() {
     });
     const data = await res.json();
     if (res.ok) {
+      // Optimistic update: POST 응답 데이터로 items 로컬 상태 즉시 갱신
+      if (data.gap) {
+        setItems(prev => prev.map(item =>
+          item.id === itemId
+            ? { ...item, gap: { ...(item.gap || {}), ...data.gap } }
+            : item
+        ));
+      }
+      // 백그라운드에서 서버 데이터 재조회 (로딩 스피너 없이)
+      await loadData(false);
       showToast('저장되었습니다.', 'success');
-      loadData();
     } else {
       if (data.upgrade) {
         showToast('Pro 플랜 업그레이드가 필요합니다.', 'warning');
       } else {
         showToast(data.message || '저장에 실패했습니다.', 'danger');
       }
+      throw new Error(data.message || '저장에 실패했습니다.');
     }
   };
 
