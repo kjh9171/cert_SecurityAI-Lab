@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
+import { useSession } from 'next-auth/react';
 import { ToastProvider, useToast } from './components/Toast';
 import { StatCards } from './components/StatCards';
 import { SummaryTab } from './components/SummaryTab';
@@ -28,6 +29,8 @@ export default function GapAnalysisPage() {
 // ============================================================
 function GapAnalysis() {
   const { showToast } = useToast();
+  const { data: sessionData } = useSession();
+  const userRole = sessionData?.user?.role || 'USER';
 
   // 공통 상태
   const [loading, setLoading] = useState(true);
@@ -280,6 +283,8 @@ function GapAnalysis() {
   // ============================================================
   // Finalization 저장 (POST /api/manual/finalize)
   // ============================================================
+  const isFinalized = finalization?.status === 'approved';
+
   const handleAddApproval = async (approverName: string, approverComment: string) => {
     const res = await fetch('/api/manual/finalize', {
       method: 'POST',
@@ -316,6 +321,22 @@ function GapAnalysis() {
       showToast('최종 승인이 완료되었습니다.', 'success');
     } else {
       showToast(data.message || '최종 승인에 실패했습니다.', 'danger');
+    }
+  };
+
+  const handleRevertFinalize = async () => {
+    const res = await fetch('/api/manual/finalize', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ year }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setFinalization(data.finalization);
+      showToast('최종 승인이 되돌려졌습니다. 이제 수정할 수 있습니다.', 'success');
+      loadData(false);
+    } else {
+      showToast(data.message || '되돌리기에 실패했습니다.', 'danger');
     }
   };
 
@@ -491,6 +512,7 @@ function GapAnalysis() {
               onSave={handleSaveGap}
               showToast={showToast}
               initialFilter={activeFilter}
+              isFinalized={isFinalized}
             />
           )}
 
@@ -501,6 +523,8 @@ function GapAnalysis() {
             onAddApproval={handleAddApproval}
             onFinalize={handleFinalize}
             showToast={showToast}
+            userRole={userRole}
+            onRevertFinalize={handleRevertFinalize}
           />
         )}
 

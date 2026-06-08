@@ -155,3 +155,58 @@ export async function POST(req: Request) {
     }, { status: 500 });
   }
 }
+
+// PATCH: 최종 승인 되돌리기 (관리자 전용)
+export async function PATCH(req: Request) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) {
+    return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
+  }
+  if (session.user.role !== 'ADMIN') {
+    return NextResponse.json({ message: '관리자만 되돌리기를 실행할 수 있습니다.' }, { status: 403 });
+  }
+
+  const body = await req.json();
+  const { year } = body;
+  if (!year) {
+    return NextResponse.json({ message: '연도가 필요합니다.' }, { status: 400 });
+  }
+
+  try {
+    const existing = await prisma.yearAssessmentFinalization.findUnique({
+      where: { userId_year: { userId: session.user.id, year } },
+      select: { id: true, status: true },
+    });
+
+    if (!existing || existing.status !== 'approved') {
+      return NextResponse.json({ message: '승인된 상태가 아닙니다.' }, { status: 400 });
+    }
+
+    const finalization = await prisma.yearAssessmentFinalization.update({
+      where: { id: existing.id },
+      data: {
+        status: 'in_progress',
+        approvedBy: null,
+        approvedAt: null,
+        approverComment: null,
+        revertedBy: session.user.name || session.user.email,
+        revertedAt: new Date(),
+      },
+      include: { approvals: { orderBy: { approvedAt: 'desc' } } },
+    });
+
+    await logActivity({
+      userId: session.user.id,
+      type: 'MANUAL_UPDATE',
+      action: '통제항목 평가 최종결제 되돌리기',
+      target: `${year}년`,
+    });
+
+    return NextResponse.json({ finalization });
+  } catch (error) {
+    return NextResponse.json({
+      message: '되돌리기 중 오류가 발생했습니다.',
+      error: error instanceof Error ? error.message : 'Unknown error',
+    }, { status: 500 });
+  }
+}

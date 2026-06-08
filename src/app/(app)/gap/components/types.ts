@@ -88,6 +88,8 @@ export interface Finalization {
   approvedBy?: string | null;
   approvedAt?: string | null;
   approverComment?: string | null;
+  revertedBy?: string | null;
+  revertedAt?: string | null;
   approvals?: FinalizationApproval[];
 }
 

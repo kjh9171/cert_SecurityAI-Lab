@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Printer, Plus, X, CheckSquare, FileCheck, Clock, UserCheck, ArrowRight } from 'lucide-react';
+import { Printer, Plus, X, CheckSquare, FileCheck, Clock, UserCheck, ArrowRight, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
@@ -16,6 +16,8 @@ interface ManualTabProps {
   onFinalize: (status: string, approverName?: string, approverComment?: string) => Promise<void>;
   showToast: (message: string, type?: 'success' | 'warning' | 'danger') => void;
   onRefresh?: () => void;
+  userRole?: string;
+  onRevertFinalize?: () => Promise<void>;
 }
 
 interface ApprovalItem {
@@ -33,6 +35,8 @@ export function ManualTab({
   onFinalize,
   showToast,
   onRefresh,
+  userRole,
+  onRevertFinalize,
 }: ManualTabProps) {
   const [showApprovalModal, setShowApprovalModal] = useState(false);
   const [approvalMode, setApprovalMode] = useState<'add' | 'final'>('final');
@@ -110,14 +114,14 @@ export function ManualTab({
     try {
       if (isAddingApproval) {
         await onAddApproval(approverName, approverComment);
-        showToast('승인이 추가되었습니다.', 'success');
+        showToast('1차 검토가 완료되었습니다.', 'success');
       } else {
           await onFinalize(
             'approved',
             approverName || finalization?.approvedBy || undefined,
             approverComment || finalization?.approverComment || undefined
           );
-        showToast('최종결제가 완료되었습니다.', 'success');
+        showToast('최종 승인이 완료되었습니다.', 'success');
       }
       setShowApprovalModal(false);
       setApproverName(finalization?.approvedBy || '');
@@ -241,7 +245,7 @@ export function ManualTab({
                 <span className="font-bold text-slate-400 ml-2">{naCount}개</span> N/A
               </div>
               {/* 액션 버튼 — 목록 우측 상단에 배치 & 검토 현황 요약 */}
-              {!isApproved && (
+              {!isApproved ? (
                 <div className="flex items-center gap-2">
                   <span className="hidden sm:inline text-[10px] text-[--text-muted] whitespace-nowrap">
                     <span className="text-emerald-400 font-bold">{assessedForFinalize}</span>/
@@ -252,21 +256,35 @@ export function ManualTab({
                     className="px-3 py-1.5 text-[10px] font-bold rounded-lg border border-[--border-default] text-[--text-secondary] hover:bg-[--bg-hover] hover:text-[--text-primary] transition flex items-center gap-1.5"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    승인 추가
+                    1차검토자
                   </button>
                   <button
                     onClick={() => handleOpenModal('final', false)}
                     className="px-3 py-1.5 text-[10px] font-bold rounded-lg bg-[--accent-cyan] text-white hover:bg-[--accent-cyan]/80 shadow-sm shadow-cyan-500/20 transition flex items-center gap-1.5"
                   >
                     <CheckSquare className="w-3.5 h-3.5" />
-                    최종승인
+                    최종 승인자
                   </button>
                 </div>
-              )}
-              {isApproved && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                  <CheckSquare className="w-3 h-3" /> 승인 완료
-                </span>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                    <CheckSquare className="w-3 h-3" /> 승인 완료
+                  </span>
+                  {userRole === 'ADMIN' && (
+                    <button
+                      onClick={() => {
+                        if (window.confirm('최종 승인을 되돌리시겠습니까? 되돌리면 다시 수정 및 1차 검토가 가능합니다.')) {
+                          onRevertFinalize?.();
+                        }
+                      }}
+                      className="px-3 py-1.5 text-[10px] font-bold rounded-lg border border-amber-500/30 text-amber-400 hover:bg-amber-500/10 transition flex items-center gap-1.5"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      되돌리기
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           </div>
@@ -378,7 +396,7 @@ export function ManualTab({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl w-full max-w-md shadow-2xl animate-in fade-in zoom-in duration-200">
             <div className="p-4 border-b border-[--border-default] flex justify-between items-center">
-              <h3 className="font-bold text-[--text-primary] text-sm">{isAddingApproval ? '승인 추가' : '최종승인'}</h3>
+              <h3 className="font-bold text-[--text-primary] text-sm">{isAddingApproval ? '1차 검토' : '최종 승인'}</h3>
               <button onClick={handleCloseModal} className="text-[--text-muted] hover:text-[--text-primary] transition-colors" aria-label="닫기">
                 <X className="w-5 h-5" />
               </button>
@@ -423,7 +441,7 @@ export function ManualTab({
                 disabled={saveState || !approverName.trim()}
                 icon={saveState ? null : <ArrowRight className="w-4 h-4" />}
               >
-                {saveState ? '처리 중...' : isAddingApproval ? '승인 추가' : '최종승인'}
+                {saveState ? '처리 중...' : isAddingApproval ? '1차 검토 완료' : '최종 승인'}
               </Button>
             </div>
           </div>

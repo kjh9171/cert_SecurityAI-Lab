@@ -73,6 +73,18 @@ export async function POST(req: Request) {
   }
 
   const body = await req.json();
+  const { year: bodyYear } = body;
+  const lockYear = bodyYear || new Date().getFullYear();
+
+  // 최종 승인된 연도는 수정 불가
+  const finalization = await prisma.yearAssessmentFinalization.findUnique({
+    where: {
+      userId_year: { userId: session.user.id, year: lockYear },
+    },
+  });
+  if (finalization?.status === 'approved') {
+    return NextResponse.json({ message: '최종 승인된 연도는 수정할 수 없습니다. 관리자에게 문의하세요.', locked: true }, { status: 403 });
+  }
   const {
     complianceItemId, year, status,
     operationStatus, certType, operationDetail, relatedDocs, evidenceRecords,

@@ -17,6 +17,7 @@ interface DetailTabProps {
   initialFilter?: FilterStatus;
   searchQuery?: string;
   domainFilter?: string;
+  isFinalized?: boolean;
 }
 
 const TEMPLATE_5W1H = '[누가 — 담당 직무 기재]\n정보보호담당자는\n\n[언제 — 주기 기재]\n매월 초(또는 연 1회)에\n\n[어디서 — 환경 기재]\n사내 인프라 관리 영역에서\n\n[무엇을 — 관리 대상]\n관련 시스템을 점검하고\n\n[어떻게 — 프로세스 기술]\n점검 체크리스트에 의거하여 승인 이력을 도출하고 경영진 승인 절차를 완료하고 있음.';
@@ -40,7 +41,7 @@ const TABS: Array<{ key: ActiveTab; label: string; icon: React.ReactNode }> = [
 ];
 
 export function DetailTab({
-  items, selectedId, onSelect, onSave, showToast, year, loading, initialFilter = 'all'
+  items, selectedId, onSelect, onSave, showToast, year, loading, initialFilter = 'all', isFinalized = false
 }: DetailTabProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [domainFilter, setDomainFilter] = useState('all');
@@ -311,11 +312,11 @@ export function DetailTab({
             <span>총 {items.length}개 중 {filteredItems.length}개 표시</span>
             <button
               onClick={() => void handleSaveAll()}
-              disabled={savingAll}
+              disabled={savingAll || isFinalized}
               className="px-3 py-1.5 bg-[--accent-cyan]/10 text-[--accent-cyan] border border-[--accent-cyan]/30 rounded-lg hover:bg-[--accent-cyan]/20 transition disabled:opacity-50 flex items-center gap-1 font-bold"
             >
               <SaveAll className="w-3 h-3" />
-              {savingAll ? '저장 중...' : '전체 저장'}
+              {savingAll ? '저장 중...' : isFinalized ? '최종 승인 완료' : '전체 저장'}
             </button>
           </div>
         </div>
@@ -359,58 +360,68 @@ export function DetailTab({
                   ))}
                 </div>
 
+                {isFinalized && (
+                  <div className="px-4 py-2 bg-amber-500/10 border-b border-amber-500/30 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span className="text-[10px] text-amber-300 font-bold">최종 승인 완료 — 읽기 전용 모드입니다. 변경하려면 관리자가 승인을 되돌려야 합니다.</span>
+                  </div>
+                )}
                 <div className="flex-1 overflow-y-auto">
                   {activeTab === 'edit' && (
                     <div className="p-4 space-y-4">
-                      <div>
-                        <label className="block text-[10px] font-bold text-[--text-muted] mb-1">운영여부</label>
-                        <div className="flex gap-1.5">
-                          {['Y', 'P', 'N', 'NA'].map(s => (
-                            <button
-                              key={s}
-                              onClick={() => handleFormChange('status', s)}
-                              className={'flex-1 py-1.5 rounded-lg text-[10px] font-bold transition ' + (
-                                editForm.status === s
-                                  ? s === 'Y' ? 'bg-emerald-500 text-white'
-                                    : s === 'P' ? 'bg-amber-500 text-white'
-                                    : s === 'N' ? 'bg-red-500 text-white'
-                                    : 'bg-gray-500 text-white'
-                                  : 'bg-[--bg-elevated] text-[--text-secondary] border border-[--border-default]'
-                              )}
-                            >
-                              {s}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
+                          <div>
+        <label className="block text-[10px] font-bold text-[--text-muted] mb-1">운영여부</label>
+        <div className="flex gap-1.5">
+          {['Y', 'P', 'N', 'NA'].map(s => (
+            <button
+              key={s}
+              onClick={() => !isFinalized && handleFormChange('status', s)}
+              className={'flex-1 py-1.5 rounded-lg text-[10px] font-bold transition ' + (
+                editForm.status === s
+                  ? s === 'Y' ? 'bg-emerald-500 text-white'
+                    : s === 'P' ? 'bg-amber-500 text-white'
+                    : s === 'N' ? 'bg-red-500 text-white'
+                    : 'bg-gray-500 text-white'
+                  : 'bg-[--bg-elevated] text-[--text-secondary] border border-[--border-default]'
+              ) + (isFinalized ? ' opacity-60 cursor-not-allowed' : '')}
+              disabled={isFinalized}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      </div>
 
-                      <div>
-                        <div className="flex justify-between items-center mb-1">
-                          <label className="text-[10px] font-bold text-[--text-muted]">실제 운영현황 (5W1H)</label>
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() => handleFormChange('operationDetail', TEMPLATE_5W1H)}
-                              className="text-[10px] text-[--accent-cyan] hover:underline flex items-center gap-1"
-                            >
-                              <FileText className="w-3 h-3" />
-                              템플릿 삽입
-                            </button>
-                            <button
-                              onClick={() => setActiveTab('guide')}
-                              className="text-[10px] text-purple-400 hover:underline flex items-center gap-1 font-bold"
-                            >
-                              <Sparkles className="w-3 h-3" />
-                              AI 5W1H 생성
-                            </button>
-                          </div>
-                        </div>
-                        <textarea
-                          value={editForm.operationDetail}
-                          onChange={(e) => handleFormChange('operationDetail', e.target.value)}
-                          rows={6}
-                          placeholder="누가, 언제, 어디서, 무엇을, 왜, 어떻게 작업했는지 구체적으로 기재하세요."
-                          className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan] leading-relaxed"
-                        />
+                          <div>
+        <div className="flex justify-between items-center mb-1">
+          <label className="text-[10px] font-bold text-[--text-muted]">실제 운영현황 (5W1H)</label>
+          <div className="flex gap-2">
+            <button
+              onClick={() => handleFormChange('operationDetail', TEMPLATE_5W1H)}
+              disabled={isFinalized}
+              className="text-[10px] text-[--accent-cyan] hover:underline flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <FileText className="w-3 h-3" />
+              템플릿 삽입
+            </button>
+            <button
+              onClick={() => setActiveTab('guide')}
+              disabled={isFinalized}
+              className="text-[10px] text-purple-400 hover:underline flex items-center gap-1 font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <Sparkles className="w-3 h-3" />
+              AI 5W1H 생성
+            </button>
+          </div>
+        </div>
+        <textarea
+          value={editForm.operationDetail}
+          onChange={(e) => handleFormChange('operationDetail', e.target.value)}
+          rows={6}
+          readOnly={isFinalized}
+          placeholder={isFinalized ? '최종 승인된 상태에서는 수정할 수 없습니다.' : '누가, 언제, 어디서, 무엇을, 왜, 어떻게 작업했는지 구체적으로 기재하세요.'}
+          className={'w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none leading-relaxed ' + (isFinalized ? 'opacity-60 cursor-not-allowed' : 'focus:border-[--accent-cyan]')}
+        />
                         <p className="text-[10px] text-[--text-muted] text-right mt-0.5">{(editForm.operationDetail || '').length}자</p>
                       </div>
 
@@ -420,8 +431,9 @@ export function DetailTab({
                           value={editForm.relatedDocs}
                           onChange={(e) => handleFormChange('relatedDocs', e.target.value)}
                           rows={2}
-                          placeholder="사내 규정, 지침, 세부 조항 및 장/절 번호 포함"
-                          className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan]"
+                          readOnly={isFinalized}
+                          placeholder={isFinalized ? '최종 승인된 상태에서는 수정할 수 없습니다.' : '사내 규정, 지침, 세부 조항 및 장/절 번호 포함'}
+                          className={'w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none ' + (isFinalized ? 'opacity-60 cursor-not-allowed' : 'focus:border-[--accent-cyan]')}
                         />
                       </div>
 
@@ -431,8 +443,9 @@ export function DetailTab({
                           value={editForm.evidenceRecords}
                           onChange={(e) => handleFormChange('evidenceRecords', e.target.value)}
                           rows={2}
-                          placeholder="심사 시 제출할 실제 이행 증적자료 파일명"
-                          className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan]"
+                          readOnly={isFinalized}
+                          placeholder={isFinalized ? '최종 승인된 상태에서는 수정할 수 없습니다.' : '심사 시 제출할 실제 이행 증적자료 파일명'}
+                          className={'w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none ' + (isFinalized ? 'opacity-60 cursor-not-allowed' : 'focus:border-[--accent-cyan]')}
                         />
                       </div>
                     </div>
@@ -458,8 +471,9 @@ export function DetailTab({
                         type="text"
                         value={editForm.evidence}
                         onChange={(e) => handleFormChange('evidence', e.target.value)}
-                        placeholder="예: 2026_정보보호_방침.pdf; 연간_예산확정서_서명본.xlsx"
-                        className="w-full bg-[--bg-elevated] border border-[--border-default] rounded-lg px-4 py-2 text-sm text-[--text-primary] outline-none focus:border-[--accent-cyan]"
+                        readOnly={isFinalized}
+                        placeholder={isFinalized ? '최종 승인된 상태에서는 수정할 수 없습니다.' : '예: 2026_정보보호_방침.pdf; 연간_예산확정서_서명본.xlsx'}
+                        className={'w-full bg-[--bg-elevated] border border-[--border-default] rounded-lg px-4 py-2 text-sm text-[--text-primary] outline-none ' + (isFinalized ? 'opacity-60 cursor-not-allowed' : 'focus:border-[--accent-cyan]')}
                       />
 
                       <div className="border border-dashed border-[--border-default] rounded-xl p-6 text-center">
@@ -493,6 +507,7 @@ export function DetailTab({
                   onNext={handleNext}
                   onSave={handleSave}
                   saving={saving}
+                  disabled={isFinalized}
                 />
               </div>
             </>

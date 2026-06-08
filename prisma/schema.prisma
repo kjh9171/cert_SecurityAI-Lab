@@ -662,6 +662,8 @@ model YearAssessmentFinalization {
   approvedBy      String? // 책임자 이름 (최종 승인자)
   approvedAt      DateTime?
   approverComment String? // 책임자 코멘트 (최종 승인 코멘트)
+  revertedBy      String? // 관리자 되돌리기 실행자
+  revertedAt      DateTime? // 관리자 되돌리기 일시
   createdAt       DateTime               @default(now())
   updatedAt       DateTime               @updatedAt
   user            User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
