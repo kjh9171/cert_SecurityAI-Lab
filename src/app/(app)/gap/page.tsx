@@ -235,13 +235,37 @@ function GapAnalysis() {
     });
     const data = await res.json();
     if (res.ok) {
-      // 백그라운드에서 서버 데이터 재조회 (로딩 스피너 없음, 안정적인 upsert 기반)
-      try {
-        await loadData(false);
-      } catch {
-        // loadData 배경 갱신 실패시에도 최소 toast 제공
-        showToast('저장되었으나 화면 갱신 중 오류가 발생했습니다.', 'warning');
+      // 1순위: POST 응답 데이터로 items 로컬 상태 즉시 갱신 (loadData 캐시/지연과 무관)
+      if (data.gap) {
+        setItems(prev => prev.map(item =>
+          item.id === itemId
+            ? {
+                ...item,
+                gap: {
+                  id: data.gap.id,
+                  status: data.gap.status,
+                  operationStatus: data.gap.operationStatus ?? null,
+                  certType: data.gap.certType ?? null,
+                  operationDetail: data.gap.operationDetail ?? null,
+                  relatedDocs: data.gap.relatedDocs ?? null,
+                  evidenceRecords: data.gap.evidenceRecords ?? null,
+                  evidence: data.gap.evidence ?? null,
+                  assessment: data.gap.assessment ?? null,
+                  remediation: data.gap.remediation ?? null,
+                  relatedEvidence: data.gap.relatedEvidence ?? null,
+                  interviewee: data.gap.interviewee ?? null,
+                  score: data.gap.score,
+                  managerName: data.gap.managerName ?? null,
+                  reviewDate: data.gap.reviewDate ?? null,
+                },
+              }
+            : item
+        ));
       }
+      // 2순위: 서버 데이터 백그라운드 재조회 (실패해도 UI는 이미 POST 데이터로 최신 상태)
+      loadData(false).catch(() => {
+        showToast('저장되었으나 화면 갱신 중 오류가 발생했습니다.', 'warning');
+      });
       showToast('저장되었습니다.', 'success');
     } else {
       if (data.upgrade) {
