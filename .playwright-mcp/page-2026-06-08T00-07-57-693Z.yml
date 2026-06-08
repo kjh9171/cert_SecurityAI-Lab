@@ -1,0 +1,77 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e60]:
+    - generic [ref=e62]:
+      - generic [ref=e63]:
+        - generic [ref=e64]:
+          - img "CERT SecurityAI Lab Logo" [ref=e66]
+          - generic [ref=e67]:
+            - generic [ref=e68]: CERT SecurityAI Lab
+            - text: KISA 기반 AI 보안 진단
+        - button "알림" [ref=e70] [cursor=pointer]:
+          - img [ref=e71]
+      - generic [ref=e73]:
+        - link "대시보드" [ref=e75] [cursor=pointer]:
+          - /url: /dashboard
+          - img [ref=e77]
+          - generic [ref=e79]: 대시보드
+        - link "자산관리" [ref=e81] [cursor=pointer]:
+          - /url: /assets
+          - img [ref=e83]
+          - generic [ref=e85]: 자산관리
+          - img [ref=e86]
+        - link "서버진단" [ref=e89] [cursor=pointer]:
+          - /url: /scan
+          - img [ref=e91]
+          - generic [ref=e93]: 서버진단
+        - link "진단&보고서" [ref=e95] [cursor=pointer]:
+          - /url: /reports
+          - img [ref=e97]
+          - generic [ref=e99]: 진단&보고서
+        - link "위험분석" [ref=e101] [cursor=pointer]:
+          - /url: /risk-assessment
+          - img [ref=e103]
+          - generic [ref=e105]: 위험분석
+        - link "갭분석&운영명세서" [ref=e107] [cursor=pointer]:
+          - /url: /gap
+          - img [ref=e109]
+          - generic [ref=e111]: 갭분석&운영명세서
+        - link "공지사항" [ref=e113] [cursor=pointer]:
+          - /url: /dashboard/notices
+          - img [ref=e115]
+          - generic [ref=e117]: 공지사항
+        - link "문의사항" [ref=e119] [cursor=pointer]:
+          - /url: /inquiry
+          - img [ref=e121]
+          - generic [ref=e123]: 문의사항
+        - link "요금제" [ref=e125] [cursor=pointer]:
+          - /url: /pricing
+          - img [ref=e127]
+          - generic [ref=e129]: 요금제
+      - button "관 관리자 ENTERPRISE PLAN USER" [ref=e130] [cursor=pointer]:
+        - generic [ref=e131]:
+          - generic [ref=e132]: 관
+          - generic [ref=e133]:
+            - paragraph [ref=e134]: 관리자
+            - paragraph [ref=e135]: ENTERPRISE PLAN USER
+          - img [ref=e136]
+      - link "관리자 페이지" [ref=e138] [cursor=pointer]:
+        - /url: /admin
+        - img [ref=e139]
+        - text: 관리자 페이지
+        - img [ref=e142]
+      - button "로그아웃" [ref=e144] [cursor=pointer]:
+        - img [ref=e145]
+        - text: 로그아웃
+    - main [ref=e148]:
+      - generic [ref=e150]:
+        - generic [ref=e151]:
+          - generic [ref=e152]:
+            - generic [ref=e153]: Live Infrastructure Security
+            - heading "대시보드 인프라 취약점 진단 및 ISMS-P 준수" [level=1] [ref=e155]:
+              - text: 대시보드
+              - generic [ref=e156]: 인프라 취약점 진단 및 ISMS-P 준수
+          - generic [ref=e158]:
+            - paragraph [ref=e159]: 최근 검사일시
+            - paragraph [ref=e160]: 2026. 6. 8. 오전 09:07
+        - paragraph [ref=e163]: 데이터를 불러오는 중입니다...
+  - alert [ref=e59]: CERT SecurityAI Lab | KISA 기반 AI 보안 자동 진단

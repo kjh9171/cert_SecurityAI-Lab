@@ -1,0 +1,219 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - img "CERT SecurityAI Lab Logo" [ref=e8]
+          - generic [ref=e9]:
+            - generic [ref=e10]: CERT SecurityAI Lab
+            - text: KISA 기반 AI 보안 진단
+        - button "알림" [ref=e86] [cursor=pointer]:
+          - img [ref=e87]
+          - generic [ref=e89]: "3"
+      - generic [ref=e11]:
+        - link "대시보드" [ref=e13] [cursor=pointer]:
+          - /url: /dashboard
+          - img [ref=e15]
+          - generic [ref=e17]: 대시보드
+        - link "자산관리" [ref=e19] [cursor=pointer]:
+          - /url: /assets
+          - img [ref=e21]
+          - generic [ref=e23]: 자산관리
+          - img [ref=e24]
+        - link "서버진단" [ref=e27] [cursor=pointer]:
+          - /url: /scan
+          - img [ref=e29]
+          - generic [ref=e31]: 서버진단
+        - link "진단&보고서" [ref=e33] [cursor=pointer]:
+          - /url: /reports
+          - img [ref=e35]
+          - generic [ref=e37]: 진단&보고서
+        - link "위험분석" [ref=e39] [cursor=pointer]:
+          - /url: /risk-assessment
+          - img [ref=e41]
+          - generic [ref=e43]: 위험분석
+        - link "갭분석&운영명세서" [ref=e45] [cursor=pointer]:
+          - /url: /gap
+          - img [ref=e47]
+          - generic [ref=e49]: 갭분석&운영명세서
+        - link "공지사항" [ref=e51] [cursor=pointer]:
+          - /url: /dashboard/notices
+          - img [ref=e53]
+          - generic [ref=e55]: 공지사항
+        - link "문의사항" [ref=e57] [cursor=pointer]:
+          - /url: /inquiry
+          - img [ref=e59]
+          - generic [ref=e61]: 문의사항
+        - link "요금제" [ref=e63] [cursor=pointer]:
+          - /url: /pricing
+          - img [ref=e65]
+          - generic [ref=e67]: 요금제
+      - button "관 관리자 ENTERPRISE PLAN USER" [ref=e90] [cursor=pointer]:
+        - generic [ref=e69]:
+          - generic [ref=e70]: 관
+          - generic [ref=e71]:
+            - paragraph [ref=e91]: 관리자
+            - paragraph [ref=e72]: ENTERPRISE PLAN USER
+          - img [ref=e73]
+      - link "관리자 페이지" [ref=e92] [cursor=pointer]:
+        - /url: /admin
+        - img [ref=e93]
+        - text: 관리자 페이지
+        - img [ref=e96]
+      - button "로그아웃" [ref=e75] [cursor=pointer]:
+        - img [ref=e76]
+        - text: 로그아웃
+    - main [ref=e79]:
+      - generic [ref=e80]:
+        - generic [ref=e81]:
+          - generic [ref=e82]:
+            - heading "갭분석 & 운영명세서" [level=1] [ref=e98]
+            - paragraph [ref=e99]: ISMS-P Gap 분석, 운영 현황, 운영명세서를 통합 관리하세요.
+          - generic [ref=e100]:
+            - generic [ref=e101]:
+              - generic [ref=e102]: 연도
+              - combobox [ref=e103]:
+                - option "2026년" [selected]
+              - button "+ 연도 추가" [ref=e104] [cursor=pointer]
+            - button "통제항목 관리" [ref=e105] [cursor=pointer]:
+              - img [ref=e106]
+              - generic [ref=e108]: 통제항목 관리
+            - generic [ref=e109]:
+              - button "Gap 분석 요약" [ref=e110] [cursor=pointer]
+              - button "Gap 운영현황 작성" [ref=e111] [cursor=pointer]
+              - button "Gap 운영명세서 검토 및 승인" [ref=e112] [cursor=pointer]
+        - generic [ref=e113]:
+          - button "이행 완료 (Y) 1건 필터링" [ref=e114] [cursor=pointer]:
+            - generic [ref=e115]:
+              - generic [ref=e116]: 이행 완료 (Y)
+              - img [ref=e117]
+            - generic [ref=e120]:
+              - generic [ref=e121]: "1"
+              - generic [ref=e122]: 건
+          - button "부분 결여 (P) 1건 필터링" [ref=e123] [cursor=pointer]:
+            - generic [ref=e124]:
+              - generic [ref=e125]: 부분 결여 (P)
+              - img [ref=e126]
+            - generic [ref=e128]:
+              - generic [ref=e129]: "1"
+              - generic [ref=e130]: 건
+          - button "미이행 (N) 0건 필터링" [ref=e131] [cursor=pointer]:
+            - generic [ref=e132]:
+              - generic [ref=e133]: 미이행 (N)
+              - img [ref=e134]
+            - generic [ref=e138]:
+              - generic [ref=e139]: "0"
+              - generic [ref=e140]: 건
+          - button "해당없음 (NA) 1건 필터링" [ref=e141] [cursor=pointer]:
+            - generic [ref=e142]:
+              - generic [ref=e143]: 해당없음 (NA)
+              - img [ref=e144]
+            - generic [ref=e146]:
+              - generic [ref=e147]: "1"
+              - generic [ref=e148]: 건
+          - button "미평가 81건 필터링" [ref=e149] [cursor=pointer]:
+            - generic [ref=e150]:
+              - generic [ref=e151]: 미평가
+              - img [ref=e152]
+            - generic [ref=e155]:
+              - generic [ref=e156]: "81"
+              - generic [ref=e157]: 건
+          - generic [ref=e158]:
+            - generic [ref=e160]:
+              - img [ref=e161]
+              - text: 종합 완수율
+            - generic [ref=e164]:
+              - generic [ref=e165]: "33"
+              - generic [ref=e166]: "%"
+            - generic [ref=e167]: 3/84개 평가완료
+        - generic [ref=e620]:
+          - generic [ref=e621]:
+            - generic [ref=e622]:
+              - generic [ref=e623]:
+                - img [ref=e624]
+                - textbox "ID 또는 통제항목명 검색..." [ref=e627]
+              - generic [ref=e628]:
+                - combobox [ref=e629]:
+                  - option "전체 도메인" [selected]
+                  - option "1. 관리체계 수립 및 운영"
+                  - option "2. 보호대책 요구사항"
+                - combobox [ref=e630]:
+                  - option "전체 상태"
+                  - option "Y (이행 완료)" [selected]
+                  - option "P (미흡)"
+                  - option "N (미이행)"
+                  - option "NA (비대상)"
+                  - option "- (미평가)"
+            - generic [ref=e653] [cursor=pointer]:
+              - generic [ref=e654]:
+                - generic [ref=e657]: 1.1.3
+                - heading "조직 구성" [level=4] [ref=e658]
+              - generic [ref=e659]: "Y"
+            - generic [ref=e637]:
+              - generic [ref=e638]: 총 84개 중 1개 표시
+              - button "전체 저장" [ref=e639] [cursor=pointer]:
+                - img [ref=e640]
+                - text: 전체 저장
+          - generic [ref=e646]:
+            - generic [ref=e647]:
+              - generic [ref=e660]:
+                - generic [ref=e661]: 1.1.3
+                - generic [ref=e662]: 1. 관리체계 수립 및 운영 → 1.1. 관리체계 기반 마련
+              - heading "조직 구성" [level=3] [ref=e663]
+              - generic [ref=e664]:
+                - paragraph [ref=e665]: "인증기준 통제 상세요구사항:"
+                - paragraph [ref=e666]: 최고경영자는 정보보호와 개인정보보호의 효과적 구현을 위한 실무조직, 조직 전반에 걸친 정보보호와 개인정보보호 관련 의사소통 및 효율적 추진을 위한 협의체 등을 구성하고 운영하여야 한다.
+            - generic [ref=e667]:
+              - button "운영현황 작성" [ref=e668] [cursor=pointer]:
+                - img [ref=e669]
+                - text: 운영현황 작성
+              - button "AI 실시간 가이드" [ref=e672] [cursor=pointer]:
+                - img [ref=e673]
+                - text: AI 실시간 가이드
+              - button "증적자료 매핑" [ref=e676] [cursor=pointer]:
+                - img [ref=e677]
+                - text: 증적자료 매핑
+            - generic [ref=e774]:
+              - generic [ref=e775]:
+                - generic [ref=e776]: 운영여부
+                - generic [ref=e777]:
+                  - button "Y" [ref=e778] [cursor=pointer]
+                  - button "P" [ref=e779] [cursor=pointer]
+                  - button "N" [ref=e780] [cursor=pointer]
+                  - button "NA" [ref=e781] [cursor=pointer]
+              - generic [ref=e782]:
+                - generic [ref=e783]:
+                  - generic [ref=e784]: 실제 운영현황 (5W1H)
+                  - generic [ref=e785]:
+                    - button "템플릿 삽입" [ref=e786] [cursor=pointer]:
+                      - img [ref=e787]
+                      - text: 템플릿 삽입
+                    - button "AI 5W1H 생성" [ref=e790] [cursor=pointer]:
+                      - img [ref=e791]
+                      - text: AI 5W1H 생성
+                - textbox "누가, 언제, 어디서, 무엇을, 왜, 어떻게 작업했는지 구체적으로 기재하세요." [ref=e794]
+                - paragraph [ref=e795]: 0자
+              - generic [ref=e796]:
+                - generic [ref=e797]: 관련문서
+                - textbox "사내 규정, 지침, 세부 조항 및 장/절 번호 포함" [ref=e798]
+              - generic [ref=e799]:
+                - generic [ref=e800]: 기록 (증적자료)
+                - textbox "심사 시 제출할 실제 이행 증적자료 파일명" [ref=e801]
+            - generic [ref=e709]:
+              - button "이전" [disabled] [ref=e710]:
+                - img [ref=e711]
+                - generic [ref=e713]: 이전
+              - generic [ref=e715]:
+                - generic [ref=e716]: "1"
+                - generic [ref=e717]: /
+                - generic [ref=e718]: "1"
+              - generic [ref=e721]:
+                - button "저장" [disabled] [ref=e722]:
+                  - img [ref=e723]
+                  - generic [ref=e727]: 저장
+                - button "다음" [disabled] [ref=e728]:
+                  - generic [ref=e729]: 다음
+                  - img [ref=e730]
+      - region "알림"
+  - alert [ref=e84]
+  - generic [ref=e571]: "0"

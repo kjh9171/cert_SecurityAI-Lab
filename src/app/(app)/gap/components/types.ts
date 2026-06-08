@@ -103,3 +103,85 @@ export interface FinalizeStats {
 
 export type ViewMode = 'summary' | 'write' | 'review';
 export type ActiveTab = 'edit' | 'guide' | 'evidence';
+
+// ============================================================
+// NEW: Enhanced Interactive Types
+// ============================================================
+
+export type FilterStatus = 'all' | 'Y' | 'P' | 'N' | 'NA' | 'unassessed';
+
+export interface StatCardConfig {
+  key: FilterStatus;
+  label: string;
+  count: number;
+  color: string;
+  bgColor: string;
+  borderColor: string;
+  icon: React.ReactNode;
+}
+
+export interface ChartDataPoint {
+  name: string;
+  value: number;
+  color: string;
+  domain?: string;
+  area?: string;
+}
+
+export interface RingChartProps {
+  complianceRate: number;
+  size?: number;
+  strokeWidth?: number;
+  showLabel?: boolean;
+}
+
+export interface DomainBarChartProps {
+  data: ChartDataPoint[];
+  height?: number;
+  showGrid?: boolean;
+}
+
+export interface AreaRadarChartProps {
+  data: ChartDataPoint[];
+  height?: number;
+}
+
+export interface AIGuideResponse {
+  text: string;
+  source: 'ai' | 'fallback';
+  w1hTemplate?: W1HTemplate;
+}
+
+export interface W1HTemplate {
+  who: string;
+  when: string;
+  where: string;
+  what: string;
+  why: string;
+  how: string;
+  evidenceFiles: string[];
+}
+
+export interface UtilityBarProps {
+  currentIndex: number;
+  totalItems: number;
+  hasChanges: boolean;
+  onPrev: () => void;
+  onNext: () => void;
+  onSave: () => void;
+  saving?: boolean;
+  disabled?: boolean;
+}
+
+export interface FilterState {
+  status: FilterStatus;
+  domain: string;
+  search: string;
+}
+
+export interface DetailTabConfig {
+  key: ActiveTab;
+  label: string;
+  icon: React.ReactNode;
+  description: string;
+}

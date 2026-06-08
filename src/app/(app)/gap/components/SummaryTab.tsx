@@ -2,9 +2,10 @@
 
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, BarChart, Bar, CartesianGrid, XAxis, YAxis, Legend, Tooltip, ResponsiveContainer } from 'recharts';
-import { Award, Target } from 'lucide-react';
+import { Award, Target, CheckCircle, AlertTriangle, XCircle, Slash } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { RingChart, CompliancePieChart } from './Charts';
 import type { ComplianceItem, GapSummary } from './types';
 
 interface SummaryTabProps {
@@ -129,24 +130,8 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
     <div className="space-y-6 animate-fade-in">
       {/* Compliance Score Card */}
       <Card className="flex flex-col md:flex-row items-center gap-6">
-        <div className="relative w-36 h-36 flex items-center justify-center shrink-0">
-          <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="40" fill="transparent" stroke="var(--bg-elevated)" strokeWidth="10" />
-            <circle
-              cx="50" cy="50" r="40" fill="transparent"
-              stroke={summary.complianceRate >= 80 ? '#10B981' : summary.complianceRate >= 60 ? '#F59E0B' : '#EF4444'}
-              strokeWidth="10"
-              strokeDasharray={`${2 * Math.PI * 40}`}
-              strokeDashoffset={`${2 * Math.PI * 40 * (1 - summary.complianceRate / 100)}`}
-              strokeLinecap="round"
-              className="transition-all duration-1000 ease-out"
-            />
-          </svg>
-          <div className="absolute text-center">
-            <span className="text-3xl font-extrabold text-[--text-primary]">{summary.complianceRate}</span>
-            <span className="text-lg text-[--text-secondary] font-bold">%</span>
-            <p className="text-[10px] text-[--accent-green] font-semibold uppercase">준수율 스코어</p>
-          </div>
+        <div className="shrink-0">
+          <RingChart complianceRate={summary.complianceRate} size={140} strokeWidth={14} />
         </div>
 
         <div className="space-y-2 flex-1">
@@ -157,12 +142,28 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
           <p className="text-xs text-[--text-secondary] leading-relaxed">
             미이행 상태의 통제 약점은 <strong className="text-[--accent-red]">{summary.nonCompliant}건</strong>이며,
             부분 이행 상태에서 이행 완료로 전이가 필요한 마일스톤은 <strong className="text-[--accent-yellow]">{summary.partial}건</strong>입니다.
+            {summary.notAssessed > 0 && (
+              <> 미평가 상태의 항목은 <strong className="text-[--accent-cyan]">{summary.notAssessed}건</strong>입니다.</>
+            )}
           </p>
           <div className="flex gap-2 flex-wrap">
-            <span className="text-[10px] bg-[--accent-green]/10 text-[--accent-green] font-semibold px-2 py-1 rounded border border-[--accent-green]/30">이행 완료: {summary.compliant}건</span>
-            <span className="text-[10px] bg-[--accent-yellow]/10 text-[--accent-yellow] font-semibold px-2 py-1 rounded border border-[--accent-yellow]/30">부분 이행: {summary.partial}건</span>
-            <span className="text-[10px] bg-[--accent-red]/10 text-[--accent-red] font-semibold px-2 py-1 rounded border border-[--accent-red]/30">미이행: {summary.nonCompliant}건</span>
-            <span className="text-[10px] bg-[--bg-elevated] text-[--text-secondary] font-semibold px-2 py-1 rounded border border-[--border-default]">해당없음: {summary.na}건</span>
+            <span className="inline-flex items-center gap-1 text-[10px] bg-[--accent-green]/10 text-[--accent-green] font-semibold px-2 py-1 rounded border border-[--accent-green]/30">
+              <CheckCircle className="w-3 h-3" /> 이행 완료: {summary.compliant}건
+            </span>
+            <span className="inline-flex items-center gap-1 text-[10px] bg-[--accent-yellow]/10 text-[--accent-yellow] font-semibold px-2 py-1 rounded border border-[--accent-yellow]/30">
+              <AlertTriangle className="w-3 h-3" /> 부분 이행: {summary.partial}건
+            </span>
+            <span className="inline-flex items-center gap-1 text-[10px] bg-[--accent-red]/10 text-[--accent-red] font-semibold px-2 py-1 rounded border border-[--accent-red]/30">
+              <XCircle className="w-3 h-3" /> 미이행: {summary.nonCompliant}건
+            </span>
+            <span className="inline-flex items-center gap-1 text-[10px] bg-slate-500/10 text-slate-400 font-semibold px-2 py-1 rounded border border-slate-500/30">
+              <Slash className="w-3 h-3" /> 해당없음: {summary.na}건
+            </span>
+            {summary.notAssessed > 0 && (
+              <span className="inline-flex items-center gap-1 text-[10px] bg-cyan-500/10 text-cyan-400 font-semibold px-2 py-1 rounded border border-cyan-500/30">
+                미평가: {summary.notAssessed}건
+              </span>
+            )}
           </div>
         </div>
       </Card>
@@ -170,27 +171,54 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
       {/* Charts */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card>
-          <h3 className="text-sm font-medium mb-4 text-[--text-secondary] uppercase tracking-wider">상태 분포</h3>
-          <ResponsiveContainer width="100%" height={250}>
-            <PieChart>
-              <Pie data={pieData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
-                {pieData.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
-              </Pie>
-              <Tooltip />
-              <Legend />
-            </PieChart>
-          </ResponsiveContainer>
+          <div className="flex items-center gap-2 mb-4">
+            <CheckCircle className="w-4 h-4 text-cyan-400" />
+            <h3 className="text-sm font-medium text-[--text-secondary] uppercase tracking-wider">상태 분포</h3>
+          </div>
+          <div className="flex items-center gap-6">
+            <div className="shrink-0">
+              <CompliancePieChart data={pieData} size={180} />
+            </div>
+            <div className="flex-1 space-y-2">
+              {pieData.map(d => (
+                <div key={d.name} className="flex items-center gap-2 text-xs">
+                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: d.color }} />
+                  <span className="text-slate-400 flex-1">{d.name}</span>
+                  <span className="text-white font-bold">{d.value}건</span>
+                  <span className="text-slate-500">
+                    ({summary.total > 0 ? Math.round((d.value / summary.total) * 100) : 0}%)
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
         </Card>
 
         <Card>
-          <h3 className="text-sm font-medium mb-4 text-[--text-secondary] uppercase tracking-wider">도메인별 준수율 달성도</h3>
+          <div className="flex items-center gap-2 mb-4">
+            <Award className="w-4 h-4 text-cyan-400" />
+            <h3 className="text-sm font-medium text-[--text-secondary] uppercase tracking-wider">도메인별 준수율 달성도</h3>
+          </div>
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={domainScores}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="domain" fontSize={10} />
-              <YAxis domain={[0, 100]} />
-              <Tooltip />
-              <Bar dataKey="score" fill="var(--accent-cyan)" radius={[4, 4, 0, 0]} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(31,41,55,0.5)" />
+              <XAxis dataKey="domain" fontSize={10} tick={{ fill: 'var(--text-secondary)' }} />
+              <YAxis domain={[0, 100]} tick={{ fill: 'var(--text-secondary)' }} fontSize={10} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: 'var(--bg-surface)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: '8px',
+                  color: 'var(--text-primary)',
+                }}
+              />
+              <Bar
+                dataKey="score"
+                fill="var(--accent-cyan)"
+                radius={[4, 4, 0, 0]}
+                maxBarSize={60}
+                label={{ position: 'top', fontSize: 10, fill: 'var(--accent-cyan)' }}
+              />
             </BarChart>
           </ResponsiveContainer>
         </Card>

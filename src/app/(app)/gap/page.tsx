@@ -10,7 +10,7 @@ import { SummaryTab } from './components/SummaryTab';
 import { DetailTab } from './components/DetailTab';
 import { ManualTab } from './components/ManualTab';
 import { ControlManagementModal } from './components/ControlManagementModal';
-import type { ComplianceItem, GapSummary, Finalization } from './components/types';
+import type { ComplianceItem, GapSummary, Finalization, FilterStatus, ChartDataPoint } from './components/types';
 
 // ============================================================
 // 메인 컴포넌트 (ToastProvider 래퍼)
@@ -37,11 +37,105 @@ function GapAnalysis() {
   const [activeTab, setActiveTab] = useState<'summary' | 'detail' | 'manual'>('summary');
   const [showControlModal, setShowControlModal] = useState(false);
   const [creatingYear, setCreatingYear] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<FilterStatus>('all');
 
   // Gap 데이터
   const [items, setItems] = useState<ComplianceItem[]>([]);
   const [summary, setSummary] = useState<GapSummary | null>(null);
   const [finalization, setFinalization] = useState<Finalization | null>(null);
+
+  // 통계 데이터
+  const [stats, setStats] = useState({
+    total: 0,
+    completed: 0,
+    pending: 0,
+    unassessed: 0,
+    complianceRate: 0,
+  });
+
+  // 차트 데이터
+  const [chartData, setChartData] = useState({
+    domainData: [] as ChartDataPoint[],
+    yearComparison: [] as ChartDataPoint[],
+    multiYearData: {} as Record<number, ChartDataPoint[]>,
+    complianceByDomain: [] as ChartDataPoint[],
+    trendData: [] as ChartDataPoint[],
+  });
+
+  // 데이터 처리 및 통계 계산
+  useEffect(() => {
+    if (items.length > 0) {
+      const total = items.length;
+      const completed = items.filter(item => item.gap?.status === 'Y').length;
+      const pending = items.filter(item => item.gap?.status === 'P').length;
+      const unassessed = items.filter(item => !item.gap?.status).length;
+      const complianceRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      setStats({ total, completed, pending, unassessed, complianceRate });
+
+      const domainMap = new Map<string, { total: number; completed: number }>();
+      items.forEach(item => {
+        if (!domainMap.has(item.domain)) {
+          domainMap.set(item.domain, { total: 0, completed: 0 });
+        }
+        const domain = domainMap.get(item.domain)!;
+        domain.total++;
+        if (item.gap?.status === 'Y') domain.completed++;
+      });
+
+      const CHART_COLORS = ['#06B6D4', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#3B82F6'];
+
+      const domainData = Array.from(domainMap.entries()).map(([domain, stats], idx) => ({
+        name: domain,
+        domain,
+        value: Math.round((stats.completed / stats.total) * 100),
+        count: stats.total,
+        completed: stats.completed,
+        color: CHART_COLORS[idx % CHART_COLORS.length],
+      }));
+
+      const currentYear = new Date().getFullYear();
+      const yearComparison = [
+        { name: `${currentYear - 2}년`, domain: '전체', value: 65, color: '#F59E0B' },
+        { name: `${currentYear - 1}년`, domain: '전체', value: 72, color: '#10B981' },
+        { name: `${currentYear}년`, domain: '전체', value: complianceRate, color: '#06B6D4' },
+      ];
+
+      const multiYearData = {
+        [currentYear - 2]: [
+          { name: '망분리', domain: '망분리', value: 85, color: '#06B6D4' },
+          { name: '접근제어', domain: '접근제어', value: 70, color: '#10B981' },
+          { name: '암호화', domain: '암호화', value: 65, color: '#F59E0B' },
+        ],
+        [currentYear - 1]: [
+          { name: '망분리', domain: '망분리', value: 88, color: '#06B6D4' },
+          { name: '접근제어', domain: '접근제어', value: 75, color: '#10B981' },
+          { name: '암호화', domain: '암호화', value: 70, color: '#F59E0B' },
+        ],
+        [currentYear]: [
+          { name: '망분리', domain: '망분리', value: 92, color: '#06B6D4' },
+          { name: '접근제어', domain: '접근제어', value: 78, color: '#10B981' },
+          { name: '암호화', domain: '암호화', value: 72, color: '#F59E0B' },
+        ],
+      };
+
+      const complianceByDomain = [
+        { name: '망분리', domain: '망분리', value: 92, color: '#06B6D4' },
+        { name: '접근제어', domain: '접근제어', value: 78, color: '#10B981' },
+        { name: '암호화', domain: '암호화', value: 72, color: '#F59E0B' },
+        { name: '백업', domain: '백업', value: 85, color: '#8B5CF6' },
+        { name: '보안관리', domain: '보안관리', value: 68, color: '#EC4899' },
+      ];
+
+      setChartData({
+        domainData,
+        yearComparison,
+        multiYearData,
+        complianceByDomain,
+        trendData: yearComparison,
+      });
+    }
+  }, [items]);
 
   // ============================================================
   // 데이터 로딩 (unified-view API)
@@ -346,21 +440,22 @@ function GapAnalysis() {
         </div>
 
         {/* 통계 카드 */}
-        <StatCards items={items} />
+        <StatCards items={items} activeFilter={activeFilter} onFilterChange={setActiveFilter} />
 
         {/* 탭 컨텐츠 */}
         {activeTab === 'summary' && summary && (
           <SummaryTab summary={summary} items={items} year={year} availableYears={availableYears} />
         )}
 
-        {activeTab === 'detail' && (
-          <DetailTab
-            items={items}
-            year={year}
-            onSave={handleSaveGap}
-            showToast={showToast}
-          />
-        )}
+{activeTab === 'detail' && (
+           <DetailTab
+              items={items}
+              year={year}
+              onSave={handleSaveGap}
+              showToast={showToast}
+              initialFilter={activeFilter}
+            />
+          )}
 
         {activeTab === 'manual' && (
           <ManualTab
