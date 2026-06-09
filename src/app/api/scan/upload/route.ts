@@ -105,6 +105,28 @@ export async function POST(req: Request) {
       },
     });
 
+    // Create Vulnerability records from findings for remediation tracking
+    if (analysis.findings && analysis.findings.length > 0) {
+      const vulnerabilityData = analysis.findings.map((finding: any, index: number) => ({
+        scanUploadId: scanUpload.id,
+        cveId: finding.cveId || null,
+        title: finding.title || `취약점 ${index + 1}`,
+        description: finding.description || null,
+        impact: finding.impact || null,
+        recommendation: finding.recommendation || null,
+        severity: finding.severity || 'medium',
+        effort: finding.effort || null,
+        estimatedTime: finding.estimatedTime || null,
+        assetName: asset?.name || null,
+        remediationStatus: 'PENDING',
+      }));
+      
+      await prisma.vulnerability.createMany({
+        data: vulnerabilityData,
+        skipDuplicates: true,
+      });
+    }
+
     try {
       const { codes: kisaControlCodes, rows: kisaFindingRows } =
         extractKisaFindingRowsFromJson(fileContent);

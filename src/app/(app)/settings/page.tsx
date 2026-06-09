@@ -39,7 +39,7 @@ export default function SettingsPage() {
   const [subscriptions, setSubscriptions] = useState<SubscriptionData[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [activeSection, setActiveSection] = useState<'profile' | 'password' | 'subscription'>('profile');
+  const [activeSection, setActiveSection] = useState<'profile' | 'password' | 'subscription' | 'delete-account'>('profile');
 
   const [name, setName] = useState('');
   const [company, setCompany] = useState('');
@@ -51,6 +51,13 @@ export default function SettingsPage() {
   const [passwordError, setPasswordError] = useState('');
   const [passwordSuccess, setPasswordSuccess] = useState('');
 
+  // Account deletion state
+  const [deletePassword, setDeletePassword] = useState('');
+  const [confirmDeletion, setConfirmDeletion] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [deleteSuccess, setDeleteSuccess] = useState('');
+  const [deleting, setDeleting] = useState(false);
+
   useEffect(() => {
     loadData();
   }, []);
@@ -59,7 +66,7 @@ export default function SettingsPage() {
     setLoading(true);
     try {
       const [userRes, subRes] = await Promise.all([
-        fetch('/api/auth/me'),
+        fetch('/api/users/me'),
         fetch('/api/payments/subscriptions'),
       ]);
       if (userRes.ok) {
@@ -73,14 +80,14 @@ export default function SettingsPage() {
         const data = await subRes.json();
         setSubscriptions(data.subscriptions || []);
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
     setLoading(false);
   };
 
   const handleUpdateProfile = async () => {
     setSaving(true);
     try {
-      const res = await fetch('/api/auth/me', {
+      const res = await fetch('/api/users/me', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, company, phone }),
@@ -132,6 +139,39 @@ export default function SettingsPage() {
     setSaving(false);
   };
 
+  const handleDeleteAccount = async () => {
+    if (!confirmDeletion) {
+      setDeleteError('계정 삭제 확인을 체크해주세요.');
+      return;
+    }
+    if (!deletePassword) {
+      setDeleteError('비밀번호를 입력해주세요.');
+      return;
+    }
+    setDeleting(true);
+    setDeleteError('');
+    setDeleteSuccess('');
+    try {
+      const res = await fetch('/api/auth/delete-account', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: deletePassword, confirmDeletion: true }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setDeleteSuccess(data.message);
+        setTimeout(() => {
+          window.location.href = '/auth/login';
+        }, 2000);
+      } else {
+        setDeleteError(data.message || '계정 삭제에 실패했습니다.');
+      }
+    } catch {
+      setDeleteError('오류가 발생했습니다.');
+    }
+    setDeleting(false);
+  };
+
   if (loading) {
     return <div className="flex items-center justify-center h-64"><p className="text-slate-400">로딩 중...</p></div>;
   }
@@ -149,6 +189,7 @@ export default function SettingsPage() {
           { id: 'profile' as const, label: '개인정보' },
           { id: 'password' as const, label: '비밀번호 변경' },
           { id: 'subscription' as const, label: '구독 관리' },
+          { id: 'delete-account' as const, label: '계정 탈퇴' },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -156,7 +197,9 @@ export default function SettingsPage() {
             className={`px-4 py-2 rounded-lg text-sm font-bold transition ${
               activeSection === tab.id
                 ? 'bg-cyan-500 text-white'
-                : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                : activeSection === 'delete-account'
+                  ? 'bg-red-500 text-white'
+                  : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
             }`}
           >
             {tab.label}
@@ -424,9 +467,81 @@ export default function SettingsPage() {
                  </div>
                </div>
              )}
-           </div>
-         </Card>
-       )}
+            </div>
+          </Card>
+        )}
+
+        {/* 계정 탈퇴 */}
+        {activeSection === 'delete-account' && (
+          <Card className="space-y-4 border-red-500/30">
+            <div className="p-4 bg-red-500/10 border-b border-red-500/20 rounded-t-lg">
+              <h3 className="text-sm font-bold text-red-400 flex items-center gap-2">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+                계정 탈퇴
+              </h3>
+              <p className="text-xs text-slate-400 mt-1">
+                계정을 탈퇴하면 모든 개인정보와 진단 데이터가 영구적으로 삭제됩니다.
+                <strong className="text-red-400"> 결제 내역은 전자상거래법 등 관련 법령에 따라 별도 보관됩니다.</strong>
+              </p>
+            </div>
+
+            <div className="p-4 space-y-4">
+              {deleteSuccess && (
+                <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-2 text-sm text-emerald-400">
+                  {deleteSuccess}
+                </div>
+              )}
+
+              {deleteError && (
+                <div className="bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-2 text-sm text-red-400">
+                  {deleteError}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-400 mb-1">비밀번호 확인</label>
+                <input
+                  type="password"
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  className="w-full h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none"
+                  placeholder="현재 비밀번호를 입력하세요"
+                  disabled={deleting}
+                />
+              </div>
+
+              <label className="flex items-start gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={confirmDeletion}
+                  onChange={(e) => setConfirmDeletion(e.target.checked)}
+                  className="mt-1 accent-red-500 w-4 h-4 rounded border-slate-600 bg-slate-800"
+                  disabled={deleting}
+                />
+                <span className="text-sm text-slate-300">
+                  계정 탈퇴에 동의하며, 모든 데이터가 영구 삭제됨을 이해했습니다.
+                </span>
+              </label>
+
+              <div className="pt-2">
+                <Button 
+                  variant="danger" 
+                  onClick={handleDeleteAccount} 
+                  isLoading={deleting}
+                  className="w-full bg-red-600 hover:bg-red-700"
+                >
+                  계정 영구 삭제
+                </Button>
+              </div>
+
+              <p className="text-[10px] text-slate-500 text-center">
+                탈퇴 후 복구는 불가능합니다. 신중하게 결정해주세요.
+              </p>
+            </div>
+          </Card>
+        )}
     </div>
   );
 }

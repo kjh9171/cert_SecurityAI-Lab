@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { FileText, Sparkles, Paperclip, AlertCircle, SaveAll, Search } from 'lucide-react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { FileText, Sparkles, Paperclip, AlertCircle, SaveAll, Search, Upload, X, Download, FileCheck } from 'lucide-react';
 import { AIGuide } from './AIGuide';
 import { UtilityBar } from './UtilityBar';
 import type { ComplianceItem, ActiveTab, FilterStatus } from './types';
@@ -56,6 +56,11 @@ export function DetailTab({
   const [selectedItem, setSelectedItem] = useState<ComplianceItem | null>(null);
   const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
   const effectiveSelectedId = selectedId ?? internalSelectedId;
+
+  // Evidence file upload state
+  const [evidenceFiles, setEvidenceFiles] = useState<File[]>([]);
+  const [uploadingFiles, setUploadingFiles] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setStatusFilterLocal(initialFilter || 'all');
@@ -218,6 +223,69 @@ export function DetailTab({
     }));
     setHasChanges(true);
     setActiveTab('edit');
+  };
+
+  // Evidence file upload handlers
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    setEvidenceFiles(prev => [...prev, ...files]);
+    // Update the evidence field with file names
+    const fileNames = [...evidenceFiles, ...files].map(f => f.name).join('; ');
+    handleFormChange('evidence', fileNames);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length > 0) {
+      setEvidenceFiles(prev => [...prev, ...files]);
+      const fileNames = [...evidenceFiles, ...files].map(f => f.name).join('; ');
+      handleFormChange('evidence', fileNames);
+    }
+  };
+
+  const removeFile = (index: number) => {
+    setEvidenceFiles(prev => prev.filter((_, i) => i !== index));
+    const newNames = evidenceFiles.filter((_, i) => i !== index).map(f => f.name).join('; ');
+    handleFormChange('evidence', newNames);
+  };
+
+  const uploadEvidenceFiles = async () => {
+    if (evidenceFiles.length === 0 || !selectedItem) return;
+    
+    setUploadingFiles(true);
+    try {
+      const formData = new FormData();
+      evidenceFiles.forEach(file => {
+        formData.append('files', file);
+      });
+      formData.append('complianceItemId', selectedItem.id);
+      formData.append('year', String(year));
+
+      const res = await fetch('/api/upload/evidence', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (res.ok) {
+        showToast('증적 파일이 업로드되었습니다.', 'success');
+        setEvidenceFiles([]);
+      } else {
+        const data = await res.json();
+        showToast(data.message || '업로드에 실패했습니다.', 'danger');
+      }
+    } catch {
+      showToast('서버 오류가 발생했습니다.', 'danger');
+    } finally {
+      setUploadingFiles(false);
+    }
   };
 
   const getStatusStyle = (status: string | null) => {
@@ -472,38 +540,111 @@ export function DetailTab({
                     <div className="p-4 space-y-4">
                       <div className="flex items-center gap-2">
                         <Paperclip className="w-4 h-4 text-cyan-400" />
-                        <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">증적 파일명 매핑 및 검증</span>
+                        <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">증적 파일 업로드 및 매핑</span>
                       </div>
-                      <p className="text-xs text-[--text-muted]">업로드 및 보관 예정인 실제 정량 문서들의 파일명을 세미콜론(;)으로 구분하여 명세하십시오.</p>
+                      <p className="text-xs text-[--text-muted]">증적 파일을 업로드하거나 파일명을 직접 입력하세요. 업로드된 파일은 서버에 저장되고 파일명이 자동으로 매핑됩니다.</p>
 
-                      <input
-                        type="text"
-                        value={editForm.evidence}
-                        onChange={(e) => handleFormChange('evidence', e.target.value)}
-                        readOnly={isFinalized}
-                        placeholder={isFinalized ? '최종 승인된 상태에서는 수정할 수 없습니다.' : '예: 2026_정보보호_방침.pdf; 연간_예산확정서_서명본.xlsx'}
-                        className={'w-full bg-[--bg-elevated] border border-[--border-default] rounded-lg px-4 py-2 text-sm text-[--text-primary] outline-none ' + (isFinalized ? 'opacity-60 cursor-not-allowed' : 'focus:border-[--accent-cyan]')}
-                      />
-
-                      <div className="border border-dashed border-[--border-default] rounded-xl p-6 text-center">
-                        <Paperclip className="w-8 h-8 text-[--text-muted] mx-auto mb-2" />
-                        <p className="text-xs text-[--text-secondary]">이곳을 클릭하거나 파일을 끌어다 놓아 증적 서류를 임시 연결할 수 있습니다.</p>
-                        <p className="text-[10px] text-[--text-muted] mt-1">PDF, DOCX, XLSX, PNG 형태 지원 (최대 50MB)</p>
+                      {/* File Upload Zone */}
+                      <div
+                        className={`border-2 border-dashed rounded-xl p-6 text-center transition-colors ${
+                          isFinalized 
+                            ? 'border-slate-700/50 bg-slate-800/30' 
+                            : 'border-cyan-500/30 hover:border-cyan-500/60 bg-cyan-500/5'
+                        }`}
+                        onDragOver={handleDragOver}
+                        onDrop={handleDrop}
+                        onClick={() => !isFinalized && fileInputRef.current?.click()}
+                      >
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          multiple
+                          accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.txt"
+                          onChange={handleFileSelect}
+                          className="hidden"
+                          disabled={isFinalized}
+                        />
+                        <Paperclip className={`w-10 h-10 mx-auto mb-3 ${isFinalized ? 'text-slate-600' : 'text-cyan-400'}`} />
+                        <p className="text-xs text-[--text-secondary] mb-1">
+                          {isFinalized 
+                            ? '최종 승인된 상태에서는 업로드할 수 없습니다.' 
+                            : '클릭하거나 파일을 끌어다 놓아 업로드'}
+                        </p>
+                        <p className="text-[10px] text-[--text-muted]">PDF, DOCX, XLSX, PNG, JPG, TXT 지원 (최대 50MB/파일)</p>
                       </div>
 
-                      {editForm.evidence && (
+                      {/* Selected Files List */}
+                      {(evidenceFiles.length > 0 || editForm.evidence) && (
                         <div className="space-y-2">
-                          <div className="text-xs font-bold text-[--text-muted]">등록된 매핑 문서:</div>
-                          <div className="flex flex-wrap gap-2">
-                            {editForm.evidence.split(';').filter(Boolean).map((file, i) => (
-                              <div key={i} className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 rounded-md border border-[--border-default] text-xs text-[--text-secondary]">
-                                <FileText className="w-3.5 h-3.5 text-emerald-400" />
-                                <span>{file.trim()}</span>
+                          {evidenceFiles.length > 0 && (
+                            <div className="space-y-2">
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-bold text-[--text-muted]">업로드 대기 중 ({evidenceFiles.length}개):</span>
+                                {!isFinalized && !uploadingFiles && (
+                                  <button
+                                    onClick={uploadEvidenceFiles}
+                                    className="px-3 py-1.5 bg-cyan-600 hover:bg-cyan-500 text-white text-[10px] font-bold rounded-lg transition-colors flex items-center gap-1"
+                                  >
+                                    <Upload className="w-3 h-3" />
+                                    모두 업로드
+                                  </button>
+                                )}
                               </div>
-                            ))}
-                          </div>
+                              {evidenceFiles.map((file, index) => (
+                                <div key={index} className="flex items-center justify-between p-2 bg-slate-800 rounded-lg border border-slate-700">
+                                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                                    <FileText className="w-4 h-4 text-cyan-400 shrink-0" />
+                                    <div className="min-w-0">
+                                      <p className="text-xs font-medium text-white truncate">{file.name}</p>
+                                      <p className="text-[10px] text-slate-500">{(file.size / 1024).toFixed(1)} KB</p>
+                                    </div>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    {uploadingFiles && (
+                                      <div className="w-4 h-4 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" />
+                                    )}
+                                    {!isFinalized && (
+                                      <button
+                                        onClick={() => removeFile(index)}
+                                        className="text-red-400 hover:text-red-300 text-[10px] p-1"
+                                      >
+                                        <X className="w-3 h-3" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {editForm.evidence && (
+                            <div className="space-y-2">
+                              <div className="text-xs font-bold text-[--text-muted]">기존 매핑된 파일명:</div>
+                              <div className="flex flex-wrap gap-2">
+                                {editForm.evidence.split(';').filter(Boolean).map((file, i) => (
+                                  <div key={i} className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 rounded-md border border-[--border-default] text-xs text-[--text-secondary]">
+                                    <FileCheck className="w-3.5 h-3.5 text-emerald-400" />
+                                    <span>{file.trim()}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
                         </div>
                       )}
+
+                      {/* Manual evidence field (for file names only) */}
+                      <div className="border-t border-[--border-default] pt-4">
+                        <label className="block text-[10px] font-bold text-[--text-muted] mb-1">파일명 직접 입력 (세미콜론으로 구분)</label>
+                        <textarea
+                          value={editForm.evidence}
+                          onChange={(e) => handleFormChange('evidence', e.target.value)}
+                          readOnly={isFinalized}
+                          rows={2}
+                          placeholder={isFinalized ? '최종 승인된 상태에서는 수정할 수 없습니다.' : '예: 2026_정보보호_방침.pdf; 연간_예산확정서_서명본.xlsx'}
+                          className={'w-full bg-[--bg-elevated] border border-[--border-default] rounded-lg px-4 py-2 text-sm text-[--text-primary] outline-none ' + (isFinalized ? 'opacity-60 cursor-not-allowed' : 'focus:border-[--accent-cyan]')}
+                        />
+                      </div>
                     </div>
                   )}
                 </div>

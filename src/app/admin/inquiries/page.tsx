@@ -69,12 +69,12 @@ export default function AdminInquiriesPage() {
       const res = await fetch('/api/admin', { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'updateInquiry', id: inquiryId, answer: inquiryAnswer, status: 'ANSWERED' }) });
       if (res.ok) { setEditingInquiry(null); setInquiryAnswer(''); loadInquiries(); }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const handleDeleteInquiry = async (inquiryId: string) => {
     if (!confirm('정말 이 문의사항을 삭제하시겠습니까?')) return;
-    try { const res = await fetch(`/api/admin?inquiryId=${inquiryId}`, { method: 'DELETE' }); if (res.ok) loadInquiries(); } catch {}
+    try { const res = await fetch(`/api/admin?inquiryId=${inquiryId}`, { method: 'DELETE' }); if (res.ok) loadInquiries(); } catch (error) { console.error("[SilentError]", error); }
   };
 
   if (loading) return <div className="flex items-center justify-center h-64"><p className="text-slate-400">로딩 중...</p></div>;

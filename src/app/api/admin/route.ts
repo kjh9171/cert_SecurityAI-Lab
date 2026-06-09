@@ -6,6 +6,7 @@ import { sendPaymentAlert } from '@/lib/telegram';
 import { logActivity } from '@/lib/activity';
 import { createNotification } from '@/lib/notifications';
 import { adminRouteGuard } from '@/lib/permissions';
+import bcrypt from 'bcryptjs';
 
 export async function GET(req: Request) {
   const guard = await adminRouteGuard('GET');
@@ -559,8 +560,7 @@ export async function PATCH(req: Request) {
        return NextResponse.json({ message: '새 비밀번호는 8자 이상이어야 합니다.' }, { status: 400 });
      }
      
-     const bcrypt = require('bcryptjs');
-     const hashedPassword = await bcrypt.hash(newPassword, 10);
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
      
      const user = await prisma.user.update({
        where: { id: userId },
@@ -790,7 +790,7 @@ export async function PATCH(req: Request) {
     // Update user's plan
     await prisma.user.update({
       where: { id: subscription.userId },
-      data: { plan: subscription.plan as any },
+      data: { plan: subscription.plan as 'FREE' | 'PRO' | 'ENTERPRISE' },
     });
     await createNotification({
       userId: subscription.userId,

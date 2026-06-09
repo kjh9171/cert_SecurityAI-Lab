@@ -69,7 +69,7 @@ export default function AdminAssetsPage() {
     try {
       const res = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'createAsset', ...assetForm }) });
       if (res.ok) { setShowAssetForm(false); setAssetForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '' }); loadAssets(); }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const handleUpdateAsset = async () => {
@@ -77,12 +77,12 @@ export default function AdminAssetsPage() {
     try {
       const res = await fetch('/api/admin', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'updateAsset', id: editingAsset, ...editAssetForm }) });
       if (res.ok) { setEditingAsset(null); loadAssets(); }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const handleDeleteAsset = async (assetId: string) => {
     if (!confirm('정말 이 자산을 삭제하시겠습니까?')) return;
-    try { const res = await fetch(`/api/admin?assetId=${assetId}`, { method: 'DELETE' }); if (res.ok) loadAssets(); } catch {}
+    try { const res = await fetch(`/api/admin?assetId=${assetId}`, { method: 'DELETE' }); if (res.ok) loadAssets(); } catch (error) { console.error("[SilentError]", error); }
   };
 
   if (loading) return <div className="flex items-center justify-center h-64"><p className="text-slate-400">로딩 중...</p></div>;

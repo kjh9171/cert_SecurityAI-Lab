@@ -11,6 +11,7 @@ declare module "next-auth" {
       canInitiateIsmsReview: boolean;
       mustChangePassword: boolean;
       isSecurityOfficer: boolean;
+      emailVerified: Date | null | undefined;
     } & DefaultSession["user"];
   }
 
@@ -21,6 +22,7 @@ declare module "next-auth" {
     canInitiateIsmsReview: boolean;
     mustChangePassword: boolean;
     isSecurityOfficer: boolean;
+    emailVerified: Date | null;
   }
 }
 
@@ -33,5 +35,6 @@ declare module "next-auth/jwt" {
     canInitiateIsmsReview: boolean;
     mustChangePassword: boolean;
     isSecurityOfficer: boolean;
+    emailVerified: Date | null | undefined;
   }
 }

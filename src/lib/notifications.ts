@@ -153,10 +153,6 @@ export async function notifySpecSubmittedToAdmin(userId: string, userName: strin
   }
 }
 
-// ============================================================
-// 관리자에게 플랜 업그레이드 요청 알림 전송
-// 사용자가 결제 버튼 클릭 시 모든 관리자에게 알림
-// ============================================================
 export async function notifyAdminUpgradeRequest(
   userName: string,
   userEmail: string,
@@ -178,9 +174,6 @@ export async function notifyAdminUpgradeRequest(
   }
 }
 
-// ============================================================
-// 관리자에게 결제 완료 알림 전송 (웹훅 수신 시점)
-// ============================================================
 export async function notifyAdminPaymentComplete(
   userId: string,
   userName: string,
@@ -204,10 +197,6 @@ export async function notifyAdminPaymentComplete(
     });
   }
 }
-
-// ============================================================
-// 사용자별 플랜 기반 알림 생성 함수
-// ============================================================
 
 export async function createPlanSpecificNotification(params: {
   userId: string;
@@ -269,10 +258,6 @@ export async function notifySecurityAlert(userId: string, alertType: string, des
     priority: 'high',
   });
 }
-
-// ============================================================
-// 사용자의 플랜 및 역할에 따른 필터링된 알림 생성
-// ============================================================
 
 export async function createConditionalNotifications(params: {
   userIds: string[];

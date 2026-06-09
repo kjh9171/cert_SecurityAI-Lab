@@ -367,8 +367,13 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
     link.click();
     document.body.removeChild(link);
 
+    // Show checksum notification
+    if (meta.checksumSha256) {
+      alert(`다운로드 완료!\n파일: ${meta.fileName}\nSHA256 체크섬: ${meta.checksumSha256}\n\n이 체크섬을 업로드 시 검증에 사용할 수 있습니다.`);
+    }
+
     setShowDlOptions(false);
-};
+  };
 
 const handleScanReport = async (scan: ScanResult) => {
   try {

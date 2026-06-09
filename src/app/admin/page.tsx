@@ -87,7 +87,7 @@ export default function AdminPage() {
   const [overviewData, setOverviewData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'logs' | 'anomalies' | 'health'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'logs' | 'anomalies' | 'health' | 'features'>('dashboard');
   const [scanStats, setScanStats] = useState<{ avgScore: number; critical: number; high: number; medium: number; low: number } | null>(null);
 
   // Logs state (via custom hook)
@@ -105,12 +105,27 @@ export default function AdminPage() {
   const [healthData, setHealthData] = useState<any>(null);
   const [healthLoading, setHealthLoading] = useState(false);
 
+  // Features tab state
+  const [featuresLoading, setFeaturesLoading] = useState(false);
+  const [featureFlags, setFeatureFlags] = useState<any[]>([]);
+  const [aiUsageData, setAiUsageData] = useState<any>(null);
+  const [aiUsageLoading, setAiUsageLoading] = useState(false);
+  const [ffSearch, setFfSearch] = useState('');
+  const [ffNewKey, setFfNewKey] = useState('');
+  const [ffNewName, setFfNewName] = useState('');
+  const [ffNewPlans, setFfNewPlans] = useState<string[]>(['FREE', 'PRO', 'ENTERPRISE']);
+
   useEffect(() => { loadData(); }, []);
 
   useEffect(() => {
     if (activeTab === 'logs') { setError(null); loadLogs(); }
     if (activeTab === 'anomalies') { setError(null); loadAnomalies(); }
     if (activeTab === 'health') { setError(null); loadHealth(); }
+    if (activeTab === 'features') { 
+      setError(null); 
+      loadFeatures(); 
+      loadAiUsage(); 
+    }
   }, [activeTab]);
 
   const loadData = async () => {
@@ -188,6 +203,80 @@ export default function AdminPage() {
     setHealthLoading(false);
   };
 
+  const loadFeatures = async () => {
+    setFeaturesLoading(true);
+    try {
+      const res = await fetch('/api/admin/feature-flags');
+      if (res.ok) {
+        const data = await res.json();
+        setFeatureFlags(data.flags || []);
+      }
+    } catch (err) {
+      console.error('Load features failed:', err);
+    }
+    setFeaturesLoading(false);
+  };
+
+  const loadAiUsage = async () => {
+    setAiUsageLoading(true);
+    try {
+      const res = await fetch('/api/admin/ai-usage');
+      if (res.ok) {
+        const data = await res.json();
+        setAiUsageData(data);
+      }
+    } catch (err) {
+      console.error('Load AI usage failed:', err);
+    }
+    setAiUsageLoading(false);
+  };
+
+  // Feature Flag CRUD
+  const createFeatureFlag = async () => {
+    if (!ffNewKey || !ffNewName) return;
+    try {
+      const res = await fetch('/api/admin/feature-flags', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: ffNewKey, name: ffNewName, plans: ffNewPlans }),
+      });
+      if (res.ok) {
+        setFfNewKey('');
+        setFfNewName('');
+        loadFeatures();
+      }
+    } catch (err) {
+      console.error('Create feature flag failed:', err);
+    }
+  };
+
+  const updateFeatureFlag = async (id: string, data: Partial<{ enabled: boolean; plans: string[]; name: string; description: string }>) => {
+    try {
+      const res = await fetch('/api/admin/feature-flags', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, ...data }),
+      });
+      if (res.ok) {
+        loadFeatures();
+      }
+    } catch (err) {
+      console.error('Update feature flag failed:', err);
+    }
+  };
+
+  const deleteFeatureFlag = async (id: string) => {
+    if (!confirm('이 기능 플래그를 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/admin/feature-flags?id=${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        loadFeatures();
+      }
+    } catch (err) {
+      console.error('Delete feature flag failed:', err);
+    }
+  };
+
   if (loading && !error) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -229,11 +318,12 @@ export default function AdminPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-cyan-400">관리자 대시보드</h1>
-        <div className="flex gap-2 border-b border-slate-700 pb-2">
+        <div className="flex gap-2 border-b border-slate-700 pb-2 flex-wrap">
           <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'dashboard' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>대시보드</button>
           <button onClick={() => setActiveTab('logs')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'logs' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>로그 모니터링</button>
           <button onClick={() => setActiveTab('anomalies')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'anomalies' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>이상행위 탐지</button>
           <button onClick={() => setActiveTab('health')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'health' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>시스템 상태</button>
+          <button onClick={() => setActiveTab('features')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'features' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>기능 플래그 & AI 사용량</button>
         </div>
       </div>
 
@@ -526,6 +616,199 @@ export default function AdminPage() {
               )}
             </>
           )}
+        </>
+      )}
+      {activeTab === 'features' && (
+        <>
+          {/* 기능 플래그 관리 */}
+          <Card>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-bold text-cyan-400">기능 플래그 관리</h3>
+            </div>
+            {featuresLoading ? (
+              <div className="text-center py-8 text-slate-400">로딩 중...</div>
+            ) : (
+              <>
+                {/* 새 플래그 추가 */}
+                <div className="flex flex-wrap items-center gap-2 mb-4 p-3 bg-slate-800/50 rounded-lg">
+                  <input
+                    type="text"
+                    placeholder="키 (예: new_feature)"
+                    value={ffNewKey}
+                    onChange={e => setFfNewKey(e.target.value)}
+                    className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white w-40"
+                  />
+                  <input
+                    type="text"
+                    placeholder="이름"
+                    value={ffNewName}
+                    onChange={e => setFfNewName(e.target.value)}
+                    className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white w-40"
+                  />
+                  <select
+                    multiple
+                    value={ffNewPlans}
+                    onChange={e => setFfNewPlans(Array.from(e.target.selectedOptions, o => o.value))}
+                    className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white w-32"
+                  >
+                    <option value="FREE">FREE</option>
+                    <option value="PRO">PRO</option>
+                    <option value="ENTERPRISE">ENTERPRISE</option>
+                  </select>
+                  <button
+                    onClick={createFeatureFlag}
+                    className="px-3 py-1 bg-cyan-500 text-white text-xs font-bold rounded hover:bg-cyan-600 transition"
+                  >추가</button>
+                </div>
+                {/* 플래그 목록 테이블 */}
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="text-slate-400 border-b border-slate-700">
+                      <th className="text-left py-2 px-2">키</th>
+                      <th className="text-left py-2 px-2">이름</th>
+                      <th className="text-left py-2 px-2">설명</th>
+                      <th className="text-center py-2 px-2">활성</th>
+                      <th className="text-center py-2 px-2">플랜</th>
+                      <th className="text-center py-2 px-2">관리</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {featureFlags.map(flag => (
+                      <tr key={flag.id} className="border-b border-slate-800 hover:bg-slate-800/50">
+                        <td className="py-2 px-2 text-white font-mono">{flag.key}</td>
+                        <td className="py-2 px-2 text-white">{flag.name}</td>
+                        <td className="py-2 px-2 text-slate-400 max-w-[200px] truncate">{flag.description || '-'}</td>
+                        <td className="py-2 px-2 text-center">
+                          <button
+                            onClick={() => updateFeatureFlag(flag.id, { enabled: !flag.enabled })}
+                            className={`text-xs px-2 py-0.5 rounded font-bold ${flag.enabled ? 'bg-green-600 text-white' : 'bg-slate-600 text-slate-300'}`}
+                          >
+                            {flag.enabled ? 'ON' : 'OFF'}
+                          </button>
+                        </td>
+                        <td className="py-2 px-2 text-center text-slate-400">{Array.isArray(flag.plans) ? flag.plans.join(', ') : flag.plans}</td>
+                        <td className="py-2 px-2 text-center">
+                          <button
+                            onClick={() => deleteFeatureFlag(flag.id)}
+                            className="text-red-400 hover:text-red-300 text-xs"
+                          >삭제</button>
+                        </td>
+                      </tr>
+                    ))}
+                    {featureFlags.length === 0 && (
+                      <tr><td colSpan={6} className="text-center py-8 text-slate-500">등록된 기능 플래그가 없습니다.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </>
+            )}
+          </Card>
+
+          {/* AI 사용량 모니터링 */}
+          <Card>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-bold text-cyan-400">AI 사용량 모니터링</h3>
+            </div>
+            {aiUsageLoading ? (
+              <div className="text-center py-8 text-slate-400">로딩 중...</div>
+            ) : aiUsageData ? (
+              <>
+                {/* 요약 통계 */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                  <div className="bg-slate-800/50 rounded-lg p-3 text-center">
+                    <p className="text-2xl font-bold text-cyan-400">{aiUsageData.summary.today.requests}</p>
+                    <p className="text-[10px] text-slate-400">오늘 요청</p>
+                  </div>
+                  <div className="bg-slate-800/50 rounded-lg p-3 text-center">
+                    <p className="text-2xl font-bold text-cyan-400">{aiUsageData.summary.thisMonth.requests}</p>
+                    <p className="text-[10px] text-slate-400">이번 달 요청</p>
+                  </div>
+                  <div className="bg-slate-800/50 rounded-lg p-3 text-center">
+                    <p className="text-lg font-bold text-cyan-400">${Number(aiUsageData.summary.today.costUsd).toFixed(4)}</p>
+                    <p className="text-[10px] text-slate-400">오늘 비용</p>
+                  </div>
+                  <div className="bg-slate-800/50 rounded-lg p-3 text-center">
+                    <p className="text-lg font-bold text-cyan-400">${Number(aiUsageData.summary.thisMonth.costUsd).toFixed(4)}</p>
+                    <p className="text-[10px] text-slate-400">이번 달 비용</p>
+                  </div>
+                </div>
+                {/* 모델별 통계 */}
+                {aiUsageData.summary.byModel.length > 0 && (
+                  <div className="mb-4">
+                    <h4 className="text-xs font-bold text-slate-400 uppercase mb-2">모델별 사용량</h4>
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="text-slate-400 border-b border-slate-700">
+                          <th className="text-left py-2">모델</th>
+                          <th className="text-right py-2">요청</th>
+                          <th className="text-right py-2">Input Tokens</th>
+                          <th className="text-right py-2">Output Tokens</th>
+                          <th className="text-right py-2">비용 (USD)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {aiUsageData.summary.byModel.map((m: any, i: number) => (
+                          <tr key={i} className="border-b border-slate-800">
+                            <td className="py-1.5 text-white font-mono">{m.model}</td>
+                            <td className="py-1.5 text-right text-slate-300">{m.requests}</td>
+                            <td className="py-1.5 text-right text-slate-300">{m.inputTokens.toLocaleString()}</td>
+                            <td className="py-1.5 text-right text-slate-300">{m.outputTokens.toLocaleString()}</td>
+                            <td className="py-1.5 text-right text-slate-300">${Number(m.costUsd).toFixed(4)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {/* 최근 로그 */}
+                <div>
+                  <h4 className="text-xs font-bold text-slate-400 uppercase mb-2">최근 로그</h4>
+                  <div className="max-h-64 overflow-y-auto">
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr className="text-slate-400 border-b border-slate-700">
+                          <th className="text-left py-2">시간</th>
+                          <th className="text-left py-2">사용자</th>
+                          <th className="text-left py-2">모델</th>
+                          <th className="text-left py-2">작업</th>
+                          <th className="text-right py-2">토큰</th>
+                          <th className="text-right py-2">비용</th>
+                          <th className="text-center py-2">상태</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {aiUsageData.logs.map((log: any) => (
+                          <tr key={log.id} className="border-b border-slate-800">
+                            <td className="py-1.5 text-slate-400 whitespace-nowrap">{new Date(log.createdAt).toLocaleString('ko-KR')}</td>
+                            <td className="py-1.5 text-white">{log.user?.name || log.user?.email || '-'}</td>
+                            <td className="py-1.5 text-slate-300 font-mono">{log.model}</td>
+                            <td className="py-1.5 text-slate-300">{log.operation}</td>
+                            <td className="py-1.5 text-right text-slate-300">{(log.inputTokens + log.outputTokens).toLocaleString()}</td>
+                            <td className="py-1.5 text-right text-slate-300">${Number(log.estimatedCostUsd || 0).toFixed(4)}</td>
+                            <td className="py-1.5 text-center">
+                              <span className={`text-[10px] px-1.5 py-0.5 rounded ${log.status === 'SUCCESS' ? 'bg-green-900/50 text-green-400' : 'bg-red-900/50 text-red-400'}`}>
+                                {log.status}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                        {aiUsageData.logs.length === 0 && (
+                          <tr><td colSpan={7} className="text-center py-8 text-slate-500">AI 사용 기록이 없습니다.</td></tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                  {aiUsageData.pagination.totalPages > 1 && (
+                    <p className="text-[10px] text-slate-500 text-center mt-2">
+                      총 {aiUsageData.pagination.totalCount}건 (페이지 {aiUsageData.pagination.page}/{aiUsageData.pagination.totalPages})
+                    </p>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="text-center py-8 text-slate-500">AI 사용량 데이터를 불러올 수 없습니다.</div>
+            )}
+          </Card>
         </>
       )}
     </div>

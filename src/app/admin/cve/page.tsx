@@ -43,7 +43,7 @@ export default function AdminCVEPage() {
         setCves(data.cves || []);
         setLastSync(data.lastSync || null);
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
     setLoading(false);
   };
 
@@ -74,7 +74,7 @@ export default function AdminCVEPage() {
         setSyncResult(`${data.deleted || 0}건의 오래된 CVE가 삭제되었습니다.`);
         loadCVEs();
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const filtered = cves.filter((cve) => {

@@ -187,7 +187,7 @@ export default function Pricing() {
         scanCount = Array.isArray(scanData) ? scanData.length : (scanData.scans?.length || 0);
       }
       setUsage(prev => ({ ...prev, assetCount, scanCount }));
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const planNameMap: Record<string, 'PRO' | 'ENTERPRISE'> = {

@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { meetsPlan } from '@/lib/plan-guard';
 import { logActivity } from '@/lib/activity';
+import { sanitizeObject, sanitizeText } from '@/lib/sanitize';
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -73,7 +74,8 @@ export async function POST(req: Request) {
   }
 
   const body = await req.json();
-  const { year: bodyYear } = body;
+  const sanitizedBody = sanitizeObject(body);
+  const { year: bodyYear } = sanitizedBody;
   const lockYear = bodyYear || new Date().getFullYear();
 
   // 최종 승인된 연도는 수정 불가
@@ -90,7 +92,7 @@ export async function POST(req: Request) {
     operationStatus, certType, operationDetail, relatedDocs, evidenceRecords,
     evidence, assessment, remediation, relatedEvidence, interviewee,
     managerName, reviewDate,
-  } = body;
+  } = sanitizedBody;
 
   if (!complianceItemId || !status) {
     return NextResponse.json({ message: '필수 항목이 누락되었습니다.' }, { status: 400 });
@@ -105,16 +107,16 @@ export async function POST(req: Request) {
     const data = {
       status,
       operationStatus: operationStatus || null,
-      certType: certType || null,
-      operationDetail: operationDetail || null,
-      relatedDocs: relatedDocs || null,
-      evidenceRecords: evidenceRecords || null,
-      evidence: evidence || null,
-      assessment: assessment || null,
-      remediation: remediation || null,
-      relatedEvidence: relatedEvidence || null,
-      interviewee: interviewee || null,
-      managerName: managerName || null,
+      certType: sanitizeText(certType) || null,
+      operationDetail: sanitizeText(operationDetail) || null,
+      relatedDocs: sanitizeText(relatedDocs) || null,
+      evidenceRecords: sanitizeText(evidenceRecords) || null,
+      evidence: sanitizeText(evidence) || null,
+      assessment: sanitizeText(assessment) || null,
+      remediation: sanitizeText(remediation) || null,
+      relatedEvidence: sanitizeText(relatedEvidence) || null,
+      interviewee: sanitizeText(interviewee) || null,
+      managerName: sanitizeText(managerName) || null,
       reviewDate: reviewDate ? new Date(reviewDate) : null,
       score,
     };
@@ -163,7 +165,8 @@ export async function PATCH(req: Request) {
   }
 
   const body = await req.json();
-  const { year, items } = body;
+  const sanitizedBody = sanitizeObject(body);
+  const { year, items } = sanitizedBody;
   const targetYear = year || new Date().getFullYear();
 
   if (!Array.isArray(items) || items.length === 0) {
@@ -185,16 +188,16 @@ export async function PATCH(req: Request) {
     const data = {
       status: item.status,
       operationStatus: item.operationStatus || null,
-      certType: item.certType || null,
-      operationDetail: item.operationDetail || null,
-      relatedDocs: item.relatedDocs || null,
-      evidenceRecords: item.evidenceRecords || null,
-      evidence: item.evidence || null,
-      assessment: item.assessment || null,
-      remediation: item.remediation || null,
-      relatedEvidence: item.relatedEvidence || null,
-      interviewee: item.interviewee || null,
-      managerName: item.managerName || null,
+      certType: sanitizeText(item.certType) || null,
+      operationDetail: sanitizeText(item.operationDetail) || null,
+      relatedDocs: sanitizeText(item.relatedDocs) || null,
+      evidenceRecords: sanitizeText(item.evidenceRecords) || null,
+      evidence: sanitizeText(item.evidence) || null,
+      assessment: sanitizeText(item.assessment) || null,
+      remediation: sanitizeText(item.remediation) || null,
+      relatedEvidence: sanitizeText(item.relatedEvidence) || null,
+      interviewee: sanitizeText(item.interviewee) || null,
+      managerName: sanitizeText(item.managerName) || null,
       reviewDate: item.reviewDate ? new Date(item.reviewDate) : null,
       score,
     };

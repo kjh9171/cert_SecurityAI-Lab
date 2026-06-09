@@ -2,8 +2,111 @@
 import { useState, useEffect, Suspense } from 'react';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
+import { Badge } from '@/components/ui/Badge';
+import { Select } from '@/components/ui/Select';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+
+const REMEDIATION_STATUSES = [
+  { value: 'PENDING', label: '대기중', color: 'neutral' },
+  { value: 'IN_PROGRESS', label: '진행중', color: 'medium' },
+  { value: 'COMPLETED', label: '완료', color: 'low' },
+  { value: 'ACCEPTED_RISK', label: '위험수용', color: 'high' },
+  { value: 'MITIGATED', label: '완화조치', color: 'critical' },
+] as const;
+
+function getRemediationBadge(status: string) {
+  const config = REMEDIATION_STATUSES.find(s => s.value === status) || REMEDIATION_STATUSES[0];
+  return config;
+}
+
+interface VulnerabilityFinding {
+  vulnerabilityId?: string;
+  title?: string;
+  description?: string;
+  severity?: string;
+  evidence?: string;
+  remediationStatus?: string;
+  remediationNote?: string;
+}
+
+interface VulnerabilityFindingsListProps {
+  findings: VulnerabilityFinding[];
+  updatingRemediation: string | null;
+  selectedScanId: string | undefined;
+  onUpdateRemediation: (vulnerabilityId: string, scanUploadId: string, newStatus: string, note?: string) => void;
+}
+
+function VulnerabilityFindingsList({
+  findings,
+  updatingRemediation,
+  selectedScanId,
+  onUpdateRemediation,
+}: VulnerabilityFindingsListProps) {
+  if (!findings || findings.length === 0) return null;
+
+  return (
+    <div className="space-y-2">
+      {findings.map((finding, idx) => {
+        const sevColor = finding.severity === 'critical' ? 'border-red-900/50 bg-red-900/10'
+          : finding.severity === 'high' ? 'border-orange-900/50 bg-orange-900/10'
+          : finding.severity === 'medium' ? 'border-yellow-900/50 bg-yellow-900/10'
+          : 'border-green-900/50 bg-green-900/10';
+        const currentStatus = finding.remediationStatus || 'PENDING';
+        const remediationConfig = getRemediationBadge(currentStatus);
+        const isUpdating = updatingRemediation === (finding as any).vulnerabilityId;
+
+        return (
+          <div key={idx} className={`border rounded-lg p-3 ${sevColor}`}>
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-[10px] font-bold uppercase text-text-secondary">{finding.severity}</span>
+                  <span className="text-xs font-bold text-text-primary">{finding.title || '미분류'}</span>
+                  <Badge variant={remediationConfig.color as any}>{remediationConfig.label}</Badge>
+                </div>
+                {finding.description && (
+                  <p className="text-xs text-text-secondary mt-1">{finding.description}</p>
+                )}
+                {finding.evidence && (
+                  <details className="mt-2">
+                    <summary className="text-[10px] text-brand-accent cursor-pointer">근거 보기</summary>
+                    <pre className="text-[10px] text-text-secondary mt-1 bg-gray-900 p-2 rounded whitespace-pre-wrap">{finding.evidence}</pre>
+                  </details>
+                )}
+                {/* Remediation Status Selector */}
+                <div className="mt-3 pt-3 border-t border-white/10">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <label className="text-[10px] font-bold text-text-secondary">조치 상태:</label>
+                    <Select
+                      value={currentStatus}
+                      onValueChange={(value) => onUpdateRemediation(
+                        (finding as any).vulnerabilityId || '',
+                        selectedScanId || '',
+                        value
+                      )}
+                      disabled={isUpdating}
+                      options={REMEDIATION_STATUSES.map(s => ({ value: s.value, label: s.label }))}
+                      className="w-full sm:w-48"
+                    />
+                    {isUpdating && (
+                      <span className="text-[10px] text-amber-400 animate-pulse">저장 중...</span>
+                    )}
+                  </div>
+                  {finding.remediationNote && (
+                    <p className="text-[10px] text-slate-400 mt-1">
+                      메모: {finding.remediationNote}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 // 스캔 결과 정보
 interface ScanUpload {
@@ -44,6 +147,8 @@ function ScanResultsContent() {
   const [loading, setLoading] = useState(true);
   // 선택된진단 상태
   const [selectedScan, setSelectedScan] = useState<ScanUpload | null>(null);
+  // 조치 상태 업데이트 로딩 상태
+  const [updatingRemediation, setUpdatingRemediation] = useState<string | null>(null);
 
   // 컴포넌트 초기화
   useEffect(() => {
@@ -76,6 +181,42 @@ function ScanResultsContent() {
       }
     } catch {
       console.error('Failed to load scans');
+    }
+  };
+
+  // 조치 상태 업데이트
+  const handleUpdateRemediation = async (
+    vulnerabilityId: string,
+    scanUploadId: string,
+    newStatus: string,
+    note?: string
+  ) => {
+    setUpdatingRemediation(vulnerabilityId);
+    try {
+      const res = await fetch('/api/vulnerabilities/remediation', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vulnerabilityId, remediationStatus: newStatus, remediationNote: note }),
+      });
+      if (res.ok) {
+        // Update local state
+        if (selectedScan) {
+          const updatedFindings = (selectedScan.findings as Array<Record<string, unknown>>).map((f: Record<string, unknown>) => {
+            if ((f as any).vulnerabilityId === vulnerabilityId) {
+              return { ...f, remediationStatus: newStatus, remediationNote: note };
+            }
+            return f;
+          });
+          setSelectedScan({ ...selectedScan, findings: updatedFindings });
+        }
+      } else {
+        const data = await res.json();
+        alert(data.message || '조치 상태 업데이트에 실패했습니다.');
+      }
+    } catch {
+      alert('오류가 발생했습니다.');
+    } finally {
+      setUpdatingRemediation(null);
     }
   };
 
@@ -168,39 +309,22 @@ function ScanResultsContent() {
             <h3 className="text-sm font-bold text-text-primary mb-3">
               발견된 취약점 ({(selectedScan.findings as Array<Record<string, unknown>>).length}건)
             </h3>
-            <div className="space-y-2">
-              {(selectedScan.findings as Array<{
+            <VulnerabilityFindingsList 
+              findings={selectedScan.findings as Array<{
+                vulnerabilityId?: string;
                 title?: string;
                 description?: string;
                 severity?: string;
                 evidence?: string;
-              }>).map((finding, idx) => {
-                const sevColor = finding.severity === 'critical' ? 'border-red-900/50 bg-red-900/10'
-                  : finding.severity === 'high' ? 'border-orange-900/50 bg-orange-900/10'
-                  : finding.severity === 'medium' ? 'border-yellow-900/50 bg-yellow-900/10'
-                  : 'border-green-900/50 bg-green-900/10';
-                return (
-                  <div key={idx} className={`border rounded-lg p-3 ${sevColor}`}>
-                    <div className="flex items-start gap-2">
-                      <span className="text-[10px] font-bold uppercase text-text-secondary">{finding.severity}</span>
-                      <span className="text-xs font-bold text-text-primary">{finding.title || '미분류'}</span>
-                    </div>
-                    {finding.description && (
-                      <p className="text-xs text-text-secondary mt-1">{finding.description}</p>
-                    )}
-                    {finding.evidence && (
-                      <details className="mt-2">
-                        <summary className="text-[10px] text-brand-accent cursor-pointer">근거 보기</summary>
-                        <pre className="text-[10px] text-text-secondary mt-1 bg-gray-900 p-2 rounded whitespace-pre-wrap">{finding.evidence}</pre>
-                      </details>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                remediationStatus?: string;
+                remediationNote?: string;
+              }>} 
+              updatingRemediation={updatingRemediation}
+              selectedScanId={selectedScan?.id}
+              onUpdateRemediation={handleUpdateRemediation}
+            />
           </Card>
-        )}
-      </div>
+        )}</div>
     );
   }
 

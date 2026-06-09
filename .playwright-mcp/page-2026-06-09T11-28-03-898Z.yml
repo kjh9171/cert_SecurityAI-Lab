@@ -1,0 +1,172 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - generic [ref=e8]:
+      - generic [ref=e9]:
+        - img [ref=e11]
+        - generic [ref=e13]:
+          - text: CERT SecurityAI Lab
+          - paragraph [ref=e14]: KISA 기반 AI 보안 진단
+      - generic [ref=e15]:
+        - generic [ref=e16]: KISA ISMS-P 기반 AI 자동 진단
+        - heading "보안을 쉽게, 신뢰를 빠르게" [level=1] [ref=e18]:
+          - text: 보안을 쉽게,
+          - text: 신뢰를 빠르게
+        - paragraph [ref=e19]:
+          - text: 자산 등록 → 스크립트 다운로드 → 결과 업로드 → AI 분석 → 보고서
+          - text: 단 5단계로 회사의 보안 현황을 파악하세요.
+      - generic [ref=e20]:
+        - heading "진단 흐름" [level=2] [ref=e21]
+        - generic [ref=e22]:
+          - generic [ref=e23]:
+            - generic [ref=e24]:
+              - generic [ref=e25]: 🖥️
+              - paragraph [ref=e26]: 자산 선택
+              - paragraph [ref=e27]: 진단할 서버/네트워크 자산을 선택
+            - generic [ref=e28]: →
+          - generic [ref=e29]:
+            - generic [ref=e30]:
+              - generic [ref=e31]: 📥
+              - paragraph [ref=e32]: 스크립트 다운로드
+              - paragraph [ref=e33]: 자산 유형별 진단 스크립트 다운로드
+            - generic [ref=e34]: →
+          - generic [ref=e35]:
+            - generic [ref=e36]:
+              - generic [ref=e37]: ⚙️
+              - paragraph [ref=e38]: 서버 실행
+              - paragraph [ref=e39]: 대상 서버에서 스크립트 실행
+            - generic [ref=e40]: →
+          - generic [ref=e41]:
+            - generic [ref=e42]:
+              - generic [ref=e43]: 📤
+              - paragraph [ref=e44]: 결과 업로드
+              - paragraph [ref=e45]: 결과 파일 업로드
+            - generic [ref=e46]: →
+          - generic [ref=e47]:
+            - generic [ref=e48]:
+              - generic [ref=e49]: 🤖
+              - paragraph [ref=e50]: AI 분석
+              - paragraph [ref=e51]: AI 취약점 분석 + ISMS-P 매핑
+            - generic [ref=e52]: →
+          - generic [ref=e54]:
+            - generic [ref=e55]: 📄
+            - paragraph [ref=e56]: 보고서
+            - paragraph [ref=e57]: 종합 보고서 확인 및 다운로드
+      - generic [ref=e58]:
+        - generic [ref=e59]:
+          - generic [ref=e60]: 💰
+          - heading "비용 절감" [level=3] [ref=e61]
+          - paragraph [ref=e62]: 전통적인 보안 컨설팅 대비 80% 저렴한 비용으로 상시 모니터링 체계를 구축하세요.
+        - generic [ref=e63]:
+          - generic [ref=e64]: ⚡
+          - heading "즉시 시작" [level=3] [ref=e65]
+          - paragraph [ref=e66]: 복잡한 설치 없이 회원가입 후 5분 만에 첫 진단. AI가 자동으로 취약점을 분석합니다.
+        - generic [ref=e67]:
+          - generic [ref=e68]: 📋
+          - heading "ISMS-P 대응" [level=3] [ref=e69]
+          - paragraph [ref=e70]: ISMS-P 인증 심사를 위한 갭 분석 리포트를 자동 생성하여 심사를 준비하세요.
+    - generic [ref=e73]:
+      - generic [ref=e74]:
+        - link "CERT SecurityAI Lab" [ref=e75] [cursor=pointer]:
+          - /url: /
+          - img [ref=e77]
+          - generic [ref=e79]: CERT SecurityAI Lab
+        - paragraph [ref=e80]: KISA 기반 AI 보안 자동 진단 플랫폼
+      - generic [ref=e81]:
+        - generic [ref=e82]:
+          - text: 이메일
+          - textbox "example@company.com" [ref=e84]
+        - generic [ref=e85]:
+          - generic [ref=e86]:
+            - generic [ref=e87]: 비밀번호
+            - link "비밀번호 찾기" [ref=e88] [cursor=pointer]:
+              - /url: /auth/reset-password
+          - generic [ref=e89]:
+            - textbox "비밀번호 입력" [ref=e91]
+            - button [ref=e92] [cursor=pointer]:
+              - img [ref=e93]
+        - button "로그인" [ref=e96] [cursor=pointer]
+      - generic [ref=e99]: 또는
+      - generic [ref=e101]:
+        - paragraph [ref=e102]: 아직 계정이 없으신가요?
+        - link "무료 회원가입 →" [ref=e103] [cursor=pointer]:
+          - /url: /auth/register
+          - button "무료 회원가입 →" [ref=e104]
+      - generic [ref=e105]:
+        - link "이용약관" [ref=e106] [cursor=pointer]:
+          - /url: /terms
+        - link "개인정보처리방침" [ref=e107] [cursor=pointer]:
+          - /url: /privacy
+        - link "요금제" [ref=e108] [cursor=pointer]:
+          - /url: /pricing-comparison
+  - contentinfo [ref=e109]:
+    - generic [ref=e110]:
+      - generic [ref=e111]:
+        - generic [ref=e112]:
+          - generic [ref=e113]:
+            - img [ref=e115]
+            - generic [ref=e117]: CERT SecurityAI Lab
+          - paragraph [ref=e118]: KISA 기반 AI 보안 자동 진단 플랫폼
+        - generic [ref=e119]:
+          - heading "서비스" [level=4] [ref=e120]
+          - list [ref=e121]:
+            - listitem [ref=e122]:
+              - link "요금제 비교" [ref=e123] [cursor=pointer]:
+                - /url: /pricing-comparison
+            - listitem [ref=e124]:
+              - link "공지사항" [ref=e125] [cursor=pointer]:
+                - /url: /notices
+            - listitem [ref=e126]:
+              - link "문의하기" [ref=e127] [cursor=pointer]:
+                - /url: /contact
+            - listitem [ref=e128]:
+              - link "무료 시작하기" [ref=e129] [cursor=pointer]:
+                - /url: /auth/register
+        - generic [ref=e130]:
+          - heading "법적고지" [level=4] [ref=e131]
+          - list [ref=e132]:
+            - listitem [ref=e133]:
+              - link "이용약관" [ref=e134] [cursor=pointer]:
+                - /url: /terms
+            - listitem [ref=e135]:
+              - link "개인정보처리방침" [ref=e136] [cursor=pointer]:
+                - /url: /privacy
+        - generic [ref=e137]:
+          - heading "고객지원" [level=4] [ref=e138]
+          - list [ref=e139]:
+            - listitem [ref=e140]: 📧 gimjonghwan319@gmail.com
+            - listitem [ref=e141]:
+              - link "💬 고객센터 문의하기" [ref=e142] [cursor=pointer]:
+                - /url: /contact
+            - listitem [ref=e143]: 🕐 평일 09:00–18:00 (KST)
+          - button "더보기 ▾" [ref=e144] [cursor=pointer]:
+            - generic [ref=e145]: 더보기 ▾
+            - img [ref=e146]
+      - generic [ref=e149]:
+        - generic [ref=e150]:
+          - paragraph [ref=e151]:
+            - strong [ref=e152]: "상호명:"
+            - text: CERT SecurityAI Lab
+          - paragraph [ref=e153]:
+            - strong [ref=e154]: "대표:"
+            - text: 김종환
+          - paragraph [ref=e155]:
+            - strong [ref=e156]: "사업자등록번호:"
+            - text: (준비중)
+        - generic [ref=e157]:
+          - paragraph [ref=e158]:
+            - strong [ref=e159]: "통신판매업신고:"
+            - text: (준비중)
+          - paragraph [ref=e160]:
+            - strong [ref=e161]: "대표 이메일:"
+            - text: gimjonghwan319@gmail.com
+          - paragraph [ref=e162]:
+            - strong [ref=e163]: "고객센터:"
+            - text: 평일 09:00–18:00 (KST)
+      - generic [ref=e164]:
+        - generic [ref=e165]:
+          - paragraph [ref=e166]: © 2026 CERT SecurityAI Lab. All rights reserved.
+          - paragraph [ref=e167]:
+            - text: "상호: CERT SecurityAI Lab | 대표: 김종환"
+            - text: "사업자등록번호: 000-00-00000 | 통신판매업신고: 제2026-서울-00000호"
+            - text: "주소: 서울특별시 | 이메일: gimjonghwan319@gmail.com"
+        - paragraph [ref=e168]: CERT SecurityAI Lab — KISA ISMS-P 기반 AI 보안 자동 진단 플랫폼

@@ -1,5 +1,7 @@
 import NextAuth, { NextAuthOptions, Session } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
+import GoogleProvider from 'next-auth/providers/google';
+import GitHubProvider from 'next-auth/providers/github';
 import bcrypt from 'bcryptjs';
 import prisma from '@/lib/prisma';
 import { logActivity } from '@/lib/activity';
@@ -42,15 +44,90 @@ export const authOptions: NextAuthOptions = {
              mustChangePassword: user.mustChangePassword ?? false,
              isSecurityOfficer: user.isSecurityOfficer ?? false,
            } as any;
-      },
-    }),
-  ],
+       },
+     }),
+     GoogleProvider({
+       clientId: process.env.GOOGLE_CLIENT_ID!,
+       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+       authorization: {
+         params: {
+           scope: 'openid email profile',
+           access_type: 'offline',
+           prompt: 'consent',
+         },
+       },
+     }),
+     GitHubProvider({
+       clientId: process.env.GITHUB_CLIENT_ID!,
+       clientSecret: process.env.GITHUB_CLIENT_SECRET!,
+       authorization: {
+         params: {
+           scope: 'read:user user:email',
+         },
+       },
+     }),
+   ],
   session: {
     strategy: 'jwt',
     maxAge: 60 * 60, // 1 hour
   },
   callbacks: {
-    async signIn({ user }) {
+    async signIn({ user, account }) {
+      // Handle OAuth providers - create user if doesn't exist
+      if (account?.provider === 'google' || account?.provider === 'github') {
+        if (!user?.email) return false;
+        
+        const existingUser = await prisma.user.findUnique({
+          where: { email: user.email },
+        });
+        
+        if (!existingUser) {
+          // Create new user from OAuth
+          const newUser = await prisma.user.create({
+            data: {
+              email: user.email,
+              name: user.name ?? user.email.split('@')[0],
+              image: user.image ?? null,
+              role: 'USER',
+              plan: 'FREE',
+              password: '', // OAuth users don't have password
+            },
+          });
+          // Update user object with new ID
+          user.id = newUser.id;
+          user.role = newUser.role;
+          user.plan = newUser.plan;
+          user.company = newUser.company;
+          user.canInitiateIsmsReview = newUser.can_initiate_isms_review ?? false;
+          user.mustChangePassword = newUser.mustChangePassword ?? false;
+          user.isSecurityOfficer = newUser.isSecurityOfficer ?? false;
+        } else {
+          // Update existing user with OAuth info
+          user.id = existingUser.id;
+          user.role = existingUser.role;
+          user.plan = existingUser.plan;
+          user.company = existingUser.company;
+          user.canInitiateIsmsReview = existingUser.can_initiate_isms_review ?? false;
+          user.mustChangePassword = existingUser.mustChangePassword ?? false;
+          user.isSecurityOfficer = existingUser.isSecurityOfficer ?? false;
+          
+          // Update avatar if not set
+          if (user.image && !existingUser.image) {
+            await prisma.user.update({
+              where: { id: existingUser.id },
+              data: { image: user.image },
+            }).catch(() => {});
+          }
+        }
+        
+        // Block suspended users
+        const dbUser = await prisma.user.findUnique({ where: { email: user.email! } });
+        if (dbUser?.status === 'SUSPENDED') {
+          await logActivity({ userId: dbUser.id, type: 'LOGIN', action: '차단된 계정 로그인 시도 (정지됨)' });
+          return false;
+        }
+      }
+      
       if (user?.id) {
         await logActivity({
           userId: user.id,
@@ -70,6 +147,7 @@ export const authOptions: NextAuthOptions = {
         token.canInitiateIsmsReview = u.canInitiateIsmsReview ?? false;
         token.mustChangePassword = u.mustChangePassword ?? false;
         token.isSecurityOfficer = u.isSecurityOfficer ?? false;
+        token.emailVerified = u.emailVerified ?? null;
       }
       return token;
     },
@@ -82,6 +160,7 @@ export const authOptions: NextAuthOptions = {
         session.user.canInitiateIsmsReview = token.canInitiateIsmsReview as boolean;
         session.user.mustChangePassword = token.mustChangePassword as boolean;
         session.user.isSecurityOfficer = token.isSecurityOfficer as boolean;
+        session.user.emailVerified = token.emailVerified as Date | null | undefined;
       }
       return session;
     },

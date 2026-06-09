@@ -53,6 +53,11 @@ export default function Assets() {
   const [saving, setSaving] = useState(false);
   const [addressError, setAddressError] = useState('');
 
+  // Deletion confirmation state
+  const [deletingAsset, setDeletingAsset] = useState<Asset | null>(null);
+  const [deletingAssetCounts, setDeletingAssetCounts] = useState<{ diagnostics: number; reports: number } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
   const [filterTag, setFilterTag] = useState<string>('');
   const [showPaywall, setShowPaywall] = useState(false);
   const [paywallFeature, setPaywallFeature] = useState('');
@@ -174,23 +179,43 @@ export default function Assets() {
     });
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('정말 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.')) return;
-    
+  const confirmDelete = async (asset: Asset) => {
+    setDeletingAsset(asset);
+    setDeletingAssetCounts(null);
+    // Fetch linked item counts
     try {
-      const res = await fetch(`/api/assets?id=${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/assets/${asset.id}/counts`);
+      if (res.ok) {
+        const data = await res.json();
+        setDeletingAssetCounts({ diagnostics: data.diagnostics || 0, reports: data.reports || 0 });
+      } else {
+        setDeletingAssetCounts({ diagnostics: 0, reports: 0 });
+      }
+    } catch {
+      setDeletingAssetCounts({ diagnostics: 0, reports: 0 });
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deletingAsset) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/assets?id=${deletingAsset.id}`, { method: 'DELETE' });
       if (!res.ok) {
         const error = await res.json().catch(() => ({ message: '자산 삭제에 실패했습니다.' }));
         console.error('[Asset Delete Error]', error);
         toast.error(error.message || '자산 삭제 중 오류가 발생했습니다.');
       } else {
         toast.success('자산이 삭제되었습니다.', { duration: 2500 });
+        setDeletingAsset(null);
+        setDeletingAssetCounts(null);
         loadAssets();
       }
     } catch (error) {
       console.error('[Asset Delete Network Error]', error);
       toast.error('네트워크 오류가 발생했습니다.');
     }
+    setDeleting(false);
   };
 
   return (
@@ -280,6 +305,13 @@ export default function Assets() {
                         onClick={() => handleEdit(asset)}
                       >
                         수정
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="text-xs py-1.5 h-auto text-red-400 border-red-400/30 hover:bg-red-500/10"
+                        onClick={() => confirmDelete(asset)}
+                      >
+                        삭제
                       </Button>
                     </div>
                   </div>
@@ -435,6 +467,78 @@ export default function Assets() {
                 className="px-5 py-2 text-sm font-semibold text-white bg-brand-accent hover:bg-brand-accent/80 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors shadow-md"
               >
                 {saving ? '저장 중...' : editingAsset ? '수정 완료' : '등록하기'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Deletion Cascade Confirmation Modal */}
+      {deletingAsset && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => !deleting && setDeletingAsset(null)}>
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md mx-4 p-6" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-red-400 flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+                자산 삭제
+              </h2>
+              <button onClick={() => !deleting && setDeletingAsset(null)} className="text-slate-400 hover:text-white transition-colors text-xl leading-none">&times;</button>
+            </div>
+            <p className="text-sm text-slate-300 mb-2">
+              <strong className="text-white">{deletingAsset.name}</strong> ({deletingAsset.address}) 자산을 삭제하시겠습니까?
+            </p>
+            <p className="text-xs text-red-400 mb-4 font-medium">이 작업은 되돌릴 수 없습니다.</p>
+
+            {/* Linked Items Warning */}
+            {deletingAssetCounts ? (
+              <div className="bg-slate-800 border border-slate-700 rounded-lg p-3 mb-4 space-y-2">
+                <p className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  연결된 데이터가 함께 영향을 받습니다
+                </p>
+                <div className="space-y-1 text-xs text-slate-400">
+                  <div className="flex justify-between">
+                    <span>진단(Diagnostic) 기록</span>
+                    <span className={deletingAssetCounts.diagnostics > 0 ? 'text-amber-400 font-bold' : ''}>{deletingAssetCounts.diagnostics}건</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>보고서(Report)</span>
+                    <span className={deletingAssetCounts.reports > 0 ? 'text-amber-400 font-bold' : ''}>{deletingAssetCounts.reports}건</span>
+                  </div>
+                </div>
+                {(deletingAssetCounts.diagnostics > 0 || deletingAssetCounts.reports > 0) && (
+                  <p className="text-[10px] text-slate-500 mt-1">이 데이터들은 자산 참조가 제거되지만 데이터베이스에 유지됩니다.</p>
+                )}
+              </div>
+            ) : (
+              <div className="bg-slate-800 border border-slate-700 rounded-lg p-4 mb-4 flex items-center justify-center">
+                <div className="w-4 h-4 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" />
+                <span className="text-xs text-slate-400 ml-2">연결된 데이터 확인 중...</span>
+              </div>
+            )}
+
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => { setDeletingAsset(null); setDeletingAssetCounts(null); }}
+                disabled={deleting}
+                className="px-4 py-2 text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors disabled:opacity-50"
+              >
+                취소
+              </button>
+              <button
+                onClick={handleDelete}
+                disabled={deleting || !deletingAssetCounts}
+                className="px-5 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg transition-colors flex items-center gap-1.5"
+              >
+                {deleting ? (
+                  <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> 삭제 중...</>
+                ) : (
+                  '영구 삭제'
+                )}
               </button>
             </div>
           </div>

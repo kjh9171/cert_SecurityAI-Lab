@@ -4,6 +4,8 @@ import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { checkDiagnosticLimit } from '@/lib/plan-guard';
 import { basicAnalyze } from '@/lib/ai';
+import { createHash } from 'crypto';
+import { sanitizeObject, sanitizeText } from '@/lib/sanitize';
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -33,6 +35,24 @@ export async function POST(req: Request) {
   const fileBuffer = Buffer.from(await file.arrayBuffer());
   const fileContent = fileBuffer.toString('utf-8');
   
+  // Compute SHA256 hash for integrity verification
+  const fileHash = createHash('sha256').update(fileBuffer).digest('hex');
+  
+  // Check for duplicate uploads
+  const existingUpload = await prisma.scanUpload.findUnique({
+    where: { fileHash },
+    select: { id: true, createdAt: true },
+  });
+  
+  if (existingUpload) {
+    return NextResponse.json({
+      message: '이미 업로드된 파일입니다. (중복 방지)',
+      duplicate: true,
+      existingUploadId: existingUpload.id,
+      existingUploadDate: existingUpload.createdAt.toISOString(),
+    }, { status: 409 });
+  }
+  
   const analysis = basicAnalyze(fileContent);
 
   if (analysis.isValid === false || analysis.summary === 'INVALID_FILE_TYPE') {
@@ -49,7 +69,13 @@ export async function POST(req: Request) {
   }
 
   const findings = analysis.findings;
-  const target = (scanData.target as string) || file.name;
+  
+  // Sanitize findings to prevent XSS
+  const sanitizedFindings = sanitizeObject(findings);
+  
+  // Sanitize scan data and target
+  const sanitizedScanData = sanitizeObject(scanData);
+  const target = sanitizeText((sanitizedScanData.target as string) || file.name);
   const score = analysis.score;
   const critical = analysis.critical;
   const high = analysis.high;
@@ -87,7 +113,7 @@ export async function POST(req: Request) {
     const controlIdsToLookup = new Set<string>();
 
     // 1st pass: collect all unique controlIds
-    for (const finding of findings) {
+    for (const finding of sanitizedFindings) {
       const codeMatch = (finding.title as string)?.match(/^\[([^\]]+)\]/);
       const findingCode = codeMatch ? codeMatch[1] : null;
       if (!findingCode) continue;
@@ -117,7 +143,7 @@ export async function POST(req: Request) {
     };
 
     processedPairs.clear();
-    for (const finding of findings) {
+    for (const finding of sanitizedFindings) {
       const codeMatch = (finding.title as string)?.match(/^\[([^\]]+)\]/);
       const findingCode = codeMatch ? codeMatch[1] : null;
       if (!findingCode) continue;
@@ -143,7 +169,7 @@ export async function POST(req: Request) {
         });
       }
     }
-    return { scanResults, findings };
+    return { scanResults, findings: sanitizedFindings };
   };
 
   const asset = assetId ? await prisma.asset.findUnique({ where: { id: assetId } }) : null;
@@ -164,8 +190,9 @@ export async function POST(req: Request) {
           high,
           medium,
           low,
-          rawResult: JSON.stringify(scanData),
-          findings: JSON.stringify(findings),
+          rawResult: JSON.stringify(sanitizedScanData),
+          findings: JSON.stringify(sanitizedFindings),
+          fileHash,
         },
       });
 
@@ -185,14 +212,35 @@ export async function POST(req: Request) {
           content: JSON.stringify({
             scanUploadId: upload.id,
             summary: { score, critical, high, medium, low },
-            findings,
+            findings: sanitizedFindings,
             target,
             scannedAt: new Date().toISOString(),
           }),
           status: 'draft',
-          version: '1.0',
         },
       });
+
+      // Create Vulnerability records from findings for remediation tracking
+      if (sanitizedFindings && sanitizedFindings.length > 0) {
+        const vulnerabilityData = sanitizedFindings.map((finding: any, index: number) => ({
+          scanUploadId: upload.id,
+          cveId: finding.cveId || null,
+          title: finding.title || `취약점 ${index + 1}`,
+          description: finding.description || null,
+          impact: finding.impact || null,
+          recommendation: finding.recommendation || null,
+          severity: finding.severity || 'medium',
+          effort: finding.effort || null,
+          estimatedTime: finding.estimatedTime || null,
+          assetName: asset?.name || null,
+          remediationStatus: 'PENDING',
+        }));
+        
+        await tx.vulnerability.createMany({
+          data: vulnerabilityData,
+          skipDuplicates: true,
+        });
+      }
 
       return upload;
     });
@@ -208,7 +256,7 @@ export async function POST(req: Request) {
         high: scanUpload.high,
         medium: scanUpload.medium,
         low: scanUpload.low,
-        findings,
+        findings: sanitizedFindings,
         createdAt: scanUpload.createdAt.toISOString(),
       },
     });
@@ -237,7 +285,7 @@ export async function GET(req: Request) {
       select: {
         id: true, fileName: true, originalName: true, status: true, score: true, 
         critical: true, high: true, medium: true, low: true, findings: true, 
-        assetId: true, createdAt: true,
+        assetId: true, createdAt: true, fileHash: true,
       },
       orderBy: { createdAt: 'desc' },
       skip,
@@ -259,6 +307,7 @@ export async function GET(req: Request) {
     findings: u.findings ? JSON.parse(u.findings) : [],
     assetId: u.assetId,
     createdAt: u.createdAt.toISOString(),
+    fileHash: u.fileHash,
   }));
 
   // 자산별로 그룹화

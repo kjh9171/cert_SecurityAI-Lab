@@ -1,12 +1,13 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 import { canAccessRoute } from "@/lib/permissions";
+import { apiRateLimiter, authRateLimiter, uploadRateLimiter, scanRateLimiter, getClientIp } from "@/lib/rate-limit";
 
 // 플랜별 라우트 가드 (v2.x — plan matrix 리팩토링)
 //  FREE + (모든 인증 사용자): /reports, /risk-assessment, /scan
 //  PRO + :                  /gap, /manual (갭분석&운영명세서)
-//  ENTERPRISE only:         /consulting (보안 컨설팅)
-const ENTERPRISE_ROUTES = ['/consulting'];
+//  ENTERPRISE only:         /consulting (보안 컨설팅) - 미구현으로 제거
+const ENTERPRISE_ROUTES: string[] = [];
 
 function restrictDelete(req: any) {
   const { pathname } = req.nextUrl;
@@ -19,8 +20,44 @@ function restrictDelete(req: any) {
   return null;
 }
 
+// Rate limiting for API routes
+async function applyRateLimit(req: any) {
+  const { pathname, method } = req.nextUrl;
+  
+  // Skip rate limiting for non-API routes and static assets
+  if (!pathname.startsWith('/api/')) {
+    return null;
+  }
+  
+  // Apply specific rate limiters based on endpoint
+  if (pathname.startsWith('/api/auth/') && method === 'POST') {
+    return authRateLimiter(req);
+  }
+  
+  if (pathname === '/api/scan' && method === 'POST') {
+    return uploadRateLimiter(req);
+  }
+  
+  if (pathname.startsWith('/api/scan') && method === 'POST') {
+    return scanRateLimiter(req);
+  }
+  
+  if (pathname.startsWith('/api/upload') && method === 'POST') {
+    return uploadRateLimiter(req);
+  }
+  
+  // Default API rate limiter
+  return apiRateLimiter(req);
+}
+
 export default withAuth(
-  function middleware(req) {
+  async function middleware(req) {
+    // Apply rate limiting for API routes
+    const rateLimitResponse = await applyRateLimit(req);
+    if (rateLimitResponse) {
+      return rateLimitResponse;
+    }
+
     const deleteRestriction = restrictDelete(req);
     if (deleteRestriction) {
       return deleteRestriction;
@@ -28,6 +65,13 @@ export default withAuth(
 
     const { pathname } = req.nextUrl;
     const token = req.nextauth?.token;
+
+    if (token && token.emailVerified === null && 
+        !pathname.startsWith('/auth') && 
+        !pathname.startsWith('/api/auth') &&
+        pathname !== '/auth/verify-email') {
+      return NextResponse.redirect(new URL('/auth/verify-email', req.url));
+    }
 
     if (token?.mustChangePassword === true && 
         !pathname.startsWith('/auth') && 
@@ -42,6 +86,7 @@ export default withAuth(
       plan: (token.plan as 'FREE' | 'PRO' | 'ENTERPRISE') || 'FREE',
       canInitiateIsmsReview: token.canInitiateIsmsReview as boolean | undefined,
       isSecurityOfficer: token.isSecurityOfficer as boolean | undefined,
+      emailVerified: token.emailVerified as Date | null | undefined,
     } : null;
 
     if (pathname.startsWith('/admin') || pathname.startsWith('/admin/isms-specs')) {

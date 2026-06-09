@@ -3,9 +3,6 @@ import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { NextResponse } from 'next/server';
 
-// ============================================================
-// 플랜 등급 숫자 매핑 (�자가 높을수록 상위 플랜)
-// ============================================================
 const PLAN_ORDER: Record<string, number> = {
   FREE: 0,
   PRO: 1,
@@ -154,12 +151,6 @@ export async function checkAdminOverride(
   };
 }
 
-// ============================================================
-// 종합 페이지 접근 권한 검사
-// 우선순위:
-//   1순위: 관리자 오버라이드 (ALLOW 또는 DENY)
-//   2순위: 사용자 플랜 기반 접근 권한
-// ============================================================
 export async function canAccessPage(
   userId: string,
   userPlan: string,
@@ -189,9 +180,6 @@ export async function canAccessPage(
   };
 }
 
-// ============================================================
-// 보호 대상 경로인지 확인 (미들웨어에서 사용)
-// ============================================================
 export function isProtectedRoute(pagePath: string): boolean {
   return Object.keys(PAGE_MIN_PLAN).some(
     (route) => pagePath === route || pagePath.startsWith(route + '/')

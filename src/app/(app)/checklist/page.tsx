@@ -98,7 +98,7 @@ export default function ChecklistPage() {
 
                       <div className="space-y-2">
                         {checklist.steps.map((step) => (
-                          <label key={step.id} className="flex items-start gap-3 p-2 bg-slate-50 rounded hover:bg-slate-100 cursor-pointer">
+                          <label key={step.id} className="flex items-start gap-3 p-2 bg-slate-800/50 rounded hover:bg-slate-700/50 cursor-pointer">
                             <input
                               type="checkbox"
                               checked={step.completed}

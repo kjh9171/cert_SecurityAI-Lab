@@ -180,7 +180,7 @@ export default function AdminNoticesPage() {
         const d = await res.json();
         setNotices(d.notices || []);
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
     setLoading(false);
   };
 
@@ -216,7 +216,7 @@ export default function AdminNoticesPage() {
         setShowNoticeForm(false);
         loadNotices();
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const handleUpdateNotice = async () => {
@@ -243,7 +243,7 @@ export default function AdminNoticesPage() {
         setEditingNotice(null);
         loadNotices();
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const handleDeleteNotice = async (noticeId: string) => {
@@ -251,7 +251,7 @@ export default function AdminNoticesPage() {
     try {
       const res = await fetch(`/api/admin?noticeId=${noticeId}`, { method: 'DELETE' });
       if (res.ok) loadNotices();
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const isNoticeActive = (notice: NoticeRecord) => {

@@ -12,6 +12,7 @@
     "seed:vuln-mappings": "npx tsx scripts/seed-vuln-mappings.ts",
     "seed:scripts": "npx tsx scripts/seed-script-items.ts",
     "seed:kisa-controls": "npx tsx scripts/seed-kisa-controls.ts",
+    "seed:feature-flags": "npx tsx scripts/seed-feature-flags.ts",
     "test": "jest",
     "test:watch": "jest --watch",
     "ultraworker": ".omodeps run development"

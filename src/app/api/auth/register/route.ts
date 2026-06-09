@@ -33,9 +33,10 @@ export async function POST(req: Request) {
          name: name?.trim() || null,
          company: companyName?.trim() || null,
          email,
-         password: hashedPassword,
-         role: 'USER',
-         plan: 'FREE',
+          password: hashedPassword,
+          role: 'USER',
+          plan: 'FREE',
+          emailVerified: new Date(),
        },
     });
 

@@ -105,7 +105,7 @@ export default function AdminScriptsPage() {
         setShowScriptForm(false);
         loadScripts();
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const handleUpdateScript = async () => {
@@ -114,7 +114,7 @@ export default function AdminScriptsPage() {
       const res = await fetch('/api/admin', { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'updateScript', scriptId: editingScript, ...editScriptForm }) });
       if (res.ok) { setEditingScript(null); loadScripts(); }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const handleDeleteScript = async (scriptId: string) => {
@@ -122,7 +122,7 @@ export default function AdminScriptsPage() {
     try {
       const res = await fetch(`/api/admin?scriptId=${scriptId}`, { method: 'DELETE' });
       if (res.ok) { loadScripts(); if (expandedScript === scriptId) setExpandedScript(null); }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   // Check item handlers
@@ -135,7 +135,7 @@ export default function AdminScriptsPage() {
         const d = await res.json();
         setScriptCheckItems(prev => ({ ...prev, [scriptId]: d.items }));
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
     setLoadingItems(null);
   };
 
@@ -157,7 +157,7 @@ export default function AdminScriptsPage() {
         }
         loadScripts();
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const handleUpdateCheckItem = async (itemId: string, scriptId: string) => {
@@ -177,7 +177,7 @@ export default function AdminScriptsPage() {
         }
         loadScripts();
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const handleDeleteCheckItem = async (itemId: string, scriptId: string) => {
@@ -188,7 +188,7 @@ export default function AdminScriptsPage() {
         setScriptCheckItems(prev => ({ ...prev, [scriptId]: (prev[scriptId] || []).filter(item => item.id !== itemId) }));
         loadScripts();
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   if (loading) {

@@ -117,7 +117,7 @@ export default function AdminPaymentsPage() {
         setShowEditModal(false);
         loadSubscriptions();
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
     setSavingEdit(false);
   };
 
@@ -130,7 +130,7 @@ export default function AdminPaymentsPage() {
         body: JSON.stringify({ action: 'deletePayment', subscriptionId: subId }),
       });
       if (res.ok) loadSubscriptions();
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   if (loading) return <div className="flex items-center justify-center h-64"><p className="text-slate-400">로딩 중...</p></div>;

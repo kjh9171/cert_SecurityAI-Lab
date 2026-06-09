@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
+import { PasswordResetService } from '@/services/PasswordResetService';
 
 export async function POST(req: Request) {
   try {
@@ -14,35 +15,22 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: '비밀번호는 최소 8자 이상이어야 합니다.' }, { status: 400 });
     }
 
-    // Find valid token
-    const verificationToken = await prisma.verificationToken.findUnique({
-      where: { token },
-    });
+    const resetService = new PasswordResetService(prisma);
+    const validation = await resetService.validateToken(token);
 
-    if (!verificationToken) {
+    if (!validation.valid || !validation.email) {
       return NextResponse.json({ message: '유효하지 않거나 만료된 토큰입니다.' }, { status: 400 });
-    }
-
-    if (verificationToken.expires < new Date()) {
-      await prisma.verificationToken.delete({ where: { token } });
-      return NextResponse.json({ message: '만료된 토큰입니다. 다시 비밀번호 재설정을 요청해주세요.' }, { status: 400 });
-    }
-
-    // Extract email from identifier
-    const email = verificationToken.identifier.replace('reset:', '');
-    if (!email) {
-      return NextResponse.json({ message: '유효하지 않은 토큰입니다.' }, { status: 400 });
     }
 
     // Update password
     const hashedPassword = await bcrypt.hash(newPassword, 10);
     await prisma.user.update({
-      where: { email },
+      where: { email: validation.email },
       data: { password: hashedPassword },
     });
 
-    // Delete used token
-    await prisma.verificationToken.delete({ where: { token } });
+    // Consume token
+    await resetService.consumeToken(token);
 
     return NextResponse.json({ message: '비밀번호가 성공적으로 변경되었습니다.' });
   } catch (error) {

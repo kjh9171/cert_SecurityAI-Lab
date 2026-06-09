@@ -171,7 +171,7 @@ export default function AdminManualsPage() {
         body: JSON.stringify({ id: manualId, status: editingManualStatus }),
       });
       if (res.ok) { setEditingManualId(null); loadData(); }
-    } catch {}
+    } catch (error) { console.error('Failed to update manual status', error); }
   };
 
   const handleDeleteManual = async (manualId: string) => {
@@ -179,7 +179,7 @@ export default function AdminManualsPage() {
     try {
       const res = await fetch(`/api/admin?manualId=${manualId}`, { method: 'DELETE' });
       if (res.ok) loadData();
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   // Gap analysis handlers
@@ -191,7 +191,7 @@ export default function AdminManualsPage() {
         body: JSON.stringify({ action: 'updateGapAnalysis', gapId, status: editingGapStatus }),
       });
       if (res.ok) { setEditingGapId(null); loadData(); }
-    } catch {}
+    } catch (error) { console.error('Failed to update gap status', error); }
   };
 
   const handleDeleteGap = async (gapId: string) => {
@@ -199,7 +199,7 @@ export default function AdminManualsPage() {
     try {
       const res = await fetch(`/api/admin?gapId=${gapId}`, { method: 'DELETE' });
       if (res.ok) loadData();
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const handleUpdateFinalization = async (finalizationId: string) => {
@@ -218,7 +218,7 @@ export default function AdminManualsPage() {
         setEditingFinalizationId(null);
         loadData();
       }
-    } catch {}
+    } catch (error) { console.error('Failed to update finalization', error); }
   };
 
   const handleDeleteFinalization = async (finalizationId: string) => {
@@ -226,7 +226,7 @@ export default function AdminManualsPage() {
     try {
       const res = await fetch(`/api/admin/finalize?id=${finalizationId}`, { method: 'DELETE' });
       if (res.ok) loadData();
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   if (loading) {

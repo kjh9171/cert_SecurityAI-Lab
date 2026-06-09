@@ -51,6 +51,10 @@ model User {
   unifiedReportEditorStates UnifiedReportEditorState[]   @relation("UnifiedReportEditorState")
   networkTopologies         NetworkTopology[]
   diagnosticRuns            DiagnosticRun[]
+  organizationMembers       OrganizationMember[]
+  organizationInvitations   OrganizationInvitation[]     @relation("OrganizationInvitations")
+  ownedOrganizations        Organization[]               @relation("OrganizationOwner")
+  aiUsageLogs               AIUsageLog[]
 
   @@index([role])
   @@index([plan])
@@ -94,6 +98,7 @@ model VerificationToken {
 model Asset {
   id                String       @id @default(cuid())
   userId            String
+  organizationId    String?
   name              String
   type              String
   address           String
@@ -113,11 +118,13 @@ model Asset {
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
   user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization      Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   diagnostics       Diagnostic[]
   reports           Report[]
   scanScripts       ScanScript[] @relation("AssetScanScripts")
 
   @@index([userId])
+  @@index([organizationId])
 }
 
 model Diagnostic {
@@ -246,6 +253,8 @@ model ISMSControl {
   updatedAt        DateTime          @updatedAt
   keyChecks        String?
   objective        String?
+  // ISMS-P 3대 영역 분류 (관리체계 수립 및 운영 / 보호대책 요구사항 / 개인정보 처리단계별 요구사항)
+  ismsDomain       IsmsDomain        @default(MANAGEMENT)
   evaluations      Evaluation[]      @relation("EvaluationControl")
   gapAnalyses      GapAnalysis[]
   ismsspecs        ISMSSpec[]
@@ -255,6 +264,13 @@ model ISMSControl {
 
   @@index([domain])
   @@index([area])
+  @@index([ismsDomain])
+}
+
+enum IsmsDomain {
+  MANAGEMENT       // 관리체계 수립 및 운영
+  PROTECTION       // 보호대책 요구사항
+  PERSONAL_INFO    // 개인정보 처리단계별 요구사항
 }
 
 model ISMSSpec {
@@ -395,6 +411,7 @@ model ScriptCheckItem {
 model ScanUpload {
   id                        String                     @id @default(uuid())
   userId                    String
+  organizationId            String?
   assetId                   String?
   vulnerabilityId           String?
   fileName                  String
@@ -407,13 +424,16 @@ model ScanUpload {
   low                       Int
   rawResult                 String?                    @db.Text
   findings                  String?                    @db.Text
+  fileHash                  String?                    @unique // SHA256 hash for integrity verification
   createdAt                 DateTime                   @default(now())
   user                      User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization              Organization?              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   scanResults               ScanResult[]
   findingRows               Finding[]                  @relation("ScanUploadFindings")
   unifiedReportEditorStates UnifiedReportEditorState[] @relation("UnifiedReportEditorState")
 
   @@index([userId])
+  @@index([organizationId])
   @@map("scan_uploads")
 }
 
@@ -441,12 +461,18 @@ model Vulnerability {
   effort         String?
   estimatedTime  String?
   assetName      String?
+  // Remediation tracking fields
+  remediationStatus String    @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED, ACCEPTED_RISK, MITIGATED
+  remediationNote  String?   @db.Text
+  remediatedAt     DateTime?
+  remediatedBy     String?
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
   scanResults    ScanResult[]
 
   @@index([scanUploadId])
   @@index([severity])
+  @@index([remediationStatus])
   @@map("vulnerabilities")
 }
 
@@ -850,6 +876,42 @@ model DiagnosticRun {
   @@map("diagnostic_runs")
 }
 
+// ============================================================
+// Admin Feature Flags & AI Usage Monitoring (P2)
+// ============================================================
+
+model FeatureFlag {
+  id          String   @id @default(cuid())
+  key         String   @unique // e.g., "gap_analysis", "manual_editor", "pdf_export"
+  name        String
+  description String?
+  enabled     Boolean  @default(false)
+  plans       Plan[]   // Which plans have access
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([key])
+}
+
+model AIUsageLog {
+  id              String   @id @default(cuid())
+  userId          String?
+  model           String   // e.g., "gemini-1.5-pro", "gemini-1.5-flash"
+  operation       String   // e.g., "vulnerability_analysis", "gap_report_generation"
+  inputTokens     Int
+  outputTokens    Int
+  estimatedCostUsd Float
+  status          String   // success, failed, rate_limited
+  latencyMs       Int?
+  createdAt       DateTime @default(now())
+  user            User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([model])
+  @@index([operation])
+}
+
 enum Role {
   USER
   MANAGER
@@ -894,6 +956,76 @@ enum LogType {
 enum UserStatus {
   ACTIVE
   SUSPENDED
+}
+
+// ============================================================
+// Organization/Team Models (P1 - Team Collaboration)
+// ============================================================
+
+model Organization {
+  id            String            @id @default(cuid())
+  name          String
+  slug          String            @unique
+  description   String?
+  ownerId       String
+  plan          Plan              @default(FREE)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  owner         User              @relation("OrganizationOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members       OrganizationMember[]
+  invitations   OrganizationInvitation[]
+  assets        Asset[]
+  scans         ScanUpload[]
+
+  @@index([ownerId])
+  @@index([slug])
+}
+
+model OrganizationMember {
+  id              String              @id @default(cuid())
+  organizationId  String
+  userId          String
+  role            OrganizationRole    @default(MEMBER)
+  joinedAt        DateTime            @default(now())
+  organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([organizationId])
+  @@index([userId])
+}
+
+model OrganizationInvitation {
+  id              String              @id @default(cuid())
+  organizationId  String
+  email           String
+  role            OrganizationRole    @default(MEMBER)
+  token           String              @unique
+  status          InvitationStatus    @default(PENDING)
+  invitedById     String
+  expiresAt       DateTime
+  createdAt       DateTime            @default(now())
+  organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy       User                @relation("OrganizationInvitations", fields: [invitedById], references: [id])
+
+  @@index([organizationId])
+  @@index([email])
+  @@index([token])
+}
+
+enum OrganizationRole {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+  AUDITOR
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
 }
 
 // ============================================================

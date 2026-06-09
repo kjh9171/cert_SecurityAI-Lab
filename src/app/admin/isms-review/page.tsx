@@ -36,7 +36,7 @@ export default function AdminIsmsReviewPage() {
         if (statusFilter) filtered = filtered.filter((m: ManualRecord) => m.status === statusFilter);
         setManuals(filtered);
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
     setLoading(false);
   };
 

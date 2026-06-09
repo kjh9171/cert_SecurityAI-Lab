@@ -143,6 +143,16 @@ export default function OperationManual() {
   const [finalizeForm, setFinalizeForm] = useState({ approverName: '', approverComment: '' });
   const [savingFinalize, setSavingFinalize] = useState(false);
   const [finalizeStats, setFinalizeStats] = useState<{ total: number; assessed: number; compliant: number; partial: number; nonCompliant: number; notAssessed: number; complianceRate: number } | null>(null);
+  interface ChangeRecord {
+    id: string;
+    code: string;
+    title: string;
+    previousStatus: string;
+    newStatus: string;
+    changedAt: Date;
+  }
+  const [changeHistory, setChangeHistory] = useState<ChangeRecord[]>([]);
+  const [showChangeHistory, setShowChangeHistory] = useState(false);
 
   const loadYears = useCallback(async () => {
     try {
@@ -362,6 +372,14 @@ export default function OperationManual() {
       });
       if (res.ok) {
         setEditingCode(null);
+        setChangeHistory(prev => [{
+          id: crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`,
+          code: item.code,
+          title: item.title,
+          previousStatus: controlStatus[item.code] || '-',
+          newStatus: editForm.status,
+          changedAt: new Date(),
+        }, ...prev]);
         loadControlStatus();
       }
     } catch { /* ignore */ }
@@ -412,11 +430,19 @@ export default function OperationManual() {
           <h1 className="text-2xl font-bold text-brand-primary">운영명세서</h1>
           <p className="text-sm text-text-secondary mt-1">ISMS-P 101개 통제항목 준수 현황 및 운영명세를 관리합니다.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
           <div className="flex bg-[--bg-elevated] p-1 rounded-xl">
             <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'dashboard' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>대시보드</button>
             <button onClick={() => setActiveTab('control')} className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'control' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}>통제항목 평가</button>
           </div>
+          {changeHistory.length > 0 && activeTab === 'dashboard' && (
+            <button
+              onClick={() => setShowChangeHistory(true)}
+              className="px-2.5 py-1.5 text-[10px] font-bold text-purple-400 bg-purple-500/10 border border-purple-500/30 rounded-lg hover:bg-purple-500/20 transition flex items-center gap-1.5"
+            >
+              📋 변경 이력 ({changeHistory.length})
+            </button>
+          )}
         </div>
       </div>
 
@@ -535,7 +561,7 @@ export default function OperationManual() {
             <label className="text-xs text-[--text-secondary] font-medium">연도</label>
             <select
               value={year}
-              onChange={(e) => { setYear(parseInt(e.target.value)); setEditingCode(null); }}
+              onChange={(e) => { setYear(parseInt(e.target.value)); setEditingCode(null); setChangeHistory([]); }}
               className="bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg px-3 py-1.5 text-xs font-medium outline-none focus:border-[--accent-cyan]"
             >
               {availableYears.map((y) => (
@@ -551,7 +577,16 @@ export default function OperationManual() {
             >
               + 연도 추가
             </button>
-            <div className="ml-auto">
+            <div className="flex items-center gap-2 ml-auto">
+              {changeHistory.length > 0 && (
+                <button
+                  onClick={() => setShowChangeHistory(true)}
+                  className="px-2.5 py-1.5 text-[10px] font-bold text-purple-400 bg-purple-500/10 border border-purple-500/30 rounded-lg hover:bg-purple-500/20 transition flex items-center gap-1.5"
+                >
+                  <span>📋 변경 이력</span>
+                  <span className="px-1.5 py-0.5 rounded-full bg-purple-500/20 text-[9px]">{changeHistory.length}</span>
+                </button>
+              )}
               <Button
                 variant="primary"
                 className="text-xs"
@@ -809,6 +844,45 @@ export default function OperationManual() {
               })}
             </div>
           ))}
+        </div>
+      )}
+
+      {showChangeHistory && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" onClick={() => setShowChangeHistory(false)}>
+          <div className="bg-[--bg-surface] border border-[--border-default] rounded-xl shadow-2xl w-full max-w-2xl max-h-[80vh] flex flex-col" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between p-4 border-b border-[--border-default] shrink-0">
+              <h3 className="font-bold text-text-primary flex items-center gap-2">📋 변경 이력 ({changeHistory.length}건)</h3>
+              <button onClick={() => setShowChangeHistory(false)} className="text-text-secondary hover:text-text-primary text-xl">&times;</button>
+            </div>
+            <div className="p-4 overflow-y-auto space-y-2">
+              {changeHistory.length === 0 ? (
+                <p className="text-sm text-text-secondary text-center py-8">변경 이력이 없습니다.</p>
+              ) : (
+                changeHistory.map((rec) => (
+                  <div key={rec.id} className="flex items-start gap-3 p-3 rounded-lg bg-[--bg-hover] border border-[--border-default]/50 text-xs">
+                    <div className="w-8 h-8 rounded-full bg-purple-500/10 flex items-center justify-center shrink-0 text-purple-400 font-bold">
+                      {rec.newStatus}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-bold text-text-primary">{rec.code}</span>
+                        <span className="text-text-secondary truncate">{rec.title}</span>
+                      </div>
+                      <div className="flex items-center gap-2 mt-1 text-text-muted">
+                        <span>{rec.previousStatus === '-' ? '신규' : `"${rec.previousStatus}"`}</span>
+                        <span>→</span>
+                        <span className="font-bold text-purple-400">"{rec.newStatus}"</span>
+                      </div>
+                      <p className="text-[10px] text-text-muted mt-0.5">{rec.changedAt.toLocaleString('ko-KR')}</p>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+            <div className="p-3 border-t border-[--border-default] flex justify-end shrink-0">
+              <button onClick={() => { setShowChangeHistory(false); }} className="px-4 py-1.5 text-xs font-bold bg-[--bg-elevated] text-text-secondary rounded-lg hover:text-text-primary transition">닫기</button>
+            </div>
+          </div>
         </div>
       )}
 

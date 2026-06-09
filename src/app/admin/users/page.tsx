@@ -53,6 +53,12 @@ export default function AdminUsersPage() {
   const [newOverrideReason, setNewOverrideReason] = useState('');
   const [newOverrideExpiresAt, setNewOverrideExpiresAt] = useState('');
   const [savingOverride, setSavingOverride] = useState(false);
+  // Suspend / Activate
+  const [showSuspendModal, setShowSuspendModal] = useState(false);
+  const [suspendUserId, setSuspendUserId] = useState('');
+  const [suspendUserName, setSuspendUserName] = useState('');
+  const [suspendReason, setSuspendReason] = useState('');
+  const [suspending, setSuspending] = useState(false);
 
   useEffect(() => { loadUsers(); }, []);
 
@@ -105,7 +111,7 @@ export default function AdminUsersPage() {
         body: JSON.stringify({ action: 'updateUser', userId, plan: editPlan, role: editRole }),
       });
       if (res.ok) { setEditingUser(null); loadUsers(); }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
     setSaving(false);
   };
 
@@ -137,15 +143,8 @@ export default function AdminUsersPage() {
     try {
       const res = await fetch(`/api/admin?userId=${userId}`, { method: 'DELETE' });
       if (res.ok) loadUsers();
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
-
-  // Suspend / Activate
-  const [showSuspendModal, setShowSuspendModal] = useState(false);
-  const [suspendUserId, setSuspendUserId] = useState('');
-  const [suspendUserName, setSuspendUserName] = useState('');
-  const [suspendReason, setSuspendReason] = useState('');
-  const [suspending, setSuspending] = useState(false);
 
   const handleSuspendClick = (userId: string, userName: string) => {
     setSuspendUserId(userId);
@@ -177,7 +176,7 @@ export default function AdminUsersPage() {
         body: JSON.stringify({ action: 'activateUser', userId }),
       });
       if (res.ok) loadUsers();
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   // Page Access Override handlers
@@ -197,7 +196,7 @@ export default function AdminUsersPage() {
         const allOverrides = data.overrides || [];
         setUserOverrides(allOverrides.filter((o: PageAccessOverride) => o.userId === userId));
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
     setLoadingOverrides(false);
   };
 
@@ -221,7 +220,7 @@ export default function AdminUsersPage() {
         setNewOverrideExpiresAt('');
         await loadUserOverrides(pageAccessUserId);
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
     setSavingOverride(false);
   };
 
@@ -230,7 +229,7 @@ export default function AdminUsersPage() {
     try {
       const res = await fetch(`/api/admin/page-access?id=${overrideId}`, { method: 'DELETE' });
       if (res.ok) await loadUserOverrides(pageAccessUserId);
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   if (loading) return <div className="flex items-center justify-center h-64"><p className="text-slate-400">로딩 중...</p></div>;

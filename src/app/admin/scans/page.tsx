@@ -149,7 +149,7 @@ export default function AdminScansPage() {
         setAssetForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '' });
         loadData();
       }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const handleUpdateAsset = async () => {
@@ -157,7 +157,7 @@ export default function AdminScansPage() {
     try {
       const res = await fetch('/api/admin', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'updateAsset', id: editingAsset, ...editAssetForm }) });
       if (res.ok) { setEditingAsset(null); loadData(); }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const handleDeleteAsset = async (assetId: string) => {
@@ -165,7 +165,7 @@ export default function AdminScansPage() {
     try {
       const res = await fetch(`/api/admin?assetId=${assetId}`, { method: 'DELETE' });
       if (res.ok) loadData();
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   // Scan handlers
@@ -174,7 +174,7 @@ export default function AdminScansPage() {
       const res = await fetch('/api/admin', { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'updateScan', scanId, score: editScanScore, status: editScanStatus }) });
       if (res.ok) { setEditingScan(null); loadData(); }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   const handleDeleteScan = async (scanId: string) => {
@@ -201,7 +201,7 @@ export default function AdminScansPage() {
       const res = await fetch('/api/admin/bulk-delete-scans', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ids: selectedScans }) });
       if (res.ok) { setSelectedScans([]); loadData(); }
-    } catch {}
+    } catch (error) { console.error("[SilentError]", error); }
   };
 
   if (loading) {
@@ -564,7 +564,7 @@ export default function AdminScansPage() {
                               try {
                                 const res = await fetch(`/api/admin?reportId=${report.id}`, { method: 'DELETE' });
                                 if (res.ok) loadData();
-                              } catch {}
+                              } catch (error) { console.error("[SilentError]", error); }
                             }}
                           >삭제</Button>
                         </div>
