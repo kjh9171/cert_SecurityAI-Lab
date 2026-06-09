@@ -300,34 +300,41 @@ export async function GET(req: Request) {
         skip: (page - 1) * pageSize,
         take: pageSize,
          select: {
-            id: true,
-            name: true,
-            email: true,
-            role: true,
-            plan: true,
-            status: true,
-            company: true,
-            phone: true,
-            createdAt: true,
-            updatedAt: true,
-           _count: {
-             select: {
-               assets: true,
-               scanUploads: true,
-               checklistAnswers: true,
-               gapAnalyses: true,
-               operationManuals: true,
-               inquiries: true,
-               reports: true
-             }
-           }
-         },
-      });
-      
-      const totalCount = await prisma.user.count({
-        where: { NOT: { email: { startsWith: 'guest_' } } },
-      });
-      return NextResponse.json({ users, stats, totalCount, page, pageSize });
+             id: true,
+             name: true,
+             email: true,
+             role: true,
+             plan: true,
+             status: true,
+             company: true,
+             phone: true,
+             createdAt: true,
+             updatedAt: true,
+             accounts: {
+               select: { provider: true },
+             },
+            _count: {
+              select: {
+                assets: true,
+                scanUploads: true,
+                checklistAnswers: true,
+                gapAnalyses: true,
+                operationManuals: true,
+                inquiries: true,
+                reports: true
+              }
+            }
+          },
+       });
+       
+       const totalCount = await prisma.user.count({
+         where: { NOT: { email: { startsWith: 'guest_' } } },
+       });
+       const usersWithProvider = users.map(({ accounts, ...rest }) => ({
+         ...rest,
+         provider: accounts.length > 0 ? accounts[0].provider : null,
+       }));
+       return NextResponse.json({ users: usersWithProvider, stats, totalCount, page, pageSize });
 
    } else if (tab === 'scans') {
     const [scans, totalCount] = await Promise.all([
