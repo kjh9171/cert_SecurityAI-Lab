@@ -25,6 +25,27 @@ interface DiskUsage {
   usage: number;
 }
 
+interface OpenPortInfo {
+  port: number;
+  protocol: string;
+  service: string;
+  state: string;
+}
+
+interface SystemMetrics {
+  osVersion: string;
+  kernelVersion: string;
+  uptime: string;
+  cpuCores: number;
+  cpuLoad: string;
+  totalMemory: string;
+  usedMemory: string;
+  memoryUsagePercent: number;
+  totalProcesses: number;
+  runningServices: number;
+  openServicePorts: number;
+}
+
 interface CheckItem {
   id: string;
   category: string;
@@ -58,6 +79,8 @@ interface ReportState {
   targets: TargetServer[];
   // Network traffic
   netInterfaces: { name: string; rx: string; tx: string }[];
+  // System analysis metrics
+  systemMetrics: SystemMetrics;
   // Checklists
   checkItems: CheckItem[];
   remediations: Remediation[];
@@ -66,6 +89,8 @@ interface ReportState {
   methodDescription: string;
   summaryText: string;
   opinion: string;
+  opinionAutoSummary: string;
+  opinionPriorityAction: string;
   // Global info
   company: string;
   department: string;
@@ -116,12 +141,27 @@ const DEFAULT_STATE: ReportState = {
   diskUsage: [],
   targets: [],
   netInterfaces: [],
+  systemMetrics: {
+    osVersion: '',
+    kernelVersion: '',
+    uptime: '',
+    cpuCores: 0,
+    cpuLoad: '',
+    totalMemory: '',
+    usedMemory: '',
+    memoryUsagePercent: 0,
+    totalProcesses: 0,
+    runningServices: 0,
+    openServicePorts: 0,
+  },
   checkItems: [],
   remediations: [],
   purpose: '본 보고서는 운영 중인 주요 시스템 서버들을 대상으로 내부 보안 가이드라인 및 주요 정보통신 기반시설 취약점 분석·평가 가이드를 적용하여 보안점검을 수행하였습니다. 이를 통해 발견된 취약점들의 기술적인 원인을 규명하고, 대책 수립을 유도함으로써 서비스의 연속성 및 신뢰성을 향상시키는 것을 목표로 합니다.',
   methodDescription: '보안 취약점 진단 도구 및 자체 개발 기술 진단 스크립트를 원격 또는 대상 서버 내 로컬로 실행하여 출력된 설정 파일, 서비스 포트, 파일 권한 등의 상태 정보 로그를 기초 원본 데이터로 수집하였습니다.',
   summaryText: '서버 주요 시스템에 대한 보안점검 결과, 전체 점검항목 중 위험도에 따른 취약점이 발견되었습니다.',
   opinion: '',
+  opinionAutoSummary: '',
+  opinionPriorityAction: '',
   company: '',
   department: '',
   issueDate: new Date().toISOString().slice(0, 10),
@@ -129,6 +169,35 @@ const DEFAULT_STATE: ReportState = {
 };
 
 const LS_KEY = 'certsec_diagnosis_report';
+
+// ── 총평 자동 생성 템플릿 ─────────────────────────────────────
+function generateOpinionTemplate(
+  totalItems: number,
+  passCount: number,
+  failCount: number,
+  passRate: number,
+  highFail: number,
+  mediumFail: number,
+  lowFail: number,
+) {
+  const level = passRate >= 80 ? '안정적인' : passRate >= 60 ? '개선이 필요한' : '위험한';
+  const summary = `본 서버 보안점검 결과, 전체 ${totalItems}개 점검 항목 중 ${passCount}개 항목이 양호, ${failCount}개 항목이 취약으로 나타났습니다. 종합 양호율은 ${passRate}%로 ${level} 상태입니다.`;
+  const priorityAction = failCount > 0
+    ? `상위 위험도(상 ${highFail}건, 중 ${mediumFail}건, 하 ${lowFail}건) 항목에 대해 1차적인 긴급 조치를 진행하고, 중위험 항목은 단계별 개선 계획을 수립하여 이행하시기 바랍니다. 조치 완료 후 재진단을 통해 개선 여부를 확인해야 합니다.`
+    : '모든 항목이 양호 상태입니다. 현재 보안 수준을 유지하기 위해 지속적인 모니터링과 정기 점검을 권장합니다.';
+  const full = `${summary}
+
+${priorityAction}
+
+[세부 권고사항]
+${failCount > 0 ? `${highFail > 0 ? `• 상(High) 위험 ${highFail}건: 즉시 조치 필요 - 시스템 장악 및 중요 데이터 유출 위험이 있으므로 24시간 이내 패치 및 설정 변경을 권장합니다.` : ''}
+${mediumFail > 0 ? `• 중(Medium) 위험 ${mediumFail}건: 단기 계획 수립 필요 - 제한적인 보안 영향을 미치므로 1주일 이내 개선 계획을 수립하여 이행하세요.` : ''}
+${lowFail > 0 ? `• 하(Low) 위험 ${lowFail}건: 중장기 개선 필요 - 보안 수준 저하를 방지하기 위해 정기 점검 시 개선을 권장합니다.` : ''}` : '• 현재 보안 상태를 유지하기 위해 지속적인 모니터링과 정기 진단을 권장합니다.'}
+
+향후 정기적인 보안 점검(분기 1회 권장)을 통해 취약점을 지속적으로 관리하고, 발견된 취약점에 대한 신속한 조치 이행이 필요합니다.`;
+
+  return { summary, priorityAction, full };
+}
 
 // ── Component ──────────────────────────────────────────────────
 export default function ReportsPage() {
@@ -332,12 +401,14 @@ export default function ReportsPage() {
           });
 
           // ── 양호 항목 생성: KISA 표준 항목 중 취약 목록에 없는 항목 ──
+          // Scoring: 양호(상)=3점, 양호(중)=2점, 양호(하)=1점, 취약=0점
           const vulnIds = new Set(vulnerableItems.map((v: any) => v.id));
           const passItems: CheckItem[] = [];
           for (const [code, name] of Object.entries(KISA_CHECK_NAMES)) {
             if (!vulnIds.has(code)) {
               const imp: '상' | '중' | '하' = code.startsWith('1.') || (code.startsWith('2.') && parseInt(code.split('.')[1]) <= 5) ? '상' : code.startsWith('5.') ? '하' : '중';
-              passItems.push({ id: code, category: getKisaCategory(code), title: name, importance: imp, score: 1, status: '양호', code });
+              const passScore = imp === '상' ? 3 : imp === '중' ? 2 : 1;
+              passItems.push({ id: code, category: getKisaCategory(code), title: name, importance: imp, score: passScore, status: '양호', code });
             }
           }
 
@@ -374,6 +445,19 @@ export default function ReportsPage() {
             recommendation: v._f.recommendation || v._f.remediation || `${v.title} 항목의 보안 설정을 점검 기준에 맞게 수정하세요.`,
           }));
 
+          // ── 시스템 분석 지표 자동 생성 ──
+          const totalPassCount = allItems.filter(i => i.status === '양호').length;
+          const totalFailCount = allItems.filter(i => i.status === '취약').length;
+          const passRatePct = allItems.length > 0 ? Math.round((totalPassCount / allItems.length) * 100) : 0;
+
+          // 자동 생성된 총평 템플릿
+          const genOpinion = generateOpinionTemplate(
+            allItems.length, totalPassCount, totalFailCount, passRatePct,
+            stats.find(s => s.importance === '상')?.nok || 0,
+            stats.find(s => s.importance === '중')?.nok || 0,
+            stats.find(s => s.importance === '하')?.nok || 0,
+          );
+
           setData(prev => ({
             ...prev,
             stats,
@@ -382,6 +466,9 @@ export default function ReportsPage() {
             title: latest.originalName
               ? `${latest.originalName} 보안점검 결과 보고서`
               : prev.title,
+            opinion: prev.opinion || genOpinion.full,
+            opinionAutoSummary: prev.opinionAutoSummary || genOpinion.summary,
+            opinionPriorityAction: prev.opinionPriorityAction || genOpinion.priorityAction,
           }));
 
           // ScanUpload data loaded successfully — skip diagnostics fallback
@@ -405,15 +492,20 @@ export default function ReportsPage() {
             const unifiedReport = detail.unifiedReport;
 
             if (unifiedReport?.checkResults?.length > 0) {
-              const items: CheckItem[] = unifiedReport.checkResults.map((cr: any, i: number) => ({
-                id: cr.code || `${i + 1}`,
-                category: cr.category || '기타',
-                title: cr.checkName || cr.title || `점검 항목 ${i + 1}`,
-                importance: cr.severity === 'CRITICAL' || cr.severity === 'HIGH' ? '상' : cr.severity === 'MEDIUM' ? '중' : '하',
-                score: cr.score || 0,
-                status: cr.result === 'PASS' ? '양호' : '취약',
-                code: cr.code || '',
-              }));
+              const items: CheckItem[] = unifiedReport.checkResults.map((cr: any, i: number) => {
+                const imp = cr.severity === 'CRITICAL' || cr.severity === 'HIGH' ? '상' : cr.severity === 'MEDIUM' ? '중' : '하';
+                const isPass = cr.result === 'PASS';
+                const sc = isPass ? (imp === '상' ? 3 : imp === '중' ? 2 : 1) : 0;
+                return {
+                  id: cr.code || `${i + 1}`,
+                  category: cr.category || '기타',
+                  title: cr.checkName || cr.title || `점검 항목 ${i + 1}`,
+                  importance: imp,
+                  score: sc,
+                  status: isPass ? '양호' : '취약',
+                  code: cr.code || '',
+                };
+              });
               if (items.length > 0) setData(prev => ({ ...prev, checkItems: items }));
             }
 
@@ -905,6 +997,87 @@ export default function ReportsPage() {
               </div>
             </section>
 
+            {/* ── 3-2. System Metrics ── */}
+            <section>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">3-2. 시스템 분석 지표</h3>
+              <div className="space-y-2">
+                <div className="grid grid-cols-2 gap-1.5">
+                  <div className="col-span-2">
+                    <label className="block text-[10px] text-slate-400">OS 버전</label>
+                    <input type="text" value={data.systemMetrics.osVersion}
+                      onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, osVersion: e.target.value } }))}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-400">커널 버전</label>
+                    <input type="text" value={data.systemMetrics.kernelVersion}
+                      onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, kernelVersion: e.target.value } }))}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-400">가동시간 (Uptime)</label>
+                    <input type="text" value={data.systemMetrics.uptime}
+                      onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, uptime: e.target.value } }))}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <div>
+                    <label className="block text-[10px] text-slate-400">CPU 코어</label>
+                    <input type="number" value={data.systemMetrics.cpuCores}
+                      onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, cpuCores: Number(e.target.value) } }))}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-400">CPU 부하</label>
+                    <input type="text" value={data.systemMetrics.cpuLoad}
+                      onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, cpuLoad: e.target.value } }))}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  <div>
+                    <label className="block text-[10px] text-slate-400">총 메모리</label>
+                    <input type="text" value={data.systemMetrics.totalMemory}
+                      onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, totalMemory: e.target.value } }))}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-400">사용 메모리</label>
+                    <input type="text" value={data.systemMetrics.usedMemory}
+                      onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, usedMemory: e.target.value } }))}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-400">사용률 (%)</label>
+                    <input type="number" min={0} max={100} value={data.systemMetrics.memoryUsagePercent}
+                      onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, memoryUsagePercent: Number(e.target.value) } }))}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <div>
+                    <label className="block text-[10px] text-slate-400">전체 프로세스</label>
+                    <input type="number" value={data.systemMetrics.totalProcesses}
+                      onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, totalProcesses: Number(e.target.value) } }))}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-400">실행 서비스</label>
+                    <input type="number" value={data.systemMetrics.runningServices}
+                      onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, runningServices: Number(e.target.value) } }))}
+                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-[10px] text-slate-400">서비스 포트 (열린 포트)</label>
+                  <input type="number" value={data.systemMetrics.openServicePorts}
+                    onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, openServicePorts: Number(e.target.value) } }))}
+                    className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                </div>
+              </div>
+            </section>
+
             {/* ── 4. Target Servers ── */}
             <section>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">4. 점검 대상 서버</h3>
@@ -988,10 +1161,29 @@ export default function ReportsPage() {
             {/* ── 6. Opinion ── */}
             <section>
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">6. 총평 및 권고사항</h3>
-              <textarea value={data.opinion}
-                onChange={e => updateData('opinion', e.target.value)}
-                rows={6}
-                className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500 resize-y" />
+              <div className="space-y-2">
+                <div>
+                  <label className="block text-[10px] text-slate-400">자동 요약</label>
+                  <textarea value={data.opinionAutoSummary}
+                    onChange={e => updateData('opinionAutoSummary', e.target.value)}
+                    rows={2}
+                    className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white resize-y" />
+                </div>
+                <div>
+                  <label className="block text-[10px] text-slate-400">우선 조치 사항</label>
+                  <textarea value={data.opinionPriorityAction}
+                    onChange={e => updateData('opinionPriorityAction', e.target.value)}
+                    rows={2}
+                    className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white resize-y" />
+                </div>
+                <div>
+                  <label className="block text-[10px] text-slate-400">상세 권고사항</label>
+                  <textarea value={data.opinion}
+                    onChange={e => updateData('opinion', e.target.value)}
+                    rows={5}
+                    className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white resize-y" />
+                </div>
+              </div>
             </section>
 
             {dbMessage && (
@@ -1260,6 +1452,51 @@ export default function ReportsPage() {
                 <div>
                   <h3 className="font-bold text-slate-800 text-base mb-2">2.2 시스템 분석 지표 데이터</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* System Metrics (OS/CPU/Memory/Services) */}
+                    <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                      <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">시스템 기본 정보</h4>
+                      <table className="w-full border-collapse text-xs text-left">
+                        <tbody className="divide-y divide-slate-200">
+                          <tr>
+                            <td className="py-1.5 text-slate-500 font-medium w-1/3">OS 버전</td>
+                            <td className="py-1.5 font-semibold text-slate-800">{data.systemMetrics.osVersion}</td>
+                          </tr>
+                          <tr>
+                            <td className="py-1.5 text-slate-500 font-medium">커널 버전</td>
+                            <td className="py-1.5 font-semibold text-slate-800">{data.systemMetrics.kernelVersion}</td>
+                          </tr>
+                          <tr>
+                            <td className="py-1.5 text-slate-500 font-medium">가동시간</td>
+                            <td className="py-1.5 font-semibold text-slate-800">{data.systemMetrics.uptime}</td>
+                          </tr>
+                          <tr>
+                            <td className="py-1.5 text-slate-500 font-medium">CPU 코어</td>
+                            <td className="py-1.5 font-semibold text-slate-800">{data.systemMetrics.cpuCores} 코어</td>
+                          </tr>
+                          <tr>
+                            <td className="py-1.5 text-slate-500 font-medium">CPU 부하</td>
+                            <td className="py-1.5 font-semibold text-slate-800">{data.systemMetrics.cpuLoad}</td>
+                          </tr>
+                          <tr>
+                            <td className="py-1.5 text-slate-500 font-medium">메모리</td>
+                            <td className="py-1.5 font-semibold text-slate-800">{data.systemMetrics.usedMemory} / {data.systemMetrics.totalMemory} ({data.systemMetrics.memoryUsagePercent}%)</td>
+                          </tr>
+                          <tr>
+                            <td className="py-1.5 text-slate-500 font-medium">전체 프로세스</td>
+                            <td className="py-1.5 font-semibold text-slate-800">{data.systemMetrics.totalProcesses}개</td>
+                          </tr>
+                          <tr>
+                            <td className="py-1.5 text-slate-500 font-medium">실행 서비스</td>
+                            <td className="py-1.5 font-semibold text-slate-800">{data.systemMetrics.runningServices}개</td>
+                          </tr>
+                          <tr>
+                            <td className="py-1.5 text-slate-500 font-medium">열린 포트</td>
+                            <td className="py-1.5 font-semibold text-slate-800">{data.systemMetrics.openServicePorts}개</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
                     {/* Disk Usage */}
                     <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
                       <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">디스크 사용률 현황</h4>
@@ -1421,9 +1658,36 @@ export default function ReportsPage() {
                 <span className="bg-slate-900 text-white w-6 h-6 rounded-md flex items-center justify-center text-sm">4</span>
                 4. 총평 및 권고사항
               </h2>
+
+              {/* 자동 생성 요약 템플릿 */}
+              {data.opinionAutoSummary && (
+                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5 md:p-6 mb-4">
+                  <h4 className="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    진단 결과 요약
+                  </h4>
+                  <p className="text-sm text-emerald-900 leading-relaxed whitespace-pre-wrap">{data.opinionAutoSummary}</p>
+                </div>
+              )}
+
+              {/* 상세 총평 */}
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 md:p-6">
+                <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">상세 진단 의견</h4>
                 <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{data.opinion}</p>
               </div>
+
+              {/* 우선 조치 사항 */}
+              {data.opinionPriorityAction && (
+                <div className="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-5 md:p-6">
+                  <h4 className="text-xs font-bold text-amber-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                    우선 조치 사항
+                  </h4>
+                  <p className="text-sm text-amber-900 leading-relaxed whitespace-pre-wrap">{data.opinionPriorityAction}</p>
+                </div>
+              )}
+
+              {/* 종합 진단 결과 / 우선 조치 권고 */}
               <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
                   <h4 className="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">

@@ -46,6 +46,34 @@ interface GlobalData {
   doaBasis?: string;
 }
 
+interface SystemMetricsData {
+  osVersion: string;
+  kernelVersion: string;
+  uptime: string;
+  cpuCores: number;
+  cpuLoad: string;
+  totalMemory: string;
+  usedMemory: string;
+  memoryUsagePercent: number;
+  totalProcesses: number;
+  runningServices: number;
+  openServicePorts: number;
+}
+
+const DEFAULT_SYSTEM_METRICS: SystemMetricsData = {
+  osVersion: '확인되지 않음',
+  kernelVersion: '확인되지 않음',
+  uptime: '확인되지 않음',
+  cpuCores: 0,
+  cpuLoad: '확인되지 않음',
+  totalMemory: '확인되지 않음',
+  usedMemory: '확인되지 않음',
+  memoryUsagePercent: 0,
+  totalProcesses: 0,
+  runningServices: 0,
+  openServicePorts: 0,
+};
+
 interface Section1Data {
   purpose: string;
   purposeDetail: string;
@@ -159,6 +187,7 @@ export default function RiskAssessmentPage() {
   });
   const [assetList, setAssetList] = useState<AssetItem[]>([]);
   const [riskList, setRiskList] = useState<RiskItem[]>([]);
+  const [sysMetrics, setSysMetrics] = useState<SystemMetricsData>({ ...DEFAULT_SYSTEM_METRICS });
 
   // ── Load from localStorage / API ───────────────────────────
   useEffect(() => {
@@ -295,6 +324,29 @@ export default function RiskAssessmentPage() {
           return merged;
         });
       }
+
+      try {
+        const diagRes = await fetch('/api/diagnostics?limit=1');
+        if (diagRes.ok) {
+          const diagData = await diagRes.json();
+          const diagnostic = diagData.diagnostics?.[0] || diagData.diagnostic;
+          if (diagnostic) {
+            setSysMetrics({
+              osVersion: diagnostic.osInfo || diagnostic.osVersion || '확인되지 않음',
+              kernelVersion: diagnostic.kernelVersion || '확인되지 않음',
+              uptime: diagnostic.uptime || '확인되지 않음',
+              cpuCores: diagnostic.cpuCores || diagnostic.cpu?.cores || 0,
+              cpuLoad: diagnostic.cpuLoad || diagnostic.cpu?.load || '확인되지 않음',
+              totalMemory: diagnostic.totalMemory || diagnostic.memory?.total || '확인되지 않음',
+              usedMemory: diagnostic.usedMemory || diagnostic.memory?.used || '확인되지 않음',
+              memoryUsagePercent: diagnostic.memoryUsagePercent ?? diagnostic.memory?.usagePercent ?? 0,
+              totalProcesses: diagnostic.totalProcesses ?? 0,
+              runningServices: diagnostic.runningServices ?? 0,
+              openServicePorts: diagnostic.openServicePorts ?? 0,
+            });
+          }
+        }
+      } catch { /* empty */ }
     } catch { /* ignore */ }
   };
 
@@ -1290,6 +1342,119 @@ export default function RiskAssessmentPage() {
                     위험 감소 대상(위험도 초과 자산)은 통제 설계 기준에 따라 보안 조치 이행 계획서를 수립하여 담당자 및 목표 일정을 배정해야 하며, 최종 잔존위험도가 본 <span className="font-bold text-slate-800">DoA 이하(≤ {globalData.doa})</span>로 수렴되는 것을 목표로 통제 검증을 진행해야 합니다.
                   </p>
                 </div>
+              </div>
+            </div>
+          </section>
+
+          {/* ══════ SYSTEM ANALYSIS DATA (시스템 분석 템플릿) ══════ */}
+          <section id="sec-sys" className="mt-12 border-t pt-8 border-slate-200 no-print">
+            <div className="flex items-center gap-3 mb-5">
+              <span className="bg-slate-900 text-white text-base font-bold w-8 h-8 flex items-center justify-center rounded-lg">3</span>
+              <h2 className="text-xl font-bold text-slate-900">시스템 분석 데이터</h2>
+            </div>
+            <p className="text-xs text-slate-600 mb-4">진단 결과에서 추출된 시스템 분석 지표입니다. 편집 모드에서 수정할 수 있습니다.</p>
+            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <tbody className="divide-y divide-slate-100">
+                    <tr className="bg-slate-50">
+                      <td className="p-3 font-semibold text-slate-700 w-1/3">OS 버전</td>
+                      <td className="p-3">
+                        {editMode ? (
+                          <input type="text" value={sysMetrics.osVersion} onChange={e => setSysMetrics(p => ({ ...p, osVersion: e.target.value }))} className="w-full px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                        ) : (
+                          <span className="text-slate-800">{sysMetrics.osVersion}</span>
+                        )}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-semibold text-slate-700">커널 버전</td>
+                      <td className="p-3">
+                        {editMode ? (
+                          <input type="text" value={sysMetrics.kernelVersion} onChange={e => setSysMetrics(p => ({ ...p, kernelVersion: e.target.value }))} className="w-full px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                        ) : (
+                          <span className="text-slate-800">{sysMetrics.kernelVersion}</span>
+                        )}
+                      </td>
+                    </tr>
+                    <tr className="bg-slate-50">
+                      <td className="p-3 font-semibold text-slate-700">가동 시간 (Uptime)</td>
+                      <td className="p-3">
+                        {editMode ? (
+                          <input type="text" value={sysMetrics.uptime} onChange={e => setSysMetrics(p => ({ ...p, uptime: e.target.value }))} className="w-full px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                        ) : (
+                          <span className="text-slate-800">{sysMetrics.uptime}</span>
+                        )}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-semibold text-slate-700">CPU 코어</td>
+                      <td className="p-3">
+                        {editMode ? (
+                          <input type="number" value={sysMetrics.cpuCores} onChange={e => setSysMetrics(p => ({ ...p, cpuCores: Number(e.target.value) }))} className="w-24 px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                        ) : (
+                          <span className="text-slate-800">{sysMetrics.cpuCores} 코어</span>
+                        )}
+                      </td>
+                    </tr>
+                    <tr className="bg-slate-50">
+                      <td className="p-3 font-semibold text-slate-700">CPU 부하</td>
+                      <td className="p-3">
+                        {editMode ? (
+                          <input type="text" value={sysMetrics.cpuLoad} onChange={e => setSysMetrics(p => ({ ...p, cpuLoad: e.target.value }))} className="w-full px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                        ) : (
+                          <span className="text-slate-800">{sysMetrics.cpuLoad}</span>
+                        )}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-semibold text-slate-700">메모리</td>
+                      <td className="p-3">
+                        {editMode ? (
+                          <div className="flex gap-2 items-center">
+                            <input type="text" value={sysMetrics.totalMemory} onChange={e => setSysMetrics(p => ({ ...p, totalMemory: e.target.value }))} className="w-28 px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" placeholder="전체" />
+                            <span className="text-slate-400">/</span>
+                            <input type="text" value={sysMetrics.usedMemory} onChange={e => setSysMetrics(p => ({ ...p, usedMemory: e.target.value }))} className="w-28 px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" placeholder="사용" />
+                            <input type="number" min={0} max={100} value={sysMetrics.memoryUsagePercent} onChange={e => setSysMetrics(p => ({ ...p, memoryUsagePercent: Number(e.target.value) }))} className="w-16 px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" placeholder="%" />
+                            <span className="text-slate-400">%</span>
+                          </div>
+                        ) : (
+                          <span className="text-slate-800">{sysMetrics.usedMemory} / {sysMetrics.totalMemory} ({sysMetrics.memoryUsagePercent}%)</span>
+                        )}
+                      </td>
+                    </tr>
+                    <tr className="bg-slate-50">
+                      <td className="p-3 font-semibold text-slate-700">전체 프로세스</td>
+                      <td className="p-3">
+                        {editMode ? (
+                          <input type="number" value={sysMetrics.totalProcesses} onChange={e => setSysMetrics(p => ({ ...p, totalProcesses: Number(e.target.value) }))} className="w-24 px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                        ) : (
+                          <span className="text-slate-800">{sysMetrics.totalProcesses}개</span>
+                        )}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="p-3 font-semibold text-slate-700">실행 서비스</td>
+                      <td className="p-3">
+                        {editMode ? (
+                          <input type="number" value={sysMetrics.runningServices} onChange={e => setSysMetrics(p => ({ ...p, runningServices: Number(e.target.value) }))} className="w-24 px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                        ) : (
+                          <span className="text-slate-800">{sysMetrics.runningServices}개</span>
+                        )}
+                      </td>
+                    </tr>
+                    <tr className="bg-slate-50">
+                      <td className="p-3 font-semibold text-slate-700">열린 서비스 포트</td>
+                      <td className="p-3">
+                        {editMode ? (
+                          <input type="number" value={sysMetrics.openServicePorts} onChange={e => setSysMetrics(p => ({ ...p, openServicePorts: Number(e.target.value) }))} className="w-24 px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                        ) : (
+                          <span className="text-slate-800">{sysMetrics.openServicePorts}개</span>
+                        )}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           </section>
