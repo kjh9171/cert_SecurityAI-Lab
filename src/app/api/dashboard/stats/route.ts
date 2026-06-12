@@ -15,45 +15,7 @@ export async function GET() {
     // 총 자산 수
     const totalAssets = await prisma.asset.count({ where: { userId } });
 
-    // ScanUpload 기반 통계 (실제 진단 데이터)
-    const scanAgg = await prisma.scanUpload.aggregate({
-      where: { userId },
-      _avg: { score: true },
-      _sum: { critical: true, high: true, medium: true, low: true },
-      _count: { id: true },
-    });
-
-    const totalScans = scanAgg._count.id;
-    const avgScore = Math.round(scanAgg._avg.score ?? 0);
-    const criticalIssues = scanAgg._sum.critical ?? 0;
-    const highIssues = scanAgg._sum.high ?? 0;
-    const mediumIssues = scanAgg._sum.medium ?? 0;
-    const lowIssues = scanAgg._sum.low ?? 0;
-
-    // 진단(Diagnostic) 건수
-    const totalDiagnostics = await prisma.diagnostic.count({ where: { userId } });
-
-    // Gap 분석 통계
-    const gapTotal = await prisma.iSMSControl.count();
-    const gapCompliant = await prisma.gapAnalysis.count({
-      where: { userId, status: 'Y' },
-    });
-    const gapPartial = await prisma.gapAnalysis.count({
-      where: { userId, status: 'P' },
-    });
-    const gapNonCompliant = await prisma.gapAnalysis.count({
-      where: { userId, status: 'N' },
-    });
-    const gapNa = await prisma.gapAnalysis.count({
-      where: { userId, status: 'NA' },
-    });
-    const gapAssessed = gapCompliant + gapPartial + gapNonCompliant + gapNa;
-    const gapNotAssessed = gapTotal > 0 ? gapTotal - gapAssessed : 0;
-    const validDenominator = gapTotal - gapNa > 0 ? gapTotal - gapNa : gapTotal;
-    const complianceRate = validDenominator > 0
-      ? Math.round(((gapCompliant * 1.0 + gapPartial * 0.5) / validDenominator) * 100)
-      : 0;
-
+    // 진단 통계 (Vulnerability 테이블을 단일 source of truth로 사용)
     const userScanIds = (
       await prisma.scanUpload.findMany({
         where: { userId },
@@ -61,10 +23,44 @@ export async function GET() {
       })
     ).map(s => s.id);
     const vulnWhere = userScanIds.length > 0 ? { scanUploadId: { in: userScanIds } } : { scanUploadId: '' };
-    const vulnCritical = await prisma.vulnerability.count({ where: { ...vulnWhere, severity: 'critical' } });
-    const vulnHigh = await prisma.vulnerability.count({ where: { ...vulnWhere, severity: 'high' } });
-    const vulnMedium = await prisma.vulnerability.count({ where: { ...vulnWhere, severity: 'medium' } });
-    const vulnLow = await prisma.vulnerability.count({ where: { ...vulnWhere, severity: 'low' } });
+
+    const totalScans = userScanIds.length;
+    // 취약점 심각도별 건수 (대소문자 혼용 데이터 대응)
+    const allVulns = await prisma.vulnerability.findMany({
+      where: vulnWhere,
+      select: { severity: true, scanUploadId: true },
+    });
+    const vulnCritical = allVulns.filter(v => v.severity?.toLowerCase() === 'critical').length;
+    const vulnHigh = allVulns.filter(v => v.severity?.toLowerCase() === 'high').length;
+    const vulnMedium = allVulns.filter(v => v.severity?.toLowerCase() === 'medium').length;
+    const vulnLow = allVulns.filter(v => v.severity?.toLowerCase() === 'low').length;
+
+    // 평균 점수: 가장 최근 scanUpload의 score (또는 전체 평균)
+    const scanScores = await prisma.scanUpload.findMany({
+      where: { userId },
+      select: { score: true },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+    const avgScore = scanScores.length > 0
+      ? Math.round(scanScores.reduce((a, s) => a + s.score, 0) / scanScores.length)
+      : 0;
+
+    // 진단(Diagnostic) 건수
+    const totalDiagnostics = await prisma.diagnostic.count({ where: { userId } });
+
+    // Gap 분석 통계
+    const gapTotal = await prisma.iSMSControl.count();
+    const gapCompliant = await prisma.gapAnalysis.count({ where: { userId, status: 'Y' } });
+    const gapPartial = await prisma.gapAnalysis.count({ where: { userId, status: 'P' } });
+    const gapNonCompliant = await prisma.gapAnalysis.count({ where: { userId, status: 'N' } });
+    const gapNa = await prisma.gapAnalysis.count({ where: { userId, status: 'NA' } });
+    const gapAssessed = gapCompliant + gapPartial + gapNonCompliant + gapNa;
+    const gapNotAssessed = gapTotal > 0 ? gapTotal - gapAssessed : 0;
+    const validDenominator = gapTotal - gapNa > 0 ? gapTotal - gapNa : gapTotal;
+    const complianceRate = validDenominator > 0
+      ? Math.round(((gapCompliant * 1.0 + gapPartial * 0.5) / validDenominator) * 100)
+      : 0;
 
     return NextResponse.json({
       stats: {
@@ -72,10 +68,10 @@ export async function GET() {
         total_scans: totalScans,
         total_diagnostics: totalDiagnostics,
         average_score: avgScore,
-        critical_issues: criticalIssues + vulnCritical,
-        high_issues: highIssues + vulnHigh,
-        medium_issues: mediumIssues + vulnMedium,
-        low_issues: lowIssues + vulnLow,
+        critical_issues: vulnCritical,
+        high_issues: vulnHigh,
+        medium_issues: vulnMedium,
+        low_issues: vulnLow,
         // Gap 분석 통계
         gap_total: gapTotal,
         gap_assessed: gapAssessed,

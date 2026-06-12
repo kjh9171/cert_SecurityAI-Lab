@@ -89,21 +89,21 @@ function getAssetGrade(score: number): { label: string; style: string } {
 }
 
 function calculateERV(t: number, control: number): number {
-  return parseFloat(((t - t * control) * 2).toFixed(1));
+  // 잔여위협(ERV) = 위협수준 × (1 - 통제효과)
+  // e.g., t=3(상), control=0 → 3.0 / t=3, control=0.8 → 0.6
+  return parseFloat((t * (1 - control)).toFixed(1));
 }
 
 function calculateRV(risk: RiskItem, assetList: AssetItem[]): number {
   const asset = assetList.find(a => a.id === risk.assetId);
   if (!asset) return 0;
-  const erv = calculateERV(risk.t, risk.control);
-  const totalAssetScore = asset.c + asset.i + asset.a;
-  let weight = 1;
-  if (totalAssetScore >= 7) weight = 3;
-  else if (totalAssetScore >= 5) weight = 2;
-  const rv_c = erv + asset.c + weight;
-  const rv_i = erv + asset.i + weight;
-  const rv_a = erv + asset.a + weight;
-  return Math.round(rv_c + rv_i + rv_a);
+  // 자산가치(AV) = max(C, I, A) → 1~3
+  const av = Math.max(asset.c, asset.i, asset.a);
+  // 잔여위협(RT) = t × (1 - control) → 0~3
+  const rt = calculateERV(risk.t, risk.control);
+  // 위험도(RV) = AV × RT × 3.33 → 0~30 (DoA 최대값 30에 맞춤 스케일)
+  // 표준 KISA 방식: 위험 = 자산가치 × (위협 - 통제)
+  return Math.round(av * rt * 3.33);
 }
 
 // ── Default Data ───────────────────────────────────────────────
@@ -152,10 +152,40 @@ const RISK_RESPONSE_OPTIONS: { value: RiskResponse; label: string; color: string
   { value: '전이', label: '위험전이', color: 'purple', desc: '보험 가입 등 간접 대응으로 전가' },
 ];
 
+interface TocSection {
+  id: string;
+  label: string;
+  href: string;
+  subs?: { id: string; label: string; href: string }[];
+  visible: boolean;
+}
+
+const DEFAULT_TOC_SECTIONS: TocSection[] = [
+  { id: 'cover', label: '표지 / 서명 날인', href: '#sec-cover', visible: true },
+  {
+    id: 'sec1', label: '1. 위험평가 개요', href: '#sec-1', visible: true,
+    subs: [
+      { id: 'sec1-1', label: '1.1 위험평가 목적', href: '#sec-1-1' },
+      { id: 'sec1-2', label: '1.2 대상 범위', href: '#sec-1-2' },
+      { id: 'sec1-3', label: '1.3 수행절차 및 방법', href: '#sec-1-3' },
+    ],
+  },
+  {
+    id: 'sec2', label: '2. 위험평가 수행결과', href: '#sec-2', visible: true,
+    subs: [
+      { id: 'sec2-1', label: '2.1 자산 분석', href: '#sec-2-1' },
+      { id: 'sec2-2', label: '2.2 잠재위험 분석', href: '#sec-2-2' },
+      { id: 'sec2-3', label: '2.3 기존 보호대책 분석', href: '#sec-2-3' },
+      { id: 'sec2-4', label: '2.4 위험도 평가', href: '#sec-2-4' },
+    ],
+  },
+];
+
 const LS_KEYS = {
   global: 'certsec_risk_global',
   assets: 'certsec_risk_assets',
   risks: 'certsec_risk_risks',
+  toc: 'certsec_risk_toc',
 };
 
 // ── Component ──────────────────────────────────────────────────
@@ -167,6 +197,7 @@ export default function RiskAssessmentPage() {
   const [savingToDB, setSavingToDB] = useState(false);
   const [dbMessage, setDbMessage] = useState<string | null>(null);
   const [gapSummary, setGapSummary] = useState<{ complianceRate: number; total: number; compliant: number; partial: number; nonCompliant: number } | null>(null);
+  const [suggestedDoa, setSuggestedDoa] = useState<number | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const autoSaveTimer = useRef<NodeJS.Timeout | null>(null);
 
@@ -188,12 +219,53 @@ export default function RiskAssessmentPage() {
   const [assetList, setAssetList] = useState<AssetItem[]>([]);
   const [riskList, setRiskList] = useState<RiskItem[]>([]);
   const [sysMetrics, setSysMetrics] = useState<SystemMetricsData>({ ...DEFAULT_SYSTEM_METRICS });
+  const [sysMetricsLoading, setSysMetricsLoading] = useState(false);
+  const [tocSections, setTocSections] = useState<TocSection[]>(DEFAULT_TOC_SECTIONS);
+  const [editingTocIndex, setEditingTocIndex] = useState<number | null>(null);
+  const [editingSubIndex, setEditingSubIndex] = useState<{ parent: number; child: number } | null>(null);
+
+  // ── TOC 편집 핸들러 ───────────────────────────────────────
+  const updateTocLabel = (index: number, label: string) => {
+    setTocSections(prev => prev.map((s, i) => i === index ? { ...s, label } : s));
+  };
+  const updateSubLabel = (parentIdx: number, childIdx: number, label: string) => {
+    setTocSections(prev => prev.map((s, i) => i === parentIdx && s.subs
+      ? { ...s, subs: s.subs.map((sub, j) => j === childIdx ? { ...sub, label } : sub) }
+      : s));
+  };
+  const addTocSection = () => {
+    const newIdx = tocSections.length + 1;
+    setTocSections(prev => [...prev, {
+      id: `sec-custom-${Date.now()}`,
+      label: `${newIdx}. 새 섹션`,
+      href: `#sec-custom-${Date.now()}`,
+      visible: true,
+    }]);
+  };
+  const removeTocSection = (index: number) => {
+    if (tocSections.length <= 1) return;
+    setTocSections(prev => prev.filter((_, i) => i !== index));
+  };
+  const toggleTocVisibility = (index: number) => {
+    setTocSections(prev => prev.map((s, i) => i === index ? { ...s, visible: !s.visible } : s));
+  };
+  const addSubSection = (parentIdx: number) => {
+    setTocSections(prev => prev.map((s, i) => i === parentIdx
+      ? { ...s, subs: [...(s.subs || []), { id: `sub-${Date.now()}`, label: '새 하위 항목', href: `#sub-${Date.now()}` }] }
+      : s));
+  };
+  const removeSubSection = (parentIdx: number, childIdx: number) => {
+    setTocSections(prev => prev.map((s, i) => i === parentIdx && s.subs
+      ? { ...s, subs: s.subs.filter((_, j) => j !== childIdx) }
+      : s));
+  };
 
   // ── Load from localStorage / API ───────────────────────────
   useEffect(() => {
     const savedGlobal = localStorage.getItem(LS_KEYS.global);
     const savedAssets = localStorage.getItem(LS_KEYS.assets);
     const savedRisks = localStorage.getItem(LS_KEYS.risks);
+    const savedToc = localStorage.getItem(LS_KEYS.toc);
     if (savedGlobal) {
       try { setGlobalData(JSON.parse(savedGlobal)); } catch { /* fall through */ }
     }
@@ -207,6 +279,9 @@ export default function RiskAssessmentPage() {
       } catch { setRiskList(DEFAULT_RISKS); }
     } else {
       setRiskList(DEFAULT_RISKS);
+    }
+    if (savedToc) {
+      try { setTocSections(JSON.parse(savedToc)); } catch { /* fall through */ }
     }
     loadUserProfile();
     loadLatestRiskReport();
@@ -272,13 +347,20 @@ export default function RiskAssessmentPage() {
       if (res.ok) {
         const gapData = await res.json();
         if (gapData.summary) {
+          const complianceRate = gapData.summary.complianceRate || 0;
           setGapSummary({
-            complianceRate: gapData.summary.complianceRate || 0,
+            complianceRate,
             total: gapData.summary.total || 0,
             compliant: gapData.summary.compliant || 0,
             partial: gapData.summary.partial || 0,
             nonCompliant: gapData.summary.nonCompliant || 0,
           });
+          // DoA 자동 산정: 준수율 기반 위험허용한계 계산
+          let doa = 22;
+          if (complianceRate < 40) doa = 26;
+          else if (complianceRate < 60) doa = 24;
+          else if (complianceRate >= 80) doa = 20;
+          setSuggestedDoa(doa);
         }
       }
     } catch { /* ignore */ }
@@ -326,6 +408,7 @@ export default function RiskAssessmentPage() {
       }
 
       try {
+        setSysMetricsLoading(true);
         const diagRes = await fetch('/api/diagnostics?limit=1');
         if (diagRes.ok) {
           const diagData = await diagRes.json();
@@ -347,6 +430,7 @@ export default function RiskAssessmentPage() {
           }
         }
       } catch { /* empty */ }
+      finally { setSysMetricsLoading(false); }
     } catch { /* ignore */ }
   };
 
@@ -422,11 +506,12 @@ export default function RiskAssessmentPage() {
     localStorage.setItem(LS_KEYS.global, JSON.stringify(globalData));
     localStorage.setItem(LS_KEYS.assets, JSON.stringify(assetList));
     localStorage.setItem(LS_KEYS.risks, JSON.stringify(riskList));
-  }, [globalData, assetList, riskList]);
+    localStorage.setItem(LS_KEYS.toc, JSON.stringify(tocSections));
+  }, [globalData, assetList, riskList, tocSections]);
 
   useEffect(() => {
     if (assetList.length > 0 || riskList.length > 0) saveState();
-  }, [globalData, assetList, riskList, saveState]);
+  }, [globalData, assetList, riskList, tocSections, saveState]);
 
   // ── Helpers ────────────────────────────────────────────────
   const getAssetName = (id: string) => assetList.find(a => a.id === id)?.name || '미등록 자산';
@@ -525,10 +610,12 @@ export default function RiskAssessmentPage() {
       localStorage.removeItem(LS_KEYS.global);
       localStorage.removeItem(LS_KEYS.assets);
       localStorage.removeItem(LS_KEYS.risks);
+      localStorage.removeItem(LS_KEYS.toc);
       setGlobalData({ company: '', date: currentDate, manager: session?.user?.name || '', director: '', doa: 22, doaBasis: '' });
       setSec1({ purpose: '위험평가 목적', purposeDetail: '', assetClassification: [...DEFAULT_ASSET_CLASSIFICATION], steps: [...DEFAULT_STEPS] });
       setAssetList(DEFAULT_ASSETS);
       setRiskList(DEFAULT_RISKS);
+      setTocSections(DEFAULT_TOC_SECTIONS);
       setLastSavedAt(null);
     }
   };
@@ -609,19 +696,30 @@ export default function RiskAssessmentPage() {
               <svg className="w-3.5 h-3.5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
               글로벌 평가 변수
             </h3>
-            <div className="mb-4">
-              <div className="flex justify-between items-center mb-1.5">
-                <label className="text-xs font-medium text-slate-300">위험허용 한계치 (DoA)</label>
-                <span className="text-xs font-bold bg-emerald-900/50 text-emerald-400 px-2 py-0.5 rounded">≤ {globalData.doa} 점</span>
-              </div>
-              <div className="flex items-center gap-1.5 mb-1">
-                <button type="button" onClick={() => setGlobalData(prev => ({ ...prev, doa: Math.max(15, prev.doa - 1) }))} className="bg-slate-700 hover:bg-slate-600 text-white w-6 h-6 rounded text-xs font-bold">−</button>
-                <input type="number" min={15} max={30} step={1} value={globalData.doa}
-                  onChange={e => setGlobalData(prev => ({ ...prev, doa: Math.min(30, Math.max(15, Number(e.target.value) || 22)) }))}
-                  className="flex-1 text-center text-sm font-bold text-slate-800 bg-white border border-slate-500 rounded px-1 py-1 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
-                <button type="button" onClick={() => setGlobalData(prev => ({ ...prev, doa: Math.min(30, prev.doa + 1) }))} className="bg-slate-700 hover:bg-slate-600 text-white w-6 h-6 rounded text-xs font-bold">+</button>
-              </div>
-              <p className="text-[10px] text-slate-400 mb-2">15~30점 범위 · DoA 초과 위험도는 위험 조치 대상</p>
+              <div className="mb-4">
+                <div className="flex justify-between items-center mb-1.5">
+                  <label className="text-xs font-medium text-slate-300">위험허용 한계치 (DoA)</label>
+                  <span className="text-xs font-bold bg-emerald-900/50 text-emerald-400 px-2 py-0.5 rounded">≤ {globalData.doa} 점</span>
+                </div>
+                <div className="flex items-center gap-1.5 mb-1">
+                  <button type="button" onClick={() => setGlobalData(prev => ({ ...prev, doa: Math.max(15, prev.doa - 1) }))} className="bg-slate-700 hover:bg-slate-600 text-white w-6 h-6 rounded text-xs font-bold">−</button>
+                  <input type="number" min={15} max={30} step={1} value={globalData.doa}
+                    onChange={e => setGlobalData(prev => ({ ...prev, doa: Math.min(30, Math.max(15, Number(e.target.value) || 22)) }))}
+                    className="flex-1 text-center text-sm font-bold text-slate-800 bg-white border border-slate-500 rounded px-1 py-1 focus:outline-none focus:ring-1 focus:ring-emerald-500" />
+                  <button type="button" onClick={() => setGlobalData(prev => ({ ...prev, doa: Math.min(30, prev.doa + 1) }))} className="bg-slate-700 hover:bg-slate-600 text-white w-6 h-6 rounded text-xs font-bold">+</button>
+                </div>
+                <div className="flex items-center justify-between mb-1">
+                  <p className="text-[10px] text-slate-400">15~30점 범위 · DoA 초과 위험도는 위험 조치 대상</p>
+                  {suggestedDoa !== null && suggestedDoa !== globalData.doa && (
+                    <button
+                      onClick={() => setGlobalData(prev => ({ ...prev, doa: suggestedDoa! }))}
+                      className="text-[9px] bg-cyan-900/40 text-cyan-400 hover:bg-cyan-900/60 border border-cyan-800/50 px-1.5 py-0.5 rounded transition-colors"
+                      title="갭분석 준수율 기반 자동 산정"
+                    >
+                      자동 산정: {suggestedDoa}점
+                    </button>
+                  )}
+                </div>
 
               <details className="text-[10px]">
                 <summary className="cursor-pointer text-slate-300 hover:text-white font-medium">📋 DoA 산출 기준 (ISMS-RI-01 §2.4)</summary>
@@ -685,21 +783,82 @@ export default function RiskAssessmentPage() {
               보고서 목차
             </h3>
             <nav className="space-y-0.5 text-xs">
-              <a href="#sec-cover" className="block px-2 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-emerald-400 rounded transition-colors font-medium">표지 / 서명 날인</a>
-              <a href="#sec-1" className="block px-2 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-emerald-400 rounded transition-colors font-medium">1. 위험평가 개요</a>
-              <a href="#sec-1-1" className="block pl-4 pr-2 py-1 text-slate-400 hover:text-emerald-400 border-l border-slate-700 ml-2">1.1 위험평가 목적</a>
-              <a href="#sec-1-2" className="block pl-4 pr-2 py-1 text-slate-400 hover:text-emerald-400 border-l border-slate-700 ml-2">1.2 대상 범위</a>
-              <a href="#sec-1-3" className="block pl-4 pr-2 py-1 text-slate-400 hover:text-emerald-400 border-l border-slate-700 ml-2">1.3 수행절차 및 방법</a>
-              <a href="#sec-2" className="block px-2 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-emerald-400 rounded transition-colors font-medium">2. 위험평가 수행결과</a>
-              <a href="#sec-2-1" className="block pl-4 pr-2 py-1 text-slate-400 hover:text-emerald-400 border-l border-slate-700 ml-2">2.1 자산 분석</a>
-              <a href="#sec-2-2" className="block pl-4 pr-2 py-1 text-slate-400 hover:text-emerald-400 border-l border-slate-700 ml-2">2.2 잠재위험 분석</a>
-              <a href="#sec-2-3" className="block pl-4 pr-2 py-1 text-slate-400 hover:text-emerald-400 border-l border-slate-700 ml-2">2.3 기존 보호대책 분석</a>
-              <a href="#sec-2-4" className="block pl-4 pr-2 py-1 text-slate-400 hover:text-emerald-400 border-l border-slate-700 ml-2">2.4 위험도 평가</a>
+              {tocSections.filter(s => s.visible).map((section, i) => (
+                <div key={section.id}>
+                  <div className="flex items-center gap-1 group">
+                    <a href={section.href} className="flex-1 block px-2 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-emerald-400 rounded transition-colors font-medium">
+                      {editMode && editingTocIndex === i ? (
+                        <input
+                          type="text" value={section.label}
+                          onChange={e => updateTocLabel(i, e.target.value)}
+                          onBlur={() => setEditingTocIndex(null)}
+                          onKeyDown={e => e.key === 'Enter' && setEditingTocIndex(null)}
+                          className="w-full bg-slate-700 text-white text-xs border border-blue-400 rounded px-1 py-0.5 focus:outline-none"
+                          autoFocus
+                        />
+                      ) : (
+                        section.label
+                      )}
+                    </a>
+                    {editMode && (
+                      <div className="flex gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onClick={() => { setEditingTocIndex(i); setEditingSubIndex(null); }} className="text-slate-400 hover:text-blue-400 p-0.5" title="이름 수정">
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                        </button>
+                        <button onClick={() => addSubSection(i)} className="text-slate-400 hover:text-emerald-400 p-0.5" title="하위 항목 추가">
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
+                        </button>
+                        <button onClick={() => toggleTocVisibility(i)} className="text-slate-400 hover:text-amber-400 p-0.5" title="표시/숨김">
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
+                        </button>
+                        <button onClick={() => removeTocSection(i)} className="text-slate-400 hover:text-red-400 p-0.5" title="삭제">
+                          <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  {section.subs?.map((sub, j) => (
+                    <div key={sub.id} className="flex items-center gap-1 group ml-2">
+                      <a href={sub.href} className="flex-1 block pl-4 pr-2 py-1 text-slate-400 hover:text-emerald-400 border-l border-slate-700 transition-colors">
+                        {editMode && editingSubIndex?.parent === i && editingSubIndex?.child === j ? (
+                          <input
+                            type="text" value={sub.label}
+                            onChange={e => updateSubLabel(i, j, e.target.value)}
+                            onBlur={() => setEditingSubIndex(null)}
+                            onKeyDown={e => e.key === 'Enter' && setEditingSubIndex(null)}
+                            className="w-full bg-slate-700 text-white text-xs border border-blue-400 rounded px-1 py-0.5 focus:outline-none"
+                            autoFocus
+                          />
+                        ) : (
+                          sub.label
+                        )}
+                      </a>
+                      {editMode && (
+                        <div className="flex gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button onClick={() => { setEditingSubIndex({ parent: i, child: j }); setEditingTocIndex(null); }} className="text-slate-400 hover:text-blue-400 p-0.5" title="이름 수정">
+                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                          </button>
+                          <button onClick={() => removeSubSection(i, j)} className="text-slate-400 hover:text-red-400 p-0.5" title="삭제">
+                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ))}
             </nav>
+            {editMode && (
+              <button onClick={addTocSection} className="mt-2 w-full bg-slate-800 hover:bg-slate-700 border border-dashed border-slate-600 text-slate-400 hover:text-white text-[10px] py-1.5 rounded-lg transition flex items-center justify-center gap-1">
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
+                목차 항목 추가
+              </button>
+            )}
             <div className="mt-4 p-2.5 rounded-lg bg-slate-800 border border-slate-700 text-[10px] text-slate-300 space-y-1">
               <p className="font-semibold text-slate-200">💡 팁</p>
               <p className="text-slate-400">파란색 테두리 상자는 <strong className="text-blue-400">직접 클릭하여 수정</strong>할 수 있습니다.</p>
               <p className="text-slate-400">표 하단의 ⊕ 단추로 새 자산과 위협을 등록하세요.</p>
+              {editMode && <p className="text-slate-400">목차 항목에 마우스를 올리면 <strong className="text-cyan-400">편집/추가/삭제</strong> 버튼이 나타납니다.</p>}
             </div>
 
             {/* ── DB 메시지 토스트 ── */}
@@ -739,7 +898,7 @@ export default function RiskAssessmentPage() {
         </aside>
 
         {/* ── Main Content ── */}
-        <div ref={printRef} className="flex-grow bg-white p-6 md:p-12 rounded-2xl shadow-md border border-slate-200 print:shadow-none print:border-none max-w-full overflow-x-auto print-container [&_input]:text-gray-900 [&_textarea]:text-gray-900 [&_select]:text-gray-900">
+        <div ref={printRef} className="risk-report-content flex-grow bg-white p-6 md:p-12 rounded-2xl shadow-md border border-slate-200 print:shadow-none print:border-none max-w-full overflow-x-auto print-container [&_input]:text-gray-900 [&_textarea]:text-gray-900 [&_select]:text-gray-900">
           {/* ══════ COVER ══════ */}
           <section id="sec-cover" className="min-h-[500px] flex flex-col justify-between py-8 relative">
             {editMode && (
@@ -751,9 +910,9 @@ export default function RiskAssessmentPage() {
               <table className="w-56 border border-slate-300 text-center text-[10px]">
                 <tbody>
                   <tr>
-                    <td className="bg-slate-100 border border-slate-300 font-bold py-1.5 w-10" rowSpan={2}>결재</td>
-                    <td className="bg-slate-50 border border-slate-300 py-1 font-semibold">담당자</td>
-                    <td className="bg-slate-50 border border-slate-300 py-1 font-semibold">책임자</td>
+                    <td className="bg-slate-100 border border-slate-300 font-bold py-1.5 w-10 text-gray-800" rowSpan={2}>결재</td>
+                    <td className="bg-slate-50 border border-slate-300 py-1 font-semibold text-gray-800">담당자</td>
+                    <td className="bg-slate-50 border border-slate-300 py-1 font-semibold text-gray-800">책임자</td>
                   </tr>
                   <tr className="h-12">
                     <td className="border border-slate-300 p-1.5 text-center align-middle">
@@ -811,7 +970,7 @@ export default function RiskAssessmentPage() {
                 <span className="w-1 h-3.5 bg-emerald-500 rounded-full"></span>
                 1.1 위험평가 목적
               </h3>
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 text-xs text-slate-600 leading-relaxed space-y-2">
+              <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 text-xs text-gray-800 leading-relaxed space-y-2">
                 {editMode ? (
                   <>
                     <textarea value={sec1.purpose} onChange={e => setSec1(p => ({ ...p, purpose: e.target.value }))}
@@ -1062,6 +1221,107 @@ export default function RiskAssessmentPage() {
                 </table>
               </div>
             </div>
+
+            {/* ── 진단 시스템 분석 참조 데이터 (Section 2.1 내 통합) ── */}
+            <details className="mb-5 bg-slate-50 border border-slate-200 rounded-xl overflow-hidden group">
+              <summary className="px-4 py-2.5 text-xs font-bold text-slate-700 cursor-pointer hover:bg-slate-100 transition-colors flex items-center justify-between">
+                <span className="flex items-center gap-2">
+                  <svg className="w-3.5 h-3.5 text-cyan-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" /></svg>
+                  📊 진단 시스템 분석 참조 데이터
+                </span>
+                <span className="flex items-center gap-1.5">
+                  {sysMetricsLoading && (
+                    <svg className="w-3 h-3 text-cyan-500 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
+                  )}
+                  <span className="text-[10px] text-slate-400 group-hover:text-slate-600 transition-colors">진단 결과 기반 자동 수집</span>
+                </span>
+              </summary>
+              <div className="p-4 border-t border-slate-200">
+                {sysMetricsLoading ? (
+                  <div className="flex items-center justify-center py-8 text-xs text-slate-400">
+                    <svg className="w-5 h-5 mr-2 text-cyan-500 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
+                    진단 데이터 불러오는 중...
+                  </div>
+                ) : (<>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 text-[11px]">
+                  <div className="bg-white rounded-lg p-2.5 border border-slate-100">
+                    <span className="text-slate-400 block text-[9px]">OS 버전</span>
+                    {editMode ? (
+                      <input type="text" value={sysMetrics.osVersion} onChange={e => setSysMetrics(p => ({ ...p, osVersion: e.target.value }))} className="w-full mt-0.5 text-xs font-semibold text-slate-800 border border-blue-300 rounded px-1 py-0.5" />
+                    ) : (
+                      <span className="font-semibold text-slate-800">{sysMetrics.osVersion}</span>
+                    )}
+                  </div>
+                  <div className="bg-white rounded-lg p-2.5 border border-slate-100">
+                    <span className="text-slate-400 block text-[9px]">커널 버전</span>
+                    {editMode ? (
+                      <input type="text" value={sysMetrics.kernelVersion} onChange={e => setSysMetrics(p => ({ ...p, kernelVersion: e.target.value }))} className="w-full mt-0.5 text-xs font-semibold text-slate-800 border border-blue-300 rounded px-1 py-0.5" />
+                    ) : (
+                      <span className="font-semibold text-slate-800">{sysMetrics.kernelVersion}</span>
+                    )}
+                  </div>
+                  <div className="bg-white rounded-lg p-2.5 border border-slate-100">
+                    <span className="text-slate-400 block text-[9px]">가동 시간</span>
+                    {editMode ? (
+                      <input type="text" value={sysMetrics.uptime} onChange={e => setSysMetrics(p => ({ ...p, uptime: e.target.value }))} className="w-full mt-0.5 text-xs font-semibold text-slate-800 border border-blue-300 rounded px-1 py-0.5" />
+                    ) : (
+                      <span className="font-semibold text-slate-800">{sysMetrics.uptime}</span>
+                    )}
+                  </div>
+                  <div className="bg-white rounded-lg p-2.5 border border-slate-100">
+                    <span className="text-slate-400 block text-[9px]">CPU</span>
+                    {editMode ? (
+                      <div className="flex gap-1 items-center mt-0.5">
+                        <input type="number" value={sysMetrics.cpuCores} onChange={e => setSysMetrics(p => ({ ...p, cpuCores: Number(e.target.value) }))} className="w-10 text-xs font-semibold text-slate-800 border border-blue-300 rounded px-1 py-0.5" />
+                        <span className="text-slate-400 text-[9px]">코어</span>
+                        <input type="text" value={sysMetrics.cpuLoad} onChange={e => setSysMetrics(p => ({ ...p, cpuLoad: e.target.value }))} className="w-14 text-xs font-semibold text-slate-800 border border-blue-300 rounded px-1 py-0.5" />
+                      </div>
+                    ) : (
+                      <span className="font-semibold text-slate-800">{sysMetrics.cpuCores}코어 ({sysMetrics.cpuLoad})</span>
+                    )}
+                  </div>
+                  <div className="bg-white rounded-lg p-2.5 border border-slate-100">
+                    <span className="text-slate-400 block text-[9px]">메모리</span>
+                    {editMode ? (
+                      <div className="flex gap-1 items-center mt-0.5">
+                        <input type="text" value={sysMetrics.usedMemory} onChange={e => setSysMetrics(p => ({ ...p, usedMemory: e.target.value }))} className="w-14 text-xs font-semibold text-slate-800 border border-blue-300 rounded px-1 py-0.5" placeholder="사용" />
+                        <span className="text-slate-400">/</span>
+                        <input type="text" value={sysMetrics.totalMemory} onChange={e => setSysMetrics(p => ({ ...p, totalMemory: e.target.value }))} className="w-14 text-xs font-semibold text-slate-800 border border-blue-300 rounded px-1 py-0.5" placeholder="전체" />
+                        <span className="text-slate-400 text-[9px]">({sysMetrics.memoryUsagePercent}%)</span>
+                      </div>
+                    ) : (
+                      <span className="font-semibold text-slate-800">{sysMetrics.usedMemory} / {sysMetrics.totalMemory} ({sysMetrics.memoryUsagePercent}%)</span>
+                    )}
+                  </div>
+                  <div className="bg-white rounded-lg p-2.5 border border-slate-100">
+                    <span className="text-slate-400 block text-[9px]">프로세스</span>
+                    {editMode ? (
+                      <input type="number" value={sysMetrics.totalProcesses} onChange={e => setSysMetrics(p => ({ ...p, totalProcesses: Number(e.target.value) }))} className="w-full mt-0.5 text-xs font-semibold text-slate-800 border border-blue-300 rounded px-1 py-0.5" />
+                    ) : (
+                      <span className="font-semibold text-slate-800">{sysMetrics.totalProcesses}개</span>
+                    )}
+                  </div>
+                  <div className="bg-white rounded-lg p-2.5 border border-slate-100">
+                    <span className="text-slate-400 block text-[9px]">실행 서비스</span>
+                    {editMode ? (
+                      <input type="number" value={sysMetrics.runningServices} onChange={e => setSysMetrics(p => ({ ...p, runningServices: Number(e.target.value) }))} className="w-full mt-0.5 text-xs font-semibold text-slate-800 border border-blue-300 rounded px-1 py-0.5" />
+                    ) : (
+                      <span className="font-semibold text-slate-800">{sysMetrics.runningServices}개</span>
+                    )}
+                  </div>
+                  <div className="bg-white rounded-lg p-2.5 border border-slate-100">
+                    <span className="text-slate-400 block text-[9px]">열린 포트</span>
+                    {editMode ? (
+                      <input type="number" value={sysMetrics.openServicePorts} onChange={e => setSysMetrics(p => ({ ...p, openServicePorts: Number(e.target.value) }))} className="w-full mt-0.5 text-xs font-semibold text-slate-800 border border-blue-300 rounded px-1 py-0.5" />
+                    ) : (
+                      <span className="font-semibold text-slate-800">{sysMetrics.openServicePorts}개</span>
+                    )}
+                  </div>
+                </div>
+                <p className="text-[9px] text-slate-400 mt-2 leading-relaxed">※ 시스템 분석 데이터는 진단 결과에서 자동 추출되었으며, 자산 중요도(CIA) 평가 및 위험도 산정의 참고 자료로 활용됩니다. 편집 모드에서 수정할 수 있습니다.</p>
+                </>)}
+              </div>
+            </details>
 
             {/* 2.2 Threat Analysis */}
             <div id="sec-2-2" className="mb-6">
@@ -1346,118 +1606,7 @@ export default function RiskAssessmentPage() {
             </div>
           </section>
 
-          {/* ══════ SYSTEM ANALYSIS DATA (시스템 분석 템플릿) ══════ */}
-          <section id="sec-sys" className="mt-12 border-t pt-8 border-slate-200 no-print">
-            <div className="flex items-center gap-3 mb-5">
-              <span className="bg-slate-900 text-white text-base font-bold w-8 h-8 flex items-center justify-center rounded-lg">3</span>
-              <h2 className="text-xl font-bold text-slate-900">시스템 분석 데이터</h2>
-            </div>
-            <p className="text-xs text-slate-600 mb-4">진단 결과에서 추출된 시스템 분석 지표입니다. 편집 모드에서 수정할 수 있습니다.</p>
-            <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <tbody className="divide-y divide-slate-100">
-                    <tr className="bg-slate-50">
-                      <td className="p-3 font-semibold text-slate-700 w-1/3">OS 버전</td>
-                      <td className="p-3">
-                        {editMode ? (
-                          <input type="text" value={sysMetrics.osVersion} onChange={e => setSysMetrics(p => ({ ...p, osVersion: e.target.value }))} className="w-full px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
-                        ) : (
-                          <span className="text-slate-800">{sysMetrics.osVersion}</span>
-                        )}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-semibold text-slate-700">커널 버전</td>
-                      <td className="p-3">
-                        {editMode ? (
-                          <input type="text" value={sysMetrics.kernelVersion} onChange={e => setSysMetrics(p => ({ ...p, kernelVersion: e.target.value }))} className="w-full px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
-                        ) : (
-                          <span className="text-slate-800">{sysMetrics.kernelVersion}</span>
-                        )}
-                      </td>
-                    </tr>
-                    <tr className="bg-slate-50">
-                      <td className="p-3 font-semibold text-slate-700">가동 시간 (Uptime)</td>
-                      <td className="p-3">
-                        {editMode ? (
-                          <input type="text" value={sysMetrics.uptime} onChange={e => setSysMetrics(p => ({ ...p, uptime: e.target.value }))} className="w-full px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
-                        ) : (
-                          <span className="text-slate-800">{sysMetrics.uptime}</span>
-                        )}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-semibold text-slate-700">CPU 코어</td>
-                      <td className="p-3">
-                        {editMode ? (
-                          <input type="number" value={sysMetrics.cpuCores} onChange={e => setSysMetrics(p => ({ ...p, cpuCores: Number(e.target.value) }))} className="w-24 px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
-                        ) : (
-                          <span className="text-slate-800">{sysMetrics.cpuCores} 코어</span>
-                        )}
-                      </td>
-                    </tr>
-                    <tr className="bg-slate-50">
-                      <td className="p-3 font-semibold text-slate-700">CPU 부하</td>
-                      <td className="p-3">
-                        {editMode ? (
-                          <input type="text" value={sysMetrics.cpuLoad} onChange={e => setSysMetrics(p => ({ ...p, cpuLoad: e.target.value }))} className="w-full px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
-                        ) : (
-                          <span className="text-slate-800">{sysMetrics.cpuLoad}</span>
-                        )}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-semibold text-slate-700">메모리</td>
-                      <td className="p-3">
-                        {editMode ? (
-                          <div className="flex gap-2 items-center">
-                            <input type="text" value={sysMetrics.totalMemory} onChange={e => setSysMetrics(p => ({ ...p, totalMemory: e.target.value }))} className="w-28 px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" placeholder="전체" />
-                            <span className="text-slate-400">/</span>
-                            <input type="text" value={sysMetrics.usedMemory} onChange={e => setSysMetrics(p => ({ ...p, usedMemory: e.target.value }))} className="w-28 px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" placeholder="사용" />
-                            <input type="number" min={0} max={100} value={sysMetrics.memoryUsagePercent} onChange={e => setSysMetrics(p => ({ ...p, memoryUsagePercent: Number(e.target.value) }))} className="w-16 px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" placeholder="%" />
-                            <span className="text-slate-400">%</span>
-                          </div>
-                        ) : (
-                          <span className="text-slate-800">{sysMetrics.usedMemory} / {sysMetrics.totalMemory} ({sysMetrics.memoryUsagePercent}%)</span>
-                        )}
-                      </td>
-                    </tr>
-                    <tr className="bg-slate-50">
-                      <td className="p-3 font-semibold text-slate-700">전체 프로세스</td>
-                      <td className="p-3">
-                        {editMode ? (
-                          <input type="number" value={sysMetrics.totalProcesses} onChange={e => setSysMetrics(p => ({ ...p, totalProcesses: Number(e.target.value) }))} className="w-24 px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
-                        ) : (
-                          <span className="text-slate-800">{sysMetrics.totalProcesses}개</span>
-                        )}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-semibold text-slate-700">실행 서비스</td>
-                      <td className="p-3">
-                        {editMode ? (
-                          <input type="number" value={sysMetrics.runningServices} onChange={e => setSysMetrics(p => ({ ...p, runningServices: Number(e.target.value) }))} className="w-24 px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
-                        ) : (
-                          <span className="text-slate-800">{sysMetrics.runningServices}개</span>
-                        )}
-                      </td>
-                    </tr>
-                    <tr className="bg-slate-50">
-                      <td className="p-3 font-semibold text-slate-700">열린 서비스 포트</td>
-                      <td className="p-3">
-                        {editMode ? (
-                          <input type="number" value={sysMetrics.openServicePorts} onChange={e => setSysMetrics(p => ({ ...p, openServicePorts: Number(e.target.value) }))} className="w-24 px-2 py-1 border border-blue-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500" />
-                        ) : (
-                          <span className="text-slate-800">{sysMetrics.openServicePorts}개</span>
-                        )}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
+
 
           {/* ══════ FOOTER ══════ */}
           <footer className="mt-12 border-t border-slate-200 pt-5 text-center text-[10px] text-slate-400">

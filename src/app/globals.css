@@ -85,3 +85,75 @@
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
+
+/* ── 인쇄/PDF 최적화 ── */
+@media print {
+  html, body {
+    background-color: white !important;
+    color: black !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .no-print {
+    display: none !important;
+  }
+
+  /* ===== 통합 보고서 (unified-report) ===== */
+  .print-page {
+    border: none !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    page-break-after: always;
+  }
+
+  /* ===== 위험평가 보고서 (risk-assessment) ===== */
+  .risk-report-content {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .risk-report-content .bg-slate-900,
+  .risk-report-content .bg-slate-800,
+  .risk-report-content .bg-slate-700 {
+    background-color: white !important;
+  }
+  .risk-report-content .text-slate-300,
+  .risk-report-content .text-slate-400,
+  .risk-report-content .text-slate-200 {
+    color: #1e293b !important;
+  }
+  .risk-report-content .border-slate-700,
+  .risk-report-content .border-slate-600 {
+    border-color: #cbd5e1 !important;
+  }
+
+  /* ===== 진단 보고서 (reports) ===== */
+  .reports-print-area {
+    background-color: white !important;
+    padding: 0 !important;
+  }
+  .reports-print-area .bg-slate-50 {
+    background-color: white !important;
+  }
+  .reports-print-area .bg-slate-100 {
+    background-color: #f8fafc !important;
+  }
+  .reports-print-area .text-slate-600,
+  .reports-print-area .text-slate-500 {
+    color: #475569 !important;
+  }
+  .reports-print-area .border-slate-200 {
+    border-color: #e2e8f0 !important;
+  }
+
+  /* 모든 보고서 공통 */
+  .risk-report-content th,
+  .risk-report-content td,
+  .reports-print-area th,
+  .reports-print-area td {
+    color: #1e293b !important;
+  }
+}

@@ -32,8 +32,9 @@ export async function GET() {
     gap_value: 100 - gap.score,
   }));
 
+  // 위험한 과대신뢰: gap이 20%p 이상이면 집중 개선 필요 (score 0-100 기준)
   const dangerousOverconfidence = gapsWithValues.filter(
-    g => g.gap_value > 20 || g.gap_value < -20
+    g => g.gap_value > 20
   );
 
   return NextResponse.json({ 

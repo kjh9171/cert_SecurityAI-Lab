@@ -1231,7 +1231,7 @@ export default function ReportsPage() {
         </aside>
 
         {/* ── Main Content (A4 Preview) ── */}
-        <div ref={printRef} className="flex-1 p-4 md:p-8 lg:p-12 xl:p-16 flex justify-center bg-slate-50">
+        <div ref={printRef} className="reports-print-area flex-1 p-4 md:p-8 lg:p-12 xl:p-16 flex justify-center bg-slate-50">
           <div className="w-full max-w-4xl bg-white shadow-2xl border border-slate-200 p-6 md:p-12 print-page text-slate-900">
             {/* ══════ COVER PAGE ══════ */}
             <div className="min-h-[1000px] flex flex-col justify-between border-b border-slate-100 pb-16 print:border-none print:min-h-0 print:pb-0">
@@ -1240,9 +1240,9 @@ export default function ReportsPage() {
                 <table className="border-collapse border border-slate-300 text-xs w-64 text-center">
                   <tbody>
                     <tr className="bg-slate-50">
-                      <td className="border border-slate-300 py-1 w-1/3 text-slate-600 font-medium">담당자</td>
-                      <td className="border border-slate-300 py-1 w-1/3 text-slate-600 font-medium">관리자</td>
-                      <td className="border border-slate-300 py-1 w-1/3 text-slate-600 font-medium">책임자</td>
+                      <td className="border border-slate-300 py-1 w-1/3 text-gray-800 font-medium">담당자</td>
+                      <td className="border border-slate-300 py-1 w-1/3 text-gray-800 font-medium">관리자</td>
+                      <td className="border border-slate-300 py-1 w-1/3 text-gray-800 font-medium">책임자</td>
                     </tr>
                     <tr className="h-16">
                       <td className="border border-slate-300 px-1 pt-12 relative align-bottom text-[10px] text-slate-400 font-semibold">{data.officer} (인)</td>

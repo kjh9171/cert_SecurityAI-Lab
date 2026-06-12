@@ -6,9 +6,8 @@ import prisma from '@/lib/prisma';
 // ============================================================
 // GET /api/dashboard/compliance
 //
-// 우리 서비스 자체 컴플라이언스 현황 조회
-// iSMS-P 통제항목(iSMSControl) 대비 사용자의 체크리스트 답변(ChecklistAnswer) 진행률
-// 도메인별로 그룹화하여 반환
+// ISMS-P 통제항목(iSMSControl) 대비 사용자의 갭분석(GapAnalysis) 준수 현황
+// gapAnalysis 테이블을 단일 source of truth로 사용 (ChecklistAnswer 미사용)
 // ============================================================
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -18,6 +17,7 @@ export async function GET() {
 
   try {
     const userId = session.user.id;
+    const currentYear = new Date().getFullYear();
 
     // 1. 전체 ISMS-P 통제항목을 도메인별로 집계
     const domainGroups = await prisma.iSMSControl.groupBy({
@@ -26,40 +26,52 @@ export async function GET() {
       orderBy: { domain: 'asc' },
     });
 
-    // 2. 사용자가 답변한 체크리스트 항목을 category별로 집계
-    const answeredGroups = await prisma.checklistAnswer.groupBy({
-      by: ['category'],
-      where: { userId },
-      _count: { id: true },
+    // 2. 도메인별 통제 ID 목록
+    const allControls = await prisma.iSMSControl.findMany({
+      select: { id: true, domain: true },
+      orderBy: { order: 'asc' },
     });
-    const answeredMap = new Map(answeredGroups.map(g => [g.category, g._count.id]));
+    const domainControlMap = new Map<string, string[]>();
+    allControls.forEach(c => {
+      const list = domainControlMap.get(c.domain) || [];
+      list.push(c.id);
+      domainControlMap.set(c.domain, list);
+    });
 
-    // 3. 도메인별 compliance 계산
+    // 3. 사용자의 GapAnalysis 현황 (올해 기준, 없으면 빈 배열)
+    const userGaps = await prisma.gapAnalysis.findMany({
+      where: { userId, year: currentYear },
+      select: { complianceItemId: true, status: true },
+    });
+    const gapStatusMap = new Map(userGaps.map(g => [g.complianceItemId, g.status]));
+
+    // 4. 도메인별 compliance 계산
     const compliance = domainGroups.map((dg) => {
       const domainName = dg.domain;
       const totalItems = dg._count.id;
+      const domainControlIds = domainControlMap.get(domainName) || [];
 
-      const keyword = domainName.replace(/^\d+\.\s*/, '');
-      let answeredCount = 0;
-      answeredMap.forEach((count, category) => {
-        if (category?.includes(keyword) || keyword.includes(category || '')) {
-          answeredCount += count;
-        }
+      let completedCount = 0;
+      domainControlIds.forEach((ctrlId) => {
+        const status = gapStatusMap.get(ctrlId);
+        if (status === 'Y') completedCount += 1;
+        else if (status === 'P') completedCount += 0.5;
       });
 
-      const progress = totalItems > 0 ? Math.round((answeredCount / totalItems) * 100) : 0;
+      const progress = totalItems > 0 ? Math.round((completedCount / totalItems) * 100) : 0;
       return {
         standard: 'ISMS-P',
         category: domainName,
         progress,
         totalItems,
-        completedItems: answeredCount,
+        completedItems: userGaps.filter(g => domainControlIds.includes(g.complianceItemId)).length,
       };
     });
 
-    // 4. 전체 종합 항목 추가
+    // 5. 전체 종합
     const totalItems = domainGroups.reduce((sum, dg) => sum + dg._count.id, 0);
-    const totalAnswered = Array.from(answeredMap.values()).reduce((sum, c) => sum + c, 0);
+    const totalScore = userGaps.reduce((acc, g) => acc + (g.status === 'Y' ? 1 : g.status === 'P' ? 0.5 : 0), 0);
+    const totalAnswered = userGaps.filter(g => g.status !== 'NA').length;
 
     return NextResponse.json({
       compliance: [
@@ -67,7 +79,7 @@ export async function GET() {
         {
           standard: 'ISMS-P 종합',
           category: '전체 통제항목',
-          progress: totalItems > 0 ? Math.round((totalAnswered / totalItems) * 100) : 0,
+          progress: totalItems > 0 ? Math.round((totalScore / totalItems) * 100) : 0,
           totalItems,
           completedItems: totalAnswered,
         },
