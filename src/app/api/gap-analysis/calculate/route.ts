@@ -81,8 +81,9 @@ export async function POST(req: Request) {
       for (const mc of mappedControls) {
         if (!controlResults[mc.controlId]) continue;
 
-        const result = check.result || 'WARNING';
-        const severity = check.severity || 'MEDIUM';
+        // 진단 데이터의 severity는 대소문자 혼용 가능 → 대문자 통일
+        const result = (check.result || 'WARNING').toUpperCase();
+        const severity = (check.severity || 'MEDIUM').toUpperCase();
         const deduction = DEDUCTION_MAP[result]?.[severity] ?? 10;
 
         controlResults[mc.controlId].vulns.push({

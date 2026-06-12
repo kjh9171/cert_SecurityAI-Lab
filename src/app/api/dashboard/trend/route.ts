@@ -35,13 +35,6 @@ export async function GET() {
           _sum: { critical: true, high: true, medium: true, low: true },
         });
 
-        // Also count vulnerabilities created in this month
-        const vulnCounts = await prisma.vulnerability.count({
-          where: {
-            createdAt: { gte: startDate, lte: endDate },
-          },
-        });
-
         return {
           month,
           critical: (agg._sum.critical ?? 0),
