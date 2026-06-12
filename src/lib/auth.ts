@@ -108,6 +108,7 @@ export const authOptions: NextAuthOptions = {
         } else {
           // Update existing user with OAuth info
           user.id = existingUser.id;
+          user.name = existingUser.name ?? user.name; // Preserve DB name over OAuth name
           user.role = existingUser.role;
           user.plan = existingUser.plan;
           user.company = existingUser.company;
@@ -145,6 +146,8 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         const u = user as any;
         token.id = u.id;
+        token.name = u.name;
+        token.picture = u.image ?? null;
         token.role = u.role;
         token.plan = u.plan;
         token.company = u.company ?? null;
@@ -158,6 +161,8 @@ export const authOptions: NextAuthOptions = {
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string;
+        session.user.name = token.name as string;
+        session.user.image = token.picture as string | null;
         session.user.role = token.role as string;
         session.user.plan = token.plan as string;
         session.user.company = token.company as string | null;
