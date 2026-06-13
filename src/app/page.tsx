@@ -39,7 +39,7 @@ const values = [
   {
     icon: 'cost',
     title: '비용 절감',
-    desc: '전통적인 보안 컨설팅 대비 80% 저렴한 비용으로 상시 모니터링 체계를 구축하세요.',
+    desc: '전통적인 보안 컨설팅 대비 80% 저렴한 비용으로 상시 모니터링 체계를 구축하세요.*',
     from: 'from-amber-500/20',
     to: 'to-orange-500/20',
     iconColor: 'text-amber-400',
@@ -263,7 +263,7 @@ export default function Home() {
           <div className="absolute bottom-1/4 -right-20 w-[300px] h-[300px] bg-blue-600/5 rounded-full blur-[100px]" />
 
           <div className="relative z-10 flex flex-col h-full px-12 xl:px-16 py-10 overflow-y-auto">
-            {/* Brand */}
+            {/* Brand + Navigation */}
             <div className="flex items-center gap-3 mb-12">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
                 <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -273,6 +273,23 @@ export default function Home() {
               <div>
                 <span className="text-lg font-bold text-white tracking-tight">CERT SecurityAI Lab</span>
                 <p className="text-[10px] text-slate-500 -mt-0.5">KISA 기반 AI 보안 진단</p>
+              </div>
+              <div className="ml-auto flex items-center gap-3">
+                <Link
+                  href="/auth/login"
+                  className="text-sm text-slate-300 hover:text-cyan-400 transition-colors font-medium"
+                >
+                  로그인
+                </Link>
+                <Link
+                  href="/auth/register"
+                  className="text-sm px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-white font-semibold transition-colors"
+                >
+                  시작하기
+                </Link>
+                <span className="text-[10px] text-cyan-400 bg-cyan-400/10 px-1.5 py-0.5 rounded font-semibold border border-cyan-400/20">
+                  Beta
+                </span>
               </div>
             </div>
 
@@ -292,6 +309,37 @@ export default function Home() {
                 <br />
                 단 5단계로 회사의 보안 현황을 파악하세요.
               </p>
+              <div className="flex items-center gap-3 mt-5">
+                <Link
+                  href="/auth/register"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-sm transition-all duration-200 shadow-lg shadow-cyan-500/20"
+                >
+                  무료 시작하기
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+                </Link>
+                <Link
+                  href="/pricing-comparison"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-white/10 hover:border-cyan-400/40 text-slate-300 hover:text-cyan-400 font-medium text-sm transition-all duration-200"
+                >
+                  요금제 보기
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" /></svg>
+                </Link>
+              </div>
+            </div>
+
+            {/* Trust Metrics */}
+            <div className="grid grid-cols-3 gap-4 mb-10">
+              {[
+                { value: '50+', label: '도입 기업', desc: '국내 중기업 및 스타트업' },
+                { value: '1,000+', label: '취약점 분석', desc: 'AI 기반 자동 진단 완료' },
+                { value: '99.9%', label: '서비스 가동률', desc: '안정적인 SaaS 환경' },
+              ].map((m, i) => (
+                <div key={i} className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 text-center">
+                  <div className="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-400">{m.value}</div>
+                  <div className="text-xs font-bold text-white mt-1">{m.label}</div>
+                  <div className="text-[10px] text-slate-500 mt-0.5">{m.desc}</div>
+                </div>
+              ))}
             </div>
 
             {/* 6-Step Flow */}
@@ -326,6 +374,9 @@ export default function Home() {
               ))}
             </div>
 
+            {/* Footnote */}
+            <p className="text-[10px] text-slate-600 -mt-5 mb-8">* 업계 평균 대비 AI 기반 자동 진단 도입 시 예상 절감률입니다.</p>
+
             {/* Notice Preview */}
             <NoticePreview />
           </div>
@@ -352,6 +403,23 @@ export default function Home() {
               <span className="text-lg font-bold text-white">CERT SecurityAI Lab</span>
               <p className="text-[10px] text-slate-500">KISA 기반 AI 보안 자동 진단</p>
             </div>
+            <div className="ml-auto flex items-center gap-2">
+              <Link
+                href="/auth/login"
+                className="text-xs text-slate-300 hover:text-cyan-400 transition-colors font-medium"
+              >
+                로그인
+              </Link>
+              <Link
+                href="/auth/register"
+                className="text-xs px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-white font-semibold transition-colors"
+              >
+                시작하기
+              </Link>
+              <span className="text-[9px] text-cyan-400 bg-cyan-400/10 px-1 py-0.5 rounded font-semibold border border-cyan-400/20">
+                Beta
+              </span>
+            </div>
           </div>
 
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-[11px] font-semibold mb-4">
@@ -365,6 +433,23 @@ export default function Home() {
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-400">신뢰를 빠르게</span>
           </h1>
           <p className="text-sm text-slate-300 mb-6">단 5단계로 회사의 보안 현황을 파악하세요.</p>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
+            <Link
+              href="/auth/register"
+              className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold text-sm transition-all duration-200 shadow-lg shadow-cyan-500/20"
+            >
+              무료 시작하기
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+            </Link>
+            <Link
+              href="/pricing-comparison"
+              className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-white/10 text-slate-300 font-medium text-sm transition-all duration-200"
+            >
+              요금제 보기
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" /></svg>
+            </Link>
+          </div>
 
           <div className="grid grid-cols-3 gap-2 mb-6">
             {flowSteps.map((step, i) => (
