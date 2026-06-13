@@ -11,15 +11,6 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  async redirects() {
-    return [
-      {
-        source: '/training',
-        destination: 'https://www.youtube.com/@zerotrust-AI-Lab',
-        permanent: true,
-      },
-    ];
-  },
 };
 
 export default nextConfig;

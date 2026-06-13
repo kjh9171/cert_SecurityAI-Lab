@@ -1105,6 +1105,18 @@ model Finding {
   @@map("findings")
 }
 
+model TrainingReview {
+  id         String   @id @default(cuid())
+  content    String   @db.Text
+  rating     Int      // 1-5 stars
+  authorName String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([createdAt])
+  @@map("training_reviews")
+}
+
 enum KisaDomain {
   SERVER_LINUX
   SERVER_WINDOWS
