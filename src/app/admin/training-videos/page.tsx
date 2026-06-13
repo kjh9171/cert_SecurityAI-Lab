@@ -4,9 +4,6 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Input';
-import { Textarea } from '@/components/ui/Textarea';
-import { Switch } from '@/components/ui/Switch';
-import { Label } from '@/components/ui/Label';
 
 interface TrainingVideo {
   id: string;
@@ -193,68 +190,72 @@ export default function TrainingVideosAdminPage() {
           <h3 className="text-lg font-bold text-cyan-400 mb-4">새 비디오 추가</h3>
           <div className="space-y-4">
             <div>
-              <Label htmlFor="newTitle" className="text-slate-300 text-sm">제목</Label>
-              <Input
+              <label htmlFor="newTitle" className="text-slate-300 text-sm">제목</label>
+              <input
                 id="newTitle"
+                type="text"
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="비디오 제목"
-                className="bg-slate-900 border-slate-700 text-white"
+                className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
               />
             </div>
             <div>
-              <Label htmlFor="newYoutubeUrl" className="text-slate-300 text-sm">YouTube URL</Label>
-              <Input
+              <label htmlFor="newYoutubeUrl" className="text-slate-300 text-sm">YouTube URL</label>
+              <input
                 id="newYoutubeUrl"
+                type="text"
                 value={newYoutubeUrl}
                 onChange={(e) => setNewYoutubeUrl(e.target.value)}
                 placeholder="https://youtube.com/watch?v=..."
-                className="bg-slate-900 border-slate-700 text-white"
+                className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
               />
             </div>
             <div>
-              <Label htmlFor="newDescription" className="text-slate-300 text-sm">설명</Label>
-              <Textarea
+              <label htmlFor="newDescription" className="text-slate-300 text-sm">설명</label>
+              <textarea
                 id="newDescription"
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
                 placeholder="비디오 설명"
-                className="bg-slate-900 border-slate-700 text-white min-h-[80px]"
+                rows={4}
+                className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
               />
             </div>
             <div className="flex items-center space-x-2">
-              <Switch
+              <input
                 id="newIsFeatured"
+                type="checkbox"
                 checked={newIsFeatured}
-                onCheckedChange={setNewIsFeatured}
+                onChange={(e) => setNewIsFeatured(e.target.checked)}
+                className="w-4 h-4 bg-slate-900 border-slate-700 rounded focus:ring-cyan-500 focus:ring-2"
               />
-              <Label htmlFor="newIsFeatured" className="text-slate-300 text-sm">피드 강조</Label>
+              <label htmlFor="newIsFeatured" className="text-slate-300 text-sm">피드 강조</label>
             </div>
             <div>
-              <Label htmlFor="newOrder" className="text-slate-300 text-sm">순서</Label>
-              <Input
+              <label htmlFor="newOrder" className="text-slate-300 text-sm">순서</label>
+              <input
                 id="newOrder"
                 type="number"
                 value={newOrder}
                 onChange={(e) => setNewOrder(parseInt(e.target.value) || 0)}
-                className="bg-slate-900 border-slate-700 text-white"
+                className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-white focus:outline-none focus:border-cyan-500"
               />
             </div>
             <div className="flex gap-2">
-              <Button
+              <button
                 onClick={createVideo}
-                className="bg-cyan-500 hover:bg-cyan-600 text-white"
+                className="px-4 py-2 bg-cyan-500 text-white text-sm font-bold rounded hover:bg-cyan-600 transition disabled:opacity-50"
                 disabled={!newTitle || !newYoutubeUrl}
               >
                 추가
-              </Button>
-              <Button
+              </button>
+              <button
                 onClick={() => setShowAddForm(false)}
-                variant="outline"
-                className="text-slate-300"
+                className="px-4 py-2 bg-slate-700 text-slate-300 text-sm font-bold rounded hover:bg-slate-600 transition"
               >
                 취소
-              </Button>
+              </button>
             </div>
           </div>
         </Card>
@@ -294,38 +295,43 @@ export default function TrainingVideosAdminPage() {
                       // Edit form
                       <>
                         <td className="py-2 px-2">
-                          <Input
+                          <input
+                            type="text"
                             value={editingVideo.title}
                             onChange={(e) => setEditingVideo({ ...editingVideo, title: e.target.value })}
-                            className="bg-slate-900 border-slate-700 text-white h-8"
+                            className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-sm focus:outline-none focus:border-cyan-500"
                           />
                         </td>
                         <td className="py-2 px-2">
-                          <Input
+                          <input
+                            type="text"
                             value={editingVideo.youtubeUrl}
                             onChange={(e) => setEditingVideo({ ...editingVideo, youtubeUrl: e.target.value })}
-                            className="bg-slate-900 border-slate-700 text-white h-8"
+                            className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-sm focus:outline-none focus:border-cyan-500"
                           />
                         </td>
                         <td className="py-2 px-2">
-                          <Textarea
+                          <textarea
                             value={editingVideo.description}
                             onChange={(e) => setEditingVideo({ ...editingVideo, description: e.target.value })}
-                            className="bg-slate-900 border-slate-700 text-white h-16 min-h-[40px]"
+                            rows={2}
+                            className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-sm focus:outline-none focus:border-cyan-500"
                           />
                         </td>
                         <td className="py-2 px-2 text-center">
-                          <Switch
+                          <input
+                            type="checkbox"
                             checked={editingVideo.isFeatured}
-                            onCheckedChange={(checked) => setEditingVideo({ ...editingVideo, isFeatured: checked })}
+                            onChange={(e) => setEditingVideo({ ...editingVideo, isFeatured: e.target.checked })}
+                            className="w-4 h-4 bg-slate-900 border-slate-700 rounded focus:ring-cyan-500"
                           />
                         </td>
                         <td className="py-2 px-2">
-                          <Input
+                          <input
                             type="number"
                             value={editingVideo.order}
                             onChange={(e) => setEditingVideo({ ...editingVideo, order: parseInt(e.target.value) || 0 })}
-                            className="bg-slate-900 border-slate-700 text-white h-8 w-16"
+                            className="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-sm focus:outline-none focus:border-cyan-500"
                           />
                         </td>
                         <td className="py-2 px-2 text-slate-400">
@@ -333,19 +339,18 @@ export default function TrainingVideosAdminPage() {
                         </td>
                         <td className="py-2 px-2 text-center">
                           <div className="flex items-center justify-center gap-1">
-                            <Button
+                            <button
                               onClick={() => updateVideo(editingVideo)}
-                              className="bg-green-500 hover:bg-green-600 text-white text-xs px-2 py-1 h-6"
+                              className="px-2 py-1 bg-green-500 text-white text-xs font-bold rounded hover:bg-green-600 transition"
                             >
                               저장
-                            </Button>
-                            <Button
+                            </button>
+                            <button
                               onClick={cancelEditing}
-                              variant="outline"
-                              className="text-slate-300 text-xs px-2 py-1 h-6"
+                              className="px-2 py-1 bg-slate-600 text-slate-300 text-xs font-bold rounded hover:bg-slate-500 transition"
                             >
                               취소
-                            </Button>
+                            </button>
                           </div>
                         </td>
                       </>
@@ -379,20 +384,18 @@ export default function TrainingVideosAdminPage() {
                         </td>
                         <td className="py-2 px-2 text-center">
                           <div className="flex items-center justify-center gap-1">
-                            <Button
+                            <button
                               onClick={() => startEditing(video)}
-                              variant="outline"
-                              className="text-cyan-400 hover:text-cyan-300 text-xs px-2 py-1 h-6"
+                              className="px-2 py-1 bg-cyan-500 text-white text-xs font-bold rounded hover:bg-cyan-600 transition"
                             >
                               수정
-                            </Button>
-                            <Button
+                            </button>
+                            <button
                               onClick={() => deleteVideo(video.id)}
-                              variant="outline"
-                              className="text-red-400 hover:text-red-300 text-xs px-2 py-1 h-6"
+                              className="px-2 py-1 bg-red-500 text-white text-xs font-bold rounded hover:bg-red-600 transition"
                             >
                               삭제
-                            </Button>
+                            </button>
                           </div>
                         </td>
                       </>
