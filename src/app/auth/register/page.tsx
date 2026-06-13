@@ -46,6 +46,7 @@ export default function Register() {
   const [companyName, setCompanyName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordConfirm, setPasswordConfirm] = useState('');
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -54,6 +55,14 @@ export default function Register() {
     e.preventDefault();
     if (!name.trim() && !companyName.trim()) {
       setError('이름 또는 회사명을 입력해주세요.');
+      return;
+    }
+    if (!email.includes('@') || !email.includes('.')) {
+      setError('올바른 이메일 주소를 입력해주세요.');
+      return;
+    }
+    if (password !== passwordConfirm) {
+      setError('비밀번호가 일치하지 않습니다.');
       return;
     }
     if (!agreeTerms) {
@@ -173,6 +182,7 @@ export default function Register() {
               placeholder="example@company.com"
               required
             />
+            <p className="text-[11px] text-slate-500 -mt-3">회사 도메인 이메일을 권장합니다.</p>
             <div>
               <Input
                 label="비밀번호"
@@ -186,12 +196,31 @@ export default function Register() {
               />
               <PasswordStrengthBar password={password} />
             </div>
+            <div>
+              <Input
+                label="비밀번호 확인"
+                type="password"
+                value={passwordConfirm}
+                onChange={(e) => setPasswordConfirm(e.target.value)}
+                placeholder="비밀번호 재입력"
+                minLength={8}
+                required
+                autoComplete="new-password"
+              />
+            </div>
+
+            {/* Email Verification Notice */}
+            <div className="bg-amber-500/5 border border-amber-500/15 rounded-lg p-3">
+              <p className="text-[11px] text-amber-400/80 leading-relaxed">
+                가입 후 이메일 인증을 통해 계정을 활성화할 수 있습니다.
+              </p>
+            </div>
 
             {/* Free benefits box */}
             <div className="bg-cyan-500/5 border border-cyan-500/15 rounded-lg p-4">
               <p className="text-xs text-slate-400 space-y-1">
-                <span className="flex items-center gap-1">✓ 자산 1개 무료 등록</span>
-                <span className="flex items-center gap-1">✓ AI 보안 진단 1회 무료</span>
+                <span className="flex items-center gap-1">✓ 자산 무제한 등록</span>
+                <span className="flex items-center gap-1">✓ AI 보안 진단 무제한</span>
                 <span className="flex items-center gap-1">✓ 신용카드 불필요</span>
               </p>
             </div>
@@ -297,6 +326,7 @@ export default function Register() {
                 placeholder="example@company.com"
                 required
               />
+              <p className="text-[11px] text-slate-500 -mt-3">회사 도메인 이메일을 권장합니다.</p>
               <div>
                 <Input
                   label="비밀번호"
@@ -309,12 +339,30 @@ export default function Register() {
                 />
                 <PasswordStrengthBar password={password} />
               </div>
+              <div>
+                <Input
+                  label="비밀번호 확인"
+                  type="password"
+                  value={passwordConfirm}
+                  onChange={(e) => setPasswordConfirm(e.target.value)}
+                  placeholder="비밀번호 재입력"
+                  minLength={8}
+                  required
+                />
+              </div>
+
+              {/* Email Verification Notice */}
+              <div className="bg-amber-500/5 border border-amber-500/15 rounded-lg p-3">
+                <p className="text-[11px] text-amber-400/80 leading-relaxed">
+                  가입 후 이메일 인증을 통해 계정을 활성화할 수 있습니다.
+                </p>
+              </div>
 
               {/* Free benefits box */}
               <div className="bg-cyan-500/5 border border-cyan-500/15 rounded-lg p-4">
                 <p className="text-xs text-slate-400 space-y-1">
-                  <span className="flex items-center gap-1">✓ 자산 1개 무료 등록</span>
-                  <span className="flex items-center gap-1">✓ AI 보안 진단 1회 무료</span>
+                  <span className="flex items-center gap-1">✓ 자산 무제한 등록</span>
+                  <span className="flex items-center gap-1">✓ AI 보안 진단 무제한</span>
                   <span className="flex items-center gap-1">✓ 신용카드 불필요</span>
                 </p>
               </div>
