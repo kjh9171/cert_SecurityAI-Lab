@@ -127,6 +127,7 @@ export default function Notices() {
       .then((d) => {
         if (d.error) {
           console.error('Notices API error:', d.error);
+          setError(d.error || '공지사항을 불러오는 중 오류가 발생했습니다.');
           return;
         }
         setNotices(d.notices || []);

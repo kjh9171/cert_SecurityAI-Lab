@@ -12,6 +12,7 @@ export default function ContactPage() {
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [category, setCategory] = useState('');
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [saving, setSaving] = useState(false);
@@ -24,7 +25,7 @@ export default function ContactPage() {
       const res = await fetch('/api/inquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, title, content }),
+        body: JSON.stringify({ name, email, category, title, content }),
       });
       if (res.ok) {
         setName('');
@@ -66,6 +67,7 @@ export default function ContactPage() {
             gimjonghwan319@gmail.com
           </a>
           <p className="text-xs text-slate-500 mt-1.5">🕐 평일 09:00–18:00 (KST)</p>
+          <p className="text-xs text-slate-500 mt-2">📬 예상 응답 시간: 영업일 기준 24시간 이내</p>
         </div>
 
         {successMessage ? (
@@ -120,6 +122,20 @@ export default function ContactPage() {
                     placeholder="example@company.com"
                     required
                   />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">문의 유형</label>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className="w-full h-12 bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 text-sm text-white focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all appearance-none"
+                    required
+                  >
+                    <option value="" disabled className="text-slate-600">문의 유형을 선택해주세요</option>
+                    <option value="요금 문의" className="text-white">요금 문의</option>
+                    <option value="기술 지원" className="text-white">기술 지원</option>
+                    <option value="기타 문의" className="text-white">기타 문의</option>
+                  </select>
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-400 mb-1.5">제목</label>
