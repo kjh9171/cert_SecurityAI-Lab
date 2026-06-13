@@ -331,7 +331,7 @@ export default function TrainingPage() {
             더 많은 영상은 YouTube 채널에서 확인하세요
           </a>
         </div>
-      )}
+
       {/* Reviews Section */}
       <div className="max-w-4xl mx-auto px-4 pb-20">
         <div className="grid md:grid-cols-5 gap-8">
