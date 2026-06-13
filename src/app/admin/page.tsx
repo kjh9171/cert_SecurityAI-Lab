@@ -58,6 +58,41 @@ interface SystemLog {
   createdAt: string;
 }
 
+interface Asset {
+  id: string;
+  name: string;
+  type: string;
+  address: string;
+  status: string;
+  createdAt: string;
+  user: { name: string | null; email: string | null };
+}
+
+interface Scan {
+  id: string;
+  fileName: string;
+  originalName: string;
+  status: string;
+  score: number;
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
+  createdAt: string;
+  user: { name: string | null; email: string | null };
+  asset: { name: string | null; type: string | null };
+}
+
+interface Report {
+  id: string;
+  title: string;
+  type: string;
+  status: string;
+  createdAt: string;
+  user: { name: string | null; email: string | null };
+  asset: { name: string | null; type: string | null };
+}
+
 // ============================================================
 // Constants
 // ============================================================
@@ -87,7 +122,7 @@ export default function AdminPage() {
   const [overviewData, setOverviewData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'logs' | 'anomalies' | 'health' | 'features'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'logs' | 'anomalies' | 'health' | 'features' | 'assets' | 'scans' | 'reports'>('dashboard');
   const [scanStats, setScanStats] = useState<{ avgScore: number; critical: number; high: number; medium: number; low: number } | null>(null);
 
   // Logs state (via custom hook)
@@ -115,6 +150,23 @@ export default function AdminPage() {
   const [ffNewName, setFfNewName] = useState('');
   const [ffNewPlans, setFfNewPlans] = useState<string[]>(['FREE', 'PRO', 'ENTERPRISE']);
 
+  // Assets tab state
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [assetsLoading, setAssetsLoading] = useState(false);
+  const [assetsPagination, setAssetsPagination] = useState<any>(null);
+
+  // Scans tab state
+  const [scans, setScans] = useState<Scan[]>([]);
+  const [scansLoading, setScansLoading] = useState(false);
+  const [scansPagination, setScansPagination] = useState<any>(null);
+  const [scansSearch, setScansSearch] = useState('');
+
+  // Reports tab state
+  const [reports, setReports] = useState<Report[]>([]);
+  const [reportsLoading, setReportsLoading] = useState(false);
+  const [reportsPagination, setReportsPagination] = useState<any>(null);
+  const [reportsSearch, setReportsSearch] = useState('');
+
   useEffect(() => { loadData(); }, []);
 
   useEffect(() => {
@@ -126,6 +178,9 @@ export default function AdminPage() {
       loadFeatures(); 
       loadAiUsage(); 
     }
+    if (activeTab === 'assets') { setError(null); loadAssets(); }
+    if (activeTab === 'scans') { setError(null); loadScans(); }
+    if (activeTab === 'reports') { setError(null); loadReports(); }
   }, [activeTab]);
 
   const loadData = async () => {
@@ -231,6 +286,63 @@ export default function AdminPage() {
     setAiUsageLoading(false);
   };
 
+  const loadAssets = async () => {
+    setAssetsLoading(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/admin?tab=assets');
+      if (res.ok) {
+        const data = await res.json();
+        setAssets(data.assets || []);
+        setAssetsPagination(data.pagination || null);
+      } else {
+        setError('자산 데이터를 불러오지 못했습니다.');
+      }
+    } catch (err) {
+      console.error('Load assets failed:', err);
+      setError('자산 데이터 로드 중 네트워크 오류가 발생했습니다.');
+    }
+    setAssetsLoading(false);
+  };
+
+  const loadScans = async () => {
+    setScansLoading(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/admin?tab=scans');
+      if (res.ok) {
+        const data = await res.json();
+        setScans(data.scans || []);
+        setScansPagination(data.pagination || null);
+      } else {
+        setError('진단 데이터를 불러오지 못했습니다.');
+      }
+    } catch (err) {
+      console.error('Load scans failed:', err);
+      setError('진단 데이터 로드 중 네트워크 오류가 발생했습니다.');
+    }
+    setScansLoading(false);
+  };
+
+  const loadReports = async () => {
+    setReportsLoading(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/admin?tab=reports');
+      if (res.ok) {
+        const data = await res.json();
+        setReports(data.reports || []);
+        setReportsPagination(data.pagination || null);
+      } else {
+        setError('보고서 데이터를 불러오지 못했습니다.');
+      }
+    } catch (err) {
+      console.error('Load reports failed:', err);
+      setError('보고서 데이터 로드 중 네트워크 오류가 발생했습니다.');
+    }
+    setReportsLoading(false);
+  };
+
   // Feature Flag CRUD
   const createFeatureFlag = async () => {
     if (!ffNewKey || !ffNewName) return;
@@ -324,6 +436,9 @@ export default function AdminPage() {
           <button onClick={() => setActiveTab('anomalies')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'anomalies' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>이상행위 탐지</button>
           <button onClick={() => setActiveTab('health')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'health' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>시스템 상태</button>
           <button onClick={() => setActiveTab('features')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'features' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>기능 플래그 & AI 사용량</button>
+          <button onClick={() => setActiveTab('assets')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'assets' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>사용자 자산</button>
+          <button onClick={() => setActiveTab('scans')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'scans' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>전체 진단</button>
+          <button onClick={() => setActiveTab('reports')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'reports' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>전체 보고서</button>
         </div>
       </div>
 
@@ -810,6 +925,325 @@ export default function AdminPage() {
             )}
           </Card>
         </>
+      )}
+
+      {/* Assets Tab */}
+      {activeTab === 'assets' && (
+        <Card>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-bold text-cyan-400">전체 자산 관리</h3>
+            <Button variant="outline" className="text-xs" onClick={loadAssets}>
+              <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              새로고침
+            </Button>
+          </div>
+
+          {assetsLoading ? (
+            <div className="flex items-center justify-center h-32"><div className="w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" /></div>
+          ) : assets.length === 0 ? (
+            <p className="text-sm text-slate-500 text-center py-8">자산 데이터가 없습니다.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="text-slate-400 border-b border-slate-700">
+                    <th className="text-left py-2 px-2">이름</th>
+                    <th className="text-left py-2 px-2">유형</th>
+                    <th className="text-left py-2 px-2">주소</th>
+                    <th className="text-center py-2 px-2">상태</th>
+                    <th className="text-left py-2 px-2">소유자</th>
+                    <th className="text-left py-2 px-2">등록일</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {assets.map(asset => (
+                    <tr key={asset.id} className="border-b border-slate-800 hover:bg-slate-800/50">
+                      <td className="py-2 px-2 text-white font-semibold">{asset.name}</td>
+                      <td className="py-2 px-2">
+                        <Badge variant={asset.type === 'Server' ? 'high' : asset.type === 'Database' ? 'critical' : asset.type === 'Network' ? 'medium' : 'neutral'}>
+                          {asset.type}
+                        </Badge>
+                      </td>
+                      <td className="py-2 px-2 text-slate-300 font-mono">{asset.address}</td>
+                      <td className="py-2 px-2 text-center">
+                        <Badge variant={asset.status === 'active' ? 'high' : asset.status === 'inactive' ? 'neutral' : 'medium'}>
+                          {asset.status}
+                        </Badge>
+                      </td>
+                      <td className="py-2 px-2">
+                        <div className="text-white">{asset.user?.name || '-'}</div>
+                        <div className="text-slate-500 text-[10px]">{asset.user?.email || '-'}</div>
+                      </td>
+                      <td className="py-2 px-2 text-slate-400 whitespace-nowrap">
+                        {new Date(asset.createdAt).toLocaleDateString('ko-KR')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {assetsPagination && assetsPagination.totalPages > 1 && (
+            <div className="flex items-center justify-center gap-4 mt-4">
+              <Button
+                variant="outline"
+                className="text-xs"
+                onClick={() => {
+                  if (assetsPagination.page > 1) {
+                    const prevPage = assetsPagination.page - 1;
+                    const url = new URL('/api/admin?tab=assets', window.location.origin);
+                    url.searchParams.set('page', prevPage.toString());
+                    fetch(url.toString()).then(res => res.json()).then(data => {
+                      setAssets(data.assets || []);
+                      setAssetsPagination(data.pagination || null);
+                    });
+                  }
+                }}
+              >
+                이전
+              </Button>
+              <span className="text-xs text-slate-400">
+                페이지 {assetsPagination.page} / {assetsPagination.totalPages}
+              </span>
+              <Button
+                variant="outline"
+                className="text-xs"
+                onClick={() => {
+                  if (assetsPagination.page < assetsPagination.totalPages) {
+                    const nextPage = assetsPagination.page + 1;
+                    const url = new URL('/api/admin?tab=assets', window.location.origin);
+                    url.searchParams.set('page', nextPage.toString());
+                    fetch(url.toString()).then(res => res.json()).then(data => {
+                      setAssets(data.assets || []);
+                      setAssetsPagination(data.pagination || null);
+                    });
+                  }
+                }}
+              >
+                다음
+              </Button>
+            </div>
+          )}
+        </Card>
+      )}
+
+      {/* Scans Tab */}
+      {activeTab === 'scans' && (
+        <Card>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-bold text-cyan-400">전체 진단 현황</h3>
+            <Button variant="outline" className="text-xs" onClick={loadScans}>
+              <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              새로고침
+            </Button>
+          </div>
+
+          <div className="mb-4">
+            <input
+              type="text"
+              placeholder="파일명으로 검색..."
+              value={scansSearch}
+              onChange={e => setScansSearch(e.target.value)}
+              className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+            />
+          </div>
+
+          {scansLoading ? (
+            <div className="flex items-center justify-center h-32"><div className="w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" /></div>
+          ) : scans.length === 0 ? (
+            <p className="text-sm text-slate-500 text-center py-8">진단 데이터가 없습니다.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="text-slate-400 border-b border-slate-700">
+                    <th className="text-left py-2 px-2">파일명</th>
+                    <th className="text-center py-2 px-2">상태</th>
+                    <th className="text-right py-2 px-2">점수</th>
+                    <th className="text-center py-2 px-2">치명</th>
+                    <th className="text-center py-2 px-2">높음</th>
+                    <th className="text-center py-2 px-2">보통</th>
+                    <th className="text-center py-2 px-2">낮음</th>
+                    <th className="text-left py-2 px-2">사용자</th>
+                    <th className="text-left py-2 px-2">자산</th>
+                    <th className="text-left py-2 px-2">일시</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {scans.map(scan => (
+                    <tr key={scan.id} className="border-b border-slate-800 hover:bg-slate-800/50">
+                      <td className="py-2 px-2 text-white font-medium">{scan.fileName}</td>
+                      <td className="py-2 px-2 text-center">
+                        <Badge variant={scan.status === 'completed' ? 'high' : scan.status === 'processing' ? 'medium' : 'neutral'}>
+                          {scan.status}
+                        </Badge>
+                      </td>
+                      <td className={`py-2 px-2 text-right font-bold ${scan.score < 60 ? 'text-red-400' : scan.score < 80 ? 'text-amber-400' : 'text-green-400'}`}>
+                        {scan.score}
+                      </td>
+                      <td className="py-2 px-2 text-center text-red-400">{scan.critical}</td>
+                      <td className="py-2 px-2 text-center text-amber-400">{scan.high}</td>
+                      <td className="py-2 px-2 text-center text-yellow-400">{scan.medium}</td>
+                      <td className="py-2 px-2 text-center text-green-400">{scan.low}</td>
+                      <td className="py-2 px-2 text-slate-300">{scan.user?.name || scan.user?.email || '-'}</td>
+                      <td className="py-2 px-2 text-slate-400">{scan.asset?.name || '-'}</td>
+                      <td className="py-2 px-2 text-slate-400 whitespace-nowrap">
+                        {new Date(scan.createdAt).toLocaleString('ko-KR')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {scansPagination && scansPagination.totalPages > 1 && (
+            <div className="flex items-center justify-center gap-4 mt-4">
+              <Button
+                variant="outline"
+                className="text-xs"
+                onClick={() => {
+                  if (scansPagination.page > 1) {
+                    const prevPage = scansPagination.page - 1;
+                    const url = new URL('/api/admin?tab=scans', window.location.origin);
+                    url.searchParams.set('page', prevPage.toString());
+                    fetch(url.toString()).then(res => res.json()).then(data => {
+                      setScans(data.scans || []);
+                      setScansPagination(data.pagination || null);
+                    });
+                  }
+                }}
+              >
+                이전
+              </Button>
+              <span className="text-xs text-slate-400">
+                페이지 {scansPagination.page} / {scansPagination.totalPages}
+              </span>
+              <Button
+                variant="outline"
+                className="text-xs"
+                onClick={() => {
+                  if (scansPagination.page < scansPagination.totalPages) {
+                    const nextPage = scansPagination.page + 1;
+                    const url = new URL('/api/admin?tab=scans', window.location.origin);
+                    url.searchParams.set('page', nextPage.toString());
+                    fetch(url.toString()).then(res => res.json()).then(data => {
+                      setScans(data.scans || []);
+                      setScansPagination(data.pagination || null);
+                    });
+                  }
+                }}
+              >
+                다음
+              </Button>
+            </div>
+          )}
+        </Card>
+      )}
+
+      {/* Reports Tab */}
+      {activeTab === 'reports' && (
+        <Card>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-bold text-cyan-400">전체 보고서 관리</h3>
+            <Button variant="outline" className="text-xs" onClick={loadReports}>
+              <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              새로고침
+            </Button>
+          </div>
+
+          {reportsLoading ? (
+            <div className="flex items-center justify-center h-32"><div className="w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" /></div>
+          ) : reports.length === 0 ? (
+            <p className="text-sm text-slate-500 text-center py-8">보고서 데이터가 없습니다.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="text-slate-400 border-b border-slate-700">
+                    <th className="text-left py-2 px-2">제목</th>
+                    <th className="text-left py-2 px-2">유형</th>
+                    <th className="text-center py-2 px-2">상태</th>
+                    <th className="text-left py-2 px-2">사용자</th>
+                    <th className="text-left py-2 px-2">자산</th>
+                    <th className="text-left py-2 px-2">생성일</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reports.map(report => (
+                    <tr key={report.id} className="border-b border-slate-800 hover:bg-slate-800/50">
+                      <td className="py-2 px-2 text-white font-medium">{report.title}</td>
+                      <td className="py-2 px-2">
+                        <Badge variant={report.type === 'comprehensive' ? 'high' : report.type === 'gap' ? 'medium' : 'neutral'}>
+                          {report.type}
+                        </Badge>
+                      </td>
+                      <td className="py-2 px-2 text-center">
+                        <Badge variant={report.status === 'completed' ? 'high' : report.status === 'draft' ? 'neutral' : 'medium'}>
+                          {report.status}
+                        </Badge>
+                      </td>
+                      <td className="py-2 px-2 text-slate-300">{report.user?.name || report.user?.email || '-'}</td>
+                      <td className="py-2 px-2 text-slate-400">{report.asset?.name || '-'}</td>
+                      <td className="py-2 px-2 text-slate-400 whitespace-nowrap">
+                        {new Date(report.createdAt).toLocaleDateString('ko-KR')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {reportsPagination && reportsPagination.totalPages > 1 && (
+            <div className="flex items-center justify-center gap-4 mt-4">
+              <Button
+                variant="outline"
+                className="text-xs"
+                onClick={() => {
+                  if (reportsPagination.page > 1) {
+                    const prevPage = reportsPagination.page - 1;
+                    const url = new URL('/api/admin?tab=reports', window.location.origin);
+                    url.searchParams.set('page', prevPage.toString());
+                    fetch(url.toString()).then(res => res.json()).then(data => {
+                      setReports(data.reports || []);
+                      setReportsPagination(data.pagination || null);
+                    });
+                  }
+                }}
+              >
+                이전
+              </Button>
+              <span className="text-xs text-slate-400">
+                페이지 {reportsPagination.page} / {reportsPagination.totalPages}
+              </span>
+              <Button
+                variant="outline"
+                className="text-xs"
+                onClick={() => {
+                  if (reportsPagination.page < reportsPagination.totalPages) {
+                    const nextPage = reportsPagination.page + 1;
+                    const url = new URL('/api/admin?tab=reports', window.location.origin);
+                    url.searchParams.set('page', nextPage.toString());
+                    fetch(url.toString()).then(res => res.json()).then(data => {
+                      setReports(data.reports || []);
+                      setReportsPagination(data.pagination || null);
+                    });
+                  }
+                }}
+              >
+                다음
+              </Button>
+            </div>
+          )}
+        </Card>
       )}
     </div>
   );
