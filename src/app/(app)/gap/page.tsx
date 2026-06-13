@@ -148,7 +148,13 @@ function GapAnalysis() {
     if (showLoading) setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/unified-view?year=${year}`, { cache: 'no-store' });
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      const res = await fetch(`/api/unified-view?year=${year}`, {
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
       if (!res.ok) {
         throw new Error('데이터 로딩 실패');
       }
@@ -537,6 +543,34 @@ function GapAnalysis() {
 
         {/* 통계 카드 */}
         <StatCards items={items} activeFilter={activeFilter} onFilterChange={setActiveFilter} />
+
+        {/* 데이터가 없을 때 Empty State */}
+        {items.length === 0 && !loading && !error && (
+          <div className="bg-[--bg-elevated] border border-[--border-default] rounded-2xl p-10 text-center">
+            <svg className="w-14 h-14 mx-auto text-[--text-secondary] mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <h3 className="text-lg font-bold text-[--text-primary] mb-2">갭 분석 데이터가 없습니다</h3>
+            <p className="text-sm text-[--text-secondary] mb-6 max-w-md mx-auto">
+              아직 {year}년도에 대한 갭 분석 항목이 생성되지 않았습니다. 아래 링크로 진단을 먼저 실행하거나 새 연도를 생성해보세요.
+            </p>
+            <div className="flex gap-3 justify-center flex-wrap">
+              <Link
+                href="/scan"
+                className="px-5 py-2.5 bg-[--accent-cyan] text-white text-sm font-bold rounded-xl hover:bg-[--accent-cyan]/80 transition"
+              >
+                진단 실행하기
+              </Link>
+              <button
+                onClick={handleCreateYear}
+                disabled={creatingYear}
+                className="px-5 py-2.5 bg-[--bg-elevated] text-[--text-primary] text-sm font-bold rounded-xl border border-[--border-default] hover:bg-[--bg-surface] transition disabled:opacity-50"
+              >
+                {creatingYear ? '생성 중...' : `${year}년도 생성`}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* 탭 컨텐츠 */}
         {activeTab === 'summary' && summary && (

@@ -1,16 +1,14 @@
 import prisma from '@/lib/prisma';
-import type { Report } from '@prisma/client';
+import type { Report, Prisma } from '@prisma/client';
 
 export interface IReportRepository {
   findById(id: string): Promise<Report | null>;
-  findMany(where?: unknown): Promise<Report[]>;
-  count(where?: unknown): Promise<number>;
-  create(data: unknown): Promise<Report>;
-  update(id: string, data: unknown): Promise<Report | null>;
-  deleteMany(where: unknown): Promise<number>;
+  findMany(where?: Prisma.ReportWhereInput): Promise<Report[]>;
+  count(where?: Prisma.ReportWhereInput): Promise<number>;
+  create(data: Prisma.ReportCreateInput): Promise<Report>;
+  update(id: string, data: Prisma.ReportUpdateInput): Promise<Report | null>;
+  deleteMany(where: Prisma.ReportWhereInput): Promise<number>;
 }
-
-export interface IReportRepositoryImpl extends IReportRepository {}
 
 export class ReportRepositoryImpl implements IReportRepository {
   async findById(id: string): Promise<Report | null> {
@@ -18,26 +16,26 @@ export class ReportRepositoryImpl implements IReportRepository {
     return result as Report | null;
   }
 
-  async findMany(where?: unknown): Promise<Report[]> {
-    return prisma.report.findMany({ where } as any);
+  async findMany(where?: Prisma.ReportWhereInput): Promise<Report[]> {
+    return prisma.report.findMany({ where });
   }
 
-  async count(where?: unknown): Promise<number> {
-    return prisma.report.count({ where } as any);
+  async count(where?: Prisma.ReportWhereInput): Promise<number> {
+    return prisma.report.count({ where });
   }
 
-  async create(data: unknown): Promise<Report> {
-    const result = await prisma.report.create({ data } as any);
+  async create(data: Prisma.ReportCreateInput): Promise<Report> {
+    const result = await prisma.report.create({ data });
     return result as Report;
   }
 
-  async update(id: string, data: unknown): Promise<Report | null> {
-    const result = await prisma.report.update({ where: { id }, data } as any);
+  async update(id: string, data: Prisma.ReportUpdateInput): Promise<Report | null> {
+    const result = await prisma.report.update({ where: { id }, data });
     return result as Report | null;
   }
 
-  async deleteMany(where: unknown): Promise<number> {
-    const result = await prisma.report.deleteMany({ where } as any);
+  async deleteMany(where: Prisma.ReportWhereInput): Promise<number> {
+    const result = await prisma.report.deleteMany({ where });
     return result.count;
   }
 }

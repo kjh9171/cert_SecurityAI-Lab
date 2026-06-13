@@ -11,8 +11,12 @@ export interface LogsQueryParams {
   dateTo?: string;
 }
 
+import type { LogEntry as LogTableEntry } from '../LogTable';
+
+export type LogEntry = LogTableEntry;
+
 export interface LogsResponse {
-  logs: any[];
+  logs: LogEntry[];
   pagination: {
     total: number;
     totalPages: number;

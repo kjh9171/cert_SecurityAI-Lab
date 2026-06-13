@@ -1,24 +1,23 @@
 import prisma from '@/lib/prisma';
-import type { ActivityLog } from '@prisma/client';
+import type { ActivityLog, Prisma } from '@prisma/client';
 
 export interface ILogRepository {
-  findMany(where?: unknown, options?: unknown): Promise<ActivityLog[]>;
-  count(where?: unknown): Promise<number>;
-  groupBy(options: unknown): Promise<unknown>;
+  findMany(where?: Prisma.ActivityLogWhereInput, options?: { orderBy?: Prisma.ActivityLogOrderByWithRelationInput; take?: number }): Promise<ActivityLog[]>;
+  count(where?: Prisma.ActivityLogWhereInput): Promise<number>;
+  groupBy(options: Record<string, unknown>): Promise<Record<string, unknown>[]>;
 }
 
-export interface ILogRepositoryImpl extends ILogRepository {}
-
 export class LogRepositoryImpl implements ILogRepository {
-  async findMany(where?: unknown, options?: unknown): Promise<ActivityLog[]> {
-    return prisma.activityLog.findMany({ where, ...(options as Record<string, unknown>) } as any);
+  async findMany(where?: Prisma.ActivityLogWhereInput, options?: { orderBy?: Prisma.ActivityLogOrderByWithRelationInput; take?: number }): Promise<ActivityLog[]> {
+    return prisma.activityLog.findMany({ where, ...options });
   }
 
-  async count(where?: unknown): Promise<number> {
-    return prisma.activityLog.count({ where } as any);
+  async count(where?: Prisma.ActivityLogWhereInput): Promise<number> {
+    return prisma.activityLog.count({ where });
   }
 
-  async groupBy(options: unknown): Promise<unknown> {
-    return prisma.activityLog.groupBy(options as any) as any;
+  async groupBy(options: Record<string, unknown>): Promise<Record<string, unknown>[]> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return prisma.activityLog.groupBy(options as any);
   }
 }

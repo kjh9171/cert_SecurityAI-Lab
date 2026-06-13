@@ -65,12 +65,12 @@ describe('KISA static script loader', () => {
   // ============================================================
   describe('S2: getKisaScript invalid domain', () => {
     test('returns null for unknown domain identifier', () => {
-      const result = getKisaScript('does-not-exist' as any);
+      const result = getKisaScript('does-not-exist' as string);
       expect(result).toBeNull();
     });
 
     test('returns null for empty string', () => {
-      const result = getKisaScript('' as any);
+      const result = getKisaScript('' as string);
       expect(result).toBeNull();
     });
 

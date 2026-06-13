@@ -1,0 +1,436 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e2]:
+    - generic [ref=e4]:
+      - generic [ref=e6]:
+        - img "CERT SecurityAI Lab Logo" [ref=e8]
+        - generic [ref=e9]:
+          - generic [ref=e10]: CERT SecurityAI Lab
+          - text: KISA 기반 AI 보안 진단
+      - generic [ref=e11]:
+        - link "대시보드" [ref=e13] [cursor=pointer]:
+          - /url: /dashboard
+          - img [ref=e15]
+          - generic [ref=e17]: 대시보드
+        - link "자산관리" [ref=e19] [cursor=pointer]:
+          - /url: /assets
+          - img [ref=e21]
+          - generic [ref=e23]: 자산관리
+          - img [ref=e24]
+        - link "서버진단" [ref=e27] [cursor=pointer]:
+          - /url: /scan
+          - img [ref=e29]
+          - generic [ref=e31]: 서버진단
+        - link "진단&보고서" [ref=e33] [cursor=pointer]:
+          - /url: /reports
+          - img [ref=e35]
+          - generic [ref=e37]: 진단&보고서
+        - link "위험분석" [ref=e39] [cursor=pointer]:
+          - /url: /risk-assessment
+          - img [ref=e41]
+          - generic [ref=e43]: 위험분석
+        - link "갭분석&운영명세서" [ref=e45] [cursor=pointer]:
+          - /url: /gap
+          - img [ref=e47]
+          - generic [ref=e49]: 갭분석&운영명세서
+        - link "공지사항" [ref=e51] [cursor=pointer]:
+          - /url: /dashboard/notices
+          - img [ref=e53]
+          - generic [ref=e55]: 공지사항
+        - link "문의사항" [ref=e57] [cursor=pointer]:
+          - /url: /inquiry
+          - img [ref=e59]
+          - generic [ref=e61]: 문의사항
+        - link "요금제" [ref=e63] [cursor=pointer]:
+          - /url: /pricing
+          - img [ref=e65]
+          - generic [ref=e67]: 요금제
+      - button "U PLAN USER" [ref=e68] [cursor=pointer]:
+        - generic [ref=e69]:
+          - generic [ref=e70]: U
+          - generic [ref=e71]:
+            - paragraph
+            - paragraph [ref=e72]: PLAN USER
+          - img [ref=e73]
+      - button "로그아웃" [ref=e75] [cursor=pointer]:
+        - img [ref=e76]
+        - text: 로그아웃
+    - main [ref=e79]:
+      - generic [ref=e80]:
+        - generic [ref=e81]:
+          - generic [ref=e82]:
+            - img [ref=e84]
+            - generic [ref=e86]:
+              - heading "서버 보안점검 결과 보고서" [level=1] [ref=e87]
+              - paragraph [ref=e88]: 값을 바꾸면 실시간으로 우측에 반영됩니다
+          - generic [ref=e89]:
+            - generic [ref=e90]: 자동 저장 대기
+            - button "인쇄 / PDF 저장" [ref=e92] [cursor=pointer]:
+              - img [ref=e93]
+              - text: 인쇄 / PDF 저장
+            - button "초기화" [ref=e95] [cursor=pointer]:
+              - img [ref=e96]
+              - text: 초기화
+        - generic [ref=e98]:
+          - complementary [ref=e99]:
+            - generic [ref=e100]:
+              - generic [ref=e101]:
+                - heading "1. 기본정보 편집" [level=3] [ref=e102]
+                - generic [ref=e103]:
+                  - generic [ref=e104]:
+                    - generic [ref=e105]: 보고서 제목
+                    - textbox [ref=e106]: 서버 보안점검 결과 보고서
+                  - generic [ref=e107]:
+                    - generic [ref=e108]:
+                      - generic [ref=e109]: 시작일
+                      - textbox [ref=e110]: 2026-06-13
+                    - generic [ref=e111]:
+                      - generic [ref=e112]: 종료일
+                      - textbox [ref=e113]: 2026-06-13
+                  - generic [ref=e114]:
+                    - generic [ref=e115]:
+                      - generic [ref=e116]: 담당자
+                      - textbox [ref=e117]
+                    - generic [ref=e118]:
+                      - generic [ref=e119]: 관리자
+                      - textbox [ref=e120]
+                    - generic [ref=e121]:
+                      - generic [ref=e122]: 책임자
+                      - textbox [ref=e123]
+              - generic [ref=e124]:
+                - heading "2. 위험도 통계 편집" [level=3] [ref=e125]
+                - generic [ref=e126]:
+                  - generic [ref=e127]:
+                    - generic [ref=e129]: 전체
+                    - generic [ref=e130]: 양호
+                    - generic [ref=e131]: 취약
+                  - generic [ref=e132]:
+                    - generic [ref=e133]: 상
+                    - spinbutton [ref=e135]: "0"
+                    - spinbutton [ref=e137]: "0"
+                    - spinbutton [ref=e139]: "0"
+                  - generic [ref=e140]:
+                    - generic [ref=e141]: 중
+                    - spinbutton [ref=e143]: "0"
+                    - spinbutton [ref=e145]: "0"
+                    - spinbutton [ref=e147]: "0"
+                  - generic [ref=e148]:
+                    - generic [ref=e149]: 하
+                    - spinbutton [ref=e151]: "0"
+                    - spinbutton [ref=e153]: "0"
+                    - spinbutton [ref=e155]: "0"
+              - generic [ref=e156]:
+                - heading "3. 디스크 사용률 (%)" [level=3] [ref=e157]
+                - button "마운트 추가" [ref=e159] [cursor=pointer]:
+                  - img [ref=e160]
+                  - text: 마운트 추가
+              - generic [ref=e162]:
+                - heading "3-2. 시스템 분석 지표" [level=3] [ref=e163]
+                - generic [ref=e164]:
+                  - generic [ref=e165]:
+                    - generic [ref=e166]:
+                      - generic [ref=e167]: OS 버전
+                      - textbox [ref=e168]
+                    - generic [ref=e169]:
+                      - generic [ref=e170]: 커널 버전
+                      - textbox [ref=e171]
+                    - generic [ref=e172]:
+                      - generic [ref=e173]: 가동시간 (Uptime)
+                      - textbox [ref=e174]
+                  - generic [ref=e175]:
+                    - generic [ref=e176]:
+                      - generic [ref=e177]: CPU 코어
+                      - spinbutton [ref=e178]: "0"
+                    - generic [ref=e179]:
+                      - generic [ref=e180]: CPU 부하
+                      - textbox [ref=e181]
+                  - generic [ref=e182]:
+                    - generic [ref=e183]:
+                      - generic [ref=e184]: 총 메모리
+                      - textbox [ref=e185]
+                    - generic [ref=e186]:
+                      - generic [ref=e187]: 사용 메모리
+                      - textbox [ref=e188]
+                    - generic [ref=e189]:
+                      - generic [ref=e190]: 사용률 (%)
+                      - spinbutton [ref=e191]: "0"
+                  - generic [ref=e192]:
+                    - generic [ref=e193]:
+                      - generic [ref=e194]: 전체 프로세스
+                      - spinbutton [ref=e195]: "0"
+                    - generic [ref=e196]:
+                      - generic [ref=e197]: 실행 서비스
+                      - spinbutton [ref=e198]: "0"
+                  - generic [ref=e199]:
+                    - generic [ref=e200]: 서비스 포트 (열린 포트)
+                    - spinbutton [ref=e201]: "0"
+              - generic [ref=e202]:
+                - heading "4. 점검 대상 서버" [level=3] [ref=e203]
+                - paragraph [ref=e204]: 등록된 점검 대상 서버가 없습니다.
+                - button "서버 추가" [ref=e206] [cursor=pointer]:
+                  - img [ref=e207]
+                  - text: 서버 추가
+              - generic [ref=e209]:
+                - heading "5. 회사 정보" [level=3] [ref=e210]
+                - generic [ref=e211]:
+                  - generic [ref=e212]:
+                    - generic [ref=e213]: 회사명
+                    - textbox [ref=e214]
+                  - generic [ref=e215]:
+                    - generic [ref=e216]: 부서
+                    - textbox [ref=e217]
+                  - generic [ref=e218]:
+                    - generic [ref=e219]:
+                      - generic [ref=e220]: 발행일자
+                      - textbox [ref=e221]: 2026-06-13
+                    - generic [ref=e222]:
+                      - generic [ref=e223]: 분류
+                      - textbox [ref=e224]: 대외비 (Confidential)
+              - generic [ref=e225]:
+                - heading "6. 총평 및 권고사항" [level=3] [ref=e226]
+                - generic [ref=e227]:
+                  - generic [ref=e228]:
+                    - generic [ref=e229]: 자동 요약
+                    - textbox [ref=e230]
+                  - generic [ref=e231]:
+                    - generic [ref=e232]: 우선 조치 사항
+                    - textbox [ref=e233]
+                  - generic [ref=e234]:
+                    - generic [ref=e235]: 상세 권고사항
+                    - textbox [ref=e236]
+              - generic [ref=e237]:
+                - heading "인쇄 및 PDF 다운로드" [level=4] [ref=e238]
+                - paragraph [ref=e239]: 아래 버튼을 누르면 브라우저의 기본 인쇄 창이 열려 A4 포맷 PDF로 저장이 가능합니다.
+                - button "결과 보고서 인쇄 / PDF 저장" [ref=e240] [cursor=pointer]:
+                  - img [ref=e241]
+                  - text: 결과 보고서 인쇄 / PDF 저장
+              - paragraph [ref=e243]: CERT SecurityAI Lab • Server Auditing Tool
+          - generic [ref=e245]:
+            - generic [ref=e246]:
+              - table [ref=e248]:
+                - rowgroup [ref=e249]:
+                  - row "담당자 관리자 책임자" [ref=e250]:
+                    - cell "담당자" [ref=e251]
+                    - cell "관리자" [ref=e252]
+                    - cell "책임자" [ref=e253]
+                  - row "(인) (인) (인)" [ref=e254]:
+                    - cell "(인)" [ref=e255]
+                    - cell "(인)" [ref=e256]
+                    - cell "(인)" [ref=e257]
+              - generic [ref=e258]:
+                - generic [ref=e259]: TECHNICAL SECURITY AUDIT
+                - heading "서버 보안점검 결과 보고서" [level=1] [ref=e260]
+                - paragraph [ref=e261]: "점검 기간: 2026.06.13 ~ 2026.06.13"
+              - generic [ref=e262]:
+                - generic [ref=e263]:
+                  - paragraph
+                  - paragraph [ref=e264]: "기준: 주요정보통신기반시설 취약점 분석·평가 기준"
+                - generic [ref=e265]:
+                  - paragraph [ref=e266]: "발행일자: 2026-06-13"
+                  - paragraph [ref=e267]: "분류: 대외비 (Confidential)"
+            - generic [ref=e268]:
+              - heading "목 차" [level=2] [ref=e269]
+              - generic [ref=e270]:
+                - generic [ref=e271]:
+                  - generic [ref=e272]:
+                    - generic [ref=e273]: 1. 개요
+                    - generic [ref=e275]: "3"
+                  - generic [ref=e277]: 1.1 목적
+                  - generic [ref=e280]: 1.2 점검 대상
+                  - generic [ref=e283]: 1.3 점검 방법
+                  - generic [ref=e286]: 1.4 점검 항목
+                - generic [ref=e288]:
+                  - generic [ref=e289]:
+                    - generic [ref=e290]: 2. 보안 점검 수행내역
+                    - generic [ref=e292]: "5"
+                  - generic [ref=e294]: 2.1 보안점검 결과 요약
+                  - generic [ref=e297]: 2.2 시스템 분석 지표
+                - generic [ref=e299]:
+                  - generic [ref=e300]:
+                    - generic [ref=e301]: 3. 상세 보안 점검 결과
+                    - generic [ref=e303]: "7"
+                  - generic [ref=e305]: 3.1 위험도별 취약점 상세 결과
+                  - generic [ref=e308]: 3.2 서버별 조치 권고 가이드
+                - generic [ref=e311]:
+                  - generic [ref=e312]: 4. 총평 및 권고사항
+                  - generic [ref=e314]: "9"
+            - generic [ref=e315]:
+              - heading "1 1. 개 요" [level=2] [ref=e316]:
+                - generic [ref=e317]: "1"
+                - text: 1. 개 요
+              - generic [ref=e318]:
+                - generic [ref=e319]:
+                  - heading "1.1 목 적" [level=3] [ref=e320]
+                  - paragraph [ref=e321]: 본 보고서는 운영 중인 주요 시스템 서버들을 대상으로 내부 보안 가이드라인 및 주요 정보통신 기반시설 취약점 분석·평가 가이드를 적용하여 보안점검을 수행하였습니다. 이를 통해 발견된 취약점들의 기술적인 원인을 규명하고, 대책 수립을 유도함으로써 서비스의 연속성 및 신뢰성을 향상시키는 것을 목표로 합니다.
+                - generic [ref=e322]:
+                  - heading "1.2 점검 대상" [level=3] [ref=e323]
+                  - table [ref=e325]:
+                    - rowgroup [ref=e326]:
+                      - row "순번 서버이름 HostName IP Address OS/Version 비고" [ref=e327]:
+                        - columnheader "순번" [ref=e328]
+                        - columnheader "서버이름" [ref=e329]
+                        - columnheader "HostName" [ref=e330]
+                        - columnheader "IP Address" [ref=e331]
+                        - columnheader "OS/Version" [ref=e332]
+                        - columnheader "비고" [ref=e333]
+                    - rowgroup
+                - generic [ref=e334]:
+                  - heading "1.3 점검 방법" [level=3] [ref=e335]
+                  - paragraph [ref=e336]: 보안 취약점 진단 도구 및 자체 개발 기술 진단 스크립트를 원격 또는 대상 서버 내 로컬로 실행하여 출력된 설정 파일, 서비스 포트, 파일 권한 등의 상태 정보 로그를 기초 원본 데이터로 수집하였습니다.
+                  - table [ref=e337]:
+                    - rowgroup [ref=e338]:
+                      - row "구분 점검 방법 비고" [ref=e339]:
+                        - cell "구분" [ref=e340]
+                        - cell "점검 방법" [ref=e341]
+                        - cell "비고" [ref=e342]
+                    - rowgroup [ref=e343]:
+                      - row "체크리스트 기반 가이드라인 매칭식 수동 점검 및 계정 현황 검토 인터뷰 병행" [ref=e344]:
+                        - cell "체크리스트 기반" [ref=e345]
+                        - cell "가이드라인 매칭식 수동 점검 및 계정 현황 검토" [ref=e346]
+                        - cell "인터뷰 병행" [ref=e347]
+                      - row "스크립트 자동 진단 보안 진단 스크립트 실행을 통한 시스템 권한 및 취약 로깅 수집 Shell Script" [ref=e348]:
+                        - cell "스크립트 자동 진단" [ref=e349]
+                        - cell "보안 진단 스크립트 실행을 통한 시스템 권한 및 취약 로깅 수집" [ref=e350]
+                        - cell "Shell Script" [ref=e351]
+            - generic [ref=e352]:
+              - heading "2 2. 보안 점검 수행내역" [level=2] [ref=e353]:
+                - generic [ref=e354]: "2"
+                - text: 2. 보안 점검 수행내역
+              - generic [ref=e355]:
+                - generic [ref=e356]:
+                  - heading "2.1 보안점검 결과 요약" [level=3] [ref=e357]
+                  - paragraph [ref=e358]:
+                    - text: 서버 주요 시스템에 대한 보안점검 결과, 전체 점검항목 중 위험도에 따른 취약점이 발견되었습니다. 전체 점검항목 0개 항목 중 취약
+                    - generic [ref=e359]: 0개
+                    - text: ", 양호"
+                    - generic [ref=e360]: 0개
+                    - text: 로 나타났습니다.
+                  - generic [ref=e361]:
+                    - generic [ref=e362]:
+                      - heading "전체 진단 통계 (등급별)" [level=4] [ref=e363]
+                      - table [ref=e364]:
+                        - rowgroup [ref=e365]:
+                          - row "위험도 항목 수 양호 취약" [ref=e366]:
+                            - columnheader "위험도" [ref=e367]
+                            - columnheader "항목 수" [ref=e368]
+                            - columnheader "양호" [ref=e369]
+                            - columnheader "취약" [ref=e370]
+                        - rowgroup [ref=e371]:
+                          - row "상 0 0 0" [ref=e372]:
+                            - cell "상" [ref=e373]
+                            - cell "0" [ref=e374]
+                            - cell "0" [ref=e375]
+                            - cell "0" [ref=e376]
+                          - row "중 0 0 0" [ref=e377]:
+                            - cell "중" [ref=e378]
+                            - cell "0" [ref=e379]
+                            - cell "0" [ref=e380]
+                            - cell "0" [ref=e381]
+                          - row "하 0 0 0" [ref=e382]:
+                            - cell "하" [ref=e383]
+                            - cell "0" [ref=e384]
+                            - cell "0" [ref=e385]
+                            - cell "0" [ref=e386]
+                    - generic [ref=e387]:
+                      - heading "위험 비율 분석" [level=4] [ref=e388]
+                      - generic [ref=e389]: 진단 데이터가 없습니다. 먼저 진단을 실행해주세요.
+                - generic [ref=e390]:
+                  - heading "2.2 시스템 분석 지표 데이터" [level=3] [ref=e391]
+                  - generic [ref=e392]:
+                    - generic [ref=e393]:
+                      - heading "시스템 기본 정보" [level=4] [ref=e394]
+                      - table [ref=e395]:
+                        - rowgroup [ref=e396]:
+                          - row "OS 버전" [ref=e397]:
+                            - cell "OS 버전" [ref=e398]
+                            - cell [ref=e399]
+                          - row "커널 버전" [ref=e400]:
+                            - cell "커널 버전" [ref=e401]
+                            - cell [ref=e402]
+                          - row "가동시간" [ref=e403]:
+                            - cell "가동시간" [ref=e404]
+                            - cell [ref=e405]
+                          - row "CPU 코어 0 코어" [ref=e406]:
+                            - cell "CPU 코어" [ref=e407]
+                            - cell "0 코어" [ref=e408]
+                          - row "CPU 부하" [ref=e409]:
+                            - cell "CPU 부하" [ref=e410]
+                            - cell [ref=e411]
+                          - row "메모리 / (0%)" [ref=e412]:
+                            - cell "메모리" [ref=e413]
+                            - cell "/ (0%)" [ref=e414]
+                          - row "전체 프로세스 0개" [ref=e415]:
+                            - cell "전체 프로세스" [ref=e416]
+                            - cell "0개" [ref=e417]
+                          - row "실행 서비스 0개" [ref=e418]:
+                            - cell "실행 서비스" [ref=e419]
+                            - cell "0개" [ref=e420]
+                          - row "열린 포트 0개" [ref=e421]:
+                            - cell "열린 포트" [ref=e422]
+                            - cell "0개" [ref=e423]
+                    - heading "디스크 사용률 현황" [level=4] [ref=e425]
+                    - generic [ref=e426]:
+                      - heading "네트워크 인터페이스별 트래픽" [level=4] [ref=e427]
+                      - table [ref=e428]:
+                        - rowgroup [ref=e429]:
+                          - row "인터페이스 수신(RX) 송신(TX)" [ref=e430]:
+                            - columnheader "인터페이스" [ref=e431]
+                            - columnheader "수신(RX)" [ref=e432]
+                            - columnheader "송신(TX)" [ref=e433]
+                        - rowgroup
+            - generic [ref=e434]:
+              - heading "3 3. 상세 보안 점검 결과" [level=2] [ref=e435]:
+                - generic [ref=e436]: "3"
+                - text: 3. 상세 보안 점검 결과
+              - generic [ref=e437]:
+                - generic [ref=e438]: "목록 필터:"
+                - generic [ref=e439]:
+                  - button "전체" [ref=e440] [cursor=pointer]
+                  - button "상" [ref=e441] [cursor=pointer]
+                  - button "중" [ref=e442] [cursor=pointer]
+                  - button "하" [ref=e443] [cursor=pointer]
+                - generic [ref=e444]:
+                  - button "모든 결과" [ref=e445] [cursor=pointer]
+                  - button "취약" [ref=e446] [cursor=pointer]
+                  - button "양호" [ref=e447] [cursor=pointer]
+              - table [ref=e449]:
+                - rowgroup [ref=e450]:
+                  - row "순번 카테고리 점검 항목 중요도 점수 결과" [ref=e451]:
+                    - columnheader "순번" [ref=e452]
+                    - columnheader "카테고리" [ref=e453]
+                    - columnheader "점검 항목" [ref=e454]
+                    - columnheader "중요도" [ref=e455]
+                    - columnheader "점수" [ref=e456]
+                    - columnheader "결과" [ref=e457]
+                - rowgroup
+              - heading "3.2 주요 취약점 조치 권고 가이드" [level=3] [ref=e459]
+            - generic [ref=e460]:
+              - heading "4 4. 총평 및 권고사항" [level=2] [ref=e461]:
+                - generic [ref=e462]: "4"
+                - text: 4. 총평 및 권고사항
+              - generic [ref=e463]:
+                - heading "상세 진단 의견" [level=4] [ref=e464]
+                - paragraph
+              - generic [ref=e465]:
+                - generic [ref=e466]:
+                  - heading "종합 진단 결과" [level=4] [ref=e467]:
+                    - img [ref=e468]
+                    - text: 종합 진단 결과
+                  - paragraph [ref=e470]:
+                    - text: 전체 점검 항목
+                    - strong [ref=e471]: 0개
+                    - text: 중
+                    - strong [ref=e472]: 0개 양호
+                    - text: ","
+                    - strong [ref=e473]: 0개 취약
+                    - text: 으로 종합 준수율
+                    - strong [ref=e474]: 0%
+                    - text: 입니다. 체계적인 보안 개선이 필요합니다.
+                - generic [ref=e475]:
+                  - heading "우선 조치 권고 사항" [level=4] [ref=e476]:
+                    - img [ref=e477]
+                    - text: 우선 조치 권고 사항
+                  - paragraph [ref=e479]: 상위 위험도(0건) 항목에 대해 1차적인 긴급 조치를 진행하고, 중위험 항목은 단계별 개선 계획을 수립하여 이행하시기 바랍니다. 조치 완료 후 재진단을 통해 개선 여부를 확인해야 합니다.
+            - generic [ref=e480]:
+              - paragraph [ref=e481]: © 정보보안 점검 기관. All Rights Reserved.
+              - paragraph [ref=e482]: Generated by CERT SecurityAI Lab
+  - alert [ref=e483]

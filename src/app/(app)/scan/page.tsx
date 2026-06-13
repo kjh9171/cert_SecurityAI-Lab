@@ -922,6 +922,15 @@ const handleScanReport = async (scan: ScanResult) => {
           </div>
         </Card>
       )}
+
+      {/* Empty state - no scan history */}
+      {step === 0 && history.length === 0 && (
+        <Card className="text-center py-12">
+          <div className="text-4xl mb-3">📋</div>
+          <h3 className="text-lg font-medium text-text-primary mb-2">진단 내역이 없습니다</h3>
+          <p className="text-sm text-text-secondary mb-4">자산을 선택하고 진단을 실행하면 결과가 여기에 표시됩니다.</p>
+        </Card>
+      )}
       <PaywallModal
         isOpen={showPaywall}
         onClose={() => setShowPaywall(false)}

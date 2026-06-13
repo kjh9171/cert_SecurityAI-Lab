@@ -1,19 +1,17 @@
 import prisma from '@/lib/prisma';
-import type { ActivityLog } from '@prisma/client';
+import type { ActivityLog, Prisma } from '@prisma/client';
 
 export interface IAnomalyRepository {
-  findMany(where?: unknown): Promise<ActivityLog[]>;
-  count(where?: unknown): Promise<number>;
+  findMany(where?: Prisma.ActivityLogWhereInput): Promise<ActivityLog[]>;
+  count(where?: Prisma.ActivityLogWhereInput): Promise<number>;
 }
 
-export interface IAnomalyRepositoryImpl extends IAnomalyRepository {}
-
 export class AnomalyRepositoryImpl implements IAnomalyRepository {
-  async findMany(where?: unknown): Promise<ActivityLog[]> {
-    return prisma.activityLog.findMany({ where } as any);
+  async findMany(where?: Prisma.ActivityLogWhereInput): Promise<ActivityLog[]> {
+    return prisma.activityLog.findMany({ where });
   }
 
-  async count(where?: unknown): Promise<number> {
-    return prisma.activityLog.count({ where } as any);
+  async count(where?: Prisma.ActivityLogWhereInput): Promise<number> {
+    return prisma.activityLog.count({ where });
   }
 }

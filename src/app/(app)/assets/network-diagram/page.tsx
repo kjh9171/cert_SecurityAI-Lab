@@ -538,10 +538,57 @@ export default function NetworkDiagramPage() {
   }, [nodes, edges]);
 
   // ============================================================
-  // 13. Render
+  // 13. Session timeout fallback (5초 초과 시 사용자에게 재시도 옵션)
   // ============================================================
-  if (status === 'loading') {
-    return <div className="text-text-secondary text-sm p-10">세션 확인 중...</div>;
+  const [sessionTimedOut, setSessionTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (status === 'loading') {
+      const timer = setTimeout(() => setSessionTimedOut(true), 5000);
+      return () => clearTimeout(timer);
+    }
+    setSessionTimedOut(false);
+  }, [status]);
+
+  // ============================================================
+  // 14. Render
+  // ============================================================
+  if (status === 'loading' && !sessionTimedOut) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center space-y-3">
+          <div className="w-10 h-10 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-text-secondary text-sm font-medium">세션 확인 중...</p>
+        </div>
+      </div>
+    );
+  }
+  if (status === 'loading' && sessionTimedOut) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center max-w-md space-y-4">
+          <svg className="w-12 h-12 mx-auto text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <h3 className="text-lg font-bold text-text-primary">세션 확인 시간이 초과되었습니다</h3>
+          <p className="text-sm text-text-secondary">페이지를 새로고침하거나 다시 로그인해주세요.</p>
+          <div className="flex gap-3 justify-center">
+            <button
+              onClick={() => window.location.reload()}
+              className="px-5 py-2 bg-cyan-600 text-white text-sm font-semibold rounded-xl hover:bg-cyan-500 transition"
+            >
+              새로고침
+            </button>
+            <a
+              href="/auth/login"
+              className="px-5 py-2 bg-slate-800 text-slate-200 text-sm font-semibold rounded-xl border border-slate-700 hover:bg-slate-700 transition"
+            >
+              로그인
+            </a>
+          </div>
+        </div>
+      </div>
+    );
   }
   if (status === 'unauthenticated') {
     return <div className="text-text-secondary text-sm p-10">로그인이 필요합니다.</div>;

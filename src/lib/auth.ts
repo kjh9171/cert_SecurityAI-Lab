@@ -1,4 +1,4 @@
-import NextAuth, { NextAuthOptions, Session } from 'next-auth';
+import { NextAuthOptions, Session, User } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import GoogleProvider from 'next-auth/providers/google';
 import GitHubProvider from 'next-auth/providers/github';
@@ -33,17 +33,18 @@ export const authOptions: NextAuthOptions = {
         if (!isPasswordValid) return null;
 
          // Return all fields required by NextAuth User type
-         return {
-           id: user.id,
-           email: user.email,
-           name: user.name ?? '',
-           role: user.role,
-           plan: user.plan,
-           company: user.company,
-             canInitiateIsmsReview: user.can_initiate_isms_review ?? false,
-             mustChangePassword: user.mustChangePassword ?? false,
-             isSecurityOfficer: user.isSecurityOfficer ?? false,
-           } as any;
+          return {
+            id: user.id,
+            email: user.email,
+            name: user.name ?? '',
+            emailVerified: user.emailVerified,
+            role: user.role,
+            plan: user.plan,
+            company: user.company,
+            canInitiateIsmsReview: user.can_initiate_isms_review ?? false,
+            mustChangePassword: user.mustChangePassword ?? false,
+            isSecurityOfficer: user.isSecurityOfficer ?? false,
+          } as User;
        },
      }),
       ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
@@ -144,12 +145,12 @@ export const authOptions: NextAuthOptions = {
     },
     async jwt({ token, user }) {
       if (user) {
-        const u = user as any;
+        const u = user as unknown as { id: string; name?: string | null; image?: string | null; role?: string; plan?: string; company?: string | null; canInitiateIsmsReview?: boolean; mustChangePassword?: boolean; isSecurityOfficer?: boolean; emailVerified?: Date | null };
         token.id = u.id;
-        token.name = u.name;
+        token.name = u.name ?? null;
         token.picture = u.image ?? null;
-        token.role = u.role;
-        token.plan = u.plan;
+        token.role = u.role ?? 'USER';
+        token.plan = u.plan ?? 'FREE';
         token.company = u.company ?? null;
         token.canInitiateIsmsReview = u.canInitiateIsmsReview ?? false;
         token.mustChangePassword = u.mustChangePassword ?? false;

@@ -34,7 +34,7 @@ export class MappingRepository {
                 "FindingToControlMapping" ftc
             WHERE 
                 ftc."findingId" IN ${vulnerabilityIds}
-        ` as any[];
+        ` as { vulnerabilityId: string; controlId: string }[];
 
         // Post-processing and structure building
         const mapping: Map<string, Set<string>> = new Map();

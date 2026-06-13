@@ -1,7 +1,7 @@
 import { withAuth } from "next-auth/middleware";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { canAccessRoute } from "@/lib/permissions";
-import { apiRateLimiter, authRateLimiter, uploadRateLimiter, scanRateLimiter, getClientIp } from "@/lib/rate-limit";
+import { apiRateLimiter, authRateLimiter, uploadRateLimiter, scanRateLimiter } from "@/lib/rate-limit";
 
 // 플랜별 라우트 가드 (v2.x — plan matrix 리팩토링)
 //  FREE + (모든 인증 사용자): /reports, /risk-assessment, /scan
@@ -9,7 +9,7 @@ import { apiRateLimiter, authRateLimiter, uploadRateLimiter, scanRateLimiter, ge
 //  ENTERPRISE only:         /consulting (보안 컨설팅) - 미구현으로 제거
 const ENTERPRISE_ROUTES: string[] = [];
 
-function restrictDelete(req: any) {
+function restrictDelete(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (pathname.includes('/api/assets') && req.method === 'DELETE') {
     return NextResponse.json({ 
@@ -21,8 +21,9 @@ function restrictDelete(req: any) {
 }
 
 // Rate limiting for API routes
-async function applyRateLimit(req: any) {
-  const { pathname, method } = req.nextUrl;
+async function applyRateLimit(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+  const method = req.method;
   
   // Skip rate limiting for non-API routes and static assets
   if (!pathname.startsWith('/api/')) {

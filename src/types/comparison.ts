@@ -13,8 +13,8 @@ export enum Severity {
  */
 export interface Discrepancy {
     path: string;            // Dot-notation path to the differing field (e.g., 'user.address.zip')
-    sourceAValue: any;       // Value from Source A (Current)
-    sourceBValue: any;       // Value from Source B (Target/Desired)
+    sourceAValue: unknown;   // Value from Source A (Current)
+    sourceBValue: unknown;   // Value from Source B (Target/Desired)
     severity: Severity;      // Calculated severity of this difference
     description: string;     // Human-readable explanation of the difference
     recommendation: string; // Action to resolve the discrepancy

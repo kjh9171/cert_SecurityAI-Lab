@@ -66,7 +66,7 @@ export class UserService {
              }
 
                 if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-                  (filteredPayload as any)[fieldKey] = value;
+                  (filteredPayload as Record<string, unknown>)[fieldKey] = value;
                 }
         }
 

@@ -54,7 +54,8 @@ export async function findMappingsByFindings(vulnerabilityIds: string[]): Promis
     const mapping: Map<string, Set<string>> = new Map();
     const controls: Set<string> = new Set();
 
-    for (const record of records as any[]) {
+    const rows = records as { vulnerabilityId: string; controlId: string }[];
+    for (const record of rows) {
         const vulnerabilityId = record.vulnerabilityId;
         const controlId = record.controlId;
 
@@ -82,24 +83,4 @@ export async function findMappingsByFindings(vulnerabilityIds: string[]): Promis
  * which is highly optimized compared to multiple database calls.
  */
 
-// Example usage (for testing purposes):
-/*
-async function testMappings() {
-    const vIds = ["vuln-a", "vuln-b"]; // Replace with actual IDs
-    try {
-        const result = await findMappingsByFindings(vIds);
-        console.log("--- Mapping Results ---");
-        result.mapping.forEach((controls, vulnId) => {
-            console.log(`Vulnerability ${vulnId} maps to: ${[...controls].join(', ')}`);
-        });
-        console.log("\n--- Unique Controls Found ---");
-        console.log(Array.from(result.controls));
-    } catch (error) {
-        console.error("Error running test:", error);
-    } finally {
-        await prisma.$disconnect();
-    }
-}
-
-// testMappings();
-*/
+// testMappings() - unused test code removed

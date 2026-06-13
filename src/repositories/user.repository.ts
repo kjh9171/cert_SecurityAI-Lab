@@ -1,19 +1,17 @@
 import prisma from '@/lib/prisma';
-import type { User } from '@prisma/client';
+import type { User, Prisma } from '@prisma/client';
 
 export interface IUserRepository {
   findById(id: string): Promise<User | null>;
   findByEmail(email: string): Promise<User | null>;
-  findMany(where?: unknown): Promise<User[]>;
-  count(where?: unknown): Promise<number>;
-  create(data: unknown): Promise<User>;
-  update(id: string, data: unknown): Promise<User | null>;
+  findMany(where?: Prisma.UserWhereInput): Promise<User[]>;
+  count(where?: Prisma.UserWhereInput): Promise<number>;
+  create(data: Prisma.UserCreateInput): Promise<User>;
+  update(id: string, data: Prisma.UserUpdateInput): Promise<User | null>;
   delete(id: string): Promise<boolean>;
   findSuspended(): Promise<User[]>;
   findSecurityOfficers(): Promise<User[]>;
 }
-
-export interface IUserRepositoryImpl extends IUserRepository {}
 
 export class UserRepositoryImpl implements IUserRepository {
   async findById(id: string): Promise<User | null> {
@@ -24,20 +22,20 @@ export class UserRepositoryImpl implements IUserRepository {
     return prisma.user.findUnique({ where: { email } });
   }
 
-  async findMany(where?: unknown): Promise<User[]> {
-    return prisma.user.findMany({ where } as any);
+  async findMany(where?: Prisma.UserWhereInput): Promise<User[]> {
+    return prisma.user.findMany({ where });
   }
 
-  async count(where?: unknown): Promise<number> {
-    return prisma.user.count({ where } as any);
+  async count(where?: Prisma.UserWhereInput): Promise<number> {
+    return prisma.user.count({ where });
   }
 
-  async create(data: unknown): Promise<User> {
-    return prisma.user.create({ data } as any);
+  async create(data: Prisma.UserCreateInput): Promise<User> {
+    return prisma.user.create({ data });
   }
 
-  async update(id: string, data: unknown): Promise<User | null> {
-    return prisma.user.update({ where: { id }, data } as any);
+  async update(id: string, data: Prisma.UserUpdateInput): Promise<User | null> {
+    return prisma.user.update({ where: { id }, data });
   }
 
   async delete(id: string): Promise<boolean> {

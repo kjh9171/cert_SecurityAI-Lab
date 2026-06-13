@@ -61,17 +61,20 @@ export default function Assets() {
   const [filterTag, setFilterTag] = useState<string>('');
   const [showPaywall, setShowPaywall] = useState(false);
   const [paywallFeature, setPaywallFeature] = useState('');
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => { loadAssets(); }, []);
 
   const loadAssets = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const res = await fetch('/api/assets');
       if (!res.ok) {
         const error = await res.json().catch(() => ({ message: '자산 데이터를 불러올 수 없습니다.' }));
         console.error('[Asset Load Error]', error);
         setAssets([]);
+        setLoadError(error.message || '자산 데이터를 불러오지 못했습니다.');
       } else {
         const data = await res.json();
         setAssets(data.assets || []);
@@ -79,6 +82,7 @@ export default function Assets() {
     } catch (error) {
       console.error('[Asset API Network Error]', error);
       setAssets([]);
+      setLoadError('네트워크 오류가 발생했습니다. 인터넷 연결을 확인하고 다시 시도해주세요.');
     } finally {
       setLoading(false);
     }
@@ -235,6 +239,16 @@ export default function Assets() {
           <div className="inline-block w-10 h-10 border-4 border-brand-primary/30 border-t-brand-primary rounded-full animate-spin mb-3"></div>
           <p className="text-text-secondary">자산 목록을 불러오는 중입니다...</p>
         </div>
+      ) : loadError ? (
+        <Card className="text-center py-12">
+          <div className="text-red-400 mb-3">
+            <svg className="w-10 h-10 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <p className="text-text-secondary mb-3">{loadError}</p>
+          <Button variant="outline" onClick={loadAssets}>다시 시도</Button>
+        </Card>
       ) : filteredAssets.length > 0 ? (
         <>
           {/* Tag Filter */}

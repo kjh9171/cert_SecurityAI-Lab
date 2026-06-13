@@ -1610,7 +1610,7 @@ export default function RiskAssessmentPage() {
 
           {/* ══════ FOOTER ══════ */}
           <footer className="mt-12 border-t border-slate-200 pt-5 text-center text-[10px] text-slate-400">
-            <p>© {globalData.company}. All Rights Reserved. 본 문서는 대외비 정보 자산으로 인가되지 않은 무단 복제 및 전재를 전면 금지합니다.</p>
+            <p>© {globalData.company || '정보보안 위험평가 기관'}. All Rights Reserved. 본 문서는 대외비 정보 자산으로 인가되지 않은 무단 복제 및 전재를 전면 금지합니다.</p>
             <p className="mt-1 font-mono">Printed by Risk Assessment System v2.0</p>
           </footer>
         </div>

@@ -42,7 +42,7 @@ export class ComparisonAnalysisService {
     /**
      * Recursive method to compare two values and report discrepancies.
      */
-    private _deepCompare(a: any, b: any, path: string, reportDiscrepancies: Discrepancy[]): void {
+    private _deepCompare(a: unknown, b: unknown, path: string, reportDiscrepancies: Discrepancy[]): void {
         const typeA = typeof a;
         const typeB = typeof b;
 
@@ -95,30 +95,32 @@ export class ComparisonAnalysisService {
 
         // 3. Handle Arrays
         if (aIsArray && bIsArray) {
-            const maxLength = Math.max(a.length, b.length);
+            const arrA = a as unknown[];
+            const arrB = b as unknown[];
+            const maxLength = Math.max(arrA.length, arrB.length);
             for (let i = 0; i < maxLength; i++) {
                 const newPath = `${path}[${i}]`;
 
-                if (!(i in a) && (b !== undefined)) {
+                if (!(i in arrA) && b !== undefined) {
                     reportDiscrepancies.push({
                         path: newPath,
                         sourceAValue: undefined,
-                        sourceBValue: b[i],
+                        sourceBValue: arrB[i],
                         severity: Severity.Info,
-                        description: `Array addition detected at index ${i}. Value '${b[i]}' was added in Source B.`,
+                        description: `Array addition detected at index ${i}. Value '${arrB[i]}' was added in Source B.`,
                         recommendation: 'Confirm if this element should be preserved.'
                     });
-                } else if ((i in a) && !(i in b)) {
+                } else if ((i in arrA) && !(i in arrB)) {
                     reportDiscrepancies.push({
                         path: newPath,
-                        sourceAValue: a[i],
+                        sourceAValue: arrA[i],
                         sourceBValue: undefined,
                         severity: Severity.Info,
-                        description: `Array deletion detected at index ${i}. Value '${a[i]}' was removed in Source B.`,
+                        description: `Array deletion detected at index ${i}. Value '${arrA[i]}' was removed in Source B.`,
                         recommendation: 'Confirm if this removal is intentional.'
                     });
                 } else {
-                    this._deepCompare(a[i], b[i], newPath, reportDiscrepancies);
+                    this._deepCompare(arrA[i], arrB[i], newPath, reportDiscrepancies);
                 }
             }
             return;
@@ -126,16 +128,18 @@ export class ComparisonAnalysisService {
 
         // 4. Handle Objects (non-array)
         if (!aIsArray && !bIsArray && typeof a === 'object' && typeof b === 'object') {
-            const keysA = Object.keys(a);
-            const keysB = Object.keys(b);
+            const objA = a as Record<string, unknown>;
+            const objB = b as Record<string, unknown>;
+            const keysA = Object.keys(objA);
+            const keysB = Object.keys(objB);
             // Convert Set to array for iteration
             const allKeysArray: string[] = Array.from(new Set([...keysA, ...keysB]));
             for (const key of allKeysArray) {
                 const newPath = path ? `${path}.${key}` : key;
-                const valA = a[key];
-                const valB = b[key];
-                const existsInA = Object.prototype.hasOwnProperty.call(a, key);
-                const existsInB = Object.prototype.hasOwnProperty.call(b, key);
+                const valA = objA[key];
+                const valB = objB[key];
+                const existsInA = Object.prototype.hasOwnProperty.call(objA, key);
+                const existsInB = Object.prototype.hasOwnProperty.call(objB, key);
 
                 if (!existsInA && existsInB) {
                     reportDiscrepancies.push({

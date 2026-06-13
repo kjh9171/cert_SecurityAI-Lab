@@ -9,7 +9,6 @@ export async function POST(req: Request) {
     }
 
     // In development mode, just acknowledge
-    console.log('[Resend Verification] Email:', email);
 
     try {
       const { sendMail } = await import('@/lib/mailer');

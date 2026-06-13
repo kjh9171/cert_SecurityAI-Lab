@@ -1,17 +1,15 @@
 import prisma from '@/lib/prisma';
-import type { ScanUpload } from '@prisma/client';
+import type { ScanUpload, Prisma } from '@prisma/client';
 
 export interface IScanRepository {
   findById(id: string): Promise<ScanUpload | null>;
-  findMany(where?: unknown): Promise<ScanUpload[]>;
-  count(where?: unknown): Promise<number>;
-  aggregate(options?: unknown): Promise<unknown>;
-  create(data: unknown): Promise<ScanUpload>;
-  update(id: string, data: unknown): Promise<ScanUpload | null>;
-  deleteMany(where: unknown): Promise<number>;
+  findMany(where?: Prisma.ScanUploadWhereInput): Promise<ScanUpload[]>;
+  count(where?: Prisma.ScanUploadWhereInput): Promise<number>;
+  aggregate(options: Prisma.ScanUploadAggregateArgs): Promise<Prisma.GetScanUploadAggregateType<Prisma.ScanUploadAggregateArgs>>;
+  create(data: Prisma.ScanUploadCreateInput): Promise<ScanUpload>;
+  update(id: string, data: Prisma.ScanUploadUpdateInput): Promise<ScanUpload | null>;
+  deleteMany(where: Prisma.ScanUploadWhereInput): Promise<number>;
 }
-
-export interface IScanRepositoryImpl extends IScanRepository {}
 
 export class ScanRepositoryImpl implements IScanRepository {
   async findById(id: string): Promise<ScanUpload | null> {
@@ -19,30 +17,30 @@ export class ScanRepositoryImpl implements IScanRepository {
     return result as ScanUpload | null;
   }
 
-  async findMany(where?: unknown): Promise<ScanUpload[]> {
-    return prisma.scanUpload.findMany({ where } as any);
+  async findMany(where?: Prisma.ScanUploadWhereInput): Promise<ScanUpload[]> {
+    return prisma.scanUpload.findMany({ where });
   }
 
-  async count(where?: unknown): Promise<number> {
-    return prisma.scanUpload.count({ where } as any);
+  async count(where?: Prisma.ScanUploadWhereInput): Promise<number> {
+    return prisma.scanUpload.count({ where });
   }
 
-  async aggregate(options?: unknown): Promise<unknown> {
-    return prisma.scanUpload.aggregate(options as any) as any;
+  async aggregate(options: Prisma.ScanUploadAggregateArgs): Promise<Prisma.GetScanUploadAggregateType<Prisma.ScanUploadAggregateArgs>> {
+    return prisma.scanUpload.aggregate(options);
   }
 
-  async create(data: unknown): Promise<ScanUpload> {
-    const result = await prisma.scanUpload.create({ data } as any);
+  async create(data: Prisma.ScanUploadCreateInput): Promise<ScanUpload> {
+    const result = await prisma.scanUpload.create({ data });
     return result as ScanUpload;
   }
 
-  async update(id: string, data: unknown): Promise<ScanUpload | null> {
-    const result = await prisma.scanUpload.update({ where: { id }, data } as any);
+  async update(id: string, data: Prisma.ScanUploadUpdateInput): Promise<ScanUpload | null> {
+    const result = await prisma.scanUpload.update({ where: { id }, data });
     return result as ScanUpload | null;
   }
 
-  async deleteMany(where: unknown): Promise<number> {
-    const result = await prisma.scanUpload.deleteMany({ where } as any);
+  async deleteMany(where: Prisma.ScanUploadWhereInput): Promise<number> {
+    const result = await prisma.scanUpload.deleteMany({ where });
     return result.count;
   }
 }
