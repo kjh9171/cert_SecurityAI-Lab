@@ -71,9 +71,9 @@ export async function getUserLimits(userId: string) {
 
   return {
     plan: user.plan,
-    maxAssets: isFree ? 1 : Infinity,
-    maxDiagnostics: isFree ? 1 : Infinity,
-    maxTeamMembers: user.plan === 'FREE' ? 0 : user.plan === 'PRO' ? 3 : Infinity,
+    maxAssets: Infinity,
+    maxDiagnostics: Infinity,
+    maxTeamMembers: user.plan === 'PRO' ? 3 : Infinity,
     canPdfReport: !isFree,
     canGapAnalysis: !isFree,
     canOperationManual: !isFree,
@@ -88,12 +88,7 @@ export async function getUserLimits(userId: string) {
  */
 export async function checkAssetLimit(userId: string): Promise<{ allowed: boolean; reason?: string }> {
   const user = await getUser(userId);
-  
   if (!user) return { allowed: false, reason: 'USER_NOT_FOUND' };
-  if (user.plan !== 'FREE') return { allowed: true };
-
-  const count = await prisma.asset.count({ where: { userId } });
-  if (count >= 1) return { allowed: false, reason: 'FREE_ASSET_LIMIT' };
   return { allowed: true };
 }
 
@@ -103,10 +98,6 @@ export async function checkAssetLimit(userId: string): Promise<{ allowed: boolea
 export async function checkDiagnosticLimit(userId: string): Promise<{ allowed: boolean; reason?: string }> {
   const user = await getUser(userId);
   if (!user) return { allowed: false, reason: 'USER_NOT_FOUND' };
-  if (user.plan !== 'FREE') return { allowed: true };
-
-  const count = await prisma.scanUpload.count({ where: { userId } });
-  if (count >= 1) return { allowed: false, reason: 'FREE_DIAGNOSTIC_LIMIT' };
   return { allowed: true };
 }
 
