@@ -134,8 +134,7 @@ export default withAuth(
           pathname.startsWith('/api/inquiries') ||
           pathname.startsWith('/api/contact') ||
           pathname.startsWith('/notices') ||
-          pathname.startsWith('/api/notices') ||
-          pathname.startsWith('/training')
+          pathname.startsWith('/api/notices')
         ) {
           return true;
         }
