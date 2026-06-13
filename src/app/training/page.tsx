@@ -3,8 +3,18 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
-const PLAYLIST_ID = 'UUkflZo0A5TQhQr9tPB2OEmA';
 const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@zerotrust-AI-Lab';
+
+interface TrainingVideo {
+  id: string;
+  title: string;
+  youtubeUrl: string;
+  description: string;
+  isFeatured: boolean;
+  order: number;
+  createdAt: string;
+  updatedAt: string;
+}
 
 interface Review {
   id: string;
@@ -122,6 +132,8 @@ function ReviewForm({ onSubmitted }: { onSubmitted: () => void }) {
 export default function TrainingPage() {
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [videos, setVideos] = useState<TrainingVideo[]>([]);
+  const [videosLoading, setVideosLoading] = useState(true);
 
   const loadReviews = async () => {
     try {
@@ -137,8 +149,23 @@ export default function TrainingPage() {
     }
   };
 
+  const loadVideos = async () => {
+    try {
+      const res = await fetch('/api/training/videos');
+      if (res.ok) {
+        const data = await res.json();
+        setVideos(data.videos || []);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setVideosLoading(false);
+    }
+  };
+
   useEffect(() => {
     loadReviews();
+    loadVideos();
   }, []);
 
   return (
@@ -176,18 +203,51 @@ export default function TrainingPage() {
         </div>
       </div>
 
-      {/* YouTube Playlist */}
+      {/* Training Videos */}
       <div className="max-w-6xl mx-auto px-4 pb-12">
-        <div className="aspect-video rounded-xl overflow-hidden bg-[#0D1321] border border-gray-800 shadow-2xl">
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/videoseries?list=${PLAYLIST_ID}&rel=0`}
-            title="온라인 보안 교육 영상"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            className="w-full h-full"
-          />
-        </div>
-        <p className="text-xs text-gray-500 mt-3 text-center">
+        {videosLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="w-8 h-8 border-2 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
+          </div>
+        ) : videos.length === 0 ? (
+          <div className="text-center py-12 bg-[#0D1321] rounded-xl border border-gray-800">
+            <svg className="w-12 h-12 mx-auto text-gray-600 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <p className="text-gray-500 text-sm">등록된 교육 영상이 없습니다.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {videos.map((video) => (
+              <div key={video.id} className="bg-[#0D1321] border border-gray-800 rounded-xl overflow-hidden hover:border-cyan-500/50 transition-all">
+                <div className="aspect-video bg-gray-900 relative">
+                  <iframe
+                    src={video.youtubeUrl.replace('watch?v=', 'embed/').replace('youtu.be/', 'youtube-nocookie.com/embed/')}
+                    title={video.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="w-full h-full"
+                  />
+                </div>
+                <div className="p-4">
+                  <h3 className="text-lg font-bold text-white mb-2 line-clamp-2">{video.title}</h3>
+                  <p className="text-sm text-gray-400 line-clamp-3">{video.description}</p>
+                  {video.isFeatured && (
+                    <div className="mt-3">
+                      <span className="inline-flex items-center px-2 py-1 rounded-full bg-cyan-500/20 text-cyan-400 text-xs font-medium">
+                        <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                        </svg>
+                        추천 영상
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="text-xs text-gray-500 mt-6 text-center">
           더 많은 영상은{' '}
           <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">
             YouTube 채널

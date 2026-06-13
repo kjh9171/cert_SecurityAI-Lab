@@ -1117,6 +1117,21 @@ model TrainingReview {
   @@map("training_reviews")
 }
 
+model TrainingVideo {
+  id          String   @id @default(cuid())
+  title       String
+  youtubeUrl  String
+  description String?   @db.Text
+  isFeatured  Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isFeatured, order])
+  @@index([createdAt])
+  @@map("training_videos")
+}
+
 enum KisaDomain {
   SERVER_LINUX
   SERVER_WINDOWS

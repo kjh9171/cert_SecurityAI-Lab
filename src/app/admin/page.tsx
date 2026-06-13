@@ -122,8 +122,18 @@ export default function AdminPage() {
   const [overviewData, setOverviewData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'logs' | 'anomalies' | 'health' | 'features' | 'assets' | 'scans' | 'reports'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'logs' | 'anomalies' | 'health' | 'features' | 'assets' | 'scans' | 'reports' | 'training-videos'>('dashboard');
   const [scanStats, setScanStats] = useState<{ avgScore: number; critical: number; high: number; medium: number; low: number } | null>(null);
+
+  const [trainingVideos, setTrainingVideos] = useState<any[]>([]);
+  const [trainingVideosLoading, setTrainingVideosLoading] = useState(false);
+  const [trainingVideosPagination, setTrainingVideosPagination] = useState<any>(null);
+  const [trainingVideosSearch, setTrainingVideosSearch] = useState('');
+  const [trainingVideosNewTitle, setTrainingVideosNewTitle] = useState('');
+  const [trainingVideosNewYoutubeUrl, setTrainingVideosNewYoutubeUrl] = useState('');
+  const [trainingVideosNewDescription, setTrainingVideosNewDescription] = useState('');
+  const [trainingVideosNewIsFeatured, setTrainingVideosNewIsFeatured] = useState(false);
+  const [trainingVideosNewOrder, setTrainingVideosNewOrder] = useState(0);
 
   // Logs state (via custom hook)
   const {
@@ -181,6 +191,7 @@ export default function AdminPage() {
     if (activeTab === 'assets') { setError(null); loadAssets(); }
     if (activeTab === 'scans') { setError(null); loadScans(); }
     if (activeTab === 'reports') { setError(null); loadReports(); }
+    if (activeTab === 'training-videos') { setError(null); loadTrainingVideos(); }
   }, [activeTab]);
 
   const loadData = async () => {
@@ -324,26 +335,45 @@ export default function AdminPage() {
     setScansLoading(false);
   };
 
-  const loadReports = async () => {
-    setReportsLoading(true);
-    setError(null);
-    try {
-      const res = await fetch('/api/admin?tab=reports');
-      if (res.ok) {
-        const data = await res.json();
-        setReports(data.reports || []);
-        setReportsPagination(data.pagination || null);
-      } else {
-        setError('보고서 데이터를 불러오지 못했습니다.');
-      }
-    } catch (err) {
-      console.error('Load reports failed:', err);
-      setError('보고서 데이터 로드 중 네트워크 오류가 발생했습니다.');
-    }
-    setReportsLoading(false);
-  };
+   const loadReports = async () => {
+     setReportsLoading(true);
+     setError(null);
+     try {
+       const res = await fetch('/api/admin?tab=reports');
+       if (res.ok) {
+         const data = await res.json();
+         setReports(data.reports || []);
+         setReportsPagination(data.pagination || null);
+       } else {
+         setError('보고서 데이터를 불러오지 못했습니다.');
+       }
+     } catch (err) {
+       console.error('Load reports failed:', err);
+       setError('보고서 데이터 로드 중 네트워크 오류가 발생했습니다.');
+     }
+     setReportsLoading(false);
+   };
 
-  // Feature Flag CRUD
+   const loadTrainingVideos = async () => {
+     setTrainingVideosLoading(true);
+     setError(null);
+     try {
+       const res = await fetch('/api/admin/training-videos');
+       if (res.ok) {
+         const data = await res.json();
+         setTrainingVideos(data.videos || []);
+         setTrainingVideosPagination(data.pagination || null);
+       } else {
+         setError('교육 비디오 데이터를 불러오지 못했습니다.');
+       }
+     } catch (err) {
+       console.error('Load training videos failed:', err);
+       setError('교육 비디오 데이터 로드 중 네트워크 오류가 발생했습니다.');
+     }
+     setTrainingVideosLoading(false);
+   };
+
+   // Feature Flag CRUD
   const createFeatureFlag = async () => {
     if (!ffNewKey || !ffNewName) return;
     try {
@@ -430,16 +460,17 @@ export default function AdminPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-cyan-400">관리자 대시보드</h1>
-        <div className="flex gap-2 border-b border-slate-700 pb-2 flex-wrap">
-          <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'dashboard' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>대시보드</button>
-          <button onClick={() => setActiveTab('logs')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'logs' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>로그 모니터링</button>
-          <button onClick={() => setActiveTab('anomalies')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'anomalies' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>이상행위 탐지</button>
-          <button onClick={() => setActiveTab('health')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'health' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>시스템 상태</button>
-          <button onClick={() => setActiveTab('features')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'features' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>기능 플래그 & AI 사용량</button>
-          <button onClick={() => setActiveTab('assets')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'assets' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>사용자 자산</button>
-          <button onClick={() => setActiveTab('scans')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'scans' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>전체 진단</button>
-          <button onClick={() => setActiveTab('reports')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'reports' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>전체 보고서</button>
-        </div>
+          <div className="flex gap-2 border-b border-slate-700 pb-2 flex-wrap">
+            <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'dashboard' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>대시보드</button>
+            <button onClick={() => setActiveTab('logs')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'logs' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>로그 모니터링</button>
+            <button onClick={() => setActiveTab('anomalies')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'anomalies' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>이상행위 탐지</button>
+            <button onClick={() => setActiveTab('health')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'health' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>시스템 상태</button>
+            <button onClick={() => setActiveTab('features')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'features' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>기능 플래그 & AI 사용량</button>
+            <button onClick={() => setActiveTab('assets')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'assets' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>사용자 자산</button>
+            <button onClick={() => setActiveTab('scans')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'scans' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>전체 진단</button>
+            <button onClick={() => setActiveTab('reports')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'reports' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>전체 보고서</button>
+            <button onClick={() => setActiveTab('training-videos')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'training-videos' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>교육 비디오 관리</button>
+          </div>
       </div>
 
       {/* Dashboard Tab */}
