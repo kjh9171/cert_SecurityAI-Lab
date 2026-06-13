@@ -1,7 +1,6 @@
 'use client';
 
 import { Card } from '@/components/ui/Card';
-import { Button } from '@/components/ui/Button';
 
 const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@zerotrust-AI-Lab';
 
@@ -88,46 +87,50 @@ export default function TrainingPage() {
         </div>
       </div>
 
-      {/* YouTube Channel Section */}
-      <Card variant="elevated" className="p-6 md:p-8">
-        <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
-          <div className="flex-shrink-0">
-            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center">
-              <svg className="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">
+      {/* Featured Video - Clickable card that opens YouTube channel */}
+      <div
+        className="relative aspect-video rounded-2xl overflow-hidden bg-gradient-to-br from-slate-800 via-slate-900 to-red-950 border border-red-500/20 cursor-pointer group"
+        onClick={() => window.open(YOUTUBE_CHANNEL_URL, '_blank')}
+      >
+        {/* Background pattern */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent z-10" />
+        <div className="absolute top-0 right-0 w-64 h-64 bg-red-500/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-cyan-500/5 rounded-full blur-3xl" />
+
+        {/* Center Play Button */}
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4">
+          <div className="w-24 h-24 rounded-full bg-red-600 flex items-center justify-center group-hover:scale-110 group-hover:bg-red-500 transition-all duration-300 shadow-2xl shadow-red-600/30">
+            <svg className="w-10 h-10 text-white ml-1.5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </div>
+          <div className="text-center">
+            <p className="text-white font-bold text-xl">ZeroTrust AI Lab</p>
+            <p className="text-gray-300 text-sm mt-1">@zerotrust-AI-Lab</p>
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="absolute bottom-0 left-0 right-0 z-20 p-6 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center">
+              <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
               </svg>
             </div>
+            <div>
+              <p className="text-sm font-bold text-white">YouTube 채널 바로가기</p>
+              <p className="text-[11px] text-gray-400">클릭하여 최신 보안 교육 영상 시청</p>
+            </div>
           </div>
-          <div className="flex-1 min-w-0">
-            <h2 className="text-lg font-bold text-white">ZeroTrust AI Lab</h2>
-            <p className="text-sm text-gray-400 mt-1">
-              보안 교육 전문 YouTube 채널. ISMS-P, 취약점 분석, 네트워크 보안 등 다양한 보안 주제의 영상을 제공합니다.
-            </p>
-          </div>
-          <div className="flex-shrink-0 w-full md:w-auto">
-            <Button
-              variant="primary"
-              className="w-full md:w-auto gap-2"
-              onClick={() => window.open(YOUTUBE_CHANNEL_URL, '_blank')}
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-              </svg>
-              채널 방문하기
-            </Button>
+          <div className="flex items-center gap-2 text-sm text-white/80 group-hover:text-white transition-colors">
+            <span>전체 영상 보기</span>
+            <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
           </div>
         </div>
-        {/* Embedded YouTube Channel - latest uploads */}
-        <div className="mt-6 aspect-video rounded-xl overflow-hidden bg-slate-800/50 border border-gray-800">
-          <iframe
-            src={`${YOUTUBE_CHANNEL_URL}/videos`}
-            className="w-full h-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            title="ZeroTrust AI Lab YouTube Channel"
-          />
-        </div>
-      </Card>
+      </div>
 
       {/* Training Topics Grid */}
       <div>
