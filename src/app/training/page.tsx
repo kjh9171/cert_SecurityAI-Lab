@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Search, CheckCircle, Clock, Play, Filter } from 'lucide-react';
-import { extractVideoId } from '@/lib/youtube';
+import { extractVideoId } from '@/lib/youtube-utils';
 
 const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@zerotrust-AI-Lab';
 

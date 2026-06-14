@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { Youtube, Search, Plus, ExternalLink, Check, X, Loader2 } from 'lucide-react';
+import { Search, Plus, ExternalLink, Check, X, Loader2 } from 'lucide-react';
 
 interface TrainingVideo {
   id: string;
@@ -270,7 +270,9 @@ export default function TrainingVideosAdminPage() {
             variant="outline"
             className="gap-2"
           >
-            <Youtube className="w-4 h-4" />
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+            </svg>
             <span>YouTube에서 가져오기</span>
           </Button>
           <Button
@@ -563,7 +565,9 @@ export default function TrainingVideosAdminPage() {
             {/* Modal Header */}
             <div className="flex items-center justify-between p-4 border-b border-slate-700">
               <h3 className="text-lg font-bold text-cyan-400 flex items-center gap-2">
-                <Youtube className="w-5 h-5 text-red-500" />
+                <svg className="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                </svg>
                 YouTube 비디오 검색 및 추가
               </h3>
               <button
@@ -587,7 +591,7 @@ export default function TrainingVideosAdminPage() {
                     type="text"
                     value={youtubeSearchQuery}
                     onChange={(e) => setYoutubeSearchQuery(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && fetchYouTubeVideos(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && fetchYouTubeVideos((e.target as HTMLInputElement).value)}
                     placeholder="검색어 입력 (채널 내 검색 또는 키워드 검색)"
                     className="w-full pl-10 pr-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
                   />
@@ -619,7 +623,9 @@ export default function TrainingVideosAdminPage() {
 
               {youtubeVideos.length === 0 && !youtubeLoading && !youtubeError ? (
                 <div className="text-center py-12 text-slate-500">
-                  <Youtube className="w-12 h-12 mx-auto mb-3 text-slate-600" />
+                  <svg className="w-12 h-12 mx-auto mb-3 text-slate-600" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                  </svg>
                   <p>검색 결과가 없습니다. 검색어를 입력해주세요.</p>
                 </div>
               ) : (

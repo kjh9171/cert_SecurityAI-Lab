@@ -59,8 +59,9 @@ export async function getYouTubeTokens(code: string): Promise<{
 }
 
 export async function getUserChannel(accessToken: string): Promise<YouTubeChannel | null> {
-  const youtube = google.youtube({ version: 'v3', auth: new google.auth.OAuth2() });
-  youtube._options.auth = accessToken;
+  const auth = new google.auth.OAuth2();
+  auth.setCredentials({ access_token: accessToken });
+  const youtube = google.youtube({ version: 'v3', auth });
 
   try {
     const response = await youtube.channels.list({
@@ -96,8 +97,9 @@ export async function searchChannelVideos(
     pageToken?: string;
   } = {}
 ): Promise<{ videos: YouTubeVideo[]; nextPageToken?: string }> {
-  const youtube = google.youtube({ version: 'v3', auth: new google.auth.OAuth2() });
-  youtube._options.auth = accessToken;
+  const auth = new google.auth.OAuth2();
+  auth.setCredentials({ access_token: accessToken });
+  const youtube = google.youtube({ version: 'v3', auth });
 
   try {
     const searchResponse = await youtube.search.list({
@@ -109,10 +111,10 @@ export async function searchChannelVideos(
       pageToken: options.pageToken,
     });
 
-    const videoIds = searchResponse.data.items?.map(item => item.id?.videoId).filter(Boolean) || [];
+    const videoIds = searchResponse.data.items?.map(item => item.id?.videoId).filter((id): id is string => id != null) || [];
     
     if (videoIds.length === 0) {
-      return { videos: [], nextPageToken: searchResponse.data.nextPageToken };
+      return { videos: [], nextPageToken: searchResponse.data.nextPageToken ?? undefined };
     }
 
     const videosResponse = await youtube.videos.list({
@@ -127,13 +129,13 @@ export async function searchChannelVideos(
       thumbnailUrl: video.snippet?.thumbnails?.high?.url || video.snippet?.thumbnails?.default?.url || '',
       publishedAt: video.snippet?.publishedAt || '',
       channelTitle: video.snippet?.channelTitle || '',
-      duration: video.contentDetails?.duration,
+      duration: video.contentDetails?.duration ?? undefined,
       viewCount: parseInt(video.statistics?.viewCount || '0'),
     }));
 
     return {
       videos,
-      nextPageToken: searchResponse.data.nextPageToken,
+      nextPageToken: searchResponse.data.nextPageToken ?? undefined,
     };
   } catch (error) {
     console.error('Failed to search channel videos:', error);
@@ -150,8 +152,9 @@ export async function searchVideosByKeyword(
     pageToken?: string;
   } = {}
 ): Promise<{ videos: YouTubeVideo[]; nextPageToken?: string }> {
-  const youtube = google.youtube({ version: 'v3', auth: new google.auth.OAuth2() });
-  youtube._options.auth = accessToken;
+  const auth = new google.auth.OAuth2();
+  auth.setCredentials({ access_token: accessToken });
+  const youtube = google.youtube({ version: 'v3', auth });
 
   try {
     const searchResponse = await youtube.search.list({
@@ -165,10 +168,10 @@ export async function searchVideosByKeyword(
       videoSyndicated: 'true',
     });
 
-    const videoIds = searchResponse.data.items?.map(item => item.id?.videoId).filter(Boolean) || [];
+    const videoIds = searchResponse.data.items?.map(item => item.id?.videoId).filter((id): id is string => id != null) || [];
     
     if (videoIds.length === 0) {
-      return { videos: [], nextPageToken: searchResponse.data.nextPageToken };
+      return { videos: [], nextPageToken: searchResponse.data.nextPageToken ?? undefined };
     }
 
     const videosResponse = await youtube.videos.list({
@@ -183,13 +186,13 @@ export async function searchVideosByKeyword(
       thumbnailUrl: video.snippet?.thumbnails?.high?.url || video.snippet?.thumbnails?.default?.url || '',
       publishedAt: video.snippet?.publishedAt || '',
       channelTitle: video.snippet?.channelTitle || '',
-      duration: video.contentDetails?.duration,
+      duration: video.contentDetails?.duration ?? undefined,
       viewCount: parseInt(video.statistics?.viewCount || '0'),
     }));
 
     return {
       videos,
-      nextPageToken: searchResponse.data.nextPageToken,
+      nextPageToken: searchResponse.data.nextPageToken ?? undefined,
     };
   } catch (error) {
     console.error('Failed to search videos by keyword:', error);
@@ -198,8 +201,9 @@ export async function searchVideosByKeyword(
 }
 
 export async function getVideoDetails(accessToken: string, videoIds: string[]): Promise<YouTubeVideo[]> {
-  const youtube = google.youtube({ version: 'v3', auth: new google.auth.OAuth2() });
-  youtube._options.auth = accessToken;
+  const auth = new google.auth.OAuth2();
+  auth.setCredentials({ access_token: accessToken });
+  const youtube = google.youtube({ version: 'v3', auth });
 
   try {
     const response = await youtube.videos.list({
@@ -214,7 +218,7 @@ export async function getVideoDetails(accessToken: string, videoIds: string[]): 
       thumbnailUrl: video.snippet?.thumbnails?.high?.url || video.snippet?.thumbnails?.default?.url || '',
       publishedAt: video.snippet?.publishedAt || '',
       channelTitle: video.snippet?.channelTitle || '',
-      duration: video.contentDetails?.duration,
+      duration: video.contentDetails?.duration ?? undefined,
       viewCount: parseInt(video.statistics?.viewCount || '0'),
     }));
   } catch (error) {

@@ -799,7 +799,7 @@ export default function MyPage() {
             ) : reportsError ? (
               <ErrorState message={reportsError} onRetry={loadReports} />
             ) : filteredReports.length > 0 ? (
-              {groupBy === 'asset' ? (
+              groupBy === 'asset' ? (
                 <GroupedReportView
                   reports={filteredReports}
                   assets={assets}
@@ -814,7 +814,7 @@ export default function MyPage() {
                   renderCard={ReportRow}
                   renderTable={ReportTableRow}
                 />
-              )}
+              )
             ) : reports.length > 0 ? (
               <EmptyState message="검색 조건에 맞는 보고서가 없습니다." type="reports" />
             ) : (
