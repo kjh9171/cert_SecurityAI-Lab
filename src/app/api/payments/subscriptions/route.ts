@@ -14,7 +14,7 @@ import { createNotification, notifyAdminUpgradeRequest } from '@/lib/notificatio
 // PayPal 결제 링크 매핑 (플랜별 고정 링크)
 // ============================================================
 const PAYPAL_LINKS: Record<string, string> = {
-  PRO: 'https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN',
+  PRO: 'https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2',
   ENTERPRISE: 'https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2',
 };
 
@@ -22,7 +22,7 @@ const PAYPAL_LINKS: Record<string, string> = {
 // 플랜별 월 가격 (USD)
 // ============================================================
 const PLAN_PRICES: Record<string, number> = {
-  PRO: 69,
+  PRO: 499,
   ENTERPRISE: 499,
 };
 
