@@ -55,6 +55,7 @@ model User {
   organizationInvitations   OrganizationInvitation[]     @relation("OrganizationInvitations")
   ownedOrganizations        Organization[]               @relation("OrganizationOwner")
   aiUsageLogs               AIUsageLog[]
+  trainingReviews           TrainingReview[]
 
   @@index([role])
   @@index([plan])
@@ -1106,12 +1107,15 @@ model Finding {
 }
 
 model TrainingReview {
-  id         String   @id @default(cuid())
-  content    String   @db.Text
-  rating     Int      // 1-5 stars
+  id         String    @id @default(cuid())
+  userId     String?
   authorName String
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  content    String    @db.Text
+  rating     Int       // 1-5 stars
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([createdAt])
   @@map("training_reviews")

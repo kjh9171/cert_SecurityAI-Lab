@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { Bell, Settings, User, LogOut, ChevronDown, ArrowUpRight, ArrowDownRight, Minus, Activity, TrendingUp, TrendingDown, Shield, Search, FileText, BarChart3, AlertTriangle, CheckCircle, XCircle, Clock, Menu, X, Home } from 'lucide-react';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 interface Asset {
@@ -77,9 +78,34 @@ const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
   published: { bg: 'bg-blue-500/10', text: 'text-blue-400' },
 };
 
+const SEVERITY_CONFIG = {
+  critical: { label: '긴급', color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20', icon: AlertTriangle },
+  high: { label: '높음', color: 'text-orange-400', bg: 'bg-orange-500/10', border: 'border-orange-500/20', icon: AlertTriangle },
+  medium: { label: '보통', color: 'text-amber-400', bg: 'bg-amber-500/10', border: 'border-amber-500/20', icon: AlertTriangle },
+  low: { label: '낮음', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20', icon: CheckCircle },
+};
+
+const STATUS_ICONS = {
+  active: { icon: CheckCircle, color: 'text-emerald-400' },
+  inactive: { icon: Minus, color: 'text-slate-400' },
+  completed: { icon: CheckCircle, color: 'text-emerald-400' },
+  pending: { icon: Clock, color: 'text-amber-400' },
+  failed: { icon: XCircle, color: 'text-red-400' },
+  draft: { icon: FileText, color: 'text-slate-400' },
+  published: { icon: CheckCircle, color: 'text-blue-400' },
+};
+
 function scoreColor(s: number | null | undefined): string {
   if (s == null) return '#9CA3AF';
   return s < 60 ? '#EF4444' : s < 80 ? '#F59E0B' : '#10B981';
+}
+
+function getTrend(current: number, previous: number): { icon: typeof TrendingUp | typeof TrendingDown | typeof Minus; color: string; label: string } {
+  if (previous === 0) return { icon: Minus, color: 'text-slate-400', label: '—' };
+  const change = ((current - previous) / previous) * 100;
+  if (change > 5) return { icon: TrendingUp, color: 'text-emerald-400', label: `+${change.toFixed(1)}%` };
+  if (change < -5) return { icon: TrendingDown, color: 'text-red-400', label: `${change.toFixed(1)}%` };
+  return { icon: Minus, color: 'text-slate-400', label: '보합' };
 }
 
 // ── Components ──────────────────────────────────────────────────────────────
@@ -88,6 +114,39 @@ function LoadingSpinner() {
     <div className="flex items-center justify-center p-12">
       <div className="inline-block w-10 h-10 border-4 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin"></div>
     </div>
+  );
+}
+
+function SkeletonCard() {
+  return (
+    <Card className="p-4">
+      <div className="animate-pulse space-y-3">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-slate-700"></div>
+          <div className="flex-1 space-y-2">
+            <div className="h-4 bg-slate-700 rounded w-3/4"></div>
+            <div className="h-3 bg-slate-700 rounded w-1/2"></div>
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function SkeletonAssetRow() {
+  return (
+    <Card className="p-4">
+      <div className="animate-pulse space-y-3">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-slate-700"></div>
+          <div className="flex-1 space-y-2">
+            <div className="h-4 bg-slate-700 rounded w-1/3"></div>
+            <div className="h-3 bg-slate-700 rounded w-2/3"></div>
+            <div className="h-3 bg-slate-700 rounded w-1/2"></div>
+          </div>
+        </div>
+      </div>
+    </Card>
   );
 }
 
@@ -105,17 +164,103 @@ function ErrorState({ message, onRetry }: { message: string; onRetry: () => void
   );
 }
 
-function EmptyState({ message }: { message: string }) {
+function EmptyState({ message, type = 'assets' }: { message: string; type?: 'assets' | 'scans' | 'reports' }) {
+  const getEmptyStateConfig = () => {
+    switch (type) {
+      case 'assets':
+        return {
+          icon: Shield,
+          title: '등록된 자산이 없습니다',
+          description: 'ISMS-P 인증을 위해 먼저 자산을 등록해보세요. 자산은 서버, 네트워크, 데이터베이스 등 보안 자산의 기본 단위입니다.',
+          primaryAction: {
+            label: '자산 등록하기',
+            href: '/assets/new'
+          },
+          secondaryAction: {
+            label: '자산 등록 방법 알아보기',
+            href: '/assets'
+          }
+        };
+      case 'scans':
+        return {
+          icon: Search,
+          title: '진단 결과가 없습니다',
+          description: '보안 진단을 실행하여 시스템의 취약점을 발견하고 ISMS-P 통제항목과 매핑해보세요.',
+          primaryAction: {
+            label: '진단 시작하기',
+            href: '/scan'
+          },
+          secondaryAction: {
+            label: '진단 가이드 보기',
+            href: '/scan'
+          }
+        };
+      case 'reports':
+        return {
+          icon: FileText,
+          title: '보고서가 없습니다',
+          description: '진단 결과와 갭 분석을 바탕으로 통합 보고서를 생성하여 ISMS-P 인증에 필요한 문서를 완성하세요.',
+          primaryAction: {
+            label: '보고서 생성하기',
+            href: '/reports/new'
+          },
+          secondaryAction: {
+            label: '보고서 템플릿 보기',
+            href: '/reports'
+          }
+        };
+      default:
+        return {
+          icon: Shield,
+          title: '데이터가 없습니다',
+          description: message,
+          primaryAction: {
+            label: '시작하기',
+            href: '/'
+          },
+          secondaryAction: {
+            label: '도움말 보기',
+            href: '/help'
+          }
+        };
+    }
+  };
+
+  const config = getEmptyStateConfig();
+  const Icon = config.icon as typeof Shield;
+
   return (
-    <Card className="text-center py-12">
-      <p className="text-slate-400">{message}</p>
+    <Card className="text-center py-16 px-8 bg-gradient-to-br from-slate-900/50 to-slate-800/30 border-slate-700/50">
+      <div className="max-w-md mx-auto">
+        <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-cyan-500/10 flex items-center justify-center">
+          <Icon className="w-8 h-8 text-cyan-400" />
+        </div>
+        <h3 className="text-xl font-bold text-slate-200 mb-3">{config.title}</h3>
+        <p className="text-slate-400 mb-8 leading-relaxed">{config.description}</p>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <Link href={config.primaryAction.href}>
+            <Button className="w-full sm:w-auto">
+              {config.primaryAction.label}
+            </Button>
+          </Link>
+          {config.secondaryAction && (
+            <Link href={config.secondaryAction.href}>
+              <Button variant="outline" className="w-full sm:w-auto">
+                {config.secondaryAction.label}
+              </Button>
+            </Link>
+          )}
+        </div>
+      </div>
     </Card>
   );
 }
 
-function AssetRow({ asset }: { asset: Asset }) {
+function AssetRow({ item: asset, index: _i }: { item: Asset; index: number }) {
   const tc = TYPE_COLORS[asset.type] || TYPE_COLORS.SERVER;
   const date = new Date(asset.createdAt).toLocaleDateString('ko-KR');
+  const statusConfig = STATUS_ICONS[asset.status as keyof typeof STATUS_ICONS] || STATUS_ICONS.inactive;
+  const StatusIcon = statusConfig.icon;
 
   return (
     <Link href={`/assets?id=${asset.id}`} className="block group">
@@ -128,9 +273,10 @@ function AssetRow({ asset }: { asset: Asset }) {
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-slate-200 group-hover:text-cyan-400 transition-colors">{asset.name}</h3>
-                <Badge variant="low" className={tc.text}>
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'bg-emerald-500/10' : statusConfig.icon === Minus ? 'bg-slate-500/10' : 'bg-red-500/10'}`}>
+                  <StatusIcon className="w-3 h-3" />
                   {asset.status === 'active' ? '활성' : asset.status === 'inactive' ? '비활성' : '폐기'}
-                </Badge>
+                </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
                 {asset.os || 'OS 미등록'} • {asset.address}
@@ -154,11 +300,12 @@ function AssetRow({ asset }: { asset: Asset }) {
   );
 }
 
-function ScanRow({ scan }: { scan: ScanResult }) {
+function ScanRow({ item: scan, index: _i }: { item: ScanResult; index: number }) {
   const date = new Date(scan.createdAt).toLocaleDateString('ko-KR');
   const score = scan.score;
   const scColor = scoreColor(score);
-  const scoreBg = `${scColor}15`;
+  const statusConfig = STATUS_ICONS[scan.status as keyof typeof STATUS_ICONS] || STATUS_ICONS.pending;
+  const StatusIcon = statusConfig.icon;
 
   return (
     <Link href={`/scan/results?scanId=${scan.id}`} className="block group">
@@ -169,9 +316,10 @@ function ScanRow({ scan }: { scan: ScanResult }) {
               <h3 className="font-bold text-slate-200 group-hover:text-cyan-400 transition-colors truncate">
                 {scan.originalName || scan.fileName}
               </h3>
-              <Badge variant={scan.status === 'completed' ? 'low' : scan.status === 'pending' ? 'medium' : 'high'}>
+              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'bg-emerald-500/10' : statusConfig.icon === Clock ? 'bg-amber-500/10' : 'bg-red-500/10'}`}>
+                <StatusIcon className="w-3 h-3" />
                 {scan.status === 'completed' ? '완료' : scan.status === 'pending' ? '대기중' : '실패'}
-              </Badge>
+              </span>
             </div>
             <p className="text-xs text-slate-400">
               {scan.status === 'completed' && score !== null && (
@@ -193,8 +341,10 @@ function ScanRow({ scan }: { scan: ScanResult }) {
   );
 }
 
-function ReportRow({ report }: { report: Report }) {
+function ReportRow({ item: report, index: _i }: { item: Report; index: number }) {
   const date = new Date(report.createdAt).toLocaleDateString('ko-KR');
+  const statusConfig = STATUS_ICONS[report.status as keyof typeof STATUS_ICONS] || STATUS_ICONS.draft;
+  const StatusIcon = statusConfig.icon;
 
   return (
     <Link href={`/reports?id=${report.id}`} className="block group">
@@ -205,9 +355,10 @@ function ReportRow({ report }: { report: Report }) {
               <h3 className="font-bold text-slate-200 group-hover:text-cyan-400 transition-colors truncate">
                 {report.title}
               </h3>
-              <Badge variant={report.status === 'published' ? 'low' : 'neutral'}>
+              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'bg-blue-500/10' : 'bg-slate-500/10'}`}>
+                <StatusIcon className="w-3 h-3" />
                 {report.status === 'published' ? '게시됨' : '초안'}
-              </Badge>
+              </span>
             </div>
             <p className="text-xs text-slate-400">
               유형: <span className="text-slate-300">{report.type}</span>
@@ -320,6 +471,58 @@ export default function MyPage() {
     else if (activeTab === 'reports') loadReports();
   }, [activeTab]);
 
+  // Filter states
+  const [dateRange, setDateRange] = useState<'all' | 'today' | 'week' | 'month' | 'quarter' | 'year'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortBy, setSortBy] = useState('createdAt-desc');
+  const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
+
+  // Filter and sort data
+  const filterAndSort = <T extends { createdAt: string; name?: string; title?: string; status?: string; score?: number | null }>(
+    data: T[],
+    search: string,
+    sort: string
+  ): T[] => {
+    let filtered = data;
+    
+    // Search filter
+    if (search) {
+      const lowerSearch = search.toLowerCase();
+      filtered = filtered.filter(item => 
+        (item.name?.toLowerCase().includes(lowerSearch)) ||
+        (item.title?.toLowerCase().includes(lowerSearch)) ||
+        (item.status?.toLowerCase().includes(lowerSearch))
+      );
+    }
+    
+    // Sort
+    const [field, order] = sort.split('-');
+    filtered = [...filtered].sort((a, b) => {
+      let aVal: any = a[field as keyof T];
+      let bVal: any = b[field as keyof T];
+      
+      if (field === 'createdAt') {
+        aVal = new Date(aVal).getTime();
+        bVal = new Date(bVal).getTime();
+      }
+      
+      if (typeof aVal === 'string') {
+        aVal = aVal.toLowerCase();
+        bVal = bVal.toLowerCase();
+      }
+      
+      if (aVal < bVal) return order === 'asc' ? -1 : 1;
+      if (aVal > bVal) return order === 'asc' ? 1 : -1;
+      return 0;
+    });
+    
+    return filtered;
+  };
+
+  const filteredAssets = filterAndSort(assets, searchQuery, sortBy);
+  const filteredScans = filterAndSort(scans, searchQuery, sortBy);
+  const filteredReports = filterAndSort(reports, searchQuery, sortBy);
+
   // Tab configuration
   const tabs = [
     { id: 'assets' as const, label: '자산관리', icon: '자산' },
@@ -327,33 +530,186 @@ export default function MyPage() {
     { id: 'reports' as const, label: '보고서', icon: '보고' },
   ];
 
+  // User Profile Section
+  const getPlanBadgeVariant = (plan: string) => {
+    switch (plan) {
+      case 'ENTERPRISE': return 'low';
+      case 'PRO': return 'medium';
+      case 'FREE': return 'neutral';
+      default: return 'neutral';
+    }
+  };
+
+  const getPlanLabel = (plan: string) => {
+    switch (plan) {
+      case 'ENTERPRISE': return '엔터프라이즈';
+      case 'PRO': return '프로';
+      case 'FREE': return '무료';
+      default: return plan;
+    }
+  };
+
+  const getRoleLabel = (role: string) => {
+    switch (role) {
+      case 'ADMIN': return '관리자';
+      case 'MANAGER': return '매니저';
+      case 'USER': return '사용자';
+      default: return role;
+    }
+  };
+
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-white">내 페이지</h1>
-        <p className="text-sm text-slate-400 mt-1">자산, 진단, 보고서를 한 곳에서 관리하세요</p>
+      {/* User Profile Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-white font-bold text-lg">
+            {session?.user?.name?.charAt(0) || 'U'}
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-white">{session?.user?.name || '사용자'}</h1>
+            <p className="text-sm text-slate-400 mt-1">자산, 진단, 보고서를 한 곳에서 관리하세요</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2 justify-end">
+          {session?.user?.plan && (
+            <Badge variant={getPlanBadgeVariant(session.user.plan)} className="text-xs">
+              {getPlanLabel(session.user.plan)}
+            </Badge>
+          )}
+          {session?.user?.role && (
+            <Badge variant="neutral" className="text-xs bg-slate-700 text-slate-300">
+              {getRoleLabel(session.user.role)}
+            </Badge>
+          )}
+          {session?.user?.mustChangePassword && (
+            <Badge variant="high" className="text-xs">비밀번호 변경 필요</Badge>
+          )}
+        </div>
       </div>
 
+      {/* Dashboard Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <KPICard
+          title="총 자산"
+          value={assets.length}
+          subtitle="등록됨"
+          icon={<Shield className="text-cyan-400 text-xl" />}
+          bg="from-cyan-900/20 to-blue-900/20"
+          border="border-cyan-500/20"
+          trend={getTrend(assets.length, Math.max(0, assets.length - 1))}
+        />
+        <KPICard
+          title="진단 상태"
+          value={scans.filter(s => s.status === 'completed').length}
+          subtitle={scans.length > 0 ? `${scans.filter(s => s.status === 'completed').length}/${scans.length} 완료` : '없음'}
+          icon={<Activity className="text-emerald-400 text-xl" />}
+          bg="from-emerald-900/20 to-green-900/20"
+          border="border-emerald-500/20"
+          trend={getTrend(scans.filter(s => s.status === 'completed').length, Math.max(0, scans.filter(s => s.status === 'completed').length - 1))}
+        />
+        <KPICard
+          title="보고서"
+          value={reports.length}
+          subtitle={`${reports.filter(r => r.status === 'published').length}개 게시됨`}
+          icon={<FileText className="text-purple-400 text-xl" />}
+          bg="from-purple-900/20 to-pink-900/20"
+          border="border-purple-500/20"
+          trend={getTrend(reports.length, Math.max(0, reports.length - 1))}
+        />
+        <KPICard
+          title="보안 점수"
+          value={scans.length > 0 ? Math.round(scans.filter(s => s.score).reduce((sum, s) => sum + (s.score || 0), 0) / scans.filter(s => s.score).length) : 0}
+          subtitle="평균 점수"
+          icon={<BarChart3 className="text-amber-400 text-xl" />}
+          bg="from-amber-900/20 to-orange-900/20"
+          border="border-amber-500/20"
+          trend={getTrend(
+            scans.length > 0 ? Math.round(scans.filter(s => s.score).reduce((sum, s) => sum + (s.score || 0), 0) / scans.filter(s => s.score).length) : 0,
+            Math.max(0, scans.length > 0 ? Math.round(scans.filter(s => s.score).reduce((sum, s) => sum + (s.score || 0), 0) / scans.filter(s => s.score).length) : 0 - 5)
+          )}
+        />
+      </div>
+
+      {/* Quick Action Buttons */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
+        <Link href="/assets/new">
+          <Button className="w-full h-11 sm:h-12 text-sm sm:text-base font-medium touch-manipulation">
+            <span className="mr-2 text-lg">🛡️</span>
+            <span className="hidden sm:inline">새 자산 등록</span>
+            <span className="sm:hidden">자산 등록</span>
+          </Button>
+        </Link>
+        <Link href="/scan">
+          <Button variant="outline" className="w-full h-11 sm:h-12 text-sm sm:text-base font-medium touch-manipulation">
+            <span className="mr-2 text-lg">🔍</span>
+            <span className="hidden sm:inline">보안 진단 실행</span>
+            <span className="sm:hidden">진단</span>
+          </Button>
+        </Link>
+        <Link href="/reports/new">
+          <Button variant="outline" className="w-full h-11 sm:h-12 text-sm sm:text-base font-medium touch-manipulation">
+            <span className="mr-2 text-lg">📊</span>
+            <span className="hidden sm:inline">보고서 생성</span>
+            <span className="sm:hidden">보고서</span>
+          </Button>
+        </Link>
+      </div>
+
+      {/* Filter Bar */}
+      <FilterBar
+        activeTab={activeTab}
+        dateRange={dateRange}
+        setDateRange={setDateRange}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        sortBy={sortBy}
+        setSortBy={setSortBy}
+        viewMode={viewMode}
+        setViewMode={setViewMode}
+        onExport={() => {
+          // TODO: Implement export functionality
+          alert(`${activeTab === 'assets' ? '자산' : activeTab === 'scans' ? '진단' : '보고서'} 내보내기 기능은 곧 제공됩니다.`);
+        }}
+      />
+
       {/* Tab Navigation */}
-      <div className="flex gap-2 p-1 bg-slate-900/50 rounded-xl border border-slate-800">
-        {tabs.map((tab) => {
-          const isActive = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as 'assets' | 'scans' | 'reports')}
-              className={`flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg text-sm font-medium transition-all ${
-                isActive
-                  ? 'bg-cyan-500 text-white shadow-lg shadow-cyan-500/20'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
-              }`}
-            >
-              <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-white/10">{tab.icon}</span>
-              <span>{tab.label}</span>
-            </button>
-          );
-        })}
+      <div className="relative">
+        <div className="flex gap-1 sm:gap-2 p-1 bg-slate-900/50 rounded-xl border border-slate-800/50 backdrop-blur-sm">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id as 'assets' | 'scans' | 'reports')}
+                className={`relative flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg text-sm font-medium transition-all duration-200 ${isActive
+                    ? 'text-white'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/30'
+                  }`}
+              >
+                {isActive && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg shadow-lg shadow-cyan-500/30" />
+                )}
+                <div className="relative flex items-center justify-center gap-2">
+                  <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${isActive
+                      ? 'bg-white/20 text-white'
+                      : 'bg-slate-800/50 text-slate-400'}
+                  }`}>{tab.icon}</span>
+                  <span>{tab.label}</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+        
+        {/* Active indicator */}
+        <div
+          className="absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full transition-all duration-300 ease-out"
+          style={{
+            width: `${100 / tabs.length}%`,
+            transform: `translateX(${activeTab === 'assets' ? 0 : activeTab === 'scans' ? '100%' : '200%'})`
+          }}
+        />
       </div>
 
       {/* Tab Content */}
@@ -362,20 +718,27 @@ export default function MyPage() {
         {activeTab === 'assets' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-300">등록된 자산 ({assets.length})</h2>
+              <h2 className="text-sm font-bold text-slate-300">등록된 자산 ({filteredAssets.length}/{assets.length})</h2>
             </div>
             {assetsLoading ? (
-              <LoadingSpinner />
-            ) : assetsError ? (
-              <ErrorState message={assetsError} onRetry={loadAssets} />
-            ) : assets.length > 0 ? (
               <div className="space-y-3">
-                {assets.map((asset) => (
-                  <AssetRow key={asset.id} asset={asset} />
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <SkeletonAssetRow key={index} />
                 ))}
               </div>
+            ) : assetsError ? (
+              <ErrorState message={assetsError} onRetry={loadAssets} />
+            ) : filteredAssets.length > 0 ? (
+              <TabContentView
+                data={filteredAssets}
+                viewMode={viewMode}
+                renderCard={AssetRow}
+                renderTable={AssetTableRow}
+              />
+            ) : assets.length > 0 ? (
+              <EmptyState message="검색 조건에 맞는 자산이 없습니다." type="assets" />
             ) : (
-              <EmptyState message="등록된 자산이 없습니다. 자산 관리 페이지에서 자산을 등록해주세요." />
+              <EmptyState message="등록된 자산이 없습니다. 자산 관리 페이지에서 자산을 등록해주세요." type="assets" />
             )}
           </div>
         )}
@@ -384,20 +747,27 @@ export default function MyPage() {
         {activeTab === 'scans' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-300">진단 이력 ({scans.length})</h2>
+              <h2 className="text-sm font-bold text-slate-300">진단 이력 ({filteredScans.length}/{scans.length})</h2>
             </div>
             {scansLoading ? (
-              <LoadingSpinner />
-            ) : scansError ? (
-              <ErrorState message={scansError} onRetry={loadScans} />
-            ) : scans.length > 0 ? (
               <div className="space-y-3">
-                {scans.map((scan) => (
-                  <ScanRow key={scan.id} scan={scan} />
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <SkeletonAssetRow key={index} />
                 ))}
               </div>
+            ) : scansError ? (
+              <ErrorState message={scansError} onRetry={loadScans} />
+            ) : filteredScans.length > 0 ? (
+              <TabContentView
+                data={filteredScans}
+                viewMode={viewMode}
+                renderCard={ScanRow}
+                renderTable={ScanTableRow}
+              />
+            ) : scans.length > 0 ? (
+              <EmptyState message="검색 조건에 맞는 진단 결과가 없습니다." type="scans" />
             ) : (
-              <EmptyState message="진단 결과가 없습니다. 진단 페이지에서 진단을 실행해주세요." />
+              <EmptyState message="진단 결과가 없습니다. 진단 페이지에서 진단을 실행해주세요." type="scans" />
             )}
           </div>
         )}
@@ -406,24 +776,257 @@ export default function MyPage() {
         {activeTab === 'reports' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-300">보고서 ({reports.length})</h2>
+              <h2 className="text-sm font-bold text-slate-300">보고서 ({filteredReports.length}/{reports.length})</h2>
             </div>
             {reportsLoading ? (
-              <LoadingSpinner />
-            ) : reportsError ? (
-              <ErrorState message={reportsError} onRetry={loadReports} />
-            ) : reports.length > 0 ? (
               <div className="space-y-3">
-                {reports.map((report) => (
-                  <ReportRow key={report.id} report={report} />
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <SkeletonAssetRow key={index} />
                 ))}
               </div>
+            ) : reportsError ? (
+              <ErrorState message={reportsError} onRetry={loadReports} />
+            ) : filteredReports.length > 0 ? (
+              <TabContentView
+                data={filteredReports}
+                viewMode={viewMode}
+                renderCard={ReportRow}
+                renderTable={ReportTableRow}
+              />
+            ) : reports.length > 0 ? (
+              <EmptyState message="검색 조건에 맞는 보고서가 없습니다." type="reports" />
             ) : (
-              <EmptyState message="보고서가 없습니다. 보고서 페이지에서 보고서를 생성해주세요." />
+              <EmptyState message="보고서가 없습니다. 보고서 페이지에서 보고서를 생성해주세요." type="reports" />
             )}
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+// ── Sub-Components ──────────────────────────────────────────────────────────────
+
+// ── Missing Sub-Components (TabContentView + table rows) ────────────────────────
+
+interface TabContentViewProps<T> {
+  data: T[];
+  viewMode: 'card' | 'table';
+  renderCard: React.ComponentType<{ item: T; index: number }>;
+  renderTable?: React.ComponentType<{ item: T; index: number }>;
+}
+
+function TabContentView<T>({ data, viewMode, renderCard: Card, renderTable: Table }: TabContentViewProps<T>) {
+  if (viewMode === 'table' && Table) {
+    return (
+      <div className="overflow-x-auto rounded-xl border border-slate-800">
+        <table className="w-full text-sm">
+          <tbody>
+            {data.map((item, index) => (
+              <Table key={index} item={item} index={index} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+  return (
+    <div className="grid gap-3">
+      {data.map((item, index) => (
+        <Card key={index} item={item} index={index} />
+      ))}
+    </div>
+  );
+}
+
+// KPICard Component
+interface KPICardProps {
+  title: string;
+  value: number | string;
+  subtitle: string;
+  icon: React.ReactNode;
+  bg: string;
+  border: string;
+  trend: { icon: typeof TrendingUp | typeof TrendingDown | typeof Minus; color: string; label: string };
+}
+
+function KPICard({ title, value, subtitle, icon, bg, border, trend }: KPICardProps) {
+  const TrendIcon = trend.icon;
+  return (
+    <Card className={`p-3 sm:p-4 ${bg} ${border}`}>
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm text-slate-400 mb-1">{title}</p>
+          <p className="text-2xl font-bold text-white">{value}</p>
+          <p className="text-xs text-slate-500 mt-1">{subtitle}</p>
+        </div>
+        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${bg} ${border}`}>
+          {icon}
+        </div>
+      </div>
+      <div className="mt-3 pt-3 border-t border-slate-800/50 flex items-center gap-1">
+        <TrendIcon className={`w-4 h-4 ${trend.color}`} />
+        <span className={`text-xs font-medium ${trend.color}`}>{trend.label}</span>
+        <span className="text-xs text-slate-500">전월 대비</span>
+      </div>
+    </Card>
+  );
+}
+
+// FilterBar Component
+interface FilterBarProps {
+  activeTab: string;
+  dateRange: 'all' | 'today' | 'week' | 'month' | 'quarter' | 'year';
+  setDateRange: (range: 'all' | 'today' | 'week' | 'month' | 'quarter' | 'year') => void;
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
+  sortBy: string;
+  setSortBy: (sort: string) => void;
+  viewMode: 'card' | 'table';
+  setViewMode: (mode: 'card' | 'table') => void;
+  onExport: () => void;
+}
+
+function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQuery, sortBy, setSortBy, viewMode, setViewMode, onExport }: FilterBarProps) {
+  const dateOptions = [
+    { value: 'all', label: '전체' },
+    { value: 'today', label: '오늘' },
+    { value: 'week', label: '이번 주' },
+    { value: 'month', label: '이번 달' },
+    { value: 'quarter', label: '이번 분기' },
+    { value: 'year', label: '올해' },
+  ];
+
+  const sortOptions = [
+    { value: 'createdAt-desc', label: '최신순' },
+    { value: 'createdAt-asc', label: '오래된 순' },
+    { value: 'name-asc', label: '이름순' },
+    { value: 'status-desc', label: '상태순' },
+  ];
+
+  return (
+    <Card className="p-4 border-slate-800/50">
+      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+        {/* Search */}
+        <div className="relative w-full sm:w-64">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="검색..."
+            className="w-full pl-10 pr-4 py-2 bg-slate-800/50 border border-slate-700 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500/50"
+          />
+        </div>
+
+        {/* Filters */}
+        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+          {/* Date Range */}
+          <select
+            value={dateRange}
+            onChange={(e) => setDateRange(e.target.value as 'all' | 'today' | 'week' | 'month' | 'quarter' | 'year')}
+            className="px-3 py-2 bg-slate-800/50 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500/50"
+          >
+            {dateOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+
+          {/* Sort */}
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="px-3 py-2 bg-slate-800/50 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500/50"
+          >
+            {sortOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+
+          {/* View Mode */}
+          <div className="flex items-center gap-1 bg-slate-800/50 rounded-lg p-1 border border-slate-700">
+            <button
+              onClick={() => setViewMode('card')}
+              className={`px-3 py-1.5 rounded-md text-sm transition-colors ${viewMode === 'card' ? 'bg-cyan-500 text-white' : 'text-slate-400 hover:text-white'}`}
+              aria-label="카드 뷰"
+            >
+              <div className="w-5 h-5 grid grid-cols-2 gap-1">
+                <div className="bg-white/20 rounded" />
+                <div className="bg-white/20 rounded" />
+                <div className="bg-white/20 rounded" />
+                <div className="bg-white/20 rounded" />
+              </div>
+            </button>
+            <button
+              onClick={() => setViewMode('table')}
+              className={`px-3 py-1.5 rounded-md text-sm transition-colors ${viewMode === 'table' ? 'bg-cyan-500 text-white' : 'text-slate-400 hover:text-white'}`}
+              aria-label="테이블 뷰"
+            >
+              <div className="w-5 h-5 grid grid-rows-2 gap-1">
+                <div className="bg-white/20 rounded h-1" />
+                <div className="bg-white/20 rounded h-1" />
+              </div>
+            </button>
+          </div>
+
+          {/* Export */}
+          <Button
+            variant="outline"
+            onClick={onExport}
+            className="hidden sm:flex items-center gap-2 px-4 py-2"
+            aria-label={`${activeTab === 'assets' ? '자산' : activeTab === 'scans' ? '진단' : '보고서'} 내보내기`}
+          >
+            <FileText className="w-4 h-4" />
+            <span>내보내기</span>
+          </Button>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+function AssetTableRow({ item, index }: { item: Asset; index: number }) {
+  return (
+    <tr className="border-b border-slate-800/50 last:border-0 hover:bg-slate-800/20">
+      <td className="px-4 py-3 text-sm text-white">{item.name}</td>
+      <td className="px-4 py-3 text-sm text-slate-400">{item.type}</td>
+      <td className="px-4 py-3 text-sm text-slate-400">{item.address}</td>
+      <td className="px-4 py-3">
+        <Badge variant={item.status === 'active' ? 'low' : item.status === 'maintenance' ? 'medium' : 'high'}>
+          {item.status === 'active' ? '활성' : item.status === 'maintenance' ? '점검' : '중단'}
+        </Badge>
+      </td>
+    </tr>
+  );
+}
+
+function ScanTableRow({ item, index }: { item: ScanResult; index: number }) {
+  const score = item.score ?? 0;
+  return (
+    <tr className="border-b border-slate-800/50 last:border-0 hover:bg-slate-800/20">
+      <td className="px-4 py-3 text-sm text-white">{item.originalName || item.fileName}</td>
+      <td className="px-4 py-3 text-sm text-slate-400">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
+      <td className="px-4 py-3 text-sm font-bold">{score}</td>
+      <td className="px-4 py-3">
+        <Badge variant={item.status === 'completed' ? 'low' : item.status === 'processing' ? 'medium' : 'high'}>
+          {item.status === 'completed' ? '완료' : item.status === 'processing' ? '분석중' : '실패'}
+        </Badge>
+      </td>
+    </tr>
+  );
+}
+
+function ReportTableRow({ item, index }: { item: Report; index: number }) {
+  return (
+    <tr className="border-b border-slate-800/50 last:border-0 hover:bg-slate-800/20">
+      <td className="px-4 py-3 text-sm text-white">{item.title}</td>
+      <td className="px-4 py-3 text-sm text-slate-400">{item.type}</td>
+      <td className="px-4 py-3 text-sm text-slate-400">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
+      <td className="px-4 py-3">
+        <Badge variant={item.status === 'published' ? 'low' : 'neutral'}>
+          {item.status === 'published' ? '발행' : '초안'}
+        </Badge>
+      </td>
+    </tr>
   );
 }

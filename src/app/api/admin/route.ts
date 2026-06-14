@@ -72,6 +72,29 @@ export async function GET(req: Request) {
     mrr,
   };
 
+    if (tab === 'training-videos') {
+      const videoPage = Math.max(1, parseInt(searchParams.get('page') || '1'));
+      const videoPageSize = Math.min(100, Math.max(1, parseInt(searchParams.get('pageSize') || '50')));
+      const videoSkip = (videoPage - 1) * videoPageSize;
+
+      const totalVideos = await prisma.trainingVideo.count();
+      const videos = await prisma.trainingVideo.findMany({
+        skip: videoSkip,
+        take: videoPageSize,
+        orderBy: [{ isFeatured: 'desc' }, { order: 'asc' }],
+      });
+
+      return NextResponse.json({
+        videos,
+        pagination: {
+          page: videoPage,
+          pageSize: videoPageSize,
+          total: totalVideos,
+          totalPages: Math.ceil(totalVideos / videoPageSize),
+        },
+      });
+    }
+
     if (tab === 'overview') {
       const [
         totalAssets,
