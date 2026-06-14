@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -469,7 +470,7 @@ export default function AdminPage() {
             <button onClick={() => setActiveTab('assets')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'assets' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>사용자 자산</button>
               <button onClick={() => setActiveTab('scans')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'scans' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>전체 진단</button>
             <button onClick={() => setActiveTab('reports')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'reports' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>전체 보고서</button>
-            <button onClick={() => setActiveTab('training-videos')} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${activeTab === 'training-videos' ? 'bg-cyan-500 text-white' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}>교육 비디오 관리</button>
+            <Link href="/admin/training-videos" className="px-4 py-2 rounded-lg text-sm font-bold transition bg-slate-700 text-slate-300 hover:bg-slate-600">교육 비디오 관리</Link>
           </div>
       </div>
 
