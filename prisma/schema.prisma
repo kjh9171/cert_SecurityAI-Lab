@@ -38,6 +38,8 @@ model User {
   approvedManuals           OperationManual[]            @relation("ApprovedManuals")
   operationManuals          OperationManual[]            @relation("UserManuals")
   reports                   Report[]
+  approvedReports           Report[]                    @relation("ReportApprovedBy")
+  lastModifiedReports       Report[]                    @relation("ReportLastModifiedBy")
   unifiedReports            UnifiedReport[]
   scanHistories             ScanHistory[]
   checklistAnswers          ChecklistAnswer[]
@@ -521,21 +523,29 @@ model ServerCVEFinding {
 }
 
 model Report {
-  id        String   @id @default(cuid())
-  userId    String
-  assetId   String?
-  title     String
-  type      String
-  content   String   @db.Text
-  status    String   @default("draft")
-  version   String   @default("1.0")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  asset     Asset?   @relation(fields: [assetId], references: [id])
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id              String    @id @default(cuid())
+  userId          String
+  assetId         String?
+  title           String
+  type            String
+  content         String    @db.Text
+  status          String    @default("draft")
+  version         String    @default("1.0")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  approvedById    String?
+  approvedAt      DateTime?
+  lastModifiedById String?
+
+  asset           Asset?    @relation(fields: [assetId], references: [id])
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  approvedBy      User?     @relation("ReportApprovedBy", fields: [approvedById], references: [id])
+  lastModifiedBy  User?     @relation("ReportLastModifiedBy", fields: [lastModifiedById], references: [id])
 
   @@index([userId])
   @@index([assetId])
+  @@index([approvedById])
+  @@index([lastModifiedById])
 }
 
 model UnifiedReportEditorState {
