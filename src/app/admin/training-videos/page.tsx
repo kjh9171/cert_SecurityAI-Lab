@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { Input } from '@/components/ui/Input';
+import { Youtube, Search, Plus, ExternalLink, Check, X, Loader2 } from 'lucide-react';
 
 interface TrainingVideo {
   id: string;
@@ -17,6 +17,17 @@ interface TrainingVideo {
   updatedAt: string;
 }
 
+interface YouTubeVideo {
+  videoId: string;
+  title: string;
+  description: string;
+  thumbnailUrl: string;
+  publishedAt: string;
+  channelTitle: string;
+  duration?: string;
+  viewCount?: number;
+}
+
 export default function TrainingVideosAdminPage() {
   const [videos, setVideos] = useState<TrainingVideo[]>([]);
   const [loading, setLoading] = useState(true);
@@ -24,6 +35,13 @@ export default function TrainingVideosAdminPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingVideo, setEditingVideo] = useState<TrainingVideo | null>(null);
+  const [showYouTubeSearch, setShowYouTubeSearch] = useState(false);
+  const [youtubeVideos, setYoutubeVideos] = useState<YouTubeVideo[]>([]);
+  const [youtubeLoading, setYoutubeLoading] = useState(false);
+  const [youtubeError, setYoutubeError] = useState<string | null>(null);
+  const [youtubeSearchQuery, setYoutubeSearchQuery] = useState('');
+  const [youtubePageToken, setYoutubePageToken] = useState<string | null>(null);
+  const [selectedVideos, setSelectedVideos] = useState<Set<string>>(new Set());
 
   const [newTitle, setNewTitle] = useState('');
   const [newYoutubeUrl, setNewYoutubeUrl] = useState('');
@@ -48,6 +66,93 @@ export default function TrainingVideosAdminPage() {
       setError('교육 비디오 데이터 로드 중 네트워크 오류가 발생했습니다.');
     }
     setLoading(false);
+  };
+
+  const fetchYouTubeVideos = async (searchQuery?: string, pageToken?: string) => {
+    setYoutubeLoading(true);
+    setYoutubeError(null);
+    try {
+      const params = new URLSearchParams({
+        action: 'search',
+        maxResults: '20',
+        order: 'date',
+      });
+      if (searchQuery) params.set('q', searchQuery);
+      if (pageToken) params.set('pageToken', pageToken);
+
+      const res = await fetch(`/api/admin/youtube/search?${params}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (pageToken) {
+          setYoutubeVideos(prev => [...prev, ...data.videos]);
+        } else {
+          setYoutubeVideos(data.videos);
+        }
+        setYoutubePageToken(data.nextPageToken || null);
+      } else {
+        const err = await res.json();
+        setYoutubeError(err.error || 'YouTube 비디오를 불러오지 못했습니다.');
+      }
+    } catch (err) {
+      console.error('Fetch YouTube videos failed:', err);
+      setYoutubeError('네트워크 오류가 발생했습니다.');
+    }
+    setYoutubeLoading(false);
+  };
+
+  const addSelectedYouTubeVideos = async () => {
+    const selectedIds = Array.from(selectedVideos);
+    if (selectedIds.length === 0) return;
+
+    try {
+      const res = await fetch('/api/admin/youtube/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ videoIds: selectedIds }),
+      });
+      if (res.ok) {
+        await res.json();
+        setSelectedVideos(new Set());
+        setShowYouTubeSearch(false);
+        fetchVideos();
+      } else {
+        const err = await res.json();
+        alert(err.error || '비디오 추가에 실패했습니다.');
+      }
+    } catch (err) {
+      console.error('Add YouTube videos failed:', err);
+      alert('비디오 추가 중 오류가 발생했습니다.');
+    }
+  };
+
+  const toggleVideoSelection = (videoId: string) => {
+    setSelectedVideos(prev => {
+      const next = new Set(prev);
+      if (next.has(videoId)) {
+        next.delete(videoId);
+      } else {
+        next.add(videoId);
+      }
+      return next;
+    });
+  };
+
+  const formatDuration = (isoDuration?: string) => {
+    if (!isoDuration) return '';
+    const match = isoDuration.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+    if (!match) return '';
+    const hours = parseInt(match[1] || '0');
+    const minutes = parseInt(match[2] || '0');
+    const seconds = parseInt(match[3] || '0');
+    if (hours > 0) return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  };
+
+  const formatViewCount = (count?: number) => {
+    if (!count) return '';
+    if (count >= 1000000) return `${(count / 1000000).toFixed(1)}M`;
+    if (count >= 1000) return `${(count / 1000).toFixed(1)}K`;
+    return count.toString();
   };
 
   const createVideo = async () => {
@@ -156,12 +261,25 @@ export default function TrainingVideosAdminPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-cyan-400">교육 비디오 관리</h1>
-        <Button
-          onClick={() => setShowAddForm(!showAddForm)}
-          className="bg-cyan-500 hover:bg-cyan-600 text-white"
-        >
-          {showAddForm ? '취소' : '+ 새 비디오 추가'}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            onClick={() => {
+              setShowYouTubeSearch(true);
+              fetchYouTubeVideos();
+            }}
+            variant="outline"
+            className="gap-2"
+          >
+            <Youtube className="w-4 h-4" />
+            <span>YouTube에서 가져오기</span>
+          </Button>
+          <Button
+            onClick={() => setShowAddForm(!showAddForm)}
+            className="bg-cyan-500 hover:bg-cyan-600 text-white"
+          >
+            {showAddForm ? '취소' : '+ 직접 추가'}
+          </Button>
+        </div>
       </div>
 
       {/* Search */}
@@ -437,6 +555,171 @@ export default function TrainingVideosAdminPage() {
           </div>
         )}
       </Card>
+
+      {/* YouTube Search Modal */}
+      {showYouTubeSearch && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="w-full max-w-4xl max-h-[90vh] bg-slate-900 rounded-2xl border border-slate-700 overflow-hidden flex flex-col">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between p-4 border-b border-slate-700">
+              <h3 className="text-lg font-bold text-cyan-400 flex items-center gap-2">
+                <Youtube className="w-5 h-5 text-red-500" />
+                YouTube 비디오 검색 및 추가
+              </h3>
+              <button
+                onClick={() => {
+                  setShowYouTubeSearch(false);
+                  setYoutubeVideos([]);
+                  setSelectedVideos(new Set());
+                }}
+                className="p-2 text-slate-400 hover:text-white transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Search Bar */}
+            <div className="p-4 border-b border-slate-700">
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+                  <input
+                    type="text"
+                    value={youtubeSearchQuery}
+                    onChange={(e) => setYoutubeSearchQuery(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && fetchYouTubeVideos(e.target.value)}
+                    placeholder="검색어 입력 (채널 내 검색 또는 키워드 검색)"
+                    className="w-full pl-10 pr-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                  />
+                </div>
+                <Button
+                  onClick={() => fetchYouTubeVideos(youtubeSearchQuery)}
+                  disabled={youtubeLoading}
+                  className="whitespace-nowrap"
+                >
+                  {youtubeLoading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                      검색 중...
+                    </>
+                  ) : (
+                    '검색'
+                  )}
+                </Button>
+              </div>
+            </div>
+
+            {/* YouTube Videos Grid */}
+            <div className="flex-1 overflow-y-auto p-4">
+              {youtubeError && (
+                <div className="mb-4 p-3 bg-red-900/20 border border-red-700/30 rounded-lg text-red-400 text-sm">
+                  {youtubeError}
+                </div>
+              )}
+
+              {youtubeVideos.length === 0 && !youtubeLoading && !youtubeError ? (
+                <div className="text-center py-12 text-slate-500">
+                  <Youtube className="w-12 h-12 mx-auto mb-3 text-slate-600" />
+                  <p>검색 결과가 없습니다. 검색어를 입력해주세요.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {youtubeVideos.map((video) => {
+                    const isSelected = selectedVideos.has(video.videoId);
+                    return (
+                      <div
+                        key={video.videoId}
+                        className={`relative bg-slate-800 rounded-xl border-2 transition-all ${
+                          isSelected
+                            ? 'border-cyan-500 bg-cyan-500/10'
+                            : 'border-slate-700 hover:border-cyan-500/50'
+                        }`}
+                        onClick={() => toggleVideoSelection(video.videoId)}
+                      >
+                        <div className="aspect-video relative">
+                          <img
+                            src={video.thumbnailUrl}
+                            alt={video.title}
+                            className="w-full h-full object-cover rounded-t-xl"
+                            loading="lazy"
+                          />
+                          <div className="absolute bottom-2 right-2 bg-black/80 text-white text-xs px-2 py-0.5 rounded">
+                            {formatDuration(video.duration)}
+                          </div>
+                          {isSelected && (
+                            <div className="absolute inset-0 bg-cyan-500/20 rounded-t-xl flex items-center justify-center">
+                              <Check className="w-8 h-8 text-cyan-400" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="p-3">
+                          <h4 className="font-medium text-white line-clamp-2 mb-1">{video.title}</h4>
+                          <p className="text-xs text-slate-400 line-clamp-2 mb-2">{video.description}</p>
+                          <div className="flex items-center gap-2 text-xs text-slate-500">
+                            <span className="flex items-center gap-1">
+                              <ExternalLink className="w-3 h-3" />
+                              {video.channelTitle}
+                            </span>
+                            {video.viewCount && (
+                              <span className="flex items-center gap-1">
+                                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                                {formatViewCount(video.viewCount)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Load More */}
+              {youtubePageToken && !youtubeLoading && (
+                <div className="text-center mt-6">
+                  <Button
+                    variant="outline"
+                    onClick={() => fetchYouTubeVideos(youtubeSearchQuery, youtubePageToken)}
+                    className="w-full"
+                  >
+                    더 보기
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-4 border-t border-slate-700 flex items-center justify-between">
+              <span className="text-sm text-slate-400">
+                {selectedVideos.size}개 선택됨
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowYouTubeSearch(false);
+                    setYoutubeVideos([]);
+                    setSelectedVideos(new Set());
+                  }}
+                >
+                  취소
+                </Button>
+                <Button
+                  onClick={addSelectedYouTubeVideos}
+                  disabled={selectedVideos.size === 0}
+                  className="bg-cyan-500 hover:bg-cyan-600"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  {selectedVideos.size}개 추가
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

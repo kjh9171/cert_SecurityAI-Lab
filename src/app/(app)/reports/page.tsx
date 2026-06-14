@@ -218,6 +218,22 @@ export default function ReportsPage() {
   const autoSaveTimer = useRef<NodeJS.Timeout | null>(null);
   const COMPANY_FALLBACK = '정보보안 점검 기관';
 
+  // ── Report List View State ───────────────────────────────────
+  const [viewMode, setViewMode] = useState<'editor' | 'list'>('editor');
+  const [reportsList, setReportsList] = useState<Array<{
+    id: string;
+    title: string;
+    type: string;
+    status: string;
+    assetId: string | null;
+    assetName: string | null;
+    assetAddress: string | null;
+    createdAt: string;
+    updatedAt: string;
+  }>>([]);
+  const [reportsListLoading, setReportsListLoading] = useState(false);
+  const [groupBy, setGroupBy] = useState<'asset' | 'date' | 'type'>('asset');
+
   // ── Load from localStorage / API ───────────────────────────
   const loadSavedReportById = async (id: string) => {
     try {
@@ -239,20 +255,82 @@ export default function ReportsPage() {
     }
   };
 
+  const loadReportsList = async () => {
+    setReportsListLoading(true);
+    try {
+      const res = await fetch('/api/reports?includeDetails=false');
+      if (res.ok) {
+        const result = await res.json();
+        const reports = result.reports || [];
+        const reportsWithAssets = await Promise.all(reports.map(async (r: any) => {
+          let assetName = r.asset?.name || null;
+          let assetAddress = r.asset?.address || null;
+          return { ...r, assetName, assetAddress };
+        }));
+        setReportsList(reportsWithAssets);
+      }
+    } catch (e) {
+      console.error('Failed to load reports list:', e);
+    } finally {
+      setReportsListLoading(false);
+    }
+  };
+
+  const groupedReports = useMemo(() => {
+    const groups: Record<string, typeof reportsList> = {};
+    
+    if (groupBy === 'asset') {
+      reportsList.forEach(report => {
+        const key = report.assetName || report.assetAddress || '미분류 자산';
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(report);
+      });
+    } else if (groupBy === 'date') {
+      reportsList.forEach(report => {
+        const date = new Date(report.createdAt).toLocaleDateString('ko-KR');
+        const key = `📅 ${date}`;
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(report);
+      });
+    } else if (groupBy === 'type') {
+      reportsList.forEach(report => {
+        const key = report.type || '기타';
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(report);
+      });
+    }
+    
+    Object.keys(groups).forEach(key => {
+      groups[key].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    });
+    
+    return groups;
+  }, [reportsList, groupBy]);
+
   useEffect(() => {
+    const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const urlReportId = searchParams?.get('id');
+    const isNewReport = searchParams?.get('new') === 'true';
+
+    if (!urlReportId && !isNewReport) {
+      setViewMode('list');
+      loadReportsList();
+    } else {
+      setViewMode('editor');
+    }
+
     const saved = localStorage.getItem(LS_KEY);
-    if (saved) {
+    if (saved && !isNewReport) {
       try {
         const parsed = JSON.parse(saved);
         setData(prev => ({ ...prev, ...parsed }));
       } catch { /* fall through */ }
     }
-    // URL에서 id 파라미터 확인
-    const urlReportId = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('id') : null;
+    
     if (urlReportId) {
       loadSavedReportById(urlReportId);
+    } else if (isNewReport) {
     } else {
-      // 기본 로드 진행
       loadScanData();
       loadLatestSavedReport();
     }

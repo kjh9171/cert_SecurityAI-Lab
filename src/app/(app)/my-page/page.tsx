@@ -173,8 +173,8 @@ function EmptyState({ message, type = 'assets' }: { message: string; type?: 'ass
           title: '등록된 자산이 없습니다',
           description: 'ISMS-P 인증을 위해 먼저 자산을 등록해보세요. 자산은 서버, 네트워크, 데이터베이스 등 보안 자산의 기본 단위입니다.',
           primaryAction: {
-            label: '자산 등록하기',
-            href: '/assets/new'
+            label: '자산 관리 바로가기',
+            href: '/assets'
           },
           secondaryAction: {
             label: '자산 등록 방법 알아보기',
@@ -201,8 +201,8 @@ function EmptyState({ message, type = 'assets' }: { message: string; type?: 'ass
           title: '보고서가 없습니다',
           description: '진단 결과와 갭 분석을 바탕으로 통합 보고서를 생성하여 ISMS-P 인증에 필요한 문서를 완성하세요.',
           primaryAction: {
-            label: '보고서 생성하기',
-            href: '/reports/new'
+            label: '보고서 바로가기',
+            href: '/reports'
           },
           secondaryAction: {
             label: '보고서 템플릿 보기',
@@ -476,6 +476,7 @@ export default function MyPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('createdAt-desc');
   const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
+  const [groupBy, setGroupBy] = useState<'none' | 'asset'>('none');
 
   // Filter and sort data
   const filterAndSort = <T extends { createdAt: string; name?: string; title?: string; status?: string; score?: number | null }>(
@@ -633,11 +634,11 @@ export default function MyPage() {
 
       {/* Quick Action Buttons */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
-        <Link href="/assets/new">
+        <Link href="/assets">
           <Button className="w-full h-11 sm:h-12 text-sm sm:text-base font-medium touch-manipulation">
             <span className="mr-2 text-lg">🛡️</span>
-            <span className="hidden sm:inline">새 자산 등록</span>
-            <span className="sm:hidden">자산 등록</span>
+            <span className="hidden sm:inline">자산 관리</span>
+            <span className="sm:hidden">자산</span>
           </Button>
         </Link>
         <Link href="/scan">
@@ -647,7 +648,7 @@ export default function MyPage() {
             <span className="sm:hidden">진단</span>
           </Button>
         </Link>
-        <Link href="/reports/new">
+        <Link href="/reports?new=true">
           <Button variant="outline" className="w-full h-11 sm:h-12 text-sm sm:text-base font-medium touch-manipulation">
             <span className="mr-2 text-lg">📊</span>
             <span className="hidden sm:inline">보고서 생성</span>
@@ -777,6 +778,17 @@ export default function MyPage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-slate-300">보고서 ({filteredReports.length}/{reports.length})</h2>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-slate-400">그룹핑:</span>
+                <select
+                  value={groupBy}
+                  onChange={(e) => setGroupBy(e.target.value as 'none' | 'asset')}
+                  className="px-2 py-1 bg-slate-800/50 border border-slate-700 rounded text-xs text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500/50"
+                >
+                  <option value="none">없음</option>
+                  <option value="asset">자산별</option>
+                </select>
+              </div>
             </div>
             {reportsLoading ? (
               <div className="space-y-3">
@@ -787,12 +799,22 @@ export default function MyPage() {
             ) : reportsError ? (
               <ErrorState message={reportsError} onRetry={loadReports} />
             ) : filteredReports.length > 0 ? (
-              <TabContentView
-                data={filteredReports}
-                viewMode={viewMode}
-                renderCard={ReportRow}
-                renderTable={ReportTableRow}
-              />
+              {groupBy === 'asset' ? (
+                <GroupedReportView
+                  reports={filteredReports}
+                  assets={assets}
+                  onViewReport={(reportId) => {
+                    window.location.href = `/reports?id=${reportId}`;
+                  }}
+                />
+              ) : (
+                <TabContentView
+                  data={filteredReports}
+                  viewMode={viewMode}
+                  renderCard={ReportRow}
+                  renderTable={ReportTableRow}
+                />
+              )}
             ) : reports.length > 0 ? (
               <EmptyState message="검색 조건에 맞는 보고서가 없습니다." type="reports" />
             ) : (
@@ -1028,5 +1050,129 @@ function ReportTableRow({ item, index }: { item: Report; index: number }) {
         </Badge>
       </td>
     </tr>
+  );
+}
+
+// Grouped Report View - Groups reports by asset/target with timeline
+interface GroupedReportViewProps {
+  reports: Report[];
+  assets: Asset[];
+  onViewReport: (reportId: string) => void;
+}
+
+function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewProps) {
+  // Group reports by assetId
+  const assetMap = new Map(assets.map(a => [a.id, a]));
+  const groupedReports = new Map<string, Report[]>();
+  
+  reports.forEach(report => {
+    const assetKey = report.assetId || 'unknown';
+    if (!groupedReports.has(assetKey)) {
+      groupedReports.set(assetKey, []);
+    }
+    groupedReports.get(assetKey)!.push(report);
+  });
+
+  // Sort each group by date (newest first)
+  groupedReports.forEach(group => {
+    group.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  });
+
+  const statusConfig = {
+    draft: { icon: FileText, color: 'text-slate-400', bg: 'bg-slate-500/10', label: '초안' },
+    published: { icon: CheckCircle, color: 'text-blue-400', bg: 'bg-blue-500/10', label: '게시됨' },
+  };
+
+  return (
+    <div className="space-y-6">
+      {Array.from(groupedReports.entries()).map(([assetId, groupReports]) => {
+        const asset = assetMap.get(assetId);
+        const assetName = asset?.name || (assetId === 'unknown' ? '자산 미지정' : `자산(${assetId.slice(0, 8)})`);
+        const assetType = asset?.type || '';
+        const typeLabel = TYPE_LABELS[assetType] || assetType;
+        const typeColors = TYPE_COLORS[assetType] || TYPE_COLORS.SERVER;
+
+        return (
+          <Card key={assetId} className="p-4">
+            {/* Asset Header */}
+            <div className="flex items-center gap-3 mb-4 pb-3 border-b border-slate-700/50">
+              <div className={`p-2 rounded-lg border ${typeColors.bg} ${typeColors.text} ${typeColors.border}`}>
+                <span className="text-sm">{typeLabel}</span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-bold text-slate-200 truncate">{assetName}</h3>
+                {asset && asset.address && (
+                  <p className="text-xs text-slate-400">{asset.address}</p>
+                )}
+              </div>
+              <Badge variant="neutral" className="text-xs">
+                {groupReports.length}개 보고서
+              </Badge>
+            </div>
+
+            {/* Timeline */}
+            <div className="space-y-3">
+              {groupReports.map((report, index) => {
+                const isLast = index === groupReports.length - 1;
+                const status = statusConfig[report.status as keyof typeof statusConfig] || statusConfig.draft;
+                const StatusIcon = status.icon;
+                const date = new Date(report.createdAt).toLocaleDateString('ko-KR', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                  weekday: 'short',
+                });
+
+                return (
+                  <div key={report.id} className="relative flex gap-3 group">
+                    {/* Timeline line */}
+                    <div className="relative flex-shrink-0 w-6">
+                      <div className="absolute left-1/2 top-0 bottom-0 w-0.5 bg-slate-700/50" style={{ transform: 'translateX(-50%)' }} />
+                      <div className={`relative w-3 h-3 rounded-full border-2 ${status.bg} ${status.color} border-current flex items-center justify-center z-10`}>
+                        <StatusIcon className="w-1.5 h-1.5" />
+                      </div>
+                      {!isLast && (
+                        <div className="absolute left-1/2 top-8 bottom-0 w-0.5 bg-slate-700/30" style={{ transform: 'translateX(-50%)' }} />
+                      )}
+                    </div>
+
+                    {/* Report Card */}
+                    <Link href={`/reports?id=${report.id}`} className="flex-1 min-w-0 group" onClick={(e) => {
+                      e.preventDefault();
+                      onViewReport(report.id);
+                    }}>
+                      <div className="bg-slate-800/30 rounded-xl p-4 hover:bg-slate-800/50 transition-all border border-slate-700/50">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-1">
+                              <h4 className="font-bold text-slate-200 group-hover:text-cyan-400 transition-colors truncate">
+                                {report.title}
+                              </h4>
+                              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${status.bg} ${status.color}`}>
+                                <StatusIcon className="w-3 h-3" />
+                                {status.label}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-400">
+                              유형: <span className="text-slate-300">{report.type}</span>
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 text-xs text-slate-500 shrink-0">
+                            <span className="text-slate-400 whitespace-nowrap">{date}</span>
+                            <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                            </svg>
+                          </div>
+                        </div>
+                      </div>
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+        );
+      })}
+    </div>
   );
 }

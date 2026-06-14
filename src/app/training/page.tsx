@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Search, CheckCircle, Clock, Play, Filter } from 'lucide-react';
+import { extractVideoId } from '@/lib/youtube';
 
 const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@zerotrust-AI-Lab';
 
@@ -10,8 +12,21 @@ interface TrainingVideo {
   title: string;
   youtubeUrl: string;
   description: string | null;
+  category: string | null;
   isFeatured: boolean;
   order: number;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface UserTrainingProgress {
+  id: string;
+  userId: string;
+  videoId: string;
+  watchedAt: string;
+  completed: boolean;
+  updatedAt: string;
 }
 
 interface Review {
@@ -20,6 +35,12 @@ interface Review {
   content: string;
   rating: number;
   createdAt: string;
+}
+
+interface ApiResponse {
+  featured: TrainingVideo | null;
+  videos: TrainingVideo[];
+  categories: { name: string; count: number }[];
 }
 
 function extractYouTubeId(url: string): string | null {
@@ -139,20 +160,132 @@ function ReviewForm({ onSubmitted }: { onSubmitted: () => void }) {
   );
 }
 
+function VideoModal({
+  video,
+  onClose,
+  onMarkComplete,
+  progress,
+}: {
+  video: TrainingVideo;
+  onClose: () => void;
+  onMarkComplete: (videoId: string) => void;
+  progress: UserTrainingProgress | null;
+}) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleMarkComplete = async () => {
+    if (!video) return;
+    setIsSubmitting(true);
+    try {
+      await onMarkComplete(video.id);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const embedUrl = getYouTubeEmbedUrl(video.youtubeUrl);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        className="bg-[#0D1321] border border-gray-700 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header */}
+        <div className="sticky top-0 bg-[#0D1321] border-b border-gray-700 px-6 py-4 flex items-center justify-between">
+          <h3 className="text-lg font-bold text-white">{video.title}</h3>
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-gray-800 rounded-lg transition-colors text-gray-400 hover:text-white"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="p-6 space-y-4">
+          {/* Video Player */}
+          <div className="aspect-video rounded-xl overflow-hidden bg-black border border-gray-800">
+            <iframe
+              src={embedUrl}
+              title={video.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="w-full h-full"
+            />
+          </div>
+
+          {/* Description */}
+          {video.description && (
+            <div className="bg-[#080B11] rounded-xl p-4 border border-gray-800">
+              <h4 className="text-sm font-semibold text-white mb-2">설명</h4>
+              <p className="text-sm text-gray-400 leading-relaxed">{video.description}</p>
+            </div>
+          )}
+
+          {/* Progress & Complete Button */}
+          <div className="flex items-center justify-between pt-4 border-t border-gray-800">
+            <div className="flex items-center gap-3">
+              <div className={`px-3 py-1.5 rounded-full text-xs font-medium ${
+                progress?.completed
+                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                  : 'bg-gray-800 text-gray-400 border border-gray-700'
+              }`}>
+                {progress?.completed ? '수강 완료' : '수강 중'}
+              </div>
+              {progress?.completed && (
+                <span className="text-xs text-gray-500">
+                  {new Date(progress.watchedAt).toLocaleDateString('ko-KR')}
+                </span>
+              )}
+            </div>
+
+            <button
+              onClick={handleMarkComplete}
+              disabled={progress?.completed || isSubmitting}
+              className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+                progress?.completed
+                  ? 'bg-gray-800 text-gray-500 cursor-default'
+                  : 'bg-cyan-500 hover:bg-cyan-600 text-white'
+              }`}
+            >
+              {isSubmitting ? '처리 중...' : progress?.completed ? '수강 완료됨' : '수강 완료'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function TrainingPage() {
   const [videos, setVideos] = useState<TrainingVideo[]>([]);
   const [featuredVideo, setFeaturedVideo] = useState<TrainingVideo | null>(null);
+  const [categories, setCategories] = useState<{ name: string; count: number }[]>([]);
   const [videosLoading, setVideosLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState<string>('전체');
+  const [selectedVideo, setSelectedVideo] = useState<TrainingVideo | null>(null);
+  const [progress, setProgress] = useState<Map<string, UserTrainingProgress>>(new Map());
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
 
-  const loadVideos = async () => {
+  const loadVideos = async (search?: string, category?: string) => {
     try {
-      const res = await fetch('/api/training/videos');
+      const params = new URLSearchParams();
+      if (search) params.set('q', search);
+      if (category && category !== '전체') params.set('category', category);
+      const res = await fetch(`/api/training/videos${params.toString() || ''}`);
       if (res.ok) {
-        const data = await res.json();
+        const data: ApiResponse = await res.json();
         setFeaturedVideo(data.featured || null);
         setVideos(data.videos || []);
+        setCategories(data.categories || []);
       }
     } catch {
       // ignore
@@ -176,13 +309,69 @@ export default function TrainingPage() {
     }
   };
 
+  const loadProgress = async () => {
+    if (videos.length === 0) return;
+    const videoIds = videos.map((v) => v.id).join(',');
+    try {
+      const res = await fetch(`/api/training/progress?videoIds=${videoIds}`);
+      if (res.ok) {
+        const data: UserTrainingProgress[] = await res.json();
+        const progressMap = new Map<string, UserTrainingProgress>();
+        data.forEach((item) => progressMap.set(item.videoId, item));
+        setProgress(progressMap);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  const markComplete = async (videoId: string) => {
+    try {
+      const res = await fetch('/api/training/progress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ videoId, completed: true }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setProgress((prev) => {
+          const newMap = new Map(prev);
+          newMap.set(videoId, data);
+          return newMap;
+        });
+      }
+    } catch {
+      // ignore
+    }
+  };
+
   useEffect(() => {
     loadVideos();
     loadReviews();
   }, []);
 
-  const otherVideos = videos.filter((v) => !v.isFeatured);
-  const displayVideos = featuredVideo ? otherVideos : videos;
+  useEffect(() => {
+    if (videos.length > 0) {
+      loadProgress();
+    }
+  }, [videos]);
+
+  useEffect(() => {
+    if (videos.length > 0) {
+      loadVideos(searchQuery, activeCategory === '전체' ? undefined : activeCategory);
+    }
+  }, [searchQuery, activeCategory]);
+
+  const completedCount = progress.size;
+  const totalCount = videos.length;
+  const progressPercentage = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+  const filteredVideos = videos.filter((video) => {
+    if (activeCategory !== '전체' && video.category !== activeCategory) {
+      return false;
+    }
+    return true;
+  });
 
   return (
     <div className="min-h-screen bg-[#080B11]">
@@ -221,6 +410,31 @@ export default function TrainingPage() {
 
       {/* Video Section */}
       <div className="max-w-6xl mx-auto px-4 pb-16">
+        {/* Progress Stats */}
+        <div className="mb-8 bg-[#0D1321] border border-gray-800 rounded-xl p-4">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-cyan-500/10 rounded-lg">
+                <CheckCircle className="w-5 h-5 text-cyan-400" />
+              </div>
+              <div>
+                <p className="text-sm text-gray-400">진행률</p>
+                <p className="text-lg font-bold text-white">{completedCount}/{totalCount} 영상 완료</p>
+              </div>
+            </div>
+            <div className="text-right">
+              <p className="text-sm text-gray-400">완료율</p>
+              <p className="text-lg font-bold text-cyan-400">{progressPercentage}%</p>
+            </div>
+          </div>
+          <div className="w-full bg-gray-800 rounded-full h-2">
+            <div
+              className="bg-gradient-to-r from-cyan-500 to-blue-500 h-2 rounded-full transition-all duration-300"
+              style={{ width: `${progressPercentage}%` }}
+            />
+          </div>
+        </div>
+
         {videosLoading ? (
           <div className="flex items-center justify-center py-20">
             <div className="w-8 h-8 border-2 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
@@ -258,29 +472,92 @@ export default function TrainingPage() {
               </div>
             )}
 
+            {/* Search & Filter */}
+            <div className="mb-6 space-y-4">
+              {/* Search Bar */}
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="영상 제목이나 설명으로 검색..."
+                  className="w-full bg-[#0D1321] border border-gray-700 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-cyan-500/50 transition-colors"
+                />
+              </div>
+
+              {/* Category Filter Tabs */}
+              <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                <Filter className="w-4 h-4 text-gray-500 flex-shrink-0 mr-2" />
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setActiveCategory('전체')}
+                    className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                      activeCategory === '전체'
+                        ? 'bg-cyan-500 text-white'
+                        : 'bg-[#0D1321] text-gray-400 border border-gray-700 hover:border-gray-600'
+                    }`}
+                  >
+                    전체
+                  </button>
+                  {categories.map((cat) => (
+                    <button
+                      key={cat.name}
+                      onClick={() => setActiveCategory(cat.name)}
+                      className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                        activeCategory === cat.name
+                          ? 'bg-cyan-500 text-white'
+                          : 'bg-[#0D1321] text-gray-400 border border-gray-700 hover:border-gray-600'
+                      }`}
+                    >
+                      {cat.name} ({cat.count})
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
             {/* Video Grid */}
-            {displayVideos.length > 0 && (
-              <div>
-                <h2 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
-                  <svg className="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-                  </svg>
-                  전체 영상 ({displayVideos.length})
-                </h2>
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {displayVideos.map((video) => (
+            <div>
+              <h2 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                <svg className="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                </svg>
+                전체 영상 ({filteredVideos.length})
+              </h2>
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {filteredVideos.map((video) => {
+                  const videoProgress = progress.get(video.id) || null;
+                  return (
                     <div
                       key={video.id}
-                      className="bg-[#0D1321] border border-gray-800 rounded-xl overflow-hidden hover:border-gray-700 transition-colors group"
+                      className="bg-[#0D1321] border border-gray-800 rounded-xl overflow-hidden hover:border-gray-700 transition-colors group cursor-pointer"
+                      onClick={() => setSelectedVideo(video)}
                     >
-                      <div className="aspect-video bg-black">
-                        <iframe
-                          src={getYouTubeEmbedUrl(video.youtubeUrl)}
-                          title={video.title}
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                          className="w-full h-full"
+                      {/* Thumbnail Card */}
+                      <div className="relative aspect-video bg-black overflow-hidden">
+                        <img
+                          src={`https://img.youtube.com/vi/${extractVideoId(video.youtubeUrl)}/hqdefault.jpg`}
+                          alt={video.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
+                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                          <div className="w-12 h-12 bg-cyan-500/90 rounded-full flex items-center justify-center">
+                            <Play className="w-6 h-6 text-white" />
+                          </div>
+                        </div>
+                        {videoProgress?.completed && (
+                          <div className="absolute top-2 right-2 px-2 py-1 bg-emerald-500/90 text-white text-xs font-semibold rounded-full flex items-center gap-1">
+                            <CheckCircle className="w-3 h-3" />
+                            수강완료
+                          </div>
+                        )}
+                        {!videoProgress?.completed && (
+                          <div className="absolute top-2 right-2 px-2 py-1 bg-gray-800/80 text-gray-400 text-xs font-medium rounded-full flex items-center gap-1">
+                            <Clock className="w-3 h-3" />
+                            미수강
+                          </div>
+                        )}
                       </div>
                       <div className="p-4">
                         <h3 className="text-sm font-semibold text-white group-hover:text-cyan-400 transition-colors line-clamp-2">
@@ -289,12 +566,19 @@ export default function TrainingPage() {
                         {video.description && (
                           <p className="text-xs text-gray-500 mt-1.5 line-clamp-2">{video.description}</p>
                         )}
+                        {video.category && (
+                          <div className="mt-2">
+                            <span className="inline-flex items-center px-2 py-0.5 bg-gray-800 text-gray-400 text-xs rounded-full border border-gray-700">
+                              {video.category}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </div>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
-            )}
+            </div>
           </>
         )}
       </div>
@@ -353,6 +637,16 @@ export default function TrainingPage() {
           </Link>
         </div>
       </footer>
+
+      {/* Video Modal */}
+      {selectedVideo && (
+        <VideoModal
+          video={selectedVideo}
+          onClose={() => setSelectedVideo(null)}
+          onMarkComplete={markComplete}
+          progress={progress.get(selectedVideo.id) || null}
+        />
+      )}
     </div>
   );
 }
