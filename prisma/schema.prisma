@@ -1128,11 +1128,12 @@ model TrainingVideo {
   description String?   @db.Text
   isFeatured  Boolean  @default(false)
   order       Int      @default(0)
+  isPublished Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  @@index([isFeatured, order])
-  @@index([createdAt])
+  @@index([isPublished, isFeatured, order])
+  @@index([order])
   @@map("training_videos")
 }
 

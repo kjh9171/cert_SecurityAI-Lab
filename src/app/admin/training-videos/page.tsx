@@ -11,6 +11,7 @@ interface TrainingVideo {
   youtubeUrl: string;
   description: string;
   isFeatured: boolean;
+  isPublished: boolean;
   order: number;
   createdAt: string;
   updatedAt: string;
@@ -28,6 +29,7 @@ export default function TrainingVideosAdminPage() {
   const [newYoutubeUrl, setNewYoutubeUrl] = useState('');
   const [newDescription, setNewDescription] = useState('');
   const [newIsFeatured, setNewIsFeatured] = useState(false);
+  const [newIsPublished, setNewIsPublished] = useState(true);
   const [newOrder, setNewOrder] = useState(0);
 
   const fetchVideos = async () => {
@@ -59,6 +61,7 @@ export default function TrainingVideosAdminPage() {
           youtubeUrl: newYoutubeUrl,
           description: newDescription,
           isFeatured: newIsFeatured,
+          isPublished: newIsPublished,
           order: newOrder,
         }),
       });
@@ -67,6 +70,7 @@ export default function TrainingVideosAdminPage() {
         setNewYoutubeUrl('');
         setNewDescription('');
         setNewIsFeatured(false);
+        setNewIsPublished(true);
         setNewOrder(0);
         setShowAddForm(false);
         fetchVideos();
@@ -232,6 +236,16 @@ export default function TrainingVideosAdminPage() {
               />
               <label htmlFor="newIsFeatured" className="text-slate-300 text-sm">피드 강조</label>
             </div>
+            <div className="flex items-center space-x-2">
+              <input
+                id="newIsPublished"
+                type="checkbox"
+                checked={newIsPublished}
+                onChange={(e) => setNewIsPublished(e.target.checked)}
+                className="w-4 h-4 bg-slate-900 border-slate-700 rounded focus:ring-cyan-500 focus:ring-2"
+              />
+              <label htmlFor="newIsPublished" className="text-slate-300 text-sm">공개</label>
+            </div>
             <div>
               <label htmlFor="newOrder" className="text-slate-300 text-sm">순서</label>
               <input
@@ -284,6 +298,7 @@ export default function TrainingVideosAdminPage() {
                   <th className="text-left py-2 px-2">설명</th>
                   <th className="text-center py-2 px-2">피드 강조</th>
                   <th className="text-center py-2 px-2">순서</th>
+                  <th className="text-center py-2 px-2">상태</th>
                   <th className="text-left py-2 px-2">생성일</th>
                   <th className="text-center py-2 px-2">관리</th>
                 </tr>
@@ -334,6 +349,14 @@ export default function TrainingVideosAdminPage() {
                             className="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-sm focus:outline-none focus:border-cyan-500"
                           />
                         </td>
+                        <td className="py-2 px-2 text-center">
+                          <input
+                            type="checkbox"
+                            checked={editingVideo.isPublished}
+                            onChange={(e) => setEditingVideo({ ...editingVideo, isPublished: e.target.checked })}
+                            className="w-4 h-4 bg-slate-900 border-slate-700 rounded focus:ring-cyan-500"
+                          />
+                        </td>
                         <td className="py-2 px-2 text-slate-400">
                           {new Date(video.createdAt).toLocaleDateString('ko-KR')}
                         </td>
@@ -379,6 +402,13 @@ export default function TrainingVideosAdminPage() {
                           )}
                         </td>
                         <td className="py-2 px-2 text-center text-slate-400">{video.order}</td>
+                        <td className="py-2 px-2 text-center">
+                          {video.isPublished ? (
+                            <Badge variant="low" className="text-[10px]">공개</Badge>
+                          ) : (
+                            <Badge variant="neutral" className="text-[10px]">비공개</Badge>
+                          )}
+                        </td>
                         <td className="py-2 px-2 text-slate-400 whitespace-nowrap">
                           {new Date(video.createdAt).toLocaleDateString('ko-KR')}
                         </td>
