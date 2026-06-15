@@ -1,10 +1,17 @@
 // src/components/landing/PricingModal.tsx
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export default function PricingModal() {
   const [open, setOpen] = useState(false);
+
+  
+  useEffect(() => {
+    const handler = () => setOpen(true);
+    window.addEventListener('openPricing', handler);
+    return () => window.removeEventListener('openPricing', handler);
+  }, []);
 
   return (
     <>
