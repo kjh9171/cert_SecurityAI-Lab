@@ -99,11 +99,7 @@ export default withAuth(
     for (const route of ENTERPRISE_ROUTES) {
       if (pathname === route || pathname.startsWith(route + '/')) {
         if (!canAccessRoute(user, pathname)) {
-          let redirectPath = '/pricing';
-          if (token?.plan === 'PRO') {
-            redirectPath = '/pricing-comparison';
-          }
-          return NextResponse.redirect(new URL(redirectPath, req.url));
+          return NextResponse.redirect(new URL('/pricing-comparison', req.url));
         }
       }
     }
@@ -112,7 +108,7 @@ export default withAuth(
     for (const route of PRO_ROUTES) {
       if (pathname === route || pathname.startsWith(route + '/')) {
         if (token?.plan === 'FREE') {
-          return NextResponse.redirect(new URL('/pricing', req.url));
+          return NextResponse.redirect(new URL('/pricing-comparison', req.url));
         }
       }
     }

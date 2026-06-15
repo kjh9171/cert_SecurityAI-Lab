@@ -107,25 +107,36 @@ export default function DashboardNotices() {
   const { data: session, status } = useSession();
   const [notices, setNotices] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Notice | null>(null);
   const [filter, setFilter] = useState('ALL');
 
   useEffect(() => {
-    if (status === 'loading') {
-      setLoading(true);
+    if (status === 'loading') return;
+    if (status === 'unauthenticated') {
+      setLoading(false);
       return;
     }
-    if (status === 'authenticated') {
-      fetch('/api/notices')
-        .then((r) => r.json())
-        .then((d) => setNotices(d.notices || []))
-        .catch(() => {})
-        .finally(() => setLoading(false));
-    } else {
-      // If not authenticated, redirect to sign-in? But the middleware should protect this route.
-      setLoading(false);
-      setNotices([]);
-    }
+
+    setLoading(true);
+    fetch('/api/notices')
+      .then((r) => {
+        if (!r.ok) throw new Error('공지사항을 불러오지 못했습니다');
+        return r.json();
+      })
+      .then((d) => {
+        if (d.error) {
+          console.error('Notices API error:', d.error);
+          setError(d.error || '공지사항을 불러오는 중 오류가 발생했습니다.');
+          return;
+        }
+        setNotices(d.notices || []);
+      })
+      .catch((err) => {
+        console.error('Failed to load notices:', err);
+        setError(err.message || '공지사항을 불러오는 중 오류가 발생했습니다.');
+      })
+      .finally(() => setLoading(false));
   }, [status]);
 
   const filtered = filter === 'ALL'
@@ -249,7 +260,29 @@ export default function DashboardNotices() {
       </div>
 
       {loading ? (
-        <div className="text-center py-16 text-slate-300">로딩 중...</div>
+        <div className="space-y-4 animate-pulse">
+          {[...Array(3)].map((_, i) => (
+            <div key={i} className="bg-[#0F1629] border border-[rgba(0,212,255,0.12)] rounded-xl p-5">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="h-4 w-12 bg-gray-700 rounded-full" />
+                <div className="h-4 w-16 bg-gray-700 rounded-full ml-auto" />
+              </div>
+              <div className="h-5 w-3/4 bg-gray-700 rounded mb-2" />
+              <div className="h-4 w-full bg-gray-700/50 rounded" />
+              <div className="h-4 w-1/2 bg-gray-700/50 rounded mt-1" />
+            </div>
+          ))}
+        </div>
+      ) : error ? (
+        <div className="bg-red-900/20 border border-red-700/30 rounded-xl p-8 text-center">
+          <div className="w-14 h-14 rounded-full bg-red-500/10 mx-auto flex items-center justify-center mb-4">
+            <svg className="w-7 h-7 text-red-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+          </div>
+          <p className="text-red-400 font-semibold mb-2">공지사항 로딩 실패</p>
+          <p className="text-sm text-slate-400">{error}</p>
+        </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16">
           <div className="text-4xl mb-4">📢</div>

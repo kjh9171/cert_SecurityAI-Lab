@@ -585,17 +585,39 @@ const handleScanReport = async (scan: ScanResult) => {
 
           {/* Upload progress bar */}
           {uploading && uploadProgress > 0 && (
-            <div className="mb-4 bg-slate-800 border border-slate-700/50 rounded-xl p-4">
-              <div className="flex justify-between text-xs text-text-secondary mb-1">
-                <span>{uploadProgressText}</span>
-                <span className="font-mono font-bold">{uploadProgress}%</span>
+            <div className="mb-4 bg-slate-800/80 border border-slate-700/50 rounded-xl p-4 backdrop-blur-sm">
+              <div className="flex justify-between text-xs text-slate-400 mb-1.5">
+                <span className="flex items-center gap-1.5">
+                  {uploadProgress < 100 ? (
+                    <svg className="w-3.5 h-3.5 text-cyan-400 animate-spin" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                  ) : (
+                    <svg className="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  )}
+                  <span>{uploadProgressText}</span>
+                </span>
+                <span className={`font-mono font-bold ${uploadProgress >= 100 ? 'text-emerald-400' : 'text-cyan-400'}`}>{uploadProgress}%</span>
               </div>
-              <div className="w-full bg-slate-700 rounded-full h-2 overflow-hidden">
+              <div className="w-full bg-slate-700/50 rounded-full h-2.5 overflow-hidden">
                 <div
-                  className="bg-brand-accent h-2 rounded-full transition-all duration-200"
+                  className={`h-2.5 rounded-full transition-all duration-500 ease-out ${
+                    uploadProgress >= 100
+                      ? 'bg-gradient-to-r from-emerald-500 to-emerald-400'
+                      : 'bg-gradient-to-r from-cyan-500 to-blue-500'
+                  }`}
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>
+              {uploadProgress < 100 && (
+                <div className="mt-1.5 w-full bg-slate-700/30 rounded-full h-1 overflow-hidden">
+                  <div className="h-1 bg-gradient-to-r from-transparent via-cyan-400/30 to-transparent rounded-full animate-pulse"
+                    style={{ width: `${Math.min(100, uploadProgress + 20)}%` }} />
+                </div>
+              )}
             </div>
           )}
 

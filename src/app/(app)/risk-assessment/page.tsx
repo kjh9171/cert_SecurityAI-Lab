@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSession } from 'next-auth/react';
+import toast from 'react-hot-toast';
 
 // ── Types ──────────────────────────────────────────────────────
 interface AssetClassificationRow {
@@ -195,7 +196,6 @@ export default function RiskAssessmentPage() {
 
   const [editMode, setEditMode] = useState(false);
   const [savingToDB, setSavingToDB] = useState(false);
-  const [dbMessage, setDbMessage] = useState<string | null>(null);
   const [gapSummary, setGapSummary] = useState<{ complianceRate: number; total: number; compliant: number; partial: number; nonCompliant: number } | null>(null);
   const [suggestedDoa, setSuggestedDoa] = useState<number | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
@@ -305,12 +305,11 @@ export default function RiskAssessmentPage() {
       });
       if (res.ok) {
         setLastSavedAt(new Date());
-        setDbMessage(null);
       } else {
-        setDbMessage('❌ 자동 저장 실패');
+        toast.error('자동 저장 실패');
       }
     } catch {
-      setDbMessage('❌ 서버 연결 실패');
+      toast.error('서버 연결 실패');
     }
     setSavingToDB(false);
   };
@@ -591,12 +590,11 @@ export default function RiskAssessmentPage() {
           body: JSON.stringify(body),
         });
       }
-      setDbMessage('✅ 자산 정보가 서버에 저장되었습니다.');
+      toast.success('자산 정보가 서버에 저장되었습니다.');
     } catch {
-      setDbMessage('❌ 자산 저장 중 오류 발생');
+      toast.error('자산 저장 중 오류 발생');
     }
     setSavingAssets(false);
-    setTimeout(() => setDbMessage(null), 4000);
   };
 
   // ── Print ──────────────────────────────────────────────────
@@ -860,13 +858,6 @@ export default function RiskAssessmentPage() {
               <p className="text-slate-400">표 하단의 ⊕ 단추로 새 자산과 위협을 등록하세요.</p>
               {editMode && <p className="text-slate-400">목차 항목에 마우스를 올리면 <strong className="text-cyan-400">편집/추가/삭제</strong> 버튼이 나타납니다.</p>}
             </div>
-
-            {/* ── DB 메시지 토스트 ── */}
-            {dbMessage && (
-              <div className="bg-slate-800 text-white border border-slate-600 rounded-lg px-3 py-2 text-xs">
-                {dbMessage}
-              </div>
-            )}
 
             {gapSummary !== null && gapSummary.total > 0 && (
               <div className="bg-slate-900 p-4 rounded-xl border border-amber-800/50 shadow-sm">

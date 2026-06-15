@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
+import toast from 'react-hot-toast';
 
 interface Inquiry {
   id: string;
@@ -32,7 +33,6 @@ export default function InquiryPage() {
   const [content, setContent] = useState('');
   const [saving, setSaving] = useState(false);
   const [selected, setSelected] = useState<Inquiry | null>(null);
-  const [successMessage, setSuccessMessage] = useState('');
 
   useEffect(() => {
     loadInquiries();
@@ -64,14 +64,13 @@ export default function InquiryPage() {
         setTitle('');
         setContent('');
         setShowForm(false);
-        setSuccessMessage('문의가 정상적으로 접수되었습니다.');
-        setTimeout(() => setSuccessMessage(''), 5000);
+        toast.success('문의가 정상적으로 접수되었습니다.');
         loadInquiries();
       } else {
-        alert(data.message || '문의 제출에 실패했습니다.');
+        toast.error(data.message || '문의 제출에 실패했습니다.');
       }
     } catch {
-      alert('서버 오류가 발생했습니다.');
+      toast.error('서버 오류가 발생했습니다.');
     }
     setSaving(false);
   };
@@ -134,14 +133,7 @@ export default function InquiryPage() {
         </Button>
       </div>
 
-      {successMessage && (
-        <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-4 text-emerald-400 text-sm flex items-center justify-between">
-          <span>{successMessage}</span>
-          <button onClick={() => setSuccessMessage('')} className="underline text-emerald-300 hover:text-emerald-200 ml-2 shrink-0">
-            닫기
-          </button>
-        </div>
-      )}
+
 
       {loading ? (
         <div className="text-center py-16 text-slate-500">로딩 중...</div>

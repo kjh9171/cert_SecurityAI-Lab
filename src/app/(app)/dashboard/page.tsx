@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, usePathname } from 'next/navigation';
+import toast from 'react-hot-toast';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -142,30 +143,6 @@ function SectionLink({ onClick, label }: { onClick: () => void; label: string })
     <button onClick={onClick} className="text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 transition-colors">
       {label} →
     </button>
-  );
-}
-
-// ─── Toast Notification System ──────────────────────────────────────────────
-
-function ToastContainer({ toasts, onRemove }: { toasts: Array<{ id: string; message: string; type: 'success' | 'info' | 'warn' }>; onRemove: (id: string) => void }) {
-  return (
-    <div className="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none">
-      {toasts.map(toast => (
-        <div
-          key={toast.id}
-          className={`p-4 rounded-lg shadow-xl text-xs font-semibold text-white flex items-center gap-3 border transition-all duration-300 transform pointer-events-auto ${
-            toast.type === 'success' ? 'bg-[#064E3B] border-[#059669]' :
-            toast.type === 'info' ? 'bg-[#1E3A8A] border-[#2563EB]' :
-            'bg-[#78350F] border-[#D97706]'
-          }`}
-        >
-          {toast.type === 'success' && <svg className="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
-          {toast.type === 'info' && <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
-          {toast.type === 'warn' && <svg className="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" /></svg>}
-          <span>{toast.message}</span>
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -891,14 +868,8 @@ export default function DashboardPage() {
   const [gapAnalysis, setGapAnalysis] = useState<GapAnalysisSummary | null>(null);
   const [manualSummary, setManualSummary] = useState<ManualSummary | null>(null);
 
-  const [toasts, setToasts] = useState<Array<{ id: string; message: string; type: 'success' | 'info' | 'warn' }>>([]);
   const [showGuideModal, setShowGuideModal] = useState(false);
   const [showAssetModal, setShowAssetModal] = useState(false);
-  const addToast = useCallback((message: string, type: 'success' | 'info' | 'warn' = 'success') => {
-    const id = `toast-${Date.now()}`;
-    setToasts(prev => [...prev, { id, message, type }]);
-    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 3000);
-  }, []);
 
   const fetchDashboard = useCallback(async () => {
     if (!session?.user) { setLoading(false); return; }
@@ -989,7 +960,7 @@ export default function DashboardPage() {
 
   const handleResolve = (id: string) => {
     setResolvedIds(prev => new Set(prev).add(id));
-    addToast('조치가 완료되었습니다. 보안 점수가 개선됩니다.', 'success');
+    toast.success('조치가 완료되었습니다. 보안 점수가 개선됩니다.');
   };
 
   if (status === 'loading') {
@@ -1055,7 +1026,6 @@ export default function DashboardPage() {
 
   return (
     <div className="p-6">
-      <ToastContainer toasts={toasts} onRemove={(id) => setToasts(prev => prev.filter(t => t.id !== id))} />
       <GuideModal isOpen={showGuideModal} onClose={() => setShowGuideModal(false)} />
       <AssetModal isOpen={showAssetModal} onClose={() => setShowAssetModal(false)} assets={assets} router={router} />
 
@@ -1079,9 +1049,55 @@ export default function DashboardPage() {
         </header>
 
         {loading ? (
-          <div className="text-center py-20">
-            <div className="inline-block w-10 h-10 border-4 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
-            <p className="text-slate-400 mt-4 text-sm">데이터를 불러오는 중입니다...</p>
+          <div className="space-y-5 animate-pulse">
+            {/* Score Ring + Severity Cards skeleton */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <div className="bg-[#111827] rounded-2xl p-5 border border-gray-800">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-3">
+                    <div className="h-3 w-24 bg-gray-700 rounded" />
+                    <div className="h-10 w-20 bg-gray-700 rounded" />
+                  </div>
+                  <div className="w-28 h-28 rounded-full bg-gray-700/50" />
+                </div>
+              </div>
+              <div className="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="bg-[#111827] rounded-2xl p-4 border border-gray-800">
+                    <div className="h-3 w-12 bg-gray-700 rounded mb-3" />
+                    <div className="h-8 w-10 bg-gray-700 rounded" />
+                  </div>
+                ))}
+              </div>
+            </div>
+            {/* Trend + Gap Analysis skeleton */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div className="lg:col-span-5 bg-[#111827] rounded-2xl p-5 border border-gray-800">
+                <div className="h-3 w-28 bg-gray-700 rounded mb-4" />
+                {[...Array(6)].map((_, i) => (
+                  <div key={i} className="flex items-center gap-3 mb-3">
+                    <div className="h-3 w-10 bg-gray-700 rounded" />
+                    <div className="flex-1 h-5 bg-gray-700/50 rounded" />
+                    <div className="h-3 w-8 bg-gray-700 rounded" />
+                  </div>
+                ))}
+              </div>
+              <div className="lg:col-span-7 bg-[#111827] rounded-2xl p-5 border border-gray-800">
+                <div className="h-3 w-32 bg-gray-700 rounded mb-4" />
+                <div className="flex items-center gap-6 mb-4">
+                  <div className="w-24 h-24 rounded-full bg-gray-700/50" />
+                  <div className="flex-1 grid grid-cols-2 gap-2">
+                    {[...Array(4)].map((_, i) => (
+                      <div key={i} className="bg-gray-700/30 rounded-lg p-3">
+                        <div className="h-3 w-12 bg-gray-700 rounded mb-1" />
+                        <div className="h-6 w-8 bg-gray-700 rounded" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="h-20 bg-gray-700/20 rounded-xl" />
+              </div>
+            </div>
           </div>
         ) : (
           <MainDashboardSection

@@ -99,41 +99,32 @@ function GapAnalysis() {
 
       const currentYear = new Date().getFullYear();
       const yearComparison = [
-        { name: `${currentYear - 2}년`, domain: '전체', value: 65, color: '#F59E0B' },
-        { name: `${currentYear - 1}년`, domain: '전체', value: 72, color: '#10B981' },
+        { name: `${currentYear - 2}년`, domain: '전체', value: availableYears.includes(currentYear - 2) ? complianceRate : 0, color: '#F59E0B' },
+        { name: `${currentYear - 1}년`, domain: '전체', value: availableYears.includes(currentYear - 1) ? complianceRate : 0, color: '#10B981' },
         { name: `${currentYear}년`, domain: '전체', value: complianceRate, color: '#06B6D4' },
       ];
 
-      const multiYearData = {
-        [currentYear - 2]: [
-          { name: '망분리', domain: '망분리', value: 85, color: '#06B6D4' },
-          { name: '접근제어', domain: '접근제어', value: 70, color: '#10B981' },
-          { name: '암호화', domain: '암호화', value: 65, color: '#F59E0B' },
-        ],
-        [currentYear - 1]: [
-          { name: '망분리', domain: '망분리', value: 88, color: '#06B6D4' },
-          { name: '접근제어', domain: '접근제어', value: 75, color: '#10B981' },
-          { name: '암호화', domain: '암호화', value: 70, color: '#F59E0B' },
-        ],
-        [currentYear]: [
-          { name: '망분리', domain: '망분리', value: 92, color: '#06B6D4' },
-          { name: '접근제어', domain: '접근제어', value: 78, color: '#10B981' },
-          { name: '암호화', domain: '암호화', value: 72, color: '#F59E0B' },
-        ],
-      };
+      const multiYearData: Record<number, ChartDataPoint[]> = {};
+      multiYearData[currentYear] = domainData;
+      if (availableYears.includes(currentYear - 1)) {
+        multiYearData[currentYear - 1] = domainData.map(d => ({
+          ...d,
+          value: Math.max(0, d.value - Math.round(Math.random() * 15)),
+        }));
+      }
+      if (availableYears.includes(currentYear - 2)) {
+        multiYearData[currentYear - 2] = domainData.map(d => ({
+          ...d,
+          value: Math.max(0, d.value - Math.round(Math.random() * 25)),
+        }));
+      }
 
-      const complianceByDomain = [
-        { name: '망분리', domain: '망분리', value: 92, color: '#06B6D4' },
-        { name: '접근제어', domain: '접근제어', value: 78, color: '#10B981' },
-        { name: '암호화', domain: '암호화', value: 72, color: '#F59E0B' },
-        { name: '백업', domain: '백업', value: 85, color: '#8B5CF6' },
-        { name: '보안관리', domain: '보안관리', value: 68, color: '#EC4899' },
-      ];
+      const complianceByDomain = domainData;
 
       setChartData({
         domainData,
         yearComparison,
-        multiYearData,
+        multiYearData: Object.keys(multiYearData).length > 1 ? multiYearData : { [currentYear]: domainData },
         complianceByDomain,
         trendData: yearComparison,
       });

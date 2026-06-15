@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Search, CheckCircle, Clock, Play, Filter } from 'lucide-react';
 import { extractVideoId } from '@/lib/youtube-utils';
+import toast from 'react-hot-toast';
 
 const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@zerotrust-AI-Lab';
 
@@ -81,12 +82,10 @@ function ReviewForm({ onSubmitted }: { onSubmitted: () => void }) {
   const [rating, setRating] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    setSuccess('');
 
     if (!authorName.trim()) { setError('이름을 입력해주세요.'); return; }
     if (!content.trim()) { setError('내용을 입력해주세요.'); return; }
@@ -103,13 +102,15 @@ function ReviewForm({ onSubmitted }: { onSubmitted: () => void }) {
         const errData = await res.json();
         throw new Error(errData.error || '등록 실패');
       }
-      setSuccess('소중한 의견 감사합니다!');
+      toast.success('소중한 의견 감사합니다!');
       setAuthorName('');
       setContent('');
       setRating(0);
       onSubmitted();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : '등록 중 오류가 발생했습니다.');
+      const msg = err instanceof Error ? err.message : '등록 중 오류가 발생했습니다.';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }
@@ -147,7 +148,6 @@ function ReviewForm({ onSubmitted }: { onSubmitted: () => void }) {
       </div>
 
       {error && <p className="text-xs text-red-400">{error}</p>}
-      {success && <p className="text-xs text-emerald-400">{success}</p>}
 
       <button
         type="submit"
@@ -168,7 +168,7 @@ function VideoModal({
 }: {
   video: TrainingVideo;
   onClose: () => void;
-  onMarkComplete: (videoId: string) => void;
+  onMarkComplete: (videoId: string) => Promise<void>;
   progress: UserTrainingProgress | null;
 }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
