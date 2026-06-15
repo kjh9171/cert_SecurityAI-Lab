@@ -52,7 +52,7 @@ export async function POST(
     let vulnerabilities: Array<Record<string, unknown>> = [];
     let vulnCount = 0;
     let criticalCount = 0;
-    let highCount = 0;
+    const highCount = 0;
     let mediumCount = 0;
     let lowCount = 0;
 

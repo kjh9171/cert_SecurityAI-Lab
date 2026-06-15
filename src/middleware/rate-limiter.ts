@@ -20,8 +20,8 @@ export async function rateLimiterMiddleware(request: NextRequest) {
 
   // --- Simulation of Redis/Cache Check ---
   // In a real app, this would use redis.get(limitKey) and increment/expire commands.
-  let currentCount = await getRateLimitCount(limitKey); // Assume async function exists
-  let lastAttemptTime = await getRateLimitLastAttempt(limitKey);
+  const currentCount = await getRateLimitCount(limitKey); // Assume async function exists
+  const lastAttemptTime = await getRateLimitLastAttempt(limitKey);
 
   if (currentCount >= maxAttempts) {
     const timeRemaining = Math.ceil((lastAttemptTime + windowMs - Date.now()) / 1000);

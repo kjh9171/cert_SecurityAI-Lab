@@ -46,10 +46,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: '제목과 내용 필요' }, { status: 400 });
   }
 
-  let userId: string | null = session?.user?.id || null;
+  const userId: string | null = session?.user?.id || null;
   let guestName: string | null = null;
   let guestEmail: string | null = null;
-  let isRegisteredUser = !!userId;
+  const isRegisteredUser = !!userId;
 
   if (!userId && name && email) {
     guestName = name;

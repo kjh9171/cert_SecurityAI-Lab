@@ -263,8 +263,8 @@ export default function ReportsPage() {
         const result = await res.json();
         const reports = result.reports || [];
         const reportsWithAssets = await Promise.all(reports.map(async (r: any) => {
-          let assetName = r.asset?.name || null;
-          let assetAddress = r.asset?.address || null;
+          const assetName = r.asset?.name || null;
+          const assetAddress = r.asset?.address || null;
           return { ...r, assetName, assetAddress };
         }));
         setReportsList(reportsWithAssets);
