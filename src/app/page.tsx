@@ -7,7 +7,6 @@ import WorkflowSection from '@/components/landing/WorkflowSection'; // 워크플
 import FeaturesSection from '@/components/landing/FeaturesSection'; // 특징 컴포넌트
 import NoticesSection from '@/components/landing/NoticesSection'; // 공지사항 컴포넌트
 import Footer from '@/components/landing/Footer'; // 푸터 임포트
-import NoticePopup from '@/components/NoticePopup'; // 공지 팝업 임포트
 import PricingModal from '@/components/landing/PricingModal'; // 요금제 팝업 임포트
 import Chatbot from '@/components/landing/Chatbot'; // 챗봇 임포트
 
@@ -39,8 +38,7 @@ export default function Home() { // 홈 컴포넌트
       </main> {/* 메인 콘텐츠 끝 */}
 
       <Footer /> {/* 푸터 */}
-      <NoticePopup /> {/* 팝업 */}
-      <PricingModal /> {/* 요금제 */}
+      <PricingModal /> {/* 요금제 플로팅 버튼 */}
       <Chatbot /> {/* 챗봇 */}
 
       {/* Styles defined in HTML */}

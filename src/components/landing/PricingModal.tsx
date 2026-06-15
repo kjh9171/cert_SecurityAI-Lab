@@ -1,32 +1,33 @@
 // src/components/landing/PricingModal.tsx
 "use client";
 
-import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 export default function PricingModal() {
-  const [open, setOpen] = useState(false);
+  const router = useRouter();
 
-  
+  // Handle custom events that might have triggered the modal previously
   useEffect(() => {
-    const handler = () => setOpen(true);
+    const handler = () => {
+      router.push('/pricing-comparison');
+    };
     window.addEventListener('openPricing', handler);
-    return () => window.removeEventListener('openPricing', handler);
-  }, []);
+    window.addEventListener('openPricingModal', handler as EventListener);
+    return () => {
+      window.removeEventListener('openPricing', handler);
+      window.removeEventListener('openPricingModal', handler as EventListener);
+    };
+  }, [router]);
 
   return (
-    <>
-      <button onClick={() => setOpen(true)} className="fixed bottom-4 right-4 bg-cyan-500 text-white px-4 py-2 rounded-xl shadow-lg">
-        요금제 보기
-      </button>
-      {open && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
-          <div className="bg-[#0F1629] p-8 rounded-xl max-w-md w-full">
-            <h2 className="text-xl font-bold text-white mb-4">요금제 안내</h2>
-            <p className="text-slate-300 mb-4">여기에 요금제 상세 정보를 넣으세요.</p>
-            <button onClick={() => setOpen(false)} className="mt-4 px-4 py-2 bg-cyan-600 text-white rounded">닫기</button>
-          </div>
-        </div>
-      )}
-    </>
+    <Link 
+      href="/pricing-comparison"
+      className="fixed bottom-4 right-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold px-5 py-3 rounded-2xl shadow-lg shadow-cyan-500/20 transition-all duration-300 z-50 flex items-center gap-2"
+    >
+      <span>요금제 보기</span>
+      <span className="text-lg leading-none">🚀</span>
+    </Link>
   );
 }
