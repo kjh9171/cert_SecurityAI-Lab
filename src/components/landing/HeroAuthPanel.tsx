@@ -45,9 +45,7 @@ export default function HeroAuthPanel() { // 히어로 로그인 패널
           body: JSON.stringify({ name: company, companyName: company, email, password }), // 데이터
         }); // 호출 끝
         if (res.ok) { // 성공 시
-          const signInResult = await signIn('credentials', { redirect: false, email, password }); // 로그인
-          if (signInResult?.ok) router.push('/dashboard'); // 이동
-          else setError('가입은 완료되었으나 로그인에 실패했습니다.'); // 에러
+          router.push('/auth/login?registered=true'); // 가입완료 메시지와 함께 로그인 페이지로 이동
         } else { // 실패 시
           const data = await res.json(); // 데이터 파싱
           setError(data.message || '회원가입 실패'); // 에러 세팅

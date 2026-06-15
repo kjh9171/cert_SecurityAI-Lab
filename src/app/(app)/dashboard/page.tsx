@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, usePathname } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -864,7 +864,6 @@ export default function DashboardPage() {
   const [compliance, setCompliance] = useState<ComplianceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [resolvedIds, setResolvedIds] = useState<Set<string>>(new Set());
-  const fetchedRef = useRef(false);
   const [gapAnalysis, setGapAnalysis] = useState<GapAnalysisSummary | null>(null);
   const [manualSummary, setManualSummary] = useState<ManualSummary | null>(null);
 
@@ -872,7 +871,7 @@ export default function DashboardPage() {
   const [showAssetModal, setShowAssetModal] = useState(false);
 
   const fetchDashboard = useCallback(async () => {
-    if (!session?.user) { setLoading(false); return; }
+    if (status !== 'authenticated' || !session?.user) { return; }
     try {
       const results = await Promise.allSettled([
         fetch('/api/dashboard/stats'),
@@ -955,8 +954,10 @@ export default function DashboardPage() {
   }, [session, pathname]);
 
   useEffect(() => {
-    if (!fetchedRef.current) { fetchedRef.current = true; fetchDashboard(); }
-  }, [fetchDashboard]);
+    if (status === 'authenticated') {
+      fetchDashboard();
+    }
+  }, [status, fetchDashboard]);
 
   const handleResolve = (id: string) => {
     setResolvedIds(prev => new Set(prev).add(id));
