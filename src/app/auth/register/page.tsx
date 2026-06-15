@@ -80,16 +80,7 @@ export default function Register() {
       });
 
       if (res.ok) {
-        const signInResult = await signIn('credentials', {
-          redirect: false,
-          email,
-          password,
-        });
-        if (signInResult?.ok) {
-          router.push('/dashboard');
-        } else {
-          router.push('/auth/login?registered=true');
-        }
+        router.push('/auth/login?registered=true');
       } else {
         const data = await res.json();
         setError(data.message || '회원가입에 실패했습니다.');
