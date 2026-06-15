@@ -34,7 +34,7 @@ export default function Values() {
   return (
     <div className="grid grid-cols-3 gap-4 mb-8">
       {values.map((v, i) => (
-        <div key={i} className={`bg-gradient-to-br ${v.from} ${v.to} border border-white/[0.06] rounded-xl p-5`)}>
+        <div key={i} className={`bg-gradient-to-br ${v.from} ${v.to} border border-white/[0.06] rounded-xl p-5`}>
           <div className={`${v.iconColor} mb-3`}>{icons[v.icon as keyof typeof icons]}</div>
           <h3 className="text-sm font-bold text-white mb-1">{v.title}</h3>
           <p className="text-[11px] text-slate-300 leading-relaxed">{v.desc}</p>

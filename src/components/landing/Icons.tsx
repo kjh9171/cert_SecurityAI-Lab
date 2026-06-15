@@ -1,6 +1,6 @@
 // src/components/landing/Icons.tsx
 "use client"; // ensures icons are rendered client-side (lucide-react needs it)
-import { Shield, Server, Download, Terminal, Upload, Bot, FileText, DollarSign, Zap, Bell, Mail, Clock, ExternalLink, Youtube, ChevronDown } from 'lucide-react';
+import { Shield, Server, Download, Terminal, Upload, Bot, FileText, DollarSign, Zap, Bell, Mail, Clock, ExternalLink, Video, ChevronDown } from 'lucide-react';
 
 export const icons = {
   server: <Server className="w-5 h-5 text-slate-400" />, // note: using Server component from lucide-react (exists?)
@@ -16,7 +16,7 @@ export const icons = {
   mail: <Mail className="w-3.5 h-3.5 text-slate-500" />, 
   clock: <Clock className="w-3.5 h-3.5 text-slate-500" />, 
   external: <ExternalLink className="w-4 h-4" />, 
-  youtube: <Youtube className="w-4 h-4" />, 
+  youtube: <Video className="w-4 h-4" />, 
   chevronDown: <ChevronDown className="w-4 h-4 transition-transform duration-200" />, 
 };
 
