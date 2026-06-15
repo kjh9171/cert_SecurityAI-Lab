@@ -9,6 +9,7 @@ import type { SecurityCheckItem, CheckResult } from '@/data/unix-security-checkl
 import { CENTOS_SCAN_ACTUAL_RESULTS, toCheckResult, CENTOS_SERVER_INFO, CENTOS_SCAN_DETAILS } from '@/data/centos-scan-result';
 import PaywallModal from '@/components/plan/PaywallModal';
 import { usePolling } from '@/hooks/usePolling';
+import toast from 'react-hot-toast';
 
 interface Asset {
   id: string;
@@ -80,8 +81,6 @@ export default function Scan() {
   const [analyzing, setAnalyzing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [selectedScan, setSelectedScan] = useState<ScanResult | null>(null);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -158,11 +157,11 @@ export default function Scan() {
             findings: aiReport.findings,
             createdAt: new Date().toISOString(),
           });
-          setSuccess('✅ AI 분석이 완료되었습니다!');
+          toast.success('AI 분석이 완료되었습니다!');
           setStep(4);
         }
       } else {
-        setError(diagnoseData.errorMsg || 'AI 분석에 실패했습니다.');
+        toast.error(diagnoseData.errorMsg || 'AI 분석에 실패했습니다.');
         setPollingStatus('failed');
       }
       stopPolling();
@@ -284,8 +283,6 @@ export default function Scan() {
     if (!selectedAsset) return;
 
     setUploading(true);
-    setError('');
-    setSuccess('');
     setUploadProgress(0);
     setUploadProgressText('업로드 준비 중...');
 
@@ -317,7 +314,7 @@ export default function Scan() {
       setDiagnoseRunId(runId);
       setUploadProgress(100);
       setUploadProgressText('진단 요청 접수 완료! 분석 대기 중...');
-      setSuccess('✅ 진단 요청이 접수되었습니다. 분석을 기다리는 중...');
+      toast.success('진단 요청이 접수되었습니다. 분석을 기다리는 중...');
       
       // 4) Step 3 (AI 분석)로 이동 - 폴링 시작
       setPollingStatus('polling');
@@ -328,7 +325,7 @@ export default function Scan() {
       }, 500);
       
     } catch (err) {
-      setError(err instanceof Error ? err.message : '서버 오류');
+      toast.error(err instanceof Error ? err.message : '서버 오류');
       setUploading(false);
       setUploadProgress(0);
     }
@@ -339,7 +336,7 @@ export default function Scan() {
     if (!file) return;
 
     if (!file.name.endsWith('.json') && !file.name.endsWith('.txt')) {
-      setError('JSON 또는 TXT 파일만 업로드 가능합니다.');
+      toast.error('JSON 또는 TXT 파일만 업로드 가능합니다.');
       return;
     }
 
@@ -405,8 +402,6 @@ const handleScanReport = async (scan: ScanResult) => {
     setSelectedScan(null);
     setProgress(0);
     setAnalyzing(false);
-    setError('');
-    setSuccess('');
   };
 
   const analysisMessage = progress < 25 ? '점검 아카이브 파싱 및 정합성 검증 중...'
@@ -663,8 +658,6 @@ const handleScanReport = async (scan: ScanResult) => {
               {uploading ? '업로드 중...' : '파일 업로드'}
             </Button>
           </div>
-          {error && <div className="mt-4 text-sm text-red-400 bg-red-900/30 p-3 rounded-lg border border-red-900/50">❌ {error}</div>}
-          {success && <div className="mt-4 text-sm text-green-400 bg-green-900/30 p-3 rounded-lg border border-green-900/50">{success}</div>}
         </Card>
       )}
 

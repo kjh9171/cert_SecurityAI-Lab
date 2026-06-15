@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useSession } from 'next-auth/react';
+import toast from 'react-hot-toast';
 
 // ── Types ──────────────────────────────────────────────────────
 interface TargetServer {
@@ -211,8 +212,6 @@ export default function ReportsPage() {
 
   const [savingToDB, setSavingToDB] = useState(false);
   const [savingTargets, setSavingTargets] = useState(false);
-  const [dbMessage, setDbMessage] = useState<string | null>(null);
-  const [targetsMessage, setTargetsMessage] = useState<string | null>(null);
   const [gapSummary, setGapSummary] = useState<{ complianceRate: number; total: number; compliant: number; partial: number; nonCompliant: number } | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const autoSaveTimer = useRef<NodeJS.Timeout | null>(null);
@@ -654,12 +653,11 @@ export default function ReportsPage() {
       });
       if (res.ok) {
         setLastSavedAt(new Date());
-        setDbMessage(null);
       } else {
-        setDbMessage('❌ 자동 저장 실패');
+        toast.error('자동 저장 실패');
       }
     } catch {
-      setDbMessage('❌ 서버 연결 실패');
+      toast.error('서버 연결 실패');
     }
     setSavingToDB(false);
   };
@@ -667,7 +665,6 @@ export default function ReportsPage() {
   // ── 타겟 서버 DB 저장 ──────────────────────────────────────
   const saveTargets = useCallback(async () => {
     setSavingTargets(true);
-    setTargetsMessage(null);
     try {
       for (const t of data.targets) {
         if (t.id) {
@@ -678,9 +675,9 @@ export default function ReportsPage() {
           });
         }
       }
-      setTargetsMessage('자산 정보가 저장되었습니다.');
+      toast.success('자산 정보가 저장되었습니다.');
     } catch {
-      setTargetsMessage('저장 실패');
+      toast.error('저장 실패');
     }
     setSavingTargets(false);
   }, [data.targets]);
@@ -1264,12 +1261,6 @@ export default function ReportsPage() {
                 </div>
               </div>
             </section>
-
-            {dbMessage && (
-              <div className="bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-xs text-slate-200">
-                {dbMessage}
-              </div>
-            )}
 
             {gapSummary !== null && gapSummary.total > 0 && (
               <section className="bg-amber-950/30 border border-amber-800/50 rounded-lg p-3">

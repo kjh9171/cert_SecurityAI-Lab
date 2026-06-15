@@ -104,20 +104,9 @@ function GapAnalysis() {
         { name: `${currentYear}년`, domain: '전체', value: complianceRate, color: '#06B6D4' },
       ];
 
+      // Load real multi-year data from API (no simulated data)
       const multiYearData: Record<number, ChartDataPoint[]> = {};
       multiYearData[currentYear] = domainData;
-      if (availableYears.includes(currentYear - 1)) {
-        multiYearData[currentYear - 1] = domainData.map(d => ({
-          ...d,
-          value: Math.max(0, d.value - Math.round(Math.random() * 15)),
-        }));
-      }
-      if (availableYears.includes(currentYear - 2)) {
-        multiYearData[currentYear - 2] = domainData.map(d => ({
-          ...d,
-          value: Math.max(0, d.value - Math.round(Math.random() * 25)),
-        }));
-      }
 
       const complianceByDomain = domainData;
 
