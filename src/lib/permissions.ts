@@ -70,7 +70,7 @@ export function canAccessRoute(user: RBACUser | null, pathname: string): boolean
   }
 
   if (pathname.startsWith('/reports')) {
-    return true;
+    return user.plan === 'PRO' || user.plan === 'ENTERPRISE';
   }
 
   return true;

@@ -733,43 +733,67 @@ export async function PATCH(req: Request) {
   if (action === 'updateAsset') {
     const { id, name, type, address, description, location, os, tags, status, managerName, responsiblePerson } = body;
     if (!id) return NextResponse.json({ message: '자산 ID 필요' }, { status: 400 });
+    const existing = await prisma.asset.findUnique({ where: { id }, select: { name: true } });
     const updateData: Record<string, unknown> = {};
-    if (name !== undefined) updateData.name = name;
-    if (type !== undefined) updateData.type = type;
-    if (address !== undefined) updateData.address = address;
-    if (description !== undefined) updateData.description = description;
-    if (location !== undefined) updateData.location = location;
-    if (os !== undefined) updateData.os = os;
-    if (tags !== undefined) updateData.tags = tags;
-    if (status !== undefined) updateData.status = status;
-    if (managerName !== undefined) updateData.managerName = managerName;
-    if (responsiblePerson !== undefined) updateData.responsiblePerson = responsiblePerson;
+    const changedFields: string[] = [];
+    if (name !== undefined) { updateData.name = name; changedFields.push('이름'); }
+    if (type !== undefined) { updateData.type = type; changedFields.push('유형'); }
+    if (address !== undefined) { updateData.address = address; changedFields.push('주소'); }
+    if (description !== undefined) { updateData.description = description; changedFields.push('설명'); }
+    if (location !== undefined) { updateData.location = location; changedFields.push('위치'); }
+    if (os !== undefined) { updateData.os = os; changedFields.push('OS'); }
+    if (tags !== undefined) { updateData.tags = tags; changedFields.push('태그'); }
+    if (status !== undefined) { updateData.status = status; changedFields.push('상태'); }
+    if (managerName !== undefined) { updateData.managerName = managerName; changedFields.push('관리자'); }
+    if (responsiblePerson !== undefined) { updateData.responsiblePerson = responsiblePerson; changedFields.push('책임자'); }
     const asset = await prisma.asset.update({ where: { id }, data: updateData });
+    await logActivity({
+      userId: session.user.id,
+      type: 'ASSET_UPDATE',
+      action: `자산 수정: ${existing?.name || name || '알 수 없음'} (변경: ${changedFields.join(', ') || '기타'})`,
+      target: id,
+    });
     return NextResponse.json({ asset });
   }
 
   if (action === 'updateReport') {
     const { id, title, type, content, status, version } = body;
     if (!id) return NextResponse.json({ message: '보고서 ID 필요' }, { status: 400 });
+    const existing = await prisma.report.findUnique({ where: { id }, select: { title: true } });
     const updateData: Record<string, unknown> = {};
-    if (title !== undefined) updateData.title = title;
-    if (type !== undefined) updateData.type = type;
-    if (content !== undefined) updateData.content = content;
-    if (status !== undefined) updateData.status = status;
-    if (version !== undefined) updateData.version = version;
+    const changedFields: string[] = [];
+    if (title !== undefined) { updateData.title = title; changedFields.push('제목'); }
+    if (type !== undefined) { updateData.type = type; changedFields.push('유형'); }
+    if (content !== undefined) { updateData.content = content; changedFields.push('내용'); }
+    if (status !== undefined) { updateData.status = status; changedFields.push('상태'); }
+    if (version !== undefined) { updateData.version = version; changedFields.push('버전'); }
     const report = await prisma.report.update({ where: { id }, data: updateData });
+    await logActivity({
+      userId: session.user.id,
+      type: 'REPORT_UPDATE',
+      action: `보고서 수정: ${existing?.title || report.title} (변경: ${changedFields.join(', ') || '기타'})`,
+      target: id,
+    });
     return NextResponse.json({ report });
   }
 
   if (action === 'updateScan') {
     const { scanId, score, status } = body;
     if (!scanId) return NextResponse.json({ message: '스캔 ID 필요' }, { status: 400 });
+    const existingScan = await prisma.scanUpload.findUnique({ where: { id: scanId }, select: { fileName: true, score: true, status: true } });
     const updateData: Record<string, unknown> = {};
-    if (score !== undefined) updateData.score = score;
-    if (status) updateData.status = status;
+    const changedFields: string[] = [];
+    if (score !== undefined) { updateData.score = score; changedFields.push(`점수: ${existingScan?.score}→${score}`); }
+    if (status) { updateData.status = status; changedFields.push(`상태: ${existingScan?.status}→${status}`); }
     const scan = await prisma.scanUpload.update({
       where: { id: scanId },
       data: updateData,
+    });
+    await logActivity({
+      userId: session.user.id,
+      type: 'SCAN_UPDATE',
+      action: `진단 수정: ${existingScan?.fileName || scanId} (변경: ${changedFields.join(', ') || '기타'})`,
+      target: scanId,
     });
     return NextResponse.json({ scan });
   }
@@ -1043,6 +1067,12 @@ export async function POST(req: Request) {
     const asset = await prisma.asset.create({
       data: { userId: session.user.id, name, type, address, description: description || null, location: location || null, os: os || null, tags: tags || null, managerName: managerName || null, responsiblePerson: responsiblePerson || null },
     });
+    await logActivity({
+      userId: session.user.id,
+      type: 'ASSET_CREATE',
+      action: `자산 생성: ${name} (${type}, ${address})`,
+      target: asset.id,
+    });
     return NextResponse.json({ asset });
   }
 
@@ -1051,6 +1081,13 @@ export async function POST(req: Request) {
     if (!title || !content) return NextResponse.json({ message: '제목과 내용 필요' }, { status: 400 });
     const report = await prisma.report.create({
       data: { userId: session.user.id, title, type: type || 'summary', content, assetId: assetId || null },
+    });
+    const assetName = assetId ? (await prisma.asset.findUnique({ where: { id: assetId }, select: { name: true } }))?.name : null;
+    await logActivity({
+      userId: session.user.id,
+      type: 'REPORT_CREATE',
+      action: `보고서 생성: ${title}${assetName ? ` (자산: ${assetName})` : ''}`,
+      target: report.id,
     });
     return NextResponse.json({ report });
   }
@@ -1091,6 +1128,7 @@ export async function DELETE(req: Request) {
   }
 
   if (scanId) {
+    const existingScan = await prisma.scanUpload.findUnique({ where: { id: scanId }, select: { fileName: true } });
     await prisma.$transaction(async (tx) => {
       await tx.serverCVEFinding.deleteMany({ where: { scanUploadId: scanId } });
       await tx.vulnerability.deleteMany({ where: { scanUploadId: scanId } });
@@ -1105,6 +1143,12 @@ export async function DELETE(req: Request) {
       });
       await tx.scanUpload.delete({ where: { id: scanId } });
     });
+    await logActivity({
+      userId: session.user.id,
+      type: 'SCAN_DELETE',
+      action: `진단 삭제: ${existingScan?.fileName || scanId}`,
+      target: scanId,
+    });
     return NextResponse.json({ success: true });
   }
 
@@ -1114,7 +1158,14 @@ export async function DELETE(req: Request) {
   }
 
   if (reportId) {
+    const existing = await prisma.report.findUnique({ where: { id: reportId }, select: { title: true, assetId: true } });
     await prisma.report.delete({ where: { id: reportId } });
+    await logActivity({
+      userId: session.user.id,
+      type: 'REPORT_DELETE',
+      action: `보고서 삭제: ${existing?.title || '알 수 없음'}`,
+      target: reportId,
+    });
     return NextResponse.json({ success: true });
   }
 
@@ -1124,6 +1175,7 @@ export async function DELETE(req: Request) {
   }
 
   if (assetId) {
+    const existingAsset = await prisma.asset.findUnique({ where: { id: assetId }, select: { name: true, type: true } });
     await prisma.$transaction(async (tx) => {
       const scanUploads = await tx.scanUpload.findMany({ where: { assetId }, select: { id: true } });
       const scanUploadIds = scanUploads.map(s => s.id);
@@ -1144,6 +1196,12 @@ export async function DELETE(req: Request) {
       }
       await tx.scanScript.deleteMany({ where: { assetId } });
       await tx.asset.delete({ where: { id: assetId } });
+    });
+    await logActivity({
+      userId: session.user.id,
+      type: 'ASSET_DELETE',
+      action: `자산 삭제: ${existingAsset?.name || '알 수 없음'} (${existingAsset?.type || ''})`,
+      target: assetId,
     });
     return NextResponse.json({ success: true });
   }

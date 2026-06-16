@@ -1,9 +1,11 @@
 import prisma from '@/lib/prisma';
 import { sendAbnormalActivityAlert, sendErrorAlert } from '@/lib/telegram';
 
-type LogType = 'LOGIN' | 'LOGOUT' | 'ASSET_CREATE' | 'ASSET_UPDATE' | 'ASSET_DELETE'
-  | 'SCAN_UPLOAD' | 'SCAN_ANALYZE' | 'REPORT_VIEW' | 'GAP_UPDATE'
-  | 'MANUAL_UPDATE' | 'INQUIRY_CREATE' | 'ADMIN_ACTION';
+export type LogType = 'LOGIN' | 'LOGOUT' | 'ASSET_CREATE' | 'ASSET_UPDATE' | 'ASSET_DELETE'
+  | 'SCAN_UPLOAD' | 'SCAN_ANALYZE' | 'SCAN_UPDATE' | 'SCAN_DELETE'
+  | 'REPORT_VIEW' | 'REPORT_CREATE' | 'REPORT_UPDATE' | 'REPORT_DELETE'
+  | 'GAP_UPDATE' | 'MANUAL_UPDATE' | 'INQUIRY_CREATE' | 'ADMIN_ACTION'
+  | 'NETWORK_DIAGRAM_CREATE' | 'NETWORK_DIAGRAM_DELETE';
 
 // Abnormal activity patterns that trigger Telegram alerts
 const ABNORMAL_PATTERNS: { types: LogType[]; threshold?: number }[] = [

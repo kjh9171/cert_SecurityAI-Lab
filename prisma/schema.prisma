@@ -533,8 +533,9 @@ model Report {
   version         String    @default("1.0")
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
-  approvedById    String?
-  approvedAt      DateTime?
+  approvedById     String?
+  approvedAt       DateTime?
+  approvalComment  String?  @db.Text
   lastModifiedById String?
 
   asset           Asset?    @relation(fields: [assetId], references: [id])
@@ -958,11 +959,18 @@ enum LogType {
   ASSET_DELETE
   SCAN_UPLOAD
   SCAN_ANALYZE
+  SCAN_UPDATE
+  SCAN_DELETE
   REPORT_VIEW
+  REPORT_CREATE
+  REPORT_UPDATE
+  REPORT_DELETE
   GAP_UPDATE
   MANUAL_UPDATE
   INQUIRY_CREATE
   ADMIN_ACTION
+  NETWORK_DIAGRAM_CREATE
+  NETWORK_DIAGRAM_DELETE
 }
 
 enum UserStatus {

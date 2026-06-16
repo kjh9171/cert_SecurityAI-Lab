@@ -17,9 +17,10 @@ type PlanLevel = 'FREE' | 'PRO' | 'ENTERPRISE';
 //  /manual   : PRO       (운영명세서 — PRO 이상)
 //  /consulting: ENTERPRISE (보안 컨설팅)
 const PAGE_MIN_PLAN: Record<string, string> = {
-  '/reports': 'FREE',
+  '/reports': 'PRO',
   '/gap': 'PRO',
   '/manual': 'PRO',
+  '/risk-assessment': 'PRO',
   '/consulting': 'ENTERPRISE',
 };
 

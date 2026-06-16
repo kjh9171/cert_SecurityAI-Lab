@@ -13,13 +13,27 @@ interface Notice { // 타입 인터페이스
 
 export default function NoticesSection() { // 공지사항 컴포넌트
   const [notices, setNotices] = useState<Notice[]>([]); // DB공지 상태
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [openIndex, setOpenIndex] = useState<number | null>(null); // 아코디언 상태
 
   useEffect(() => { // 데이터 패칭 효과
+    setLoading(true);
+    setError(null);
     fetch('/api/notices?limit=3') // API 호출
-      .then((r) => r.json()) // JSON 변환
-      .then((data) => setNotices(Array.isArray(data) ? data : data.notices ?? [])) // 상태 설정
-      .catch(() => {}); // 예외 처리
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((data) => {
+        setNotices(Array.isArray(data) ? data : data.notices ?? []);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error('[NoticesSection] Failed to fetch notices:', err);
+        setError(err.message);
+        setLoading(false);
+      });
   }, []); // 의존성 배열 끝
 
   const toggleNotice = (index: number) => { // 토글 함수
@@ -70,7 +84,7 @@ export default function NoticesSection() { // 공지사항 컴포넌트
     } // 아이템 끝
   ]; // 배열 끝
 
-  // API에서 불러온 공지가 있으면 그것을 쓰고, 없으면 하드코딩된 신규 공지를 쓰도록 합침
+  // API에서 불러온 공지가 있으면 DB 공지 사용, API 실패 시 하드코딩된 공지 fallback, DB에 없으면 빈 상태 표시
   const displayNotices = notices.length > 0 
     ? notices.map(n => ({
         id: n.id,
@@ -81,7 +95,9 @@ export default function NoticesSection() { // 공지사항 컴포넌트
         author: '운영자', // 기본 작성자
         content: n.content, // 본문
       }))
-    : defaultNotices; // 데이터 병합 끝
+    : error
+      ? defaultNotices // API 실패 시에만 하드코딩된 공지 표시
+      : []; // DB에 공지가 없으면 빈 배열
 
   return ( // JSX 반환
     <section id="notices" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-slate-900"> {/* 섹션 래퍼 */}
@@ -97,7 +113,27 @@ export default function NoticesSection() { // 공지사항 컴포넌트
       </div> {/* 헤더 끝 */}
 
       <div className="space-y-4"> {/* 목록 컨테이너 */}
-        {displayNotices.map((notice, index) => ( // 공지 매핑 시작
+        {loading ? ( // 로딩 중 스켈레톤 표시
+          Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="bg-slate-900/40 border border-slate-800/60 rounded-2xl overflow-hidden animate-pulse">
+              <div className="p-6">
+                <div className="flex items-center space-x-4">
+                  <div className="h-5 w-16 bg-slate-800 rounded" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 bg-slate-800 rounded w-3/4" />
+                    <div className="h-3 bg-slate-800/50 rounded w-1/2" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))
+        ) : displayNotices.length === 0 ? ( // DB에 공지가 없을 때
+          <div className="text-center py-12 bg-slate-900/20 border border-slate-800/40 rounded-2xl">
+            <Megaphone className="w-12 h-12 mx-auto text-slate-600 mb-3" />
+            <p className="text-slate-500 text-sm">등록된 공지사항이 없습니다.</p>
+          </div>
+        ) : ( // 공지 목록 표시
+          displayNotices.map((notice, index) => ( // 공지 매핑 시작
           <div key={notice.id} className="bg-slate-900/40 border border-slate-800/60 rounded-2xl overflow-hidden transition-all duration-300 hover:border-slate-700"> {/* 카드 래퍼 */}
             <button onClick={() => toggleNotice(index)} className="w-full p-6 text-left flex items-center justify-between gap-4 focus:outline-none"> {/* 버튼 */}
               <div className="flex items-center space-x-4"> {/* 아이템 그룹 */}
@@ -116,7 +152,7 @@ export default function NoticesSection() { // 공지사항 컴포넌트
               </div> // 내용 끝
             )} {/* 조건부 끝 */}
           </div> // 카드 끝
-        ))} {/* 렌더 끝 */}
+        )))} {/* 렌더 끝 */}
       </div> {/* 목록 컨테이너 끝 */}
     </section> // 섹션 래퍼 끝
   ); // JSX 끝

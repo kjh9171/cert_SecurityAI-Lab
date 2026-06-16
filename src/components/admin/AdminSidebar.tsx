@@ -136,6 +136,7 @@ const MENU_GROUPS: MenuGroup[] = [
         label: '진단 도구',
         items: [
           { label: '스크립트 관리', href: '/admin/scripts', icon: Icons.CodeBracket },
+          { label: '네트워크 구성도 관리', href: '/admin/network-topology', icon: Icons.Server },
           { label: '서버진단 관리', href: '/admin/scans', icon: Icons.MagnifyingGlass },
         ],
       },

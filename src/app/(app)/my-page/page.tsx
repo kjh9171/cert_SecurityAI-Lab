@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { Bell, Settings, User, LogOut, ChevronDown, ArrowUpRight, ArrowDownRight, Minus, Activity, TrendingUp, TrendingDown, Shield, Search, FileText, BarChart3, AlertTriangle, CheckCircle, XCircle, Clock, Menu, X, Home } from 'lucide-react';
+import { Bell, Settings, User, LogOut, ChevronDown, ArrowUpRight, ArrowDownRight, Minus, Activity, TrendingUp, TrendingDown, Shield, Search, FileText, BarChart3, AlertTriangle, CheckCircle, XCircle, Clock, Menu, X, Home, Crown, Lock } from 'lucide-react';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 interface Asset {
@@ -63,6 +63,7 @@ interface Report {
     name: string | null;
     email: string | null;
   } | null;
+  approvalComment?: string | null;
   lastModifiedBy?: {
     id: string;
     name: string | null;
@@ -476,6 +477,12 @@ function ReportRow({ item: report, index: _i }: { item: Report; index: number })
                 <UserBadge user={report.approvedBy} label="승인" />
               )}
             </div>
+
+            {report.approvalComment && (
+              <div className="mt-2 text-xs text-slate-500 bg-slate-800/30 rounded-lg p-2 border border-slate-700/50">
+                <span className="text-slate-400 font-medium">승인 코멘트:</span> {report.approvalComment}
+              </div>
+            )}
 
             {/* Asset + Type + Date */}
             <div className="flex items-center gap-3 text-[11px] text-slate-600">
@@ -930,102 +937,122 @@ export default function MyPage() {
 
         {/* Reports Tab */}
         {activeTab === 'reports' && (
-          <div className="space-y-4">
-            {/* Header + CTA */}
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-sm font-bold text-slate-300">보고서 ({filteredReports.length}/{reports.length})</h2>
-              <div className="flex items-center gap-3">
-                {/* Group toggle */}
-                <div className="flex items-center gap-1 bg-slate-800/50 rounded-lg p-0.5 border border-slate-700">
-                  <button
-                    onClick={() => setGroupBy('none')}
-                    className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
-                      groupBy === 'none'
-                        ? 'bg-cyan-500 text-white shadow-sm'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    리스트
-                  </button>
-                  <button
-                    onClick={() => setGroupBy('type')}
-                    className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
-                      groupBy === 'type'
-                        ? 'bg-cyan-500 text-white shadow-sm'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    유형별
-                  </button>
-                  <button
-                    onClick={() => setGroupBy('asset')}
-                    className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
-                      groupBy === 'asset'
-                        ? 'bg-cyan-500 text-white shadow-sm'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    자산별
-                  </button>
-                </div>
-                {/* Create report button */}
+          <>
+            {session?.user?.plan === 'FREE' ? (
+              <div className="text-center py-16 bg-slate-800/20 rounded-xl border border-slate-800">
+                <Lock className="w-16 h-16 mx-auto text-slate-600 mb-4" />
+                <h3 className="text-xl font-bold text-slate-300 mb-2">PRO 플랜 필요</h3>
+                <p className="text-slate-400 text-sm mb-6 max-w-md mx-auto">
+                  보고서 탭은 <strong className="text-cyan-400">PRO 플랜</strong> 이상에서 이용 가능합니다.<br />
+                  플랜을 업그레이드하고 통합 보고서를 확인하세요.
+                </p>
                 <Link
-                  href="/reports?new=true"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-xs font-semibold rounded-lg hover:opacity-90 transition-all shadow-lg shadow-cyan-500/20"
+                  href="/pricing"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-xl hover:opacity-90 transition-all shadow-lg shadow-cyan-500/20"
                 >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                  </svg>
-                  보고서 생성
+                  <Crown className="w-4 h-4" />
+                  플랜 업그레이드
                 </Link>
               </div>
-            </div>
-            {reportsLoading ? (
-              <div className="space-y-3">
-                {Array.from({ length: 3 }).map((_, index) => (
-                  <SkeletonAssetRow key={index} />
-                ))}
-              </div>
-            ) : reportsError ? (
-              <ErrorState message={reportsError} onRetry={loadReports} />
-            ) : filteredReports.length > 0 ? (
-              groupBy === 'asset' ? (
-                <GroupedReportView
-                  reports={filteredReports}
-                  assets={assets}
-                  onViewReport={(reportId) => {
-                    window.location.href = `/reports?id=${reportId}`;
-                  }}
-                />
-              ) : groupBy === 'type' ? (
-                <ReportsByTypeView reports={filteredReports} />
-              ) : (
-                <div className="space-y-3">
-                  {filteredReports.map((report, index) => (
-                    <ReportRow key={report.id} item={report} index={index} />
-                  ))}
-                </div>
-              )
-            ) : reports.length > 0 ? (
-              <EmptyState message="검색 조건에 맞는 보고서가 없습니다." type="reports" />
             ) : (
-              <div className="text-center py-12 bg-slate-800/20 rounded-xl border border-slate-800">
-                <svg className="w-12 h-12 mx-auto text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <p className="text-slate-400 text-sm mb-4">아직 생성된 보고서가 없습니다.<br />진단을 완료하고 첫 보고서를 만들어보세요.</p>
-                <Link
-                  href="/reports?new=true"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-sm font-semibold rounded-xl hover:opacity-90 transition-all"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                  </svg>
-                  첫 보고서 생성하기
-                </Link>
+              <div className="space-y-4">
+                {/* Header + CTA */}
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="text-sm font-bold text-slate-300">보고서 ({filteredReports.length}/{reports.length})</h2>
+                  <div className="flex items-center gap-3">
+                    {/* Group toggle */}
+                    <div className="flex items-center gap-1 bg-slate-800/50 rounded-lg p-0.5 border border-slate-700">
+                      <button
+                        onClick={() => setGroupBy('none')}
+                        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
+                          groupBy === 'none'
+                            ? 'bg-cyan-500 text-white shadow-sm'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        리스트
+                      </button>
+                      <button
+                        onClick={() => setGroupBy('type')}
+                        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
+                          groupBy === 'type'
+                            ? 'bg-cyan-500 text-white shadow-sm'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        유형별
+                      </button>
+                      <button
+                        onClick={() => setGroupBy('asset')}
+                        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
+                          groupBy === 'asset'
+                            ? 'bg-cyan-500 text-white shadow-sm'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        자산별
+                      </button>
+                    </div>
+                    {/* Create report button */}
+                    <Link
+                      href="/reports?new=true"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-xs font-semibold rounded-lg hover:opacity-90 transition-all shadow-lg shadow-cyan-500/20"
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                      </svg>
+                      보고서 생성
+                    </Link>
+                  </div>
+                </div>
+                {reportsLoading ? (
+                  <div className="space-y-3">
+                    {Array.from({ length: 3 }).map((_, index) => (
+                      <SkeletonAssetRow key={index} />
+                    ))}
+                  </div>
+                ) : reportsError ? (
+                  <ErrorState message={reportsError} onRetry={loadReports} />
+                ) : filteredReports.length > 0 ? (
+                  groupBy === 'asset' ? (
+                    <GroupedReportView
+                      reports={filteredReports}
+                      assets={assets}
+                      onViewReport={(reportId) => {
+                        window.location.href = `/reports?id=${reportId}`;
+                      }}
+                    />
+                  ) : groupBy === 'type' ? (
+                    <ReportsByTypeView reports={filteredReports} />
+                  ) : (
+                    <div className="space-y-3">
+                      {filteredReports.map((report, index) => (
+                        <ReportRow key={report.id} item={report} index={index} />
+                      ))}
+                    </div>
+                  )
+                ) : reports.length > 0 ? (
+                  <EmptyState message="검색 조건에 맞는 보고서가 없습니다." type="reports" />
+                ) : (
+                  <div className="text-center py-12 bg-slate-800/20 rounded-xl border border-slate-800">
+                    <svg className="w-12 h-12 mx-auto text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <p className="text-slate-400 text-sm mb-4">아직 생성된 보고서가 없습니다.<br />진단을 완료하고 첫 보고서를 만들어보세요.</p>
+                    <Link
+                      href="/reports?new=true"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-sm font-semibold rounded-xl hover:opacity-90 transition-all"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                      </svg>
+                      첫 보고서 생성하기
+                    </Link>
+                  </div>
+                )}
               </div>
             )}
-          </div>
+          </>
         )}
       </div>
     </div>

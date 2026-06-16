@@ -185,7 +185,7 @@ export async function PATCH(req: Request) {
   }
 
   const body = await req.json();
-  const { title, type, content, assetId, version } = body;
+  const { title, type, content, assetId, version, approvalComment } = body;
   const newStatus = body.status;
 
   const updateData: Record<string, unknown> = {};
@@ -201,6 +201,7 @@ export async function PATCH(req: Request) {
     updateData.status = 'published';
     updateData.approvedById = session.user.id;
     updateData.approvedAt = new Date();
+    if (approvalComment !== undefined) updateData.approvalComment = approvalComment;
   } else if (newStatus !== undefined && newStatus !== existing.status) {
     updateData.status = newStatus;
   }

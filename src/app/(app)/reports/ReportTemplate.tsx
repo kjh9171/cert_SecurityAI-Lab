@@ -38,6 +38,9 @@ interface ReportData {
   failedItems?: number;
   naItems?: number;
   complianceRate?: number;
+  approvedBy?: { name: string | null; email: string | null };
+  approvedAt?: string;
+  approvalComment?: string;
 }
 
 interface ReportTemplateProps {
@@ -280,6 +283,32 @@ export default function ReportTemplate({ data }: ReportTemplateProps) {
           </div>
         )}
       </section>
+
+      {/* ===== APPROVAL RECORD ===== */}
+      {data.approvedBy && (
+        <section className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8 print:shadow-none">
+          <div className="flex items-center gap-3 mb-4 border-b-2 border-gray-900 pb-3">
+            <span className="bg-gray-900 text-white font-bold w-9 h-9 flex items-center justify-center rounded-lg text-sm">ⅰ</span>
+            <h2 className="text-xl font-bold text-gray-900">승인 정보</h2>
+          </div>
+          <div className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-2 text-sm">
+            <span className="text-gray-500 font-semibold">승인자</span>
+            <span className="text-gray-800">{data.approvedBy.name || data.approvedBy.email || '알 수 없음'}</span>
+            {data.approvedAt && (
+              <>
+                <span className="text-gray-500 font-semibold">승인일시</span>
+                <span className="text-gray-800">{new Date(data.approvedAt).toLocaleString('ko-KR')}</span>
+              </>
+            )}
+            {data.approvalComment && (
+              <>
+                <span className="text-gray-500 font-semibold">승인 코멘트</span>
+                <span className="text-gray-800">{data.approvalComment}</span>
+              </>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* ===== APPENDIX ===== */}
       <section className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 md:p-8 print:shadow-none print:break-before-page">

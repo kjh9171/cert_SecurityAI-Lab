@@ -21,7 +21,12 @@ export async function GET(req: Request) {
     const where: Record<string, unknown> = {};
 
     if (type) {
-      where.type = type;
+      const types = type.split(',').map(t => t.trim()).filter(Boolean);
+      if (types.length === 1) {
+        where.type = types[0];
+      } else if (types.length > 1) {
+        where.type = { in: types };
+      }
     }
 
     if (userId) {

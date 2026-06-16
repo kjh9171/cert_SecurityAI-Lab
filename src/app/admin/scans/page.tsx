@@ -30,6 +30,17 @@ interface ReportRecord {
   asset: { name: string; type: string } | null;
 }
 
+interface ActivityLogEntry {
+  id: string;
+  userId: string;
+  type: string;
+  action: string;
+  target: string | null;
+  ip: string | null;
+  createdAt: string;
+  user: { name: string | null; email: string | null } | null;
+}
+
 // ============================================================
 // Constants
 // ============================================================
@@ -73,7 +84,44 @@ export default function AdminScansPage() {
   const [editScanScore, setEditScanScore] = useState<number>(0);
   const [editScanStatus, setEditScanStatus] = useState('');
 
-  useEffect(() => { loadData(); }, [activeTab]);
+  const [reportLogs, setReportLogs] = useState<ActivityLogEntry[]>([]);
+  const [assetLogs, setAssetLogs] = useState<ActivityLogEntry[]>([]);
+  const [scanLogs, setScanLogs] = useState<ActivityLogEntry[]>([]);
+  const [logsLoading, setLogsLoading] = useState(false);
+
+  const fetchActivityLogs = async (domain: 'reports' | 'assets' | 'scans') => {
+    setLogsLoading(true);
+    try {
+      const typeMap: Record<string, string> = {
+        reports: 'REPORT_CREATE,REPORT_UPDATE,REPORT_DELETE',
+        assets: 'ASSET_CREATE,ASSET_UPDATE,ASSET_DELETE',
+        scans: 'SCAN_UPLOAD,SCAN_ANALYZE,SCAN_UPDATE,SCAN_DELETE',
+      };
+      const res = await fetch(`/api/admin/logs?type=${typeMap[domain]}&pageSize=20&sortDir=desc`);
+      if (res.ok) {
+        const data = await res.json();
+        if (domain === 'reports') setReportLogs(data.logs || []);
+        else if (domain === 'assets') setAssetLogs(data.logs || []);
+        else setScanLogs(data.logs || []);
+      }
+    } catch (err) {
+      console.error('[Activity Log Fetch Error]', err);
+    }
+    setLogsLoading(false);
+  };
+
+  const loadDataWithLogs = async () => {
+    await loadData();
+    if (activeTab === 'reports') await fetchActivityLogs('reports');
+    else if (activeTab === 'assets') await fetchActivityLogs('assets');
+    else if (activeTab === 'scans') await fetchActivityLogs('scans');
+  };
+
+  const refreshCurrentTab = () => {
+    loadDataWithLogs();
+  };
+
+  useEffect(() => { loadDataWithLogs(); }, [activeTab]);
 
   const loadData = async () => {
     setLoading(true);
@@ -147,7 +195,7 @@ export default function AdminScansPage() {
       if (res.ok) {
         setShowAssetForm(false);
         setAssetForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '' });
-        loadData();
+        refreshCurrentTab();
       }
     } catch (error) { console.error("[SilentError]", error); }
   };
@@ -156,7 +204,7 @@ export default function AdminScansPage() {
     if (!editingAsset || !editAssetForm.name) return;
     try {
       const res = await fetch('/api/admin', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'updateAsset', id: editingAsset, ...editAssetForm }) });
-      if (res.ok) { setEditingAsset(null); loadData(); }
+      if (res.ok) { setEditingAsset(null); refreshCurrentTab(); }
     } catch (error) { console.error("[SilentError]", error); }
   };
 
@@ -164,7 +212,7 @@ export default function AdminScansPage() {
     if (!confirm('정말 이 자산을 삭제하시겠습니까?')) return;
     try {
       const res = await fetch(`/api/admin?assetId=${assetId}`, { method: 'DELETE' });
-      if (res.ok) loadData();
+      if (res.ok) refreshCurrentTab();
     } catch (error) { console.error("[SilentError]", error); }
   };
 
@@ -173,7 +221,7 @@ export default function AdminScansPage() {
     try {
       const res = await fetch('/api/admin', { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'updateScan', scanId, score: editScanScore, status: editScanStatus }) });
-      if (res.ok) { setEditingScan(null); loadData(); }
+      if (res.ok) { setEditingScan(null); refreshCurrentTab(); }
     } catch (error) { console.error("[SilentError]", error); }
   };
 
@@ -182,7 +230,7 @@ export default function AdminScansPage() {
     try {
       const res = await fetch(`/api/admin?scanId=${scanId}`, { method: 'DELETE' });
       if (res.ok) {
-        loadData();
+        refreshCurrentTab();
       } else {
         const data = await res.json().catch(() => ({}));
         console.error('[Scan Delete Error]', res.status, data.message || '');
@@ -200,7 +248,7 @@ export default function AdminScansPage() {
     try {
       const res = await fetch('/api/admin/bulk-delete-scans', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ids: selectedScans }) });
-      if (res.ok) { setSelectedScans([]); loadData(); }
+      if (res.ok) { setSelectedScans([]); refreshCurrentTab(); }
     } catch (error) { console.error("[SilentError]", error); }
   };
 
@@ -228,7 +276,7 @@ export default function AdminScansPage() {
             placeholder="검색..."
             className="h-9 bg-slate-800 border border-slate-600 rounded-lg px-3 text-xs text-white placeholder:text-slate-500 focus:border-cyan-500 outline-none w-48"
           />
-          <Button variant="outline" className="text-xs" onClick={loadData}>
+          <Button variant="outline" className="text-xs" onClick={refreshCurrentTab}>
             <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
@@ -376,6 +424,42 @@ export default function AdminScansPage() {
               </table>
               {filteredAssets.length === 0 && <div className="text-center py-8 text-slate-500">등록된 자산이 없습니다.</div>}
             </div>
+          </Card>
+
+          {/* Activity Log - Asset Management */}
+          <Card>
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-bold text-slate-300">자산 변경 이력</h3>
+              <span className="text-[10px] text-slate-500">{logsLoading ? '로딩 중...' : `최근 ${assetLogs.length}건`}</span>
+            </div>
+            {assetLogs.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-xs text-left">
+                  <thead className="text-[10px] text-slate-400 uppercase bg-slate-800/50 border-b border-slate-700">
+                    <tr>
+                      <th className="px-3 py-2">일시</th>
+                      <th className="px-3 py-2">사용자</th>
+                      <th className="px-3 py-2">활동내역</th>
+                      <th className="px-3 py-2">상세</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {assetLogs.map((log) => (
+                      <tr key={log.id} className="border-b border-slate-700/50 hover:bg-slate-800/30">
+                        <td className="px-3 py-2 text-slate-500 whitespace-nowrap">
+                          {new Date(log.createdAt).toLocaleString('ko-KR')}
+                        </td>
+                        <td className="px-3 py-2 text-slate-300">{log.user?.name || log.user?.email || '-'}</td>
+                        <td className="px-3 py-2 text-slate-400">{log.action}</td>
+                        <td className="px-3 py-2 text-slate-600 text-[10px] font-mono">{log.target ? log.target.substring(0, 12) : '-'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500 text-center py-4">자산 변경 이력이 없습니다.</p>
+            )}
           </Card>
         </>
       ) : activeTab === 'scans' ? (
@@ -526,6 +610,42 @@ export default function AdminScansPage() {
               {filteredScans.length === 0 && <div className="text-center py-8 text-slate-500">진단 이력이 없습니다.</div>}
             </div>
           </Card>
+
+          {/* Activity Log - Scan History */}
+          <Card>
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-bold text-slate-300">진단 변경 이력</h3>
+              <span className="text-[10px] text-slate-500">{logsLoading ? '로딩 중...' : `최근 ${scanLogs.length}건`}</span>
+            </div>
+            {scanLogs.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-xs text-left">
+                  <thead className="text-[10px] text-slate-400 uppercase bg-slate-800/50 border-b border-slate-700">
+                    <tr>
+                      <th className="px-3 py-2">일시</th>
+                      <th className="px-3 py-2">사용자</th>
+                      <th className="px-3 py-2">활동내역</th>
+                      <th className="px-3 py-2">상세</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {scanLogs.map((log) => (
+                      <tr key={log.id} className="border-b border-slate-700/50 hover:bg-slate-800/30">
+                        <td className="px-3 py-2 text-slate-500 whitespace-nowrap">
+                          {new Date(log.createdAt).toLocaleString('ko-KR')}
+                        </td>
+                        <td className="px-3 py-2 text-slate-300">{log.user?.name || log.user?.email || '-'}</td>
+                        <td className="px-3 py-2 text-slate-400">{log.action}</td>
+                        <td className="px-3 py-2 text-slate-600 text-[10px] font-mono">{log.target ? log.target.substring(0, 12) : '-'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500 text-center py-4">진단 변경 이력이 없습니다.</p>
+            )}
+          </Card>
         </>
       ) : (
         <>
@@ -563,7 +683,7 @@ export default function AdminScansPage() {
                               if (!confirm('정말 이 보고서를 삭제하시겠습니까?')) return;
                               try {
                                 const res = await fetch(`/api/admin?reportId=${report.id}`, { method: 'DELETE' });
-                                if (res.ok) loadData();
+                                if (res.ok) refreshCurrentTab();
                               } catch (error) { console.error("[SilentError]", error); }
                             }}
                           >삭제</Button>
@@ -575,6 +695,42 @@ export default function AdminScansPage() {
               </table>
               {reports.length === 0 && <div className="text-center py-8 text-slate-500">등록된 보고서가 없습니다.</div>}
             </div>
+          </Card>
+
+          {/* Activity Log - Report History */}
+          <Card>
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-sm font-bold text-slate-300">보고서 변경 이력</h3>
+              <span className="text-[10px] text-slate-500">{logsLoading ? '로딩 중...' : `최근 ${reportLogs.length}건`}</span>
+            </div>
+            {reportLogs.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-xs text-left">
+                  <thead className="text-[10px] text-slate-400 uppercase bg-slate-800/50 border-b border-slate-700">
+                    <tr>
+                      <th className="px-3 py-2">일시</th>
+                      <th className="px-3 py-2">사용자</th>
+                      <th className="px-3 py-2">활동내역</th>
+                      <th className="px-3 py-2">상세</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {reportLogs.map((log) => (
+                      <tr key={log.id} className="border-b border-slate-700/50 hover:bg-slate-800/30">
+                        <td className="px-3 py-2 text-slate-500 whitespace-nowrap">
+                          {new Date(log.createdAt).toLocaleString('ko-KR')}
+                        </td>
+                        <td className="px-3 py-2 text-slate-300">{log.user?.name || log.user?.email || '-'}</td>
+                        <td className="px-3 py-2 text-slate-400">{log.action}</td>
+                        <td className="px-3 py-2 text-slate-600 text-[10px] font-mono">{log.target ? log.target.substring(0, 12) : '-'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500 text-center py-4">보고서 변경 이력이 없습니다.</p>
+            )}
           </Card>
         </>
       )}
