@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { Search, Plus, ExternalLink, X } from 'lucide-react';
+import { Star, Trash2 } from 'lucide-react';
 
 interface TrainingVideo {
   id: string;
@@ -18,12 +18,17 @@ interface TrainingVideo {
 }
 
 export default function TrainingVideosAdminPage() {
+  const [activeTab, setActiveTab] = useState<'videos' | 'reviews'>('videos');
   const [videos, setVideos] = useState<TrainingVideo[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingVideo, setEditingVideo] = useState<TrainingVideo | null>(null);
+
+  const [reviews, setReviews] = useState<any[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [reviewsPagination, setReviewsPagination] = useState<any>(null);
 
   const [newTitle, setNewTitle] = useState('');
   const [newYoutubeUrl, setNewYoutubeUrl] = useState('');
@@ -108,6 +113,34 @@ export default function TrainingVideosAdminPage() {
     }
   };
 
+  const fetchReviews = async () => {
+    setReviewsLoading(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/admin/training-reviews');
+      if (res.ok) {
+        const data = await res.json();
+        setReviews(data.reviews || []);
+        setReviewsPagination(data.pagination || null);
+      }
+    } catch (err) {
+      console.error('Load reviews failed:', err);
+    }
+    setReviewsLoading(false);
+  };
+
+  const deleteReview = async (id: string) => {
+    if (!confirm('이 후기를 삭제하시겠습니까?')) return;
+    try {
+      const res = await fetch(`/api/admin/training-reviews?id=${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        fetchReviews();
+      }
+    } catch (err) {
+      console.error('Delete review failed:', err);
+    }
+  };
+
   const startEditing = (video: TrainingVideo) => {
     setEditingVideo({ ...video });
   };
@@ -122,8 +155,9 @@ export default function TrainingVideosAdminPage() {
   );
 
   useEffect(() => {
-    fetchVideos();
-  }, []);
+    if (activeTab === 'videos') fetchVideos();
+    else fetchReviews();
+  }, [activeTab]);
 
   if (loading) {
     return (
@@ -155,290 +189,291 @@ export default function TrainingVideosAdminPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-cyan-400">교육 비디오 관리</h1>
-        <Button
-          onClick={() => setShowAddForm(!showAddForm)}
-          className="bg-cyan-500 hover:bg-cyan-600 text-white"
-        >
-          {showAddForm ? '취소' : '+ 직접 추가'}
-        </Button>
+        <h1 className="text-2xl font-bold text-cyan-400">교육 콘텐츠 관리</h1>
       </div>
 
-      {/* Search */}
-      <div className="relative">
-        <input
-          type="text"
-          placeholder="제목 또는 설명으로 검색..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
-        />
-        <svg
-          className="absolute right-3 top-2.5 w-5 h-5 text-slate-400"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
+      <div className="flex gap-2 border-b border-slate-700 pb-2">
+        <button
+          onClick={() => { setActiveTab('videos'); setError(null); }}
+          className={`px-4 py-2 rounded-lg text-sm font-bold transition ${
+            activeTab === 'videos'
+              ? 'bg-cyan-500 text-white'
+              : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+          }`}
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-          />
-        </svg>
+          교육 영상
+        </button>
+        <button
+          onClick={() => { setActiveTab('reviews'); setError(null); }}
+          className={`px-4 py-2 rounded-lg text-sm font-bold transition ${
+            activeTab === 'reviews'
+              ? 'bg-cyan-500 text-white'
+              : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+          }`}
+        >
+          교육 후기
+        </button>
       </div>
 
-      {/* Add Form */}
-      {showAddForm && (
-        <Card className="p-6">
-          <h3 className="text-lg font-bold text-cyan-400 mb-4">새 비디오 추가</h3>
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="newTitle" className="text-slate-300 text-sm">제목</label>
-              <input
-                id="newTitle"
-                type="text"
-                value={newTitle}
-                onChange={(e) => setNewTitle(e.target.value)}
-                placeholder="비디오 제목"
-                className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
-              />
-            </div>
-            <div>
-              <label htmlFor="newYoutubeUrl" className="text-slate-300 text-sm">YouTube URL</label>
-              <input
-                id="newYoutubeUrl"
-                type="text"
-                value={newYoutubeUrl}
-                onChange={(e) => setNewYoutubeUrl(e.target.value)}
-                placeholder="https://youtube.com/watch?v=..."
-                className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
-              />
-            </div>
-            <div>
-              <label htmlFor="newDescription" className="text-slate-300 text-sm">설명</label>
-              <textarea
-                id="newDescription"
-                value={newDescription}
-                onChange={(e) => setNewDescription(e.target.value)}
-                placeholder="비디오 설명"
-                rows={4}
-                className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
-              />
-            </div>
-            <div className="flex items-center space-x-2">
-              <input
-                id="newIsFeatured"
-                type="checkbox"
-                checked={newIsFeatured}
-                onChange={(e) => setNewIsFeatured(e.target.checked)}
-                className="w-4 h-4 bg-slate-900 border-slate-700 rounded focus:ring-cyan-500 focus:ring-2"
-              />
-              <label htmlFor="newIsFeatured" className="text-slate-300 text-sm">피드 강조</label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <input
-                id="newIsPublished"
-                type="checkbox"
-                checked={newIsPublished}
-                onChange={(e) => setNewIsPublished(e.target.checked)}
-                className="w-4 h-4 bg-slate-900 border-slate-700 rounded focus:ring-cyan-500 focus:ring-2"
-              />
-              <label htmlFor="newIsPublished" className="text-slate-300 text-sm">공개</label>
-            </div>
-            <div>
-              <label htmlFor="newOrder" className="text-slate-300 text-sm">순서</label>
-              <input
-                id="newOrder"
-                type="number"
-                value={newOrder}
-                onChange={(e) => setNewOrder(parseInt(e.target.value) || 0)}
-                className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-white focus:outline-none focus:border-cyan-500"
-              />
-            </div>
-            <div className="flex gap-2">
-              <button
-                onClick={createVideo}
-                className="px-4 py-2 bg-cyan-500 text-white text-sm font-bold rounded hover:bg-cyan-600 transition disabled:opacity-50"
-                disabled={!newTitle || !newYoutubeUrl}
-              >
-                추가
-              </button>
-              <button
-                onClick={() => setShowAddForm(false)}
-                className="px-4 py-2 bg-slate-700 text-slate-300 text-sm font-bold rounded hover:bg-slate-600 transition"
-              >
-                취소
-              </button>
-            </div>
+      {/* Videos Tab */}
+      {activeTab === 'videos' && (
+        <>
+          <div className="flex items-center justify-end">
+            <Button
+              onClick={() => setShowAddForm(!showAddForm)}
+              className="bg-cyan-500 hover:bg-cyan-600 text-white"
+            >
+              {showAddForm ? '취소' : '+ 직접 추가'}
+            </Button>
           </div>
-        </Card>
+
+          {/* Add Form */}
+          {showAddForm && (
+            <Card className="p-6">
+              <h3 className="text-lg font-bold text-cyan-400 mb-4">새 비디오 추가</h3>
+              <div className="space-y-4">
+                <div>
+                  <label htmlFor="newTitle" className="text-slate-300 text-sm">제목</label>
+                  <input
+                    id="newTitle"
+                    type="text"
+                    value={newTitle}
+                    onChange={(e) => setNewTitle(e.target.value)}
+                    placeholder="비디오 제목"
+                    className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="newYoutubeUrl" className="text-slate-300 text-sm">YouTube URL</label>
+                  <input
+                    id="newYoutubeUrl"
+                    type="text"
+                    value={newYoutubeUrl}
+                    onChange={(e) => setNewYoutubeUrl(e.target.value)}
+                    placeholder="https://youtube.com/watch?v=..."
+                    className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="newDescription" className="text-slate-300 text-sm">설명</label>
+                  <textarea
+                    id="newDescription"
+                    value={newDescription}
+                    onChange={(e) => setNewDescription(e.target.value)}
+                    placeholder="비디오 설명"
+                    rows={4}
+                    className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                  />
+                </div>
+                <div className="flex items-center space-x-2">
+                  <input
+                    id="newIsFeatured"
+                    type="checkbox"
+                    checked={newIsFeatured}
+                    onChange={(e) => setNewIsFeatured(e.target.checked)}
+                    className="w-4 h-4 bg-slate-900 border-slate-700 rounded focus:ring-cyan-500 focus:ring-2"
+                  />
+                  <label htmlFor="newIsFeatured" className="text-slate-300 text-sm">피드 강조</label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <input
+                    id="newIsPublished"
+                    type="checkbox"
+                    checked={newIsPublished}
+                    onChange={(e) => setNewIsPublished(e.target.checked)}
+                    className="w-4 h-4 bg-slate-900 border-slate-700 rounded focus:ring-cyan-500 focus:ring-2"
+                  />
+                  <label htmlFor="newIsPublished" className="text-slate-300 text-sm">공개</label>
+                </div>
+                <div>
+                  <label htmlFor="newOrder" className="text-slate-300 text-sm">순서</label>
+                  <input
+                    id="newOrder"
+                    type="number"
+                    value={newOrder}
+                    onChange={(e) => setNewOrder(parseInt(e.target.value) || 0)}
+                    className="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-white focus:outline-none focus:border-cyan-500"
+                  />
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    onClick={createVideo}
+                    className="px-4 py-2 bg-cyan-500 text-white text-sm font-bold rounded hover:bg-cyan-600 transition disabled:opacity-50"
+                    disabled={!newTitle || !newYoutubeUrl}
+                  >
+                    추가
+                  </button>
+                  <button
+                    onClick={() => setShowAddForm(false)}
+                    className="px-4 py-2 bg-slate-700 text-slate-300 text-sm font-bold rounded hover:bg-slate-600 transition"
+                  >
+                    취소
+                  </button>
+                </div>
+              </div>
+            </Card>
+          )}
+
+          {/* Videos List */}
+          <Card>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-cyan-400">교육 비디오 목록</h3>
+              <Badge variant="neutral" className="text-xs">
+                총 {filteredVideos.length}개
+              </Badge>
+            </div>
+
+            {loading ? (
+              <div className="flex items-center justify-center h-32"><div className="w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" /></div>
+            ) : filteredVideos.length === 0 ? (
+              <p className="text-slate-500 text-center py-8">
+                {searchTerm ? '검색 결과가 없습니다.' : '등록된 교육 비디오가 없습니다.'}
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="text-slate-400 border-b border-slate-700">
+                      <th className="text-left py-2 px-2">제목</th>
+                      <th className="text-left py-2 px-2">YouTube URL</th>
+                      <th className="text-left py-2 px-2">설명</th>
+                      <th className="text-center py-2 px-2">피드 강조</th>
+                      <th className="text-center py-2 px-2">순서</th>
+                      <th className="text-center py-2 px-2">상태</th>
+                      <th className="text-left py-2 px-2">생성일</th>
+                      <th className="text-center py-2 px-2">관리</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredVideos.map((video) => (
+                      <tr key={video.id} className="border-b border-slate-800 hover:bg-slate-800/50">
+                        {editingVideo?.id === video.id ? (
+                          <>
+                            <td className="py-2 px-2">
+                              <input type="text" value={editingVideo.title} onChange={(e) => setEditingVideo({ ...editingVideo, title: e.target.value })}
+                                className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-sm focus:outline-none focus:border-cyan-500" />
+                            </td>
+                            <td className="py-2 px-2">
+                              <input type="text" value={editingVideo.youtubeUrl} onChange={(e) => setEditingVideo({ ...editingVideo, youtubeUrl: e.target.value })}
+                                className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-sm focus:outline-none focus:border-cyan-500" />
+                            </td>
+                            <td className="py-2 px-2">
+                              <textarea value={editingVideo.description} onChange={(e) => setEditingVideo({ ...editingVideo, description: e.target.value })}
+                                rows={2} className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-sm focus:outline-none focus:border-cyan-500" />
+                            </td>
+                            <td className="py-2 px-2 text-center">
+                              <input type="checkbox" checked={editingVideo.isFeatured} onChange={(e) => setEditingVideo({ ...editingVideo, isFeatured: e.target.checked })}
+                                className="w-4 h-4 bg-slate-900 border-slate-700 rounded focus:ring-cyan-500" />
+                            </td>
+                            <td className="py-2 px-2">
+                              <input type="number" value={editingVideo.order} onChange={(e) => setEditingVideo({ ...editingVideo, order: parseInt(e.target.value) || 0 })}
+                                className="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-sm focus:outline-none focus:border-cyan-500" />
+                            </td>
+                            <td className="py-2 px-2 text-center">
+                              <input type="checkbox" checked={editingVideo.isPublished} onChange={(e) => setEditingVideo({ ...editingVideo, isPublished: e.target.checked })}
+                                className="w-4 h-4 bg-slate-900 border-slate-700 rounded focus:ring-cyan-500" />
+                            </td>
+                            <td className="py-2 px-2 text-slate-400">{new Date(video.createdAt).toLocaleDateString('ko-KR')}</td>
+                            <td className="py-2 px-2 text-center">
+                              <div className="flex items-center justify-center gap-1">
+                                <button onClick={() => updateVideo(editingVideo)} className="px-2 py-1 bg-green-500 text-white text-xs font-bold rounded hover:bg-green-600 transition">저장</button>
+                                <button onClick={cancelEditing} className="px-2 py-1 bg-slate-600 text-slate-300 text-xs font-bold rounded hover:bg-slate-500 transition">취소</button>
+                              </div>
+                            </td>
+                          </>
+                        ) : (
+                          <>
+                            <td className="py-2 px-2 text-white font-medium">{video.title}</td>
+                            <td className="py-2 px-2 text-slate-300 max-w-xs truncate">
+                              <a href={video.youtubeUrl} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">{video.youtubeUrl}</a>
+                            </td>
+                            <td className="py-2 px-2 text-slate-400 max-w-xs truncate">{video.description}</td>
+                            <td className="py-2 px-2 text-center">
+                              {video.isFeatured ? <Badge variant="high" className="text-[10px]">피드 강조</Badge> : <span className="text-slate-500 text-xs">-</span>}
+                            </td>
+                            <td className="py-2 px-2 text-center text-slate-400">{video.order}</td>
+                            <td className="py-2 px-2 text-center">
+                              {video.isPublished ? <Badge variant="low" className="text-[10px]">공개</Badge> : <Badge variant="neutral" className="text-[10px]">비공개</Badge>}
+                            </td>
+                            <td className="py-2 px-2 text-slate-400 whitespace-nowrap">{new Date(video.createdAt).toLocaleDateString('ko-KR')}</td>
+                            <td className="py-2 px-2 text-center">
+                              <div className="flex items-center justify-center gap-1">
+                                <button onClick={() => startEditing(video)} className="px-2 py-1 bg-cyan-500 text-white text-xs font-bold rounded hover:bg-cyan-600 transition">수정</button>
+                                <button onClick={() => deleteVideo(video.id)} className="px-2 py-1 bg-red-500 text-white text-xs font-bold rounded hover:bg-red-600 transition">삭제</button>
+                              </div>
+                            </td>
+                          </>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+        </>
       )}
 
-      {/* Videos List */}
-      <Card>
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-bold text-cyan-400">교육 비디오 목록</h3>
-          <Badge variant="neutral" className="text-xs">
-            총 {filteredVideos.length}개
-          </Badge>
-        </div>
-
-        {filteredVideos.length === 0 ? (
-          <p className="text-slate-500 text-center py-8">
-            {searchTerm ? '검색 결과가 없습니다.' : '등록된 교육 비디오가 없습니다.'}
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="text-slate-400 border-b border-slate-700">
-                  <th className="text-left py-2 px-2">제목</th>
-                  <th className="text-left py-2 px-2">YouTube URL</th>
-                  <th className="text-left py-2 px-2">설명</th>
-                  <th className="text-center py-2 px-2">피드 강조</th>
-                  <th className="text-center py-2 px-2">순서</th>
-                  <th className="text-center py-2 px-2">상태</th>
-                  <th className="text-left py-2 px-2">생성일</th>
-                  <th className="text-center py-2 px-2">관리</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredVideos.map((video) => (
-                  <tr key={video.id} className="border-b border-slate-800 hover:bg-slate-800/50">
-                    {editingVideo?.id === video.id ? (
-                      // Edit form
-                      <>
-                        <td className="py-2 px-2">
-                          <input
-                            type="text"
-                            value={editingVideo.title}
-                            onChange={(e) => setEditingVideo({ ...editingVideo, title: e.target.value })}
-                            className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-sm focus:outline-none focus:border-cyan-500"
-                          />
-                        </td>
-                        <td className="py-2 px-2">
-                          <input
-                            type="text"
-                            value={editingVideo.youtubeUrl}
-                            onChange={(e) => setEditingVideo({ ...editingVideo, youtubeUrl: e.target.value })}
-                            className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-sm focus:outline-none focus:border-cyan-500"
-                          />
-                        </td>
-                        <td className="py-2 px-2">
-                          <textarea
-                            value={editingVideo.description}
-                            onChange={(e) => setEditingVideo({ ...editingVideo, description: e.target.value })}
-                            rows={2}
-                            className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-sm focus:outline-none focus:border-cyan-500"
-                          />
-                        </td>
-                        <td className="py-2 px-2 text-center">
-                          <input
-                            type="checkbox"
-                            checked={editingVideo.isFeatured}
-                            onChange={(e) => setEditingVideo({ ...editingVideo, isFeatured: e.target.checked })}
-                            className="w-4 h-4 bg-slate-900 border-slate-700 rounded focus:ring-cyan-500"
-                          />
-                        </td>
-                        <td className="py-2 px-2">
-                          <input
-                            type="number"
-                            value={editingVideo.order}
-                            onChange={(e) => setEditingVideo({ ...editingVideo, order: parseInt(e.target.value) || 0 })}
-                            className="w-16 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-sm focus:outline-none focus:border-cyan-500"
-                          />
-                        </td>
-                        <td className="py-2 px-2 text-center">
-                          <input
-                            type="checkbox"
-                            checked={editingVideo.isPublished}
-                            onChange={(e) => setEditingVideo({ ...editingVideo, isPublished: e.target.checked })}
-                            className="w-4 h-4 bg-slate-900 border-slate-700 rounded focus:ring-cyan-500"
-                          />
-                        </td>
-                        <td className="py-2 px-2 text-slate-400">
-                          {new Date(video.createdAt).toLocaleDateString('ko-KR')}
-                        </td>
-                        <td className="py-2 px-2 text-center">
-                          <div className="flex items-center justify-center gap-1">
-                            <button
-                              onClick={() => updateVideo(editingVideo)}
-                              className="px-2 py-1 bg-green-500 text-white text-xs font-bold rounded hover:bg-green-600 transition"
-                            >
-                              저장
-                            </button>
-                            <button
-                              onClick={cancelEditing}
-                              className="px-2 py-1 bg-slate-600 text-slate-300 text-xs font-bold rounded hover:bg-slate-500 transition"
-                            >
-                              취소
-                            </button>
-                          </div>
-                        </td>
-                      </>
-                    ) : (
-                      // Display mode
-                      <>
-                        <td className="py-2 px-2 text-white font-medium">{video.title}</td>
-                        <td className="py-2 px-2 text-slate-300 max-w-xs truncate">
-                          <a
-                            href={video.youtubeUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-cyan-400 hover:underline"
-                          >
-                            {video.youtubeUrl}
-                          </a>
-                        </td>
-                        <td className="py-2 px-2 text-slate-400 max-w-xs truncate">
-                          {video.description}
-                        </td>
-                        <td className="py-2 px-2 text-center">
-                          {video.isFeatured ? (
-                            <Badge variant="high" className="text-[10px]">피드 강조</Badge>
-                          ) : (
-                            <span className="text-slate-500 text-xs">-</span>
-                          )}
-                        </td>
-                        <td className="py-2 px-2 text-center text-slate-400">{video.order}</td>
-                        <td className="py-2 px-2 text-center">
-                          {video.isPublished ? (
-                            <Badge variant="low" className="text-[10px]">공개</Badge>
-                          ) : (
-                            <Badge variant="neutral" className="text-[10px]">비공개</Badge>
-                          )}
-                        </td>
-                        <td className="py-2 px-2 text-slate-400 whitespace-nowrap">
-                          {new Date(video.createdAt).toLocaleDateString('ko-KR')}
-                        </td>
-                        <td className="py-2 px-2 text-center">
-                          <div className="flex items-center justify-center gap-1">
-                            <button
-                              onClick={() => startEditing(video)}
-                              className="px-2 py-1 bg-cyan-500 text-white text-xs font-bold rounded hover:bg-cyan-600 transition"
-                            >
-                              수정
-                            </button>
-                            <button
-                              onClick={() => deleteVideo(video.id)}
-                              className="px-2 py-1 bg-red-500 text-white text-xs font-bold rounded hover:bg-red-600 transition"
-                            >
-                              삭제
-                            </button>
-                          </div>
-                        </td>
-                      </>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {activeTab === 'reviews' && (
+        <Card>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-bold text-cyan-400">교육 후기 관리</h3>
+            <Badge variant="neutral" className="text-xs">
+              총 {reviews.length}개
+            </Badge>
           </div>
-        )}
-      </Card>
 
-
+          {reviewsLoading ? (
+            <div className="flex items-center justify-center h-32"><div className="w-8 h-8 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin" /></div>
+          ) : reviews.length === 0 ? (
+            <p className="text-slate-500 text-center py-8">등록된 후기가 없습니다.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="text-slate-400 border-b border-slate-700">
+                    <th className="text-left py-2 px-2">작성자</th>
+                    <th className="text-center py-2 px-2">평점</th>
+                    <th className="text-left py-2 px-2">내용</th>
+                    <th className="text-left py-2 px-2">작성일</th>
+                    <th className="text-center py-2 px-2">관리</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reviews.map((review) => (
+                    <tr key={review.id} className="border-b border-slate-800 hover:bg-slate-800/50">
+                      <td className="py-2 px-2 text-white font-medium">{review.authorName}</td>
+                      <td className="py-2 px-2 text-center">
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          review.rating >= 4 ? 'bg-yellow-500/10 text-yellow-400' :
+                          review.rating >= 3 ? 'bg-amber-500/10 text-amber-400' :
+                          'bg-slate-500/10 text-slate-400'
+                        }`}>
+                          <Star className="w-3 h-3" />
+                          {review.rating}
+                        </span>
+                      </td>
+                      <td className="py-2 px-2 text-slate-300 max-w-md truncate">{review.content}</td>
+                      <td className="py-2 px-2 text-slate-400 whitespace-nowrap">
+                        {new Date(review.createdAt).toLocaleDateString('ko-KR')}
+                      </td>
+                      <td className="py-2 px-2 text-center">
+                        <button
+                          onClick={() => deleteReview(review.id)}
+                          className="inline-flex items-center gap-1 px-2 py-1 bg-red-500/10 text-red-400 text-xs font-bold rounded hover:bg-red-500/20 transition"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          삭제
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      )}
     </div>
   );
 }

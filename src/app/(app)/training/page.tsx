@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { Search, CheckCircle, Clock, Play, Filter } from 'lucide-react';
 import { extractVideoId } from '@/lib/youtube-utils';
 import toast from 'react-hot-toast';
@@ -591,16 +590,31 @@ export default function TrainingPage() {
           </div>
 
           <div className="md:col-span-3">
-            <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-              <svg className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-              </svg>
-              교육 후기 ({reviews.length})
-            </h2>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                <svg className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                </svg>
+                교육 후기
+              </h2>
+              <span className="text-xs font-mono text-gray-500 bg-gray-800 border border-gray-700 px-3 py-1.5 rounded-lg">
+                총 {reviews.length}개
+              </span>
+            </div>
 
             {reviewsLoading ? (
-              <div className="flex items-center justify-center py-12">
-                <div className="w-6 h-6 border-2 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
+              <div className="space-y-3">
+                {Array.from({ length: 2 }).map((_, i) => (
+                  <div key={i} className="bg-[#0D1321] border border-gray-800 rounded-xl overflow-hidden animate-pulse">
+                    <div className="p-5">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="h-4 w-16 bg-gray-800 rounded" />
+                        <div className="h-3 w-24 bg-gray-800/50 rounded" />
+                      </div>
+                      <div className="h-3 bg-gray-800/50 rounded w-3/4" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : reviews.length === 0 ? (
               <div className="text-center py-12 bg-[#0D1321] rounded-xl border border-gray-800">
@@ -610,19 +624,32 @@ export default function TrainingPage() {
                 <p className="text-gray-500 text-sm">아직 등록된 후기가 없습니다.<br />가장 먼저 후기를 남겨보세요!</p>
               </div>
             ) : (
-              <div className="space-y-4">
-                {reviews.map((review) => (
-                  <div key={review.id} className="bg-[#0D1321] border border-gray-800 rounded-xl p-5">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-semibold text-white">{review.authorName}</span>
-                      <span className="text-xs text-gray-500">
-                        {new Date(review.createdAt).toLocaleDateString('ko-KR')}
-                      </span>
+              <div className="space-y-3">
+                {reviews.map((review) => {
+                  const ratingColor = review.rating >= 4 ? 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20' :
+                                     review.rating >= 3 ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
+                                     'bg-gray-500/10 text-gray-400 border-gray-500/20';
+                  return (
+                    <div key={review.id} className="bg-[#0D1321] border border-gray-800 rounded-xl overflow-hidden transition-all duration-200 hover:border-gray-700">
+                      <div className="p-5">
+                        <div className="flex items-center justify-between mb-2">
+                          <div className="flex items-center gap-3">
+                            <span className={`px-2 py-0.5 border text-[10px] font-bold rounded-md ${ratingColor}`}>
+                              ★ {review.rating}
+                            </span>
+                            <span className="text-sm font-semibold text-white">{review.authorName}</span>
+                          </div>
+                          <span className="text-[11px] text-gray-500">
+                            {new Date(review.createdAt).toLocaleDateString('ko-KR', {
+                              year: 'numeric', month: '2-digit', day: '2-digit'
+                            })}
+                          </span>
+                        </div>
+                        <p className="text-sm text-gray-300 leading-relaxed mt-1">{review.content}</p>
+                      </div>
                     </div>
-                    <StarRating value={review.rating} />
-                    <p className="text-sm text-gray-300 mt-2 leading-relaxed">{review.content}</p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -632,9 +659,7 @@ export default function TrainingPage() {
       {/* Footer */}
       <footer className="border-t border-gray-800 py-8">
         <div className="max-w-6xl mx-auto px-4 text-center">
-          <Link href="/" className="text-sm text-gray-500 hover:text-cyan-400 transition-colors">
-            ← CERT SecurityAI Lab 홈으로
-          </Link>
+          <p className="text-sm text-gray-500">CERT SecurityAI Lab 온라인 보안 교육</p>
         </div>
       </footer>
 
