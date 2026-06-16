@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback, Fragment } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -88,6 +88,32 @@ export default function AdminScansPage() {
   const [assetLogs, setAssetLogs] = useState<ActivityLogEntry[]>([]);
   const [scanLogs, setScanLogs] = useState<ActivityLogEntry[]>([]);
   const [logsLoading, setLogsLoading] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
+
+  const groupedReports = useMemo(() => {
+    const groupsMap = new Map<string, ReportRecord[]>();
+    reports.forEach(report => {
+      const key = report.title;
+      if (!groupsMap.has(key)) groupsMap.set(key, []);
+      groupsMap.get(key)!.push(report);
+    });
+    return Array.from(groupsMap.entries())
+      .map(([title, items]) => ({ title, items }))
+      .sort((a, b) => {
+        const aLatest = Math.max(...a.items.map(r => new Date(r.createdAt).getTime()));
+        const bLatest = Math.max(...b.items.map(r => new Date(r.createdAt).getTime()));
+        return bLatest - aLatest;
+      });
+  }, [reports]);
+
+  const toggleGroup = useCallback((title: string) => {
+    setExpandedGroups(prev => {
+      const next = new Set(prev);
+      if (next.has(title)) next.delete(title);
+      else next.add(title);
+      return next;
+    });
+  }, []);
 
   const fetchActivityLogs = async (domain: 'reports' | 'assets' | 'scans') => {
     setLogsLoading(true);
@@ -649,48 +675,145 @@ export default function AdminScansPage() {
         </>
       ) : (
         <>
-          {/* Reports Tab */}
+          {/* Reports Tab - Grouped by title with action history */}
           <Card>
-            <h3 className="text-sm font-bold mb-4 text-slate-300">전체 보고서 ({reports.length}건)</h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-sm font-bold text-slate-300">전체 보고서 ({reports.length}건)</h3>
+              {reports.length > 0 && (
+                <span className="text-[10px] text-slate-500">{groupedReports.length}개 보고서 유형</span>
+              )}
+            </div>
             <div className="overflow-x-auto">
               <table className="min-w-full text-xs text-left">
                 <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
                   <tr>
-                    <th className="px-3 py-2">제목</th>
+                    <th className="px-3 py-2 w-6"></th>
+                    <th className="px-3 py-2">보고서</th>
                     <th className="px-3 py-2">유형</th>
                     <th className="px-3 py-2">사용자</th>
                     <th className="px-3 py-2">자산</th>
                     <th className="px-3 py-2">상태</th>
-                    <th className="px-3 py-2">버전</th>
-                    <th className="px-3 py-2">생성일</th>
+                    <th className="px-3 py-2">생성/수정</th>
                     <th className="px-3 py-2">관리</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {reports.map((report) => (
-                    <tr key={report.id} className="border-b border-slate-700 hover:bg-slate-800/50">
-                      <td className="px-3 py-2 font-medium text-white">{report.title}</td>
-                      <td className="px-3 py-2"><Badge variant="neutral">{report.type}</Badge></td>
-                      <td className="px-3 py-2 text-slate-400">{report.user?.name || report.user?.email || '-'}</td>
-                      <td className="px-3 py-2 text-slate-400">{report.asset?.name || '-'}</td>
-                      <td className="px-3 py-2"><Badge variant={report.status === 'published' ? 'low' : 'medium'}>{report.status}</Badge></td>
-                      <td className="px-3 py-2 font-mono text-[10px] text-slate-400">v{report.version}</td>
-                      <td className="px-3 py-2 text-slate-400">{new Date(report.createdAt).toLocaleDateString('ko-KR')}</td>
-                      <td className="px-3 py-2">
-                        <div className="flex gap-1">
-                          <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700"
-                            onClick={async () => {
-                              if (!confirm('정말 이 보고서를 삭제하시겠습니까?')) return;
-                              try {
-                                const res = await fetch(`/api/admin?reportId=${report.id}`, { method: 'DELETE' });
-                                if (res.ok) refreshCurrentTab();
-                              } catch (error) { console.error("[SilentError]", error); }
-                            }}
-                          >삭제</Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                  {groupedReports.map((group) => {
+                    const isExpanded = expandedGroups.has(group.title);
+                    const uniq = <T,>(arr: T[]): T[] => arr.filter((v, i, a) => a.indexOf(v) === i);
+                    const types = uniq(group.items.map(r => r.type));
+                    const users = uniq(group.items.map(r => r.user?.name || r.user?.email || '알 수 없음').filter(Boolean));
+                    const assets = uniq(group.items.map(r => r.asset?.name).filter(Boolean));
+                    const statuses = uniq(group.items.map(r => r.status));
+                    const dates = group.items.map(r => new Date(r.createdAt));
+                    const earliestDate = new Date(Math.min(...dates.map(d => d.getTime())));
+                    const latestDate = new Date(Math.max(...dates.map(d => d.getTime())));
+                    const allPublished = statuses.length === 1 && statuses[0] === 'published';
+
+                    return (
+                      <Fragment key={group.title}>
+                        {/* Group header row */}
+                        <tr className="border-b border-slate-700 hover:bg-slate-800/50 cursor-pointer"
+                          onClick={() => toggleGroup(group.title)}>
+                          <td className="px-3 py-3">
+                            <svg className={`w-3.5 h-3.5 text-slate-500 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                            </svg>
+                          </td>
+                          <td className="px-3 py-3">
+                            <div>
+                              <span className="font-medium text-white">{group.title}</span>
+                              <span className="ml-2 text-[10px] text-slate-500">({group.items.length}회)</span>
+                            </div>
+                          </td>
+                          <td className="px-3 py-3">
+                            <div className="flex flex-wrap gap-1">
+                              {types.map(t => <Badge key={t} variant="neutral" className="text-[9px]">{t}</Badge>)}
+                            </div>
+                          </td>
+                          <td className="px-3 py-3 text-slate-400 text-[10px]">{users.join(', ') || '-'}</td>
+                          <td className="px-3 py-3 text-slate-400 text-[10px]">{assets.join(', ') || '-'}</td>
+                          <td className="px-3 py-3">
+                            <Badge variant={allPublished ? 'low' : 'medium'} className="text-[9px]">
+                              {allPublished ? '발행' : `${statuses.length}종`}
+                            </Badge>
+                          </td>
+                          <td className="px-3 py-3 text-slate-400 text-[10px] whitespace-nowrap">
+                            {earliestDate.toLocaleDateString('ko-KR')}
+                            {earliestDate.toISOString() !== latestDate.toISOString() && (
+                              <span className="text-slate-600"> ~ {latestDate.toLocaleDateString('ko-KR')}</span>
+                            )}
+                          </td>
+                          <td className="px-3 py-3">
+                            <div className="flex gap-1">
+                              <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1"
+                                onClick={(e) => { e.stopPropagation(); toggleGroup(group.title); }}>
+                                {isExpanded ? '접기' : '내역'}
+                              </Button>
+                            </div>
+                          </td>
+                        </tr>
+                        {/* Expanded sub-rows: individual report history */}
+                        {isExpanded && group.items
+                          .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+                          .map((report, idx) => (
+                          <tr key={report.id} className="border-b border-slate-800/50 bg-slate-900/30">
+                            <td className="px-3 py-2"></td>
+                            <td className="px-3 py-2 pl-6" colSpan={7}>
+                              <div className="flex items-center gap-3 py-1">
+                                {/* Timeline dot */}
+                                <div className="flex items-center gap-2 min-w-0 flex-1">
+                                  <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold shrink-0 ${
+                                    report.status === 'published'
+                                      ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                                      : 'bg-slate-500/20 text-slate-400 border border-slate-500/30'
+                                  }`}>
+                                    {idx + 1}
+                                  </div>
+                                  <div className="flex items-center gap-2 flex-wrap min-w-0">
+                                    <span className="text-[10px] text-slate-500 whitespace-nowrap">
+                                      {new Date(report.createdAt).toLocaleString('ko-KR', {
+                                        year: 'numeric', month: '2-digit', day: '2-digit',
+                                        hour: '2-digit', minute: '2-digit'
+                                      })}
+                                    </span>
+                                    <span className="text-slate-600">·</span>
+                                    <span className="text-[10px] text-slate-400">
+                                      생성: {report.user?.name || report.user?.email?.split('@')[0] || '-'}
+                                    </span>
+                                    {report.asset?.name && (
+                                      <>
+                                        <span className="text-slate-600">·</span>
+                                        <span className="text-[10px] text-slate-500">자산: {report.asset.name}</span>
+                                      </>
+                                    )}
+                                    <span className="text-slate-600">·</span>
+                                    <Badge variant={report.status === 'published' ? 'low' : 'medium'} className="text-[9px]">
+                                      {report.status === 'published' ? '발행' : '초안'}
+                                    </Badge>
+                                    <span className="text-[9px] font-mono text-slate-500">v{report.version}</span>
+                                  </div>
+                                </div>
+                                {/* Delete action */}
+                                <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700 shrink-0"
+                                  onClick={async (e) => {
+                                    e.stopPropagation();
+                                    if (!confirm(`"${report.title}" (${new Date(report.createdAt).toLocaleDateString('ko-KR')}) 삭제하시겠습니까?`)) return;
+                                    try {
+                                      const res = await fetch(`/api/admin?reportId=${report.id}`, { method: 'DELETE' });
+                                      if (res.ok) refreshCurrentTab();
+                                    } catch (error) { console.error("[SilentError]", error); }
+                                  }}>
+                                  삭제
+                                </Button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </Fragment>
+                    );
+                  })}
                 </tbody>
               </table>
               {reports.length === 0 && <div className="text-center py-8 text-slate-500">등록된 보고서가 없습니다.</div>}

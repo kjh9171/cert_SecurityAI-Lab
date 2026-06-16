@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Fragment, useMemo, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
@@ -43,6 +43,7 @@ interface Report {
   title: string;
   type: string;
   status: string;
+  version?: string;
   assetId: string;
   content: string;
   createdAt: string;
@@ -554,6 +555,32 @@ export default function MyPage() {
   const [reports, setReports] = useState<Report[]>([]);
   const [reportsLoading, setReportsLoading] = useState(true);
   const [reportsError, setReportsError] = useState<string | null>(null);
+  const [expandedReportGroups, setExpandedReportGroups] = useState<Set<string>>(new Set());
+
+  const groupedReports = useMemo(() => {
+    const groupsMap = new Map<string, Report[]>();
+    reports.forEach(report => {
+      const key = report.title;
+      if (!groupsMap.has(key)) groupsMap.set(key, []);
+      groupsMap.get(key)!.push(report);
+    });
+    return Array.from(groupsMap.entries())
+      .map(([title, items]) => ({ title, items }))
+      .sort((a, b) => {
+        const aLatest = Math.max(...a.items.map(r => new Date(r.createdAt).getTime()));
+        const bLatest = Math.max(...b.items.map(r => new Date(r.createdAt).getTime()));
+        return bLatest - aLatest;
+      });
+  }, [reports]);
+
+  const toggleReportGroup = useCallback((title: string) => {
+    setExpandedReportGroups(prev => {
+      const next = new Set(prev);
+      if (next.has(title)) next.delete(title);
+      else next.add(title);
+      return next;
+    });
+  }, []);
 
   // Load assets
   const loadAssets = async () => {
@@ -1025,10 +1052,136 @@ export default function MyPage() {
                   ) : groupBy === 'type' ? (
                     <ReportsByTypeView reports={filteredReports} />
                   ) : (
-                    <div className="space-y-3">
-                      {filteredReports.map((report, index) => (
-                        <ReportRow key={report.id} item={report} index={index} />
-                      ))}
+                    <div className="overflow-x-auto rounded-xl border border-slate-800">
+                      <table className="w-full text-sm">
+                        <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+                          <tr>
+                            <th className="px-3 py-2 w-6"></th>
+                            <th className="px-3 py-2">보고서</th>
+                            <th className="px-3 py-2">유형</th>
+                            <th className="px-3 py-2">사용자</th>
+                            <th className="px-3 py-2">자산</th>
+                            <th className="px-3 py-2">상태</th>
+                            <th className="px-3 py-2">생성/수정</th>
+                            <th className="px-3 py-2">횟수</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {groupedReports.map((group) => {
+                            const isExpanded = expandedReportGroups.has(group.title);
+                            const uniq = <T,>(arr: T[]): T[] => arr.filter((v, i, a) => a.indexOf(v) === i);
+                            const types = uniq(group.items.map(r => r.type));
+                            const users = uniq(group.items.map(r => r.user?.name || r.user?.email || '알 수 없음').filter(Boolean));
+                            const assets = uniq(group.items.map(r => r.asset?.name).filter(Boolean));
+                            const statuses = uniq(group.items.map(r => r.status));
+                            const dates = group.items.map(r => new Date(r.createdAt));
+                            const earliestDate = new Date(Math.min(...dates.map(d => d.getTime())));
+                            const latestDate = new Date(Math.max(...dates.map(d => d.getTime())));
+                            const allSame = statuses.length === 1;
+
+                            return (
+                              <Fragment key={group.title}>
+                                <tr className="border-b border-slate-700 hover:bg-slate-800/50 cursor-pointer"
+                                  onClick={() => toggleReportGroup(group.title)}>
+                                  <td className="px-3 py-3">
+                                    <svg className={`w-3.5 h-3.5 text-slate-500 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+                                      fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                    </svg>
+                                  </td>
+                                  <td className="px-3 py-3">
+                                    <div>
+                                      <span className="font-medium text-white">{group.title}</span>
+                                      <span className="ml-2 text-[10px] text-slate-500">({group.items.length}회)</span>
+                                    </div>
+                                  </td>
+                                  <td className="px-3 py-3">
+                                    <div className="flex flex-wrap gap-1">
+                                      {types.map(t => <Badge key={t} variant="neutral" className="text-[9px]">{t}</Badge>)}
+                                    </div>
+                                  </td>
+                                  <td className="px-3 py-3 text-slate-400 text-[10px]">{users.join(', ') || '-'}</td>
+                                  <td className="px-3 py-3 text-slate-400 text-[10px]">{assets.join(', ') || '-'}</td>
+                                  <td className="px-3 py-3">
+                                    <Badge variant={allSame ? (statuses[0] === 'published' ? 'low' : 'medium') : 'neutral'} className="text-[9px]">
+                                      {allSame ? (statuses[0] === 'published' ? '발행' : statuses[0]) : `${statuses.length}종`}
+                                    </Badge>
+                                  </td>
+                                  <td className="px-3 py-3 text-slate-400 text-[10px] whitespace-nowrap">
+                                    {earliestDate.toLocaleDateString('ko-KR')}
+                                    {earliestDate.toISOString() !== latestDate.toISOString() && (
+                                      <span className="text-slate-600"> ~ {latestDate.toLocaleDateString('ko-KR')}</span>
+                                    )}
+                                  </td>
+                                  <td className="px-3 py-3 text-center text-slate-400 text-[10px]">{group.items.length}</td>
+                                </tr>
+                                {isExpanded && group.items
+                                  .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+                                  .map((report, idx) => (
+                                  <tr key={report.id} className="border-b border-slate-800/50 bg-slate-900/30">
+                                    <td className="px-3 py-2"></td>
+                                    <td className="px-3 py-2 pl-6" colSpan={7}>
+                                      <div className="flex items-center gap-3 py-1">
+                                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                                          <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold shrink-0 ${
+                                            report.status === 'published'
+                                              ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                                              : 'bg-slate-500/20 text-slate-400 border border-slate-500/30'
+                                          }`}>
+                                            {idx + 1}
+                                          </div>
+                                          <div className="flex items-center gap-2 flex-wrap min-w-0">
+                                            <span className="text-[10px] text-slate-500 whitespace-nowrap">
+                                              {new Date(report.createdAt).toLocaleString('ko-KR', {
+                                                year: 'numeric', month: '2-digit', day: '2-digit',
+                                                hour: '2-digit', minute: '2-digit'
+                                              })}
+                                            </span>
+                                            <span className="text-slate-600">·</span>
+                                            <span className="text-[10px] text-slate-400">
+                                              생성: {report.user?.name || report.user?.email?.split('@')[0] || '-'}
+                                            </span>
+                                            {report.lastModifiedBy && report.lastModifiedBy.id !== report.user?.id && (
+                                              <>
+                                                <span className="text-slate-600">·</span>
+                                                <span className="text-[10px] text-slate-400">
+                                                  수정: {report.lastModifiedBy.name || report.lastModifiedBy.email?.split('@')[0] || '-'}
+                                                </span>
+                                              </>
+                                            )}
+                                            {report.approvedBy && (
+                                              <>
+                                                <span className="text-slate-600">·</span>
+                                                <span className="text-[10px] text-green-400/70">
+                                                  승인: {report.approvedBy.name || report.approvedBy.email?.split('@')[0] || '-'}
+                                                </span>
+                                              </>
+                                            )}
+                                            {report.asset?.name && (
+                                              <>
+                                                <span className="text-slate-600">·</span>
+                                                <span className="text-[10px] text-slate-500">자산: {report.asset.name}</span>
+                                              </>
+                                            )}
+                                            <span className="text-slate-600">·</span>
+                                            <Badge variant={report.status === 'published' ? 'low' : 'medium'} className="text-[9px]">
+                                              {report.status === 'published' ? '발행' : '초안'}
+                                            </Badge>
+                                            <span className="text-[9px] font-mono text-slate-500">v{report.version || '1'}</span>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                ))}
+                              </Fragment>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                      {filteredReports.length === 0 && (
+                        <div className="text-center py-8 text-slate-500">일치하는 보고서가 없습니다.</div>
+                      )}
                     </div>
                   )
                 ) : reports.length > 0 ? (

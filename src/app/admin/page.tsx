@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback, Fragment } from 'react';
 import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -89,6 +89,7 @@ interface Report {
   title: string;
   type: string;
   status: string;
+  version?: string;
   createdAt: string;
   user: { name: string | null; email: string | null };
   asset: { name: string | null; type: string | null };
@@ -177,6 +178,32 @@ export default function AdminPage() {
   const [reportsLoading, setReportsLoading] = useState(false);
   const [reportsPagination, setReportsPagination] = useState<any>(null);
   const [reportsSearch, setReportsSearch] = useState('');
+  const [expandedReportGroups, setExpandedReportGroups] = useState<Set<string>>(new Set());
+
+  const groupedReports = useMemo(() => {
+    const groupsMap = new Map<string, Report[]>();
+    reports.forEach(report => {
+      const key = report.title;
+      if (!groupsMap.has(key)) groupsMap.set(key, []);
+      groupsMap.get(key)!.push(report);
+    });
+    return Array.from(groupsMap.entries())
+      .map(([title, items]) => ({ title, items }))
+      .sort((a, b) => {
+        const aLatest = Math.max(...a.items.map(r => new Date(r.createdAt).getTime()));
+        const bLatest = Math.max(...b.items.map(r => new Date(r.createdAt).getTime()));
+        return bLatest - aLatest;
+      });
+  }, [reports]);
+
+  const toggleReportGroup = useCallback((title: string) => {
+    setExpandedReportGroups(prev => {
+      const next = new Set(prev);
+      if (next.has(title)) next.delete(title);
+      else next.add(title);
+      return next;
+    });
+  }, []);
 
   useEffect(() => { loadData(); }, []);
 
@@ -1182,13 +1209,18 @@ export default function AdminPage() {
       {activeTab === 'reports' && (
         <Card>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-sm font-bold text-cyan-400">전체 보고서 관리</h3>
-            <Button variant="outline" className="text-xs" onClick={loadReports}>
-              <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              새로고침
-            </Button>
+            <h3 className="text-sm font-bold text-cyan-400">전체 보고서 관리 ({reports.length}건)</h3>
+            <div className="flex items-center gap-2">
+              {reports.length > 0 && (
+                <span className="text-[10px] text-slate-500">{groupedReports.length}개 보고서 유형</span>
+              )}
+              <Button variant="outline" className="text-xs" onClick={loadReports}>
+                <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                새로고침
+              </Button>
+            </div>
           </div>
 
           {reportsLoading ? (
@@ -1200,35 +1232,111 @@ export default function AdminPage() {
               <table className="w-full text-xs">
                 <thead>
                   <tr className="text-slate-400 border-b border-slate-700">
-                    <th className="text-left py-2 px-2">제목</th>
+                    <th className="text-left py-2 px-2 w-6"></th>
+                    <th className="text-left py-2 px-2">보고서</th>
                     <th className="text-left py-2 px-2">유형</th>
-                    <th className="text-center py-2 px-2">상태</th>
                     <th className="text-left py-2 px-2">사용자</th>
                     <th className="text-left py-2 px-2">자산</th>
-                    <th className="text-left py-2 px-2">생성일</th>
+                    <th className="text-center py-2 px-2">상태</th>
+                    <th className="text-left py-2 px-2">생성/수정</th>
+                    <th className="text-center py-2 px-2">횟수</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {reports.map(report => (
-                    <tr key={report.id} className="border-b border-slate-800 hover:bg-slate-800/50">
-                      <td className="py-2 px-2 text-white font-medium">{report.title}</td>
-                      <td className="py-2 px-2">
-                        <Badge variant={report.type === 'comprehensive' ? 'high' : report.type === 'gap' ? 'medium' : 'neutral'}>
-                          {report.type}
-                        </Badge>
-                      </td>
-                      <td className="py-2 px-2 text-center">
-                        <Badge variant={report.status === 'completed' ? 'high' : report.status === 'draft' ? 'neutral' : 'medium'}>
-                          {report.status}
-                        </Badge>
-                      </td>
-                      <td className="py-2 px-2 text-slate-300">{report.user?.name || report.user?.email || '-'}</td>
-                      <td className="py-2 px-2 text-slate-400">{report.asset?.name || '-'}</td>
-                      <td className="py-2 px-2 text-slate-400 whitespace-nowrap">
-                        {new Date(report.createdAt).toLocaleDateString('ko-KR')}
-                      </td>
-                    </tr>
-                  ))}
+                  {groupedReports.map((group) => {
+                    const isExpanded = expandedReportGroups.has(group.title);
+                    const uniq = <T,>(arr: T[]): T[] => arr.filter((v, i, a) => a.indexOf(v) === i);
+                    const types = uniq(group.items.map(r => r.type));
+                    const users = uniq(group.items.map(r => r.user?.name || r.user?.email || '알 수 없음').filter(Boolean));
+                    const assets = uniq(group.items.map(r => r.asset?.name).filter(Boolean));
+                    const statuses = uniq(group.items.map(r => r.status));
+                    const dates = group.items.map(r => new Date(r.createdAt));
+                    const earliestDate = new Date(Math.min(...dates.map(d => d.getTime())));
+                    const latestDate = new Date(Math.max(...dates.map(d => d.getTime())));
+                    const allSame = statuses.length === 1;
+
+                    return (
+                        <Fragment key={group.title}>
+                        <tr className="border-b border-slate-700 hover:bg-slate-800/50 cursor-pointer"
+                          onClick={() => toggleReportGroup(group.title)}>
+                          <td className="py-2 px-2">
+                            <svg className={`w-3.5 h-3.5 text-slate-500 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                            </svg>
+                          </td>
+                          <td className="py-2 px-2">
+                            <div>
+                              <span className="font-medium text-white">{group.title}</span>
+                              <span className="ml-2 text-[10px] text-slate-500">({group.items.length}회)</span>
+                            </div>
+                          </td>
+                          <td className="py-2 px-2">
+                            <div className="flex flex-wrap gap-1">
+                              {types.map(t => <Badge key={t} variant="neutral" className="text-[9px]">{t}</Badge>)}
+                            </div>
+                          </td>
+                          <td className="py-2 px-2 text-slate-400 text-[10px]">{users.join(', ') || '-'}</td>
+                          <td className="py-2 px-2 text-slate-400 text-[10px]">{assets.join(', ') || '-'}</td>
+                          <td className="py-2 px-2 text-center">
+                            <Badge variant={allSame ? (statuses[0] === 'published' || statuses[0] === 'completed' ? 'low' : 'medium') : 'neutral'} className="text-[9px]">
+                              {allSame ? (statuses[0] === 'published' ? '발행' : statuses[0] === 'completed' ? '완료' : statuses[0]) : `${statuses.length}종`}
+                            </Badge>
+                          </td>
+                          <td className="py-2 px-2 text-slate-400 text-[10px] whitespace-nowrap">
+                            {earliestDate.toLocaleDateString('ko-KR')}
+                            {earliestDate.toISOString() !== latestDate.toISOString() && (
+                              <span className="text-slate-600"> ~ {latestDate.toLocaleDateString('ko-KR')}</span>
+                            )}
+                          </td>
+                          <td className="py-2 px-2 text-center text-slate-400 text-[10px]">{group.items.length}</td>
+                        </tr>
+                        {isExpanded && group.items
+                          .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
+                          .map((report, idx) => (
+                          <tr key={report.id} className="border-b border-slate-800/50 bg-slate-900/30">
+                            <td className="py-1.5 px-2"></td>
+                            <td className="py-1.5 px-4" colSpan={7}>
+                              <div className="flex items-center gap-2 py-0.5">
+                                <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold shrink-0 ${
+                                  report.status === 'published' || report.status === 'completed'
+                                    ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                                    : 'bg-slate-500/20 text-slate-400 border border-slate-500/30'
+                                }`}>
+                                  {idx + 1}
+                                </div>
+                                <div className="flex items-center gap-2 flex-wrap min-w-0">
+                                  <span className="text-[10px] text-slate-500 whitespace-nowrap">
+                                    {new Date(report.createdAt).toLocaleString('ko-KR', {
+                                      year: 'numeric', month: '2-digit', day: '2-digit',
+                                      hour: '2-digit', minute: '2-digit'
+                                    })}
+                                  </span>
+                                  <span className="text-slate-600">·</span>
+                                  <span className="text-[10px] text-slate-400">
+                                    생성: {report.user?.name || report.user?.email?.split('@')[0] || '-'}
+                                  </span>
+                                  {report.asset?.name && (
+                                    <>
+                                      <span className="text-slate-600">·</span>
+                                      <span className="text-[10px] text-slate-500">자산: {report.asset.name}</span>
+                                    </>
+                                  )}
+                                  <span className="text-slate-600">·</span>
+                                  <Badge variant={report.status === 'published' || report.status === 'completed' ? 'low' : 'medium'} className="text-[9px]">
+                                    {report.status === 'published' ? '발행' : report.status === 'completed' ? '완료' : '초안'}
+                                  </Badge>
+                                  {report.version && (
+                                    <span className="text-[9px] font-mono text-slate-500">v{report.version}</span>
+                                  )}
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </Fragment>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

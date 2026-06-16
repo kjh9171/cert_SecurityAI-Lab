@@ -199,7 +199,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <div key={item.name} className="space-y-0.5">
                   <Link
                     href={item.href}
-                    {...(item.href === '/training' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                     className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-xl transition-all duration-200 ${
                       isActive
                         ? 'bg-cyan-500/10 text-cyan-400 border-l-4 border-cyan-500'
