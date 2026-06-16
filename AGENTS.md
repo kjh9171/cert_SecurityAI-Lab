@@ -1,198 +1,180 @@
-# CERT SecurityAI Lab - Agent Guidelines
+# CERT SecurityAI Lab — Agent Guidelines
 
-## 🔑 Key Project Facts
-- **Stack**: Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS
-- **Auth**: NextAuth.js with JWT sessions (custom token fields: role, plan, canInitiateIsmsReview, mustChangePassword)
-- **DB**: PostgreSQL via Prisma ORM (schema-driven, use `prisma db push` for dev)
-- **AI**: Google Gemini API for vulnerability scanning (IP/domain analysis, ISMS-P mapping)
-- **Payments**: PayPal NCP integration (hardcoded links in README for Pro/Enterprise)
-- **Testing**: Jest (jsdom environment)
+## 🔑 Stack
+- **Framework**: Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS
+- **Auth**: NextAuth.js v4 Credentials only, JWT sessions (1h expiry)
+- **DB**: PostgreSQL (NeonDB) via Prisma ORM v5 — `prisma db push` for dev
+- **AI**: Google Gemini API via `src/lib/ai.ts` (not `gemini.ts`)
+- **Payments**: PayPal NCP — links only, no backend verification
+- **Testing**: Jest + jsdom via `next/jest` (`@/` → `./src/`)
+- **Port**: dev runs on **3001** (`npm run dev`)
+- **React**: 18 — `'use client'` directive for interactive components
+- **Icons**: lucide-react
 
 ## ⚙️ Essential Commands
-
-### Development
-```bash
-# Install dependencies
-npm install
-
-# Start dev server (runs on port 3001 per package.json)
-npm run dev
-
-# Lint code
-npm run lint
-
-# Run tests
-npm test
-
-# Watch tests
-npm run test:watch
+```
+npm run dev              # next dev -p 3001
+npm run build            # prisma generate && next build
+npm run lint             # next lint
+npm test                 # jest
+npm run test:watch       # jest --watch
+npx prisma db push       # push schema to dev DB
+npx prisma generate      # after ANY schema change
+npm run seed:admin       # admin@certsecuaudit.com / Admin1234!
+npm run seed:compliance  # ISMS-P 80 control items
+npm run seed:vuln-mappings
+npm run seed:scripts     # diagnostic scan scripts
+npm run seed:kisa-controls   # KISA CIIP 2026 controls
+npm run seed:feature-flags   # feature flag seed
+npx tsx scripts/seed-*.ts    # any seed script
 ```
 
-### Database (Prisma)
-```bash
-# Push schema changes to dev database
-npx prisma db push
-
-# Generate Prisma client after schema changes
-npx prisma generate
-
-# Reset dev database (loses data!)
-npx prisma migrate reset
-
-# Seed scripts (run after db push/generate)
-npm run seed:admin          # Creates admin@certsecuaudit.com / Admin1234!
-npm run seed:compliance     # Seeds ISMS-P compliance items
-npm run seed:vuln-mappings  # Seeds vulnerability-to-control mappings
-npm run seed:scripts        # Seeds diagnostic scan scripts
+## 🏛️ Project Structure (verified)
+```
+src/app/
+├── (app)/               # Authenticated route group (AppLayout wrapper)
+│   ├── dashboard/       # Main dashboard + notices sub-page
+│   ├── my-page/         # User profile page
+│   ├── assets/          # Asset management + AI network diagram
+│   ├── scan/            # Vulnerability scan workflow
+│   ├── reports/         # Reports (PRO: FREE blocked)
+│   ├── risk-assessment/ # Risk analysis (PRO: FREE blocked)
+│   ├── gap/             # Gap analysis (PRO: FREE blocked)
+│   ├── manual/          # Operation manual (PRO: FREE blocked)
+│   ├── training/        # Security training (PUBLIC, inside (app) for layout)
+│   ├── checklist/       # ISMS-P self-assessment
+│   ├── diagnostics/     # Diagnostic details
+│   ├── unified-report/  # Unified report editor
+│   ├── pricing/         # Subscription plans
+│   ├── onboarding/      # Onboarding wizard
+│   ├── settings/        # User settings
+│   ├── contact/         # Contact page (PUBLIC)
+│   └── inquiry/         # 1:1 inquiries
+├── admin/               # **SEPARATE** from (app) group — own AdminLayout
+│   └── layout.tsx       # AdminLayout wrapper
+├── api/                 # REST API route handlers (~50+ endpoints)
+│   ├── admin/           # Admin CRUD + stats + logs (tab-based, unified endpoint)
+│   ├── auth/            # NextAuth + register + password reset
+│   ├── scan/            # Upload + AI analysis + script management
+│   ├── gap/             # Gap analysis operations
+│   ├── checklist/       # Checklist CRUD + AI auto-populate
+│   ├── notices/         # Public notice list
+│   ├── training/        # Training videos + reviews (PUBLIC)
+│   ├── training-videos/ # Admin training management
+│   ├── training-reviews/# Admin review management
+│   └── ...              # 30+ more endpoints
+├── auth/                # Login/register/password pages (PUBLIC)
+├── components/
+│   ├── layout/          # AppLayout (sidebar/navbar + profile modal)
+│   ├── admin/           # AdminLayout (admin sidebar)
+│   └── ui/              # Button, Card, Input, Badge, Modal, DataTable, ProgressBar
+├── lib/
+│   ├── auth.ts          # NextAuth config (JWT + Credentials)
+│   ├── prisma.ts        # Prisma singleton (NeonDB pooler detection)
+│   ├── ai.ts            # Gemini analysis engine for vulnerability scanning
+│   ├── rate-limit.ts    # In-memory rate limiters (4 variants)
+│   ├── permissions.ts   # Route access checks (canAccessRoute)
+│   ├── plan-guard.ts    # Plan-enforced feature limits
+│   ├── activity.ts      # Activity logging
+│   ├── notifications.ts # In-app notification dispatch
+│   └── telegram.ts      # Telegram alert dispatch
+├── types/
+│   └── next-auth.d.ts   # Extended Session/User/JWT (id, role, plan, company,
+│                          canInitiateIsmsReview, mustChangePassword,
+│                          isSecurityOfficer, emailVerified)
+middleware.ts            # Auth + rate-limit + plan guard
+vercel.json              # buildCommand: prisma generate && next build, region: icn1
+next.config.mjs          # eslint ignoreDuringBuilds: true, swcMinify: true
 ```
 
-### Deployment
-```bash
-# Build for production (includes prisma generate)
-npm run build
+## 🔐 Middleware Protection (exact rules from `middleware.ts`)
 
-# Start production server
-npm start
+**Public** (no auth): `/`, `/auth/*`, `/api/auth/*`, `/pricing/*`, `/inquiry/*`, `/contact/*`, `/api/inquiries/*`, `/api/contact/*`, `/terms/*`, `/privacy/*`, `/notices/*`, `/api/notices/*`, `/training/*`, `/api/training/*`
 
-# Vercel deploy (already configured)
-vercel --prod
+**Protected** (JWT required): everything else
+
+**Email verification gate**: if `token.emailVerified === null` and not on `/auth/*` or `/api/auth/*`, redirect to `/auth/verify-email`
+
+**Password reset gate**: if `token.mustChangePassword === true`, force redirect to `/auth/update-password`
+
+**PRO routes** (FREE users blocked → `/pricing-comparison`): `/gap`, `/manual`, `/scan/results`, `/reports/summary`, `/reports`, `/risk-assessment`
+
+**Admin routes** (`/admin/*`): requires `role === 'ADMIN'` OR `canInitiateIsmsReview === true` (checked via `canAccessRoute()`)
+
+**ENTERPRISE_ROUTES**: currently empty array (was `/consulting`, removed)
+
+**Rate limiting** (in-memory, API routes only):
+- Auth: 10 req/15min (`authRateLimiter`)
+- Upload: 20 req/hr (`uploadRateLimiter`)
+- Scan POST: 10 req/min (`scanRateLimiter`)
+- Default: 100 req/min (`apiRateLimiter`)
+
+**Asset DELETE**: returns 403 with Korean message (policy restriction)
+
+**Middleware matcher**: `['/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)']`
+
+## 🧪 Testing
+- Jest 30.x, jsdom via `next/jest` (Babel transpiled, not SWC)
+- `@/` path mapped to `<rootDir>/src/`
+- Colocated `*.test.ts`/`*.test.tsx` alongside source
+- Mock external services (Gemini, Prisma) in unit tests
+
+## 💾 Prisma Notes
+- **Singleton**: `globalThis.prismaGlobal` pattern (`src/lib/prisma.ts`); import via `@/lib/prisma`
+- **NeonDB**: auto-detects pooled connections (`.hostname.includes('pooler')`) for session mode
+- **Logging**: `['query', 'warn', 'error']` in dev, `['warn', 'error']` in production
+- **Seeds**: run `db push` → `generate` first, then any seed order
+- **Cascade**: User→child models all `onDelete: Cascade`
+- **Key indexes**: User(role, plan, status), Inquiry(status, userId), ScanHistory(userId, target, status), Notice(createdAt), Vulnerability(scanUploadId, severity)
+
+## 🧠 AI Scanning Flow
+1. Upload diagnostic file(s) → `POST /api/scan`
+2. `src/lib/ai.ts` parses JSON/TXT result via Gemini API
+3. Results mapped to ISMS-P controls via `VulnISMSMapping` table
+4. Storage: `ScanHistory`, `Vulnerability`, `ScanUpload`, `ScanResult`, `Finding` (normalized KISA findings)
+5. KISA CIIP 2026: separate `KisaControl` + `KisaISMSMapping` + `Finding` models (additive, legacy `ScanUpload.findings` JSON blob preserved for back-compat)
+6. DiagnosticRun model for async AI analysis (poll by runId)
+
+## 🤝 NextAuth JWT Token Fields
+```typescript
+interface CustomToken {
+  id: string;
+  role: 'USER' | 'MANAGER' | 'ADMIN';
+  plan: 'FREE' | 'PRO' | 'ENTERPRISE';
+  company: string | null;
+  canInitiateIsmsReview: boolean;
+  mustChangePassword: boolean;
+  isSecurityOfficer: boolean;
+  emailVerified: Date | null | undefined;
+}
 ```
 
-## 📁 Project Structure (App Router)
-```
-src/
-├── app/                 # Next.js 14 App Router
-│   ├── (app)/           # Authenticated route group (protected by middleware)
-│   │   ├── admin/       # Admin dashboard (requires ADMIN role)
-│   │   │   ├── isms-specs/  # Operation manual review
-│   │   │   └── ...      # Other admin sections
-│   │   ├── dashboard/   # Main user dashboard
-│   │   ├── checklist/   # ISMS-P self-assessment
-│   │   ├── pricing/     # Subscription plans (FREE/PRO/ENTERPRISE)
-│   │   └── scan/        # Vulnerability scanning workflow
-│   ├── api/             # API routes (Next.js route handlers)
-│   │   ├── auth/        # NextAuth handlers ([...nextauth].ts)
-│   │   ├── checklist/   # Checklist CRUD operations
-│   │   └── scan/        # AI scan processing & results
-│   ├── auth/            # Auth pages (login/register)
-│   │   ├── login/       # Credentials-based login
-│   │   └── register/    # User registration
-│   ├── components/      # Reusable UI components (organized by type)
-│   │   ├── layout/      # AppLayout, Navbar
-│   │   └── ui/          # Primitive UI (Button, Card, Input, Badge, etc.)
-│   ├── lib/             # Utilities & singletons
-│   │   ├── auth.ts      # NextAuth configuration
-│   │   └── prisma.ts    # Prisma client singleton
-│   ├── types/           # TypeScript type definitions
-│   │   └── next-auth.d.ts # NextAuth module augmentation
-│   └── page.tsx         # Landing page ('use client' for interactivity)
-prisma/
-└── schema.prisma        # Single source of truth for DB schema
-scripts/
-└── seed-*.ts            # Database seeding scripts (tsx)
-middleware.ts            # Auth middleware (route protection logic)
-```
+## 🎨 Tailwind Theme
+- Background: `#080B11` (bg-base), `#0D1321` (surface), `#111827` (card)
+- Accent: cyan `#06B6D4`, blue `#3B82F6`, green `#10B981`
+- Severity: crit `#F43F5E`, high `#F59E0B`, med `#3B82F6`, low `#6B7280`
+- Fonts: `Rajdhani` (display), `Inter` (body), `JetBrains Mono` (mono)
+- Shorthand tokens: `bg`, `surface`, `card`, `cardH`, `b`, `b1`, `acc`, `crit`, `high`, `med`, `low`, `safe`, `t0`/`t1`/`t2`
+- Shadows: `soft`, `medium`, `card`, `glow`, `glow-lg`
 
-## 🧪 Testing Conventions
-- **Test runner**: Jest with jsdom environment
-- **Test files**: `*.test.ts` or `*.test.tsx` colocated with source
-- **Run all tests**: `npm test`
-- **Watch mode**: `npm run test:watch`
-- **No test separation**: Tests live alongside implementation files
-- **Mocking**: Use Jest mocks for external services (Google Gemini, Prisma in unit tests)
+## ⚡ Gotchas
+- **Port**: always 3001 (`next dev -p 3001`); `NEXTAUTH_URL` must match
+- **AppLayout inline modal**: profile editing + password change built into sidebar (admin link opens `target="_blank"`)
+- **Admin lives at `/admin`**, NOT inside `(app)` group — has own AdminLayout with separate sidebar
+- **Training is PUBLIC** (`/training/*` in middleware authorized callback); `(app)/training/` for AppLayout wrapping
+- **`next.config.mjs` has `eslint.ignoreDuringBuilds: true`** — lint won't fail production builds
+- **Admin API is unified**: `GET /api/admin?tab=X` returns tab-specific data with pagination
+- **Date formatting**: `toLocaleDateString('ko-KR')` throughout
+- **Vercel**: region `icn1` (Seoul); build command set in both `vercel.json` and `package.json`
+- **TipTap editor**: used for unified report editing (`@tiptap/react` v3)
+- **Organization/Team models** exist (P1): Organization, OrganizationMember, OrganizationInvitation with OWNER/ADMIN/MEMBER/VIEWER/AUDITOR roles
+- **Feature flags**: `FeatureFlag` model with `enabled: Boolean` + `plans: Plan[]`; seeded via `seed:feature-flags`
 
-## 🔐 Authentication & Authorization Details
-### NextAuth Configuration (`src/lib/auth.ts`)
-- **Provider**: Credentials only (email/password)
-- **Session Strategy**: JWT (encrypted, 1 hour expiry)
-- **Custom Token Fields** (added to session token):
-  - `role`: 'USER' | 'ADMIN'
-  - `plan`: 'FREE' | 'PRO' | 'ENTERPRISE'
-  - `canInitiateIsmsReview`: boolean (for ISMS spec submission)
-  - `mustChangePassword`: boolean (force password reset on first login)
-- **Pages**: Custom sign-in at `/auth/login`
-
-### Middleware Protection (`middleware.ts`)
-- **Public Routes** (no auth required):
-  - `/`, `/auth/*`, `/api/auth/*`, `/pricing/*`, `/inquiry/*`, `/terms/*`, `/privacy/*`, `/notices/*`, `/api/notices/*`
-- **Protected Routes** (require valid JWT):
-  - Everything else requires login
-- **Enterprise Plan Protection**: `/gap`, `/manual`, `/reports` and subpaths require `plan === 'ENTERPRISE'`
-- **Admin/ISMS Protection**: 
-  - Paths starting with `/admin/isms-specs` or `/admin` require:
-    - `role === 'ADMIN'` OR `canInitiateIsmsReview === true`
-  - Otherwise redirects to `/dashboard`
-- **Password Reset**: If `mustChangePassword === true` and not on auth/update-password page, redirects to `/auth/update-password`
-
-## 🤖 AI Scanning Workflow
-1. **Input**: User uploads scan results (JSON/XML) or runs diagnostic scripts
-2. **Processing**: 
-   - Files handled by `/api/scan` endpoints (`src/app/(app)/api/scan/route.ts`)
-   - Google Gemini API analyzes vulnerabilities (`@google/generative-ai`)
-   - Results mapped to ISMS-P controls via `vulnMappings` table
-3. **Output**: 
-   - Scan history stored in `ScanHistory` model
-   - Vulnerabilities stored in `Vulnerability` model
-   - AI-generated reports available for download
-4. **Key Files**:
-   - `src/lib/gemini.ts` (if exists) - Gemini API wrapper
-   - `src/app/(app)/api/scan/route.ts` - Scan processing endpoint
-   - Prisma models: `ScanHistory`, `Vulnerability`, `ScanUpload`, `VulnISMSMapping`
-
-## 💰 Payment Integration (PayPal NCP)
-- **Links Hardcoded**: Found in README.md (not in code)
-  - PRO: `https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN` ($69/month)
-  - ENTERPRISE: `https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2` ($499/month)
-- **No Backend Integration**: Payment verification not implemented (links only)
-- **Plan Storage**: User.plan field updated manually/admin after payment confirmation
-- **Plan Check**: Middleware checks `token.plan === 'ENTERPRISE'` for protected routes
-
-## 💡 Developer Notes & Conventions
-### Environment Variables (`.env` - **Never Commit**)
-```
-DATABASE_URL=postgresql://...
-NEXTAUTH_SECRET=your-secret-key (use: openssl rand -base64 32)
-NEXTAUTH_URL=http://localhost:3001
-GOOGLE_GENERATIVE_AI_API_KEY=your-gemini-api-key
-```
-- **Vercel**: Same variables plus `JWT_SECRET` (can copy NEXTAUTH_SECRET) and `CLIENT_URL`
-
-### Code Style & Patterns
-- **Tailwind CSS**: 
-  - Custom colors: cyan (`#00D4FF`), blue, slate (dark mode base: `#050B16`)
-  - Dark mode: class-based (not seen, but likely via next-themes)
-  - Component organization: `src/components/ui/` for primitives
-- **File Organization**:
-  - API routes: `src/app/(app)/api/[section]/route.ts` (using Route Handler syntax)
-  - Client components: Marked with `'use client'` directive
-  - No traditional `pages/` directory (App Router only)
-- **Prisma Usage**:
-  - Singleton pattern in `src/lib/prisma.ts` (globalThis workaround for HMR)
-  - Import: `import prisma from '@/lib/prisma'`
-  - Always use await with Prisma methods (returns Promises)
-- **Error Handling**:
-  - API routes: Return `{ error: string }` with appropriate status codes
-  - Form validation: Likely uses react-hook-form or similar (check forms)
-- **Date Formatting**: `toLocaleDateString('ko-KR')` for Korean locale display
-
-### Gotchas & Common Pitfalls
-- **Port 3001**: Dev server explicitly runs on port 3001 (`next dev -p 3001`)
-- **Prisma Generate Required**: Must run after ANY schema change (even in dev)
-- **Env Var Prefix**: Next.js exposes only `NEXT_PUBLIC_*` vars to client; others are server-only
-- **Middleware Matcher**: Complex regex excludes `_next/static`, `_next/image`, `favicon.ico`, and files with extensions
-- **Vercel Build**: `vercel.json` already sets build command: `prisma generate && next build`
-- **Seed Order**: Run `db push` → `generate` → then seed scripts (in any order after)
-- **Admin User**: Must exist before first login; seeder creates `admin@certsecuaudit.com`/`Admin1234!`
-- **AI Scanning**: Requires valid Google Gemini API key; will fail silently without it
-- **Enterprise Features**: `/gap`, `/manual`, `/reports` routes exist but require ENTERPRISE plan
-
-## 📚 Most Important Reference Files
-- **README.md**: Complete setup, feature list, PayPal links, deployment guide
-- **prisma/schema.prisma**: Database schema (source of truth - study relationships)
-- **middleware.ts**: Authorization logic (critical for understanding access controls)
-- **src/lib/auth.ts**: NextAuth configuration (see custom token fields)
-- **src/lib/prisma.ts**: Prisma singleton pattern (how to import/use db)
-- **src/app/(app)/api/scan/route.ts**: AI scanning implementation (if exists)
-- **vercel.json**: Production build and deployment configuration
-- **.eslintrc.js**: Linting rules (if you need to match code style)
-- **tailwind.config.ts**: Theme and custom CSS configuration
+## 📚 Must-Read Reference Files
+- `middleware.ts` — source of truth for ALL auth/access/rate-limit rules
+- `prisma/schema.prisma` — 35+ models, all relationships, enums, indexes
+- `src/lib/auth.ts` — NextAuth config with custom JWT callbacks
+- `src/lib/ai.ts` — Gemini parsing engine (refactored into 10 pure functions)
+- `src/lib/rate-limit.ts` — 4 in-memory rate limiters
+- `src/lib/prisma.ts` — NeonDB pooler-aware singleton
+- `vercel.json` + `next.config.mjs` — deployment config
