@@ -2,7 +2,8 @@
 
 > KISA 기반 AI 보안 자동 진단 플랫폼 — ISMS-P 대응 SaaS
 
-중기업과 스타트업을 위한 **ISMS-P 기반 AI 자동 보안 진단 서비스**입니다. 자산 등록 → 진단 → AI 분석 → 갭 분석 → 운영명세서 → 통합 보고서로 이어지는 전담당 보안 컴플라이언스 워크플로우를 제공합니다.
+중기업과 스타트업을 위한 **ISMS-P 기반 AI 자동 보안 진단 서비스**입니다.  
+자산 등록 → 진단 → AI 분석 → 갭 분석 → 운영명세서 → 통합 보고서로 이어지는 전담당 보안 컴플라이언스 워크플로우를 제공합니다.
 
 ---
 
@@ -10,54 +11,45 @@
 
 | Layer | Tech | Version |
 |-------|------|---------|
-| Framework | Next.js (App Router) | 14.2.x |
+| Framework | Next.js 14 (App Router) | 14.2.x |
 | UI | React 18 + Tailwind CSS | 18.x |
 | Language | TypeScript | 5.x |
-| Auth | NextAuth.js (JWT + Credentials) | 4.24.x |
+| Auth | NextAuth.js v4 (JWT + Credentials) | 4.24.x |
 | Database | PostgreSQL (NeonDB) | 16.x |
-| ORM | Prisma | 5.22.x |
+| ORM | Prisma ORM v5 | 5.22.x |
 | AI | Google Generative AI (Gemini) | 0.24.x |
-| Payments | PayPal NCP (links only, no backend verify) | — |
+| Payments | PayPal NCP (links only — no backend verify) | — |
+| Editor | TipTap (unified report) | 3.x |
+| Testing | Jest 30 + jsdom (Babel, not SWC) | 30.x |
+| Charts | Recharts | 3.x |
+| Icons | lucide-react | — |
 | Deployment | Vercel (Seoul `icn1`) | — |
-
-Full dependency list: `package.json`
 
 ---
 
 ## Quick Start
 
-### 1. Environment
-
-```env
-DATABASE_URL=postgresql://...
-NEXTAUTH_SECRET=<openssl rand -base64 32>
-NEXTAUTH_URL=http://localhost:3001
-GOOGLE_GENERATIVE_AI_API_KEY=<your-gemini-key>
-```
-
-### 2. Install & Sync
-
 ```bash
+# 1. Environment
+cp .env.example .env  # DATABASE_URL, NEXTAUTH_SECRET, NEXTAUTH_URL, GOOGLE_GENERATIVE_AI_API_KEY
+
+# 2. Install
 npm install
-npx prisma db push     # push schema to dev DB
-npx prisma generate    # generate Prisma client
-```
 
-### 3. Seed (order independent, all optional)
+# 3. Database
+npx prisma db push
+npx prisma generate
 
-```bash
+# 4. Seed (optional, order independent)
 npm run seed:admin           # admin@certsecuaudit.com / Admin1234!
 npm run seed:compliance      # ISMS-P 80 control items
 npm run seed:vuln-mappings   # vulnerability-to-control mappings
 npm run seed:scripts         # diagnostic scan scripts
 npm run seed:kisa-controls   # KISA CIIP 2026 controls
 npm run seed:feature-flags   # feature flags
-```
 
-### 4. Dev
-
-```bash
-npm run dev       # next dev -p 3001 → http://localhost:3001
+# 5. Dev server (port 3001)
+npm run dev
 ```
 
 ---
@@ -66,79 +58,164 @@ npm run dev       # next dev -p 3001 → http://localhost:3001
 
 | Command | What |
 |---------|------|
-| `npm run dev` | Dev server on port 3001 |
+| `npm run dev` | `next dev -p 3001` |
 | `npm run build` | `prisma generate && next build` |
-| `npm run lint` | `next lint` (does not fail build — see `next.config.mjs`) |
-| `npm test` | Jest (jsdom via `next/jest`, Babel transpiled) |
-| `npm run test:watch` | Jest watch mode |
+| `npm run lint` | `next lint` (does not block build — see `next.config.mjs`) |
+| `npm test` | Jest (jsdom, Babel transpiled) |
+| `npm run test:watch` | Jest watch |
 | `npx prisma db push` | Push schema to dev DB |
-| `npx prisma generate` | Regenerate Prisma client (required after any schema change) |
-| `npx tsx scripts/seed-*.ts` | Run any seed script individually |
+| `npx prisma generate` | Regenerate Prisma client (after ANY schema change) |
+| `npx prisma migrate reset` | Reset dev DB (drops all data) |
+| `npx tsx scripts/seed-*.ts` | Run any individual seed script |
 
 ---
 
-## Structure (key paths)
+## Architecture
+
+### Route Groups
 
 ```
 src/app/
-├── (app)/              # Authenticated routes (AppLayout wrapper)
-│   ├── dashboard/      # Main dashboard + notices sub-page
-│   ├── scan/           # Vulnerability scan workflow
-│   ├── gap/            # Gap analysis (PRO: FREE blocked)
-│   ├── manual/         # Operation manual (PRO: FREE blocked)
-│   ├── reports/        # Reports (PRO: FREE blocked)
-│   ├── training/       # Security training (PUBLIC — see middleware)
-│   └── ...             # assets, checklist, pricing, settings, inquiry, etc.
-├── admin/              # Admin pages (SEPARATE layout — AdminLayout)
-├── api/                # REST API route handlers (~50+)
-├── auth/               # Login / register / password pages (PUBLIC)
+├── (app)/            # Authenticated routes — AppLayout (sidebar + inline profile modal)
+│                     # Contains: dashboard, my-page, assets, scan, reports,
+│                     # risk-assessment, gap, manual, training, checklist,
+│                     # diagnostics, unified-report, pricing, onboarding,
+│                     # settings, contact, inquiry
+├── admin/            # Admin routes — SEPARATE layout (AdminLayout)
+│                     # Opens target="_blank" from AppLayout
+├── api/              # REST API route handlers (~50+)
+├── auth/             # Login / register / password pages (PUBLIC)
 ├── components/
-│   ├── layout/         # AppLayout (sidebar + inline profile modal)
-│   ├── admin/          # AdminLayout (admin sidebar)
-│   └── ui/             # Button, Card, Input, Badge, DataTable, Modal, etc.
+│   ├── layout/       # AppLayout (sidebar, profile modal, password change)
+│   ├── admin/        # AdminLayout (admin sidebar)
+│   └── ui/           # Button, Card, Input, Badge, Modal, DataTable, etc.
 ├── lib/
-│   ├── auth.ts         # NextAuth config (Credentials + JWT)
-│   ├── prisma.ts       # Prisma singleton (NeonDB pooler-aware)
-│   ├── ai.ts           # Gemini analysis engine (10 pure functions)
-│   ├── rate-limit.ts   # 4 in-memory rate limiters
-│   ├── permissions.ts  # Route access checks
-│   └── plan-guard.ts   # Plan-enforced feature limits
+│   ├── auth.ts       # NextAuth config (Credentials + JWT)
+│   ├── prisma.ts     # Prisma singleton (NeonDB pooler-aware)
+│   ├── ai.ts         # Gemini analysis engine (10 pure functions)
+│   ├── rate-limit.ts # 4 in-memory rate limiters
+│   ├── permissions.ts# Route access (canAccessRoute)
+│   └── plan-guard.ts # Plan-enforced feature limits + admin override
 ├── types/
-│   └── next-auth.d.ts  # Custom JWT fields (role, plan, isSecurityOfficer, etc.)
-middleware.ts           # Auth + rate-limit + plan guard
-prisma/schema.prisma    # 35+ models, full DDL
-vercel.json             # Build: prisma generate && next build, region icn1
-next.config.mjs         # eslint ignoreDuringBuilds: true, swcMinify: true
+│   └── next-auth.d.ts# Custom JWT: role, plan, company,
+│                     # canInitiateIsmsReview, mustChangePassword,
+│                     # isSecurityOfficer, emailVerified
+middleware.ts         # Auth + rate-limit + plan guard (single source of truth)
+prisma/schema.prisma  # 35+ models, enums, indexes, cascade rules
 ```
 
-Full detail → **`AGENTS.md`**
+### Data Flow
+
+```
+Client ←→ Next.js API Routes ←→ Prisma ORM ←→ NeonDB (PostgreSQL)
+                   ↕
+            Google Gemini AI
+                   ↕
+            File upload: public/uploads/
+```
 
 ---
 
 ## Middleware Protection
 
+Source of truth: `middleware.ts`
+
 | Route Pattern | Condition | If Not Met |
 |---------------|-----------|------------|
-| `/`, `/auth/*`, `/api/auth/*`, `/pricing/*`, `/inquiry/*`, `/contact/*`, `/notices/*`, `/api/notices/*`, `/training/*`, `/api/training/*`, `/terms/*`, `/privacy/*` | Always public | — |
-| Everything else | JWT required | Redirect to `/auth/login` |
-| `/gap`, `/manual`, `/scan/results`, `/reports/summary`, `/reports`, `/risk-assessment` | Plan ≠ FREE | Redirect to `/pricing-comparison` |
-| `/admin/*` | `role === 'ADMIN'` or `canInitiateIsmsReview` | Redirect to `/dashboard` |
-| Email not verified | `emailVerified !== null` | Redirect to `/auth/verify-email` |
-| Must change password | `mustChangePassword === false` | Redirect to `/auth/update-password` |
+| `/`, `/auth/*`, `/api/auth/*`, `/pricing/*`, `/inquiry/*`, `/contact/*`, `/api/inquiries/*`, `/api/contact/*`, `/notices/*`, `/api/notices/*`, `/training/*`, `/api/training/*`, `/terms/*`, `/privacy/*` | Always public | — |
+| Everything else | JWT required | Redirect `/auth/login` |
+| `/gap`, `/manual`, `/scan/results`, `/reports/summary`, `/reports`, `/risk-assessment` | Plan ≠ FREE | Redirect `/pricing-comparison` |
+| `/admin/*` | `role === 'ADMIN'` or `canInitiateIsmsReview` | Redirect `/dashboard` |
+| Email not verified (`emailVerified === null`) | On `/auth/*` or `/api/auth/*` | Redirect `/auth/verify-email` |
+| `mustChangePassword === true` | On `/auth/*` or `/api/auth/*` | Redirect `/auth/update-password` |
+
+### Rate Limiting (API routes, in-memory)
+
+| Limiter | Window | Max Requests |
+|---------|--------|-------------|
+| Auth (`/api/auth/` POST) | 15 min | 10 |
+| Upload (`/api/upload` POST, `/api/scan` POST) | 1 hour | 20 |
+| Scan (`/api/scan` POST) | 1 min | 10 |
+| Default (all other API) | 1 min | 100 |
+
+### Asset DELETE
+
+Returns `403` with Korean message — policy restriction (`restrictDelete` in `middleware.ts`).
 
 ---
 
 ## Plans
 
-| Plan | Monthly Scans | Gap/Manual/Reports | Price |
-|------|--------------|-------------------|-------|
-| FREE | 5 | ❌ | Free |
-| PRO | 50 | ❌ | $69/mo |
-| ENTERPRISE | Unlimited | ✅ | $499/mo |
+Actual pricing from `src/lib/pricing.ts` and `src/app/(app)/pricing/page.tsx`:
 
-PayPal NCP payment links (no backend verification):
-- PRO: `https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN`
-- ENTERPRISE: `https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2`
+| Plan | Price | Key Features |
+|------|-------|-------------|
+| **Free** | **$0** (영구 무료) | 자산 등록 무제한, 스크립트 진단 무제한, AI 분석 무제한, 기본 대시보드, 조치 가이드(제한) |
+| **Pro** | **$499/월** (~₩689,000) | 전체 Free + 조치 가이드 전체, 팀 협업(3인), 정기 진단 예약, PDF 보고서, ISMS-P Gap 분석, 운영명세서 관리, 24/7 기술지원 |
+| **Enterprise** | **별도 견적** (맞춤형) | 전체 Pro + 화이트라벨 리포트, 사용자 무제한, 전담 매니저, 전문가 컨설팅, 365일 기술지원 |
+
+**PayPal NCP links** (no backend verification — admin approves upgrades manually):
+- Pro: `https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2`
+- Enterprise: `https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2`
+
+**Plan guard** (`src/lib/plan-guard.ts`):
+- `/reports`, `/gap`, `/manual`, `/risk-assessment` → requires Pro+
+- No hard scan/asset limits on any plan (`maxAssets: Infinity`, `maxDiagnostics: Infinity`)
+- Admin can override via `PageAccessOverride` model (dynamic allow/deny per user+page)
+
+---
+
+## AI Scanning Flow
+
+1. Upload diagnostic file(s) → `POST /api/scan`
+2. `src/lib/ai.ts` parses JSON/TXT result via Gemini API
+3. Results mapped to ISMS-P controls via `VulnISMSMapping` table
+4. Storage: `ScanHistory`, `Vulnerability`, `ScanUpload`, `ScanResult`, `Finding` (normalized KISA)
+5. KISA CIIP 2026: separate `KisaControl` + `KisaISMSMapping` + `Finding` models (additive — legacy `ScanUpload.findings` JSON preserved)
+6. `DiagnosticRun` model for async AI analysis (poll by `runId`)
+
+---
+
+## Database
+
+- **ORM**: Prisma v5 (`prisma/schema.prisma` — 35+ models)
+- **Provider**: PostgreSQL (NeonDB)
+- **Connection**: Pooler detection via `.hostname.includes('pooler')` (session mode)
+- **Singleton**: `globalThis.prismaGlobal` pattern (`src/lib/prisma.ts`)
+- **Logging**: Query logging in dev; warn+error only in production
+- **Cascade**: User → child models all `onDelete: Cascade`
+- **Key indexes**: `User(role, plan, status)`, `Inquiry(status, userId)`, `ScanHistory(userId, target, status)`, `Notice(createdAt)`, `Vulnerability(scanUploadId, severity)`
+
+### Notable Models
+
+| Model | Purpose |
+|-------|---------|
+| `User` | Custom roles (USER/MANAGER/ADMIN), plans (FREE/PRO/ENTERPRISE), status |
+| `Asset` | IP/domain/hostname assets, network zone (DMZ/Internal/External) |
+| `ScanUpload` | Uploaded diagnostic file (raw data, score, severity counts) |
+| `Vulnerability` | Parsed vulnerability findings (remediation tracking) |
+| `Finding` | Normalized KISA CIIP finding rows (replaces legacy JSON) |
+| `KisaControl` | KISA CIIP 2026 control codes master table |
+| `TrainingVideo` / `TrainingReview` | Online security training content + user reviews |
+| `Organization` / `OrganizationMember` | Team collaboration (P1 — OWNER/ADMIN/MEMBER/VIEWER/AUDITOR) |
+| `FeatureFlag` | Admin feature toggles, scoped by plan |
+| `ActivityLog` | Audit trail (logins, CRUD, admin actions) |
+| `DiagnosticRun` | Async AI analysis runs (poll by runId) |
+| `PageAccessOverride` | Dynamic per-user plan override |
+
+---
+
+## Important Gotchas
+
+- **Port**: Always `3001` — `NEXTAUTH_URL` must match
+- **Admin layout**: Lives at `/admin`, NOT inside `(app)` group — own `AdminLayout` with separate sidebar; opens `target="_blank"` from AppLayout
+- **Training is PUBLIC**: `/training/*` and `/api/training/*` in middleware authorized callback (no auth required); wrapped by `(app)` layout
+- **Admin API is unified**: `GET /api/admin?tab=X` returns tab-specific paginated data
+- **Date formatting**: `toLocaleDateString('ko-KR')` throughout
+- **`next.config.mjs`**: `eslint.ignoreDuringBuilds: true` — lint errors will NOT fail production build
+- **TipTap editor**: `@tiptap/react` v3 for unified report editing
+- **Exchange rate**: Live USD/KRW rate from `/api/exchange-rate` (fallback to 1380)
+- **Prisma**: Always `generate` after `db push`; in production, prefer `prisma migrate deploy`
 
 ---
 
@@ -148,11 +225,31 @@ PayPal NCP payment links (no backend verification):
 vercel --prod
 ```
 
-Set env vars in Vercel dashboard (same as `.env` plus `JWT_SECRET` and `CLIENT_URL`).
-Build command (`vercel.json`): `prisma generate && next build`
-Region: `icn1` (Seoul)
+Set env vars in Vercel dashboard (same as `.env` plus `JWT_SECRET`, `CLIENT_URL`).
 
-For production, prefer `prisma migrate deploy` over `db push`.
+`vercel.json`:
+```json
+{
+  "buildCommand": "prisma generate && next build",
+  "framework": "nextjs",
+  "regions": ["icn1"]
+}
+```
+
+---
+
+## Key Reference Files
+
+- `middleware.ts` — Single source of truth for auth/access/rate-limit
+- `prisma/schema.prisma` — Full DB schema (35+ models)
+- `src/lib/auth.ts` — NextAuth config
+- `src/lib/ai.ts` — Gemini parsing engine
+- `src/lib/pricing.ts` — Plan definitions and prices
+- `src/lib/plan-guard.ts` — Plan enforcement logic
+- `src/lib/rate-limit.ts` — Rate limiters
+- `vercel.json` + `next.config.mjs` — Deployment config
+
+For agent instructions, see **`AGENTS.md`**.
 
 ---
 
