@@ -97,7 +97,11 @@ next.config.mjs          # eslint ignoreDuringBuilds: true, swcMinify: true
 
 **Password reset gate**: if `token.mustChangePassword === true`, force redirect to `/auth/update-password`
 
-**PRO routes** (FREE users blocked → `/pricing-comparison`): `/gap`, `/manual`, `/scan/results`, `/reports/summary`, `/reports`, `/risk-assessment`
+**PRO routes** (FREE users blocked → `/pricing-comparison`): `/gap`, `/manual`, `/risk-assessment`, `/scan/results` — NOTE: `/reports` is FREE-accessible (v2.x plan matrix); PDF export gated internally via `canPdfReport`
+
+**Script updates**: `npm run seed:scripts` is additive — appends missing check items to the latest ScanScript per asset type, bumps version (patch) when items are added; never clobbers existing items. 6 asset types covered: SERVER, NETWORK, DATABASE, WEB, CLOUD (bash), ENDPOINT (PowerShell). Users see script version + last-updated date on `/scan`.
+
+**PDF export**: `src/lib/pdf-export.ts` (jsPDF + html2canvas rasterize — Korean-safe) wired into `/reports` and `/unified-report`; A4 multi-page slicing. `GET /api/scan/summary` aggregates user's scans (totals, latest-per-asset severity sums, 6-month trend, worst assets); rendered by `ScanSummary` component on `/scan/results`.
 
 **Admin routes** (`/admin/*`): requires `role === 'ADMIN'` OR `canInitiateIsmsReview === true` (checked via `canAccessRoute()`)
 

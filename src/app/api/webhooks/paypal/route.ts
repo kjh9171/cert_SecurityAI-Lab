@@ -1,126 +1,47 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { createNotification } from '@/lib/notifications';
+import { verifyWebhookSignature } from '@/lib/paypal';
 
-/**
- * Get PayPal API access token using Client ID + Secret
- */
-async function getPayPalAccessToken(): Promise<string | null> {
-  const clientId = process.env.PAYPAL_CLIENT_ID;
-  const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
-  if (!clientId || !clientSecret) return null;
+interface PayPalWebhookResource {
+  id?: string;
+  custom_id?: string;
+  amount?: { total?: string; currency?: string };
+}
 
-  const baseUrl = process.env.PAYPAL_MODE === 'sandbox'
-    ? 'https://api-m.sandbox.paypal.com'
-    : 'https://api-m.paypal.com';
-
-  try {
-    const res = await fetch(`${baseUrl}/v1/oauth2/token`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: 'grant_type=client_credentials',
-    });
-    const data = await res.json();
-    return data.access_token || null;
-  } catch (err) {
-    console.error('[PayPal] Failed to get access token:', err);
-    return null;
-  }
+function isPayPalWebhookBody(value: unknown): value is { event_type?: string; resource?: PayPalWebhookResource } {
+  if (typeof value !== 'object' || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return (v.event_type === undefined || typeof v.event_type === 'string')
+    && (v.resource === undefined || typeof v.resource === 'object');
 }
 
 /**
- * Verify PayPal webhook signature using PayPal REST API.
- * Returns true if verified, false otherwise.
- */
-async function verifyWebhookSignature(
-  req: Request,
-  bodyText: string
-): Promise<boolean> {
-  const webhookId = process.env.PAYPAL_WEBHOOK_ID;
-  if (!webhookId) {
-    console.warn('[PayPal] PAYPAL_WEBHOOK_ID not configured — skipping signature verification');
-    return true; // Allow unverified when not configured (dev mode)
-  }
-
-  const authAlgo = req.headers.get('paypal-auth-algo');
-  const certUrl = req.headers.get('paypal-cert-url');
-  const transmissionId = req.headers.get('paypal-transmission-id');
-  const transmissionSig = req.headers.get('paypal-transmission-sig');
-  const transmissionTime = req.headers.get('paypal-transmission-time');
-
-  if (!authAlgo || !certUrl || !transmissionId || !transmissionSig || !transmissionTime) {
-    console.warn('[PayPal] Missing webhook signature headers');
-    return false;
-  }
-
-  const accessToken = await getPayPalAccessToken();
-  if (!accessToken) {
-    console.warn('[PayPal] Cannot verify webhook — no access token');
-    return false;
-  }
-
-  const baseUrl = process.env.PAYPAL_MODE === 'sandbox'
-    ? 'https://api-m.sandbox.paypal.com'
-    : 'https://api-m.paypal.com';
-
-  try {
-    const res = await fetch(`${baseUrl}/v1/notifications/verify-webhook-signature`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({
-        auth_algo: authAlgo,
-        cert_url: certUrl,
-        transmission_id: transmissionId,
-        transmission_sig: transmissionSig,
-        transmission_time: transmissionTime,
-        webhook_id: webhookId,
-        webhook_event: JSON.parse(bodyText),
-      }),
-    });
-
-    const result = await res.json();
-    const verified = result.verification_status === 'SUCCESS';
-
-    if (!verified) {
-      console.warn('[PayPal] Webhook signature verification failed:', result.verification_status);
-    }
-
-    return verified;
-  } catch (err) {
-    console.error('[PayPal] Webhook signature verification error:', err);
-    return false;
-  }
-}
-
-/**
- * PayPal Webhook handler
+ * PayPal Webhook handler — 서명 검증은 항상 fail-closed.
  * Handles PAYMENT.SALE.COMPLETED, BILLING.SUBSCRIPTION.CANCELLED, PAYMENT.SALE.REFUNDED
  */
 export async function POST(req: Request) {
-  // Read body text first (needed for signature verification before JSON parse)
+  // 서명 검증은 원문 기준이므로 JSON 파싱 전에 text로 확보
   const bodyText = await req.text();
-  let body: any;
+  let parsedBody: unknown;
   try {
-    body = JSON.parse(bodyText);
+    parsedBody = JSON.parse(bodyText);
   } catch {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
   }
 
-  const eventType = body.event_type;
-  const resource = body.resource;
+  if (!isPayPalWebhookBody(parsedBody)) {
+    return NextResponse.json({ error: 'Invalid webhook payload' }, { status: 400 });
+  }
 
-  // Verify webhook signature
-  const verified = await verifyWebhookSignature(req, bodyText);
-  if (!verified) {
-    console.error('[PayPal] Webhook rejected — signature verification failed');
+  const verification = await verifyWebhookSignature(req, bodyText);
+  if (!verification.verified) {
+    console.error('[PayPal] 웹훅 거부 — 검증 실패:', verification.reason);
     return NextResponse.json({ error: 'Verification failed' }, { status: 401 });
   }
+
+  const eventType = parsedBody.event_type ?? '';
+  const resource = parsedBody.resource ?? {};
 
   try {
     switch (eventType) {
@@ -129,7 +50,7 @@ export async function POST(req: Request) {
         const parts = customId.split(':');
         const userId = parts[0];
         const plan = parts[1] || 'pro';
-        const paymentId = resource.id;
+        const paymentId = resource.id ?? '';
         const amount = parseFloat(resource.amount?.total || '0');
 
         if (!userId) {
@@ -137,7 +58,6 @@ export async function POST(req: Request) {
           return NextResponse.json({ received: true });
         }
 
-        // Check for duplicate payment
         const existingSub = await prisma.subscription.findFirst({
           where: { paymentId },
         });
@@ -146,11 +66,9 @@ export async function POST(req: Request) {
           return NextResponse.json({ received: true });
         }
 
-        // Get exchange rate for KRW display (한국은행 고시 기준)
-        const exchangeRate = 1380; // Default: 1 USD = 1,380 KRW
+        const exchangeRate = 1380;
         const exchangeRateDate = new Date();
 
-        // Create subscription record
         await prisma.subscription.create({
           data: {
             userId,
@@ -162,18 +80,16 @@ export async function POST(req: Request) {
             exchangeRate,
             exchangeRateDate,
             startedAt: new Date(),
-            expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days
+            expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
           },
         });
 
-        // Update user plan
         const newPlan = plan === 'enterprise' ? 'ENTERPRISE' : 'PRO';
         await prisma.user.update({
           where: { id: userId },
           data: { plan: newPlan },
         });
 
-        // Send notification
         await createNotification({
           userId,
           type: 'payment_success',
@@ -186,7 +102,7 @@ export async function POST(req: Request) {
       }
 
       case 'BILLING.SUBSCRIPTION.CANCELLED': {
-        const subscriptionId = resource.id;
+        const subscriptionId = resource.id ?? '';
         const subscription = await prisma.subscription.findFirst({
           where: { paymentId: subscriptionId },
         });
@@ -212,7 +128,7 @@ export async function POST(req: Request) {
       }
 
       case 'PAYMENT.SALE.REFUNDED': {
-        const refundPaymentId = resource.id;
+        const refundPaymentId = resource.id ?? '';
         const refundSub = await prisma.subscription.findFirst({
           where: { paymentId: refundPaymentId },
         });
@@ -232,6 +148,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ received: true });
   } catch (error) {
+    // 처리 오류 시에도 200 반환으로 무한 재시도 방지 (오류는 로그로 추적)
     console.error('[PayPal Webhook Error]', error);
     return NextResponse.json({ received: true }, { status: 200 });
   }

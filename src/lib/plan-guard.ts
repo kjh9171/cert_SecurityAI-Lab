@@ -12,12 +12,12 @@ const PLAN_ORDER: Record<string, number> = {
 type PlanLevel = 'FREE' | 'PRO' | 'ENTERPRISE';
 
 // 페이지별 최소 플랜 등급 (v2.x — plan matrix 리팩토링)
-//  /reports  : FREE      (모든 인증 사용자)
+//  /reports  : FREE      (모든 인증 사용자 — PAGE_MIN_PLAN 미등록 = 제어 대상 아님)
 //  /gap      : PRO       (갭분석 — PRO 이상)
 //  /manual   : PRO       (운영명세서 — PRO 이상)
+//  /risk-assessment : PRO (리스크 분석 — PRO 이상)
 //  /consulting: ENTERPRISE (보안 컨설팅)
 const PAGE_MIN_PLAN: Record<string, string> = {
-  '/reports': 'PRO',
   '/gap': 'PRO',
   '/manual': 'PRO',
   '/risk-assessment': 'PRO',

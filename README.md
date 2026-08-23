@@ -124,7 +124,7 @@ Source of truth: `middleware.ts`
 |---------------|-----------|------------|
 | `/`, `/auth/*`, `/api/auth/*`, `/pricing/*`, `/inquiry/*`, `/contact/*`, `/api/inquiries/*`, `/api/contact/*`, `/notices/*`, `/api/notices/*`, `/training/*`, `/api/training/*`, `/terms/*`, `/privacy/*` | Always public | — |
 | Everything else | JWT required | Redirect `/auth/login` |
-| `/gap`, `/manual`, `/scan/results`, `/reports/summary`, `/reports`, `/risk-assessment` | Plan ≠ FREE | Redirect `/pricing-comparison` |
+| `/gap`, `/manual`, `/risk-assessment`, `/scan/results` | Plan ≠ FREE | Redirect `/pricing-comparison` |
 | `/admin/*` | `role === 'ADMIN'` or `canInitiateIsmsReview` | Redirect `/dashboard` |
 | Email not verified (`emailVerified === null`) | On `/auth/*` or `/api/auth/*` | Redirect `/auth/verify-email` |
 | `mustChangePassword === true` | On `/auth/*` or `/api/auth/*` | Redirect `/auth/update-password` |

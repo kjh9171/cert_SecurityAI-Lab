@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Select } from '@/components/ui/Select';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { ScanSummary } from './components/ScanSummary';
 
 const REMEDIATION_STATUSES = [
   { value: 'PENDING', label: '대기중', color: 'neutral' },
@@ -341,6 +342,9 @@ function ScanResultsContent() {
           <Button variant="primary" className="text-xs py-1.5 h-auto">서버 진단</Button>
         </Link>
       </div>
+
+      {/* 전체 진단 요약 (집계) */}
+      <ScanSummary />
 
       {/* 대시보드 통계 카드 */}
       <div className="grid grid-cols-3 gap-3">

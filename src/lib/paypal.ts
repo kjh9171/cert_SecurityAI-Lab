@@ -1,0 +1,147 @@
+import type { NextRequest } from 'next/server';
+
+const SANDBOX_BASE_URL = 'https://api-m.sandbox.paypal.com';
+const LIVE_BASE_URL = 'https://api-m.paypal.com';
+const ALLOWED_CERT_HOST_SUFFIX = '.paypal.com';
+
+export function getPayPalBaseUrl(): string {
+  return process.env.PAYPAL_MODE === 'sandbox' ? SANDBOX_BASE_URL : LIVE_BASE_URL;
+}
+
+export interface PayPalWebhookHeaders {
+  authAlgo: string;
+  certUrl: string;
+  transmissionId: string;
+  transmissionSig: string;
+  transmissionTime: string;
+}
+
+export function extractWebhookHeaders(req: Request): PayPalWebhookHeaders | null {
+  const authAlgo = req.headers.get('paypal-auth-algo');
+  const certUrl = req.headers.get('paypal-cert-url');
+  const transmissionId = req.headers.get('paypal-transmission-id');
+  const transmissionSig = req.headers.get('paypal-transmission-sig');
+  const transmissionTime = req.headers.get('paypal-transmission-time');
+
+  if (!authAlgo || !certUrl || !transmissionId || !transmissionSig || !transmissionTime) {
+    return null;
+  }
+  return { authAlgo, certUrl, transmissionId, transmissionSig, transmissionTime };
+}
+
+/**
+ * 인증서 URL이 PayPal 도메인에서 발급되었는지 검증한다.
+ * verify-webhook-signature API가 실제 서명 대조를 수행하지만,
+ * 변조된 cert_url로의 불필요한 API 호출 자체를 차단하는 1차 방어선이다.
+ */
+export function isTrustedCertUrl(certUrl: string): boolean {
+  try {
+    const url = new URL(certUrl);
+    if (url.protocol !== 'https:') return false;
+    return url.hostname === 'api.paypal.com'
+      || url.hostname.endsWith(ALLOWED_CERT_HOST_SUFFIX);
+  } catch {
+    return false;
+  }
+}
+
+export async function getPayPalAccessToken(): Promise<string | null> {
+  const clientId = process.env.PAYPAL_CLIENT_ID;
+  const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
+  if (!clientId || !clientSecret) return null;
+
+  try {
+    const res = await fetch(`${getPayPalBaseUrl()}/v1/oauth2/token`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: 'grant_type=client_credentials',
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { access_token?: string };
+    return data.access_token ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export type WebhookVerificationResult =
+  | { verified: true }
+  | { verified: false; reason: 'NO_WEBHOOK_ID' | 'MISSING_HEADERS' | 'UNTRUSTED_CERT_URL' | 'NO_ACCESS_TOKEN' | 'VERIFICATION_FAILED' | 'VERIFY_API_ERROR' };
+
+/**
+ * PayPal 웹훅 서명을 검증한다. 결제 무결성이 관련된 만큼 항상 fail-closed:
+ * 설정 누락·헤더 누락·API 오류 시 모두 거부. 로컬 개발 시에만
+ * PAYPAL_SKIP_VERIFICATION=true 로 명시적 우회할 수 있다.
+ */
+export async function verifyWebhookSignature(
+  req: Request,
+  bodyText: string
+): Promise<WebhookVerificationResult> {
+  if (process.env.PAYPAL_SKIP_VERIFICATION === 'true') {
+    console.warn('[PayPal] 서명 검증 우회 활성화됨(PAYPAL_SKIP_VERIFICATION=true) — 프로덕션 사용 금지');
+    return { verified: true };
+  }
+
+  const webhookId = process.env.PAYPAL_WEBHOOK_ID;
+  if (!webhookId) {
+    return { verified: false, reason: 'NO_WEBHOOK_ID' };
+  }
+
+  const headers = extractWebhookHeaders(req);
+  if (!headers) {
+    return { verified: false, reason: 'MISSING_HEADERS' };
+  }
+
+  if (!isTrustedCertUrl(headers.certUrl)) {
+    return { verified: false, reason: 'UNTRUSTED_CERT_URL' };
+  }
+
+  let parsedEvent: unknown;
+  try {
+    parsedEvent = JSON.parse(bodyText);
+  } catch {
+    return { verified: false, reason: 'VERIFY_API_ERROR' };
+  }
+
+  const accessToken = await getPayPalAccessToken();
+  if (!accessToken) {
+    return { verified: false, reason: 'NO_ACCESS_TOKEN' };
+  }
+
+  try {
+    const res = await fetch(`${getPayPalBaseUrl()}/v1/notifications/verify-webhook-signature`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        auth_algo: headers.authAlgo,
+        cert_url: headers.certUrl,
+        transmission_id: headers.transmissionId,
+        transmission_sig: headers.transmissionSig,
+        transmission_time: headers.transmissionTime,
+        webhook_id: webhookId,
+        webhook_event: parsedEvent,
+      }),
+    });
+
+    if (!res.ok) {
+      console.error('[PayPal] verify-webhook-signature HTTP 오류:', res.status);
+      return { verified: false, reason: 'VERIFY_API_ERROR' };
+    }
+
+    const result = (await res.json()) as { verification_status?: string };
+    if (result.verification_status === 'SUCCESS') {
+      return { verified: true };
+    }
+    console.warn('[PayPal] 서명 검증 실패:', result.verification_status ?? 'UNKNOWN');
+    return { verified: false, reason: 'VERIFICATION_FAILED' };
+  } catch (err) {
+    console.error('[PayPal] 서명 검증 API 예외:', err);
+    return { verified: false, reason: 'VERIFY_API_ERROR' };
+  }
+}

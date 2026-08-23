@@ -48,8 +48,7 @@ interface Report {
   content: string;
   createdAt: string;
   updatedAt: string;
-  approvedAt: string | null;
-  asset?: {
+  approvedAt: string | null;  asset?: {
     name: string;
     type: string;
     address: string | null;
@@ -71,6 +70,23 @@ interface Report {
     email: string | null;
   } | null;
 }
+
+function downloadCsv(filename: string, header: string[], rows: unknown[][]) {
+  const escapeCell = (v: unknown) => {
+    const s = v === null || v === undefined ? '' : String(v);
+    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const csv = '\uFEFF' + [header, ...rows].map(r => r.map(escapeCell).join(',')).join('\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
 
 // ── Constants ────────────────────────────────────────────────────────────────
 const TYPE_LABELS: Record<string, string> = {
@@ -858,8 +874,38 @@ export default function MyPage() {
         viewMode={viewMode}
         setViewMode={setViewMode}
         onExport={() => {
-          // TODO: Implement export functionality
-          alert(`${activeTab === 'assets' ? '자산' : activeTab === 'scans' ? '진단' : '보고서'} 내보내기 기능은 곧 제공됩니다.`);
+          const dateStr = new Date().toISOString().slice(0, 10);
+          if (activeTab === 'assets') {
+            if (filteredAssets.length === 0) {
+              alert('내보낼 자산이 없습니다.');
+              return;
+            }
+            downloadCsv(
+              `자산_목록_${dateStr}.csv`,
+              ['이름', '유형', '주소', '상태', 'OS', '위치', '관리자', '등록일'],
+              filteredAssets.map(a => [a.name, TYPE_LABELS[a.type] || a.type, a.address, a.status, a.os, a.location, a.managerName, a.createdAt])
+            );
+          } else if (activeTab === 'scans') {
+            if (filteredScans.length === 0) {
+              alert('내보낼 진단 이력이 없습니다.');
+              return;
+            }
+            downloadCsv(
+              `진단_이력_${dateStr}.csv`,
+              ['파일명', '상태', '점수', '위험', '높음', '보통', '낮음', '진단일'],
+              filteredScans.map(s => [s.originalName, s.status, s.score, s.critical, s.high, s.medium, s.low, s.createdAt])
+            );
+          } else {
+            if (filteredReports.length === 0) {
+              alert('내보낼 보고서가 없습니다.');
+              return;
+            }
+            downloadCsv(
+              `보고서_목록_${dateStr}.csv`,
+              ['제목', '유형', '상태', '버전', '자산', '승인일', '생성일'],
+              filteredReports.map(r => [r.title, r.type, r.status, r.version, r.asset?.name ?? '', r.approvedAt, r.createdAt])
+            );
+          }
         }}
       />
 

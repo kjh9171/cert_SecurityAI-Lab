@@ -884,6 +884,23 @@ export default function ReportsPage() {
     setTimeout(() => window.print(), 100);
   };
 
+  const [pdfExporting, setPdfExporting] = useState(false);
+  const handlePdfDownload = async () => {
+    if (!printRef.current || pdfExporting) return;
+    setPdfExporting(true);
+    try {
+      const { exportElementToPdf } = await import('@/lib/pdf-export');
+      const targetName = data.targets[0]?.name || data.title || '보안점검결과보고서';
+      const safeName = targetName.replace(/[\\/:*?"<>|]/g, '_');
+      await exportElementToPdf(printRef.current, `${safeName}_${new Date().toISOString().slice(0, 10)}.pdf`);
+      toast.success('PDF가 다운로드되었습니다.');
+    } catch {
+      toast.error('PDF 생성 중 오류가 발생했습니다. 다시 시도해주세요.');
+    } finally {
+      setPdfExporting(false);
+    }
+  };
+
   const handleReset = () => {
     if (confirm('모든 수정 내용이 초기 진단 데이터로 되돌아갑니다. 초기화하시겠습니까?')) {
       localStorage.removeItem(LS_KEY);
@@ -950,6 +967,14 @@ export default function ReportsPage() {
             className="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
             인쇄 / PDF 저장
+          </button>
+          <button onClick={handlePdfDownload} disabled={pdfExporting}
+            className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+            {pdfExporting ? (
+              <><span className="w-3 h-3 border-2 border-white/40 border-t-white rounded-full animate-spin inline-block" /> 생성 중…</>
+            ) : (
+              <><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3M3 17v2a2 2 0 002 2h14a2 2 0 002-2v-2M7 9l5-5 5 5" /></svg> PDF 다운로드</>
+            )}
           </button>
           <button onClick={handleReset} className="bg-red-950/40 hover:bg-red-900 border border-red-800 text-red-200 px-2 py-1.5 rounded-lg text-[10px] transition" title="초기화">
             <svg className="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -1288,11 +1313,19 @@ export default function ReportsPage() {
 
             <div className="bg-indigo-950 border border-indigo-800 rounded-lg p-4">
               <h4 className="text-xs font-bold text-indigo-300 uppercase tracking-wide mb-1">인쇄 및 PDF 다운로드</h4>
-              <p className="text-xs text-indigo-200 mb-3 leading-relaxed">아래 버튼을 누르면 브라우저의 기본 인쇄 창이 열려 A4 포맷 PDF로 저장이 가능합니다.</p>
+              <p className="text-xs text-indigo-200 mb-3 leading-relaxed">인쇄는 브라우저 인쇄 창을, PDF 다운로드는 A4 다중 페이지 PDF 파일을 생성합니다.</p>
               <button onClick={handlePrint}
                 className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 px-4 rounded text-sm shadow flex items-center justify-center gap-2 transition-colors">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
                 결과 보고서 인쇄 / PDF 저장
+              </button>
+              <button onClick={handlePdfDownload} disabled={pdfExporting}
+                className="mt-2 w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-semibold py-2 px-4 rounded text-sm shadow flex items-center justify-center gap-2 transition-colors">
+                {pdfExporting ? (
+                  <><span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin inline-block" /> PDF 생성 중…</>
+                ) : (
+                  <><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3M3 17v2a2 2 0 002 2h14a2 2 0 002-2v-2M7 9l5-5 5 5" /></svg> PDF 파일 다운로드</>
+                )}
               </button>
             </div>
 

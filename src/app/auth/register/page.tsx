@@ -4,7 +4,17 @@ import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { AuthBackground } from '@/components/auth/AuthBackground';
 import Link from 'next/link';
+
+function FormSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-white/[0.06] bg-slate-900/30 p-5 shadow-[0_4px_20px_rgba(0,0,0,0.25)] space-y-4">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-400/80">{title}</p>
+      {children}
+    </div>
+  );
+}
 
 function PasswordStrengthBar({ password }: { password: string }) {
   if (!password) return null;
@@ -92,10 +102,19 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0E1A] flex">
+    <div className="min-h-screen flex relative">
+      <AuthBackground />
+
       {/* Left: Branding Panel (40%) */}
-      <div className="hidden lg:flex lg:w-[40%] flex-col relative overflow-hidden bg-gradient-to-br from-[#0A1628] to-[#0F1E3D] border-r border-[rgba(0,212,255,0.1)]">
-        <div className="absolute bottom-0 right-0 w-[300px] h-[300px] bg-cyan-500/5 rounded-full blur-[100px]" />
+      <div className="hidden lg:flex lg:w-[40%] flex-col relative overflow-hidden bg-gradient-to-br from-[#0A1628]/80 to-[#0F1E3D]/80 backdrop-blur-sm border-r border-cyan-500/10">
+        <div
+          className="absolute bottom-0 right-0 w-[300px] h-[300px] bg-cyan-500/10 rounded-full blur-[100px]"
+          style={{ animation: 'blob-drift 20s ease-in-out infinite' }}
+        />
+        <div
+          className="absolute top-10 left-0 w-[240px] h-[240px] bg-indigo-500/10 rounded-full blur-[90px]"
+          style={{ animation: 'blob-drift 26s ease-in-out infinite reverse' }}
+        />
 
         <div className="relative z-10 flex flex-col justify-center px-12 h-full">
           {/* Logo */}
@@ -135,8 +154,8 @@ export default function Register() {
       </div>
 
       {/* Right: Form Panel (60%) */}
-      <div className="flex-1 flex items-center justify-center px-8 py-12">
-        <div className="flex flex-col w-full max-w-sm mx-auto">
+      <div className="flex-1 flex items-center justify-center px-8 py-12 relative">
+        <div className="glass-premium auth-glass rounded-3xl w-full max-w-md p-8 sm:p-10">
           {/* Logo */}
           <Link href="/" className="inline-flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
@@ -147,47 +166,52 @@ export default function Register() {
             <span className="text-xl font-bold text-white tracking-tight">CERT SecurityAI Lab</span>
           </Link>
 
-          <h2 className="text-white text-2xl font-bold">무료 회원가입</h2>
+          <h2 className="text-white text-2xl font-bold tracking-tight">무료 회원가입</h2>
           <p className="text-slate-400 text-sm mt-1 mb-6">지금 가입하고 보안을 무료로 점검하세요.</p>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <Input
-              label="이름"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="홍길동"
-            />
-            <Input
-              label="회사명"
-              type="text"
-              value={companyName}
-              onChange={(e) => setCompanyName(e.target.value)}
-              placeholder="(주)보안회사"
-            />
-            <Input
-              label="업무용 이메일"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="example@company.com"
-              required
-            />
-            <p className="text-[11px] text-slate-500 -mt-3">회사 도메인 이메일을 권장합니다.</p>
-            <div>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <FormSection title="기본 정보">
               <Input
-                label="비밀번호"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="8자 이상 입력"
-                minLength={8}
-                required
-                autoComplete="new-password"
+                label="이름"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="홍길동"
               />
-              <PasswordStrengthBar password={password} />
-            </div>
-            <div>
+              <Input
+                label="회사명"
+                type="text"
+                value={companyName}
+                onChange={(e) => setCompanyName(e.target.value)}
+                placeholder="(주)보안회사"
+              />
+              <div>
+                <Input
+                  label="업무용 이메일"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="example@company.com"
+                  required
+                />
+                <p className="text-[11px] text-slate-500 mt-1">회사 도메인 이메일을 권장합니다.</p>
+              </div>
+            </FormSection>
+
+            <FormSection title="보안 설정">
+              <div>
+                <Input
+                  label="비밀번호"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="8자 이상 입력"
+                  minLength={8}
+                  required
+                  autoComplete="new-password"
+                />
+                <PasswordStrengthBar password={password} />
+              </div>
               <Input
                 label="비밀번호 확인"
                 type="password"
@@ -198,14 +222,13 @@ export default function Register() {
                 required
                 autoComplete="new-password"
               />
-            </div>
 
-            {/* Email Verification Notice */}
-            <div className="bg-amber-500/5 border border-amber-500/15 rounded-lg p-3">
-              <p className="text-[11px] text-amber-400/80 leading-relaxed">
-                가입 후 이메일 인증을 통해 계정을 활성화할 수 있습니다.
-              </p>
-            </div>
+              <div className="bg-amber-500/5 border border-amber-500/15 rounded-lg p-3">
+                <p className="text-[11px] text-amber-400/80 leading-relaxed">
+                  가입 후 이메일 인증을 통해 계정을 활성화할 수 있습니다.
+                </p>
+              </div>
+            </FormSection>
 
             {/* Free benefits box */}
             <div className="bg-cyan-500/5 border border-cyan-500/15 rounded-lg p-4">
@@ -278,9 +301,10 @@ export default function Register() {
       </div>
 
       {/* Mobile: full screen form */}
-      <div className="lg:hidden fixed inset-0 overflow-y-auto bg-[#0A0E1A]">
+      <div className="lg:hidden fixed inset-0 overflow-y-auto bg-[#080B11]">
+        <AuthBackground />
         <div className="min-h-screen flex items-center justify-center p-6">
-          <div className="flex flex-col w-full max-w-sm mx-auto">
+          <div className="glass-premium auth-glass rounded-3xl w-full max-w-md p-7">
             {/* Logo */}
             <Link href="/" className="inline-flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
@@ -291,46 +315,51 @@ export default function Register() {
               <span className="text-xl font-bold text-white tracking-tight">CERT SecurityAI Lab</span>
             </Link>
 
-            <h2 className="text-white text-2xl font-bold">무료 회원가입</h2>
+            <h2 className="text-white text-2xl font-bold tracking-tight">무료 회원가입</h2>
             <p className="text-slate-400 text-sm mt-1 mb-6">지금 가입하고 보안을 무료로 점검하세요.</p>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <Input
-                label="이름"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="홍길동"
-              />
-              <Input
-                label="회사명"
-                type="text"
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="(주)보안회사"
-              />
-              <Input
-                label="업무용 이메일"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="example@company.com"
-                required
-              />
-              <p className="text-[11px] text-slate-500 -mt-3">회사 도메인 이메일을 권장합니다.</p>
-              <div>
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <FormSection title="기본 정보">
                 <Input
-                  label="비밀번호"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="8자 이상 입력"
-                  minLength={8}
-                  required
+                  label="이름"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="홍길동"
                 />
-                <PasswordStrengthBar password={password} />
-              </div>
-              <div>
+                <Input
+                  label="회사명"
+                  type="text"
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  placeholder="(주)보안회사"
+                />
+                <div>
+                  <Input
+                    label="업무용 이메일"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="example@company.com"
+                    required
+                  />
+                  <p className="text-[11px] text-slate-500 mt-1">회사 도메인 이메일을 권장합니다.</p>
+                </div>
+              </FormSection>
+
+              <FormSection title="보안 설정">
+                <div>
+                  <Input
+                    label="비밀번호"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="8자 이상 입력"
+                    minLength={8}
+                    required
+                  />
+                  <PasswordStrengthBar password={password} />
+                </div>
                 <Input
                   label="비밀번호 확인"
                   type="password"
@@ -340,14 +369,13 @@ export default function Register() {
                   minLength={8}
                   required
                 />
-              </div>
 
-              {/* Email Verification Notice */}
-              <div className="bg-amber-500/5 border border-amber-500/15 rounded-lg p-3">
-                <p className="text-[11px] text-amber-400/80 leading-relaxed">
-                  가입 후 이메일 인증을 통해 계정을 활성화할 수 있습니다.
-                </p>
-              </div>
+                <div className="bg-amber-500/5 border border-amber-500/15 rounded-lg p-3">
+                  <p className="text-[11px] text-amber-400/80 leading-relaxed">
+                    가입 후 이메일 인증을 통해 계정을 활성화할 수 있습니다.
+                  </p>
+                </div>
+              </FormSection>
 
               {/* Free benefits box */}
               <div className="bg-cyan-500/5 border border-cyan-500/15 rounded-lg p-4">

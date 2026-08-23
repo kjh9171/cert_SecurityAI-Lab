@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { AuthBackground } from '@/components/auth/AuthBackground';
 
 function LoginFormInner() {
   const router = useRouter();
@@ -53,10 +54,19 @@ function LoginFormInner() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0E1A] flex">
+    <div className="min-h-screen flex relative">
+      <AuthBackground />
+
       {/* Left: Branding Panel (40%) */}
-      <div className="hidden lg:flex lg:w-[40%] flex-col relative overflow-hidden bg-gradient-to-br from-[#0A1628] to-[#0F1E3D] border-r border-[rgba(0,212,255,0.1)]">
-        <div className="absolute bottom-0 right-0 w-[300px] h-[300px] bg-cyan-500/5 rounded-full blur-[100px]" />
+      <div className="hidden lg:flex lg:w-[40%] flex-col relative overflow-hidden bg-gradient-to-br from-[#0A1628]/80 to-[#0F1E3D]/80 backdrop-blur-sm border-r border-cyan-500/10">
+        <div
+          className="absolute bottom-0 right-0 w-[300px] h-[300px] bg-cyan-500/10 rounded-full blur-[100px]"
+          style={{ animation: 'blob-drift 20s ease-in-out infinite' }}
+        />
+        <div
+          className="absolute top-10 left-0 w-[240px] h-[240px] bg-indigo-500/10 rounded-full blur-[90px]"
+          style={{ animation: 'blob-drift 26s ease-in-out infinite reverse' }}
+        />
 
         <div className="relative z-10 flex flex-col justify-center px-12 h-full">
           {/* Logo */}
@@ -96,8 +106,8 @@ function LoginFormInner() {
       </div>
 
       {/* Right: Form Panel (60%) */}
-      <div className="flex-1 flex items-center justify-center px-8 py-12">
-        <div className="flex flex-col w-full max-w-sm mx-auto">
+      <div className="flex-1 flex items-center justify-center px-8 py-12 relative">
+        <div className="glass-premium auth-glass rounded-3xl w-full max-w-md p-8 sm:p-10">
           {/* Logo */}
           <Link href="/" className="inline-flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
@@ -225,7 +235,7 @@ function LoginFormInner() {
 
 function LoginPageFallback() {
   return (
-    <div className="min-h-screen bg-[#0A0E1A] flex flex-col items-center justify-center px-8">
+    <div className="min-h-screen bg-[#080B11] flex flex-col items-center justify-center px-8">
       <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center mb-4 shadow-lg shadow-cyan-500/20">
         <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />

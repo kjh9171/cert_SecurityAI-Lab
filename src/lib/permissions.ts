@@ -69,10 +69,7 @@ export function canAccessRoute(user: RBACUser | null, pathname: string): boolean
     return user.plan === 'ENTERPRISE';
   }
 
-  if (pathname.startsWith('/reports')) {
-    return user.plan === 'PRO' || user.plan === 'ENTERPRISE';
-  }
-
+  // /reports 게이트 없음 — v2.x 매트릭스상 전 인증 사용자 허용(의도적; PDF 등은 canPdfReport로 내부 게이팅)
   return true;
 }
 

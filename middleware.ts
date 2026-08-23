@@ -4,8 +4,8 @@ import { canAccessRoute } from "@/lib/permissions";
 import { apiRateLimiter, authRateLimiter, uploadRateLimiter, scanRateLimiter } from "@/lib/rate-limit";
 
 // 플랜별 라우트 가드 (v2.x — plan matrix 리팩토링)
-//  FREE + (모든 인증 사용자): /reports, /risk-assessment, /scan
-//  PRO + :                  /gap, /manual (갭분석&운영명세서)
+//  FREE + (모든 인증 사용자): /reports, /scan (PDF 내보내기 등 프리미엄 기능은 페이지 내부 게이팅)
+//  PRO + :                  /gap, /manual, /risk-assessment, /scan/results
 //  ENTERPRISE only:         /consulting (보안 컨설팅) - 미구현으로 제거
 const ENTERPRISE_ROUTES: string[] = [];
 
@@ -104,7 +104,7 @@ export default withAuth(
       }
     }
 
-    const PRO_ROUTES = ['/gap', '/manual', '/scan/results', '/reports/summary', '/reports', '/risk-assessment'];
+    const PRO_ROUTES = ['/gap', '/manual', '/risk-assessment', '/scan/results'];
     for (const route of PRO_ROUTES) {
       if (pathname === route || pathname.startsWith(route + '/')) {
         if (token?.plan === 'FREE') {

@@ -42,6 +42,7 @@ export interface GeneratedScript {
   description: string;
   fileSize: number;
   itemCount: number;
+  updatedAt: string;
 }
 
 // ============================================================
@@ -480,6 +481,7 @@ export async function generateScriptForAssetType(
       description: script.description || `${assetType} 보안 진단 스크립트`,
       fileSize,
       itemCount: items.length,
+      updatedAt: script.updatedAt.toISOString(),
     };
   } catch (error) {
     console.error(`[ScriptGenerator] Error generating script for ${assetType}:`, error);

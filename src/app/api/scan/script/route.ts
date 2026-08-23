@@ -99,6 +99,7 @@ export async function GET(req: Request) {
       description: script.description,
       fileSize: script.fileSize,
       itemCount: script.itemCount,
+      updatedAt: script.updatedAt,
     });
   }
 

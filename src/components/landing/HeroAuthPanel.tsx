@@ -63,10 +63,11 @@ export default function HeroAuthPanel() { // 히어로 로그인 패널
 
   return ( // JSX 반환
     <div className="lg:col-span-5 lg:sticky lg:top-24"> {/* 우측 컬럼 */}
-      <div className="bg-gradient-to-b from-[#0f172a]/80 to-[#0b0f19]/90 border border-slate-800/80 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden" id="auth-container"> {/* 패널 래퍼 */}
-        
+      <div className="glass-premium rounded-3xl p-6 sm:p-8 relative overflow-hidden" id="auth-container">
+
         {/* Floating glowing sphere internally */}
-        <div className="absolute -top-12 -right-12 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl pointer-events-none"></div> {/* 글로우 효과 */}
+        <div className="absolute -top-12 -right-12 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div className="absolute -bottom-16 -left-16 w-40 h-40 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
         <div className="text-center space-y-2 mb-8"> {/* 탭 버튼 그룹 */}
           <div className="inline-flex bg-slate-900 p-1.5 rounded-2xl border border-slate-800"> {/* 탭 배경 */}

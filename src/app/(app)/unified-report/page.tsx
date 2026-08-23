@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import toast from 'react-hot-toast';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
@@ -243,6 +244,24 @@ export default function UnifiedReportPage() {
     window.print();
   };
 
+  const [pdfExporting, setPdfExporting] = useState(false);
+  const handlePdfDownload = async () => {
+    if (!reportRef.current || pdfExporting) return;
+    setPdfExporting(true);
+    try {
+      const { exportElementToPdf } = await import('@/lib/pdf-export');
+      const baseName = (editorState.title || '통합보안보고서').replace(/[\\/:*?"<>|]/g, '_');
+      await exportElementToPdf(reportRef.current, `${baseName}_${new Date().toISOString().slice(0, 10)}.pdf`, {
+        backgroundColor: '#0D1321',
+      });
+      toast.success('PDF가 다운로드되었습니다.');
+    } catch {
+      toast.error('PDF 생성 중 오류가 발생했습니다. 다시 시도해주세요.');
+    } finally {
+      setPdfExporting(false);
+    }
+  };
+
   if (loading) {
      return (
        <div className="flex h-screen items-center justify-center">
@@ -442,7 +461,7 @@ export default function UnifiedReportPage() {
           {/* 인쇄 유도 영역 */}
           <div className="bg-indigo-950 border border-indigo-800 rounded-lg p-4 mt-8">
             <h4 className="text-xs font-bold text-indigo-300 uppercase tracking-wide mb-1">인쇄 및 PDF 다운로드</h4>
-            <p className="text-xs text-indigo-200 mb-3 leading-relaxed">아래 버튼을 누르면 브라우저의 기본 인쇄 창이 열려 완벽한 A4 포맷 PDF로 저장이 가능합니다.</p>
+            <p className="text-xs text-indigo-200 mb-3 leading-relaxed">인쇄는 브라우저 인쇄 창을, PDF 다운로드는 A4 다중 페이지 PDF 파일을 생성합니다.</p>
             <Button
               variant="outline"
               onClick={handlePrint}
@@ -453,6 +472,17 @@ export default function UnifiedReportPage() {
               </svg>
               결과 보고서 인쇄 / PDF 저장
             </Button>
+            <button
+              onClick={handlePdfDownload}
+              disabled={pdfExporting || !reportRef.current}
+              className="mt-2 w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-semibold py-2 px-4 rounded text-sm shadow flex items-center justify-center gap-2 transition-colors"
+            >
+              {pdfExporting ? (
+                <><span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin inline-block" /> PDF 생성 중…</>
+              ) : (
+                <><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3M3 17v2a2 2 0 002 2h14a2 2 0 002-2v-2M7 9l5-5 5 5" /></svg> PDF 파일 다운로드</>
+              )}
+            </button>
             
             {/* Generate Report Button */}
             {selectedScan && (

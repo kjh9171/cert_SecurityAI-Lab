@@ -135,6 +135,7 @@ export default function Scan() {
     description?: string;
     fileSize?: number;
     itemCount?: number;
+    updatedAt?: string | null;
   }>>({});
   
   // 폴링 완료 시 처리
@@ -268,6 +269,9 @@ export default function Scan() {
           description: meta.description || `${ASSET_TYPE_LABELS[assetType] || assetType} 보안 진단 스크립트`,
           fileSize: meta.fileSize,
           itemCount: meta.itemCount || 0,
+          updatedAt: typeof meta.updatedAt === 'string'
+            ? new Date(meta.updatedAt).toLocaleDateString('ko-KR')
+            : null,
         };
         setScriptInfoCache(prev => ({ ...prev, [assetType]: info }));
         return info;
@@ -374,10 +378,10 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
 
 const handleScanReport = async (scan: ScanResult) => {
   try {
-    const res = await fetch('/api/reports/generate', {
+    const res = await fetch('/api/reports', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ scanId: scan.id }),
+      body: JSON.stringify({ scanUploadId: scan.id }),
     });
     if (res.ok) {
       setReportGenerated(true);
@@ -515,6 +519,14 @@ const handleScanReport = async (scan: ScanResult) => {
                   <span className="font-semibold text-text-secondary">버전:</span>
                   <span className="font-mono">{scriptInfoCache[selectedAsset.type].version}</span>
                 </div>
+                {scriptInfoCache[selectedAsset.type].updatedAt && (
+                  <div className="flex justify-between text-xs">
+                    <span className="font-semibold text-text-secondary">최종 업데이트:</span>
+                    <span className="font-mono">
+                      {scriptInfoCache[selectedAsset.type].updatedAt}
+                    </span>
+                  </div>
+                )}
               </>
             ) : (
               <div className="text-xs text-text-secondary text-center py-2">스크립트 정보를 불러오는 중...</div>
