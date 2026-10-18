@@ -6,6 +6,8 @@ import { Badge } from '@/components/ui/Badge';
 import { Select } from '@/components/ui/Select';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { PlanUpgradePrompt } from '@/components/monetization/PlanUpgradePrompt';
+import { useSession } from 'next-auth/react';
 import { ScanSummary } from './components/ScanSummary';
 
 const REMEDIATION_STATUSES = [
@@ -137,6 +139,7 @@ interface AssetGroup {
 }
 
 function ScanResultsContent() {
+  const { data: session } = useSession();
   const searchParams = useSearchParams();
   const urlScanId = searchParams?.get('scanId') ?? null;
 
@@ -344,6 +347,9 @@ function ScanResultsContent() {
       </div>
 
       {/* 전체 진단 요약 (집계) */}
+      {session?.user?.plan === 'FREE' && (
+        <PlanUpgradePrompt feature="AI 분석 리포트와 PDF 내보내기" planNeeded="PRO" />
+      )}
       <ScanSummary />
 
       {/* 대시보드 통계 카드 */}

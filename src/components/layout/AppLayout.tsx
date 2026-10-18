@@ -6,6 +6,7 @@ import { useSession, signOut } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { UpgradeBanner } from '@/components/monetization/UpgradeBanner';
 interface ProfileData {
   id: string;
   name: string | null;
@@ -413,6 +414,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
       <div className="flex flex-col flex-1 w-0 overflow-hidden">
         <main className="flex-1 relative z-0 overflow-y-auto focus:outline-none p-6 md:p-10 pb-20 md:pb-10">
+          {session?.user?.plan === 'FREE' && (
+            <div className="max-w-5xl mx-auto mb-6">
+              <UpgradeBanner plan="FREE" />
+            </div>
+          )}
           {children}
         </main>
       </div>

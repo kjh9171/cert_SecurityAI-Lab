@@ -143,13 +143,14 @@ export default function PricingComparison() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0E1A]">
+    <div className="min-h-screen bg-gradient-to-b from-[#0A0E1A] via-[#0D1321] to-[#080B11]">
       <Navbar />
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
-        <div className="text-center">
-          <h1 className="text-3xl font-bold text-white mb-3">요금제 비교</h1>
-          <p className="text-slate-400 text-lg">
+        <div className="text-center space-y-3">
+          <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight bg-gradient-to-b from-white via-cyan-100 to-slate-300 bg-clip-text text-transparent">요금제 비교</h1>
+          <p className="text-slate-400 text-lg max-w-2xl mx-auto">
             회사 규모와 요구사항에 맞는 최적의 플랜을 선택하세요.
+            <span className="block text-cyan-300/80 text-base mt-1">이메일 1건, PDF 보고서 1건, Gap 분석 1건 — 그 차이가 보안 컴플라이언스입니다.</span>
           </p>
           {isAuthenticated && (
             <div className="mt-4 inline-flex items-center px-4 py-2 rounded-full bg-cyan-500/10 text-cyan-400 font-semibold text-sm border border-cyan-500/20">
@@ -164,19 +165,19 @@ export default function PricingComparison() {
             return (
               <div
                 key={i}
-                className={`relative flex flex-col bg-[#0F1629] rounded-xl border-2 p-8 ${
+                className={`relative flex flex-col bg-gradient-to-b from-[#111827] to-[#0D1321] rounded-2xl border-2 p-8 transition-transform duration-300 hover:-translate-y-1 hover:shadow-2xl ${
                   plan.highlight
-                    ? 'border-cyan-400/50 scale-105 shadow-xl shadow-cyan-500/10'
-                    : 'border-[rgba(0,212,255,0.12)]'
-                } ${isCurrentPlan ? 'ring-4 ring-cyan-500/30' : ''}`}
+                    ? 'border-cyan-400/60 shadow-xl shadow-cyan-500/10 scale-[1.03] z-10'
+                    : 'border-[rgba(255,255,255,0.08)] hover:border-cyan-500/30'
+                } ${isCurrentPlan ? 'ring-2 ring-cyan-400/40 shadow-lg shadow-cyan-500/10' : ''}`}
               >
                 {plan.highlight && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-cyan-500 text-white text-xs font-bold px-4 py-1.5 rounded-full whitespace-nowrap">
-                    가장 인기
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-xs font-extrabold px-4 py-1.5 rounded-full whitespace-nowrap shadow-lg shadow-cyan-500/30 border border-cyan-300/20">
+                    ⭐ 가장 인기 — Pro 플랜
                   </div>
                 )}
                 {isCurrentPlan && (
-                  <div className="absolute -top-4 right-4 bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+                  <div className="absolute -top-3 right-4 bg-gradient-to-r from-emerald-500 to-teal-400 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow-md shadow-emerald-500/20 border border-emerald-300/20">
                     현재 플랜
                   </div>
                 )}

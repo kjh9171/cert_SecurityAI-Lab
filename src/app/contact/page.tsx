@@ -10,6 +10,8 @@ export default function ContactPage() {
   }, []);
 
   const [showForm, setShowForm] = useState(false);
+  const [companySize, setCompanySize] = useState('');
+  const [interestedPlan, setInterestedPlan] = useState('ENTERPRISE');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [category, setCategory] = useState('');
@@ -25,7 +27,7 @@ export default function ContactPage() {
       const res = await fetch('/api/inquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, category, title, content }),
+        body: JSON.stringify({ name, email, category, title, content, companySize, interestedPlan }),
       });
       if (res.ok) {
         setName('');
@@ -135,6 +137,31 @@ export default function ContactPage() {
                     <option value="요금 문의" className="text-white">요금 문의</option>
                     <option value="기술 지원" className="text-white">기술 지원</option>
                     <option value="기타 문의" className="text-white">기타 문의</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">기업 규모</label>
+                  <select
+                    value={companySize}
+                    onChange={(e) => setCompanySize(e.target.value)}
+                    className="w-full h-12 bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 text-sm text-white focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all appearance-none"
+                  >
+                    <option value="">선택 (선택사항)</option>
+                    <option value="1-10">1~10명</option>
+                    <option value="11-50">11~50명</option>
+                    <option value="51-200">51~200명</option>
+                    <option value="200+">200명 이상</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1.5">관심 플랜</label>
+                  <select
+                    value={interestedPlan}
+                    onChange={(e) => setInterestedPlan(e.target.value)}
+                    className="w-full h-12 bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 text-sm text-white focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all appearance-none"
+                  >
+                    <option value="PRO">Pro ($499/월)</option>
+                    <option value="ENTERPRISE">Enterprise (맞춤)</option>
                   </select>
                 </div>
                 <div>

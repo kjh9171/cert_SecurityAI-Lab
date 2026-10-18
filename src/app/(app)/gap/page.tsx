@@ -11,6 +11,7 @@ import { SummaryTab } from './components/SummaryTab';
 import { DetailTab } from './components/DetailTab';
 import { ManualTab } from './components/ManualTab';
 import { ControlManagementModal } from './components/ControlManagementModal';
+import { PlanUpgradePrompt } from '@/components/monetization/PlanUpgradePrompt';
 import type { ComplianceItem, GapData, GapSummary, Finalization, FilterStatus, ChartDataPoint } from './components/types';
 
 // ============================================================
@@ -454,6 +455,9 @@ function GapAnalysis() {
   // ============================================================
   return (
       <div className="space-y-6 max-w-6xl mx-auto">
+        {sessionData?.user?.plan === 'FREE' && (
+          <PlanUpgradePrompt feature="ISMS-P Gap 분석과 운영명세서 관리" planNeeded="PRO" />
+        )}
         {/* 헤더 */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4 border-[--border-default]">
           <div>

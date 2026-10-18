@@ -15,7 +15,7 @@ import { createNotification, notifyAdminUpgradeRequest } from '@/lib/notificatio
 // ============================================================
 const PAYPAL_LINKS: Record<string, string> = {
   PRO: 'https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2',
-  ENTERPRISE: 'https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2',
+  ENTERPRISE: '/contact', // 맞춤 견적 - 영업팀 문의
 };
 
 // ============================================================
@@ -23,7 +23,7 @@ const PAYPAL_LINKS: Record<string, string> = {
 // ============================================================
 const PLAN_PRICES: Record<string, number> = {
   PRO: 499,
-  ENTERPRISE: 499,
+  ENTERPRISE: 0, // 맞춤 견적
 };
 
 /**

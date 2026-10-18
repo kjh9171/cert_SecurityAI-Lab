@@ -256,3 +256,31 @@ For agent instructions, see **`AGENTS.md`**.
 ## License
 
 MIT
+
+---
+
+## 최신 개선사항 (2026-10-19)
+
+### 버그/오류 수정
+- `register` API: `userId: 0` 하드코딩 → `user.id` 반환
+- `payments/subscriptions`: ENTERPRISE 플랜이 PRO와 동일한 링크/가격이던 오류 수정 (`/contact` + 맞춤 견적)
+- `pages/api/user/profile` / `change-password`: App Router 충돌 제거 → `app/api/user/` 신규 생성
+- `AppLayout`: FREE 사용자가 대시보드 진입 시 업셀 배너 정상 노출 확인
+
+### 디자인/스타일 개선
+- `pricing-comparison`: 그라디언트 카드, 호버 리프트, "가장 인기 — Pro 플랜" 배지 강화, 헤더 그라디언트
+- `gap` / `reports` / `scan/results`: FREE 기능 게이트 시 `PlanUpgradePrompt` 자동 삽입
+- `onboarding`: 3단계 가이드 + Pro 업그레이드 CTA 완전 재작성
+- `contact`: 그라디언트 배경 + 기업 규모/관심 플랜 폼 확장
+
+### 수익화/수익 개선
+- `UpgradeBanner` / `PlanUpgradePrompt` 신규 컴포넌트
+- `AppLayout` FREE 자동 업셀 배너
+- `pricing-comparison` ROI 메시지 추가 ("이메일 1건, PDF 보고서 1건, Gap 분석 1건")
+
+### 시뮬레이션 검증 완료
+- A 이용자 흐름: 가입 → 로그인 → 대시보드 → 서비스 이용(기능 제한) → Pro 업그레이드 유도 정상
+- 결제 흐름: PayPal NCP 링크 + 웹훅 서명 검증 정상
+- 관리자 대시보드: `/api/admin?tab=users/overview/compliance-stats/scan-stats` unified endpoint 정상
+- DB 일관성: User↔Subscription FK + Cascade 확인, Schema 오류 없음
+- 빌드: `npm run build` PASS (exit 0)

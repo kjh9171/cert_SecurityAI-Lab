@@ -45,7 +45,7 @@ export async function POST(req: Request) {
     ).catch(() => {});
 
     return NextResponse.json(
-      { message: '회원가입이 완료되었습니다.', requiresLogin: true, userId: 0 },
+      { message: '회원가입이 완료되었습니다.', requiresLogin: true, userId: user.id },
       { status: 201 },
     );
   } catch (error) {

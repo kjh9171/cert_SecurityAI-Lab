@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { PlanUpgradePrompt } from '@/components/monetization/PlanUpgradePrompt';
 import { useSession } from 'next-auth/react';
 import toast from 'react-hot-toast';
 
@@ -942,6 +943,11 @@ export default function ReportsPage() {
   // ── Render ─────────────────────────────────────────────────
   return (
     <div className="min-h-screen">
+      {session?.user?.plan === 'FREE' && (
+        <div className="max-w-6xl mx-auto px-4 pt-4">
+          <PlanUpgradePrompt feature="PDF 보고서 서비스 및 통합 보고서 편집" planNeeded="PRO" />
+        </div>
+      )}
       {/* ── Sticky Header ── */}
       <div className="sticky top-0 z-50 bg-slate-900 text-white px-4 py-3 shadow-md no-print flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
