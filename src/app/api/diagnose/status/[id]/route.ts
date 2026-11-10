@@ -17,6 +17,7 @@ export async function GET(
     where: { id },
     select: {
       id: true,
+      userId: true,
       status: true,
       aiReport: true,
       errorMsg: true,
@@ -30,7 +31,7 @@ export async function GET(
   }
 
   // 소유자 확인
-  if (run.id && run.id !== session.user.id && session.user.role !== 'ADMIN') {
+  if (run.userId !== session.user.id && session.user.role !== 'ADMIN') {
     return NextResponse.json({ message: '접근 권한이 없습니다.' }, { status: 403 });
   }
 

@@ -149,6 +149,7 @@ const MENU_GROUPS: MenuGroup[] = [
     items: [
       { label: '문의사항 관리', href: '/admin/inquiries', icon: Icons.ChatBubble },
       { label: '공지사항 관리', href: '/admin/notices', icon: Icons.DocumentText },
+      { label: '교육 영상 관리', href: '/admin/training-videos', icon: Icons.Signal },
     ],
   },
 ];
@@ -303,7 +304,7 @@ export default function AdminSidebar({ isMobileOpen, onCloseMobile }: AdminSideb
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-xs font-medium text-white truncate">관리자</p>
-            <p className="text-[10px] text-slate-400 truncate">gimjonghwan319@gmail.com</p>
+            <p className="text-[10px] text-slate-400 truncate">Admin Console</p>
           </div>
         </div>
       </div>

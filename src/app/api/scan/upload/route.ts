@@ -84,7 +84,10 @@ export async function POST(req: Request) {
   }
 
   const osInfo = extractOSInfo(fileContent);
-  const relatedCVEs = await searchRelatedCVEs(osInfo, analysis.findings?.map((f: any) => f.title) || []);
+  const relatedCVEs = await searchRelatedCVEs(
+    osInfo,
+    (analysis.findings || []).map((f) => String((f as { title?: unknown }).title || ''))
+  );
   const cveSummary = generateCVEFindingSummary(relatedCVEs);
 
   try {
@@ -105,18 +108,20 @@ export async function POST(req: Request) {
       },
     });
 
+    const asset = assetId ? await prisma.asset.findUnique({ where: { id: assetId } }) : null;
+
     // Create Vulnerability records from findings for remediation tracking
     if (analysis.findings && analysis.findings.length > 0) {
-      const vulnerabilityData = analysis.findings.map((finding: any, index: number) => ({
+      const vulnerabilityData = (analysis.findings as Array<Record<string, unknown>>).map((finding, index) => ({
         scanUploadId: scanUpload.id,
-        cveId: finding.cveId || null,
-        title: finding.title || `취약점 ${index + 1}`,
-        description: finding.description || null,
-        impact: finding.impact || null,
-        recommendation: finding.recommendation || null,
-        severity: finding.severity || 'medium',
-        effort: finding.effort || null,
-        estimatedTime: finding.estimatedTime || null,
+        cveId: (finding.cveId as string | undefined) || null,
+        title: (finding.title as string | undefined) || `취약점 ${index + 1}`,
+        description: (finding.description as string | undefined) || null,
+        impact: (finding.impact as string | undefined) || null,
+        recommendation: (finding.recommendation as string | undefined) || null,
+        severity: (finding.severity as string | undefined) || 'medium',
+        effort: (finding.effort as string | undefined) || null,
+        estimatedTime: (finding.estimatedTime as string | undefined) || null,
         assetName: asset?.name || null,
         remediationStatus: 'PENDING',
       }));
@@ -163,8 +168,6 @@ export async function POST(req: Request) {
     }
 
     await saveCVEFindings(session.user.id, scanUpload.id, relatedCVEs, osInfo);
-
-    const asset = assetId ? await prisma.asset.findUnique({ where: { id: assetId } }) : null;
 
     // Send notification emails upon scan completion
     try {

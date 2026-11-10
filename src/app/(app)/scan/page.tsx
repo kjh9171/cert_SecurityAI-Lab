@@ -4,11 +4,7 @@ import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
 import Link from 'next/link';
-import { getAllItems, getChecklistByCategory, getStats } from '@/data/unix-security-checklist';
-import type { SecurityCheckItem, CheckResult } from '@/data/unix-security-checklist';
-import { CENTOS_SCAN_ACTUAL_RESULTS, toCheckResult, CENTOS_SERVER_INFO, CENTOS_SCAN_DETAILS } from '@/data/centos-scan-result';
 import PaywallModal from '@/components/plan/PaywallModal';
-import { usePolling } from '@/hooks/usePolling';
 import toast from 'react-hot-toast';
 
 interface Asset {
@@ -45,10 +41,7 @@ interface ScanResult {
 // ============================================================
 // 자산 유형별 스크립트 메타데이터 조회
 // DB(ScanScript 모델)에서 해당 자산 유형의 진단 스크립트 정보를 조회합니다.
-// 기존 하드코딩된 SCRIPTS 객체를 대체하는 동적 방식입니다.
 // ============================================================
-const ASSET_TYPES = ['SERVER', 'NETWORK', 'DATABASE', 'WEB', 'CLOUD', 'ENDPOINT'] as const;
-type AssetTypeLabel = typeof ASSET_TYPES[number];
 
 /** 자산 유형별 한글 레이블 매핑 */
 const ASSET_TYPE_LABELS: Record<string, string> = {
@@ -90,26 +83,7 @@ export default function Scan() {
   const [dlDistro, setDlDistro] = useState<'ubuntu' | 'centos' | 'rocky' | 'debian' | 'rhel' | 'generic'>('generic');
   const [reportGenerated, setReportGenerated] = useState(false);
   
-  // ============================================================
-  // 비동기 진단 폴링 상태 (Area 3)
-  // ============================================================
-  const [diagnoseRunId, setDiagnoseRunId] = useState<string | null>(null);
-  const [pollingStatus, setPollingStatus] = useState<'idle' | 'polling' | 'completed' | 'failed'>('idle');
-  
-  // usePolling 훅으로 비동기 진단 상태 폴링
-  const { data: diagnoseData, error: pollingError, loading: pollingLoading, isComplete: pollingComplete, stop: stopPolling } = usePolling(
-    async () => {
-      if (!diagnoseRunId) throw new Error('Run ID 없음');
-      const res = await fetch(`/api/diagnose/status/${diagnoseRunId}`);
-      if (!res.ok) throw new Error('상태 조회 실패');
-      return res.json();
-    },
-    {
-      interval: 3000,
-      stopCondition: (data) => data.status === 'COMPLETED' || data.status === 'FAILED',
-      maxAttempts: 200,
-    }
-  );
+  // (legacy async diagnose polling state removed)
    
   // ============================================================
   // 통합 보고서 연동 상태 (점검 항목별 결과)
@@ -138,56 +112,17 @@ export default function Scan() {
     updatedAt?: string | null;
   }>>({});
   
-  // 폴링 완료 시 처리
-  useEffect(() => {
-    if (pollingComplete && diagnoseData) {
-      setPollingStatus('completed');
-      if (diagnoseData.status === 'COMPLETED') {
-        const aiReport = diagnoseData.aiReport;
-        if (aiReport) {
-          setSelectedScan({
-            id: diagnoseRunId!,
-            fileName: 'async-scan.json',
-            originalName: '비동기 진단 결과',
-            status: 'analyzed',
-            score: aiReport.score,
-            critical: aiReport.critical,
-            high: aiReport.high,
-            medium: aiReport.medium,
-            low: aiReport.low,
-            findings: aiReport.findings,
-            createdAt: new Date().toISOString(),
-          });
-          toast.success('AI 분석이 완료되었습니다!');
-          setStep(4);
-        }
-      } else {
-        toast.error(diagnoseData.errorMsg || 'AI 분석에 실패했습니다.');
-        setPollingStatus('failed');
-      }
-      stopPolling();
-    }
-  }, [pollingComplete, diagnoseData, diagnoseRunId, stopPolling]);
-
   useEffect(() => {
     loadAssets();
     loadHistory();
   }, []);
 
+  // 분석 진행 표시(시각적 효과) - 실제 완료는 업로드 응답으로 처리
   useEffect(() => {
     if (!analyzing) return;
     const timer = setInterval(() => {
-      setProgress((p) => {
-        if (p >= 100) {
-          clearInterval(timer);
-          setAnalyzing(false);
-          setStep(4);
-          loadHistory();
-          return 100;
-        }
-        return p + 3;
-      });
-    }, 100);
+      setProgress((p) => (p >= 85 ? 85 : p + 4));
+    }, 300);
     return () => clearInterval(timer);
   }, [analyzing]);
 
@@ -203,14 +138,14 @@ export default function Scan() {
           scanUploadId: selectedScan.id,
           assetType: selectedAsset.type,
         }),
-      }).then(res => res.json()).then(data => {
+      }).then(res => res.json()).then((data: { success?: boolean; items?: Array<{ items: Array<Record<string, unknown>> }> }) => {
         if (data.success && data.items && data.items.length > 0) {
-          const allItems = data.items.flatMap((cat: any) => cat.items);
-          const results = allItems.map((item: any) => ({
-            code: String(item.order),
-            category: item.category,
-            checkName: item.checkName,
-            severity: item.severity,
+          const allItems = data.items.flatMap((cat) => cat.items);
+          const results = allItems.map((item) => ({
+            code: String(item.order ?? ''),
+            category: String(item.category ?? ''),
+            checkName: String(item.checkName ?? ''),
+            severity: String(item.severity ?? ''),
             result: item.result === 'PASS' ? '양호' : item.result === 'FAIL' ? '취약' : 'N/A',
             score: item.result === 'PASS' ? 1 : 0,
             maxScore: 1,
@@ -219,6 +154,8 @@ export default function Scan() {
         }
       }).catch(() => {});
     }
+    // selectedScan/selectedAsset objects are intentionally tracked by id/step transitions in this flow
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, selectedScan?.id]);
 
   // ============================================================
@@ -228,8 +165,9 @@ export default function Scan() {
   // ============================================================
   useEffect(() => {
     if (selectedAsset) {
-      loadScriptMeta(selectedAsset.type);
+      void loadScriptMeta(selectedAsset.type);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedAsset]);
 
   const loadAssets = async () => {
@@ -282,56 +220,80 @@ export default function Scan() {
     return null;
   };
 
-  // 비동기 진단 시작 (Area 3 - POST /api/diagnose + 폴링)
-  const startAsyncDiagnose = async (file: File) => {
+  // 진단 파일 업로드 및 분석 (동기 처리 - 안정적인 전체 파이프라인)
+  const startScanUpload = async (file: File) => {
     if (!selectedAsset) return;
 
     setUploading(true);
-    setUploadProgress(0);
-    setUploadProgressText('업로드 준비 중...');
+    setUploadProgress(10);
+    setUploadProgressText('파일 업로드 준비 중...');
 
     try {
-      // 1) 파일 내용 읽기
-      const content = await file.text();
-      
-      // 2) 업로드 진행 시뮬레이션 (실제로는 JSON 직렬화라 빠름)
-      setUploadProgress(50);
-      setUploadProgressText('진단 데이터 전송 중...');
-      
-      // 3) 비동기 진단 API 호출 (즉시 runId 반환)
-      const res = await fetch('/api/diagnose', {
+      const form = new FormData();
+      form.append('file', file);
+      form.append('assetId', selectedAsset.id);
+
+      setUploadProgress(30);
+      setUploadProgressText('진단 결과 업로드 중...');
+      setStep(3);
+      setAnalyzing(true);
+      setProgress(15);
+
+      const res = await fetch('/api/scan', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          scanData: content,
-          fileName: file.name,
-          assetId: selectedAsset.id,
-        }),
+        body: form,
       });
 
+      const data = await res.json().catch(() => ({}));
+
       if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || '진단 요청 실패');
+        if (res.status === 409 && data.existingUploadId) {
+          toast.error(data.message || '이미 업로드된 파일입니다.');
+          setStep(2);
+        } else {
+          toast.error(data.message || '진단 업로드/분석에 실패했습니다.');
+          setStep(2);
+        }
+        return;
       }
 
-      const { runId } = await res.json();
-      setDiagnoseRunId(runId);
+      setProgress(90);
       setUploadProgress(100);
-      setUploadProgressText('진단 요청 접수 완료! 분석 대기 중...');
-      toast.success('진단 요청이 접수되었습니다. 분석을 기다리는 중...');
-      
-      // 4) Step 3 (AI 분석)로 이동 - 폴링 시작
-      setPollingStatus('polling');
-      setTimeout(() => {
-        setStep(3);
-        setUploading(false);
-        setUploadProgress(0);
-      }, 500);
-      
+      setUploadProgressText('분석 완료');
+
+      const scan = data.scan;
+      if (scan) {
+        setSelectedScan({
+          id: scan.id,
+          fileName: scan.fileName,
+          originalName: scan.originalName,
+          status: scan.status,
+          score: scan.score,
+          critical: scan.critical ?? 0,
+          high: scan.high ?? 0,
+          medium: scan.medium ?? 0,
+          low: scan.low ?? 0,
+          findings: scan.findings ?? [],
+          createdAt: scan.createdAt,
+        });
+        toast.success('진단 및 AI 분석이 완료되었습니다.');
+        setReportGenerated(false);
+        setCheckItemResults(null);
+        setStep(4);
+        await loadHistory();
+      } else {
+        toast.error('분석 결과를 불러오지 못했습니다.');
+        setStep(2);
+      }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : '서버 오류');
+      toast.error(err instanceof Error ? err.message : '서버 오류가 발생했습니다.');
+      setStep(2);
+    } finally {
       setUploading(false);
+      setAnalyzing(false);
+      setProgress(0);
       setUploadProgress(0);
+      setUploadProgressText('');
     }
   };
 
@@ -344,8 +306,7 @@ export default function Scan() {
       return;
     }
 
-    // 새로운 비동기 진단 흐름 사용
-    await startAsyncDiagnose(file);
+    await startScanUpload(file);
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -376,24 +337,7 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
     setShowDlOptions(false);
   };
 
-const handleScanReport = async (scan: ScanResult) => {
-  try {
-    const res = await fetch('/api/reports', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ scanUploadId: scan.id }),
-    });
-    if (res.ok) {
-      setReportGenerated(true);
-      setTimeout(() => setReportGenerated(false), 5000);
-    } else {
-      const data = await res.json();
-      alert(data.message || '보고서 생성에 실패했습니다.');
-    }
-  } catch {
-    alert('보고서 생성 중 오류가 발생했습니다.');
-  }
-};
+  // 보고서 생성은 결과/보고서 페이지에서 진행 (scan 결과 화면에서는 안내 링크 제공)
 
   const startDiagnosis = (asset: Asset) => {
     setSelectedAsset(asset);
@@ -418,8 +362,8 @@ const handleScanReport = async (scan: ScanResult) => {
     <div className="space-y-6 max-w-5xl mx-auto">
       <div className="flex justify-between items-center border-b pb-4 border-slate-700/50">
         <div>
-          <h1 className="text-2xl font-bold text-brand-primary">서버 진단</h1>
-          <p className="text-sm text-text-secondary mt-1">자산 선택 → 스크립트 다운로드 → 결과 업로드 → AI 분석 → 보고서</p>
+          <h1 className="text-2xl font-bold text-brand-primary">취약점 진단</h1>
+          <p className="text-sm text-text-secondary mt-1">서버·네트워크·웹·DB·클라우드 자산 선택 → 스크립트 다운로드 → 결과 업로드 → AI 분석 → 결과 확인</p>
         </div>
         <div className="flex gap-2">
           {step > 0 && (
@@ -456,29 +400,36 @@ const handleScanReport = async (scan: ScanResult) => {
       {/* Step 0: Asset selection */}
       {step === 0 && (
         <Card>
-          <h3 className="text-lg font-medium mb-4 text-text-primary">진단 대상 자산 선택</h3>
+          <h3 className="text-lg font-medium mb-2 text-text-primary">진단 대상 자산 선택</h3>
+          <p className="text-sm text-text-secondary mb-4">서버, 네트워크, 웹/WAS, 데이터베이스, 클라우드, 엔드포인트 자산을 선택해 유형별 진단을 진행하세요.</p>
           {assets.length > 0 ? (
-            <div className="space-y-2">
+            <div className="grid gap-2">
               {assets.map((a) => (
                 <button
                   key={a.id}
                   onClick={() => startDiagnosis(a)}
                   className="w-full flex items-center justify-between p-4 border border-slate-700/50 rounded-xl hover:border-brand-accent hover:bg-slate-800/50 transition text-left"
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">🖥️</span>
-                    <div>
-                      <span className="text-sm font-bold text-text-primary">{a.name}</span>
-                      <p className="text-xs text-text-secondary">{a.os || 'OS 미등록'} • {a.address}</p>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="text-2xl">{ASSET_TYPE_ICONS[a.type] || '🖥️'}</span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-bold text-text-primary truncate">{a.name}</span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-700/60 text-slate-300 border border-slate-600/50">
+                          {ASSET_TYPE_LABELS[a.type] || a.type}
+                        </span>
+                      </div>
+                      <p className="text-xs text-text-secondary truncate">{a.os || 'OS/플랫폼 미등록'} • {a.address || '주소 미등록'}</p>
                     </div>
                   </div>
-                  <span className="text-brand-accent">→</span>
+                  <span className="text-brand-accent shrink-0">진단 시작 →</span>
                 </button>
               ))}
             </div>
           ) : (
-            <div className="text-center py-8">
-              <p className="text-text-secondary mb-4">등록된 서버 자산이 없습니다. scan.sh 스크립트를 실행해 주세요.</p>
+            <div className="text-center py-10">
+              <div className="text-4xl mb-3">🗂️</div>
+              <p className="text-text-secondary mb-4">등록된 진단 대상 자산이 없습니다. 자산을 먼저 등록한 뒤 진단을 진행하세요.</p>
               <Link href="/assets">
                 <Button variant="primary">자산 등록하러 가기</Button>
               </Link>
@@ -545,8 +496,11 @@ const handleScanReport = async (scan: ScanResult) => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-[10px] font-bold text-text-secondary block mb-1.5">리눅스 배포판</label>
-                    <select value={dlDistro} onChange={(e) => setDlDistro(e.target.value as any)}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-accent">
+                    <select
+                      value={dlDistro}
+                      onChange={(e) => setDlDistro(e.target.value as 'ubuntu' | 'centos' | 'rocky' | 'debian' | 'rhel' | 'generic')}
+                      className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-accent"
+                    >
                       <option value="ubuntu">Ubuntu (18.04/20.04/22.04/24.04)</option>
                       <option value="centos">CentOS (7/8/Stream)</option>
                       <option value="rocky">Rocky Linux (8/9)</option>
@@ -898,7 +852,6 @@ const handleScanReport = async (scan: ScanResult) => {
           <p className="text-xs text-text-secondary mb-4">자산별 진단 이력을 확인하고 클릭하면 상세 결과를 볼 수 있습니다.</p>
           <div className="space-y-4">
             {(() => {
-              // Group history by asset (using originalName as proxy for asset)
               const grouped: Record<string, typeof history> = {};
               history.forEach((scan) => {
                 const key = scan.originalName || '알 수 없는 자산';
@@ -906,40 +859,33 @@ const handleScanReport = async (scan: ScanResult) => {
                 grouped[key].push(scan);
               });
               return Object.entries(grouped).map(([assetName, scans]) => {
-                // Sort by date descending (latest first)
                 scans.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
                 return (
                   <div key={assetName} className="space-y-2">
                     <div className="flex items-center gap-2 text-xs font-bold text-cyan-400">
-                      <span>🖥️</span>
+                      <span>📁</span>
                       <span>{assetName}</span>
                       <span className="text-slate-500 ml-2">({scans.length}건)</span>
                     </div>
                     <div className="space-y-2 ml-6 border-l border-slate-700/50 pl-3">
                       {scans.map((scan) => (
-                        <div
+                        <Link
                           key={scan.id}
-                          className="flex items-center p-3 border border-slate-700/50 rounded-lg hover:border-brand-accent/50 hover:bg-slate-800/50 transition cursor-pointer"
-                          onClick={() => window.location.href = `/scan/results?scanId=${scan.id}`}
+                          href={`/scan/results?scanId=${scan.id}`}
+                          className="flex items-center p-3 border border-slate-700/50 rounded-lg hover:border-brand-accent/50 hover:bg-slate-800/50 transition"
                         >
                           <span className="text-xl mr-3">📊</span>
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium text-sm text-text-primary truncate">{scan.originalName || '파일명 없음'}</p>
+                            <p className="font-medium text-sm text-text-primary truncate">{scan.fileName || scan.originalName || '파일명 없음'}</p>
                             <p className="text-xs text-text-secondary">
-                              {new Date(scan.createdAt).toLocaleDateString('ko-KR', {
-                                year: 'numeric',
-                                month: 'short',
-                                day: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit'
-                              })}
+                              {new Date(scan.createdAt).toLocaleString('ko-KR')}
                             </p>
                           </div>
                           {scan.score !== null && <span className="text-sm font-bold text-brand-primary mr-3">{scan.score}점</span>}
                           <Badge variant={scan.status === 'analyzed' ? 'low' : 'medium'}>
                             {scan.status === 'analyzed' ? '분석완료' : '대기중'}
                           </Badge>
-                        </div>
+                        </Link>
                       ))}
                     </div>
                   </div>

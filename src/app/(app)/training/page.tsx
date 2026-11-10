@@ -5,7 +5,8 @@ import { Search, CheckCircle, Clock, Play, Filter } from 'lucide-react';
 import { extractVideoId } from '@/lib/youtube-utils';
 import toast from 'react-hot-toast';
 
-const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@zerotrust-AI-Lab';
+const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@certlab_SecuAI';
+const YOUTUBE_CHANNEL_HANDLE = '@certlab_SecuAI';
 
 interface TrainingVideo {
   id: string;
@@ -35,6 +36,17 @@ interface Review {
   content: string;
   rating: number;
   createdAt: string;
+}
+
+interface ChannelVideo {
+  videoId: string;
+  title: string;
+  description: string;
+  thumbnailUrl: string;
+  publishedAt: string;
+  channelTitle: string;
+  url: string;
+  embedUrl: string;
 }
 
 interface ApiResponse {
@@ -273,6 +285,10 @@ export default function TrainingPage() {
   const [progress, setProgress] = useState<Map<string, UserTrainingProgress>>(new Map());
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [channelVideos, setChannelVideos] = useState<ChannelVideo[]>([]);
+  const [channelLoading, setChannelLoading] = useState(true);
+  const [channelMessage, setChannelMessage] = useState<string | null>(null);
+  const [activeChannelVideo, setActiveChannelVideo] = useState<ChannelVideo | null>(null);
 
   const loadVideos = async (search?: string, category?: string) => {
     try {
@@ -305,6 +321,22 @@ export default function TrainingPage() {
       // ignore
     } finally {
       setReviewsLoading(false);
+    }
+  };
+
+  const loadChannelVideos = async () => {
+    setChannelLoading(true);
+    try {
+      const res = await fetch('/api/training/channel-videos');
+      if (res.ok) {
+        const data = await res.json();
+        setChannelVideos(data.videos || []);
+        setChannelMessage(data.message || null);
+      }
+    } catch {
+      setChannelMessage('채널 영상을 불러오지 못했습니다. YouTube 채널에서 직접 확인해 주세요.');
+    } finally {
+      setChannelLoading(false);
     }
   };
 
@@ -347,6 +379,7 @@ export default function TrainingPage() {
   useEffect(() => {
     loadVideos();
     loadReviews();
+    loadChannelVideos();
   }, []);
 
   useEffect(() => {
@@ -390,7 +423,7 @@ export default function TrainingPage() {
             </h1>
             <p className="text-gray-400 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
               ISMS-P 인증 대비 및 정보보안 실무 역량 강화를 위한 교육 영상을 제공합니다.
-              제로트러스트 보안 연구소의 전문가 강의를 통해 최신 보안 트렌드와 실무 노하우를 학습하세요.
+              CERT SecurityAI Lab YouTube 채널(<span className="text-cyan-400 font-medium">{YOUTUBE_CHANNEL_HANDLE}</span>)의 최신 보안 교육 콘텐츠를 조회하고 바로 시청할 수 있습니다.
             </p>
             <a
               href={YOUTUBE_CHANNEL_URL}
@@ -409,6 +442,62 @@ export default function TrainingPage() {
 
       {/* Video Section */}
       <div className="max-w-6xl mx-auto px-4 pb-16">
+        {/* Channel Videos (YouTube @certlab_SecuAI) */}
+        <section className="mb-12">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                <span className="text-red-500">▶</span>
+                CERT SecurityAI Lab 채널 영상
+              </h2>
+              <p className="text-xs text-gray-400 mt-1">YouTube 채널의 최신 교육 영상을 조회하고 바로 시청할 수 있습니다.</p>
+            </div>
+            <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="text-xs text-cyan-400 hover:text-cyan-300">
+              채널 열기 →
+            </a>
+          </div>
+          {channelLoading ? (
+            <div className="flex items-center justify-center py-10 bg-[#0D1321] border border-gray-800 rounded-xl">
+              <div className="w-7 h-7 border-2 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
+            </div>
+          ) : channelVideos.length > 0 ? (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {channelVideos.map((video) => (
+                <button
+                  key={video.videoId}
+                  onClick={() => setActiveChannelVideo(video)}
+                  className="text-left bg-[#0D1321] border border-gray-800 rounded-xl overflow-hidden hover:border-cyan-500/40 transition-colors group"
+                >
+                  <div className="relative aspect-video bg-black overflow-hidden">
+                    <img src={video.thumbnailUrl || `https://img.youtube.com/vi/${video.videoId}/hqdefault.jpg`} alt={video.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <div className="w-12 h-12 bg-red-600/90 rounded-full flex items-center justify-center">
+                        <Play className="w-6 h-6 text-white" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-4">
+                    <h3 className="text-sm font-semibold text-white group-hover:text-cyan-400 transition-colors line-clamp-2">{video.title}</h3>
+                    {video.publishedAt && (
+                      <p className="text-[11px] text-gray-500 mt-1">{new Date(video.publishedAt).toLocaleDateString('ko-KR')}</p>
+                    )}
+                    {video.description && (
+                      <p className="text-xs text-gray-500 mt-1.5 line-clamp-2">{video.description}</p>
+                    )}
+                  </div>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-10 bg-[#0D1321] border border-gray-800 rounded-xl">
+              <p className="text-sm text-gray-400 mb-3">{channelMessage || '채널 영상 목록을 표시할 수 없습니다.'}</p>
+              <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg transition-colors">
+                YouTube 채널에서 보기
+              </a>
+            </div>
+          )}
+        </section>
+
         {/* Progress Stats */}
         <div className="mb-8 bg-[#0D1321] border border-gray-800 rounded-xl p-4">
           <div className="flex items-center justify-between mb-2">
@@ -671,6 +760,32 @@ export default function TrainingPage() {
           onMarkComplete={markComplete}
           progress={progress.get(selectedVideo.id) || null}
         />
+      )}
+
+      {/* Channel Video Modal */}
+      {activeChannelVideo && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm" onClick={() => setActiveChannelVideo(null)}>
+          <div className="bg-[#0D1321] border border-gray-700 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto mx-4" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 bg-[#0D1321] border-b border-gray-700 px-6 py-4 flex items-center justify-between">
+              <h3 className="text-lg font-bold text-white pr-4">{activeChannelVideo.title}</h3>
+              <button onClick={() => setActiveChannelVideo(null)} className="p-2 hover:bg-gray-800 rounded-lg transition-colors text-gray-400 hover:text-white">✕</button>
+            </div>
+            <div className="p-6 space-y-4">
+              <div className="aspect-video rounded-xl overflow-hidden bg-black border border-gray-800">
+                <iframe src={activeChannelVideo.embedUrl} title={activeChannelVideo.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="w-full h-full" />
+              </div>
+              {activeChannelVideo.description && (
+                <div className="bg-[#080B11] rounded-xl p-4 border border-gray-800">
+                  <p className="text-sm text-gray-400 leading-relaxed whitespace-pre-wrap">{activeChannelVideo.description}</p>
+                </div>
+              )}
+              <div className="flex justify-between items-center text-xs text-gray-500">
+                <span>{activeChannelVideo.publishedAt ? new Date(activeChannelVideo.publishedAt).toLocaleString('ko-KR') : ''}</span>
+                <a href={activeChannelVideo.url} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:text-cyan-300">YouTube에서 열기 →</a>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
