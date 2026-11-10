@@ -160,8 +160,8 @@ export default function ContactPage() {
                     onChange={(e) => setInterestedPlan(e.target.value)}
                     className="w-full h-12 bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 text-sm text-white focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all appearance-none"
                   >
-                    <option value="PRO">Pro ($499/월)</option>
-                    <option value="ENTERPRISE">Enterprise (맞춤)</option>
+                    <option value="PRO">Pro (월 구독)</option>
+                    <option value="ENTERPRISE">Enterprise (맞춤 견적)</option>
                   </select>
                 </div>
                 <div>

@@ -6,12 +6,15 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { logActivity } from '@/lib/activity';
+import { requirePlan } from '@/lib/plan-guard';
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
+  const denied = await requirePlan('PRO');
+  if (denied) return denied;
 
   const { searchParams } = new URL(req.url);
   const year = parseInt(searchParams.get('year') || String(new Date().getFullYear()));
@@ -70,6 +73,8 @@ export async function POST(req: Request) {
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
+  const denied = await requirePlan('PRO');
+  if (denied) return denied;
 
   const body = await req.json();
   const { year, status, approvedBy, approverComment, addApproval } = body;
@@ -162,6 +167,8 @@ export async function PATCH(req: Request) {
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
+  const denied = await requirePlan('PRO');
+  if (denied) return denied;
   if (session.user.role !== 'ADMIN') {
     return NextResponse.json({ message: '관리자만 되돌리기를 실행할 수 있습니다.' }, { status: 403 });
   }

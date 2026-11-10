@@ -34,8 +34,8 @@ export function RevenueStatsWidget({ mrr, proUsers, enterpriseUsers, isLoading }
           </div>
         </div>
         <div className="space-y-1">
-          <p className="text-[11px] text-slate-400 font-medium uppercase tracking-wider">월간 매출 (MRR)</p>
-          <p className="text-2xl font-bold text-emerald-400">₩{mrr.toLocaleString()}</p>
+          <p className="text-[11px] text-slate-400 font-medium uppercase tracking-wider">월간 반복 매출 (MRR, USD)</p>
+          <p className="text-2xl font-bold text-emerald-400">${mrr.toLocaleString()}</p>
         </div>
         <div className="mt-4 pt-3 border-t border-slate-700/50 space-y-1.5">
           <div className="flex items-center justify-between text-[11px]">

@@ -4,6 +4,7 @@ import { useSession } from 'next-auth/react';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
+import { PRICING, formatPlanPrice, type PlanType } from '@/lib/pricing';
 
 interface UserData {
   id: string;
@@ -27,10 +28,10 @@ interface SubscriptionData {
   createdAt: string;
 }
 
-const PLAN_BADGES: Record<string, { level: 'critical' | 'high' | 'medium' | 'low' | 'neutral'; label: string }> = {
-  FREE: { level: 'low', label: 'Free' },
-  PRO: { level: 'medium', label: 'Pro ($69/월)' },
-  ENTERPRISE: { level: 'high', label: 'Enterprise ($499/월)' },
+const PLAN_BADGE_LEVEL: Record<string, 'critical' | 'high' | 'medium' | 'low' | 'neutral'> = {
+  FREE: 'low',
+  PRO: 'medium',
+  ENTERPRISE: 'high',
 };
 
 export default function SettingsPage() {
@@ -51,12 +52,13 @@ export default function SettingsPage() {
   const [passwordError, setPasswordError] = useState('');
   const [passwordSuccess, setPasswordSuccess] = useState('');
 
-  // Account deletion state
   const [deletePassword, setDeletePassword] = useState('');
   const [confirmDeletion, setConfirmDeletion] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [deleteSuccess, setDeleteSuccess] = useState('');
   const [deleting, setDeleting] = useState(false);
+
+  const [upgradeLoading, setUpgradeLoading] = useState<PlanType | null>(null);
 
   useEffect(() => {
     loadData();
@@ -80,7 +82,9 @@ export default function SettingsPage() {
         const data = await subRes.json();
         setSubscriptions(data.subscriptions || []);
       }
-    } catch (error) { console.error("[SilentError]", error); }
+    } catch (error) {
+      console.error('[Settings load error]', error);
+    }
     setLoading(false);
   };
 
@@ -172,18 +176,50 @@ export default function SettingsPage() {
     setDeleting(false);
   };
 
+  const handleUpgrade = async (plan: PlanType) => {
+    setUpgradeLoading(plan);
+    try {
+      const res = await fetch('/api/payments/subscriptions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.message || '업그레이드 신청에 실패했습니다.');
+        return;
+      }
+      if (data.paypalUrl && typeof data.paypalUrl === 'string') {
+        if (data.paypalUrl.startsWith('http')) {
+          window.open(data.paypalUrl, '_blank', 'noopener,noreferrer');
+        } else {
+          window.location.href = data.paypalUrl;
+        }
+      } else {
+        alert(data.message || '업그레이드 요청이 접수되었습니다.');
+      }
+      await loadData();
+    } catch {
+      alert('업그레이드 처리 중 오류가 발생했습니다.');
+    } finally {
+      setUpgradeLoading(null);
+    }
+  };
+
   if (loading) {
     return <div className="flex items-center justify-center h-64"><p className="text-slate-400">로딩 중...</p></div>;
   }
 
-  const planInfo = PLAN_BADGES[user?.plan || 'FREE'];
+  const currentPlan = ((user?.plan || 'FREE').toUpperCase() as PlanType);
+  const normalizedPlan: PlanType = currentPlan === 'PRO' || currentPlan === 'ENTERPRISE' ? currentPlan : 'FREE';
+  const planTier = PRICING[normalizedPlan];
   const latestSub = subscriptions[0];
+  const upgradeTargets: PlanType[] = normalizedPlan === 'FREE' ? ['PRO', 'ENTERPRISE'] : normalizedPlan === 'PRO' ? ['ENTERPRISE'] : [];
 
   return (
     <div className="space-y-6 max-w-3xl">
       <h1 className="text-2xl font-bold text-cyan-400">설정</h1>
 
-      {/* 섹션 탭 */}
       <div className="flex gap-2 border-b border-slate-700 pb-2">
         {[
           { id: 'profile' as const, label: '개인정보' },
@@ -196,9 +232,9 @@ export default function SettingsPage() {
             onClick={() => setActiveSection(tab.id)}
             className={`px-4 py-2 rounded-lg text-sm font-bold transition ${
               activeSection === tab.id
-                ? 'bg-cyan-500 text-white'
-                : activeSection === 'delete-account'
-                  ? 'bg-red-500 text-white'
+                ? tab.id === 'delete-account' ? 'bg-red-600 text-white' : 'bg-cyan-500 text-white'
+                : tab.id === 'delete-account'
+                  ? 'bg-red-500/80 text-white hover:bg-red-500'
                   : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
             }`}
           >
@@ -207,341 +243,194 @@ export default function SettingsPage() {
         ))}
       </div>
 
-      {/* 개인정보 수정 */}
       {activeSection === 'profile' && (
         <Card className="space-y-4">
           <h3 className="text-sm font-bold text-slate-300">개인정보 수정</h3>
           <div>
             <label className="block text-xs font-semibold text-slate-400 mb-1">이름</label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none"
-              placeholder="이름을 입력하세요"
-            />
+            <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="w-full h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none" placeholder="이름을 입력하세요" />
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-400 mb-1">이메일</label>
-            <input
-              type="email"
-              value={user?.email || ''}
-              disabled
-              className="w-full h-10 bg-slate-900 border border-slate-700 rounded-lg px-3 text-sm text-slate-500 cursor-not-allowed"
-            />
+            <input type="email" value={user?.email || ''} disabled className="w-full h-10 bg-slate-900 border border-slate-700 rounded-lg px-3 text-sm text-slate-500 cursor-not-allowed" />
             <p className="text-[10px] text-slate-600 mt-1">이메일은 변경할 수 없습니다.</p>
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-400 mb-1">회사명</label>
-            <input
-              type="text"
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
-              className="w-full h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none"
-              placeholder="회사명을 입력하세요"
-            />
+            <input type="text" value={company} onChange={(e) => setCompany(e.target.value)} className="w-full h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none" placeholder="회사명을 입력하세요" />
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-400 mb-1">연락처</label>
-            <input
-              type="text"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="w-full h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none"
-              placeholder="연락처를 입력하세요"
-            />
+            <input type="text" value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none" placeholder="연락처를 입력하세요" />
           </div>
-          <div className="flex items-center gap-3 pt-2">
+          <div className="flex items-center gap-3 pt-2 flex-wrap">
             <span className="text-xs text-slate-500">권한:</span>
             <Badge variant={user?.role === 'ADMIN' ? 'critical' : user?.role === 'MANAGER' ? 'high' : 'neutral'}>{user?.role}</Badge>
             <span className="text-xs text-slate-500">플랜:</span>
-            <Badge variant={planInfo?.level || 'low'}>{planInfo?.label || 'Free'}</Badge>
+            <Badge variant={PLAN_BADGE_LEVEL[normalizedPlan] || 'low'}>{planTier.name} {normalizedPlan !== 'FREE' ? `(${formatPlanPrice(normalizedPlan)})` : ''}</Badge>
           </div>
           <div className="pt-2">
-            <Button variant="primary" onClick={handleUpdateProfile} isLoading={saving}>
-              저장
-            </Button>
+            <Button variant="primary" onClick={handleUpdateProfile} isLoading={saving}>저장</Button>
           </div>
         </Card>
       )}
 
-      {/* 비밀번호 변경 */}
       {activeSection === 'password' && (
         <Card className="space-y-4">
           <h3 className="text-sm font-bold text-slate-300">비밀번호 변경</h3>
-          {passwordError && (
-            <div className="bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-2 text-sm text-red-400">
-              {passwordError}
-            </div>
-          )}
-          {passwordSuccess && (
-            <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-2 text-sm text-emerald-400">
-              {passwordSuccess}
-            </div>
-          )}
+          {passwordError && <div className="bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-2 text-sm text-red-400">{passwordError}</div>}
+          {passwordSuccess && <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-2 text-sm text-emerald-400">{passwordSuccess}</div>}
           <div>
             <label className="block text-xs font-semibold text-slate-400 mb-1">현재 비밀번호</label>
-            <input
-              type="password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none"
-            />
+            <input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className="w-full h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none" />
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-400 mb-1">새 비밀번호 (최소 8자)</label>
-            <input
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none"
-            />
+            <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none" />
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-400 mb-1">새 비밀번호 확인</label>
-            <input
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none"
-            />
+            <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="w-full h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none" />
           </div>
           <div className="pt-2">
-            <Button variant="primary" onClick={handleChangePassword} isLoading={saving}>
-              비밀번호 변경
-            </Button>
+            <Button variant="primary" onClick={handleChangePassword} isLoading={saving}>비밀번호 변경</Button>
           </div>
         </Card>
       )}
 
-       {/* 구독 관리 */}
-       {activeSection === 'subscription' && (
-         <Card className="space-y-4">
-           <h3 className="text-sm font-bold text-slate-300">구독 관리</h3>
+      {activeSection === 'subscription' && (
+        <Card className="space-y-4">
+          <h3 className="text-sm font-bold text-slate-300">구독 관리</h3>
 
-           <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
-             <div className="flex items-center justify-between mb-2">
-               <span className="text-sm text-slate-400">현재 플랜</span>
-               <Badge variant={planInfo?.level || 'low'}>{planInfo?.label || 'Free'}</Badge>
-             </div>
-             {latestSub && (
-               <>
-                 <div className="flex items-center justify-between mb-2">
-                   <span className="text-sm text-slate-400">결제 상태</span>
-                   <Badge variant={latestSub.paymentStatus === 'completed' ? 'medium' : 'low'}>
-                     {latestSub.paymentStatus}
-                   </Badge>
-                 </div>
-                 {latestSub.amount && (
-                   <div className="flex items-center justify-between mb-2">
-                     <span className="text-sm text-slate-400">금액</span>
-                     <span className="text-sm text-white">{latestSub.currency} {latestSub.amount.toLocaleString()}</span>
-                   </div>
-                 )}
-                 {latestSub.expiresAt && (
-                   <div className="flex items-center justify-between">
-                     <span className="text-sm text-slate-400">만료일</span>
-                     <span className="text-sm text-white">
-                       {new Date(latestSub.expiresAt).toLocaleDateString('ko-KR')}
-                     </span>
-                   </div>
-                 )}
-               </>
-             )}
-           </div>
-
-           <div className="space-y-4">
-             {user?.plan === 'ENTERPRISE' ? (
-               <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-4 text-center">
-                 <p className="text-sm font-bold text-emerald-400">최고 플랜 이용 중</p>
-                 <p className="text-xs text-slate-500 mt-1">더 이상 업그레이드가 불가능합니다.</p>
-               </div>
-             ) : (
-               <div>
-                 <h4 className="text-xs font-bold text-slate-400 mb-3">플랜 업그레이드</h4>
-
-                 {/* FREE users: show both PRO and Enterprise upgrade options */}
-                  {user?.plan === 'FREE' ? (
-                    <div className="grid grid-cols-1 gap-3">
-                      <div className="bg-slate-800/50 border border-cyan-500/30 rounded-lg p-4 hover:border-cyan-400/50 transition-colors">
-                        <div className="flex items-start justify-between mb-3">
-                         <div>
-                           <h5 className="text-base font-bold text-white">PRO</h5>
-                           <p className="text-sm text-slate-400 mt-1">$69/월 - 기업용 보안 진단</p>
-                         </div>
-                         <Badge variant="medium">신규</Badge>
-                       </div>
-
-                       {/* 기능 목록 */}
-                       <ul className="space-y-1 text-xs text-slate-400 mb-4">
-                         <li>✅ ISMS-P 기반 AI 진단</li>
-                         <li>✅ 취약점 자동 스캔</li>
-                         <li>✅ 체크리스트 저장 및 관리</li>
-                         <li>✅ 관리자 역할 부여</li>
-                       </ul>
-
-                       <a href="https://www.paypal.com/ncp/payment/VN5XKUZJDP9NN" target="_blank" rel="noopener noreferrer">
-                         <Button variant="primary" className="w-full justify-between group">
-                           <span>PRO 업그레이드</span>
-                           <span className="text-cyan-400 group-hover:text-white transition-colors">$69/월 →</span>
-                         </Button>
-                       </a>
-                     </div>
-
-                     <div className="bg-slate-800/50 border border-purple-500/30 rounded-lg p-4 hover:border-purple-400/50 transition-colors">
-                      <div className="flex items-start justify-between mb-3">
-                        <div>
-                          <h5 className="text-base font-bold text-white">Enterprise</h5>
-                          <p className="text-sm text-slate-400 mt-1">$499/월 - 프리미엄 보안 솔루션</p>
-                        </div>
-                        <Badge variant="high" className="bg-gradient-to-r from-purple-500 to-pink-500">
-                          프리미엄
-                        </Badge>
-                      </div>
-
-                       {/* 기능 목록 */}
-                       <ul className="space-y-1 text-xs text-slate-400 mb-4">
-                         <li>✅ PRO 모든 기능</li>
-                         <li>✅ 우선 지원 및 커스텀 리포트</li>
-                         <li>✅ API 접근 권한</li>
-                         <li>✅ 전용 관리자 컨설팅</li>
-                       </ul>
-
-                       <a href="https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2" target="_blank" rel="noopener noreferrer">
-                         <Button variant="primary" className="w-full justify-between group bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500">
-                           <span>Enterprise 업그레이드</span>
-                           <span className="text-white font-bold">$499/월 →</span>
-                         </Button>
-                       </a>
-                     </div>
-                   </div>
-                  ) : (
-                    <div className="bg-slate-800/50 border border-cyan-500/30 rounded-lg p-4 hover:border-cyan-400/50 transition-colors">
-                     <div className="flex items-start justify-between mb-3">
-                       <div>
-                         <h5 className="text-base font-bold text-white">Enterprise</h5>
-                         <p className="text-sm text-slate-400 mt-1">$499/월 - 프리미엄 보안 솔루션</p>
-                       </div>
-                         <Badge variant="high" className="bg-gradient-to-r from-purple-500 to-pink-500">
-                           프리미엄
-                         </Badge>
-                     </div>
-
-                       <ul className="space-y-1 text-xs text-slate-400 mb-4">
-                       <li>✅ PRO 모든 기능</li>
-                       <li>✅ 우선 지원 및 커스텀 리포트</li>
-                       <li>✅ API 접근 권한</li>
-                       <li>✅ 전용 관리자 컨설팅</li>
-                     </ul>
-
-                     <a href="https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2" target="_blank" rel="noopener noreferrer">
-                       <Button variant="primary" className="w-full justify-between group bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500">
-                         <span>Enterprise 업그레이드</span>
-                         <span className="text-white font-bold">$499/월 →</span>
-                       </Button>
-                     </a>
-                   </div>
-                 )}
-               </div>
-             )}
-
-             {subscriptions.length > 0 && (
-               <div>
-                 <h4 className="text-xs font-bold text-slate-400 mb-2">결제 이력</h4>
-                 <div className="space-y-2">
-                   {subscriptions.map((sub) => (
-                     <div key={sub.id} className="flex items-center justify-between bg-slate-800/30 border border-slate-700/50 rounded-lg px-3 py-2">
-                       <div className="flex items-center gap-2">
-                         <Badge variant={sub.plan === 'ENTERPRISE' ? 'high' : sub.plan === 'PRO' ? 'medium' : 'low'}>
-                           {sub.plan}
-                         </Badge>
-                         <span className="text-xs text-slate-500">
-                           {new Date(sub.createdAt).toLocaleDateString('ko-KR')}
-                         </span>
-                       </div>
-                       <Badge variant={sub.paymentStatus === 'completed' ? 'medium' : sub.paymentStatus === 'pending' ? 'low' : 'critical'}>
-                         {sub.paymentStatus}
-                       </Badge>
-                     </div>
-                   ))}
-                 </div>
-               </div>
-             )}
+          <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-4">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm text-slate-400">현재 플랜</span>
+              <Badge variant={PLAN_BADGE_LEVEL[normalizedPlan] || 'low'}>{planTier.name}</Badge>
             </div>
-          </Card>
-        )}
-
-        {/* 계정 탈퇴 */}
-        {activeSection === 'delete-account' && (
-          <Card className="space-y-4 border-red-500/30">
-            <div className="p-4 bg-red-500/10 border-b border-red-500/20 rounded-t-lg">
-              <h3 className="text-sm font-bold text-red-400 flex items-center gap-2">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-                </svg>
-                계정 탈퇴
-              </h3>
-              <p className="text-xs text-slate-400 mt-1">
-                계정을 탈퇴하면 모든 개인정보와 진단 데이터가 영구적으로 삭제됩니다.
-                <strong className="text-red-400"> 결제 내역은 전자상거래법 등 관련 법령에 따라 별도 보관됩니다.</strong>
-              </p>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-sm text-slate-400">요금</span>
+              <span className="text-sm text-white">{formatPlanPrice(normalizedPlan)}</span>
             </div>
-
-            <div className="p-4 space-y-4">
-              {deleteSuccess && (
-                <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-2 text-sm text-emerald-400">
-                  {deleteSuccess}
+            {latestSub && (
+              <>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm text-slate-400">최근 결제 상태</span>
+                  <Badge variant={latestSub.paymentStatus === 'completed' ? 'medium' : 'low'}>{latestSub.paymentStatus}</Badge>
                 </div>
-              )}
+                {latestSub.amount != null && (
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm text-slate-400">최근 금액</span>
+                    <span className="text-sm text-white">{latestSub.currency} {latestSub.amount.toLocaleString()}</span>
+                  </div>
+                )}
+                {latestSub.expiresAt && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-slate-400">만료일</span>
+                    <span className="text-sm text-white">{new Date(latestSub.expiresAt).toLocaleDateString('ko-KR')}</span>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
 
-              {deleteError && (
-                <div className="bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-2 text-sm text-red-400">
-                  {deleteError}
-                </div>
-              )}
-
+          <div className="space-y-4">
+            {upgradeTargets.length === 0 ? (
+              <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-4 text-center">
+                <p className="text-sm font-bold text-emerald-400">최상위 플랜 이용 중</p>
+                <p className="text-xs text-slate-500 mt-1">추가 업그레이드가 필요하면 영업팀에 문의해주세요.</p>
+              </div>
+            ) : (
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">비밀번호 확인</label>
-                <input
-                  type="password"
-                  value={deletePassword}
-                  onChange={(e) => setDeletePassword(e.target.value)}
-                  className="w-full h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none"
-                  placeholder="현재 비밀번호를 입력하세요"
-                  disabled={deleting}
-                />
+                <h4 className="text-xs font-bold text-slate-400 mb-3">플랜 업그레이드</h4>
+                <div className="grid grid-cols-1 gap-3">
+                  {upgradeTargets.map((plan) => {
+                    const tier = PRICING[plan];
+                    return (
+                      <div key={plan} className="bg-slate-800/50 border border-cyan-500/30 rounded-lg p-4 hover:border-cyan-400/50 transition-colors">
+                        <div className="flex items-start justify-between mb-3">
+                          <div>
+                            <h5 className="text-base font-bold text-white">{tier.name}</h5>
+                            <p className="text-sm text-slate-400 mt-1">{formatPlanPrice(plan)} · {tier.description}</p>
+                          </div>
+                          <Badge variant={plan === 'ENTERPRISE' ? 'high' : 'medium'}>{plan === 'ENTERPRISE' ? '맞춤' : '추천'}</Badge>
+                        </div>
+                        <ul className="space-y-1 text-xs text-slate-400 mb-4">
+                          {tier.features.slice(0, 6).map((f) => (
+                            <li key={f}>• {f}</li>
+                          ))}
+                        </ul>
+                        <Button
+                          variant="primary"
+                          className="w-full justify-between"
+                          onClick={() => handleUpgrade(plan)}
+                          isLoading={upgradeLoading === plan}
+                        >
+                          <span>{tier.name} 업그레이드 신청</span>
+                          <span>{tier.paymentUrl ? '결제/문의 진행 →' : '문의 접수 →'}</span>
+                        </Button>
+                        {!tier.paymentUrl && (
+                          <p className="text-[11px] text-amber-400/80 mt-2">결제 링크가 설정되지 않은 경우 문의/관리자 안내를 통해 진행됩니다.</p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
+            )}
 
-              <label className="flex items-start gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={confirmDeletion}
-                  onChange={(e) => setConfirmDeletion(e.target.checked)}
-                  className="mt-1 accent-red-500 w-4 h-4 rounded border-slate-600 bg-slate-800"
-                  disabled={deleting}
-                />
-                <span className="text-sm text-slate-300">
-                  계정 탈퇴에 동의하며, 모든 데이터가 영구 삭제됨을 이해했습니다.
-                </span>
-              </label>
-
-              <div className="pt-2">
-                <Button 
-                  variant="danger" 
-                  onClick={handleDeleteAccount} 
-                  isLoading={deleting}
-                  className="w-full bg-red-600 hover:bg-red-700"
-                >
-                  계정 영구 삭제
-                </Button>
+            {subscriptions.length > 0 && (
+              <div>
+                <h4 className="text-xs font-bold text-slate-400 mb-2">결제/구독 이력</h4>
+                <div className="space-y-2">
+                  {subscriptions.map((sub) => (
+                    <div key={sub.id} className="flex items-center justify-between bg-slate-800/30 border border-slate-700/50 rounded-lg px-3 py-2">
+                      <div className="flex items-center gap-2">
+                        <Badge variant={sub.plan === 'ENTERPRISE' ? 'high' : sub.plan === 'PRO' ? 'medium' : 'low'}>{sub.plan}</Badge>
+                        <span className="text-xs text-slate-500">{new Date(sub.createdAt).toLocaleDateString('ko-KR')}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {sub.amount != null && <span className="text-xs text-slate-400">{sub.currency} {sub.amount.toLocaleString()}</span>}
+                        <Badge variant={sub.paymentStatus === 'completed' ? 'medium' : sub.paymentStatus === 'pending' ? 'low' : 'critical'}>{sub.paymentStatus}</Badge>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
+            )}
+          </div>
+        </Card>
+      )}
 
-              <p className="text-[10px] text-slate-500 text-center">
-                탈퇴 후 복구는 불가능합니다. 신중하게 결정해주세요.
-              </p>
+      {activeSection === 'delete-account' && (
+        <Card className="space-y-4 border-red-500/30">
+          <div className="p-4 bg-red-500/10 border-b border-red-500/20 rounded-t-lg -m-4 mb-0">
+            <h3 className="text-sm font-bold text-red-400 flex items-center gap-2">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
+              계정 탈퇴
+            </h3>
+            <p className="text-xs text-slate-400 mt-1">
+              계정을 탈퇴하면 모든 개인정보와 진단 데이터가 영구적으로 삭제됩니다.
+              <strong className="text-red-400"> 결제 내역은 전자상거래법 등 관련 법령에 따라 별도 보관됩니다.</strong>
+            </p>
+          </div>
+          <div className="space-y-4 pt-2">
+            {deleteSuccess && <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-4 py-2 text-sm text-emerald-400">{deleteSuccess}</div>}
+            {deleteError && <div className="bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-2 text-sm text-red-400">{deleteError}</div>}
+            <div>
+              <label className="block text-xs font-semibold text-slate-400 mb-1">비밀번호 확인</label>
+              <input type="password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} className="w-full h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none" placeholder="현재 비밀번호를 입력하세요" disabled={deleting} />
             </div>
-          </Card>
-        )}
+            <label className="flex items-start gap-2 cursor-pointer">
+              <input type="checkbox" checked={confirmDeletion} onChange={(e) => setConfirmDeletion(e.target.checked)} className="mt-1 accent-red-500 w-4 h-4 rounded border-slate-600 bg-slate-800" disabled={deleting} />
+              <span className="text-sm text-slate-300">계정 탈퇴에 동의하며, 모든 데이터가 영구 삭제됨을 이해했습니다.</span>
+            </label>
+            <div className="pt-2">
+              <Button variant="danger" onClick={handleDeleteAccount} isLoading={deleting} className="w-full bg-red-600 hover:bg-red-700">계정 영구 삭제</Button>
+            </div>
+            <p className="text-[10px] text-slate-500 text-center">탈퇴 후 복구는 불가능합니다. 신중하게 결정해주세요.</p>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

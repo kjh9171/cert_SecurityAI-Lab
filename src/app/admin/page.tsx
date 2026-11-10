@@ -608,8 +608,8 @@ export default function AdminPage() {
                     <p className="text-[10px] text-red-400">전체 해지율</p>
                   </div>
                   <div className="text-center p-3 bg-purple-900/20 border border-purple-700/30 rounded-lg">
-                    <p className="text-xl font-bold text-purple-400">₩{(overviewData?.mrr || 0).toLocaleString()}</p>
-                    <p className="text-[10px] text-purple-400">월간 매출</p>
+                    <p className="text-xl font-bold text-purple-400">${(overviewData?.mrr || 0).toLocaleString()}</p>
+                    <p className="text-[10px] text-purple-400">월간 매출 (USD)</p>
                   </div>
                 </div>
                 <div>

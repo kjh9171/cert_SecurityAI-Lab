@@ -104,7 +104,7 @@ export default withAuth(
       }
     }
 
-    const PRO_ROUTES = ['/gap', '/manual', '/risk-assessment', '/scan/results'];
+    const PRO_ROUTES = ['/gap', '/manual', '/risk-assessment', '/scan/results', '/reports'];
     for (const route of PRO_ROUTES) {
       if (pathname === route || pathname.startsWith(route + '/')) {
         if (token?.plan === 'FREE') {

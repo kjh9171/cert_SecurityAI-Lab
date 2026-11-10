@@ -7,6 +7,7 @@ import { logActivity } from '@/lib/activity';
 import { createNotification } from '@/lib/notifications';
 import { adminRouteGuard } from '@/lib/permissions';
 import bcrypt from 'bcryptjs';
+import { PLAN_PRICES_USD } from '@/lib/pricing';
 
 export async function GET(req: Request) {
   const guard = await adminRouteGuard('GET');
@@ -55,14 +56,14 @@ export async function GET(req: Request) {
   const totalManuals = await prisma.operationManual.count();
   const totalReports = await prisma.report.count();
 
-  // MRR from completed subscriptions
+  // MRR from completed subscriptions (USD, live pricing defaults)
   const completedSubs = await prisma.subscription.findMany({
     where: { paymentStatus: 'completed' },
     select: { amount: true, plan: true },
   });
-  const PLAN_PRICES: Record<string, number> = { PRO: 95220, ENTERPRISE: 688620 };
   const mrr = completedSubs.reduce((sum, sub) => {
-    return sum + (sub.amount ?? PLAN_PRICES[sub.plan] ?? 0);
+    const fallback = PLAN_PRICES_USD[(sub.plan as 'PRO' | 'ENTERPRISE')] ?? 0;
+    return sum + (typeof sub.amount === 'number' ? sub.amount : fallback);
   }, 0);
 
   const stats = {
@@ -155,14 +156,14 @@ export async function GET(req: Request) {
         }),
       ]);
 
-      // MRR: sum of actual completed subscriptions (amount field, or plan default)
+      // MRR: sum of actual completed subscriptions (amount field, or live plan default in USD)
       const completedSubscriptions = await prisma.subscription.findMany({
         where: { paymentStatus: 'completed' },
         select: { amount: true, plan: true },
       });
-      const PLAN_PRICES: Record<string, number> = { PRO: 95220, ENTERPRISE: 688620 };
       const mrr = completedSubscriptions.reduce((sum, sub) => {
-        return sum + (sub.amount ?? PLAN_PRICES[sub.plan] ?? 0);
+        const fallback = PLAN_PRICES_USD[(sub.plan as 'PRO' | 'ENTERPRISE')] ?? 0;
+        return sum + (typeof sub.amount === 'number' ? sub.amount : fallback);
       }, 0);
 
       // Subscription analytics
@@ -564,14 +565,14 @@ export async function PATCH(req: Request) {
          where: { userId, paymentStatus: 'completed' },
        });
        if (!existingSub) {
-         const SUB_PRICES: Record<string, number> = { PRO: 95220, ENTERPRISE: 688620 };
+         const fallbackAmount = PLAN_PRICES_USD[(plan as 'PRO' | 'ENTERPRISE')] ?? 0;
          await prisma.subscription.create({
            data: {
              userId,
              plan,
              paymentStatus: 'completed',
-             amount: SUB_PRICES[plan] ?? null,
-             currency: 'KRW',
+             amount: fallbackAmount || null,
+             currency: 'USD',
              approvedAt: new Date(),
              approvedBy: session.user.id,
              startedAt: new Date(),

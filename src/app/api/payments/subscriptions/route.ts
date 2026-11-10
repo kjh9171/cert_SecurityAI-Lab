@@ -9,22 +9,7 @@ import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { sendPaymentAlert } from '@/lib/telegram';
 import { createNotification, notifyAdminUpgradeRequest } from '@/lib/notifications';
-
-// ============================================================
-// PayPal 결제 링크 매핑 (플랜별 고정 링크)
-// ============================================================
-const PAYPAL_LINKS: Record<string, string> = {
-  PRO: 'https://www.paypal.com/ncp/payment/9CGWDTGUBXUT2',
-  ENTERPRISE: '/contact', // 맞춤 견적 - 영업팀 문의
-};
-
-// ============================================================
-// 플랜별 월 가격 (USD)
-// ============================================================
-const PLAN_PRICES: Record<string, number> = {
-  PRO: 499,
-  ENTERPRISE: 0, // 맞춤 견적
-};
+import { PLAN_PRICES_USD, PAYPAL_LINKS } from '@/lib/pricing';
 
 /**
  * POST /api/payments/subscriptions
@@ -77,7 +62,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: '이미 해당 플랜을 사용 중입니다.' }, { status: 400 });
     }
 
-    const amount = PLAN_PRICES[plan];
+    const amount = PLAN_PRICES_USD[plan as 'PRO' | 'ENTERPRISE'] ?? 0;
 
     // ============================================================
     // 구독 레코드 생성 (초기 상태: pending)
@@ -125,14 +110,14 @@ export async function POST(req: Request) {
       console.error('[Subscription Notifications Error]', err);
     });
 
-    // ============================================================
-    // PayPal 결제 URL과 함께 응답 반환
-    // 프론트엔드에서 이 URL로 새 탭을 열어 결제 진행
-    // ============================================================
+    const paypalUrl = plan === 'PRO' ? (PAYPAL_LINKS.PRO || '') : (PAYPAL_LINKS.ENTERPRISE || '/contact');
+
     return NextResponse.json({
       subscription,
-      paypalUrl: PAYPAL_LINKS[plan],
-      message: '플랜 업그레이드가 신청되었습니다. 결제 후 관리자 승인이 필요합니다.',
+      paypalUrl,
+      message: paypalUrl
+        ? '플랜 업그레이드가 신청되었습니다. 결제 후 관리자 승인이 필요합니다.'
+        : '플랜 업그레이드가 신청되었습니다. 결제 링크가 아직 설정되지 않아 관리자/영업팀 안내 후 진행됩니다.',
     });
   } catch (error) {
     console.error('[Subscription Create Error]', error);

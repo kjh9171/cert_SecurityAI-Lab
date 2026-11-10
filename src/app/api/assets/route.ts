@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { checkAssetLimit } from '@/lib/plan-guard';
 
 export async function GET() {
   try {
@@ -30,12 +31,18 @@ export async function POST(req: Request) {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
 
-    const user = await prisma.user.findUnique({ where: { id: session.user.id } });
-    if (user?.plan === 'FREE') {
-      const count = await prisma.asset.count({ where: { userId: session.user.id } });
-      if (count >= 1) {
-        return NextResponse.json({ message: 'Free 플랜은 자산 1개까지 등록 가능합니다. 업그레이드하세요.' }, { status: 403 });
-      }
+    const limit = await checkAssetLimit(session.user.id);
+    if (!limit.allowed) {
+      return NextResponse.json(
+        {
+          message: limit.reason || '자산 등록 한도를 초과했습니다.',
+          code: limit.code || 'ASSET_LIMIT_REACHED',
+          upgrade: true,
+          used: limit.used,
+          max: limit.max,
+        },
+        { status: 403 }
+      );
     }
 
     const body = await req.json();

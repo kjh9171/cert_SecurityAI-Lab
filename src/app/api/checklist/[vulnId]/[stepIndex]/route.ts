@@ -1,55 +1,56 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import prisma from '@/lib/prisma';
 
-const mockStore = new Map();
-mockStore.set('default', [
-  {
-    vulnerabilityId: 'vuln-001',
-    title: 'SQL Injection 취약점 조치 가이드',
-    severity: 'critical',
-    steps: [
-      { id: 'step-1', stepIndex: 0, description: '사용자 입력값을 모두 이스케이프 처리하세요.', completed: false },
-      { id: 'step-2', stepIndex: 1, description: 'ORM 을 사용하거나 매개변수 쿼리를 사용하세요.', completed: false },
-      { id: 'step-3', stepIndex: 2, description: '권한 분리 원칙을 적용하세요 (최소 권한).', completed: false },
-    ]
-  },
-  {
-    vulnerabilityId: 'vuln-002',
-    title: 'XSS 취약점 조치 가이드',
-    severity: 'high',
-    steps: [
-      { id: 'step-1', stepIndex: 0, description: '모든 사용자 입력을 HTML 엔티티로 이스케이프하세요.', completed: false },
-      { id: 'step-2', stepIndex: 1, description: 'Content Security Policy (CSP) 헤더를 설정하세요.', completed: false },
-      { id: 'step-3', stepIndex: 2, description: 'iframe src 속성을 올바른 값만 허용하도록 제한하세요.', completed: false },
-    ]
-  }
-]);
+type RouteParams = { vulnId: string; stepIndex: string };
 
-export async function PATCH(req: Request) {
+async function resolveParams(params: RouteParams | Promise<RouteParams>) {
+  return await Promise.resolve(params);
+}
+
+export async function PATCH(req: Request, ctx: { params: RouteParams | Promise<RouteParams> }) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
 
   try {
-    const body = await req.json();
-    const completed = body.completed;
-    
-    // Update checklist in mock store based on vulnerabilityId and stepIndex
-    const checklists = mockStore.get('default') as any[];
-    const stepIdxStr = (req.url as any).pathname.split('/').pop();
-    for (const c of checklists) {
-      for (const s of c.steps) {
-        if (s.stepIndex === parseInt(stepIdxStr || '0')) {
-          // In production, this would update based on vulnerabilityId too
-          s.completed = completed;
-        }
-      }
+    const { vulnId, stepIndex } = await resolveParams(ctx.params);
+    const idx = Number.parseInt(stepIndex, 10);
+    if (!vulnId || Number.isNaN(idx)) {
+      return NextResponse.json({ message: '잘못된 요청입니다.' }, { status: 400 });
+    }
+
+    const body = await req.json().catch(() => ({} as { completed?: boolean }));
+    const completed = Boolean(body.completed);
+
+    // 소유권 확인: 해당 취약점이 로그인 사용자 스캔 소속인지 검증
+    const vuln = await prisma.vulnerability.findFirst({
+      where: {
+        id: vulnId,
+        scanUpload: { userId: session.user.id },
+      },
+      select: { id: true },
+    });
+    if (!vuln) {
+      return NextResponse.json({ message: '체크리스트 항목을 찾을 수 없습니다.' }, { status: 404 });
+    }
+
+    const updated = await prisma.checklist.updateMany({
+      where: { vulnerabilityId: vulnId, stepIndex: idx },
+      data: {
+        completed,
+        completedAt: completed ? new Date() : null,
+      },
+    });
+
+    if (updated.count === 0) {
+      return NextResponse.json({ message: '업데이트할 체크리스트 단계가 없습니다.' }, { status: 404 });
     }
 
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { message: '업데이트 중 오류가 발생했습니다.' },
       { status: 500 }

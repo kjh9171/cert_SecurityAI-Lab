@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { adminRouteGuard } from '@/lib/permissions';
+import { PLAN_PRICES_USD } from '@/lib/pricing';
 
-export async function GET(req: Request) {
+export async function GET() {
   const guard = await adminRouteGuard('GET');
   if (!guard.allowed) return guard.response!;
 
@@ -89,10 +90,10 @@ export async function GET(req: Request) {
       (vulnSums.medium || 0) +
       (vulnSums.low || 0);
 
-    // MRR: sum of actual completed subscription amounts
-    const PLAN_PRICES: Record<string, number> = { PRO: 95220, ENTERPRISE: 688620 };
+    // MRR: sum of actual completed subscription amounts (USD)
     const mrr = mrrResult.reduce((sum, sub) => {
-      return sum + (sub.amount ?? PLAN_PRICES[sub.plan] ?? 0);
+      const fallback = PLAN_PRICES_USD[(sub.plan as 'PRO' | 'ENTERPRISE')] ?? 0;
+      return sum + (typeof sub.amount === 'number' ? sub.amount : fallback);
     }, 0);
 
     // Build response with all required metrics

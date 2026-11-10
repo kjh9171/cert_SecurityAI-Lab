@@ -2,13 +2,15 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
-import { meetsPlan } from '@/lib/plan-guard';
+import { meetsPlan, requirePlan } from '@/lib/plan-guard';
 
 export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
+  const denied = await requirePlan('PRO');
+  if (denied) return denied;
 
   const userRole = session.user.role;
   const userCompany = session.user.company;
@@ -155,6 +157,8 @@ export async function DELETE(req: Request) {
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
+  const denied = await requirePlan('PRO');
+  if (denied) return denied;
 
   const { searchParams } = new URL(req.url);
   const id = searchParams.get('id');

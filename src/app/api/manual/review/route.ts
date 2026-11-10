@@ -8,6 +8,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { notifySpecApproved, notifySpecRejected } from '@/lib/notifications';
+import { requirePlan } from '@/lib/plan-guard';
 
 // ============================================================
 // GET — 검토 대상 운영명세서 목록/단건 조회
@@ -22,6 +23,8 @@ export async function GET(req: Request) {
     if (!session?.user?.id) {
       return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
     }
+    const denied = await requirePlan('PRO');
+    if (denied) return denied;
 
     const reviewer = await prisma.user.findUnique({
       where: { id: session.user.id },
@@ -91,6 +94,8 @@ export async function PATCH(req: Request) {
     if (!session?.user?.id) {
       return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
     }
+    const denied = await requirePlan('PRO');
+    if (denied) return denied;
 
     const reviewer = await prisma.user.findUnique({
       where: { id: session.user.id },

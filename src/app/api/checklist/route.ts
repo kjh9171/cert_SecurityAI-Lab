@@ -1,37 +1,78 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import prisma from '@/lib/prisma';
 
-// Mock checklist data - in production, this would come from database
-const mockChecklists = [
-  {
-    vulnerabilityId: 'vuln-001',
-    title: 'SQL Injection 취약점 조치 가이드',
-    severity: 'critical',
-    steps: [
-      { id: 'step-1', stepIndex: 0, description: '사용자 입력값을 모두 이스케이프 처리하세요.', completed: false },
-      { id: 'step-2', stepIndex: 1, description: 'ORM 을 사용하거나 매개변수 쿼리를 사용하세요.', completed: false },
-      { id: 'step-3', stepIndex: 2, description: '권한 분리 원칙을 적용하세요 (최소 권한).', completed: false },
-    ]
-  },
-  {
-    vulnerabilityId: 'vuln-002',
-    title: 'XSS 취약점 조치 가이드',
-    severity: 'high',
-    steps: [
-      { id: 'step-1', stepIndex: 0, description: '모든 사용자 입력을 HTML 엔티티로 이스케이프하세요.', completed: false },
-      { id: 'step-2', stepIndex: 1, description: 'Content Security Policy (CSP) 헤더를 설정하세요.', completed: false },
-      { id: 'step-3', stepIndex: 2, description: 'iframe src 속성을 올바른 값만 허용하도록 제한하세요.', completed: false },
-    ]
-  }
-];
+type ChecklistStep = {
+  id: string;
+  stepIndex: number;
+  description: string;
+  completed: boolean;
+};
 
-export async function GET(req: Request) {
+type ChecklistGroup = {
+  vulnerabilityId: string;
+  title: string;
+  severity: string;
+  steps: ChecklistStep[];
+};
+
+export async function GET() {
   try {
-    return NextResponse.json({ checklists: mockChecklists });
-  } catch (error) {
+    const session = await getServerSession(authOptions);
+    // 인증 사용자 기준으로 조회하되, 공개 접근 시에도 빈 실데이터 반환(목업 제거)
+    const userId = session?.user?.id;
+
+    const rows = await prisma.checklist.findMany({
+      orderBy: [{ vulnerabilityId: 'asc' }, { stepIndex: 'asc' }],
+    });
+
+    if (rows.length === 0) {
+      return NextResponse.json({ checklists: [] as ChecklistGroup[] });
+    }
+
+    const vulnIds = Array.from(new Set(rows.map((r) => r.vulnerabilityId)));
+    const vulnerabilities = userId
+      ? await prisma.vulnerability.findMany({
+          where: {
+            id: { in: vulnIds },
+            scanUpload: { userId },
+          },
+          select: { id: true, title: true, severity: true },
+        })
+      : await prisma.vulnerability.findMany({
+          where: { id: { in: vulnIds } },
+          select: { id: true, title: true, severity: true },
+        });
+
+    const vulnMap = new Map(vulnerabilities.map((v) => [v.id, v]));
+
+    const grouped = new Map<string, ChecklistGroup>();
+    for (const row of rows) {
+      const vuln = vulnMap.get(row.vulnerabilityId);
+      // 사용자 세션이 있는 경우 본인 스캔의 취약점 체크리스트만 노출
+      if (userId && !vuln) continue;
+
+      if (!grouped.has(row.vulnerabilityId)) {
+        grouped.set(row.vulnerabilityId, {
+          vulnerabilityId: row.vulnerabilityId,
+          title: vuln?.title || `취약점 조치 체크리스트 (${row.vulnerabilityId})`,
+          severity: (vuln?.severity || 'medium').toLowerCase(),
+          steps: [],
+        });
+      }
+      grouped.get(row.vulnerabilityId)!.steps.push({
+        id: row.id,
+        stepIndex: row.stepIndex,
+        description: row.description,
+        completed: row.completed,
+      });
+    }
+
+    return NextResponse.json({ checklists: Array.from(grouped.values()) });
+  } catch {
     return NextResponse.json(
-      { message: '데이터 조회 중 오류가 발생했습니다.' },
+      { message: '체크리스트 조회 중 오류가 발생했습니다.' },
       { status: 500 }
     );
   }

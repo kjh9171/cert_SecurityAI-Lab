@@ -14,7 +14,7 @@ export function UpgradeBanner({ plan }: { plan?: string }) {
             <span className="text-xs font-bold text-cyan-300 tracking-wide uppercase">Pro Upgrade</span>
           </div>
           <h3 className="text-white font-bold text-lg leading-tight">ISMS-P Gap 분석, PDF 보고서, 팀 협업을 지금 시작하세요</h3>
-          <p className="text-slate-400 text-sm mt-1">월 $499 — 14일 체험 후 결제. 언제든 해지 가능합니다.</p>
+          <p className="text-slate-400 text-sm mt-1">Pro 플랜으로 업그레이드하여 보고서, 갭 분석, 운영명세서 등 고급 기능을 이용하세요.</p>
         </div>
         <Link
           href="/pricing-comparison"

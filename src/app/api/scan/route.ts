@@ -17,6 +17,9 @@ export async function POST(req: Request) {
   if (!limitCheck.allowed) {
     return NextResponse.json({
       message: limitCheck.reason || '이용 가능한 진단 횟수를 초과했습니다.',
+      code: limitCheck.code || 'SCAN_LIMIT_REACHED',
+      used: limitCheck.used,
+      max: limitCheck.max,
       upgrade: true,
     }, { status: 403 });
   }

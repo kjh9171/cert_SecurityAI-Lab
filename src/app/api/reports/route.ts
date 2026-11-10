@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { generateUnifiedReport } from '@/lib/services/report-generator';
+import { requirePlan } from '@/lib/plan-guard';
 
 const reportInclude = {
   asset: { select: { name: true, type: true, address: true } },
@@ -19,6 +20,8 @@ const reportInclude = {
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
+  const denied = await requirePlan('PRO');
+  if (denied) return denied;
 
   const { searchParams } = new URL(req.url);
   const assetId = searchParams.get('assetId');
@@ -74,6 +77,8 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
+  const denied = await requirePlan('PRO');
+  if (denied) return denied;
 
   const body = await req.json();
   const { title, type, content, assetId, status, version, diagnosticId, scanUploadId, assetType: bodyAssetType } = body;
@@ -172,6 +177,8 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
+  const denied = await requirePlan('PRO');
+  if (denied) return denied;
 
   const { searchParams } = new URL(req.url);
   const id = searchParams.get('id');
@@ -237,6 +244,8 @@ export async function PATCH(req: Request) {
 export async function DELETE(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
+  const denied = await requirePlan('PRO');
+  if (denied) return denied;
 
   const { searchParams } = new URL(req.url);
   const id = searchParams.get('id');

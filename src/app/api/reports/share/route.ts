@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
-import { Prisma } from '@prisma/client';
 import { v4 as uuidv4 } from 'uuid';
+import { requirePlan } from '@/lib/plan-guard';
 
 // POST /api/reports/share - Create a shareable link for a report
 export async function POST(req: Request) {
@@ -12,6 +12,8 @@ export async function POST(req: Request) {
     if (!session?.user?.id) {
       return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
     }
+    const denied = await requirePlan('PRO');
+    if (denied) return denied;
 
     const body = await req.json();
     const { reportId, expiresInHours = 168, allowDownload = true } = body; // Default 7 days
@@ -144,6 +146,8 @@ export async function DELETE(req: Request) {
     if (!session?.user?.id) {
       return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
     }
+    const denied = await requirePlan('PRO');
+    if (denied) return denied;
 
     const { searchParams } = new URL(req.url);
     const token = searchParams.get('token');

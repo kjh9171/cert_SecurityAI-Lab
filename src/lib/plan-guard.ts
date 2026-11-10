@@ -2,31 +2,57 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { NextResponse } from 'next/server';
+import { getPlanLimits, type PlanType } from '@/lib/pricing';
 
-const PLAN_ORDER: Record<string, number> = {
+export const PLAN_ORDER: Record<PlanType, number> = {
   FREE: 0,
   PRO: 1,
   ENTERPRISE: 2,
 };
 
-type PlanLevel = 'FREE' | 'PRO' | 'ENTERPRISE';
+export type PlanLevel = PlanType;
 
-// 페이지별 최소 플랜 등급 (v2.x — plan matrix 리팩토링)
-//  /reports  : FREE      (모든 인증 사용자 — PAGE_MIN_PLAN 미등록 = 제어 대상 아님)
-//  /gap      : PRO       (갭분석 — PRO 이상)
-//  /manual   : PRO       (운영명세서 — PRO 이상)
-//  /risk-assessment : PRO (리스크 분석 — PRO 이상)
-//  /consulting: ENTERPRISE (보안 컨설팅)
-const PAGE_MIN_PLAN: Record<string, string> = {
+// 최소 플랜 요구 경로 (middleware/권한과 정합성 유지)
+export const PAGE_MIN_PLAN: Record<string, PlanLevel> = {
   '/gap': 'PRO',
   '/manual': 'PRO',
   '/risk-assessment': 'PRO',
-  '/consulting': 'ENTERPRISE',
+  '/scan/results': 'PRO',
+  '/reports': 'PRO',
 };
 
-/**
- * Get user with plan field only
- */
+export interface UserLimits {
+  plan: PlanType;
+  maxAssets: number;
+  monthlyScans: number;
+  maxTeamMembers: number;
+  canPdfReport: boolean;
+  canGapAnalysis: boolean;
+  canOperationManual: boolean;
+  canRiskAssessment: boolean;
+  canScanResults: boolean;
+  canRemediationTracking: boolean;
+  canWhitelabel: boolean;
+  canScheduledDiagnostics: boolean;
+  canConsulting: boolean;
+}
+
+export function normalizePlan(plan?: string | null): PlanType {
+  const p = (plan || 'FREE').toUpperCase();
+  if (p === 'PRO' || p === 'ENTERPRISE') return p;
+  return 'FREE';
+}
+
+export function meetsPlan(userPlan: string, minPlan: PlanLevel): boolean {
+  return (PLAN_ORDER[normalizePlan(userPlan)] ?? 0) >= PLAN_ORDER[minPlan];
+}
+
+export function isProtectedRoute(pagePath: string): boolean {
+  return Object.keys(PAGE_MIN_PLAN).some(
+    (route) => pagePath === route || pagePath.startsWith(route + '/')
+  );
+}
+
 async function getUser(userId: string) {
   return prisma.user.findUnique({
     where: { id: userId },
@@ -34,99 +60,98 @@ async function getUser(userId: string) {
   });
 }
 
-/**
- * Check if user's plan meets minimum requirement
- */
-export function meetsPlan(userPlan: string, minPlan: PlanLevel): boolean {
-  return (PLAN_ORDER[userPlan] ?? 0) >= PLAN_ORDER[minPlan];
-}
-
-/**
- * Server-side session check with plan requirement.
- * Returns NextResponse error if unauthorized, null if allowed.
- */
 export async function requirePlan(minPlan: PlanLevel) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
   const user = await getUser(session.user.id);
-  if (!user || !meetsPlan(user.plan, minPlan)) {
+  const plan = normalizePlan(user?.plan);
+  if (!user || !meetsPlan(plan, minPlan)) {
     return NextResponse.json(
-      { message: `${minPlan === 'PRO' ? 'Pro' : 'Enterprise'} 플랜에서만 이용 가능한 기능입니다.` },
+      {
+        message: `${minPlan === 'ENTERPRISE' ? 'Enterprise' : 'Pro'} 플랜에서만 이용 가능한 기능입니다.`,
+        code: 'PLAN_REQUIRED',
+        requiredPlan: minPlan,
+        currentPlan: plan,
+        upgrade: true,
+      },
       { status: 403 }
     );
   }
-  return null; // allowed
+  return null;
 }
 
-/**
- * Get the user's current plan and usage limits
- */
-export async function getUserLimits(userId: string) {
+export async function getUserLimits(userId: string): Promise<UserLimits | null> {
   const user = await getUser(userId);
-
   if (!user) return null;
-
-  const isFree = user.plan === 'FREE';
-
+  const plan = normalizePlan(user.plan);
+  const limits = getPlanLimits(plan);
   return {
-    plan: user.plan,
-    maxAssets: Infinity,
-    maxDiagnostics: Infinity,
-    maxTeamMembers: user.plan === 'PRO' ? 3 : Infinity,
-    canPdfReport: !isFree,
-    canGapAnalysis: !isFree,
-    canOperationManual: !isFree,
-    canWhitelabel: user.plan === 'ENTERPRISE',
-    canScheduledDiagnostics: !isFree,
-    canConsulting: user.plan === 'ENTERPRISE',
+    plan,
+    ...limits,
   };
 }
 
-/**
- * Check if user can add more assets
- */
-export async function checkAssetLimit(userId: string): Promise<{ allowed: boolean; reason?: string }> {
-  const user = await getUser(userId);
-  if (!user) return { allowed: false, reason: 'USER_NOT_FOUND' };
-  return { allowed: true };
+function getMonthStart(date = new Date()) {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
 }
 
-/**
- * Check if user can start a new diagnostic
- */
-export async function checkDiagnosticLimit(userId: string): Promise<{ allowed: boolean; reason?: string }> {
-  const user = await getUser(userId);
-  if (!user) return { allowed: false, reason: 'USER_NOT_FOUND' };
-  return { allowed: true };
-}
-
-/**
- * Get current usage stats for the dashboard
- */
 export async function getUsageStats(userId: string) {
-  const user = await getUser(userId);
-  if (!user) return null;
-
-  const assetCount = await prisma.asset.count({ where: { userId } });
-  const diagnosticCount = await prisma.scanUpload.count({ where: { userId } });
-
   const limits = await getUserLimits(userId);
+  if (!limits) return null;
+
+  const monthStart = getMonthStart();
+  const [assetCount, totalScans, monthlyScans] = await Promise.all([
+    prisma.asset.count({ where: { userId } }),
+    prisma.scanUpload.count({ where: { userId } }),
+    prisma.scanUpload.count({ where: { userId, createdAt: { gte: monthStart } } }),
+  ]);
 
   return {
-    plan: user.plan,
-    assets: { used: assetCount, max: limits?.maxAssets ?? 1 },
-    diagnostics: { used: diagnosticCount, max: limits?.maxDiagnostics ?? 1 },
+    plan: limits.plan,
+    assets: { used: assetCount, max: limits.maxAssets },
+    scans: { used: monthlyScans, max: limits.monthlyScans, total: totalScans, period: 'monthly' as const },
+    diagnostics: { used: monthlyScans, max: limits.monthlyScans },
   };
 }
 
-/**
- * 관리자 오버라이드 확인 함수
- * userId 와 pagePath 로 PageAccessOverride 를 DB 에서 조회하여
- * 오버라이드가 존재하고 만료되지 않았으면 해당 값을 반환한다.
- * 반환값：{ access, reason } | null (오버라이드 없음)
- */
+export async function checkAssetLimit(userId: string): Promise<{ allowed: boolean; reason?: string; code?: string; used?: number; max?: number }> {
+  const limits = await getUserLimits(userId);
+  if (!limits) return { allowed: false, reason: '사용자를 찾을 수 없습니다.', code: 'USER_NOT_FOUND' };
+  if (!Number.isFinite(limits.maxAssets)) return { allowed: true, used: 0, max: limits.maxAssets };
+
+  const used = await prisma.asset.count({ where: { userId } });
+  if (used >= limits.maxAssets) {
+    return {
+      allowed: false,
+      used,
+      max: limits.maxAssets,
+      code: 'ASSET_LIMIT_REACHED',
+      reason: `${limits.plan} 플랜은 자산을 최대 ${limits.maxAssets}개까지 등록할 수 있습니다. 업그레이드가 필요합니다.`,
+    };
+  }
+  return { allowed: true, used, max: limits.maxAssets };
+}
+
+export async function checkDiagnosticLimit(userId: string): Promise<{ allowed: boolean; reason?: string; code?: string; used?: number; max?: number }> {
+  const limits = await getUserLimits(userId);
+  if (!limits) return { allowed: false, reason: '사용자를 찾을 수 없습니다.', code: 'USER_NOT_FOUND' };
+  if (!Number.isFinite(limits.monthlyScans)) return { allowed: true, used: 0, max: limits.monthlyScans };
+
+  const used = await prisma.scanUpload.count({ where: { userId, createdAt: { gte: getMonthStart() } } });
+  if (used >= limits.monthlyScans) {
+    return {
+      allowed: false,
+      used,
+      max: limits.monthlyScans,
+      code: 'SCAN_LIMIT_REACHED',
+      reason: `${limits.plan} 플랜은 월 ${limits.monthlyScans}회까지 진단할 수 있습니다. 업그레이드가 필요합니다.`,
+    };
+  }
+  return { allowed: true, used, max: limits.monthlyScans };
+}
+
 export async function checkAdminOverride(
   userId: string,
   pagePath: string
@@ -148,7 +173,6 @@ export async function canAccessPage(
   userPlan: string,
   pagePath: string
 ): Promise<{ allowed: boolean; reason?: string; overridden?: boolean }> {
-  // 1. 관리자 오버라이드 확인 (최우선 적용)
   const override = await checkAdminOverride(userId, pagePath);
   if (override) {
     return {
@@ -160,20 +184,13 @@ export async function canAccessPage(
       overridden: true,
     };
   }
-  // 2. 플랜 기반 접근 권한 확인 (미들웨어에서 이미 1차 체크됨)
   const minPlan = PAGE_MIN_PLAN[pagePath];
-  if (!minPlan) return { allowed: true }; // 제어 대상이 아닌 페이지는 허용
-  const allowed = meetsPlan(userPlan, minPlan as PlanLevel);
+  if (!minPlan) return { allowed: true };
+  const allowed = meetsPlan(userPlan, minPlan);
   return {
     allowed,
     reason: allowed
       ? undefined
       : `해당 페이지는 ${minPlan === 'ENTERPRISE' ? 'Enterprise' : 'Pro'} 플랜 이상에서만 이용 가능합니다.`,
   };
-}
-
-export function isProtectedRoute(pagePath: string): boolean {
-  return Object.keys(PAGE_MIN_PLAN).some(
-    (route) => pagePath === route || pagePath.startsWith(route + '/')
-  );
 }

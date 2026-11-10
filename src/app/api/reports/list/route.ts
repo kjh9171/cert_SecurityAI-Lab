@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { requirePlan } from '@/lib/plan-guard';
 
 interface ReportGroup {
   assetId: string;
@@ -22,6 +23,8 @@ export async function GET() {
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증 필요' }, { status: 401 });
   }
+  const denied = await requirePlan('PRO');
+  if (denied) return denied;
 
   try {
     const reports = await prisma.report.findMany({
