@@ -26,14 +26,18 @@ export async function PATCH(req: Request, ctx: { params: RouteParams | Promise<R
     const completed = Boolean(body.completed);
 
     // 소유권 확인: 해당 취약점이 로그인 사용자 스캔 소속인지 검증
-    const vuln = await prisma.vulnerability.findFirst({
-      where: {
-        id: vulnId,
-        scanUpload: { userId: session.user.id },
-      },
-      select: { id: true },
+    const vuln = await prisma.vulnerability.findUnique({
+      where: { id: vulnId },
+      select: { id: true, scanUploadId: true },
     });
     if (!vuln) {
+      return NextResponse.json({ message: '체크리스트 항목을 찾을 수 없습니다.' }, { status: 404 });
+    }
+    const ownedScan = await prisma.scanUpload.findFirst({
+      where: { id: vuln.scanUploadId, userId: session.user.id },
+      select: { id: true },
+    });
+    if (!ownedScan) {
       return NextResponse.json({ message: '체크리스트 항목을 찾을 수 없습니다.' }, { status: 404 });
     }
 

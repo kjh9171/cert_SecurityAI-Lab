@@ -32,18 +32,25 @@ export async function GET() {
     }
 
     const vulnIds = Array.from(new Set(rows.map((r) => r.vulnerabilityId)));
-    const vulnerabilities = userId
-      ? await prisma.vulnerability.findMany({
-          where: {
-            id: { in: vulnIds },
-            scanUpload: { userId },
-          },
-          select: { id: true, title: true, severity: true },
-        })
-      : await prisma.vulnerability.findMany({
-          where: { id: { in: vulnIds } },
-          select: { id: true, title: true, severity: true },
-        });
+    let vulnerabilities: { id: string; title: string; severity: string }[] = [];
+    if (userId) {
+      const userScanUploads = await prisma.scanUpload.findMany({
+        where: { userId },
+        select: { id: true },
+      });
+      const scanUploadIds = userScanUploads.map((s) => s.id);
+      vulnerabilities = scanUploadIds.length
+        ? await prisma.vulnerability.findMany({
+            where: { id: { in: vulnIds }, scanUploadId: { in: scanUploadIds } },
+            select: { id: true, title: true, severity: true },
+          })
+        : [];
+    } else {
+      vulnerabilities = await prisma.vulnerability.findMany({
+        where: { id: { in: vulnIds } },
+        select: { id: true, title: true, severity: true },
+      });
+    }
 
     const vulnMap = new Map(vulnerabilities.map((v) => [v.id, v]));
 
