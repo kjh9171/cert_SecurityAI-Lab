@@ -4,6 +4,9 @@ import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
 import PaywallModal from '@/components/plan/PaywallModal';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
 import toast from 'react-hot-toast';
 
 interface Asset {
@@ -224,20 +227,33 @@ export default function Assets() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="flex justify-between items-center border-b pb-4 border-gray-200">
-        <div>
-          <h1 className="text-2xl font-bold text-brand-primary">자산 관리</h1>
-          <p className="text-sm text-text-secondary mt-1">진단 대상 자산을 등록하고 관리하세요.</p>
-        </div>
-        <Button variant="primary" onClick={() => { setShowAdd(true); setEditingAsset(null); setAddressError(''); setForm({ name: '', type: 'SERVER', address: '', description: '', location: '', os: '', tags: '', managerName: '', responsiblePerson: '' }); }}>
-          + 자산 등록
-        </Button>
-      </div>
+      <PageHeader
+        eyebrow="ASSET MANAGEMENT"
+        title="자산 관리"
+        description="진단 대상 자산을 등록하고 관리하세요."
+        actions={
+          <Button
+            variant="primary"
+            onClick={() => {
+              setShowAdd(true);
+              setEditingAsset(null);
+              setAddressError('');
+              setForm({
+                name: '', type: 'SERVER', address: '', description: '', location: '',
+                os: '', tags: '', managerName: '', responsiblePerson: '',
+              });
+            }}
+          >
+            + 자산 등록
+          </Button>
+        }
+      />
 
       {loading ? (
-        <div className="text-center py-12">
-          <div className="inline-block w-10 h-10 border-4 border-brand-primary/30 border-t-brand-primary rounded-full animate-spin mb-3"></div>
-          <p className="text-text-secondary">자산 목록을 불러오는 중입니다...</p>
+        <div className="space-y-3">
+          {[...Array(3)].map((_, i) => (
+            <Skeleton key={i} className="h-24 w-full rounded-2xl" />
+          ))}
         </div>
       ) : loadError ? (
         <Card className="text-center py-12">
@@ -335,8 +351,32 @@ export default function Assets() {
           </div>
         </>
       ) : (
-        <Card className="text-center py-12">
-          <p className="text-text-secondary">등록된 자산이 없습니다. 위에 있는 '+ 자산 등록' 버튼을 클릭하여 첫 번째 자산을 추가해주세요.</p>
+        <Card>
+          <EmptyState
+            icon={
+              <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            }
+            title="등록된 자산이 없습니다"
+            description="첫 번째 자산을 등록하면 보안 진단을 바로 시작할 수 있습니다."
+            action={
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setShowAdd(true);
+                  setEditingAsset(null);
+                  setAddressError('');
+                  setForm({
+                    name: '', type: 'SERVER', address: '', description: '', location: '',
+                    os: '', tags: '', managerName: '', responsiblePerson: '',
+                  });
+                }}
+              >
+                + 자산 등록
+              </Button>
+            }
+          />
         </Card>
       )}
 

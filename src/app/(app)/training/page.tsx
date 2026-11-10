@@ -4,6 +4,9 @@ import { useEffect, useState } from 'react';
 import { Search, CheckCircle, Clock, Play, Filter } from 'lucide-react';
 import { extractVideoId } from '@/lib/youtube-utils';
 import toast from 'react-hot-toast';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
 
 const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@certlab_SecuAI';
 const YOUTUBE_CHANNEL_HANDLE = '@certlab_SecuAI';
@@ -407,39 +410,39 @@ export default function TrainingPage() {
 
   return (
     <div className="min-h-screen bg-[#080B11]">
-      {/* Hero */}
-      <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/5 via-transparent to-transparent pointer-events-none" />
-        <div className="max-w-6xl mx-auto px-4 py-16 md:py-20">
-          <div className="text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-medium mb-4">
+      <PageHeader
+        eyebrow="ONLINE SECURITY TRAINING"
+        title="온라인 보안 교육"
+        description={
+          <>
+            ISMS-P 인증 대비 및 정보보안 실무 역량 강화를 위한 교육 영상을 제공합니다. CERT SecurityAI Lab{' '}
+            <span className="text-cyan-400 font-medium">{YOUTUBE_CHANNEL_HANDLE}</span> 채널의 최신 보안 교육 콘텐츠를 조회하고 바로 시청할 수 있습니다.
+          </>
+        }
+        items={[{ label: '지원' }, { label: '온라인 보안 교육' }]}
+        actions={
+          <a
+            href={YOUTUBE_CHANNEL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+            </svg>
+            YouTube 채널 열기
+          </a>
+        }
+      />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-medium mb-4" hidden>
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
               </svg>
               CERT SecurityAI Lab
             </div>
-            <h1 className="text-3xl md:text-5xl font-bold text-white mb-4">
-              온라인 보안 교육
-            </h1>
-            <p className="text-gray-400 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
-              ISMS-P 인증 대비 및 정보보안 실무 역량 강화를 위한 교육 영상을 제공합니다.
-              CERT SecurityAI Lab YouTube 채널(<span className="text-cyan-400 font-medium">{YOUTUBE_CHANNEL_HANDLE}</span>)의 최신 보안 교육 콘텐츠를 조회하고 바로 시청할 수 있습니다.
-            </p>
-            <a
-              href={YOUTUBE_CHANNEL_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 mt-6 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors"
-            >
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-              </svg>
-              YouTube 채널 구경하기
-            </a>
-          </div>
-        </div>
-      </div>
 
+
+      
       {/* Video Section */}
       <div className="max-w-6xl mx-auto px-4 pb-16">
         {/* Channel Videos (YouTube @certlab_SecuAI) */}

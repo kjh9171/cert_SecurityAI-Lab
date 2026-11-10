@@ -12,6 +12,8 @@ import { DetailTab } from './components/DetailTab';
 import { ManualTab } from './components/ManualTab';
 import { ControlManagementModal } from './components/ControlManagementModal';
 import { PlanUpgradePrompt } from '@/components/monetization/PlanUpgradePrompt';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { EmptyState } from '@/components/ui/EmptyState';
 import type { ComplianceItem, GapData, GapSummary, Finalization, FilterStatus, ChartDataPoint } from './components/types';
 
 // ============================================================
@@ -459,100 +461,100 @@ function GapAnalysis() {
           <PlanUpgradePrompt feature="ISMS-P Gap 분석과 운영명세서 관리" planNeeded="PRO" />
         )}
         {/* 헤더 */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b pb-4 border-[--border-default]">
-          <div>
-            <h1 className="text-2xl font-bold text-[--accent-cyan]">갭분석 & 운영명세서</h1>
-            <p className="text-sm text-[--text-secondary] mt-1">
-              ISMS-P Gap 분석, 운영 현황, 운영명세서를 통합 관리하세요.
-            </p>
-          </div>
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full sm:w-auto flex-wrap">
-            {/* 연도 선택 */}
-            <div className="flex items-center gap-2 min-w-[140px]">
-              <label className="text-xs text-[--text-secondary] font-medium whitespace-nowrap">연도</label>
-              <select
-                value={year}
-                onChange={(e) => { setYear(parseInt(e.target.value)); }}
-                className="bg-[--bg-elevated] text-[--text-primary] border border-[--border-default] rounded-lg px-3 py-1.5 text-xs font-medium outline-none focus:border-[--accent-cyan] min-w-[100px]"
-              >
-                {availableYears.length === 0 && <option value={year}>{year}년 (초기)</option>}
-                {availableYears.map((y) => (
-                  <option key={y} value={y}>{y}년</option>
-                ))}
-                {!availableYears.includes(year) && <option value={year}>{year}년</option>}
-              </select>
+        <PageHeader
+          eyebrow="ISMS-P"
+          title="갭분석 & 운영명세서"
+          description="ISMS-P Gap 분석, 운영 현황, 운영명세서를 통합 관리하세요."
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              {/* 연도 선택 */}
+              <div className="flex items-center gap-2 rounded-xl border border-line bg-[#0D1321] px-2.5 py-1.5">
+                <label className="text-xs font-medium text-slate-500 whitespace-nowrap">연도</label>
+                <select
+                  value={year}
+                  onChange={(e) => { setYear(parseInt(e.target.value)); }}
+                  className="bg-transparent text-xs font-semibold text-white outline-none"
+                >
+                  {availableYears.length === 0 && <option value={year}>{year}년 (초기)</option>}
+                  {availableYears.map((y) => (
+                    <option key={y} value={y}>{y}년</option>
+                  ))}
+                  {!availableYears.includes(year) && <option value={year}>{year}년</option>}
+                </select>
+              </div>
               <button
                 onClick={handleCreateYear}
                 disabled={creatingYear}
-                className="px-2.5 py-1.5 text-[10px] font-bold bg-[--accent-cyan]/10 text-[--accent-cyan] border border-[--accent-cyan]/30 rounded-lg hover:bg-[--accent-cyan]/20 transition disabled:opacity-50 whitespace-nowrap"
+                className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-[11px] font-bold text-cyan-400 transition hover:bg-cyan-500/20 disabled:opacity-50 whitespace-nowrap"
               >
                 {creatingYear ? '생성 중...' : '+ 연도 추가'}
               </button>
-            </div>
-
-            {/* 통제항목 관리 버튼 */}
-            <button
-              onClick={() => setShowControlModal(true)}
-              className="px-3 py-1.5 text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/30 rounded-lg hover:bg-purple-500/20 transition flex items-center gap-1 sm:whitespace-nowrap"
-            >
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-              </svg>
-              <span className="hidden sm:inline">통제항목 관리</span>
-            </button>
-
-            {/* 탭 전환 (모바일: 스택, 데스크톱: 수평) */}
-            <div className="flex flex-col sm:flex-row bg-[--bg-elevated] p-1 rounded-xl w-full sm:w-auto">
               <button
-                onClick={() => setActiveTab('summary')}
-                className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'summary' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}
+                onClick={() => setShowControlModal(true)}
+                className="flex items-center gap-1.5 rounded-xl border border-purple-500/30 bg-purple-500/10 px-3 py-2 text-[11px] font-bold text-purple-400 transition hover:bg-purple-500/20 sm:whitespace-nowrap"
               >
-                Gap 분석 요약
-              </button>
-              <button
-                onClick={() => setActiveTab('detail')}
-                className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'detail' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}
-              >
-                Gap 운영현황 작성
-              </button>
-              <button
-                onClick={() => setActiveTab('manual')}
-                className={`px-4 py-2 rounded-lg text-xs font-bold transition ${activeTab === 'manual' ? 'bg-[--bg-surface] text-[--text-primary] shadow-sm' : 'text-[--text-secondary]'}`}
-              >
-                Gap 운영명세서 검토 및 승인
+                <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+                <span className="hidden sm:inline">통제항목 관리</span>
               </button>
             </div>
+          }
+        >
+          {/* 탭 전환 */}
+          <div className="flex flex-col gap-1 rounded-2xl border border-line bg-[#0D1321] p-1 sm:flex-row sm:w-auto">
+            {[
+              { key: 'summary', label: 'Gap 분석 요약' },
+              { key: 'detail', label: 'Gap 운영현황 작성' },
+              { key: 'manual', label: '운영명세서 검토 및 승인' },
+            ].map((t) => (
+              <button
+                key={t.key}
+                onClick={() => setActiveTab(t.key as 'summary' | 'detail' | 'manual')}
+                className={`flex-1 rounded-xl px-4 py-2 text-xs font-bold transition ${
+                  activeTab === t.key
+                    ? 'bg-cyan-500/15 text-cyan-300 shadow-sm'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
-        </div>
+        </PageHeader>
 
         {/* 통계 카드 */}
         <StatCards items={items} activeFilter={activeFilter} onFilterChange={setActiveFilter} />
 
         {/* 데이터가 없을 때 Empty State */}
         {items.length === 0 && !loading && !error && (
-          <div className="bg-[--bg-elevated] border border-[--border-default] rounded-2xl p-10 text-center">
-            <svg className="w-14 h-14 mx-auto text-[--text-secondary] mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            <h3 className="text-lg font-bold text-[--text-primary] mb-2">갭 분석 데이터가 없습니다</h3>
-            <p className="text-sm text-[--text-secondary] mb-6 max-w-md mx-auto">
-              아직 {year}년도에 대한 갭 분석 항목이 생성되지 않았습니다. 아래 링크로 진단을 먼저 실행하거나 새 연도를 생성해보세요.
-            </p>
-            <div className="flex gap-3 justify-center flex-wrap">
-              <Link
-                href="/scan"
-                className="px-5 py-2.5 bg-[--accent-cyan] text-white text-sm font-bold rounded-xl hover:bg-[--accent-cyan]/80 transition"
-              >
-                진단 실행하기
-              </Link>
-              <button
-                onClick={handleCreateYear}
-                disabled={creatingYear}
-                className="px-5 py-2.5 bg-[--bg-elevated] text-[--text-primary] text-sm font-bold rounded-xl border border-[--border-default] hover:bg-[--bg-surface] transition disabled:opacity-50"
-              >
-                {creatingYear ? '생성 중...' : `${year}년도 생성`}
-              </button>
-            </div>
+          <div className="rounded-2xl border border-line bg-[#0D1321]">
+            <EmptyState
+              icon={
+                <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              }
+              title="갭 분석 데이터가 없습니다"
+              description={`${year}년도에 대한 갭 분석 항목이 생성되지 않았습니다. 진단을 먼저 실행하거나 새 연도를 생성해 보세요.`}
+              action={
+                <Link
+                  href="/scan"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-4 py-2 text-sm font-bold text-[#080B11] transition hover:bg-cyan-400"
+                >
+                  진단 실행하기
+                </Link>
+              }
+              secondaryAction={
+                <button
+                  onClick={handleCreateYear}
+                  disabled={creatingYear}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-[#0D1321] px-4 py-2 text-sm font-bold text-white transition hover:bg-surface-hover disabled:opacity-50"
+                >
+                  {creatingYear ? '생성 중...' : `${year}년도 생성`}
+                </button>
+              }
+            />
           </div>
         )}
 

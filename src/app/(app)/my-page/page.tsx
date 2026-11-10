@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Bell, Settings, User, LogOut, ChevronDown, ArrowUpRight, ArrowDownRight, Minus, Activity, TrendingUp, TrendingDown, Shield, Search, FileText, BarChart3, AlertTriangle, CheckCircle, XCircle, Clock, Menu, X, Home, Crown, Lock } from 'lucide-react';
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -766,33 +768,29 @@ export default function MyPage() {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      {/* User Profile Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-white font-bold text-lg">
-            {session?.user?.name?.charAt(0) || 'U'}
+      <PageHeader
+        eyebrow="MY PAGE"
+        title={session?.user?.name || '내 페이지'}
+        description="자산, 진단, 보고서를 한 곳에서 관리하세요."
+        items={[{ label: '대시보드' }, { label: '내 페이지' }]}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            {session?.user?.plan && (
+              <Badge variant={getPlanBadgeVariant(session.user.plan)} className="text-xs">
+                {getPlanLabel(session.user.plan)}
+              </Badge>
+            )}
+            {session?.user?.role && (
+              <Badge variant="neutral" className="text-xs bg-slate-700 text-slate-300">
+                {getRoleLabel(session.user.role)}
+              </Badge>
+            )}
+            {session?.user?.mustChangePassword && (
+              <Badge variant="high" className="text-xs">비밀번호 변경 필요</Badge>
+            )}
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-white">{session?.user?.name || '사용자'}</h1>
-            <p className="text-sm text-slate-400 mt-1">자산, 진단, 보고서를 한 곳에서 관리하세요</p>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2 justify-end">
-          {session?.user?.plan && (
-            <Badge variant={getPlanBadgeVariant(session.user.plan)} className="text-xs">
-              {getPlanLabel(session.user.plan)}
-            </Badge>
-          )}
-          {session?.user?.role && (
-            <Badge variant="neutral" className="text-xs bg-slate-700 text-slate-300">
-              {getRoleLabel(session.user.role)}
-            </Badge>
-          )}
-          {session?.user?.mustChangePassword && (
-            <Badge variant="high" className="text-xs">비밀번호 변경 필요</Badge>
-          )}
-        </div>
-      </div>
+        }
+      />
 
       {/* Dashboard Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

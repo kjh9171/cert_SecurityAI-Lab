@@ -34,11 +34,15 @@ const config: Config = {
 
         'bg': '#080B11',
         'surface': '#0D1321',
+        'surface-hover': '#141D33',
+        'surface-active': '#1B2745',
         'sidebar': '#0D1321',
         'card': '#111827',
         'cardH': '#1F2937',
         'b': '#1F2937',
         'b1': '#374151',
+        'line': 'rgba(148, 163, 184, 0.12)',
+        'line-strong': 'rgba(148, 163, 184, 0.22)',
         'acc': '#06B6D4',
         'crit': '#F43F5E',
         'high': '#F59E0B',
@@ -70,6 +74,36 @@ const config: Config = {
         'card': '0 4px 24px rgba(0,0,0,0.4), 0 0 0 1px rgba(0, 212, 255, 0.12)',
         'glow': '0 0 20px rgba(0,212,255,0.15)',
         'glow-lg': '0 0 40px rgba(0,212,255,0.2)',
+        'lift': '0 12px 28px rgba(0,0,0,0.45), 0 0 20px rgba(6,182,212,0.08)',
+        'popover': '0 16px 40px rgba(0,0,0,0.6), 0 0 0 1px rgba(148,163,184,0.08)',
+      },
+      keyframes: {
+        shimmer: {
+          '100%': { transform: 'translateX(100%)' },
+        },
+        'fade-in': {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
+        },
+        'slide-up': {
+          from: { opacity: '0', transform: 'translateY(10px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        'slide-down': {
+          from: { opacity: '0', transform: 'translateY(-8px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        'scale-in': {
+          from: { opacity: '0', transform: 'scale(0.96)' },
+          to: { opacity: '1', transform: 'scale(1)' },
+        },
+      },
+      animation: {
+        shimmer: 'shimmer 1.6s infinite',
+        'fade-in': 'fade-in 0.25s ease-out',
+        'slide-up': 'slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+        'slide-down': 'slide-down 0.2s ease-out',
+        'scale-in': 'scale-in 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
       },
       borderRadius: {
         /* 새 디자인 시스템 반경 추가 */

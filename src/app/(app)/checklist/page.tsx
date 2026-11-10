@@ -4,6 +4,10 @@ import { useState, useEffect } from 'react';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
+import Link from 'next/link';
 
 interface ChecklistStep {
   id: string;
@@ -62,20 +66,45 @@ export default function ChecklistPage() {
     alert('재스캔이 시작됩니다...');
   };
 
-  if (loading) return <div className="text-center py-12 text-text-secondary">로딩 중...</div>;
+  if (loading) {
+    return (
+      <div className="max-w-5xl mx-auto space-y-3">
+        {[...Array(3)].map((_, i) => (
+          <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+        ))}
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto p-4">
-      <div className="flex justify-between items-center border-b pb-4 border-gray-200">
-        <div>
-          <h1 className="text-2xl font-bold text-brand-primary">조치 가이드 체크리스트</h1>
-          <p className="text-sm text-text-secondary mt-1">취약점별 단계별 조치 가이드를 완료해주세요.</p>
-        </div>
-      </div>
+    <div className="space-y-6 max-w-5xl mx-auto">
+      <PageHeader
+        eyebrow="ACTION GUIDE"
+        title="조치 가이드 체크리스트"
+        description="진단에서 발견된 취약점별 단계별 조치 가이드를 순서대로 완료하세요."
+        actions={
+          <Link href="/scan">
+            <Button variant="outline" size="sm">새 진단하기</Button>
+          </Link>
+        }
+      />
 
               {checklists.length === 0 ? (
-                <Card className="text-center py-12">
-                  <p className="text-text-secondary">완료된 체크리스트가 없습니다.</p>
+                <Card>
+                  <EmptyState
+                    icon={
+                      <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                      </svg>
+                    }
+                    title="생성된 조치 가이드가 없습니다"
+                    description="보안 진단을 실행하면 취약점별 조치 가이드가 자동으로 생성됩니다."
+                    action={
+                      <Link href="/scan">
+                        <Button variant="primary">진단 시작하기</Button>
+                      </Link>
+                    }
+                  />
                 </Card>
               ) : (
                 checklists.map(checklist => (

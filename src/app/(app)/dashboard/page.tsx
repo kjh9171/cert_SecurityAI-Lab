@@ -4,6 +4,30 @@ import { useEffect, useState, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, usePathname } from 'next/navigation';
 import toast from 'react-hot-toast';
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  Bell,
+  CalendarDays,
+  CheckCircle2,
+  ChevronRight,
+  ClipboardList,
+  FileText,
+  Gauge,
+  ListChecks,
+  Plus,
+  ScanLine,
+  Server,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { StatCard } from '@/components/ui/StatCard';
+import { QuickActionCard } from '@/components/ui/QuickActionCard';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { SkeletonCard, Skeleton } from '@/components/ui/Skeleton';
+import { Button } from '@/components/ui/Button';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -61,24 +85,15 @@ const TYPE_LABELS: Record<string, string> = {
   WEB: '웹', CLOUD: '클라우드', ENDPOINT: '단말',
 };
 
-const TYPE_STYLES: Record<string, { bg: string; text: string; border: string }> = {
-  SERVER: { bg: 'bg-emerald-500/10', text: 'text-emerald-300', border: 'border-emerald-500/20' },
-  NETWORK: { bg: 'bg-amber-500/10', text: 'text-amber-300', border: 'border-amber-500/20' },
-  DATABASE: { bg: 'bg-blue-500/10', text: 'text-blue-300', border: 'border-blue-500/20' },
-  WEB: { bg: 'bg-purple-500/10', text: 'text-purple-300', border: 'border-purple-500/20' },
-  CLOUD: { bg: 'bg-cyan-500/10', text: 'text-cyan-300', border: 'border-cyan-500/20' },
-  ENDPOINT: { bg: 'bg-gray-500/10', text: 'text-gray-300', border: 'border-gray-500/20' },
-};
-
 const TYPE_ICONS: Record<string, string> = {
   SERVER: '🖥️', NETWORK: '🌐', DATABASE: '🗄️', WEB: '📡', CLOUD: '☁️', ENDPOINT: '📱',
 };
 
-const SEV_CONFIG: Record<string, { label: string; color: string; bg: string; border: string; text: string }> = {
-  critical: { label: '치명적', color: 'var(--color-danger)', bg: 'bg-red-500/10', border: 'border-red-500/20', text: 'text-red-400' },
-  high:     { label: '높음',   color: 'var(--color-warning)', bg: 'bg-amber-500/10', border: 'border-amber-500/20', text: 'text-amber-400' },
-  medium:   { label: '보통',   color: 'var(--color-info)', bg: 'bg-blue-500/10', border: 'border-blue-500/20', text: 'text-blue-400' },
-  low:      { label: '낮음',   color: 'var(--color-muted)', bg: 'bg-gray-500/10', border: 'border-gray-500/20', text: 'text-gray-400' },
+const SEV_CONFIG: Record<string, { label: string; hint: string }> = {
+  critical: { label: '치명적', hint: '즉시 조치 필요' },
+  high: { label: '높음', hint: '당일 처리 권장' },
+  medium: { label: '보통', hint: '정기 점검 대상' },
+  low: { label: '낮음', hint: '참고 사항' },
 };
 
 function scoreColor(s: number | null | undefined): string {
@@ -90,47 +105,73 @@ function fmt(d: string) {
   return new Date(d).toLocaleDateString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
 }
 
-// ─── SVG Security Score Ring ──────────────────────────────────────────────────
+// ─── Shared bits ──────────────────────────────────────────────────────────────
 
-function ScoreRing({ score }: { score: number }) {
-  const r = 46; const circ = 2 * Math.PI * r;
+function ScoreRing({ score, size = 112 }: { score: number; size?: number }) {
+  const r = 46;
+  const circ = 2 * Math.PI * r;
   const pct = Math.min(Math.max(score, 0), 100);
   const offset = circ - (pct / 100) * circ;
   const c = scoreColor(pct);
   const grade = pct >= 90 ? 'A+' : pct >= 80 ? 'A' : pct >= 70 ? 'B+' : pct >= 60 ? 'B' : 'C';
+
   return (
-    <div className="relative flex items-center justify-center w-28 h-28 shrink-0">
-      <svg className="w-full h-full -rotate-90" viewBox="0 0 110 110">
-        <circle cx="55" cy="55" r={r} fill="none" stroke="var(--color-bg-darker)" strokeWidth="8" />
-        <circle cx="55" cy="55" r={r} fill="none" stroke={c} strokeWidth="8.5"
+    <div className="relative flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
+      <svg className="h-full w-full -rotate-90" viewBox="0 0 110 110">
+        <circle cx="55" cy="55" r={r} fill="none" stroke="rgba(148,163,184,0.12)" strokeWidth="9" />
+        <circle
+          cx="55" cy="55" r={r} fill="none" stroke={c} strokeWidth="9"
           strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={offset}
           className="transition-all duration-1000 ease-out"
-          style={{ filter: `drop-shadow(0 0 8px ${c}50)` }}
+          style={{ filter: `drop-shadow(0 0 8px ${c}55)` }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[10px] font-bold tracking-widest uppercase" style={{ color: c }}>등급</span>
-        <span className="text-xl font-black text-white">{grade}</span>
+        <span className="text-xl font-black text-white">{pct}</span>
+        <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: c }}>
+          {grade} 등급
+        </span>
       </div>
     </div>
   );
 }
 
-// ─── Card Wrapper ─────────────────────────────────────────────────────────────
-
-function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+function Card({
+  children,
+  className = '',
+  onClick,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  onClick?: () => void;
+}) {
   return (
-    <div className={`bg-[#111827] rounded-2xl p-5 border border-gray-800 shadow-lg ${className}`}>
+    <div
+      onClick={onClick}
+      className={`rounded-2xl border border-line bg-[#0D1321] p-5 transition-all duration-200 ${
+        onClick
+          ? 'cursor-pointer hover:border-cyan-500/30 hover:bg-surface-hover hover:-translate-y-0.5'
+          : ''
+      } ${className}`}
+    >
       {children}
     </div>
   );
 }
 
-function CardTitle({ icon, label, action }: { icon?: React.ReactNode; label: string; action?: React.ReactNode }) {
+function CardTitle({
+  icon,
+  label,
+  action,
+}: {
+  icon?: React.ReactNode;
+  label: string;
+  action?: React.ReactNode;
+}) {
   return (
-    <div className="flex items-center justify-between mb-4">
-      <h3 className="text-sm font-bold text-white flex items-center gap-2">
-        {icon && <span className="text-cyan-400 w-4 h-4">{icon}</span>}
+    <div className="mb-4 flex items-center justify-between gap-3">
+      <h3 className="flex items-center gap-2 text-sm font-bold text-white">
+        {icon && <span className="text-cyan-400">{icon}</span>}
         {label}
       </h3>
       {action}
@@ -140,8 +181,13 @@ function CardTitle({ icon, label, action }: { icon?: React.ReactNode; label: str
 
 function SectionLink({ onClick, label }: { onClick: () => void; label: string }) {
   return (
-    <button onClick={onClick} className="text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 transition-colors">
-      {label} →
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-400 transition-colors hover:text-cyan-300"
+    >
+      {label}
+      <ArrowRight className="h-3 w-3" />
     </button>
   );
 }
@@ -151,34 +197,57 @@ function SectionLink({ onClick, label }: { onClick: () => void; label: string })
 function GuideModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-[#111827] border border-gray-800 rounded-xl max-w-lg w-full p-6 space-y-4">
-        <div className="flex justify-between items-center pb-3 border-b border-gray-800">
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <svg className="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A14.943 14.943 0 0119 6.5C10 1.56 1.689 10 1.689 20C1.689 29 9 40 9 40s7.311-11 7.311-20c0-9.29 6.311-20 15.311-20a14.943 14.943 0 018.311 1.5" /></svg>
+    <div
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-lg rounded-2xl border border-line-strong bg-[#0D1321] p-6 shadow-popover animate-scale-in">
+        <div className="mb-4 flex items-center justify-between border-b border-line pb-4">
+          <h3 className="flex items-center gap-2 text-base font-bold text-white">
+            <ShieldCheck className="h-5 w-5 text-cyan-400" />
             ISMS-P 및 보안 표준 가이드라인
           </h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-white text-lg">×</button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="닫기"
+            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            <ChevronRight className="h-5 w-5 rotate-45" />
+          </button>
         </div>
-        <div className="text-xs text-gray-300 space-y-3 leading-relaxed max-h-[300px] overflow-y-auto pr-1">
-          <p className="font-semibold text-white">1. 통제 수립의 개요 (ISMS-P 인증 기준)</p>
-          <p>KISA 가이드에 따르면 모든 웹서비스 및 핵심 인프라 서버는 허가되지 않은 포트 접근을 차단하고, 포트 스캔 및 패키지 보안 위협을 실시간 추적해야 합니다.</p>
-          <p className="font-semibold text-white">2. 권장 패치 및 정기 검사 수칙</p>
-          <ul className="list-disc pl-5 space-y-1.5">
-            <li>SSH Root 로그인 차단 및 암호 키 교체 주기(90일) 설정</li>
-            <li>Apache, Nginx 등 웹 서비스 데몬 프로세스의 최신 보안 업데이트 상시 적용</li>
-            <li>사용하지 않는 디버깅 포트(예: 8080, 9000) 접근 제어 리스트(ACL) 등록</li>
-            <li>웹 디렉터리 경로 상 파일 브라우징 권한 제거</li>
-          </ul>
-          <p className="font-semibold text-white">3. 등급 판정 기준 수치</p>
-          <ul className="list-none pl-1 space-y-1 text-gray-400">
-            <li><strong className="text-emerald-400">A 등급:</strong> 90점 이상 (적격 상태)</li>
-            <li><strong className="text-amber-400">B 등급:</strong> 60점 ~ 89점 (취약성 일부 존재, 조치 권장)</li>
-            <li><strong className="text-rose-400">C 등급:</strong> 60점 미만 (보안 침해 우려 상태, 즉시 패치 필요)</li>
-          </ul>
+
+        <div className="max-h-[55vh] space-y-4 overflow-y-auto pr-1 text-xs leading-relaxed text-slate-300">
+          <div>
+            <p className="mb-1 font-bold text-white">1. 통제 수립의 개요 (ISMS-P 인증 기준)</p>
+            <p className="text-slate-400">
+              KISA 가이드에 따르면 모든 웹서비스 및 핵심 인프라 서버는 허가되지 않은 포트 접근을
+              차단하고, 포트 스캔 및 패키지 보안 위협을 실시간 추적해야 합니다.
+            </p>
+          </div>
+          <div>
+            <p className="mb-1 font-bold text-white">2. 권장 패치 및 정기 검사 수칙</p>
+            <ul className="list-disc space-y-1.5 pl-5 text-slate-400">
+              <li>SSH Root 로그인 차단 및 암호 키 교체 주기(90일) 설정</li>
+              <li>Apache, Nginx 등 웹 서비스 데몬 프로세스의 최신 보안 업데이트 상시 적용</li>
+              <li>사용하지 않는 디버깅 포트(예: 8080, 9000) 접근 제어 리스트(ACL) 등록</li>
+              <li>웹 디렉터리 경로 상 파일 브라우징 권한 제거</li>
+            </ul>
+          </div>
+          <div>
+            <p className="mb-1 font-bold text-white">3. 등급 판정 기준 수치</p>
+            <ul className="space-y-1 pl-1 text-slate-400">
+              <li><strong className="text-emerald-400">A 등급:</strong> 90점 이상 (적격 상태)</li>
+              <li><strong className="text-amber-400">B 등급:</strong> 60점 ~ 89점 (취약성 일부 존재, 조치 권장)</li>
+              <li><strong className="text-rose-400">C 등급:</strong> 60점 미만 (보안 침해 우려 상태, 즉시 패치 필요)</li>
+            </ul>
+          </div>
         </div>
-        <div className="flex justify-end pt-3 border-t border-gray-800">
-          <button onClick={onClose} className="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-white rounded text-xs font-semibold">확인 완료</button>
+
+        <div className="mt-5 flex justify-end border-t border-line pt-4">
+          <Button variant="primary" onClick={onClose}>확인 완료</Button>
         </div>
       </div>
     </div>
@@ -187,219 +256,632 @@ function GuideModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
 
 // ─── Asset Modal ──────────────────────────────────────────────────────────────
 
-function AssetModal({ isOpen, onClose, assets, router }: { isOpen: boolean; onClose: () => void; assets: AssetRow[]; router: ReturnType<typeof useRouter> }) {
+function AssetModal({
+  isOpen,
+  onClose,
+  assets,
+  router,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  assets: AssetRow[];
+  router: ReturnType<typeof useRouter>;
+}) {
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-[#111827] border border-gray-800 rounded-xl max-w-lg w-full p-6 space-y-4">
-        <div className="flex justify-between items-center pb-3 border-b border-gray-800">
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <svg className="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
-            전체 등록 연동 자산 현황
+    <div
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-lg rounded-2xl border border-line-strong bg-[#0D1321] p-6 shadow-popover animate-scale-in">
+        <div className="mb-4 flex items-center justify-between border-b border-line pb-4">
+          <h3 className="flex items-center gap-2 text-base font-bold text-white">
+            <Server className="h-5 w-5 text-cyan-400" />
+            전체 등록 자산 현황
           </h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-white text-lg">×</button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="닫기"
+            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            <ChevronRight className="h-5 w-5 rotate-45" />
+          </button>
         </div>
-        <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
+
+        <div className="max-h-[50vh] space-y-2 overflow-y-auto pr-1">
           {assets.length === 0 ? (
-              <p className="text-xs text-gray-500 text-center py-6">등록된 서버 자산이 없습니다. scan.sh 스크립트를 실행해 주세요.</p>
+            <EmptyState
+              compact
+              icon={<Server className="h-6 w-6" />}
+              title="등록된 자산이 없습니다"
+              description="자산을 등록하면 진단 이력을 여기에서 확인할 수 있습니다."
+            />
           ) : (
-            assets.map(asset => {
+            assets.map((asset) => {
               const scan = asset.latestScan;
               const hasScan = scan && scan.score > 0;
               return (
                 <button
                   key={asset.id}
-                  onClick={() => { onClose(); router.push(`/assets?highlight=${asset.id}`); }}
-                  className="flex items-center justify-between p-3.5 bg-[#080B11] border border-gray-800 rounded-lg hover:border-cyan-500/30 transition-all cursor-pointer w-full text-left group"
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    router.push(`/assets?highlight=${asset.id}`);
+                  }}
+                  className="group flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-[#080B11] p-3.5 text-left transition-all hover:border-cyan-500/30 hover:bg-surface-hover"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
                     <span className="text-base">{TYPE_ICONS[asset.type] || '🖥️'}</span>
-                    <div>
-                      <p className="text-xs font-bold text-white group-hover:text-cyan-400 transition-colors">{asset.name}</p>
-                      <p className="text-[10px] text-gray-500">{asset.os || asset.address}</p>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold text-white group-hover:text-cyan-400">
+                        {asset.name}
+                      </p>
+                      <p className="truncate text-[10px] text-slate-500">
+                        {asset.os || asset.address}
+                      </p>
                     </div>
                   </div>
                   {hasScan ? (
-                    <span className="text-xs font-bold font-mono px-2 py-1 rounded group-hover:text-cyan-400 transition-colors" style={{ color: scoreColor(scan!.score), backgroundColor: `${scoreColor(scan!.score)}15` }}>
+                    <span
+                      className="shrink-0 rounded px-2 py-1 text-xs font-bold font-mono"
+                      style={{ color: scoreColor(scan!.score), backgroundColor: `${scoreColor(scan!.score)}18` }}
+                    >
                       {scan!.score}점
                     </span>
                   ) : (
-                    <span className="text-xs font-bold font-mono px-2 py-1 rounded bg-gray-800 text-gray-400">미진단</span>
+                    <span className="shrink-0 rounded bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-300">
+                      미진단
+                    </span>
                   )}
                 </button>
               );
             })
           )}
         </div>
-        <div className="flex justify-end pt-3 border-t border-gray-800">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded text-xs font-semibold">닫기</button>
+
+        <div className="mt-5 flex justify-end border-t border-line pt-4">
+          <Button variant="ghost" onClick={onClose}>닫기</Button>
         </div>
       </div>
     </div>
   );
 }
 
-function MainDashboardSection({
-  stats, assets, actions, trend, activity, compliance, router,
-  resolvedIds, onResolve, onShowGuide, onShowAssets, userPlan, userRole,
-  gapAnalysis, manualSummary,
-}: {
-  stats: StatsData | null; assets: AssetRow[]; actions: ImmediateAction[];
-  trend: TrendPoint[]; activity: ActivityEvent[]; compliance: ComplianceItem[];
-  router: ReturnType<typeof useRouter>;
-  resolvedIds: Set<string>; onResolve: (id: string) => void;
-  onShowGuide: () => void; onShowAssets: () => void;
-  userPlan: string; userRole: string;
-  gapAnalysis: GapAnalysisSummary | null; manualSummary: ManualSummary | null;
-}) {
-  const s = stats;
-  const activeActions = actions.filter(a => !a.isOnboarding && !resolvedIds.has(a.id));
+// ─── Notification Widget ──────────────────────────────────────────────────────
 
-  const trendData = trend;
+function NotificationWidget() {
+  const { data: session } = useSession();
+  const [notifications, setNotifications] = useState<
+    { id: string; title: string; message: string; read: boolean; createdAt: string; type: string; priority: string }[]
+  >([]);
+  const [filter, setFilter] = useState<'all' | 'plan' | 'role'>('all');
+  const [loading, setLoading] = useState(false);
 
-  const EmptySection = ({ msg }: { msg: string }) => (
-    <p className="text-xs text-slate-500 text-center py-6">{msg}</p>
-  );
+  useEffect(() => {
+    if (!session?.user) return;
+    setLoading(true);
+    let url = '/api/notifications';
+    if (filter === 'plan' && session.user.plan) url += `?plan=${session.user.plan}`;
+    else if (filter === 'role' && session.user.role) url += `?role=${session.user.role}`;
+
+    fetch(url)
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.notifications) setNotifications(data.notifications.slice(0, 5));
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [session, filter]);
+
+  const markAsRead = async (notificationId: string) => {
+    try {
+      await fetch('/api/notifications', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'read', notificationId }),
+      });
+      setNotifications((prev) => prev.map((n) => (n.id === notificationId ? { ...n, read: true } : n)));
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const markAllAsRead = async () => {
+    try {
+      await fetch('/api/notifications', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'read-all' }),
+      });
+      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    } catch {
+      /* ignore */
+    }
+  };
 
   return (
-    <div className="space-y-5">
-      {/* Row 1: Score Ring + Severity Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="flex items-center justify-between relative overflow-hidden group cursor-pointer rounded-2xl p-5 border border-gray-800 shadow-lg bg-[#111827]" onClick={() => router.push('/scan')}>
-          <div className="absolute -right-16 -bottom-16 w-48 h-48 bg-cyan-500/5 rounded-full blur-3xl group-hover:bg-cyan-500/10 transition-all duration-500" />
-          <div className="space-y-3 z-10">
-            <h3 className="text-[11px] font-bold text-slate-400 tracking-wider">종합 보안 점수</h3>
-            <div className="flex items-baseline gap-1">
-              <span className="text-5xl font-black text-white tracking-tighter group-hover:text-cyan-400 transition-colors">{s?.avgScore ?? 0}</span>
-              <span className="text-slate-500 font-bold text-sm">/ 100</span>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex gap-1.5">
+          {(['all', 'plan', 'role'] as const).map((f) => (
+            <button
+              key={f}
+              type="button"
+              onClick={() => setFilter(f)}
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+                filter === f
+                  ? 'border border-cyan-500/30 bg-cyan-500/15 text-cyan-300'
+                  : 'border border-transparent text-slate-500 hover:bg-white/5 hover:text-slate-300'
+              }`}
+            >
+              {f === 'all' ? '전체' : f === 'plan' ? '플랜별' : '역할별'}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={markAllAsRead}
+          className="text-[11px] font-semibold text-cyan-400 transition-colors hover:text-cyan-300"
+        >
+          전체 읽음
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="space-y-2">
+          {[...Array(3)].map((_, i) => (
+            <Skeleton key={i} className="h-14 w-full" />
+          ))}
+        </div>
+      ) : notifications.length === 0 ? (
+        <EmptyState
+          compact
+          icon={<Bell className="h-6 w-6" />}
+          title="알림이 없습니다"
+          description="새로운 알림이 오면 여기에 표시됩니다."
+        />
+      ) : (
+        <div className="space-y-2">
+          {notifications.map((n) => (
+            <div
+              key={n.id}
+              className={`flex items-start gap-3 rounded-xl border p-3 transition-all ${
+                n.read
+                  ? 'border-line bg-[#080B11]/60'
+                  : 'border-cyan-500/20 bg-cyan-500/[0.06] hover:bg-cyan-500/[0.09]'
+              }`}
+            >
+              <span
+                className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                  n.read
+                    ? 'bg-slate-700'
+                    : n.priority === 'high'
+                      ? 'bg-red-400'
+                      : n.priority === 'medium'
+                        ? 'bg-amber-400'
+                        : 'bg-cyan-400'
+                }`}
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <p className={`text-xs ${n.read ? 'text-slate-400' : 'font-semibold text-white'}`}>
+                    {n.title}
+                  </p>
+                  <span className="shrink-0 text-[10px] text-slate-600">
+                    {new Date(n.createdAt).toLocaleDateString('ko-KR')}
+                  </span>
+                </div>
+                <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500">{n.message}</p>
+                {!n.read && (
+                  <button
+                    type="button"
+                    onClick={() => markAsRead(n.id)}
+                    className="mt-1.5 text-[10px] font-medium text-cyan-400 transition-colors hover:text-cyan-300"
+                  >
+                    읽음으로 표시
+                  </button>
+                )}
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <button onClick={(e) => { e.stopPropagation(); onShowGuide(); }} className="inline-flex items-center gap-1.5 text-cyan-400 text-[10px] font-semibold bg-cyan-500/10 px-2.5 py-1 rounded-md border border-cyan-500/20 hover:bg-cyan-500/20 transition-colors">
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A14.943 14.943 0 0119 6.5C10 1.56 1.689 10 1.689 20C1.689 29 9 40 9 40s7.311-11 7.311-20c0-9.29 6.311-20 15.311-20a14.943 14.943 0 018.311 1.5" />
-                </svg>
-                <span>KISA ISMS-P 가이드 준수</span>
-              </button>
-              <span className="text-[10px] text-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity">상세 보기 →</span>
+          ))}
+        </div>
+      )}
+
+      {session?.user && (
+        <div className="rounded-xl border border-line bg-[#080B11]/60 p-3">
+          <p className="mb-1.5 text-[11px] text-slate-500">
+            현재 플랜: <span className="font-semibold text-slate-300">{session.user.plan}</span>
+          </p>
+          {session.user.plan === 'FREE' && (
+            <div className="flex items-start gap-2">
+              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+              <p className="text-[11px] leading-relaxed text-slate-400">
+                Pro 플랜 업그레이드 시 갭분석·PDF 보고서·팀 협업을 이용할 수 있습니다.
+              </p>
+            </div>
+          )}
+          {session.user.plan === 'PRO' && (
+            <div className="flex items-start gap-2">
+              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
+              <p className="text-[11px] leading-relaxed text-slate-400">
+                Enterprise 플랜으로 전체 기능과 전용 지원을 이용할 수 있습니다.
+              </p>
+            </div>
+          )}
+          {(session.user.role === 'ADMIN' || session.user.role === 'MANAGER') && (
+            <div className="mt-2 flex items-start gap-2">
+              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+              <p className="text-[11px] leading-relaxed text-slate-400">
+                관리자 페이지에서 회원·결제·설정을 관리할 수 있습니다.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Next Steps (onboarding / progress) ───────────────────────────────────────
+
+interface Step {
+  label: string;
+  description: string;
+  href: string;
+  done: boolean;
+}
+
+function NextStepsCard({ steps, onShowGuide }: { steps: Step[]; onShowGuide: () => void }) {
+  const router = useRouter();
+  const doneCount = steps.filter((s) => s.done).length;
+  const total = steps.length;
+  const pct = Math.round((doneCount / total) * 100);
+  const nextStep = steps.find((s) => !s.done);
+  const allDone = !nextStep;
+
+  return (
+    <Card className="relative overflow-hidden">
+      <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-cyan-500/10 blur-3xl" />
+
+      <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center">
+        {/* 진행률 */}
+        <div className="flex items-center gap-4 lg:w-64 lg:shrink-0">
+          <div className="relative h-20 w-20 shrink-0">
+            <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
+              <circle cx="18" cy="18" r="15.915" fill="none" stroke="rgba(148,163,184,0.12)" strokeWidth="3" />
+              <circle
+                cx="18" cy="18" r="15.915" fill="none" stroke="#06B6D4" strokeWidth="3"
+                strokeLinecap="round"
+                strokeDasharray={`${pct} 100`} strokeDashoffset="25"
+                className="transition-all duration-700 ease-out"
+                style={{ filter: 'drop-shadow(0 0 6px rgba(6,182,212,0.5))' }}
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-lg font-black text-white">{doneCount}</span>
+              <span className="text-[9px] font-semibold text-slate-500">/ {total} 단계</span>
             </div>
           </div>
-          <ScoreRing score={s?.avgScore ?? 0} />
+          <div>
+            <p className="text-sm font-bold text-white">ISMS-P 대응 준비</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              {allDone
+                ? '모든 단계를 완료했습니다. 지속적인 점검을 권장합니다.'
+                : `다음 단계를 완료하면 준비도가 높아집니다.`}
+            </p>
+            <button
+              type="button"
+              onClick={onShowGuide}
+              className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-400 transition-colors hover:text-cyan-300"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              KISA 가이드 보기
+            </button>
+          </div>
         </div>
 
-        <div className="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {(['critical', 'high', 'medium', 'low'] as const).map((sev) => {
-            const count = s ? s[`${sev}Issues` as keyof StatsData] as number : 0;
-            const cfg = SEV_CONFIG[sev];
+        {/* 단계 목록 */}
+        <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          {steps.map((step, i) => {
+            const isNext = nextStep === step;
             return (
               <button
-                key={sev}
-                onClick={() => router.push(`/scan?severity=${sev}`)}
-                className={`${cfg.bg} ${cfg.border} border rounded-2xl p-4 flex flex-col justify-between shadow-lg hover:bg-opacity-80 transition-colors cursor-pointer group`}
+                key={step.label}
+                type="button"
+                onClick={() => router.push(step.href)}
+                className={`group relative flex items-start gap-3 rounded-xl border p-3 text-left transition-all ${
+                  step.done
+                    ? 'border-emerald-500/20 bg-emerald-500/[0.06]'
+                    : isNext
+                      ? 'border-cyan-500/35 bg-cyan-500/[0.08] shadow-[0_0_20px_rgba(6,182,212,0.1)]'
+                      : 'border-line bg-[#080B11]/50 hover:border-slate-600'
+                }`}
               >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-bold tracking-wider uppercase" style={{ color: cfg.color }}>
-                    {cfg.label}
+                <span
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold ${
+                    step.done
+                      ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
+                      : isNext
+                        ? 'border-cyan-500/50 bg-cyan-500/20 text-cyan-300'
+                        : 'border-slate-700 bg-slate-800 text-slate-500'
+                  }`}
+                >
+                  {step.done ? <CheckCircle2 className="h-3.5 w-3.5" /> : i + 1}
+                </span>
+                <span className="min-w-0">
+                  <span className={`block text-xs font-bold ${step.done ? 'text-emerald-300' : 'text-white'}`}>
+                    {step.label}
+                    {isNext && (
+                      <span className="ml-1.5 rounded bg-cyan-500/20 px-1 py-0.5 text-[9px] font-bold text-cyan-300">
+                        다음
+                      </span>
+                    )}
                   </span>
-                  <span className="text-[18px] font-black tracking-tight" style={{ color: cfg.color }}>
-                    {count}
+                  <span className="mt-0.5 block text-[10px] leading-snug text-slate-500">
+                    {step.description}
                   </span>
-                </div>
-                <div className="text-[10px] text-slate-500 pt-2 border-t border-white/[0.06] flex items-center justify-between">
-                  <span>{sev === 'critical' ? '즉시 조치 필요' : sev === 'high' ? '당일 처리 권장' : sev === 'medium' ? '정기 점검 대상' : '참고 사항'}</span>
-                  <span className="text-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity">상세 →</span>
-                </div>
+                </span>
               </button>
             );
           })}
         </div>
       </div>
+    </Card>
+  );
+}
 
-      {/* Row 2: Trend Chart + Action Hub */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Trend Chart */}
+// ─── Main dashboard body ──────────────────────────────────────────────────────
+
+function MainDashboardSection({
+  stats,
+  assets,
+  trend,
+  compliance,
+  router,
+  onShowGuide,
+  onShowAssets,
+  gapAnalysis,
+  manualSummary,
+}: {
+  stats: StatsData | null;
+  assets: AssetRow[];
+  trend: TrendPoint[];
+  compliance: ComplianceItem[];
+  router: ReturnType<typeof useRouter>;
+  onShowGuide: () => void;
+  onShowAssets: () => void;
+  gapAnalysis: GapAnalysisSummary | null;
+  manualSummary: ManualSummary | null;
+}) {
+  const s = stats;
+
+  const steps: Step[] = [
+    {
+      label: '자산 등록',
+      description: '진단할 서버·장비를 등록합니다',
+      href: '/assets',
+      done: (s?.totalAssets ?? 0) > 0,
+    },
+    {
+      label: '보안 진단',
+      description: '진단 스크립트를 실행합니다',
+      href: '/scan',
+      done: (s?.totalScans ?? 0) > 0,
+    },
+    {
+      label: '결과 확인',
+      description: '취약점과 보고서를 확인합니다',
+      href: '/reports',
+      done: (s?.totalScans ?? 0) > 0,
+    },
+    {
+      label: '갭분석',
+      description: 'ISMS-P 이행 현황을 분석합니다',
+      href: '/gap',
+      done: !!gapAnalysis && gapAnalysis.totalItems > 0,
+    },
+    {
+      label: '운영명세서',
+      description: '승인된 명세서를 작성합니다',
+      href: '/gap',
+      done: !!manualSummary && manualSummary.finalizedCount > 0,
+    },
+  ];
+
+  const severityStats = [
+    { key: 'critical' as const, value: s?.criticalIssues ?? 0, tone: 'critical' as const },
+    { key: 'high' as const, value: s?.highIssues ?? 0, tone: 'warning' as const },
+    { key: 'medium' as const, value: s?.mediumIssues ?? 0, tone: 'info' as const },
+    { key: 'low' as const, value: s?.lowIssues ?? 0, tone: 'default' as const },
+  ];
+
+  return (
+    <div className="space-y-5">
+      <NextStepsCard steps={steps} onShowGuide={onShowGuide} />
+
+      {/* 개요: 점수 + 심각도 */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        {/* 종합 점수 */}
+        <Card
+          onClick={() => router.push('/scan')}
+          className="relative overflow-hidden"
+        >
+          <div className="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-cyan-500/10 blur-3xl" />
+          <div className="relative flex items-center justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                종합 보안 점수
+              </p>
+              <div className="mt-3 flex items-baseline gap-1">
+                <span className="text-5xl font-black tracking-tighter text-white">
+                  {s?.avgScore ?? 0}
+                </span>
+                <span className="text-sm font-bold text-slate-500">/ 100</span>
+              </div>
+              <p className="mt-2 text-xs text-slate-500">
+                {s && s.avgScore >= 80
+                  ? '양호한 보안 수준입니다.'
+                  : s && s.avgScore >= 60
+                    ? '일부 취약점에 조치가 필요합니다.'
+                    : '즉시 점검과 조치가 필요합니다.'}
+              </p>
+              <span className="mt-4 inline-flex items-center gap-1.5 rounded-md border border-cyan-500/20 bg-cyan-500/10 px-2.5 py-1 text-[10px] font-semibold text-cyan-400">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                KISA ISMS-P 기준
+              </span>
+            </div>
+            <ScoreRing score={s?.avgScore ?? 0} />
+          </div>
+        </Card>
+
+        {/* 심각도 카드 */}
+        <div className="grid grid-cols-2 gap-3 lg:col-span-2">
+          {severityStats.map(({ key, value, tone }) => {
+            const cfg = SEV_CONFIG[key];
+            return (
+              <StatCard
+                key={key}
+                label={cfg.label}
+                value={value}
+                hint={cfg.hint}
+                tone={tone}
+                onClick={() => router.push(`/scan?severity=${key}`)}
+                icon={
+                  key === 'critical' || key === 'high' ? (
+                    <AlertTriangle className="h-4 w-4" />
+                  ) : key === 'medium' ? (
+                    <Activity className="h-4 w-4" />
+                  ) : (
+                    <ShieldCheck className="h-4 w-4" />
+                  )
+                }
+              />
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 빠른 실행 */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <QuickActionCard
+          icon={<ScanLine className="h-5 w-5" />}
+          title="보안 진단하기"
+          description="서버·네트워크 취약점 점검"
+          href="/scan"
+          tone="cyan"
+        />
+        <QuickActionCard
+          icon={<Server className="h-5 w-5" />}
+          title="자산 등록하기"
+          description="진단 대상 인프라 관리"
+          href="/assets"
+          tone="blue"
+        />
+        <QuickActionCard
+          icon={<ClipboardList className="h-5 w-5" />}
+          title="갭분석하기"
+          description="ISMS-P 이행 현황 분석"
+          href="/gap"
+          tone="amber"
+        />
+        <QuickActionCard
+          icon={<FileText className="h-5 w-5" />}
+          title="통합보고서"
+          description="종합 진단 결과서 발행"
+          href="/unified-report"
+          tone="purple"
+        />
+      </div>
+
+      {/* 추이 + 갭분석 요약 */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <Card className="lg:col-span-5">
           <CardTitle
-            icon={
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 4v16h18M7 16l4-8 4 4 4-6" />
-              </svg>
-            }
+            icon={<Activity className="h-4 w-4" />}
             label="월별 취약점 추이"
             action={<span className="text-[10px] text-slate-500">최근 6개월</span>}
           />
           <div className="space-y-2.5">
-            {trendData.map((d, i) => {
+            {trend.map((d, i) => {
               const total = d.critical + d.high + d.medium + d.low;
-              const maxVal = Math.max(...trendData.map(t => t.critical + t.high + t.medium + t.low), 1);
+              const maxVal = Math.max(...trend.map((t) => t.critical + t.high + t.medium + t.low), 1);
               const month = d.month.split('-')[1] + '월';
-              const isCurrent = i === trendData.length - 1;
+              const isCurrent = i === trend.length - 1;
               return (
-                <div
+                <button
                   key={d.month}
-                  className="flex items-center gap-3 group cursor-pointer"
+                  type="button"
                   onClick={() => router.push(`/scan?month=${d.month}`)}
+                  className="group flex w-full items-center gap-3"
                 >
-                  <span className={`text-[11px] font-bold w-10 text-right shrink-0 ${isCurrent ? 'text-cyan-400' : 'text-slate-500 group-hover:text-cyan-400 transition-colors'}`}>
+                  <span
+                    className={`w-10 shrink-0 text-right text-[11px] font-bold ${
+                      isCurrent ? 'text-cyan-400' : 'text-slate-500 group-hover:text-cyan-400'
+                    } transition-colors`}
+                  >
                     {month}
                   </span>
-                  <div
-                    className="flex-1 bg-slate-900 h-5 rounded-md overflow-hidden flex group-hover:bg-slate-800/60 transition-colors"
-                  >
-                    {d.critical > 0 && <div style={{ width: `${(d.critical / maxVal) * 100}%` }} className="bg-red-500 h-full transition-all" />}
-                    {d.high > 0 && <div style={{ width: `${(d.high / maxVal) * 100}%` }} className="bg-amber-500 h-full transition-all" />}
-                    {d.medium > 0 && <div style={{ width: `${(d.medium / maxVal) * 100}%` }} className="bg-blue-500 h-full transition-all" />}
-                    {d.low > 0 && <div style={{ width: `${(d.low / maxVal) * 100}%` }} className="bg-gray-500 h-full transition-all" />}
-                    {total === 0 && <div className="bg-slate-800 h-full w-full" />}
+                  <div className="flex h-5 flex-1 overflow-hidden rounded-md bg-[#080B11]">
+                    {d.critical > 0 && (
+                      <div style={{ width: `${(d.critical / maxVal) * 100}%` }} className="h-full bg-red-500" />
+                    )}
+                    {d.high > 0 && (
+                      <div style={{ width: `${(d.high / maxVal) * 100}%` }} className="h-full bg-amber-500" />
+                    )}
+                    {d.medium > 0 && (
+                      <div style={{ width: `${(d.medium / maxVal) * 100}%` }} className="h-full bg-blue-500" />
+                    )}
+                    {d.low > 0 && (
+                      <div style={{ width: `${(d.low / maxVal) * 100}%` }} className="h-full bg-slate-600" />
+                    )}
+                    {total === 0 && <div className="h-full w-full bg-slate-800" />}
                   </div>
-                  <span className="text-[11px] font-bold text-slate-300 w-8 text-left group-hover:text-cyan-400 transition-colors">{total}건</span>
-                </div>
+                  <span className="w-10 shrink-0 text-left text-[11px] font-bold text-slate-300 group-hover:text-cyan-400 transition-colors">
+                    {total}건
+                  </span>
+                </button>
               );
             })}
           </div>
-          <div className="flex items-center gap-4 text-[10px] text-slate-500 pt-3 mt-3 border-t border-slate-800/60">
-            <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-red-500 rounded-sm" /> 치명</div>
-            <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-amber-500 rounded-sm" /> 높음</div>
-            <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-blue-500 rounded-sm" /> 보통</div>
-            <div className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-gray-500 rounded-sm" /> 낮음</div>
+          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-3 text-[10px] text-slate-500">
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-red-500" /> 치명</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-amber-500" /> 높음</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-blue-500" /> 보통</span>
+            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-slate-600" /> 낮음</span>
           </div>
         </Card>
 
-        {/* Gap Analysis & Operating Manual Summary */}
         <Card className="lg:col-span-7">
           <CardTitle
-            icon={
-              <svg className="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-            }
+            icon={<ClipboardList className="h-4 w-4" />}
             label="운영명세서 & 갭분석 요약"
             action={
               gapAnalysis ? (
-                <span className="bg-cyan-500/10 text-cyan-400 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-cyan-500/20">
+                <span className="rounded-full border border-cyan-500/20 bg-cyan-500/10 px-2.5 py-0.5 text-[10px] font-bold text-cyan-400">
                   이행률 {gapAnalysis.complianceRate}%
                 </span>
               ) : (
-                <span className="bg-slate-500/10 text-slate-400 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-slate-500/20">
+                <span className="rounded-full border border-line bg-white/5 px-2.5 py-0.5 text-[10px] font-bold text-slate-400">
                   데이터 없음
                 </span>
               )
             }
           />
-          <p className="text-xs text-slate-400 mb-4 leading-relaxed">
-            ISMS-P 통제항목 이행 현황과 운영명세서 작성 진행률을 한눈에 확인하세요.
-          </p>
 
           {gapAnalysis ? (
             <div className="space-y-4">
-              {/* Compliance Rate Donut */}
-              <div className="flex items-center gap-6">
-                <div className="relative w-24 h-24 shrink-0">
-                  <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
-                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="var(--bg-elevated)" strokeWidth="3" />
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                <div className="relative h-24 w-24 shrink-0">
+                  <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
+                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="rgba(148,163,184,0.12)" strokeWidth="3" />
                     {gapAnalysis.totalItems > 0 && (
                       <>
                         <circle cx="18" cy="18" r="15.915" fill="none" stroke="#10B981" strokeWidth="3"
-                          strokeDasharray={`${(gapAnalysis.compliant / gapAnalysis.totalItems) * 100} 100`} strokeDashoffset="25" />
+                          strokeDasharray={`${(gapAnalysis.compliant / gapAnalysis.totalItems) * 100} 100`}
+                          strokeDashoffset="25" />
                         <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F59E0B" strokeWidth="3"
                           strokeDasharray={`${(gapAnalysis.partial / gapAnalysis.totalItems) * 100} 100`}
                           strokeDashoffset={`${25 - (gapAnalysis.compliant / gapAnalysis.totalItems) * 100}`} />
@@ -414,106 +896,97 @@ function MainDashboardSection({
                     <span className="text-[9px] text-slate-500">이행률</span>
                   </div>
                 </div>
-                <div className="flex-1 grid grid-cols-2 gap-2">
-                  <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-lg p-2.5 text-center">
-                    <span className="text-[10px] font-bold text-emerald-400">이행 (Y)</span>
-                    <div className="text-base font-extrabold text-emerald-300 mt-0.5">{gapAnalysis.compliant}</div>
-                  </div>
-                  <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5 text-center">
-                    <span className="text-[10px] font-bold text-amber-400">미흡 (P)</span>
-                    <div className="text-base font-extrabold text-amber-300 mt-0.5">{gapAnalysis.partial}</div>
-                  </div>
-                  <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-2.5 text-center">
-                    <span className="text-[10px] font-bold text-red-400">미이행 (N)</span>
-                    <div className="text-base font-extrabold text-red-300 mt-0.5">{gapAnalysis.nonCompliant}</div>
-                  </div>
-                  <div className="bg-slate-500/10 border border-slate-500/20 rounded-lg p-2.5 text-center">
-                    <span className="text-[10px] font-bold text-slate-400">미평가</span>
-                    <div className="text-base font-extrabold text-slate-300 mt-0.5">{gapAnalysis.notAssessed}</div>
-                  </div>
+
+                <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4">
+                  <MiniStat label="이행" value={gapAnalysis.compliant} tone="text-emerald-400" />
+                  <MiniStat label="미흡" value={gapAnalysis.partial} tone="text-amber-400" />
+                  <MiniStat label="미이행" value={gapAnalysis.nonCompliant} tone="text-red-400" />
+                  <MiniStat label="미평가" value={gapAnalysis.notAssessed} tone="text-slate-400" />
                 </div>
               </div>
 
-              {/* Domain Breakdown */}
-              <div className="bg-slate-900/30 rounded-xl border border-slate-800/50 p-3">
-                <p className="text-[10px] font-bold text-slate-400 mb-2.5 tracking-wider">도메인별 이행 현황</p>
-                <div className="space-y-2">
-                  {Object.entries(gapAnalysis.domainStats).slice(0, 5).map(([domain, stats]) => {
-                    const total = stats.compliant + stats.partial + stats.nonCompliant;
-                    const rate = total > 0 ? Math.round(((stats.compliant + stats.partial * 0.5) / total) * 100) : 0;
+              <div className="rounded-xl border border-line bg-[#080B11]/60 p-3">
+                <p className="mb-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  도메인별 이행 현황
+                </p>
+                <div className="space-y-2.5">
+                  {Object.entries(gapAnalysis.domainStats).slice(0, 5).map(([domain, d]) => {
+                    const total = d.compliant + d.partial + d.nonCompliant;
+                    const rate = total > 0 ? Math.round(((d.compliant + d.partial * 0.5) / total) * 100) : 0;
                     return (
-                      <div key={domain} className="group cursor-pointer" onClick={() => router.push('/gap')}>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-[11px] text-slate-300 group-hover:text-cyan-400 transition-colors truncate">{domain}</span>
+                      <button
+                        key={domain}
+                        type="button"
+                        onClick={() => router.push('/gap')}
+                        className="group block w-full"
+                      >
+                        <div className="mb-1 flex items-center justify-between gap-2">
+                          <span className="truncate text-[11px] text-slate-300 group-hover:text-cyan-400 transition-colors">
+                            {domain}
+                          </span>
                           <span className="text-[10px] font-bold text-slate-500">{rate}%</span>
                         </div>
-                        <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                          <div className="h-full rounded-full transition-all duration-500" style={{
-                            width: `${rate}%`,
-                            background: rate >= 80 ? '#10B981' : rate >= 60 ? '#F59E0B' : '#EF4444'
-                          }} />
+                        <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
+                          <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{
+                              width: `${rate}%`,
+                              background: rate >= 80 ? '#10B981' : rate >= 60 ? '#F59E0B' : '#EF4444',
+                            }}
+                          />
                         </div>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Operating Manual Status */}
-              <div className="flex items-center justify-between bg-slate-900/30 rounded-xl border border-slate-800/50 p-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
-                    <svg className="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-semibold text-white">운영명세서</p>
-                    <p className="text-[10px] text-slate-500">
-                      {manualSummary?.finalizedCount || 0}건 승인 완료
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => router.push('/gap')}
-                  className="text-[10px] font-semibold text-cyan-400 hover:text-cyan-300 transition-colors"
-                >
-                  상세 보기 →
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="py-10 text-center space-y-3">
-              <div className="p-3 bg-cyan-500/10 text-cyan-400 rounded-full border border-cyan-500/20 inline-block">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <p className="text-sm text-slate-300 font-semibold">갭분석 데이터가 없습니다</p>
-              <p className="text-xs text-slate-500">갭분석을 시작하면 이행 현황이 여기에 표시됩니다.</p>
               <button
+                type="button"
                 onClick={() => router.push('/gap')}
-                className="px-4 py-2 bg-cyan-500/10 text-cyan-400 text-xs font-bold rounded-lg border border-cyan-500/20 hover:bg-cyan-500/20 transition-colors"
+                className="flex w-full items-center justify-between rounded-xl border border-line bg-[#080B11]/60 p-3 text-left transition-colors hover:border-cyan-500/25"
               >
-                갭분석 시작하기
+                <span className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-500/20 bg-cyan-500/10">
+                    <FileText className="h-4 w-4 text-cyan-400" />
+                  </span>
+                  <span>
+                    <span className="block text-xs font-semibold text-white">운영명세서</span>
+                    <span className="block text-[10px] text-slate-500">
+                      {manualSummary?.finalizedCount || 0}건 승인 완료
+                    </span>
+                  </span>
+                </span>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-400">
+                  상세 보기
+                  <ArrowRight className="h-3 w-3" />
+                </span>
               </button>
             </div>
+          ) : (
+            <EmptyState
+              icon={<ClipboardList className="h-8 w-8" />}
+              title="갭분석 데이터가 없습니다"
+              description="갭분석을 시작하면 ISMS-P 이행 현황이 여기에 표시됩니다."
+              action={
+                <Button variant="primary" onClick={() => router.push('/gap')}>
+                  갭분석 시작하기
+                </Button>
+              }
+            />
           )}
         </Card>
       </div>
 
-      {/* Row 3: Asset Health + Compliance + Timeline */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Asset Health */}
+      {/* 자산 + 컴플라이언스 + 진단 결과 */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <Card>
           <CardTitle
-            icon={
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
-              </svg>
-            }
+            icon={<Server className="h-4 w-4" />}
             label="자산 현황"
-            action={<button onClick={onShowAssets} className="text-[11px] font-semibold text-cyan-400 hover:text-cyan-300 transition-colors">전체 보기 →</button>}
+            action={
+              <SectionLink onClick={onShowAssets} label="전체 보기" />
+            }
           />
           <div className="space-y-1">
             {assets.slice(0, 4).map((a) => {
@@ -522,150 +995,206 @@ function MainDashboardSection({
               return (
                 <button
                   key={a.id}
+                  type="button"
                   onClick={() => router.push(`/assets?highlight=${a.id}`)}
-                  className="flex items-center justify-between gap-2 py-2.5 border-b border-slate-800/50 last:border-0 hover:bg-slate-900/30 rounded-lg cursor-pointer transition-colors group"
+                  className="group flex w-full items-center justify-between gap-2 rounded-lg py-2.5 text-left transition-colors hover:bg-white/[0.03]"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-base shrink-0">{TYPE_ICONS[a.type] || '🖥️'}</span>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="shrink-0 text-base">{TYPE_ICONS[a.type] || '🖥️'}</span>
                     <div className="min-w-0">
-                      <span className="text-xs font-semibold text-white truncate block group-hover:text-cyan-400 transition-colors">{a.name}</span>
-                      <span className="text-[11px] text-slate-500">{a.os || a.address}</span>
+                      <span className="block truncate text-xs font-semibold text-white group-hover:text-cyan-400 transition-colors">
+                        {a.name}
+                      </span>
+                      <span className="block truncate text-[11px] text-slate-500">
+                        {a.os || a.address}
+                      </span>
                     </div>
                   </div>
                   {hasScan ? (
-                    <span className="text-xs font-bold shrink-0 group-hover:text-cyan-400 transition-colors" style={{ color: scoreColor(scan!.score) }}>
+                    <span className="shrink-0 text-xs font-bold" style={{ color: scoreColor(scan!.score) }}>
                       {scan!.score}점
                     </span>
                   ) : (
-                    <span className="text-[10px] text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded font-medium">미진단</span>
+                    <span className="shrink-0 rounded bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-300">
+                      미진단
+                    </span>
                   )}
                 </button>
               );
             })}
-            {assets.length === 0 && <EmptySection msg="등록된 서버 자산이 없습니다. scan.sh 스크립트를 실행해 주세요." />}
+            {assets.length === 0 && (
+              <EmptyState
+                compact
+                icon={<Server className="h-6 w-6" />}
+                title="등록된 자산이 없습니다"
+                description="자산을 등록하고 첫 진단을 시작해 보세요."
+              />
+            )}
           </div>
           <button
+            type="button"
             onClick={() => router.push('/assets')}
-            className="w-full mt-3 text-center text-xs text-gray-400 hover:text-white transition-colors py-2.5 rounded-lg bg-gray-800 hover:bg-gray-700"
+            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-[#080B11]/60 py-2.5 text-xs text-slate-400 transition-colors hover:border-cyan-500/25 hover:text-white"
           >
+            <Plus className="h-3.5 w-3.5" />
             자산 등록하러 가기
           </button>
         </Card>
 
-        {/* 컴플라이언스 */}
-          <Card>
-            <CardTitle
-              icon={
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-              }
-              label="컴플라이언스"
-              action={<SectionLink onClick={() => router.push('/checklist')} label="자가진단 하기" />}
-            />
-            <div className="space-y-5">
-              {compliance.length > 0 ? compliance.map((c) => (
-                <div
-                  key={c.standard + c.category}
-                  className="w-full text-left group"
-                >
-                  <div className="flex justify-between text-xs font-bold mb-1.5">
-                    <span className="text-slate-200 group-hover:text-cyan-400 transition-colors">{c.category}</span>
-                    <span className={c.progress >= 80 ? 'text-emerald-400' : c.progress >= 50 ? 'text-amber-400' : 'text-red-400'}>
+        <Card>
+          <CardTitle
+            icon={<ShieldCheck className="h-4 w-4" />}
+            label="컴플라이언스"
+            action={<SectionLink onClick={() => router.push('/checklist')} label="자가진단" />}
+          />
+          <div className="space-y-5">
+            {compliance.length > 0 ? (
+              compliance.map((c) => (
+                <div key={c.standard + c.category} className="group">
+                  <div className="mb-1.5 flex justify-between text-xs font-bold">
+                    <span className="text-slate-200 group-hover:text-cyan-400 transition-colors">
+                      {c.category}
+                    </span>
+                    <span
+                      className={
+                        c.progress >= 80
+                          ? 'text-emerald-400'
+                          : c.progress >= 50
+                            ? 'text-amber-400'
+                            : 'text-red-400'
+                      }
+                    >
                       {c.progress}%
                     </span>
                   </div>
-                  <div className="w-full bg-slate-900 h-2.5 rounded-full overflow-hidden group-hover:bg-slate-800/60 transition-colors">
-                    <div className="h-full rounded-full transition-all duration-700"
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#080B11]">
+                    <div
+                      className="h-full rounded-full transition-all duration-700"
                       style={{
                         width: `${c.progress}%`,
-                        background: c.progress >= 80
-                          ? 'linear-gradient(90deg, var(--color-success), var(--color-success-light))'
-                          : c.progress >= 50
-                            ? 'linear-gradient(90deg, var(--color-warning), var(--color-warning-light))'
-                            : 'linear-gradient(90deg, var(--color-danger), var(--color-danger-light))',
+                        background:
+                          c.progress >= 80
+                            ? 'linear-gradient(90deg, #10B981, #34D399)'
+                            : c.progress >= 50
+                              ? 'linear-gradient(90deg, #F59E0B, #FBBF24)'
+                              : 'linear-gradient(90deg, #EF4444, #F87171)',
                       }}
                     />
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-1 group-hover:text-cyan-400/70 transition-colors">ISMS-P · {c.completedItems}/{c.totalItems} 항목</p>
+                  <p className="mt-1 text-[11px] text-slate-500">
+                    ISMS-P · {c.completedItems}/{c.totalItems} 항목
+                  </p>
                 </div>
-              )) : (
-                <EmptySection msg="아직 체크리스트를 작성하지 않았습니다. 보안 자가진단을 먼저 진행해주세요." />
-              )}
-            </div>
-          </Card>
+              ))
+            ) : (
+              <EmptyState
+                compact
+                icon={<ListChecks className="h-6 w-6" />}
+                title="체크리스트가 없습니다"
+                description="보안 자가진단을 진행하면 진행률이 표시됩니다."
+                action={
+                  <Button variant="outline" size="sm" onClick={() => router.push('/checklist')}>
+                    자가진단 시작
+                  </Button>
+                }
+              />
+            )}
+          </div>
+        </Card>
 
-        {/* 진단 분석 결과 */}
-          <Card>
-            <CardTitle
-              icon={
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-              }
-              label="진단 분석 결과"
-            />
-            {assets.some(a => a.latestScan && a.latestScan.score > 0) ? (
-              <div className="space-y-3">
-                <div className="grid grid-cols-4 gap-2">
-                  {(['critical','high','medium','low'] as const).map((sev) => {
-                    const total = assets.reduce((sum, a) => sum + ((a.latestScan?.[sev] as number) || 0), 0);
-                    const sevColors: Record<string, { text: string; bg: string; label: string; hover: string }> = {
-                      critical: { text: 'text-red-400', bg: 'bg-red-900/20', label: '치명', hover: 'hover:bg-red-900/30' },
-                      high: { text: 'text-orange-400', bg: 'bg-orange-900/20', label: '높음', hover: 'hover:bg-orange-900/30' },
-                      medium: { text: 'text-blue-400', bg: 'bg-blue-900/20', label: '보통', hover: 'hover:bg-blue-900/30' },
-                      low: { text: 'text-green-400', bg: 'bg-green-900/20', label: '낮음', hover: 'hover:bg-green-900/30' },
-                    };
-                    const c = sevColors[sev];
-                    return (
-                      <button
-                        key={sev}
-                        onClick={() => router.push(`/scan?severity=${sev}`)}
-                        className={`${c.bg} ${c.hover} rounded-lg p-3 text-center cursor-pointer transition-colors`}
+        <Card>
+          <CardTitle
+            icon={<Gauge className="h-4 w-4" />}
+            label="진단 분석 결과"
+          />
+          {assets.some((a) => a.latestScan && a.latestScan.score > 0) ? (
+            <div className="space-y-3">
+              <div className="grid grid-cols-4 gap-2">
+                {(['critical', 'high', 'medium', 'low'] as const).map((sev) => {
+                  const total = assets.reduce((sum, a) => sum + ((a.latestScan?.[sev] as number) || 0), 0);
+                  const cfg = SEV_CONFIG[sev];
+                  return (
+                    <button
+                      key={sev}
+                      type="button"
+                      onClick={() => router.push(`/scan?severity=${sev}`)}
+                      className="rounded-lg border border-line bg-[#080B11]/60 p-3 text-center transition-colors hover:border-cyan-500/25"
+                    >
+                      <div
+                        className={`text-lg font-black ${
+                          sev === 'critical'
+                            ? 'text-red-400'
+                            : sev === 'high'
+                              ? 'text-amber-400'
+                              : sev === 'medium'
+                                ? 'text-blue-400'
+                                : 'text-slate-400'
+                        }`}
                       >
-                        <div className={`text-lg font-black ${c.text}`}>{total}</div>
-                        <span className="text-[10px] text-slate-500">{c.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="space-y-1.5 max-h-[180px] overflow-y-auto">
-                  {assets.filter(a => a.latestScan && a.latestScan.score > 0).slice(0, 4).map(a => (
+                        {total}
+                      </div>
+                      <span className="text-[10px] text-slate-500">{cfg.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="max-h-[180px] space-y-1.5 overflow-y-auto">
+                {assets
+                  .filter((a) => a.latestScan && a.latestScan.score > 0)
+                  .slice(0, 4)
+                  .map((a) => (
                     <button
                       key={a.id}
+                      type="button"
                       onClick={() => router.push(`/assets?highlight=${a.id}`)}
-                      className="flex items-center justify-between p-2.5 bg-slate-900/40 rounded-lg border border-slate-800/60 hover:border-slate-700/60 transition-all cursor-pointer group w-full text-left"
+                      className="group flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-[#080B11]/60 p-2.5 text-left transition-colors hover:border-cyan-500/25"
                     >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-base shrink-0">{TYPE_ICONS[a.type] || '🖥️'}</span>
-                        <span className="text-xs text-white truncate group-hover:text-cyan-400 transition-colors">{a.name}</span>
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="shrink-0 text-base">{TYPE_ICONS[a.type] || '🖥️'}</span>
+                        <span className="truncate text-xs text-white group-hover:text-cyan-400 transition-colors">
+                          {a.name}
+                        </span>
                       </div>
-                      <span className="text-xs font-bold shrink-0 ml-2 group-hover:text-cyan-400 transition-colors" style={{ color: scoreColor(a.latestScan!.score) }}>
+                      <span
+                        className="shrink-0 text-xs font-bold group-hover:text-cyan-400 transition-colors"
+                        style={{ color: scoreColor(a.latestScan!.score) }}
+                      >
                         {a.latestScan!.score}점
                       </span>
                     </button>
                   ))}
-                </div>
-                <button onClick={() => router.push('/reports')} className="w-full text-center text-[10px] text-cyan-400 hover:text-cyan-300 transition-colors py-2 bg-slate-900/30 rounded-lg border border-slate-800/60">
-                  전체 보고서 보기 →
-                </button>
               </div>
-            ) : (
-              <div className="py-8 text-center">
-                <p className="text-xs text-slate-500 mb-3">아직 진단 결과가 없습니다.</p>
-              </div>
-            )}
-          </Card>
+
+              <button
+                type="button"
+                onClick={() => router.push('/reports')}
+                className="flex w-full items-center justify-center gap-1 rounded-lg border border-line bg-[#080B11]/60 py-2 text-[11px] font-semibold text-cyan-400 transition-colors hover:border-cyan-500/25 hover:text-cyan-300"
+              >
+                전체 보고서 보기
+                <ArrowRight className="h-3 w-3" />
+              </button>
+            </div>
+          ) : (
+            <EmptyState
+              compact
+              icon={<Activity className="h-6 w-6" />}
+              title="아직 진단 결과가 없습니다"
+              description="보안 진단을 실행하면 분석 결과가 표시됩니다."
+              action={
+                <Button variant="outline" size="sm" onClick={() => router.push('/scan')}>
+                  진단 시작하기
+                </Button>
+              }
+            />
+          )}
+        </Card>
       </div>
 
-      {/* Row 4: Recent Notifications */}
+      {/* 알림 */}
       <Card>
         <CardTitle
-          icon={
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-            </svg>
-          }
+          icon={<Bell className="h-4 w-4" />}
           label="알림"
           action={<SectionLink onClick={() => router.push('/inquiry')} label="전체 보기" />}
         />
@@ -675,181 +1204,16 @@ function MainDashboardSection({
   );
 }
 
-function NotificationWidget() {
-  const { data: session } = useSession();
-  const [notifications, setNotifications] = useState<{ id: string; title: string; message: string; read: boolean; createdAt: string; type: string; priority: string }[]>([]);
-  const [filter, setFilter] = useState<'all' | 'plan' | 'role'>('all');
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (!session?.user) return;
-    
-    setLoading(true);
-    let url = '/api/notifications';
-    
-    if (filter === 'plan' && session.user.plan) {
-      url += `?plan=${session.user.plan}`;
-    } else if (filter === 'role' && session.user.role) {
-      url += `?role=${session.user.role}`;
-    }
-    
-    fetch(url)
-      .then(r => r.json())
-      .then(data => {
-        if (data.notifications) setNotifications(data.notifications.slice(0, 5));
-      })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, [session, filter]);
-
-  const markAsRead = async (notificationId: string) => {
-    try {
-      await fetch('/api/notifications', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'read', notificationId })
-      });
-      setNotifications(prev => prev.map(n => 
-        n.id === notificationId ? { ...n, read: true } : n
-      ));
-    } catch (error) {
-      console.error('Failed to mark notification as read:', error);
-    }
-  };
-
-  const markAllAsRead = async () => {
-    try {
-      await fetch('/api/notifications', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'read-all' })
-      });
-      setNotifications(prev => prev.map(n => ({ ...n, read: true })));
-    } catch (error) {
-      console.error('Failed to mark all notifications as read:', error);
-    }
-  };
-
-  if (loading) {
-    return <p className="text-xs text-slate-500 text-center py-4">로딩 중...</p>;
-  }
-
-  if (notifications.length === 0) return <p className="text-xs text-slate-500 text-center py-4">알림이 없습니다</p>;
-
+function MiniStat({ label, value, tone }: { label: string; value: number; tone: string }) {
   return (
-    <div className="space-y-4">
-      {/* 필터링 컨트롤 */}
-      <div className="flex items-center justify-between">
-        <div className="flex gap-2">
-          <button
-            onClick={() => setFilter('all')}
-            className={`text-xs px-2 py-1 rounded transition-colors ${
-              filter === 'all' 
-                ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30' 
-                : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
-            }`}
-          >
-            전체
-          </button>
-          <button
-            onClick={() => setFilter('plan')}
-            className={`text-xs px-2 py-1 rounded transition-colors ${
-              filter === 'plan' 
-                ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30' 
-                : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
-            }`}
-          >
-            플랜별
-          </button>
-          <button
-            onClick={() => setFilter('role')}
-            className={`text-xs px-2 py-1 rounded transition-colors ${
-              filter === 'role' 
-                ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30' 
-                : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
-            }`}
-          >
-            역할별
-          </button>
-        </div>
-        <button
-          onClick={markAllAsRead}
-          className="text-xs text-cyan-400 hover:text-cyan-300 transition-colors"
-        >
-          전체 읽음
-        </button>
-      </div>
-
-      {/* 알림 목록 */}
-      <div className="space-y-2">
-        {notifications.map(n => (
-          <div 
-            key={n.id} 
-            className={`flex items-start gap-3 p-3 rounded-xl border transition-all ${
-              n.read 
-                ? 'bg-slate-900/30 border-slate-800/40' 
-                : 'bg-slate-900/60 border-cyan-500/20 hover:bg-slate-900/70'
-            }`}
-          >
-            <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
-              n.read ? 'bg-slate-600' : 
-              n.priority === 'high' ? 'bg-red-400' :
-              n.priority === 'medium' ? 'bg-amber-400' : 'bg-cyan-400'
-            }`} />
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between">
-                <p className={`text-xs ${n.read ? 'text-slate-300' : 'text-white font-semibold'}`}>
-                  {n.title}
-                </p>
-                <span className="text-[10px] text-slate-500">
-                  {new Date(n.createdAt).toLocaleDateString('ko-KR')}
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">{n.message}</p>
-              {!n.read && (
-                <button
-                  onClick={() => markAsRead(n.id)}
-                  className="text-[10px] text-cyan-400 hover:text-cyan-300 mt-2 transition-colors"
-                >
-                  읽음으로 표시
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* 플랜별 추천 알림 */}
-      {session?.user && (
-        <div className="p-3 bg-slate-900/30 rounded-xl border border-slate-800/50">
-          <p className="text-xs text-slate-400 mb-2">현재 플랜: {session.user.plan}</p>
-          {session.user.plan === 'FREE' && (
-            <div className="space-y-2">
-              <p className="text-xs text-amber-400 font-semibold">🎯 업그레이드 추천</p>
-              <p className="text-[10px] text-slate-500">Pro 플랜으로 업그레이드하여 고급 보안 기능을 이용해보세요.</p>
-            </div>
-          )}
-          {session.user.plan === 'PRO' && (
-            <div className="space-y-2">
-              <p className="text-xs text-cyan-400 font-semibold">🚀 엔터프라이즈 기능</p>
-              <p className="text-[10px] text-slate-500">엔터프라이즈 플랜으로 업그레이드하여 전체 기능을 해제하세요.</p>
-            </div>
-          )}
-          {(session.user.role === 'ADMIN' || session.user.role === 'MANAGER') && (
-            <div className="space-y-2">
-              <p className="text-xs text-emerald-400 font-semibold">👥 관리자 기능</p>
-              <p className="text-[10px] text-slate-500">관리자 대시보드에서 회원 관리 및 설정을 관리할 수 있습니다.</p>
-            </div>
-          )}
-        </div>
-      )}
+    <div className="rounded-lg border border-line bg-[#080B11]/60 p-2.5 text-center">
+      <span className={`text-[10px] font-bold ${tone}`}>{label}</span>
+      <div className={`mt-0.5 text-base font-extrabold ${tone}`}>{value}</div>
     </div>
   );
 }
 
-
-
-
+// ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function DashboardPage() {
   const { data: session, status } = useSession();
@@ -863,7 +1227,6 @@ export default function DashboardPage() {
   const [activity, setActivity] = useState<ActivityEvent[]>([]);
   const [compliance, setCompliance] = useState<ComplianceItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [resolvedIds, setResolvedIds] = useState<Set<string>>(new Set());
   const [gapAnalysis, setGapAnalysis] = useState<GapAnalysisSummary | null>(null);
   const [manualSummary, setManualSummary] = useState<ManualSummary | null>(null);
 
@@ -871,7 +1234,7 @@ export default function DashboardPage() {
   const [showAssetModal, setShowAssetModal] = useState(false);
 
   const fetchDashboard = useCallback(async () => {
-    if (status !== 'authenticated' || !session?.user) { return; }
+    if (status !== 'authenticated' || !session?.user) return;
     try {
       const results = await Promise.allSettled([
         fetch('/api/dashboard/stats'),
@@ -888,36 +1251,52 @@ export default function DashboardPage() {
       const [statsRes, assetsRes, actionsRes, trendRes, activityRes, complianceRes, gapRes] = results;
 
       if (statsRes.status === 'fulfilled' && statsRes.value.ok) {
-        const d = await statsRes.value.json(); const s = d.stats;
+        const d = await statsRes.value.json();
+        const s = d.stats;
         if (s) {
           setStats({
-            totalAssets: Number(s.total_assets || 0), totalScans: Number(s.total_scans || 0),
-            totalVulns: Number(s.critical_issues||0) + Number(s.high_issues||0) + Number(s.medium_issues||0) + Number(s.low_issues||0),
-            criticalIssues: Number(s.critical_issues||0), highIssues: Number(s.high_issues||0),
-            mediumIssues: Number(s.medium_issues||0), lowIssues: Number(s.low_issues||0),
+            totalAssets: Number(s.total_assets || 0),
+            totalScans: Number(s.total_scans || 0),
+            totalVulns:
+              Number(s.critical_issues || 0) +
+              Number(s.high_issues || 0) +
+              Number(s.medium_issues || 0) +
+              Number(s.low_issues || 0),
+            criticalIssues: Number(s.critical_issues || 0),
+            highIssues: Number(s.high_issues || 0),
+            mediumIssues: Number(s.medium_issues || 0),
+            lowIssues: Number(s.low_issues || 0),
             avgScore: Number(s.average_score || 0),
           });
         }
       }
       if (assetsRes.status === 'fulfilled' && assetsRes.value.ok) {
-        const d = await assetsRes.value.json(); setAssets(d.assets || []);
+        const d = await assetsRes.value.json();
+        setAssets(d.assets || []);
       }
       if (actionsRes.status === 'fulfilled' && actionsRes.value.ok) {
-        const d = await actionsRes.value.json(); setActions(d.actions || []);
+        const d = await actionsRes.value.json();
+        setActions(d.actions || []);
       }
       if (trendRes.status === 'fulfilled' && trendRes.value.ok) {
-        const d = await trendRes.value.json(); setTrend(d.trend || []);
+        const d = await trendRes.value.json();
+        setTrend(d.trend || []);
       }
       if (activityRes.status === 'fulfilled' && activityRes.value.ok) {
-        const d = await activityRes.value.json(); setActivity(d.events || []);
+        const d = await activityRes.value.json();
+        setActivity(d.events || []);
       }
       if (complianceRes.status === 'fulfilled' && complianceRes.value.ok) {
-        const d = await complianceRes.value.json(); setCompliance(d.compliance || []);
+        const d = await complianceRes.value.json();
+        setCompliance(d.compliance || []);
       }
       if (gapRes.status === 'fulfilled' && gapRes.value.ok) {
         const d = await gapRes.value.json();
         if (d.gapSummary) {
-          const domainStats: Record<string, { total: number; compliant: number; partial: number; nonCompliant: number }> = {};
+          const domainStats: Record<
+            string,
+            { total: number; compliant: number; partial: number; nonCompliant: number }
+          > = {};
           (d.gapDetail || []).forEach((item: any) => {
             const domain = item.control?.domain || '기타';
             if (!domainStats[domain]) {
@@ -943,177 +1322,169 @@ export default function DashboardPage() {
           setManualSummary({
             totalManuals: d.manuals.length || 0,
             finalizedCount: d.manuals.filter((m: any) => m.finalization?.status === 'approved').length,
-            lastFinalizedAt: d.manuals.find((m: any) => m.finalization?.status === 'approved')?.finalization?.approvedAt || null,
+            lastFinalizedAt:
+              d.manuals.find((m: any) => m.finalization?.status === 'approved')?.finalization
+                ?.approvedAt || null,
           });
         }
       }
     } catch (e) {
       console.error('[Dashboard Error]', e);
+    } finally {
+      setLoading(false);
     }
-    finally { setLoading(false); }
   }, [session, pathname]);
 
   useEffect(() => {
-    if (status === 'authenticated') {
-      fetchDashboard();
-    }
+    if (status === 'authenticated') fetchDashboard();
   }, [status, fetchDashboard]);
-
-  const handleResolve = (id: string) => {
-    setResolvedIds(prev => new Set(prev).add(id));
-    toast.success('조치가 완료되었습니다. 보안 점수가 개선됩니다.');
-  };
 
   if (status === 'loading') {
     return (
-      <div className="p-8 min-h-[60vh] flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="inline-block w-12 h-12 border-4 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
-          <p className="text-slate-400 font-medium">대시보드를 불러오는 중입니다...</p>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-cyan-400/25 border-t-cyan-400" />
+          <p className="text-sm text-slate-400">대시보드를 불러오는 중...</p>
         </div>
       </div>
     );
   }
 
   if (!session?.user) {
-    window.location.href = '/auth/login';
+    if (typeof window !== 'undefined') window.location.href = '/auth/login';
     return null;
   }
 
-  const isEmpty = stats && stats.totalAssets === 0;
+  const isEmpty = !!stats && stats.totalAssets === 0;
 
   if (!loading && isEmpty) {
     return (
-      <div className="p-6">
-        <div className="max-w-5xl mx-auto">
-          <div className="flex justify-between items-center mb-6">
-            <div>
-              <h1 className="text-2xl font-bold text-white">대시보드</h1>
-              <p className="text-sm text-slate-400 mt-0.5">인프라 취약점 진단 및 ISMS-P 준수 현황</p>
-            </div>
-          </div>
-          <div className="bg-[--bg-base] border border-[--border-primary] rounded-xl p-12 text-center">
-            <div className="w-20 h-20 mx-auto mb-6 bg-cyan-500/10 rounded-full flex items-center justify-center">
-              <svg className="w-10 h-10 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-              </svg>
-            </div>
-            <h2 className="text-xl font-bold text-white mb-3">첫 진단을 시작해보세요</h2>
-            <p className="text-slate-400 mb-8 max-w-md mx-auto text-sm">
-              자산을 등록하고 보안 진단을 시작하면 대시보드에 결과가 표시됩니다.
-            </p>
-            <button onClick={() => router.push('/assets')}
-              className="inline-flex items-center px-8 py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 text-white font-semibold rounded-xl shadow-lg hover:from-cyan-400 hover:to-cyan-500 transition-all">
-              첫 번째 자산 등록하기 →
+      <>
+        <PageHeader
+          eyebrow="DASHBOARD"
+          title={`${session.user.name || '사용자'}님, 첫 진단을 시작해 보세요`}
+          description="자산을 등록하고 보안 진단을 실행하면 대시보드에 종합 현황이 표시됩니다."
+          actions={
+            <>
+              <Button variant="outline" onClick={() => router.push('/assets')}>
+                자산 등록
+              </Button>
+              <Button variant="primary" onClick={() => router.push('/scan')}>
+                <ScanLine className="h-4 w-4" />
+                진단 시작하기
+              </Button>
+            </>
+          }
+        />
+
+        <EmptyState
+          icon={<ShieldCheck className="h-10 w-10" />}
+          title="아직 진단된 인프라가 없습니다"
+          description="아래 순서대로 진행하면 몇 분 안에 첫 진단 결과를 확인할 수 있습니다."
+          className="mt-8"
+        />
+
+        <div className="mx-auto mt-4 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
+          {[
+            { n: 1, title: '자산 등록', desc: '서버·네트워크 정보를 등록합니다', href: '/assets' },
+            { n: 2, title: '진단 스크립트 실행', desc: '제공된 스크립트로 점검을 수행합니다', href: '/scan' },
+            { n: 3, title: '결과 업로드', desc: '결과를 업로드하면 AI가 분석합니다', href: '/scan' },
+          ].map((s) => (
+            <button
+              key={s.n}
+              type="button"
+              onClick={() => router.push(s.href)}
+              className="group flex items-start gap-3 rounded-2xl border border-line bg-[#0D1321] p-4 text-left transition-all hover:border-cyan-500/30 hover:bg-surface-hover"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-500/25 bg-cyan-500/10 text-sm font-bold text-cyan-400">
+                {s.n}
+              </span>
+              <span>
+                <span className="block text-sm font-bold text-white group-hover:text-cyan-300">
+                  {s.title}
+                </span>
+                <span className="mt-0.5 block text-xs text-slate-500">{s.desc}</span>
+              </span>
             </button>
-            <div className="mt-12 text-left max-w-lg mx-auto">
-              <div className="flex items-start gap-3">
-                <span className="text-xs font-bold text-slate-500 mt-1">STEP</span>
-                <div className="bg-slate-900/50 rounded-lg p-4 border border-[--border-primary] flex-1 space-y-2.5">
-                  {['자산 등록하기', '스크립트 다운로드하기', '결과 업로드하기'].map((s, i) => (
-                    <div key={i} className="flex items-center gap-2 text-sm text-slate-300">
-                      <span className="text-xs font-mono text-slate-600">→</span>
-                      <span>{s}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="p-6">
+    <>
       <GuideModal isOpen={showGuideModal} onClose={() => setShowGuideModal(false)} />
-      <AssetModal isOpen={showAssetModal} onClose={() => setShowAssetModal(false)} assets={assets} router={router} />
+      <AssetModal
+        isOpen={showAssetModal}
+        onClose={() => setShowAssetModal(false)}
+        assets={assets}
+        router={router}
+      />
 
-      <div className="max-w-7xl mx-auto space-y-6">
-        <header className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 border-b border-gray-800 pb-6">
-          <div>
-            <div className="flex items-center gap-2 text-xs text-cyan-400 font-semibold mb-1 uppercase tracking-wider">
-              <span className="w-2 h-2 rounded-full bg-cyan-400" /> Live Infrastructure Security
-            </div>
-            <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-white flex items-center gap-3">
-              대시보드 <span className="text-sm font-normal text-gray-400 px-2 py-0.5 bg-gray-800 rounded border border-gray-700">인프라 취약점 진단 및 ISMS-P 준수</span>
-            </h1>
-          </div>
-          <div className="flex items-center gap-3">
+      <PageHeader
+        eyebrow="DASHBOARD"
+        title={`${session.user.name || '사용자'}님의 보안 현황`}
+        description="인프라 취약점 진단과 ISMS-P 준수 상태를 한눈에 확인하세요."
+        actions={
+          <>
+            <span className="hidden items-center gap-1.5 rounded-lg border border-line bg-[#0D1321] px-2.5 py-2 text-xs text-slate-400 sm:inline-flex">
+              <CalendarDays className="h-3.5 w-3.5" />
+              {new Date().toLocaleDateString('ko-KR', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'short',
+              })}
+            </span>
+            <Button variant="outline" onClick={() => router.push('/assets')}>
+              <Plus className="h-4 w-4" />
+              자산 등록
+            </Button>
+            <Button variant="primary" onClick={() => router.push('/scan')}>
+              <ScanLine className="h-4 w-4" />
+              보안 진단
+            </Button>
+          </>
+        }
+      />
 
-            <div className="text-right text-xs text-gray-500 font-mono hidden md:block">
-              <p className="text-gray-400 font-semibold">최근 검사일시</p>
-              <p>{new Date().toLocaleDateString('ko-KR')} {new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</p>
-            </div>
-          </div>
-        </header>
-
-        {loading ? (
-          <div className="space-y-5 animate-pulse">
-            {/* Score Ring + Severity Cards skeleton */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-              <div className="bg-[#111827] rounded-2xl p-5 border border-gray-800">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-3">
-                    <div className="h-3 w-24 bg-gray-700 rounded" />
-                    <div className="h-10 w-20 bg-gray-700 rounded" />
-                  </div>
-                  <div className="w-28 h-28 rounded-full bg-gray-700/50" />
-                </div>
-              </div>
-              <div className="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[...Array(4)].map((_, i) => (
-                  <div key={i} className="bg-[#111827] rounded-2xl p-4 border border-gray-800">
-                    <div className="h-3 w-12 bg-gray-700 rounded mb-3" />
-                    <div className="h-8 w-10 bg-gray-700 rounded" />
-                  </div>
-                ))}
-              </div>
-            </div>
-            {/* Trend + Gap Analysis skeleton */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-5 bg-[#111827] rounded-2xl p-5 border border-gray-800">
-                <div className="h-3 w-28 bg-gray-700 rounded mb-4" />
-                {[...Array(6)].map((_, i) => (
-                  <div key={i} className="flex items-center gap-3 mb-3">
-                    <div className="h-3 w-10 bg-gray-700 rounded" />
-                    <div className="flex-1 h-5 bg-gray-700/50 rounded" />
-                    <div className="h-3 w-8 bg-gray-700 rounded" />
-                  </div>
-                ))}
-              </div>
-              <div className="lg:col-span-7 bg-[#111827] rounded-2xl p-5 border border-gray-800">
-                <div className="h-3 w-32 bg-gray-700 rounded mb-4" />
-                <div className="flex items-center gap-6 mb-4">
-                  <div className="w-24 h-24 rounded-full bg-gray-700/50" />
-                  <div className="flex-1 grid grid-cols-2 gap-2">
-                    {[...Array(4)].map((_, i) => (
-                      <div key={i} className="bg-gray-700/30 rounded-lg p-3">
-                        <div className="h-3 w-12 bg-gray-700 rounded mb-1" />
-                        <div className="h-6 w-8 bg-gray-700 rounded" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="h-20 bg-gray-700/20 rounded-xl" />
-              </div>
+      {loading ? (
+        <div className="mt-6 space-y-5">
+          <SkeletonCard />
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <SkeletonCard />
+            <div className="lg:col-span-2 grid grid-cols-2 gap-3">
+              {[...Array(4)].map((_, i) => (
+                <Skeleton key={i} className="h-28" />
+              ))}
             </div>
           </div>
-        ) : (
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+            <SkeletonCard className="lg:col-span-5" lines={5} />
+            <SkeletonCard className="lg:col-span-7" lines={4} />
+          </div>
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <SkeletonCard lines={4} />
+            <SkeletonCard lines={4} />
+            <SkeletonCard lines={4} />
+          </div>
+        </div>
+      ) : (
+        <div className="mt-6">
           <MainDashboardSection
-            stats={stats} assets={assets} actions={actions}
-            trend={trend} activity={activity} compliance={compliance}
-            router={router} resolvedIds={resolvedIds} onResolve={handleResolve}
+            stats={stats}
+            assets={assets}
+            trend={trend}
+            compliance={compliance}
+            router={router}
             onShowGuide={() => setShowGuideModal(true)}
             onShowAssets={() => setShowAssetModal(true)}
-            userPlan={session?.user?.plan || 'FREE'}
-            userRole={session?.user?.role || 'USER'}
             gapAnalysis={gapAnalysis}
             manualSummary={manualSummary}
           />
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </>
   );
 }

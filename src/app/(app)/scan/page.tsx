@@ -6,6 +6,8 @@ import { Badge } from '@/app/(app)/ui/Badge';
 import Link from 'next/link';
 import PaywallModal from '@/components/plan/PaywallModal';
 import toast from 'react-hot-toast';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { StepProgress } from '@/components/ui/StepProgress';
 
 interface Asset {
   id: string;
@@ -360,41 +362,22 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
   // Script builder functions
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="flex justify-between items-center border-b pb-4 border-slate-700/50">
-        <div>
-          <h1 className="text-2xl font-bold text-brand-primary">취약점 진단</h1>
-          <p className="text-sm text-text-secondary mt-1">서버·네트워크·웹·DB·클라우드 자산 선택 → 스크립트 다운로드 → 결과 업로드 → AI 분석 → 결과 확인</p>
-        </div>
-        <div className="flex gap-2">
-          {step > 0 && (
+      <PageHeader
+        eyebrow="SERVER DIAGNOSIS"
+        title="취약점 진단"
+        description="자산을 선택하고 진단 스크립트를 실행해 결과를 업로드하면, AI가 취약점을 분석하고 등급을 산정합니다."
+        actions={
+          step > 0 ? (
             <Button variant="outline" className="text-xs py-1.5 h-auto" onClick={resetScan}>
               처음으로
             </Button>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       {/* Step indicator */}
-      <div className="flex items-center justify-between gap-2 bg-bg-elevated border border-slate-700/50 rounded-xl p-4 shadow-card">
-        {STEPS.map((s, idx) => {
-          const isDone = idx < step;
-          const isActive = idx === step;
-          return (
-            <div key={idx} className="flex-1 flex items-center gap-2">
-              <div className="flex flex-col items-center sm:flex-row gap-1.5">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all ${
-                  isDone ? 'bg-green-500 text-white' : isActive ? 'bg-brand-accent text-white ring-4 ring-brand-accent/20' : 'bg-slate-700 text-slate-400'
-                }`}>
-                  {isDone ? '✓' : idx + 1}
-                </div>
-                <span className={`text-xs font-bold ${isActive ? 'text-brand-accent' : isDone ? 'text-green-400' : 'text-slate-400'} hidden lg:inline`}>
-                  {s}
-                </span>
-              </div>
-              {idx < STEPS.length - 1 && <div className={`flex-1 h-0.5 ${idx < step ? 'bg-green-400' : 'bg-slate-700'}`} />}
-            </div>
-          );
-        })}
+      <div className="rounded-2xl border border-line bg-[#0D1321] px-4 py-4 shadow-soft sm:px-6">
+        <StepProgress steps={STEPS} current={step} />
       </div>
 
       {/* Step 0: Asset selection */}
