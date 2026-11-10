@@ -3,46 +3,41 @@
 Compact, repo-specific facts for working safely in this codebase.
 
 ## Stack & Runtime
-- Next.js 14.2 App Router, React 18, TypeScript, Tailwind CSS. Dev server: `npm run dev` → **port 3001** (`NEXTAUTH_URL` must match).
+- Next.js 14.2 App Router, React 18, TypeScript, Tailwind CSS (`next.config.mjs`: `output: 'standalone'`). Dev server: `npm run dev` → **port 3001** (`NEXTAUTH_URL` must match).
+- **Full Docker architecture supported**: `docker-compose.yml` (`app` + `postgres:16`), `Dockerfile`, `docker/entrypoint.sh` (wait/retry + `prisma db push` on start), volumes for DB and `public/uploads`.
 - Auth: NextAuth v4 Credentials + JWT (`src/lib/auth.ts`, `src/types/next-auth.d.ts`).
-- DB: PostgreSQL (NeonDB) + Prisma v5 (`prisma/schema.prisma`). Prisma singleton: `src/lib/prisma.ts` (Neon pooler detection via hostname includes `pooler`).
-- AI: Gemini via `src/lib/ai.ts` (not `gemini.ts`). Payments: PayPal NCP links only (no backend verification). Icons: `lucide-react`. Tests: Jest 30 + jsdom via `next/jest`, `@/ -> src/`.
+- DB: PostgreSQL + Prisma v5 (`prisma/schema.prisma`). Prisma singleton: `src/lib/prisma.ts` (Neon pooler detection via hostname includes `pooler`, but Docker/local Postgres also supported).
+- AI: Gemini via `src/lib/ai.ts`. Payments/pricing: env-driven config in `src/lib/pricing.ts` + `/api/payments/subscriptions` (no backend payment verification). Tests: Jest 30 + jsdom (`@/ -> src/`).
 
 ## Commands (verified)
-- `npm run dev` | `npm run build` (`prisma generate && next build`) | `npm run lint` | `npm test` | `npm run test:watch`
-- `npx prisma db push` then `npx prisma generate` after schema changes.
+- Docker: `cp .env.docker.example .env` → `docker compose up -d --build` | logs `docker compose logs -f app` | exec seeds `docker compose exec app npx tsx scripts/seed-*.ts`
+- Local: `npm run dev` | `npm run build` (`prisma generate && next build`) | `npm run lint` | `npm test` | `npm run test:watch`
+- Prisma: `npx prisma db push` then `npx prisma generate` after schema changes (Docker app runs `db push` at startup).
 - Seeds: `npm run seed:admin|seed:compliance|seed:vuln-mappings|seed:scripts|seed:kisa-controls|seed:feature-flags` or `npx tsx scripts/seed-*.ts`
-  - `seed:scripts` is additive (appends missing check items, bumps patch version; never clobbers). Asset types: SERVER, NETWORK, DATABASE, WEB, CLOUD (bash), ENDPOINT (PowerShell).
-- One-off admin reset/create: `scripts/reset-login-admin-once.ts` (deletes all `Session/Account/VerificationToken/User`, creates specified admin; requires `DATABASE_URL`; destructive).
+- One-off admin reset/create: `scripts/reset-login-admin-once.ts` (destructive; requires `DATABASE_URL`).
 
 ## Structure & Boundaries
-- `src/app/(app)/...` authenticated app pages under `AppLayout` (`src/app/components/layout/AppLayout.tsx`): `dashboard`, `assets`, `scan`, `reports`, `risk-assessment`, `gap`, `manual`, `training`, `checklist`, `diagnostics`, `unified-report`, `pricing`, `onboarding`, `settings`, `contact`, `inquiry`, etc.
-- `src/app/admin/...` is **separate** from `(app)` and uses `src/components/admin/AdminLayout.tsx` + `AdminSidebar.tsx` (admin link opens in new tab from AppLayout). Admin sidebar menu is defined in `AdminSidebar.tsx` (includes inquiries/notices/training-videos).
-- `src/app/api/...` REST handlers; admin APIs are largely tab/action-driven via `GET /api/admin?tab=...` (`src/app/api/admin/route.ts`) plus resource-specific admin routes.
-- `src/app/auth/...` public auth pages. UI primitives live in `src/app/components/ui/*`, `src/app/(app)/ui/*`, and `src/components/ui/*` (mixed lineages exist).
+- `src/app/(app)/...` authenticated app pages under `AppLayout`: `dashboard`, `assets`, `scan`, `reports`, `risk-assessment`, `gap`, `manual`, `training`, `checklist`, `diagnostics`, `unified-report`, `pricing`, `onboarding`, `settings`, `contact`, `inquiry`, etc.
+- `src/app/admin/...` separate admin area (`src/components/admin/AdminLayout.tsx`, `AdminSidebar.tsx`).
+- `src/app/api/...` REST handlers (admin unified `GET /api/admin?tab=...` plus resource routes).
+- `src/app/auth/...` public auth pages. UI primitives in `src/app/components/ui/*`, `src/app/(app)/ui/*`, `src/components/ui/*`.
 
-## Auth / Access / Rate Limits (source of truth: `middleware.ts`)
+## Auth / Access / Rate Limits / Plan Gates (source of truth: `middleware.ts`, `src/lib/plan-guard.ts`)
 - Public: `/`, `/auth/*`, `/api/auth/*`, `/pricing*`, `/inquiry*`, `/contact*`, `/api/inquiries*`, `/api/contact*`, `/terms*`, `/privacy*`, `/notices*`, `/api/notices*`, `/training*`, `/api/training*`.
-- Other routes require JWT; unauth → `/auth/login`.
-- `emailVerified === null` (outside `/auth/*`,`/api/auth/*`) → `/auth/verify-email`. `mustChangePassword === true` → `/auth/update-password`.
-- PRO-gated: `/gap`, `/manual`, `/risk-assessment`, `/scan/results` → FREE redirected to `/pricing-comparison`. `/reports` is not PRO-gated by middleware (plan matrix/PDF gating handled in-app/libs).
-- `/admin/*`: allowed for `role=ADMIN` or `canInitiateIsmsReview` (`src/lib/permissions.ts` / middleware). `ENTERPRISE_ROUTES` currently empty.
-- API rate limits (in-memory, `src/lib/rate-limit.ts`): auth 10/15m, upload 20/1h, scan POST 10/1m, default 100/1m. Matcher excludes `_next/static|_next/image|favicon|*.*`.
-- `DELETE /api/assets` is policy-blocked in middleware (403, Korean message).
+- Auth required otherwise; `emailVerified === null` → `/auth/verify-email`; `mustChangePassword === true` → `/auth/update-password`.
+- PRO-gated routes include `/gap`, `/manual`, `/risk-assessment`, `/scan/results`, `/reports` (middleware redirect for FREE; APIs also enforce plan/limits where applicable).
+- `/admin/*`: `role=ADMIN` or `canInitiateIsmsReview`.
+- API rate limits (in-memory): auth 10/15m, upload 20/1h, scan POST 10/1m, default 100/1m. `DELETE /api/assets` policy-blocked in middleware.
 
 ## Domain / Implementation Notes
-- **Scan flow**: `/scan` UI uploads diagnostic files via `POST /api/scan` (multipart, stable persisted pipeline: `ScanUpload`, `ScanResult`/ISMS linkage, `Vulnerability`, `Report`, file hash dedupe). Script metadata/download: `GET /api/scan/script`. History/summary: `GET /api/scan`, `GET /api/scan/summary`, results UI at `/scan/results`.
-  - Alternate/legacy paths exist: `POST /api/scan/upload` (different side effects), async `POST /api/diagnose` + `GET /api/diagnose/status/[id]` storing `DiagnosticRun`/`aiReport`; diagnostics subsystem (`/api/diagnostics*`, `Diagnostic` model) is separate from `ScanUpload`. Avoid mixing IDs/pipelines when changing behavior.
-- **Training**: `/training` is public (inside `(app)` layout). DB videos/progress/reviews via `/api/training/*`; channel feed for `https://www.youtube.com/@certlab_SecuAI` via `GET /api/training/channel-videos` (uses `YOUTUBE_API_KEY` or `GOOGLE_API_KEY`; falls back gracefully when unset). Admin management at `/admin/training-videos` and `/api/admin/training-videos` (+ reviews/youtube routes).
-- **Reports/risk/gap/manual**: feature-rich client editors/pages with mixed persistence (localStorage, `Report` records via `/api/reports`, `UnifiedReportEditorState` via `/api/unified-view`, gap/manual/finalize APIs). "Manual/운영명세서" spans multiple concepts (`GapAnalysis` operation fields/finalization, `/manual` UI, `OperationManual` review flow) — check which entity/API a change targets.
-- **PDF export**: `src/lib/pdf-export.ts` (html2canvas + jsPDF, rasterized A4 multi-page, Korean-safe) used by reports/unified-report flows.
+- **Pricing/limits**: `src/lib/pricing.ts` (tiers, env-driven USD price/payment URLs), `src/lib/plan-guard.ts` (feature/page checks, asset count + monthly scan count limits). Update UI/API guards together.
+- **Scan**: primary persisted flow `POST /api/scan` (multipart) creating `ScanUpload`/`ScanResult`/`Vulnerability`/`Report`; script metadata `GET /api/scan/script`; history/summary/results via `/api/scan*` and `/scan/results`. Legacy/alternate flows (`/api/scan/upload`, `/api/diagnose`, diagnostics subsystem) exist—avoid mixing IDs.
+- **Reports/Gap/Manual/Risk**: monetized features with API-level gating in key routes (reports/share/list, manual/version/finalize/review, gap, remediation, etc.); PDF/export via `src/lib/pdf-export.ts`.
+- **Training**: DB videos/progress/reviews + live channel feed `GET /api/training/channel-videos` for `@certlab_SecuAI` (`YOUTUBE_API_KEY` or `GOOGLE_API_KEY`, graceful fallback).
+- **Uploads/storage**: evidence files saved to `public/uploads/evidence` (`/api/upload/evidence`) — in Docker mount/persist this path; notice uploads may use Vercel Blob when configured.
 
 ## Config / Quirks
-- `next.config.mjs`: `eslint.ignoreDuringBuilds: true`, `swcMinify: true` (lint failures won't block prod build).
-- `vercel.json`: `buildCommand: prisma generate && next build`, `framework: nextjs`, `regions: ["icn1"]`.
-- Date formatting in UI commonly `toLocaleDateString('ko-KR')`/`toLocaleString('ko-KR')`.
-- Custom JWT/session fields: `id`, `role(USER|MANAGER|ADMIN)`, `plan(FREE|PRO|ENTERPRISE)`, `company`, `canInitiateIsmsReview`, `mustChangePassword`, `isSecurityOfficer`, `emailVerified`.
-- Prisma: prefer `db push` in dev; always `generate` after schema changes. Cascades and indexes are defined in schema (review before destructive data ops).
-
-## Read First for Changes
-- `middleware.ts` (access/rate-limit/plan gates), `prisma/schema.prisma`, `src/lib/auth.ts`, `src/lib/ai.ts`, `src/lib/plan-guard.ts`, `src/lib/permissions.ts`, `src/lib/rate-limit.ts`, `src/lib/prisma.ts`, relevant route/page under `src/app/(app)` or `src/app/admin`, and matching `src/app/api/...` handler.
+- `next.config.mjs`: `output: 'standalone'`, `eslint.ignoreDuringBuilds: true`.
+- Docker env templates: `.env.example`, `.env.docker.example`. Key vars: `DATABASE_URL`, `NEXTAUTH_*`, `GOOGLE_GENERATIVE_AI_API_KEY`, `YOUTUBE_API_KEY`/`GOOGLE_API_KEY`, `PLAN_PRO_PRICE_USD`, `NEXT_PUBLIC_PAYPAL_*_PAYMENT_URL`, `SMTP_*`.
+- `vercel.json` remains for Vercel deploys; Docker is the full-stack local/live composition in-repo.
+- `.env` is gitignored; never commit secrets. Prisma cascades/indexes defined in schema—review before destructive ops.

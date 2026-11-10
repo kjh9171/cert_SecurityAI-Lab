@@ -1,0 +1,75 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: certlab-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-certlab}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-certlab}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: certlab-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-3001}:3001"
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      HOSTNAME: 0.0.0.0
+      # DB (container-to-container)
+      DATABASE_URL: ${DATABASE_URL:-postgresql://postgres:postgres@db:5432/certlab?schema=public}
+      # Auth
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3001}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-change-me-in-production}
+      # AI / integrations
+      GOOGLE_GENERATIVE_AI_API_KEY: ${GOOGLE_GENERATIVE_AI_API_KEY:-}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      # Pricing / payments (live config)
+      PLAN_PRO_PRICE_USD: ${PLAN_PRO_PRICE_USD:-49}
+      NEXT_PUBLIC_PAYPAL_PRO_PAYMENT_URL: ${NEXT_PUBLIC_PAYPAL_PRO_PAYMENT_URL:-}
+      PAYPAL_PRO_PAYMENT_URL: ${PAYPAL_PRO_PAYMENT_URL:-}
+      NEXT_PUBLIC_PAYPAL_ENTERPRISE_PAYMENT_URL: ${NEXT_PUBLIC_PAYPAL_ENTERPRISE_PAYMENT_URL:-}
+      PAYPAL_ENTERPRISE_PAYMENT_URL: ${PAYPAL_ENTERPRISE_PAYMENT_URL:-}
+      PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
+      PAYPAL_CLIENT_SECRET: ${PAYPAL_CLIENT_SECRET:-}
+      PAYPAL_MODE: ${PAYPAL_MODE:-sandbox}
+      PAYPAL_WEBHOOK_ID: ${PAYPAL_WEBHOOK_ID:-}
+      PAYPAL_SKIP_VERIFICATION: ${PAYPAL_SKIP_VERIFICATION:-false}
+      # Mail
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@localhost}
+      # Optional
+      OMODEPS_URL: ${OMODEPS_URL:-}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:3001}
+    volumes:
+      - uploads_data:/app/public/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3001/api/auth/session >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  postgres_data:
+  uploads_data:
