@@ -1,6 +1,44 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GENERATIVE_AI_API_KEY || '');
+const OMODEPS_URL = process.env.OMODEPS_URL;
+
+/**
+ * bionic/OMODEPS 로드된 로컬 모델 엔드포인트(OpenAI 호환 /v1/chat/completions)를 호출합니다.
+ * GOOGLE_GENERATIVE_AI_API_KEY 가 없을 때 로컬 모델로 대체 분석을 수행합니다.
+ */
+export async function localModelChat({
+  system,
+  user,
+  temperature = 0.4,
+}: {
+  system?: string;
+  user: string;
+  temperature?: number;
+}): Promise<string> {
+  if (!OMODEPS_URL) throw new Error('OMODEPS_URL is not set');
+  const base = OMODEPS_URL.replace(/\/$/, '');
+  const res = await fetch(`${base}/v1/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'local',
+      messages: [
+        ...(system ? [{ role: 'system', content: system }] : []),
+        { role: 'user', content: user },
+      ],
+      temperature,
+      stream: false,
+    }),
+  });
+  if (!res.ok) throw new Error(`Local model error: ${res.status}`);
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content || '';
+}
+
+export function cleanJson(text: string) {
+  return text.replace(/```json\s*/gi, '').replace(/```\s*$/g, '').trim();
+}
 
 export interface AIAnalysisResult {
   isValid?: boolean;
@@ -28,17 +66,67 @@ export async function analyzeScanContent(
   fileContent: string,
   fileName: string,
 ): Promise<AIAnalysisResult> {
-  // Try AI analysis first
+  // Try AI analysis first (Gemini)
   if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
     try {
       return await aiAnalyze(fileContent, fileName);
     } catch (e) {
-      console.error('Gemini AI analysis failed, falling back to basic:', e);
+      console.error('Gemini AI analysis failed:', e);
+    }
+  }
+
+  // Fallback: local model (bionic/OMODEPS)
+  if (OMODEPS_URL) {
+    try {
+      return await localAnalyzeScanContent(fileContent, fileName);
+    } catch (e) {
+      console.error('Local model analysis failed:', e);
     }
   }
 
   // Fallback: basic analysis (supports both JSON and TXT)
   return basicAnalyze(fileContent);
+}
+
+async function localAnalyzeScanContent(
+  fileContent: string,
+  fileName: string,
+): Promise<AIAnalysisResult> {
+  const system = `You are a professional security vulnerability analyzer.
+Return ONLY valid JSON (no markdown, no code fences) with this exact structure:
+{
+  "isValid": true|false,
+  "errorCode": null|"INVALID_FILE_TYPE",
+  "errorMessage": null|string,
+  "score": <0-100>,
+  "critical": <number>,
+  "high": <number>,
+  "medium": <number>,
+  "low": <number>,
+  "summary": "<Korean summary>",
+  "findings": [
+    { "title": "<Korean>", "description": "<Korean>", "severity": "critical|high|medium|low", "recommendation": "<Korean>" }
+  ]
+}
+If the content is not a valid server diagnostic/security file, set isValid=false with errorCode INVALID_FILE_TYPE.`;
+
+  const user = `File name: ${fileName}\n\nContent to analyze:\n${fileContent.slice(0, 15000)}`;
+
+  const text = await localModelChat({ system, user, temperature: 0.3 });
+  const cleaned = cleanJson(text);
+  const parsed = JSON.parse(cleaned) as AIAnalysisResult;
+  return {
+    isValid: parsed.isValid ?? true,
+    errorCode: parsed.errorCode ?? null,
+    errorMessage: parsed.errorMessage ?? null,
+    score: parsed.score ?? 0,
+    critical: parsed.critical ?? 0,
+    high: parsed.high ?? 0,
+    medium: parsed.medium ?? 0,
+    low: parsed.low ?? 0,
+    summary: parsed.summary ?? '분석 완료',
+    findings: parsed.findings ?? [],
+  };
 }
 
 async function aiAnalyze(
@@ -583,6 +671,7 @@ export async function generateISMSDraft(params: {
   evidenceSuggestion: string;
   improvementPlanDraft: string;
 }> {
+  // Try AI analysis (Gemini)
   if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
     try {
       const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
@@ -620,7 +709,7 @@ Return ONLY valid JSON (no markdown, no code fences):
 
       const result = await model.generateContent(prompt);
       const text = result.response.text();
-      const cleaned = text.replace(/```json\s*/gi, '').replace(/```\s*$/g, '').trim();
+      const cleaned = cleanJson(text);
       const parsed = JSON.parse(cleaned);
 
       return {
@@ -634,6 +723,15 @@ Return ONLY valid JSON (no markdown, no code fences):
     }
   }
 
+  // Fallback: local model (bionic/OMODEPS)
+  if (OMODEPS_URL) {
+    try {
+      return await localGenerateISMSDraft(params);
+    } catch (e) {
+      console.error('Local model ISMS draft generation failed:', e);
+    }
+  }
+
   // Fallback draft
   const hasVulns = params.relatedVulns.length > 0;
   return {
@@ -643,6 +741,60 @@ Return ONLY valid JSON (no markdown, no code fences):
     improvementPlanDraft: hasVulns
       ? `발견된 취약점 ${params.relatedVulns.length}건에 대한 조치 계획을 수립하여 이행합니다. 각 취약점별 담당자와 완료 일정을 지정하여 관리합니다.`
       : `항목 요구사항 충족을 위한 보안 대책을 수립하고 이행합니다.`,
+  };
+}
+
+async function localGenerateISMSDraft(params: {
+  controlCode: string;
+  controlTitle: string;
+  controlObjective: string;
+  controlRequirement: string;
+  relatedVulns: Array<{ checkId: string; title: string; result: string; severity: string }>;
+}): Promise<{
+  complianceStatus: string;
+  situationDraft: string;
+  evidenceSuggestion: string;
+  improvementPlanDraft: string;
+}> {
+  const system = `You are an ISMS-P certification consultant. Return ONLY valid JSON (no markdown, no code fences):
+{
+  "compliance_status": "compliant|partial|non_compliant",
+  "situation_draft": "<Korean>",
+  "evidence_suggestion": "<Korean>",
+  "improvement_plan_draft": "<Korean>"
+}`;
+
+  const vulnContext = params.relatedVulns.length > 0
+    ? params.relatedVulns.map(v => `[${v.checkId}] ${v.title} (${v.result}/${v.severity})`).join('\n')
+    : '관련 취약점 없음 (신규 작성)';
+
+  const user = `당신은 ISMS-P 인증 컨설턴트입니다.
+주어진 ISMS-P 인증기준 항목 정보와 연관 취약점 진단 결과를 바탕으로 운영명세서 초안을 작성하세요.
+
+## ISMS-P 항목 정보
+- 항목 코드: ${params.controlCode}
+- 항목명: ${params.controlTitle}
+- 통제목적: ${params.controlObjective}
+- 요구사항: ${params.controlRequirement}
+
+## 연관 취약점 진단 결과
+${vulnContext}
+
+## 작성 원칙
+1. 현재 이행 현황을 객관적으로 기술 (과장 없이)
+2. 취약점 진단에서 발견된 미흡 사항을 솔직하게 포함
+3. 개선 계획은 구체적이고 실현 가능하게 작성
+4. 인증기준의 요구사항 대비 현재 수준을 명확히 표현
+5. 500자 내외로 간결하게 작성`;
+
+  const text = await localModelChat({ system, user, temperature: 0.4 });
+  const parsed = JSON.parse(cleanJson(text));
+
+  return {
+    complianceStatus: parsed.compliance_status || 'non_compliant',
+    situationDraft: parsed.situation_draft || '',
+    evidenceSuggestion: parsed.evidence_suggestion || '',
+    improvementPlanDraft: parsed.improvement_plan_draft || '',
   };
 }
 
@@ -693,7 +845,7 @@ Return ONLY valid JSON (no markdown, no code fences):
 
       const result = await model.generateContent(prompt);
       const text = result.response.text();
-      const cleaned = text.replace(/```json\s*/gi, '').replace(/```\s*$/g, '').trim();
+      const cleaned = cleanJson(text);
       const parsed = JSON.parse(cleaned);
 
       return {
@@ -710,6 +862,15 @@ Return ONLY valid JSON (no markdown, no code fences):
     }
   }
 
+  // Fallback: local model (bionic/OMODEPS)
+  if (OMODEPS_URL) {
+    try {
+      return await localGenerateEvaluationDraft(params);
+    } catch (e) {
+      console.error('Local model evaluation draft failed:', e);
+    }
+  }
+
   // Fallback
   return {
     title: '보안 진단 평가 보고서',
@@ -719,6 +880,52 @@ Return ONLY valid JSON (no markdown, no code fences):
     weaknesses: ['구체적인 진단 데이터가 없습니다.'],
     improvementPlan: '보안 진단을 먼저 수행한 후 평가를 다시 생성해주세요.',
     severityBreakdown: { critical: 0, high: 0, medium: 0, low: 0 },
+  };
+}
+
+async function localGenerateEvaluationDraft(params: {
+  diagnostic?: Record<string, unknown>;
+  spec?: Record<string, unknown>;
+}): Promise<{
+  title: string;
+  overallScore: number;
+  summary: string;
+  strengths: string[];
+  weaknesses: string[];
+  improvementPlan: string;
+  severityBreakdown: { critical: number; high: number; medium: number; low: number };
+}> {
+  const system = `You are an ISMS-P certification auditor. Return ONLY valid JSON (no markdown, no code fences):
+{
+  "title": "<Korean>",
+  "overall_score": <0-100>,
+  "summary": "<Korean 3-5 sentences>",
+  "strengths": ["<Korean>", ...],
+  "weaknesses": ["<Korean>", ...],
+  "improvement_plan": "<Korean ~500 chars>",
+  "severity_breakdown": { "critical": <number>, "high": <number>, "medium": <number>, "low": <number> }
+}`;
+
+  const user = `당신은 ISMS-P 인증 심사 평가관입니다.
+진단 결과와 ISMS-P 항목 정보를 바탕으로 평가 보고서 초안을 작성하세요.
+
+## 진단 정보
+${JSON.stringify(params.diagnostic || {}, null, 2).slice(0, 5000)}
+
+## ISMS-P 항목 정보
+${JSON.stringify(params.spec || {}, null, 2).slice(0, 3000)}`;
+
+  const text = await localModelChat({ system, user, temperature: 0.4 });
+  const parsed = JSON.parse(cleanJson(text));
+
+  return {
+    title: parsed.title || '보안 진단 평가 보고서',
+    overallScore: parsed.overall_score || 0,
+    summary: parsed.summary || '',
+    strengths: parsed.strengths || [],
+    weaknesses: parsed.weaknesses || [],
+    improvementPlan: parsed.improvement_plan || '',
+    severityBreakdown: parsed.severity_breakdown || { critical: 0, high: 0, medium: 0, low: 0 },
   };
 }
 
@@ -843,11 +1050,89 @@ export async function generateNetworkTopology(params: {
     try {
       return await aiGenerateNetworkTopology(params.prompt, params.assets);
     } catch (e) {
-      console.error('Gemini network topology generation failed, falling back to heuristic:', e);
+      console.error('Gemini network topology generation failed:', e);
+    }
+  }
+
+  // Fallback: local model (bionic/OMODEPS)
+  if (OMODEPS_URL) {
+    try {
+      return await localGenerateNetworkTopology(params.prompt, params.assets);
+    } catch (e) {
+      console.error('Local model network topology generation failed:', e);
     }
   }
 
   return heuristicGenerateNetworkTopology(params);
+}
+
+async function localGenerateNetworkTopology(
+  userPrompt: string,
+  assets: RegisteredAssetSummary[],
+): Promise<NetworkTopologyResult> {
+  const system = `You are an expert Network Architect for enterprise IT infrastructure.
+Return ONLY valid JSON (no markdown, no code fences, no commentary):
+{
+  "nodes": [
+    { "id": "string", "label": "string (Korean recommended)", "type": "router|firewall|switch|server|cloud|client", "ip": "string (IPv4)", "status": "online|offline", "layer": 1|2|3|4|5, "model": "string or null", "assetId": "string or null" }
+  ],
+  "edges": [
+    { "id": "string", "source": "node id", "target": "node id", "type": "wan|lan|vpn|db", "label": "string or empty" }
+  ],
+  "summary": "<1-2 sentence Korean summary of the topology>"
+}`;
+
+  const assetContext = assets.length > 0
+    ? `\n\n[현재 등록된 자산 목록]\n${JSON.stringify(assets, null, 2)}\n위 자산 중 요청에 부합하는 자산은 ID를 그대로 재사용하세요. 목록에 없는 장비는 새 노드를 생성하세요.`
+    : '\n\n[현재 등록된 자산 없음 — 모든 노드를 새로 생성하세요.]';
+
+  const user = `[사용자 요청]\n${userPrompt}${assetContext}\n\n위 규칙에 따라 네트워크 토폴로지를 JSON으로 생성하세요.`;
+
+  const text = await localModelChat({ system, user, temperature: 0.4 });
+  const parsed = JSON.parse(cleanJson(text));
+
+  const validTypes: TopologyNode['type'][] = ['router', 'firewall', 'switch', 'server', 'cloud', 'client'];
+  const validEdgeTypes: TopologyEdge['type'][] = ['wan', 'lan', 'vpn', 'db'];
+  const assetById = new Map(assets.map((a) => [a.id, a]));
+  const validNodeIds = new Set<string>();
+
+  const nodes: TopologyNode[] = (parsed.nodes || []).map((raw: any) => {
+    const type = validTypes.includes(raw.type) ? raw.type : 'server';
+    const matchedAsset = assetById.has(raw.id) ? assetById.get(raw.id)! : null;
+    validNodeIds.add(raw.id);
+    return {
+      id: raw.id,
+      label: raw.label || matchedAsset?.name || '장비',
+      type,
+      ip: raw.ip || matchedAsset?.address || '0.0.0.0',
+      status: raw.status === 'offline' ? 'offline' : 'online',
+      layer: typeof raw.layer === 'number' ? Math.max(1, Math.min(5, raw.layer)) : inferLayerFromType(type),
+      assetId: matchedAsset?.id || null,
+      model: raw.model || matchedAsset?.model || null,
+    };
+  });
+
+  const edges: TopologyEdge[] = (parsed.edges || [])
+    .filter((e: any) => validNodeIds.has(e.source) && validNodeIds.has(e.target))
+    .map((e: any) => ({
+      id: e.id || `e-ai-${Math.random().toString(36).slice(2, 8)}`,
+      source: e.source,
+      target: e.target,
+      type: validEdgeTypes.includes(e.type) ? e.type : 'lan',
+      label: e.label || undefined,
+    }));
+
+  const usedAssetIds = Array.from(
+    new Set(nodes.map((n) => n.assetId).filter((id): id is string => !!id)),
+  );
+
+  return {
+    nodes,
+    edges,
+    summary: parsed.summary || '로컬 모델로 토폴로지를 생성했습니다.',
+    usedAssetIds,
+    newNodes: nodes.filter((n) => !n.assetId).map((n) => n.label),
+  };
 }
 
 async function aiGenerateNetworkTopology(

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { localModelChat, cleanJson } from '@/lib/ai';
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GENERATIVE_AI_API_KEY || '');
 
@@ -16,7 +17,7 @@ async function generateWithRetry(
   config: Record<string, unknown>,
   maxRetries = 3
 ) {
-  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
     try {
       const result = await model.generateContent({
         contents,
@@ -50,40 +51,49 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: '질문 내용이 필요합니다.' }, { status: 400 });
   }
 
-  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    return NextResponse.json({
-      text: generateFallbackGuide(userQuery),
-      source: 'fallback',
-    });
+  // 1) Try Gemini AI first
+  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    try {
+      const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+
+      const result = await generateWithRetry(
+        model,
+        [{ role: 'user', parts: [{ text: userQuery }] }],
+        systemPrompt
+          ? { role: 'system', parts: [{ text: systemPrompt }] }
+          : undefined,
+        {
+          temperature: 0.7,
+          maxOutputTokens: 4096,
+          topP: 0.95,
+        },
+        3
+      );
+
+      const text = result.response.text();
+
+      return NextResponse.json({ text, source: 'ai' });
+    } catch (error) {
+      console.error('Gemini AI gap-guide error after retries:', error);
+    }
   }
 
-  try {
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
-
-    const result = await generateWithRetry(
-      model,
-      [{ role: 'user', parts: [{ text: userQuery }] }],
-      systemPrompt
-        ? { role: 'system', parts: [{ text: systemPrompt }] }
-        : undefined,
-      {
-        temperature: 0.7,
-        maxOutputTokens: 4096,
-        topP: 0.95,
-      },
-      3
-    );
-
-    const text = result.response.text();
-
-    return NextResponse.json({ text, source: 'ai' });
-  } catch (error) {
-    console.error('Gemini AI gap-guide error after retries:', error);
-    return NextResponse.json({
-      text: generateFallbackGuide(userQuery),
-      source: 'fallback',
-    });
+  // 2) Fallback: local model (bionic/OMODEPS)
+  if (process.env.OMODEPS_URL) {
+    try {
+      const system = systemPrompt || 'You are a helpful security compliance consultant. Answer in Korean.';
+      const text = await localModelChat({ system, user: userQuery, temperature: 0.7 });
+      return NextResponse.json({ text, source: 'local-model' });
+    } catch (error) {
+      console.error('Local model gap-guide error:', error);
+    }
   }
+
+  // 3) Fallback: static guide
+  return NextResponse.json({
+    text: generateFallbackGuide(userQuery),
+    source: 'fallback',
+  });
 }
 
 function generateFallbackGuide(userQuery: string): string {
@@ -107,5 +117,5 @@ function generateFallbackGuide(userQuery: string): string {
     + '2. `[증적]_' + code.replace(/\./g, '_') + '_운영현황_작성자료.pdf`\n'
     + '3. `[증적]_' + code.replace(/\./g, '_') + '_업무인수인계_자산이관_기안문서.pdf`\n\n'
     + '---\n'
-    + '*참고: Gemini AI 서버에 연결할 수 없어 기본 가이드가 제공되었습니다. API 키가 설정되면 더 정밀한 컨설팅을 받으실 수 있습니다.*';
+    + '*참고: AI 서버에 연결할 수 없어 기본 가이드가 제공되었습니다. API 키 또는 로컬 모델 엔드포인트가 설정되면 더 정밀한 컨설팅을 받으실 수 있습니다.*';
 }
