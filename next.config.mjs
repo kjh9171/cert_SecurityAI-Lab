@@ -29,6 +29,22 @@ const nextConfig = {
       },
     ];
   },
+  webpack: (config, { nextRuntime }) => {
+    // Edge runtime 번들에서는 Node 전용 모듈(ioredis/diagnostics_channel)을 제외한다.
+    // (레이트리밋은 Edge에서 in-memory fallback 사용)
+    if (nextRuntime === 'edge') {
+      config.resolve = config.resolve || {};
+      config.resolve.alias = {
+        ...(config.resolve.alias || {}),
+        ioredis: false,
+      };
+      config.resolve.fallback = {
+        ...(config.resolve.fallback || {}),
+        'diagnostics_channel': false,
+      };
+    }
+    return config;
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },

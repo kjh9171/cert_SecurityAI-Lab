@@ -1,6 +1,4 @@
-import { getServerSession } from 'next-auth';
 import { NextResponse } from 'next/server';
-import { authOptions } from '@/lib/auth';
 import { Role, Permission, RoleLevel, ROLE_PERMISSIONS, RBACUser } from '@/types/rbac';
 
 export function hasPermission(user: RBACUser | null, permission: Permission): boolean {
@@ -27,6 +25,8 @@ export async function adminRouteGuard(method: string): Promise<{
   user: RBACUser | null;
 }> {
   try {
+    const { getServerSession } = await import('next-auth');
+    const { authOptions } = await import('@/lib/auth');
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
       return { allowed: false, response: NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 }), user: null };
@@ -86,12 +86,12 @@ function checkGapManualAccess(user: RBACUser, pathname: string): boolean {
 
   const isIsmsManuals = pathname.startsWith('/gap/isms-manuals');
   const isManualReview = pathname.startsWith('/manual/review');
-  
-  if ((isIsmsManuals || isManualReview) && 
+
+  if ((isIsmsManuals || isManualReview) &&
       (user.role === 'ADMIN' || user.role === 'MANAGER' || user.canInitiateIsmsReview === true)) {
     return true;
   }
-  
+
   return false;
 }
 
