@@ -6,13 +6,18 @@ import { useState, useEffect } from 'react';
  * Renders immediately (SSR-safe) then sanitizes client-side via dynamic import.
  */
 export function NoticeHtmlContent({ html }: { html: string }) {
-  const [safeHtml, setSafeHtml] = useState(html);
+  const [safeHtml, setSafeHtml] = useState('');
 
   useEffect(() => {
     let cancelled = false;
     import('dompurify').then((m) => {
       if (!cancelled) {
         setSafeHtml(m.default.sanitize(html));
+      }
+    }).catch(() => {
+      // DOMPurify 로드 실패 시 태그를 제거한 텍스트만 노출한다 (fail-safe)
+      if (!cancelled) {
+        setSafeHtml(html.replace(/<[^>]*>/g, ''));
       }
     });
     return () => {

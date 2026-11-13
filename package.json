@@ -1,7 +1,11 @@
 {
-  "name": "temp-app",
-  "version": "0.1.0",
+  "name": "cert-securityai-lab",
+  "description": "KISA ISMS-P 기반 AI 보안 자동 진단 플랫폼 — CERT SecurityAI Lab",
+  "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=18.17.0"
+  },
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "prisma generate && next build",

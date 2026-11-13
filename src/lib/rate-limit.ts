@@ -20,14 +20,34 @@ const DEFAULT_OPTIONS: RateLimitOptions = {
   statusCode: 429,
 };
 
+/**
+ * 미들웨어에서 req.ip 는 플랫폼에 따라 undefined 일 수 있다.
+ * 프록시(Vercel/Docker reverse proxy)가 설정한 x-forwarded-for 의 첫 번째 값을 사용한다.
+ * (직접 노출 환경에서는 신뢰할 수 없는 헤더이지만, 레이트리밋은 best-effort 방어선이다.)
+ */
+export function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get('x-forwarded-for');
+  if (forwarded) {
+    const first = forwarded.split(',')[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = req.headers.get('x-real-ip');
+  if (realIp) return realIp.trim();
+  return req.ip || 'unknown';
+}
+
+function defaultKey(req: NextRequest): string {
+  return `${getClientIp(req)}:${req.nextUrl.pathname}`;
+}
+
 export function createRateLimiter(options: Partial<RateLimitOptions> = {}) {
   const config = { ...DEFAULT_OPTIONS, ...options };
-  
+
   return async function rateLimiter(req: NextRequest): Promise<NextResponse | null> {
     // Generate key based on IP + path (or custom generator)
-    const key = config.keyGenerator 
+    const key = config.keyGenerator
       ? config.keyGenerator(req)
-      : `${req.ip || 'unknown'}:${req.nextUrl.pathname}`;
+      : defaultKey(req);
     
     const now = Date.now();
     const record = rateLimitStore.get(key);
@@ -109,11 +129,3 @@ if (typeof setInterval !== 'undefined') {
   }, 5 * 60 * 1000);
 }
 
-// Helper to get client IP
-export function getClientIp(req: NextRequest): string {
-  const forwarded = req.headers.get('x-forwarded-for');
-  if (forwarded) {
-    return forwarded.split(',')[0].trim();
-  }
-  return req.ip || 'unknown';
-}

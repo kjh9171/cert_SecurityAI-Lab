@@ -49,18 +49,19 @@ export async function POST(req: Request) {
         const customId = resource.custom_id || '';
         const parts = customId.split(':');
         const userId = parts[0];
-        const plan = parts[1] || 'pro';
+        const planRaw = (parts[1] || 'pro').toLowerCase();
         const paymentId = resource.id ?? '';
         const amount = parseFloat(resource.amount?.total || '0');
+        const newPlan = planRaw === 'enterprise' ? 'ENTERPRISE' : 'PRO';
 
         if (!userId) {
           console.warn('[PayPal] No userId in custom_id');
           return NextResponse.json({ received: true });
         }
 
-        const existingSub = await prisma.subscription.findFirst({
-          where: { paymentId },
-        });
+        const existingSub = paymentId
+          ? await prisma.subscription.findFirst({ where: { paymentId } })
+          : null;
         if (existingSub) {
           console.log('[PayPal] Duplicate payment event ignored:', paymentId);
           return NextResponse.json({ received: true });
@@ -68,23 +69,35 @@ export async function POST(req: Request) {
 
         const exchangeRate = 1380;
         const exchangeRateDate = new Date();
+        const subData = {
+          paymentId,
+          paymentStatus: 'completed' as const,
+          amount,
+          currency: resource.amount?.currency || 'USD',
+          exchangeRate,
+          exchangeRateDate,
+          startedAt: new Date(),
+          expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        };
 
-        await prisma.subscription.create({
-          data: {
-            userId,
-            plan: plan === 'enterprise' ? 'ENTERPRISE' : 'PRO',
-            paymentId,
-            paymentStatus: 'active',
-            amount,
-            currency: resource.amount?.currency || 'USD',
-            exchangeRate,
-            exchangeRateDate,
-            startedAt: new Date(),
-            expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-          },
+        // 1) custom_id 와 일치하는 대기 중(pending) 신청이 있으면 그 건을 완료 처리한다.
+        // 2) 없으면(레거시 정적 결제 링크 등) 새 구독 레코드를 만들어 완료 처리한다.
+        const pending = await prisma.subscription.findFirst({
+          where: { userId, plan: newPlan, paymentStatus: 'pending' },
+          orderBy: { createdAt: 'asc' },
         });
 
-        const newPlan = plan === 'enterprise' ? 'ENTERPRISE' : 'PRO';
+        if (pending) {
+          await prisma.subscription.update({
+            where: { id: pending.id },
+            data: subData,
+          });
+        } else {
+          await prisma.subscription.create({
+            data: { userId, plan: newPlan, ...subData },
+          });
+        }
+
         await prisma.user.update({
           where: { id: userId },
           data: { plan: newPlan },
@@ -94,7 +107,7 @@ export async function POST(req: Request) {
           userId,
           type: 'payment_success',
           title: '🎉 결제 완료',
-          message: `${plan === 'enterprise' ? 'Enterprise' : 'Pro'} 플랜 결제가 완료되었습니다. 모든 프리미엄 기능을 이용하세요.`,
+          message: `${newPlan === 'ENTERPRISE' ? 'Enterprise' : 'Pro'} 플랜 결제가 완료되었습니다. 모든 프리미엄 기능을 이용하세요.`,
           link: '/dashboard',
         });
 
@@ -121,7 +134,7 @@ export async function POST(req: Request) {
             type: 'system',
             title: '구독이 취소되었습니다',
             message: '구독이 취소되었습니다. 다음 결제일부터 무료 플랜으로 전환됩니다.',
-            link: '/dashboard/billing',
+            link: '/pricing',
           });
         }
         break;

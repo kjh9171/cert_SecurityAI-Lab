@@ -145,3 +145,58 @@ export async function verifyWebhookSignature(
     return { verified: false, reason: 'VERIFY_API_ERROR' };
   }
 }
+
+export type CaptureVerificationResult =
+  | { verified: true; amount: number; currency: string; status: string }
+  | { verified: false; reason: 'NO_ACCESS_TOKEN' | 'NOT_FOUND' | 'NOT_COMPLETED' | 'API_ERROR' };
+
+interface PayPalCaptureParts {
+  baseUrl: string;
+  path: string;
+}
+
+/**
+ * 사용자가 제출한 PayPal 거래 ID(캡처/세일 ID)를 서버에서 직접 조회해 검증한다.
+ * 결제 무결성을 위해 관리자 승인 전에 이 검증을 통과해야 한다.
+ * - v2 captures API 를 우선 시도하고, 실패 시 v1 sale API 로 폴백한다.
+ */
+export async function verifyCapture(paymentId: string): Promise<CaptureVerificationResult> {
+  const accessToken = await getPayPalAccessToken();
+  if (!accessToken) return { verified: false, reason: 'NO_ACCESS_TOKEN' };
+
+  const baseUrl = getPayPalBaseUrl();
+  const candidates: PayPalCaptureParts[] = [
+    { baseUrl, path: `/v2/payments/captures/${encodeURIComponent(paymentId)}` },
+    { baseUrl, path: `/v1/payments/sale/${encodeURIComponent(paymentId)}` },
+  ];
+
+  for (const { baseUrl: base, path } of candidates) {
+    try {
+      const res = await fetch(`${base}${path}`, {
+        headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      });
+      if (res.status === 404) continue;
+      if (!res.ok) continue;
+
+      const data = (await res.json()) as {
+        state?: string;
+        status?: string;
+        amount?: { total?: string; value?: string; currency?: string; currency_code?: string };
+      };
+
+      const rawState = (data.state ?? data.status ?? '').toUpperCase();
+      const amount = parseFloat(data.amount?.total ?? data.amount?.value ?? '0');
+      const currency = data.amount?.currency ?? data.amount?.currency_code ?? 'USD';
+
+      if (rawState !== 'COMPLETED') {
+        return { verified: false, reason: 'NOT_COMPLETED' };
+      }
+      return { verified: true, amount, currency, status: rawState };
+    } catch (err) {
+      console.error('[PayPal] verifyCapture 예외:', err);
+      // try next candidate
+    }
+  }
+
+  return { verified: false, reason: 'NOT_FOUND' };
+}

@@ -35,6 +35,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: 'JSON 또는 TXT 파일만 업로드 가능합니다.' }, { status: 400 });
   }
 
+  const MAX_SCAN_FILE_SIZE = 20 * 1024 * 1024; // 20MB
+  if (file.size > MAX_SCAN_FILE_SIZE) {
+    return NextResponse.json({ message: '파일 크기는 20MB를 초과할 수 없습니다.' }, { status: 413 });
+  }
+
   const fileBuffer = Buffer.from(await file.arrayBuffer());
   const fileContent = fileBuffer.toString('utf-8');
   

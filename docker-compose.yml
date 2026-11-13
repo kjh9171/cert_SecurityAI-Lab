@@ -63,9 +63,9 @@ services:
       OMODEPS_URL: ${OMODEPS_URL:-}
       CLIENT_URL: ${CLIENT_URL:-http://localhost:3011}
     volumes:
-      - uploads_data:/app/public/uploads
+      - uploads_data:/app/uploads
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:3001/api/auth/session >/dev/null 2>&1 || exit 1"]
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3001/api/health >/dev/null 2>&1 || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 20

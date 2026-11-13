@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
@@ -14,6 +15,8 @@ interface ExchangeRateInfo {
 
 export default function PricingComparison() {
   const { data: session } = useSession();
+  const pathname = usePathname();
+  const showNavbar = pathname !== '/pricing';
   const [userPlan, setUserPlan] = useState<PlanType>('FREE');
   const [exchangeRate, setExchangeRate] = useState<ExchangeRateInfo | null>(null);
   const [rateLoading, setRateLoading] = useState(true);
@@ -77,7 +80,7 @@ export default function PricingComparison() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#0A0E1A] via-[#0D1321] to-[#080B11]">
-      <Navbar />
+      {showNavbar && <Navbar />}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
         <div className="text-center space-y-3">
           <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight bg-gradient-to-b from-white via-cyan-100 to-slate-300 bg-clip-text text-transparent">요금제</h1>

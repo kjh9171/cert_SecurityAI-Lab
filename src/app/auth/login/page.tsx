@@ -12,6 +12,7 @@ function LoginFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const registered = searchParams?.get('registered');
+  const verified = searchParams?.get('verified');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -121,10 +122,15 @@ function LoginFormInner() {
           <h2 className="text-white text-2xl font-bold">로그인</h2>
           <p className="text-slate-400 text-sm mt-1 mb-6">계정에 로그인하여 보안 진단을 시작하세요.</p>
 
-          {/* Registered success message */}
-          {registered && (
+          {/* Registered / Verified success message */}
+          {verified && (
             <div className="w-full mb-4 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-center">
-              <p className="text-emerald-400 text-sm font-medium">✅ 회원가입 완료! 로그인해주세요.</p>
+              <p className="text-emerald-400 text-sm font-medium">✅ 이메일 인증이 완료되었습니다. 로그인해주세요.</p>
+            </div>
+          )}
+          {registered && !verified && (
+            <div className="w-full mb-4 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-center">
+              <p className="text-emerald-400 text-sm font-medium">✅ 회원가입이 완료되었습니다. 안내에 따라 로그인해주세요.</p>
             </div>
           )}
 

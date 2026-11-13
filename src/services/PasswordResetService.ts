@@ -1,6 +1,6 @@
 // src/services/PasswordResetService.ts
 import { PrismaClient } from '@prisma/client';
-import { v4 as uuidv4 } from 'uuid';
+import crypto from 'crypto';
 import { sendMail } from '@/lib/mailer';
 
 /**
@@ -20,6 +20,11 @@ export class TokenException extends Error {
 export class PasswordResetService {
     private prisma: PrismaClient;
     private readonly TOKEN_EXPIRY_MINUTES = 15;
+
+    /** DB 에는 토큰의 SHA-256 해시만 저장한다 (유출 시에도 재사용 불가). */
+    private hashToken(token: string): string {
+        return crypto.createHash('sha256').update(token).digest('hex');
+    }
 
     constructor(prismaClient: PrismaClient) {
         this.prisma = prismaClient;
@@ -43,15 +48,15 @@ export class PasswordResetService {
             throw new TokenException(`User with ID ${userId} not found or lacks an email address.`);
         }
 
-        // 2. Generate token
-        const resetToken = uuidv4();
+        // 2. Generate token (48 bytes of entropy, hex-encoded)
+        const resetToken = crypto.randomBytes(48).toString('hex');
         const expiresAt = new Date(Date.now() + this.TOKEN_EXPIRY_MINUTES * 60 * 1000);
 
         // 3. Store in database (VerificationToken table)
         await this.prisma.verificationToken.create({
             data: {
                 identifier: `reset:${user.email}`,
-                token: resetToken,
+                token: this.hashToken(resetToken),
                 expires: expiresAt,
             },
         });
@@ -85,8 +90,9 @@ export class PasswordResetService {
      * @returns Promise<{ valid: boolean; email?: string }> Validation result with email if valid.
      */
     public async validateToken(token: string): Promise<{ valid: boolean; email?: string }> {
+        const hashed = this.hashToken(token);
         const verificationToken = await this.prisma.verificationToken.findUnique({
-            where: { token },
+            where: { token: hashed },
         });
 
         if (!verificationToken) {
@@ -95,7 +101,7 @@ export class PasswordResetService {
 
         if (verificationToken.expires < new Date()) {
             // Clean up expired token
-            await this.prisma.verificationToken.delete({ where: { token } }).catch(() => {});
+            await this.prisma.verificationToken.delete({ where: { token: hashed } }).catch(() => {});
             return { valid: false };
         }
 
@@ -112,6 +118,6 @@ export class PasswordResetService {
      * Marks token as used (deletes it).
      */
     public async consumeToken(token: string): Promise<void> {
-        await this.prisma.verificationToken.delete({ where: { token } }).catch(() => {});
+        await this.prisma.verificationToken.delete({ where: { token: this.hashToken(token) } }).catch(() => {});
     }
 }

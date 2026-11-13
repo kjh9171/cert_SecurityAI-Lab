@@ -40,64 +40,18 @@ export default function NoticesSection() { // 공지사항 컴포넌트
     setOpenIndex(openIndex === index ? null : index); // 열고 닫기
   }; // 함수 끝
 
-  // 기존 HTML에 있던 신규 하드코딩 공지 (데이터 없을때 또는 뒤에 붙이기 위해)
-  const defaultNotices = [ // 기본 공지 배열
-    { // 아이템 1
-      id: 'default-1',
-      title: 'OpenSSL 원격 코드 실행 취약점(CVE-2026-XXXX) 분석 엔진 배포 공지',
-      badge: '긴급보안',
-      badgeColor: 'bg-red-500/10 text-red-400 border-red-500/20',
-      date: '2026.06.12',
-      author: 'CERT 보안기술연구소',
-      content: `안녕하십니까, CERT SecurityAI Lab팀입니다.<br/><br/>
-      최근 OpenSSL 라이브러리에서 발견된 심각도 'High' 등급의 원격 코드 실행 및 버퍼 오버플로우 취약점(CVE-2026-XXXX)에 대한 정밀 점검 스크립트 업데이트가 완료되었습니다.<br/><br/>
-      <strong>[업데이트 대상 엔진]</strong><br/>
-      - Linux OS 패키지 분석 엔진 v2.5.4 이상<br/>
-      - Kubernetes 컨테이너 점검 룰셋 호환 규격 v1.9<br/><br/>
-      현재 CERT SecurityAI의 원클릭 쉘 스크립트를 통해 스캔을 실행하시면, 대상 서버 및 Docker 파일 내 해당 고위험 OpenSSL 라이브러리 탑재 여부를 즉시 검출하고 알림을 드립니다. 위협 분석이 끝나는 즉시 관리자 대시보드 내에서 자동 하드닝 솔루션 및 보안 가이드라인 패치 방법을 제공하오니 즉각적인 진단 점검을 권고해 드립니다.`,
-    }, // 아이템 끝
-    { // 아이템 2
-      id: 'default-2',
-      title: '2026년도 최신 KISA ISMS-P 기술적 보호대책 개정 심사 규격 반영',
-      badge: '공지사항',
-      badgeColor: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-      date: '2026.05.28',
-      author: '가이드라인 컴플라이언스 파트',
-      content: `안녕하세요. 컴플라이언스 파트 총괄 수석 컨설턴트입니다.<br/><br/>
-      한국인터넷진흥원(KISA)의 2026년도 개정판 정보보호 및 개인정보보호 관리체계(ISMS-P) '보호대책 요구사항' 심사 가이드 중, <strong>2.5. 서비스 플랫폼 접근 통제 및 계정관리 권고 조항</strong>이 보다 정밀하고 높은 암호 해시 알고리즘 수준을 적용하도록 변경되었습니다.<br/><br/>
-      이에 발맞춰 저희 CERT SecurityAI Lab의 분석 알고리즘을 100% 최신화 완료하였습니다.<br/>
-      주요 핵심 개정사항은 다음과 같습니다:<br/>
-      1. 암호 알고리즘 최소 권장 강도 검증 고도화 (PBKDF2 이상, SHA-256 이상 상향 권고)<br/>
-      2. 원격 접근 통제 감사 로깅 필수 유지 규칙 자동 정합성 체크 구현<br/><br/>
-      Standard 플랜 이용 고객사들께서는 다운로드받으시는 <strong>종합 보안 진단서 PDF</strong>에 상기 최신 세부 통제 매핑표가 즉각 반영되오니, 심사 제출용 서류 구비 시 참조해 주시기 바랍니다.`,
-    }, // 아이템 끝
-    { // 아이템 3
-      id: 'default-3',
-      title: '서버 인프라 다중 자산 동시 스캔 모듈 릴리즈 안내',
-      badge: '기능패치',
-      badgeColor: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-      date: '2026.05.15',
-      author: '플랫폼 개발 본부',
-      content: `플랫폼 개발본부에서 다중 자산 모니터링 편의성 증대를 위한 패치를 보고드립니다.<br/><br/>
-      기존 자산 등록 시 개별 인프라 자산을 일일이 단일 쉘로만 분석하던 구조에서, 다중 클러스터(VPC 내 서브넷 전체 자산 분산)를 동시에 수집하여 <strong>하나의 타임라인 대시보드</strong>로 한눈에 정렬 및 분석할 수 있는 병렬 수집 백엔드 모듈이 릴리즈되었습니다.<br/><br/>
-      대시보드 페이지 내 "새로운 진단 스캔 실행" 버튼을 조작하여 인프라 전체 자산의 조치 상황을 일괄 병렬 업데이트해보시기 바랍니다. 더욱 정교하고 안정적인 보안 경험을 드리기 위해 노력하겠습니다. 감사합니다.`,
-    } // 아이템 끝
-  ]; // 배열 끝
-
-  // API에서 불러온 공지가 있으면 DB 공지 사용, API 실패 시 하드코딩된 공지 fallback, DB에 없으면 빈 상태 표시
-  const displayNotices = notices.length > 0 
-    ? notices.map(n => ({
+  // DB 공지만 표시한다. (하드코딩/가짜 보안 공지는 표시하지 않음)
+  const displayNotices = notices.length > 0
+    ? notices.map((n) => ({
         id: n.id,
         title: n.title,
-        badge: '공지사항', // 기본 뱃지
-        badgeColor: 'bg-blue-500/10 text-blue-400 border-blue-500/20', // 기본 색상
-        date: new Date(n.createdAt).toLocaleDateString('ko-KR'), // 날짜 포맷
-        author: '운영자', // 기본 작성자
-        content: n.content, // 본문
+        badge: '공지사항',
+        badgeColor: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+        date: new Date(n.createdAt).toLocaleDateString('ko-KR'),
+        author: '운영자',
+        content: n.content,
       }))
-    : error
-      ? defaultNotices // API 실패 시에만 하드코딩된 공지 표시
-      : []; // DB에 공지가 없으면 빈 배열
+    : [];
 
   return ( // JSX 반환
     <section id="notices" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-slate-900"> {/* 섹션 래퍼 */}

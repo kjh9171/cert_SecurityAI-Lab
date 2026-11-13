@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { meetsPlan } from '@/lib/plan-guard';
 import prisma from '@/lib/prisma';
 
 export async function GET(
@@ -10,6 +11,10 @@ export async function GET(
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
+  }
+
+  if (!meetsPlan(session.user.plan, 'PRO')) {
+    return NextResponse.json({ message: '이 기능은 Pro 이상 플랜에서 이용 가능합니다.', upgrade: true }, { status: 403 });
   }
 
   const { id } = params;
@@ -22,6 +27,9 @@ export async function GET(
 
     if (!spec) {
       return NextResponse.json({ message: 'ISMS Spec을 찾을 수 없습니다.' }, { status: 404 });
+    }
+    if (spec.userId !== session.user.id && session.user.role !== 'ADMIN') {
+      return NextResponse.json({ message: '접근 권한이 없습니다.' }, { status: 403 });
     }
 
     // Fetch latest gap analysis results for this user for context
@@ -74,6 +82,9 @@ export async function PATCH(
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
+  if (!meetsPlan(session.user.plan, 'PRO')) {
+    return NextResponse.json({ message: '이 기능은 Pro 이상 플랜에서 이용 가능합니다.', upgrade: true }, { status: 403 });
+  }
 
   const { id } = params;
   const body = await req.json();
@@ -82,6 +93,9 @@ export async function PATCH(
     const spec = await prisma.iSMSSpec.findUnique({ where: { id } });
     if (!spec) {
       return NextResponse.json({ message: 'ISMS Spec을 찾을 수 없습니다.' }, { status: 404 });
+    }
+    if (spec.userId !== session.user.id && session.user.role !== 'ADMIN') {
+      return NextResponse.json({ message: '접근 권한이 없습니다.' }, { status: 403 });
     }
 
     const allowedFields = ['gapStatus', 'gapScore', 'status', 'improvementPlan', 'adminComment'];

@@ -36,8 +36,8 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# Ensure runtime-writable upload path exists (can be volume-mounted)
-RUN mkdir -p /app/public/uploads/evidence && chown -R nextjs:nodejs /app/public/uploads
+# Private upload storage (evidence files) — volume-mountable, not web-served
+RUN mkdir -p /app/uploads/evidence && chown -R nextjs:nodejs /app/uploads
 
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
