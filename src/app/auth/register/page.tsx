@@ -89,10 +89,14 @@ export default function Register() {
         body: JSON.stringify({ name, companyName, email, password }),
       });
 
+      const data = await res.json().catch(() => ({} as any));
       if (res.ok) {
-        router.push('/auth/login?registered=true');
+        if (data.requiresEmailVerification) {
+          router.push(`/auth/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`);
+        } else {
+          router.push('/auth/login?registered=true');
+        }
       } else {
-        const data = await res.json();
         setError(data.message || '회원가입에 실패했습니다.');
       }
     } catch {
@@ -225,7 +229,7 @@ export default function Register() {
 
               <div className="bg-amber-500/5 border border-amber-500/15 rounded-lg p-3">
                 <p className="text-[11px] text-amber-400/80 leading-relaxed">
-                  가입 후 이메일 인증을 통해 계정을 활성화할 수 있습니다.
+                  가입 후 이메일 인증이 필요한 경우, 인증 메일의 링크를 클릭해 계정을 활성화하세요.
                 </p>
               </div>
             </FormSection>
@@ -372,7 +376,7 @@ export default function Register() {
 
                 <div className="bg-amber-500/5 border border-amber-500/15 rounded-lg p-3">
                   <p className="text-[11px] text-amber-400/80 leading-relaxed">
-                    가입 후 이메일 인증을 통해 계정을 활성화할 수 있습니다.
+                    가입 후 이메일 인증이 필요한 경우, 인증 메일의 링크를 클릭해 계정을 활성화하세요.
                   </p>
                 </div>
               </FormSection>

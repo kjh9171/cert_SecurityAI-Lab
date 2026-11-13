@@ -832,29 +832,36 @@ export async function PATCH(req: Request) {
     const { subscriptionId } = body;
     if (!subscriptionId) return NextResponse.json({ message: '구독 ID 필요' }, { status: 400 });
 
+    const existingSubscription = await prisma.subscription.findUnique({
+      where: { id: subscriptionId },
+      select: { id: true, paymentId: true, plan: true, amount: true, currency: true, paymentStatus: true, userId: true },
+    });
+    if (!existingSubscription) {
+      return NextResponse.json({ message: '구독 요청을 찾을 수 없습니다.' }, { status: 404 });
+    }
+    if (existingSubscription.paymentStatus !== 'pending') {
+      return NextResponse.json({ message: '대기 중(pending) 상태의 구독만 승인할 수 있습니다.' }, { status: 409 });
+    }
+
     // PayPal 자격증명이 설정된 경우, 사용자가 제출한 거래ID를 서버에서 직접 검증한다.
     // (정적 결제 링크 + 수동 승인 방식에서 결제 위조를 막는 유일한 방어선)
     const paypalConfigured = Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET);
     if (paypalConfigured) {
-      const pending = await prisma.subscription.findUnique({
-        where: { id: subscriptionId },
-        select: { paymentId: true, plan: true, amount: true, currency: true },
-      });
-      if (!pending?.paymentId) {
+      if (!existingSubscription.paymentId) {
         return NextResponse.json({
           message: '사용자가 결제 거래ID를 제출하지 않아 자동 검증이 불가능합니다. 사용자에게 거래ID 제출을 요청한 후 승인하세요.',
         }, { status: 422 });
       }
       const { verifyCapture } = await import('@/lib/paypal');
-      const result = await verifyCapture(pending.paymentId);
+      const result = await verifyCapture(existingSubscription.paymentId);
       if (!result.verified) {
-        console.warn(`[Admin approvePayment] PayPal 검증 실패 (subscriptionId=${subscriptionId}, paymentId=${pending.paymentId}):`, result.reason);
+        console.warn(`[Admin approvePayment] PayPal 검증 실패 (subscriptionId=${subscriptionId}, paymentId=${existingSubscription.paymentId}):`, result.reason);
         return NextResponse.json({
           message: 'PayPal에서 해당 거래를 확인/완료 처리할 수 없습니다. 거래ID와 결제 상태를 확인해주세요.',
           reason: result.reason,
         }, { status: 422 });
       }
-      const expectedUsd = PLAN_PRICES_USD[(pending.plan as 'PRO' | 'ENTERPRISE')] ?? 0;
+      const expectedUsd = PLAN_PRICES_USD[(existingSubscription.plan as 'PRO' | 'ENTERPRISE')] ?? 0;
       if (result.currency === 'USD' && expectedUsd > 0 && result.amount + 0.01 < expectedUsd) {
         return NextResponse.json({
           message: `결제 금액이 요금제 가격($${expectedUsd})보다 적습니다. 부분 결제는 승인할 수 없습니다.`,
