@@ -45,17 +45,30 @@ export async function POST(req: Request) {
 
   try {
     switch (eventType) {
-      case 'PAYMENT.SALE.COMPLETED': {
-        const customId = resource.custom_id || '';
+      case 'PAYMENT.SALE.COMPLETED':
+      case 'PAYMENT.CAPTURE.COMPLETED': {
+        const customId = String(
+          resource.custom_id
+          || (resource as any)?.supplementary_data?.related_ids?.custom_id
+          || ''
+        );
         const parts = customId.split(':');
-        const userId = parts[0];
+        const userId = parts[0] || '';
         const planRaw = (parts[1] || 'pro').toLowerCase();
-        const paymentId = resource.id ?? '';
-        const amount = parseFloat(resource.amount?.total || '0');
+        const hintedSubId = parts[2] || '';
         const newPlan = planRaw === 'enterprise' ? 'ENTERPRISE' : 'PRO';
 
+        // v1 sale: resource.id/amount.total/currency, v2 capture: resource.id/amount.value/currency_code
+        const paymentId = String(resource.id || (resource as any)?.id || '');
+        const amount = parseFloat(
+          (resource as any)?.amount?.total
+          ?? (resource as any)?.amount?.value
+          ?? '0'
+        );
+        const currency = String((resource as any)?.amount?.currency ?? (resource as any)?.amount?.currency_code ?? 'USD');
+
         if (!userId) {
-          console.warn('[PayPal] No userId in custom_id');
+          console.warn('[PayPal] No userId in custom_id', { eventType, customId });
           return NextResponse.json({ received: true });
         }
 
@@ -70,22 +83,33 @@ export async function POST(req: Request) {
         const exchangeRate = 1380;
         const exchangeRateDate = new Date();
         const subData = {
-          paymentId,
+          paymentId: paymentId || undefined,
           paymentStatus: 'completed' as const,
           amount,
-          currency: resource.amount?.currency || 'USD',
+          currency,
           exchangeRate,
           exchangeRateDate,
           startedAt: new Date(),
           expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
         };
 
-        // 1) custom_id 와 일치하는 대기 중(pending) 신청이 있으면 그 건을 완료 처리한다.
-        // 2) 없으면(레거시 정적 결제 링크 등) 새 구독 레코드를 만들어 완료 처리한다.
-        const pending = await prisma.subscription.findFirst({
-          where: { userId, plan: newPlan, paymentStatus: 'pending' },
-          orderBy: { createdAt: 'asc' },
-        });
+        // 1) custom_id의 subscriptionId가 있으면 해당 pending 구독을 우선 완료 처리
+        // 2) 없으면 userId+plan 기준 가장 오래된 pending 구독 완료
+        // 3) 그래도 없으면 새 구독 레코드 생성(레거시/외부 결제)
+        let pending = null as null | { id: string };
+        if (hintedSubId) {
+          pending = await prisma.subscription.findFirst({
+            where: { id: hintedSubId, userId, plan: newPlan, paymentStatus: 'pending' },
+            select: { id: true },
+          });
+        }
+        if (!pending) {
+          pending = await prisma.subscription.findFirst({
+            where: { userId, plan: newPlan, paymentStatus: 'pending' },
+            orderBy: { createdAt: 'asc' },
+            select: { id: true },
+          });
+        }
 
         if (pending) {
           await prisma.subscription.update({

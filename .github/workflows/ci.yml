@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main, launch/**]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      # Safe defaults for CI build/test (no real secrets)
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/certlab?schema=public
+      NEXTAUTH_URL: http://localhost:3001
+      NEXTAUTH_SECRET: ci-test-secret-not-for-production
+      NEXT_PUBLIC_SITE_URL: http://localhost:3001
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Type check
+        run: npx tsc --noEmit --pretty false
+
+      - name: Tests
+        run: npm test -- --runInBand
+
+      - name: Build
+        run: npm run build

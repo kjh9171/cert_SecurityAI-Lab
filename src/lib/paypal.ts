@@ -200,3 +200,139 @@ export async function verifyCapture(paymentId: string): Promise<CaptureVerificat
 
   return { verified: false, reason: 'NOT_FOUND' };
 }
+
+
+export type CreateOrderResult =
+  | { ok: true; orderId: string; approveUrl: string }
+  | { ok: false; reason: 'NO_ACCESS_TOKEN' | 'NO_AMOUNT' | 'API_ERROR' };
+
+export interface CreateOrderInput {
+  userId: string;
+  plan: 'PRO' | 'ENTERPRISE';
+  amountUsd: number;
+  /** 구독 레코드 ID — custom_id에 포함하여 웹훅/캡처 시 정확히 매칭 */
+  subscriptionId?: string;
+  returnUrl: string;
+  cancelUrl: string;
+}
+
+/**
+ * PayPal Orders v2 주문 생성 (intent: CAPTURE).
+ * - custom_id = "userId:plan[:subscriptionId]" 로 설정하여 웹훅/캡처 결과를 내부 구독과 연결한다.
+ * - 성공 시 승인(approve/payer-action) URL을 반환한다.
+ */
+export async function createPayPalOrder(input: CreateOrderInput): Promise<CreateOrderResult> {
+  if (!Number.isFinite(input.amountUsd) || input.amountUsd <= 0) {
+    return { ok: false, reason: 'NO_AMOUNT' };
+  }
+
+  const accessToken = await getPayPalAccessToken();
+  if (!accessToken) return { ok: false, reason: 'NO_ACCESS_TOKEN' };
+
+  const customId = input.subscriptionId
+    ? `${input.userId}:${input.plan}:${input.subscriptionId}`
+    : `${input.userId}:${input.plan}`;
+
+  try {
+    const res = await fetch(`${getPayPalBaseUrl()}/v2/checkout/orders`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({
+        intent: 'CAPTURE',
+        purchase_units: [
+          {
+            reference_id: input.subscriptionId || input.userId,
+            custom_id: customId,
+            description: `CERT SecurityAI Lab ${input.plan} Plan`,
+            amount: {
+              currency_code: 'USD',
+              value: input.amountUsd.toFixed(2),
+            },
+          },
+        ],
+        application_context: {
+          brand_name: 'CERT SecurityAI Lab',
+          landing_page: 'LOGIN',
+          user_action: 'PAY_NOW',
+          return_url: input.returnUrl,
+          cancel_url: input.cancelUrl,
+          shipping_preference: 'NO_SHIPPING',
+        },
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      console.error('[PayPal] create order 실패:', res.status, errText);
+      return { ok: false, reason: 'API_ERROR' };
+    }
+
+    const data = (await res.json()) as {
+      id?: string;
+      links?: Array<{ href: string; rel: string }>;
+    };
+    const orderId = data.id || '';
+    const approveUrl =
+      data.links?.find((l) => l.rel === 'approve' || l.rel === 'payer-action')?.href || '';
+
+    if (!orderId || !approveUrl) {
+      console.error('[PayPal] create order 응답에 id/approve 링크 없음:', data);
+      return { ok: false, reason: 'API_ERROR' };
+    }
+
+    return { ok: true, orderId, approveUrl };
+  } catch (err) {
+    console.error('[PayPal] create order 예외:', err);
+    return { ok: false, reason: 'API_ERROR' };
+  }
+}
+
+export type CaptureOrderResult =
+  | { ok: true; captureId: string; status: string; amount: number; currency: string; customId: string }
+  | { ok: false; reason: 'NO_ACCESS_TOKEN' | 'NOT_COMPLETED' | 'API_ERROR' };
+
+/**
+ * 승인된 PayPal Order 캡처. (intent: CAPTURE 주문은 사용자 승인 후 캡처 필요)
+ * 성공 시 캡처(거래) ID와 custom_id를 반환한다.
+ */
+export async function capturePayPalOrder(orderId: string): Promise<CaptureOrderResult> {
+  const accessToken = await getPayPalAccessToken();
+  if (!accessToken) return { ok: false, reason: 'NO_ACCESS_TOKEN' };
+
+  try {
+    const res = await fetch(`${getPayPalBaseUrl()}/v2/checkout/orders/${encodeURIComponent(orderId)}/capture`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+
+    const data = (await res.json().catch(() => ({}))) as any;
+    if (!res.ok) {
+      console.error('[PayPal] capture order 실패:', res.status, JSON.stringify(data));
+      return { ok: false, reason: 'API_ERROR' };
+    }
+
+    const status = String(data.status || '').toUpperCase();
+    const pu = data.purchase_units?.[0];
+    const capture = pu?.payments?.captures?.[0];
+    const captureId = capture?.id || '';
+    const captureStatus = String(capture?.status || status || '').toUpperCase();
+    const amount = parseFloat(capture?.amount?.value || pu?.amount?.value || '0');
+    const currency = capture?.amount?.currency_code || pu?.amount?.currency_code || 'USD';
+    const customId = pu?.payments?.captures?.[0]?.custom_id || pu?.custom_id || data.purchase_units?.[0]?.custom_id || '';
+
+    if (captureStatus !== 'COMPLETED') {
+      return { ok: false, reason: 'NOT_COMPLETED' };
+    }
+
+    return { ok: true, captureId: captureId || orderId, status: captureStatus, amount, currency, customId: String(customId || '') };
+  } catch (err) {
+    console.error('[PayPal] capture order 예외:', err);
+    return { ok: false, reason: 'API_ERROR' };
+  }
+}

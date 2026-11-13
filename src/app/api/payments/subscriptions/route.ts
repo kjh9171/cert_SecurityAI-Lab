@@ -10,6 +10,7 @@ import prisma from '@/lib/prisma';
 import { sendPaymentAlert } from '@/lib/telegram';
 import { createNotification, notifyAdminUpgradeRequest } from '@/lib/notifications';
 import { PLAN_PRICES_USD, PAYPAL_LINKS } from '@/lib/pricing';
+import { createPayPalOrder } from '@/lib/paypal';
 
 /**
  * POST /api/payments/subscriptions
@@ -110,13 +111,47 @@ export async function POST(req: Request) {
       console.error('[Subscription Notifications Error]', err);
     });
 
-    const paypalUrl = plan === 'PRO' ? (PAYPAL_LINKS.PRO || '') : (PAYPAL_LINKS.ENTERPRISE || '/contact');
+    // PayPal API 자격증명이 있으면 Orders v2로 주문을 생성해 custom_id(userId:plan:subscriptionId)를 귀속시킨다.
+    // → 웹훅/캡처 결과를 정확히 매칭할 수 있어 자동 승인 흐름에 유리하다. 실패 시 정적 결제 링크로 폴백.
+    let paypalUrl = plan === 'PRO' ? (PAYPAL_LINKS.PRO || '') : (PAYPAL_LINKS.ENTERPRISE || '/contact');
+    let paymentMode: 'order' | 'link' | 'manual' = paypalUrl ? 'link' : 'manual';
+
+    const paypalApiConfigured = Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET);
+    if (paypalApiConfigured && amount > 0) {
+      try {
+        const baseUrl = process.env.CLIENT_URL || process.env.NEXTAUTH_URL || new URL(req.url).origin;
+        const order = await createPayPalOrder({
+          userId,
+          plan: plan as 'PRO' | 'ENTERPRISE',
+          amountUsd: amount,
+          subscriptionId: subscription.id,
+          returnUrl: `${baseUrl}/pricing?payment=success&subscriptionId=${subscription.id}`,
+          cancelUrl: `${baseUrl}/pricing?payment=cancelled`,
+        });
+        if (order.ok) {
+          paypalUrl = order.approveUrl;
+          paymentMode = 'order';
+          // 주문 ID를 임시 기록 (캡처/웹훅 완료 시 실제 거래ID로 갱신될 수 있음)
+          await prisma.subscription.update({
+            where: { id: subscription.id },
+            data: { paymentId: order.orderId },
+          });
+        } else {
+          console.warn('[Subscriptions] PayPal order 생성 실패, 정적 링크로 폴백:', order.reason);
+        }
+      } catch (err) {
+        console.warn('[Subscriptions] PayPal order 생성 예외, 정적 링크로 폴백:', err);
+      }
+    }
 
     return NextResponse.json({
       subscription,
       paypalUrl,
+      paymentMode,
       message: paypalUrl
-        ? '플랜 업그레이드가 신청되었습니다. 결제 후 관리자 승인이 필요합니다.'
+        ? paymentMode === 'order'
+          ? '플랜 업그레이드가 신청되었습니다. PayPal 결제 완료 후 자동/관리자 승인 처리됩니다.'
+          : '플랜 업그레이드가 신청되었습니다. 결제 후 관리자 승인을 기다려주세요. (결제 거래ID 제출 시 승인 처리에 도움이 됩니다)'
         : '플랜 업그레이드가 신청되었습니다. 결제 링크가 아직 설정되지 않아 관리자/영업팀 안내 후 진행됩니다.',
     });
   } catch (error) {

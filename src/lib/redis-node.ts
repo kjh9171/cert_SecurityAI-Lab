@@ -1,6 +1,15 @@
-import Redis from 'ioredis';
+type Hit = { count: number; resetTime: number };
 
-let client: Redis | null = null;
+type RedisLike = {
+  incr: (key: string) => Promise<number>;
+  pttl: (key: string) => Promise<number>;
+  pexpire: (key: string, ms: number) => Promise<unknown>;
+  on: (event: string, cb: (...args: any[]) => void) => void;
+  connect: () => Promise<void>;
+  disconnect: () => void;
+};
+
+let client: RedisLike | null = null;
 let initAttempted = false;
 let disabled = false;
 
@@ -8,20 +17,35 @@ function redisConfigured(): boolean {
   return Boolean(process.env.REDIS_URL);
 }
 
-function getRedisClient(): Redis | null {
+function loadRedisCtor(): any | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const mod = require('ioredis');
+    return mod?.default ?? mod ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function getRedisClient(): RedisLike | null {
   if (disabled || !redisConfigured()) return null;
   if (client) return client;
   if (initAttempted) return client;
 
   initAttempted = true;
   try {
-    client = new Redis(process.env.REDIS_URL as string, {
+    const RedisCtor = loadRedisCtor();
+    if (!RedisCtor) {
+      disabled = true;
+      return null;
+    }
+    client = new RedisCtor(process.env.REDIS_URL as string, {
       lazyConnect: true,
       maxRetriesPerRequest: 1,
       enableOfflineQueue: false,
       connectTimeout: 800,
     });
-    client.on('error', (err) => {
+    client!.on('error', (err: any) => {
       console.warn('[Redis] error, falling back to in-memory rate limit:', err?.message || err);
       try {
         client?.disconnect();
@@ -29,7 +53,7 @@ function getRedisClient(): Redis | null {
       client = null;
       disabled = true;
     });
-    void client.connect().catch((err) => {
+    void client!.connect().catch((err: any) => {
       console.warn('[Redis] connect failed, falling back to in-memory rate limit:', err?.message || err);
       try {
         client?.disconnect();
@@ -48,7 +72,7 @@ function getRedisClient(): Redis | null {
 export async function redisFixedWindowHitNode(
   key: string,
   windowMs: number
-): Promise<{ count: number; resetTime: number } | null> {
+): Promise<Hit | null> {
   const redis = getRedisClient();
   if (!redis) return null;
   try {
