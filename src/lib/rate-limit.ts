@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { redisFixedWindowHit } from '@/lib/redis';
 
-// In-memory store for rate limiting (use Redis in production)
+// In-memory store for rate limiting fallback (REDIS_URL 설정 시 Node runtime에서 Redis 분산 카운터 사용)
 const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
 
 interface RateLimitOptions {
@@ -21,7 +22,7 @@ const DEFAULT_OPTIONS: RateLimitOptions = {
 };
 
 /**
- * 미들웨어에서 req.ip 는 플랫폼에 따라 undefined 일 수 있다.
+ * 미들웨어/핸들러에서 req.ip 는 플랫폼에 따라 undefined 일 수 있다.
  * 프록시(Vercel/Docker reverse proxy)가 설정한 x-forwarded-for 의 첫 번째 값을 사용한다.
  * (직접 노출 환경에서는 신뢰할 수 없는 헤더이지만, 레이트리밋은 best-effort 방어선이다.)
  */
@@ -40,6 +41,19 @@ function defaultKey(req: NextRequest): string {
   return `${getClientIp(req)}:${req.nextUrl.pathname}`;
 }
 
+function memoryHit(key: string, windowMs: number): { count: number; resetTime: number } {
+  const now = Date.now();
+  const record = rateLimitStore.get(key);
+  if (!record || now > record.resetTime) {
+    const fresh = { count: 1, resetTime: now + windowMs };
+    rateLimitStore.set(key, fresh);
+    return fresh;
+  }
+  record.count++;
+  rateLimitStore.set(key, record);
+  return record;
+}
+
 export function createRateLimiter(options: Partial<RateLimitOptions> = {}) {
   const config = { ...DEFAULT_OPTIONS, ...options };
 
@@ -48,45 +62,31 @@ export function createRateLimiter(options: Partial<RateLimitOptions> = {}) {
     const key = config.keyGenerator
       ? config.keyGenerator(req)
       : defaultKey(req);
-    
-    const now = Date.now();
-    const record = rateLimitStore.get(key);
-    
-    if (!record || now > record.resetTime) {
-      // First request or window expired
-      rateLimitStore.set(key, {
-        count: 1,
-        resetTime: now + config.windowMs,
-      });
-      return null; // Allow request
-    }
-    
-    if (record.count >= config.maxRequests) {
+
+    // Node runtime + REDIS_URL 설정 시 분산 카운터 사용, 그 외(Edge/미설정/실패)는 in-memory
+    const hit = (await redisFixedWindowHit(key, config.windowMs)) ?? memoryHit(key, config.windowMs);
+
+    if (hit.count > config.maxRequests) {
       // Rate limit exceeded
-      const retryAfter = Math.ceil((record.resetTime - now) / 1000);
-      
+      const retryAfter = Math.max(1, Math.ceil((hit.resetTime - Date.now()) / 1000));
+
       return NextResponse.json(
-        { 
+        {
           message: config.message,
           retryAfter,
         },
-        { 
+        {
           status: config.statusCode,
           headers: {
             'Retry-After': String(retryAfter),
             'X-RateLimit-Limit': String(config.maxRequests),
             'X-RateLimit-Remaining': '0',
-            'X-RateLimit-Reset': String(Math.ceil(record.resetTime / 1000)),
+            'X-RateLimit-Reset': String(Math.ceil(hit.resetTime / 1000)),
           },
         }
       );
     }
-    
-    // Increment count
-    record.count++;
-    rateLimitStore.set(key, record);
-    
-    // Add rate limit headers to response (will be added by middleware)
+
     return null;
   };
 }
@@ -115,7 +115,7 @@ export const scanRateLimiter = createRateLimiter({
   message: '진단 요청이 너무 많습니다. 잠시 후 다시 시도해주세요.',
 });
 
-// Cleanup old entries periodically (run every 5 minutes)
+// Cleanup old entries periodically (run every 5 minutes) — in-memory fallback only
 if (typeof setInterval !== 'undefined') {
   setInterval(() => {
     const now = Date.now();
@@ -125,7 +125,6 @@ if (typeof setInterval !== 'undefined') {
         keysToDelete.push(key);
       }
     });
-    keysToDelete.forEach(key => rateLimitStore.delete(key));
+    keysToDelete.forEach((key) => rateLimitStore.delete(key));
   }, 5 * 60 * 1000);
 }
-

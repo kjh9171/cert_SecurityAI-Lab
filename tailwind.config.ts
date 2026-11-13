@@ -62,10 +62,10 @@ const config: Config = {
         },
       },
       fontFamily: {
-        display: ['Rajdhani', 'system-ui', '-apple-system', 'sans-serif'],
-        body: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
-        /* Pretendard 제거 및 새로운 폰트 패밀리 적용 */
+        sans: ['var(--font-inter)', 'var(--font-noto-sans-kr)', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['var(--font-inter)', 'system-ui', '-apple-system', 'sans-serif'],
+        body: ['var(--font-inter)', 'var(--font-noto-sans-kr)', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['var(--font-jetbrains-mono)', 'JetBrains Mono', 'ui-monospace', 'monospace'],
       },
       boxShadow: {
         /* 새 디자인 시스템 그림자 추가 */
