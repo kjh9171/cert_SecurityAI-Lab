@@ -1,6 +1,6 @@
 import { withAuth } from "next-auth/middleware";
 import { NextRequest, NextResponse } from "next/server";
-import { canAccessRoute } from "@/lib/permissions";
+import { canAccessRoute } from "@/lib/permissions-core";
 import { apiRateLimiter, authRateLimiter, uploadRateLimiter, scanRateLimiter } from "@/lib/rate-limit";
 
 // 플랜별 라우트 가드 (v2.x — plan matrix 리팩토링)
