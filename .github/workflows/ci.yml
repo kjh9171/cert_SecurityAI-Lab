@@ -38,6 +38,10 @@ jobs:
       - name: Generate Prisma Client
         run: npx prisma generate
 
+      - name: Lint (non-blocking)
+        run: npm run lint
+        continue-on-error: true
+
       - name: Type check
         run: npx tsc --noEmit --pretty false
 

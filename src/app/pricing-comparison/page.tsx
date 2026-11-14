@@ -54,6 +54,29 @@ function PricingComparisonInner() {
         setPaymentState('capturing');
         setPaymentMessage('결제 확인 중입니다. 잠시만 기다려주세요...');
         try {
+          // 1) Orders v2 흐름: 서버 캡처 시도 (orderId는 subscription.paymentId에 저장됨)
+          const subRes = await fetch('/api/payments/subscriptions');
+          const subData = subRes.ok ? await subRes.json().catch(() => ({})) : {};
+          const sub = (subData.subscriptions || []).find((s: any) => s.id === subscriptionId);
+          const orderId = sub?.paymentId;
+          if (orderId && typeof orderId === 'string' && !orderId.startsWith('CAPTURE-')) {
+            const capRes = await fetch('/api/payments/paypal/capture', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ orderId }),
+            });
+            const capData = await capRes.json().catch(() => ({}));
+            if (capRes.ok) {
+              setPaymentState('success');
+              setPaymentMessage(capData.message || '결제가 완료되어 플랜이 활성화되었습니다.');
+              toast.success(capData.message || '결제 완료!');
+              try { (window as any).__nextauth_update?.(); } catch {}
+              return;
+            }
+            // capture 실패 (이미 웹훅이 처리했거나 미완료) → confirm으로 폴백
+          }
+
+          // 2) Fallback: confirm endpoint (verifyCapture + activate)
           const res = await fetch('/api/payments/subscriptions/confirm', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -64,7 +87,6 @@ function PricingComparisonInner() {
             setPaymentState('success');
             setPaymentMessage(data.message || '결제가 확인되어 플랜이 활성화되었습니다.');
             toast.success(data.message || '결제 완료!');
-            // 세션 쿠키 재발급 (클레임 갱신) — AppLayout의 SessionRefresher가 자동 처리하지만 명시적으로도 호출
             try { (window as any).__nextauth_update?.(); } catch {}
           } else {
             setPaymentState('awaiting');
