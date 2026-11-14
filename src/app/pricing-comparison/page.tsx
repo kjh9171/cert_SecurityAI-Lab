@@ -1,26 +1,30 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { usePathname } from 'next/navigation';
+import { useState, useEffect, useCallback, Suspense } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { Button } from '@/components/ui/Button';
 import Link from 'next/link';
 import { Navbar } from '@/components/layout/Navbar';
 import { PRICING, formatPlanPrice, type PlanType } from '@/lib/pricing';
+import toast from 'react-hot-toast';
 
-interface ExchangeRateInfo {
-  rate: number;
-  date: string;
-  source: string;
-}
+interface ExchangeRateInfo { rate: number; date: string; source: string; }
 
-export default function PricingComparison() {
+type PaymentState = 'idle' | 'creating' | 'awaiting' | 'capturing' | 'success' | 'cancelled' | 'error';
+
+function PricingComparisonInner() {
   const { data: session } = useSession();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const showNavbar = pathname !== '/pricing';
   const [userPlan, setUserPlan] = useState<PlanType>('FREE');
   const [exchangeRate, setExchangeRate] = useState<ExchangeRateInfo | null>(null);
   const [rateLoading, setRateLoading] = useState(true);
   const isAuthenticated = !!session?.user;
+  const [paymentState, setPaymentState] = useState<PaymentState>('idle');
+  const [paymentMessage, setPaymentMessage] = useState('');
+  const [receiptId, setReceiptId] = useState('');
+  const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
     const p = (session?.user?.plan || 'FREE').toUpperCase();
@@ -31,15 +35,49 @@ export default function PricingComparison() {
   useEffect(() => {
     fetch('/api/exchange-rate')
       .then((r) => r.json())
-      .then((data: ExchangeRateInfo) => {
-        setExchangeRate(data);
-        setRateLoading(false);
-      })
-      .catch(() => {
-        setExchangeRate({ rate: 1380, date: new Date().toISOString().slice(0, 10), source: '기준 환율 (API 조회 실패)' });
-        setRateLoading(false);
-      });
+      .then((data: ExchangeRateInfo) => { setExchangeRate(data); setRateLoading(false); })
+      .catch(() => { setExchangeRate({ rate: 1380, date: new Date().toISOString().slice(0, 10), source: '기준 환율 (API 조회 실패)' }); setRateLoading(false); });
   }, []);
+
+  // PayPal 결제 후 리턴 처리
+  useEffect(() => {
+    const payment = searchParams?.get('payment');
+    const subscriptionId = searchParams?.get('subscriptionId');
+    if (!payment) return;
+    if (payment === 'cancelled') {
+      setPaymentState('cancelled');
+      setPaymentMessage('결제가 취소되었습니다. 언제든지 다시 시도할 수 있습니다.');
+      return;
+    }
+    if (payment === 'success' && subscriptionId) {
+      (async () => {
+        setPaymentState('capturing');
+        setPaymentMessage('결제 확인 중입니다. 잠시만 기다려주세요...');
+        try {
+          const res = await fetch('/api/payments/subscriptions/confirm', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ subscriptionId }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) {
+            setPaymentState('success');
+            setPaymentMessage(data.message || '결제가 확인되어 플랜이 활성화되었습니다.');
+            toast.success(data.message || '결제 완료!');
+            // 세션 쿠키 재발급 (클레임 갱신) — AppLayout의 SessionRefresher가 자동 처리하지만 명시적으로도 호출
+            try { (window as any).__nextauth_update?.(); } catch {}
+          } else {
+            setPaymentState('awaiting');
+            setPaymentMessage(data.message || '결제가 아직 확인되지 않았습니다. 잠시 후 다시 시도하거나 결제 거래ID를 직접 입력해주세요.');
+            if (data.reason === 'AMOUNT_MISMATCH') toast.error('결제 금액이 요금제 가격과 일치하지 않습니다.');
+          }
+        } catch {
+          setPaymentState('error');
+          setPaymentMessage('결제 확인 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+        }
+      })();
+    }
+  }, [searchParams]);
 
   const rate = exchangeRate?.rate ?? 1380;
   const rateDate = exchangeRate?.date ?? '';
@@ -48,7 +86,6 @@ export default function PricingComparison() {
   const formatLimit = (n: number, unit: string) => (Number.isFinite(n) ? `${n}${unit}` : '무제한');
 
   const tiers = [PRICING.FREE, PRICING.PRO, PRICING.ENTERPRISE];
-
   const comparisonRows = [
     { feature: '자산 등록', free: formatLimit(PRICING.FREE.limits.maxAssets, '개'), pro: formatLimit(PRICING.PRO.limits.maxAssets, '개'), ent: formatLimit(PRICING.ENTERPRISE.limits.maxAssets, '개'), plan: 'FREE' as PlanType },
     { feature: '월 진단 업로드/AI 분석', free: formatLimit(PRICING.FREE.limits.monthlyScans, '회'), pro: formatLimit(PRICING.PRO.limits.monthlyScans, '회'), ent: formatLimit(PRICING.ENTERPRISE.limits.monthlyScans, '회'), plan: 'FREE' as PlanType },
@@ -62,21 +99,111 @@ export default function PricingComparison() {
     { feature: '팀 협업', free: '✗', pro: `최대 ${PRICING.PRO.limits.maxTeamMembers}인`, ent: '맞춤/확장', plan: 'PRO' as PlanType },
     { feature: '전담 지원/맞춤 컨설팅', free: '✗', pro: '✗', ent: '✓', plan: 'ENTERPRISE' as PlanType },
   ];
-
   const isFeatureAvailable = (requiredPlan: PlanType) => {
     if (!isAuthenticated) return false;
     const planOrder: PlanType[] = ['FREE', 'PRO', 'ENTERPRISE'];
     return planOrder.indexOf(userPlan) >= planOrder.indexOf(requiredPlan);
   };
 
-  const getCta = (key: PlanType) => {
-    if (key === 'FREE') return { label: '무료로 시작하기', href: '/auth/register', variant: 'outline' as const, external: false };
-    if (key === 'PRO') {
-      if (PRICING.PRO.paymentUrl) return { label: 'Pro 업그레이드', href: PRICING.PRO.paymentUrl, variant: 'primary' as const, external: PRICING.PRO.paymentUrl.startsWith('http') };
-      return { label: 'Pro 문의/신청', href: '/contact?plan=PRO', variant: 'primary' as const, external: false };
+  const handleUpgrade = async (plan: PlanType) => {
+    if (!isAuthenticated) {
+      window.location.href = `/auth/login?callbackUrl=${encodeURIComponent('/pricing')}`;
+      return;
     }
-    return { label: '영업팀 문의', href: PRICING.ENTERPRISE.paymentUrl || '/contact?plan=ENTERPRISE', variant: 'outline' as const, external: !!PRICING.ENTERPRISE.paymentUrl?.startsWith('http') };
+    setPaymentState('creating');
+    setPaymentMessage('');
+    try {
+      const res = await fetch('/api/payments/subscriptions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPaymentState('error');
+        setPaymentMessage(data.message || '업그레이드 신청에 실패했습니다.');
+        toast.error(data.message || '업그레이드 신청에 실패했습니다.');
+        return;
+      }
+      if (data.paypalUrl && typeof data.paypalUrl === 'string') {
+        setPaymentState('awaiting');
+        setPaymentMessage(
+          data.paymentMode === 'order'
+            ? 'PayPal 결제를 완료해주세요. 결제 완료 후 자동으로 플랜이 활성화됩니다.'
+            : 'PayPal 결제를 완료한 뒤 아래에 거래ID를 입력해주세요.',
+        );
+        window.open(data.paypalUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        setPaymentState('awaiting');
+        setPaymentMessage(data.message || '업그레이드 요청이 접수되었습니다. 관리자 안내를 따라 진행해주세요.');
+        toast.success(data.message || '업그레이드 요청이 접수되었습니다.');
+      }
+    } catch {
+      setPaymentState('error');
+      setPaymentMessage('업그레이드 처리 중 오류가 발생했습니다.');
+      toast.error('업그레이드 처리 중 오류가 발생했습니다.');
+    }
   };
+
+  const handleConfirmReceipt = async () => {
+    setConfirming(true);
+    try {
+      const res = await fetch('/api/payments/subscriptions/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paymentId: receiptId.trim() || undefined }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setPaymentState('success');
+        setPaymentMessage(data.message || '결제가 확인되어 플랜이 활성화되었습니다.');
+        toast.success(data.message || '결제 확인 완료!');
+        setReceiptId('');
+      } else {
+        setPaymentState('awaiting');
+        setPaymentMessage(data.message || '결제 확인에 실패했습니다.');
+        toast.error(data.message || '결제 확인에 실패했습니다.');
+      }
+    } catch {
+      setPaymentState('error');
+      setPaymentMessage('서버 오류가 발생했습니다.');
+    } finally {
+      setConfirming(false);
+    }
+  };
+
+  const getCta = (key: PlanType) => {
+    if (key === 'FREE') return { label: '무료로 시작하기', href: '/auth/register', variant: 'outline' as const, external: false, upgrade: false };
+    if (key === 'PRO') {
+      if (PRICING.PRO.paymentUrl) return { label: 'Pro 업그레이드', href: PRICING.PRO.paymentUrl, variant: 'primary' as const, external: PRICING.PRO.paymentUrl.startsWith('http'), upgrade: false };
+      return { label: 'Pro 문의/신청', href: '/contact?plan=PRO', variant: 'primary' as const, external: false, upgrade: false };
+    }
+    return { label: '영업팀에 문의하기', href: PRICING.ENTERPRISE.paymentUrl || '/contact?plan=ENTERPRISE', variant: 'outline' as const, external: !!PRICING.ENTERPRISE.paymentUrl?.startsWith('http'), upgrade: false };
+  };
+
+  const statusBanner = (() => {
+    if (paymentState === 'idle') return null;
+    const tone =
+      paymentState === 'success' ? 'emerald'
+        : paymentState === 'cancelled' ? 'amber'
+        : paymentState === 'error' ? 'red'
+        : 'cyan';
+    const toneClasses: Record<string, string> = {
+      emerald: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300',
+      amber: 'bg-amber-500/10 border-amber-500/20 text-amber-300',
+      red: 'bg-red-500/10 border-red-500/20 text-red-300',
+      cyan: 'bg-cyan-500/10 border-cyan-500/20 text-cyan-300',
+    };
+    const spinner = paymentState === 'creating' || paymentState === 'capturing';
+    return (
+      <div className={`rounded-xl border p-4 text-sm ${toneClasses[tone]}`}>
+        <div className="flex items-center gap-2">
+          {spinner && <span className="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />}
+          <span className="font-semibold">{paymentMessage}</span>
+        </div>
+      </div>
+    );
+  })();
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#0A0E1A] via-[#0D1321] to-[#080B11]">
@@ -95,12 +222,15 @@ export default function PricingComparison() {
           )}
         </div>
 
+        {statusBanner}
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
           {tiers.map((plan) => {
             const isCurrentPlan = isAuthenticated && userPlan === plan.key;
             const highlight = plan.key === 'PRO';
             const cta = getCta(plan.key);
             const showRate = plan.period === 'month';
+            const isUpgradeTarget = isAuthenticated && plan.key !== 'FREE' && plan.key !== userPlan;
             const combinedFeatures = [
               ...plan.features.map((text) => ({ ok: true, text })),
               ...plan.limitations.map((text) => ({ ok: false, text })),
@@ -109,9 +239,7 @@ export default function PricingComparison() {
               <div
                 key={plan.key}
                 className={`relative flex flex-col bg-gradient-to-b from-[#111827] to-[#0D1321] rounded-2xl border-2 p-8 transition-transform duration-300 hover:-translate-y-1 hover:shadow-2xl ${
-                  highlight
-                    ? 'border-cyan-400/60 shadow-xl shadow-cyan-500/10 scale-[1.03] z-10'
-                    : 'border-[rgba(255,255,255,0.08)] hover:border-cyan-500/30'
+                  highlight ? 'border-cyan-400/60 shadow-xl shadow-cyan-500/10 scale-[1.03] z-10' : 'border-[rgba(255,255,255,0.08)] hover:border-cyan-500/30'
                 } ${isCurrentPlan ? 'ring-2 ring-cyan-400/40 shadow-lg shadow-cyan-500/10' : ''}`}
               >
                 {highlight && (
@@ -154,6 +282,15 @@ export default function PricingComparison() {
                 </ul>
                 {isCurrentPlan ? (
                   <Button variant="outline" className="w-full" disabled>현재 사용 중</Button>
+                ) : isUpgradeTarget ? (
+                  <Button
+                    variant={cta.variant}
+                    className="w-full"
+                    onClick={() => handleUpgrade(plan.key)}
+                    disabled={paymentState === 'creating' || paymentState === 'capturing'}
+                  >
+                    {paymentState === 'creating' ? '처리 중...' : cta.label}
+                  </Button>
                 ) : cta.external ? (
                   <a href={cta.href} target="_blank" rel="noopener noreferrer">
                     <Button variant={cta.variant} className="w-full">{cta.label}</Button>
@@ -167,6 +304,34 @@ export default function PricingComparison() {
             );
           })}
         </div>
+
+        {/* Receipt submission for pending payments */}
+        {isAuthenticated && (
+          <div className="bg-[#0F1629] border border-[rgba(0,212,255,0.12)] rounded-xl p-6 space-y-3">
+            <h3 className="text-base font-bold text-white">결제 완료 후 활성화</h3>
+            <p className="text-xs text-slate-400">
+              PayPal 결제를 완료했다면, 결제 후 자동으로 활성화됩니다 (보통 1분 이내).
+              자동 활성화가 안 되면 PayPal 거래ID를 입력해 즉시 검증·활성화할 수 있습니다.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={receiptId}
+                onChange={(e) => setReceiptId(e.target.value)}
+                placeholder="PayPal 거래ID (Transaction ID)"
+                className="flex-1 h-10 px-3 rounded-lg bg-[#0A0E1A] border border-[rgba(0,212,255,0.12)] text-sm text-white placeholder:text-slate-600 focus:border-cyan-500/50 focus:outline-none"
+              />
+              <Button
+                variant="primary"
+                onClick={handleConfirmReceipt}
+                isLoading={confirming}
+                disabled={!receiptId.trim()}
+              >
+                거래ID로 활성화
+              </Button>
+            </div>
+          </div>
+        )}
 
         <div className="bg-amber-500/5 border border-amber-500/15 rounded-xl p-4 text-center">
           <p className="text-xs text-amber-400/80">
@@ -234,5 +399,14 @@ export default function PricingComparison() {
         </div>
       </main>
     </div>
+  );
+}
+
+
+export default function PricingComparison() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gradient-to-b from-[#0A0E1A] via-[#0D1321] to-[#080B11] flex items-center justify-center"><div className="w-8 h-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" /></div>}>
+      <PricingComparisonInner />
+    </Suspense>
   );
 }

@@ -5,6 +5,7 @@ import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
 import { PRICING, formatPlanPrice, type PlanType } from '@/lib/pricing';
+import toast from 'react-hot-toast';
 
 interface UserData {
   id: string;
@@ -59,6 +60,11 @@ export default function SettingsPage() {
   const [deleting, setDeleting] = useState(false);
 
   const [upgradeLoading, setUpgradeLoading] = useState<PlanType | null>(null);
+  const [receiptId, setReceiptId] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  const [confirmMessage, setConfirmMessage] = useState('');
+  const [confirmError, setConfirmError] = useState('');
+  const [pollingAfterUpgrade, setPollingAfterUpgrade] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -178,15 +184,17 @@ export default function SettingsPage() {
 
   const handleUpgrade = async (plan: PlanType) => {
     setUpgradeLoading(plan);
+    setConfirmMessage('');
+    setConfirmError('');
     try {
       const res = await fetch('/api/payments/subscriptions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ plan }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({} as any));
       if (!res.ok) {
-        alert(data.message || '업그레이드 신청에 실패했습니다.');
+        toast.error(data.message || '업그레이드 신청에 실패했습니다.');
         return;
       }
       if (data.paypalUrl && typeof data.paypalUrl === 'string') {
@@ -195,16 +203,76 @@ export default function SettingsPage() {
         } else {
           window.location.href = data.paypalUrl;
         }
+        // 결제 완료 후 자동 활성화를 기다리며 폴링
+        setPollingAfterUpgrade(true);
+        setConfirmMessage(
+          data.paymentMode === 'order'
+            ? 'PayPal 결제를 완료해주세요. 결제 완료 후 자동으로 플랜이 활성화됩니다 (보통 1분 이내).'
+            : '결제를 완료한 뒤 아래에 거래ID를 입력해 즉시 활성화할 수 있습니다.',
+        );
       } else {
-        alert(data.message || '업그레이드 요청이 접수되었습니다.');
+        toast.success(data.message || '업그레이드 요청이 접수되었습니다.');
       }
       await loadData();
     } catch {
-      alert('업그레이드 처리 중 오류가 발생했습니다.');
+      toast.error('업그레이드 처리 중 오류가 발생했습니다.');
     } finally {
       setUpgradeLoading(null);
     }
   };
+
+  const handleConfirmPayment = async () => {
+    if (!latestSub) return;
+    setConfirming(true);
+    setConfirmError('');
+    setConfirmMessage('');
+    try {
+      const res = await fetch('/api/payments/subscriptions/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subscriptionId: latestSub.id, paymentId: receiptId.trim() || undefined }),
+      });
+      const data = await res.json().catch(() => ({} as any));
+      if (res.ok) {
+        setConfirmMessage(data.message || '결제가 확인되어 플랜이 활성화되었습니다.');
+        toast.success(data.message || '결제 확인 완료!');
+        setReceiptId('');
+        await update();
+        await loadData();
+      } else {
+        setConfirmError(data.message || '결제 확인에 실패했습니다.');
+        toast.error(data.message || '결제 확인에 실패했습니다.');
+      }
+    } catch {
+      setConfirmError('서버 오류가 발생했습니다.');
+    } finally {
+      setConfirming(false);
+    }
+  };
+
+  // 업그레이드 후 구독 상태 자동 폴링 (60초)
+  useEffect(() => {
+    if (!pollingAfterUpgrade) return;
+    let cancelled = false;
+    const interval = setInterval(async () => {
+      if (cancelled) return;
+      try {
+        const res = await fetch('/api/payments/subscriptions');
+        if (!res.ok) return;
+        const data = await res.json().catch(() => ({}));
+        const subs = (data.subscriptions || []) as SubscriptionData[];
+        const stillPending = subs.some((s) => s.paymentStatus === 'pending');
+        if (!stillPending) {
+          await update();
+          await loadData();
+          setPollingAfterUpgrade(false);
+          setConfirmMessage('결제가 확인되어 플랜이 활성화되었습니다.');
+        }
+      } catch { /* ignore */ }
+    }, 5000);
+    const timeout = setTimeout(() => setPollingAfterUpgrade(false), 60_000);
+    return () => { cancelled = true; clearInterval(interval); clearTimeout(timeout); };
+  }, [pollingAfterUpgrade, update]);
 
   if (loading) {
     return <div className="flex items-center justify-center h-64"><p className="text-slate-400">로딩 중...</p></div>;
@@ -374,6 +442,34 @@ export default function SettingsPage() {
                       </div>
                     );
                   })}
+                </div>
+              </div>
+            )}
+
+            {(confirmMessage || confirmError) && (
+              <div className={`rounded-lg px-4 py-2 text-sm border ${confirmError ? 'bg-red-500/10 border-red-500/20 text-red-400' : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'}`}>
+                {confirmError || confirmMessage}
+              </div>
+            )}
+
+            {latestSub && latestSub.paymentStatus === 'pending' && (
+              <div className="bg-slate-800/50 border border-cyan-500/20 rounded-lg p-4 space-y-3">
+                <h4 className="text-xs font-bold text-cyan-400">결제 완료 처리</h4>
+                <p className="text-xs text-slate-400">
+                  PayPal 결제를 완료했다면 자동으로 활성화됩니다 (보통 1분 이내).
+                  자동 활성화가 안 되면 PayPal 거래ID를 입력해 즉시 검증·활성화할 수 있습니다.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={receiptId}
+                    onChange={(e) => setReceiptId(e.target.value)}
+                    placeholder="PayPal 거래ID (Transaction ID)"
+                    className="flex-1 h-10 px-3 rounded-lg bg-slate-900 border border-slate-600 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 outline-none"
+                  />
+                  <Button variant="primary" onClick={handleConfirmPayment} isLoading={confirming} disabled={!receiptId.trim()}>
+                    거래ID로 활성화
+                  </Button>
                 </div>
               </div>
             )}

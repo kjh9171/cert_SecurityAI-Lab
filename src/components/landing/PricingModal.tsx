@@ -24,7 +24,7 @@ export default function PricingModal() {
   return (
     <Link 
       href="/pricing-comparison"
-      className="fixed bottom-4 right-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold px-5 py-3 rounded-2xl shadow-lg shadow-cyan-500/20 transition-all duration-300 z-50 flex items-center gap-2"
+      className="fixed bottom-24 right-4 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold px-5 py-3 rounded-2xl shadow-lg shadow-cyan-500/20 transition-all duration-300 z-50 flex items-center gap-2"
     >
       <span>요금제 보기</span>
       <span className="text-lg leading-none">🚀</span>
