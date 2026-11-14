@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { createNotification } from '@/lib/notifications';
 import { verifyWebhookSignature } from '@/lib/paypal';
+import { getKrwPerUsd } from '@/lib/exchange-rate';
+import { PLAN_PRICES_USD } from '@/lib/pricing';
 
 interface PayPalWebhookResource {
   id?: string;
@@ -72,6 +74,21 @@ export async function POST(req: Request) {
           return NextResponse.json({ received: true });
         }
 
+        // 금액·통화 sanity check (위조/오류 결제 무시)
+        if (amount <= 0 || amount > 100_000) {
+          console.warn('[PayPal] 웹훅 금액 sanity 실패, 무시:', { eventType, amount });
+          return NextResponse.json({ received: true });
+        }
+        if (currency.toUpperCase() !== 'USD') {
+          console.warn('[PayPal] 웹훅 통화 sanity 실패, 무시:', { eventType, currency });
+          return NextResponse.json({ received: true });
+        }
+        const expectedUsd = PLAN_PRICES_USD[newPlan];
+        if (expectedUsd > 0 && amount < expectedUsd * 0.99) {
+          console.warn('[PayPal] 웹훅 금액이 플랜 가격보다 적음, 무시:', { eventType, amount, expectedUsd });
+          return NextResponse.json({ received: true });
+        }
+
         const existingSub = paymentId
           ? await prisma.subscription.findFirst({ where: { paymentId } })
           : null;
@@ -80,7 +97,7 @@ export async function POST(req: Request) {
           return NextResponse.json({ received: true });
         }
 
-        const exchangeRate = 1380;
+        const exchangeRate = await getKrwPerUsd();
         const exchangeRateDate = new Date();
         const subData = {
           paymentId: paymentId || undefined,

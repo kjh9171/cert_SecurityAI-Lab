@@ -74,7 +74,10 @@ export const authOptions: NextAuthOptions = {
    ],
   session: {
     strategy: 'jwt',
-    maxAge: 60 * 60, // 1 hour
+    // 세션 쿠키 자체는 30일 유지되지만, 토큰 안의 클레임(플랜/역할/… )은 아래
+    // jwt 콜백이 1시간 주기로 DB에서 재조회하여 갱신한다.
+    // → 결제 승인·플랜 변경·관리자 제재 직후에도 재로그인 없이 반영된다.
+    maxAge: 60 * 60 * 24 * 30, // 30 days
   },
   callbacks: {
     async signIn({ user, account }) {
@@ -143,9 +146,14 @@ export const authOptions: NextAuthOptions = {
       }
       return true;
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
+      const now = Date.now();
+      const claimTtl = 60 * 60 * 1000; // 1h
+      const claimsStale = typeof token.exp !== 'number' || token.exp < now + 60 * 1000;
+
       if (user) {
-        const u = user as unknown as { id: string; name?: string | null; image?: string | null; role?: string; plan?: string; company?: string | null; canInitiateIsmsReview?: boolean; mustChangePassword?: boolean; isSecurityOfficer?: boolean; emailVerified?: Date | null };
+        // fresh sign-in
+        const u = user as unknown as { id: string; name?: string | null; image?: string | null; role?: string; plan?: string; company?: string | null; canInitiateIsmsReview?: boolean; mustChangePassword?: boolean; isSecurityOfficer?: boolean; emailVerified?: Date | null; status?: string };
         token.id = u.id;
         token.name = u.name ?? null;
         token.picture = u.image ?? null;
@@ -156,6 +164,38 @@ export const authOptions: NextAuthOptions = {
         token.mustChangePassword = u.mustChangePassword ?? false;
         token.isSecurityOfficer = u.isSecurityOfficer ?? false;
         token.emailVerified = u.emailVerified ?? null;
+        token.status = u.status ?? 'ACTIVE';
+        token.exp = now + claimTtl;
+        return token;
+      }
+
+      // 세션 갱신(클라이언트 update() → trigger:'update') 또는 클레임 만료 시
+      // DB에서 재조회 → 플랜/역할 변경이 재로그인 없이 반영된다.
+      if (trigger === 'update' || claimsStale) {
+        if (token.sub) {
+          const dbUser = await prisma.user.findUnique({ where: { id: token.sub } }).catch(() => null);
+          if (dbUser) {
+            token.name = dbUser.name ?? token.name ?? null;
+            token.picture = dbUser.image ?? token.picture ?? null;
+            token.role = dbUser.role ?? 'USER';
+            token.plan = dbUser.plan ?? 'FREE';
+            token.company = dbUser.company ?? null;
+            token.canInitiateIsmsReview = dbUser.can_initiate_isms_review ?? false;
+            token.mustChangePassword = dbUser.mustChangePassword ?? false;
+            token.isSecurityOfficer = dbUser.isSecurityOfficer ?? false;
+            token.emailVerified = dbUser.emailVerified ?? null;
+            token.status = dbUser.status ?? 'ACTIVE';
+          } else {
+            // 계정 삭제 → 권한 전부 해지 (API는 DB 조회로 401 처리)
+            token.role = 'USER';
+            token.plan = 'FREE';
+            token.canInitiateIsmsReview = false;
+            token.mustChangePassword = false;
+            token.emailVerified = null;
+            token.status = 'DELETED';
+          }
+        }
+        token.exp = now + claimTtl;
       }
       return token;
     },
@@ -171,6 +211,8 @@ export const authOptions: NextAuthOptions = {
         session.user.mustChangePassword = token.mustChangePassword as boolean;
         session.user.isSecurityOfficer = token.isSecurityOfficer as boolean;
         session.user.emailVerified = token.emailVerified as Date | null | undefined;
+        session.user.exp = typeof token.exp === 'number' ? token.exp : undefined;
+        session.user.status = (token.status as string | undefined) ?? 'ACTIVE';
       }
       return session;
     },

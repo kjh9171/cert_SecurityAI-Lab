@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { capturePayPalOrder } from '@/lib/paypal';
 import { createNotification } from '@/lib/notifications';
+import { getKrwPerUsd } from '@/lib/exchange-rate';
 
 /**
  * POST /api/payments/paypal/capture
@@ -56,6 +57,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: reasonMsg, reason: capture.reason }, { status: 422 });
     }
 
+    // 캡처 결과 금액·통화 sanity check
+    if (capture.amount <= 0 || capture.amount > 100_000 || capture.currency.toUpperCase() !== 'USD') {
+      console.warn('[PayPal Capture] 캡처 금액 sanity 실패, 무시:', { amount: capture.amount, currency: capture.currency });
+      return NextResponse.json({ message: '결제 금액/통화 정보가 올바르지 않습니다.', reason: 'AMOUNT_INVALID' }, { status: 422 });
+    }
+
     const parts = String(capture.customId || '').split(':');
     const customUserId = parts[0] || '';
     const planRaw = (parts[1] || '').toLowerCase();
@@ -77,7 +84,7 @@ export async function POST(req: Request) {
     }
 
     const plan = newPlan || ownedPending?.plan || 'PRO';
-    const exchangeRate = 1380;
+    const exchangeRate = await getKrwPerUsd();
     const exchangeRateDate = new Date();
     const subData = {
       paymentId: capture.captureId || orderId,

@@ -83,6 +83,16 @@ export default withAuth(
       return NextResponse.redirect(new URL('/auth/update-password', req.url));
     }
 
+    // 정지된 계정은 로그인 화면으로 강제 로그아웃 처리
+    if (token?.status === 'SUSPENDED' && !pathname.startsWith('/api/auth')) {
+      return NextResponse.redirect(new URL('/api/auth/signout?callbackUrl=/auth/login', req.url));
+    }
+
+    // 정지된 계정은 로그인 화면으로 강제 로그아웃 처리
+    if (token?.status === 'SUSPENDED' && !pathname.startsWith('/api/auth')) {
+      return NextResponse.redirect(new URL('/api/auth/signout?callbackUrl=/auth/login', req.url));
+    }
+
     const user = token ? {
       id: token.id as string,
       role: (token.role as 'USER' | 'MANAGER' | 'ADMIN') || 'USER',
