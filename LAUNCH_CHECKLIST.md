@@ -23,6 +23,8 @@
 ### 데이터/계정
 - [ ] 관리자 계정 생성 (`scripts/seed-admin.ts` 또는 `reset-login-admin-once.ts`)
 - [ ] 시드 데이터 적용 (compliance items, kisa controls, vuln mappings, scripts, feature flags)
+- [ ] pgvector 확장 + 통제항목 임베딩 테이블 (`psql < scripts/ensure-pgvector.sql` 후 `npx tsx scripts/backfill-control-embeddings.ts --apply`, 비파괴·멱등 — bge-m3 권장, `OMODEPS_EMBED_MODEL=text-embedding-bge-m3`)
+- [ ] (선택) 격리 스캔 워커: `docker compose --profile scanner up -d redis scanner` 후 `/grc` → 외부 스캔 (Enterprise)
 - [ ] 조직 백필 (`scripts/backfill-organizations.ts` — dry-run 확인 후 `--apply`, 비파괴·멱등)
 - [ ] pgvector 확장 + 통제항목 임베딩 테이블 (`psql < scripts/ensure-pgvector.sql` 후 `npx tsx scripts/backfill-control-embeddings.ts --apply`, 비파괴·멱등)
 - [ ] DB 백업/복구 계획 수립

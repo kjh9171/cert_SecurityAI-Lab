@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import toast from 'react-hot-toast';
@@ -12,12 +12,14 @@ import {
   FolderCheck,
   Trash2,
   Download,
+  Radar,
 } from 'lucide-react';
 
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { lineDiff, diffStats } from '@/lib/diff';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 
@@ -66,12 +68,13 @@ interface PolicyResult {
   savedManualId: string | null;
 }
 
-type Tab = 'risk' | 'evidence' | 'package' | 'policy';
+type Tab = 'risk' | 'evidence' | 'package' | 'policy' | 'scan';
 
 const TABS: Array<{ key: Tab; label: string; icon: React.ReactNode }> = [
   { key: 'risk', label: '위험평가 (DoR)', icon: <AlertTriangle className="w-4 h-4" /> },
   { key: 'evidence', label: '증적 관리', icon: <FolderCheck className="w-4 h-4" /> },
   { key: 'package', label: '심사 패키지', icon: <Archive className="w-4 h-4" /> },
+  { key: 'scan', label: '외부 스캔', icon: <Radar className="w-4 h-4" /> },
   { key: 'policy', label: '정책 생성', icon: <FileText className="w-4 h-4" /> },
 ];
 
@@ -138,6 +141,7 @@ export default function GrcConsolePage() {
       {tab === 'risk' && <RiskTab />}
       {tab === 'evidence' && <EvidenceTab />}
       {tab === 'package' && <PackageTab isEnterprise={isEnterprise} />}
+      {tab === 'scan' && <ScanTab isEnterprise={isEnterprise} />}
       {tab === 'policy' && <PolicyTab />}
     </div>
   );
@@ -350,6 +354,51 @@ function EvidenceTab() {
   const [filePath, setFilePath] = useState('');
   const [extractedText, setExtractedText] = useState('');
   const [codes, setCodes] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [visionLoading, setVisionLoading] = useState(false);
+  const [aiComment, setAiComment] = useState<string | null>(null);
+
+  const analyzeWithVision = useCallback(async () => {
+    const file = fileRef.current?.files?.[0];
+    if (!file) {
+      toast.error('분석할 이미지(PNG/JPEG)를 먼저 선택해주세요.');
+      return;
+    }
+    setVisionLoading(true);
+    setAiComment(null);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/grc/evidence/vision', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.message || '비전 분석에 실패했습니다.');
+        return;
+      }
+      setExtractedText(data.extractedText || '');
+      setCodes((data.suggestedControlCodes || []).join(', '));
+      setAiComment(data.aiReviewComment || null);
+      // 같은 파일을 비공개 업로드 저장소에도 보관 (심사 ZIP에 첨부되도록)
+      try {
+        const uploadFd = new FormData();
+        uploadFd.append('file', file);
+        uploadFd.append('type', 'isms');
+        uploadFd.append('recordId', 'grc-evidence');
+        const up = await fetch('/api/upload/evidence', { method: 'POST', body: uploadFd });
+        const upData = await up.json();
+        if (up.ok && upData?.metadata?.url) {
+          setFilePath(upData.metadata.url);
+        }
+      } catch {
+        // 업로드 실패는 분석 결과 활용을 막지 않음
+      }
+      toast.success(data.source === 'none' ? '로컬 비전 모델 미연결 — 수동 입력이 필요합니다.' : 'AI가 증적을 분석했습니다.');
+    } catch {
+      toast.error('네트워크 오류가 발생했습니다.');
+    } finally {
+      setVisionLoading(false);
+    }
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -419,6 +468,21 @@ function EvidenceTab() {
         <div className="space-y-3">
           <Input label="증적 제목 *" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 2026 상반기 접근권한 전사 점검 결과" />
           <Select value={docType} onValueChange={(v) => setDocType(v as 'EVIDENCE' | 'POLICY')} options={[{ value: 'EVIDENCE', label: '증적 (EVIDENCE)' }, { value: 'POLICY', label: '정책 문서 (POLICY)' }]} />
+          <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-3 space-y-2">
+            <label className="text-xs font-semibold text-cyan-300">AI 비전 분석 (PNG/JPEG)</label>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/png,image/jpeg"
+              className="block w-full text-xs text-slate-400 file:mr-3 file:rounded-lg file:border-0 file:bg-cyan-600/20 file:px-3 file:py-1.5 file:text-cyan-300 file:text-xs file:cursor-pointer hover:file:bg-cyan-600/30"
+            />
+            <Button size="sm" variant="outline" onClick={analyzeWithVision} isLoading={visionLoading} className="w-full">
+              이미지로 AI 분석 (텍스트 추출 + 통제항목 제안)
+            </Button>
+            {aiComment && (
+              <pre className="text-[11px] leading-5 text-slate-300 whitespace-pre-wrap bg-[#0F1629] rounded-lg p-2 border border-slate-700/50 max-h-32 overflow-auto">{aiComment}</pre>
+            )}
+          </div>
           <Input label="파일 경로 (선택)" value={filePath} onChange={(e) => setFilePath(e.target.value)} placeholder="/api/uploads/evidence/<userId>/<recordId>/<file>" />
           <div>
             <label className="text-sm font-medium text-slate-400 mb-1.5 block">추출 텍스트 (선택)</label>
@@ -596,6 +660,35 @@ function PolicyTab() {
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<PolicyResult | null>(null);
+  const [diffLoading, setDiffLoading] = useState(false);
+  const [diff, setDiff] = useState<{ lines: Array<{ type: 'same' | 'added' | 'removed'; text: string }>; added: number; removed: number; baseTitle: string } | null>(null);
+
+  const compareWithPrevious = useCallback(async () => {
+    if (!result) return;
+    setDiffLoading(true);
+    setDiff(null);
+    try {
+      const res = await fetch('/api/manual');
+      if (!res.ok) {
+        toast.error('이전 버전을 불러오지 못했습니다.');
+        return;
+      }
+      const data = await res.json();
+      const candidates = (data.manuals || []).filter((m: { area?: string | null; content?: string }) => m.area === policyType && m.content);
+      if (candidates.length === 0) {
+        toast.error('비교할 이전 저장본이 없습니다. (수동 저장 후 다시 시도하세요)');
+        return;
+      }
+      const base = candidates[0]; // updatedAt desc (API 정렬)
+      const lines = lineDiff(base.content as string, result.markdown);
+      const stats = diffStats(lines);
+      setDiff({ lines, added: stats.added, removed: stats.removed, baseTitle: base.title });
+    } catch {
+      toast.error('네트워크 오류가 발생했습니다.');
+    } finally {
+      setDiffLoading(false);
+    }
+  }, [result, policyType]);
 
   const buildPayload = () => ({
     policyType,
@@ -683,6 +776,25 @@ function PolicyTab() {
             {result.savedManualId && (
               <Link href="/manual" className="text-xs text-cyan-400 hover:underline">/manual 에서 검토·승인하기 →</Link>
             )}
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="ghost" onClick={compareWithPrevious} isLoading={diffLoading}>
+                이전 저장본과 비교 (Diff)
+              </Button>
+              {diff && (
+                <span className="text-xs text-slate-500">기준: {diff.baseTitle} · <span className="text-emerald-400">+{diff.added}</span> / <span className="text-red-400">-{diff.removed}</span></span>
+              )}
+            </div>
+            {diff && (
+              <Card size="sm" className="max-h-80 overflow-auto">
+                <pre className="text-[12px] leading-5 font-mono">
+                  {diff.lines.map((line, i) => (
+                    <div key={i} className={line.type === 'added' ? 'text-emerald-300 bg-emerald-500/5' : line.type === 'removed' ? 'text-red-300 bg-red-500/5' : 'text-slate-500'}>
+                      {line.type === 'added' ? '+' : line.type === 'removed' ? '-' : ' '} {line.text}
+                    </div>
+                  ))}
+                </pre>
+              </Card>
+            )}
             <Card size="sm" className="max-h-[70vh] overflow-auto">
               <pre className="whitespace-pre-wrap text-[13px] leading-6 text-slate-200 font-sans">{result.markdown}</pre>
             </Card>
@@ -692,3 +804,119 @@ function PolicyTab() {
     </div>
   );
 }
+
+
+// ── Tab 5: 외부 스캔 (Enterprise) ──────────────────────────────
+type ScanStatus = 'queued' | 'running' | 'done' | 'failed' | string;
+
+function ScanTab({ isEnterprise }: { isEnterprise: boolean }) {
+  const [target, setTarget] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [jobStatus, setJobStatus] = useState<{ status: ScanStatus; findings?: string; error?: string } | null>(null);
+
+  useEffect(() => {
+    if (!jobId) return undefined;
+    if (jobStatus?.status === 'done' || jobStatus?.status === 'failed') return undefined;
+    const timer = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/grc/scan/external?jobId=${jobId}`);
+        if (res.ok) {
+          const data = await res.json();
+          setJobStatus({ status: data.status || 'queued', findings: data.findings, error: data.error });
+        }
+      } catch {
+        /* 폴링 실패는 무시 */
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [jobId, jobStatus?.status]);
+
+  const submit = async () => {
+    if (!target.trim()) {
+      toast.error('대상 URL을 입력해주세요.');
+      return;
+    }
+    setSubmitting(true);
+    setJobStatus(null);
+    try {
+      const res = await fetch('/api/grc/scan/external', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target: target.trim() }),
+      });
+      const data = await res.json();
+      if (res.status === 201) {
+        setJobId(data.jobId);
+        setJobStatus({ status: 'queued' });
+        toast.success(`스캔 작업이 등록되었습니다: ${data.jobId}`);
+      } else if (res.status === 503) {
+        toast.error('스캐너가 비활성화되어 있습니다. 서버에서 docker compose --profile scanner up -d 를 실행해 주세요.');
+      } else {
+        toast.error(data.message || '등록에 실패했습니다.');
+      }
+    } catch {
+      toast.error('네트워크 오류가 발생했습니다.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (!isEnterprise) {
+    return (
+      <Card className="text-center py-14">
+        <Radar className="w-10 h-10 text-slate-600 mx-auto mb-4" />
+        <h2 className="text-lg font-semibold text-slate-100">비파괴 외부 스캔은 Enterprise 전용입니다</h2>
+        <p className="text-sm text-slate-500 mt-2">Nuclei(읽기 전용 템플릿) + Nmap(TCP connect)을 격리된 워커에서 실행합니다.</p>
+        <Link href="/pricing" className="inline-block mt-5">
+          <Button variant="outline">Enterprise 요금제 보기</Button>
+        </Link>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <Card className="lg:col-span-2 h-fit">
+        <h2 className="text-base font-semibold text-slate-100 mb-4 flex items-center gap-2">
+          <Radar className="w-4 h-4 text-cyan-400" /> 외부 스캔 등록
+        </h2>
+        <div className="space-y-3">
+          <Input label="대상 URL *" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="https://example.com" />
+          <Button onClick={submit} isLoading={submitting} className="w-full" icon={<Radar className="w-4 h-4" />}>
+            비파괴 스캔 시작
+          </Button>
+          <ul className="text-[11px] text-slate-500 space-y-1 list-disc list-inside">
+            <li>직접 운영하는 시스템만 스캔하세요 (무단 스캔 금지).</li>
+            <li>Nuclei: 읽기 전용 템플릿, <code>-no-interactsh</code></li>
+            <li>Nmap: <code>-sT</code> TCP connect, 상위 50포트</li>
+            <li>격리된 scanner 컨테이너에서만 실행됩니다.</li>
+          </ul>
+        </div>
+      </Card>
+
+      <div className="lg:col-span-3 space-y-3">
+        {jobStatus && (
+          <Card className={jobStatus.status === 'done' ? 'border-emerald-500/40' : jobStatus.status === 'failed' ? 'border-red-500/40' : 'border-cyan-500/30'}>
+            <h3 className="text-sm font-semibold text-slate-100 mb-2">작업 상태</h3>
+            <div className="flex items-center gap-3 flex-wrap">
+              <Badge variant={jobStatus.status === 'done' ? 'low' : jobStatus.status === 'failed' ? 'critical' : 'medium'} size="sm">
+                {jobStatus.status}
+              </Badge>
+              {jobStatus.findings !== undefined && (
+                <span className="text-xs text-slate-400">발견된 템플릿 매칭: {jobStatus.findings}건</span>
+              )}
+              {jobStatus.error && <span className="text-xs text-red-400">{jobStatus.error}</span>}
+            </div>
+            <p className="text-[11px] text-slate-500 mt-2 font-mono">{jobId}</p>
+            {jobStatus.status === 'done' && (
+              <p className="text-[11px] text-slate-500 mt-1">결과는 서버의 /scan-results 볼륨에 저장되며, 상세 분석은 진단 업로드 플로우를 이용하세요.</p>
+            )}
+          </Card>
+        )}
+        {!jobStatus && <Card className="text-sm text-slate-500 text-center py-10">좌측에서 대상 URL을 입력하고 스캔을 등록하세요.</Card>}
+      </div>
+    </div>
+  );
+}
+

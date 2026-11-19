@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { requirePlan } from '@/lib/plan-guard';
+import { resolveWorkspace, WorkspaceError } from '@/lib/grc/tenancy';
 
 interface ReportGroup {
   assetId: string;
@@ -18,7 +19,7 @@ interface ReportGroup {
   similarityScore: number;
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증 필요' }, { status: 401 });
@@ -27,8 +28,25 @@ export async function GET() {
   if (denied) return denied;
 
   try {
+    const { searchParams } = new URL(req.url);
+    const organizationId = searchParams.get('organizationId') ?? undefined;
+    let reportWhere: Record<string, unknown> = { userId: session.user.id };
+    if (organizationId) {
+      try {
+        const ws = await resolveWorkspace(session.user.id, { organizationId });
+        if (ws.organizationId) {
+          reportWhere = { asset: { organizationId: ws.organizationId } };
+        }
+      } catch (error) {
+        if (error instanceof WorkspaceError) {
+          return NextResponse.json({ message: error.message }, { status: 403 });
+        }
+        throw error;
+      }
+    }
+
     const reports = await prisma.report.findMany({
-      where: { userId: session.user.id },
+      where: reportWhere,
       orderBy: { createdAt: 'desc' },
       include: { asset: { select: { name: true, type: true, address: true } } },
     });

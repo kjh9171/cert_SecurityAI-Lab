@@ -3,14 +3,35 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { meetsPlan, requirePlan } from '@/lib/plan-guard';
+import { resolveWorkspace, WorkspaceError } from '@/lib/grc/tenancy';
 
-export async function GET() {
+export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
   const denied = await requirePlan('PRO');
   if (denied) return denied;
+
+  // 조직 공유 수동 문서 — organizationId 지정 시 멤버십 검증 후 조직 문서만
+  const { searchParams } = new URL(req.url);
+  const organizationId = searchParams.get('organizationId') ?? undefined;
+  if (organizationId) {
+    try {
+      const ws = await resolveWorkspace(session.user.id, { organizationId });
+      const manuals = await prisma.operationManual.findMany({
+        where: ws.organizationId ? { organizationId: ws.organizationId } : { userId: session.user.id, organizationId: null },
+        orderBy: { updatedAt: 'desc' },
+        include: { approver: { select: { name: true, email: true } } },
+      });
+      return NextResponse.json({ manuals, workspace: { organizationId: ws.organizationId, role: ws.role } });
+    } catch (error) {
+      if (error instanceof WorkspaceError) {
+        return NextResponse.json({ message: error.message }, { status: 403 });
+      }
+      throw error;
+    }
+  }
 
   const userRole = session.user.role;
   const userCompany = session.user.company;

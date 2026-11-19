@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { meetsPlan } from '@/lib/plan-guard';
 import { logActivity } from '@/lib/activity';
+import { sendTelegramAlert } from '@/lib/telegram';
 import { resolveWorkspace, WorkspaceError } from '@/lib/grc/tenancy';
 import { generateAuditPackage, type EvidenceAttachment, type AuditControlRow } from '@/lib/grc/evidence/audit-package';
 import { readFile, stat } from 'fs/promises';
@@ -86,7 +87,11 @@ export async function GET(req: Request) {
   // GAP 분석 결과 (year 기준) — 통제항목 마스터와 조인
   const [controls, gaps] = await Promise.all([
     prisma.iSMSControl.findMany({ orderBy: [{ order: 'asc' }] }),
-    prisma.gapAnalysis.findMany({ where: { userId: { in: targetUserIds }, year } }),
+    prisma.gapAnalysis.findMany({
+      where: workspace.organizationId
+        ? { year, OR: [{ organizationId: workspace.organizationId }, { userId: { in: targetUserIds } }] }
+        : { userId: { in: targetUserIds }, year },
+    }),
   ]);
   const gapByControl = new Map(gaps.map((g) => [g.complianceItemId, g]));
 
@@ -161,6 +166,17 @@ export async function GET(req: Request) {
     action: '심사 증적 패키지 생성',
     target: `workspace=${workspace.organizationId ?? 'PERSONAL'} year=${year} controls=${pkg.controlCount} attachments=${pkg.attachmentCount} missing=${missing.length} sha256=${sha256.slice(0, 16)}…`,
   }).catch(() => {});
+
+  // Telegram 감사 알림 (설정된 경우에만, best-effort) — PII 제외
+  sendTelegramAlert(
+    [
+      '<b>심사 증적 패키지 생성</b>',
+      `• 연도: ${year}`,
+      `• 워크스페이스: ${workspace.organizationId ? '조직' : '개인'}`,
+      `• 통제항목: ${pkg.controlCount}개 · 첨부: ${pkg.attachmentCount}건 · 누락: ${missing.length}건`,
+      `• SHA-256: ${sha256.slice(0, 32)}…`,
+    ].join('\n'),
+  ).catch(() => {});
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/zip',

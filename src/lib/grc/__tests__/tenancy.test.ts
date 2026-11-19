@@ -7,8 +7,8 @@ jest.mock('@/lib/prisma', () => ({
   __esModule: true,
   default: {
     user: { findUnique: jest.fn() },
-    organizationMember: { findFirst: jest.fn() },
-    organization: { findFirst: jest.fn() },
+    organizationMember: { findFirst: jest.fn(), findMany: jest.fn() },
+    organization: { findFirst: jest.fn(), findUnique: jest.fn() },
   },
 }));
 
@@ -20,13 +20,15 @@ import {
   canWrite,
   canAudit,
   resolveWorkspace,
+  resolveOrgMemberIds,
+  resolveUserScope,
   WorkspaceError,
 } from '@/lib/grc/tenancy';
 
 const mockedPrisma = prisma as unknown as {
   user: { findUnique: jest.Mock };
-  organizationMember: { findFirst: jest.Mock };
-  organization: { findFirst: jest.Mock };
+  organizationMember: { findFirst: jest.Mock; findMany: jest.Mock };
+  organization: { findFirst: jest.Mock; findUnique: jest.Mock };
 };
 
 beforeEach(() => jest.clearAllMocks());
@@ -129,5 +131,45 @@ describe('resolveWorkspace', () => {
     mockedPrisma.organization.findFirst.mockResolvedValue(null);
     const ctx = await resolveWorkspace('u1');
     expect(ctx).toMatchObject({ organizationId: null, role: 'PERSONAL' });
+  });
+});
+
+describe('resolveOrgMemberIds', () => {
+  test('조직 멤버 + 소유자 id 목록을 반환한다', async () => {
+    mockedPrisma.user.findUnique.mockResolvedValue({ plan: 'PRO' });
+    mockedPrisma.organizationMember.findFirst.mockResolvedValue({
+      organizationId: 'org1',
+      role: 'MEMBER',
+      organization: { id: 'org1', name: 'ACME' },
+    });
+    mockedPrisma.organizationMember.findMany.mockResolvedValue([{ userId: 'u1' }, { userId: 'u2' }]);
+    mockedPrisma.organization.findUnique.mockResolvedValue({ ownerId: 'u9' });
+    const ids = await resolveOrgMemberIds('u1', 'org1');
+    expect(ids.sort()).toEqual(['u1', 'u2', 'u9']);
+  });
+
+  test('비멤버는 WorkspaceError를 던진다', async () => {
+    mockedPrisma.user.findUnique.mockResolvedValue({ plan: 'FREE' });
+    mockedPrisma.organizationMember.findFirst.mockResolvedValue(null);
+    mockedPrisma.organization.findFirst.mockResolvedValue(null);
+    await expect(resolveOrgMemberIds('uX', 'orgX')).rejects.toMatchObject({ code: 'NOT_MEMBER' });
+  });
+});
+
+describe('resolveUserScope', () => {
+  test('organizationId 없으면 본인만', async () => {
+    expect(await resolveUserScope('u1')).toEqual({ userIds: ['u1'], organizationId: null });
+  });
+
+  test('organizationId 있으면 멤버 전체 + 소유자', async () => {
+    mockedPrisma.user.findUnique.mockResolvedValue({ plan: 'PRO' });
+    mockedPrisma.organizationMember.findFirst.mockResolvedValue({
+      organizationId: 'org1', role: 'MEMBER', organization: { id: 'org1', name: 'ACME' },
+    });
+    mockedPrisma.organizationMember.findMany.mockResolvedValue([{ userId: 'u1' }]);
+    mockedPrisma.organization.findUnique.mockResolvedValue({ ownerId: 'u9' });
+    const scope = await resolveUserScope('u1', 'org1');
+    expect(scope.userIds.sort()).toEqual(['u1', 'u9']);
+    expect(scope.organizationId).toBe('org1');
   });
 });

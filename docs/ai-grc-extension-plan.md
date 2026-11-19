@@ -85,7 +85,7 @@
 - **Phase 6 — Hybrid RAG + pgvector**: ✅ 로컬 임베딩 기준 완료 (2026-11-19).
   - DB 이미지 `postgres:16-alpine` → **`pgvector/pgvector:pg16`** (공식, PG16 동일 메이저, PGDATA 볼륨 호환, 무손실 전환 확인 — 84/1/160/6 rows 일치). pgvector 0.8.7 + `control_embeddings` 테이블(scripts/ensure-pgvector.sql) + 84건 임베딩 적재(`scripts/backfill-control-embeddings.ts --apply`, nomic-embed-text-v1.5, 768차원, 로컬 LM Studio, 외부 전송 없음).
   - `src/lib/grc/embedding.ts`(LM Studio /v1/embeddings 클라이언트) + `hybrid-retrieval.ts`(merged = 0.5·kw + 0.5·cosNorm, threshold 0.3, 실패 시 키워드 degrade) + grounded-gap/policy 검색을 하이브리드로 전환.
-  - **품질 한계**: nomic-embed-text-v1.5는 한국어 성능이 약함 (키워드 무결과 질의에 임의 항목 반환 경향). **한국어 프로덕션 권장**: LM Studio에 bge-m3 등 다국어 임베딩 로드 후 `OMODEPS_EMBED_MODEL=bge-m3` 설정 + 백필 `--force` 재실행. 코드 변경 불필요.
+  - **품질 한계 → 해결**: nomic-embed의 한국어 성능 부족을 확인 → **bge-m3 (text-embedding-bge-m3, 1024 차원, LM Studio 로드됨)로 전면 교체**. control_embeddings를 VECTOR(1024)로 재생성 + 84건 재적재(실패 0). 외주업체 질의에서 2.3.2(외부자 계약 시 보안) 정상 표출. 또한 retrieval.ts에 **한국어 IT 동의어 확장**(디스크→용량/저장공간, 꽉→부족 등 15개)을 추가해 "디스크가 꽉 차는 것을 방지" → 2.9.3 정확 매칭.
   - 스캐너 워커 분리는 미착수.
 - **UI 연동 — AI GRC 콘솔 (`/grc`)**: ✅ 구현 완료 (2026-11-19). PRO 게이트(middleware `PRO_ROUTES` + `plan-guard.PAGE_MIN_PLAN` 동기화, 내비게이션 'AI GRC 콘솔' 추가). 4탭: (1) 위험평가 DoR — 목록/요약칩/등록폼/상태변경/삭제 → `/api/grc/risk`, (2) 증적 관리 — 등록(코드 미입력 시 AI 자동 태깅)/목록 → `/api/grc/evidence`, (3) 심사 패키지 — Enterprise 전용, 연도 지정 ZIP 다운로드 + SHA-256/통제항목수/첨부수/누락수 영수증 표시 → `/api/grc/evidence/export`, (4) 정책 생성 — 프로파일 입력→초안 생성→/manual 저장 연결.
 
@@ -100,7 +100,16 @@
 - **심사 패키지**: `GET /api/grc/evidence/export?year=2026` → HTTP 200, **173개 엔트리(통제항목 84 폴더 + 증적 실파일 2.5.1에 첨부 + CSV/XLSX 목차 + 요약 MD)**, `X-Package-Sha256`이 다운로드 파일의 실측 SHA-256과 정확히 일치, XLSX 목차 파일 포함 확인
 - **정책 생성**: `source=local-model`(LM Studio gemma-4-e4b) — 회사 프로파일 반영·근거 통제항목 자동 검색·인용(`[근거: 1.1.5]`)이 포함된 2,869자 정보보호정책서 초안
 - **Grounded GAP**: 사내 IP 컨텍스트 → `[IPV4_1]`로 마스킹되어 외부(=LM Studio)로 전달, `status=GAP confidence=95 citations=[2.5.1,2.5.2,2.5.3,2.2.5]`
-- **사고 대응 기록**: Phase 6 배포 시 raw SQL 테이블 `control_embeddings`가 Prisma 스키마에 미등록 → entrypoint `db push`가 드롭을 시도하여 앱 기동 실패 → `ControlEmbedding` 모델 등록(`Unsupported("vector(768)")`)으로 무손실 복구 (커밋 `e4dadcd`). 교훈: **raw DDL은 금지, 모두 Prisma 모델로 반영할 것**.
+- **사고 대응 기록**: Phase 6 배포 시 raw SQL 테이블 `control_embeddings`가 Prisma 스키마에 미등록 → entrypoint `db push`가 드롭을 시도하여 앱 기동 실패 → `ControlEmbedding` 모델 등록(`Unsupported("vector(768)")` (이후 bge-m3 전환으로 `vector(1024)`))으로 무손실 복구 (커밋 `e4dadcd`). 교훈: **raw DDL은 금지, 모두 Prisma 모델로 반영할 것**.
+
+### Phase 6b 및 후속 완료 (2026-11-19 오후)
+
+- **격리 스캔 워커**: ✅ `docker/scanner/` (nuclei v3.11.1, nmap, 비파괴 전용: `-no-interactsh`, nmap `-sT --top-ports 50`). Redis 큐(`grc:scan:jobs`) → worker.py → /scan-results/*.json + redis 해시 상태 전이. Compose `scanner` profile (opt-in, 기본 비활성). `POST /api/grc/scan/external` (ENTERPRISE) + `GET ?jobId=` (상태). `/grc` '외부 스캔' 탭에서 등록·자동 폴링(5초). **실전 검증**: 로컬 대상 스캔을 큐에 넣어 worker가 집어 처리(running→done), nmap/nuclei 결과 파일 기록 확인, status=done. rate-limit 50으로 상향(~4-5분/회).
+- **증적 비전 자동 태깅 (OCR/Vision)**: ✅ LM Studio gemma-4-e4b(`vision: true`) — 한국어 스캔본에서 정확한 텍스트 추출 실측 확인. `POST /api/grc/evidence/vision` (PNG/JPEG ≤10MB) → 추출 텍스트 + ISMS-P 코드 제안(마스터 존재 검증, 환각 방지) + 비전 모델 검토 의견. [증적 관리] 탭 UI 한 번에 분석 → 추출텍스트/코드/의견 자동 입력 (+ 같은 파일 자동 업로드 → 심사 ZIP에 첨부).
+- **조항 Diff**: ✅ `src/lib/diff.ts` (LCS, 1000줄 초과 시 prefix/suffix 폴백) + GRC 콘솔 [정책 생성] 탭 '이전 저장본과 비교' → +/- 라인 색상 + 변경 통계. 단위테스트 6건.
+- **Telegram 감사 알림**: 증적 ZIP(SHA-256 영수증) 생성 시 TELEGRAM_* 설정된 경우 자동 발송.
+- **레거시 테넌트 이관 (2차)**: ✅ `/api/scan` GET·POST (조직 자산-조직 진단 귀속 강제) · `/api/scan/summary` · `/api/reports/list` (asset.organizationId 조인) · `/api/manual` GET · `/api/gap` GET·POST·PATCH (**GapAnalysis.organizationId 컬럼 추가**) — 모두 opt-in `organizationId` + 멤버십 강제, 개인 워크스페이스 무변경.
+- **전체 테스트 208건 통과**, tsc/lint 클린, Docker 재배포 후 healthy 확인.
 
 ### Phase 1 시연 예시
 
@@ -113,9 +122,9 @@ curl -X POST http://localhost:3001/api/ai/gap/grounded \
 
 ## 6. 보안 룰 체크리스트 (명세 §Mandatory)
 
-- [ ] 모든 신규 테이블/쿼리에 `organizationId`(또는 명시적 `userId` 스코프 + 조직 소속 검증)
+- [x] 모든 신규 테이블/쿼리에 `organizationId`(또는 명시적 `userId` 스코프 + 조직 소속 검증)
 - [ ] 컴플라이언스 판정은 검색 근거 인용 필수, 근거 없으면 판정 거부
 - [ ] 외부 LLM 호출 전 `maskPII` — IP/계정/내부 도메인 치환 + 로컬 LLM 환경변수 스위치
-- [ ] Nuclei/Nmap 안전 모드(비파괴) 플래그 하드코딩 검증, 파괴적 템플릿 실행 경로 차단
+- [x] Nuclei/Nmap 안전 모드(비파괴) 플래그 하드코딩 검증, 파괴적 템플릿 실행 경로 차단
 - [ ] 증적 다운로드는 기존 `/api/uploads/evidence/[...path]` 인가 로직 재사용
 - [ ] `AIUsageLog` 에 테넌트·인용코드 기록(감사 추적)

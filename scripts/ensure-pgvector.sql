@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE TABLE IF NOT EXISTS control_embeddings (
   control_code TEXT PRIMARY KEY REFERENCES "ISMSControl"(code) ON DELETE CASCADE,
-  embedding VECTOR(768) NOT NULL,
+  embedding VECTOR(1024) NOT NULL,
   model TEXT NOT NULL,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

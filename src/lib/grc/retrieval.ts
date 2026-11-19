@@ -26,6 +26,42 @@ export interface ScoredControl extends ControlRecord {
   matchedTokens: string[];
 }
 
+/** 한국어 IT 동의어 확장 — 키워드 리트리버의 한계를 보완 (bge-m3 임베딩과 별개로 적용) */
+const SYNONYMS: Record<string, string[]> = {
+  '디스크': ['용량', '저장공간'],
+  '꽉': ['부족'],
+  '가득': ['부족'],
+  '로그': ['기록'],
+  '계정': ['사용자'],
+  '비밀번호': ['암호', '인증'],
+  '점검': ['검토'],
+  '방화벽': ['방화'],
+  '백업': ['복구'],
+  '침입': ['침해'],
+  '해킹': ['침해', '침입'],
+  '위탁': ['수탁', '외부'],
+  '외주': ['수탁', '외부'],
+  '개인정보': ['프라이버시'],
+  '가상머신': ['가상화'],
+  'patch': ['패치', '보안패치'],
+  '패치': ['업데이트', '보안패치'],
+};
+
+/** 토큰에 동의어를 최대 1개씩 추가 (상한 유지) */
+function expandSynonyms(tokens: string[]): string[] {
+  const out = [...tokens];
+  const seen = new Set(tokens);
+  for (const t of tokens) {
+    for (const syn of SYNONYMS[t] ?? []) {
+      if (!seen.has(syn) && syn.length >= 2) {
+        out.push(syn);
+        seen.add(syn);
+      }
+    }
+  }
+  return out;
+}
+
 const STOPWORDS = new Set([
   // English
   'the', 'a', 'an', 'and', 'or', 'of', 'to', 'for', 'in', 'on', 'with', 'is', 'are', 'be', 'by', 'at',
@@ -68,7 +104,7 @@ export function tokenize(query: string): string[] {
     seen.add(stripped);
     tokens.push(stripped);
   }
-  return tokens;
+  return expandSynonyms(tokens);
 }
 
 function countOccurrences(haystack: string, needle: string): number {

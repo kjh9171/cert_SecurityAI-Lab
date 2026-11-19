@@ -84,8 +84,7 @@ export class WorkspaceError extends Error {
 export async function resolveWorkspace(
   userId: string,
   opts: { organizationId?: string | null } = {},
-): Promise<WorkspaceContext> {
-  const user = await prisma.user.findUnique({
+): Promise<WorkspaceContext> {  const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { plan: true },
   });
@@ -139,4 +138,40 @@ export async function resolveWorkspace(
     return { userId, organizationId: owned.id, organizationName: owned.name, role: 'OWNER', plan };
   }
   return { userId, organizationId: null, organizationName: null, role: 'PERSONAL', plan };
+}
+
+/**
+ * 조직 스코프 헬퍼 — userId-전용 모델(GapAnalysis, OperationManual 등)을 조직 멤버 범위로 조회할 때 사용.
+ *
+ * 반환값: 조직의 모든 userId 목록 (멤버 + 소유자). @throws WorkspaceError NOT_MEMBER/NOT_FOUND
+ */
+export async function resolveOrgMemberIds(userId: string, organizationId: string): Promise<string[]> {
+  if (!organizationId || organizationId.length > 64) {
+    throw new WorkspaceError('유효하지 않은 조직입니다.', 'NOT_FOUND');
+  }
+  // 멤버십 검증 (resolveWorkspace와 동일 기준)
+  await resolveWorkspace(userId, { organizationId });
+
+  const [org, members] = await Promise.all([
+    prisma.organization.findUnique({ where: { id: organizationId }, select: { ownerId: true } }),
+    prisma.organizationMember.findMany({ where: { organizationId }, select: { userId: true } }),
+  ]);
+  const ids = new Set<string>(members.map((m) => m.userId));
+  if (org?.ownerId) ids.add(org.ownerId);
+  return Array.from(ids);
+}
+
+/**
+ * 조직 where 절 헬퍼 — organizationId 가 지정되면 멤버 전체 userId 목록을 userIdFilter로 반환,
+ * 아니면 본인 userId만 반환. (개인 워크스페이스는 기존 동작과 동일)
+ */
+export async function resolveUserScope(
+  userId: string,
+  organizationId?: string | null,
+): Promise<{ userIds: string[]; organizationId: string | null }> {
+  if (!organizationId) {
+    return { userIds: [userId], organizationId: null };
+  }
+  const memberIds = await resolveOrgMemberIds(userId, organizationId);
+  return { userIds: memberIds, organizationId };
 }

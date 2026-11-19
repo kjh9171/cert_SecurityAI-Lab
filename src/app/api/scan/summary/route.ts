@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { resolveWorkspace, WorkspaceError } from '@/lib/grc/tenancy';
 
 /**
  * GET /api/scan/summary
@@ -11,14 +12,29 @@ import prisma from '@/lib/prisma';
  * - trend: 최근 6개월 월별 진단 수·평균 점수
  * - worstAssets: 점수가 낮은 순 자산 Top 5
  */
-export async function GET() {
+export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });
   }
 
+  const { searchParams } = new URL(req.url);
+  const organizationId = searchParams.get('organizationId') ?? undefined;
+  let dataWhere: Record<string, unknown> = { userId: session.user.id };
+  if (organizationId) {
+    try {
+      const ws = await resolveWorkspace(session.user.id, { organizationId });
+      dataWhere = ws.organizationId ? { organizationId: ws.organizationId } : dataWhere;
+    } catch (error) {
+      if (error instanceof WorkspaceError) {
+        return NextResponse.json({ message: error.message }, { status: 403 });
+      }
+      throw error;
+    }
+  }
+
   const uploads = await prisma.scanUpload.findMany({
-    where: { userId: session.user.id },
+    where: dataWhere,
     orderBy: { createdAt: 'desc' },
     select: {
       id: true,
@@ -33,7 +49,7 @@ export async function GET() {
   });
 
   const assets = await prisma.asset.findMany({
-    where: { userId: session.user.id },
+    where: dataWhere,
     select: { id: true, name: true, type: true, address: true },
   });
   const assetNameById = new Map(assets.map(a => [a.id, a.name]));

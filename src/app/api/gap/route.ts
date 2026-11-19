@@ -5,6 +5,7 @@ import prisma from '@/lib/prisma';
 import { meetsPlan } from '@/lib/plan-guard';
 import { logActivity } from '@/lib/activity';
 import { sanitizeObject, sanitizeText } from '@/lib/sanitize';
+import { resolveWorkspace, WorkspaceError, canWrite } from '@/lib/grc/tenancy';
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -38,12 +39,38 @@ export async function GET(req: Request) {
 
   const userIdFilter = targetUserIds.length === 0 ? {} : { userId: { in: targetUserIds } };
 
-  const gapWhere: any = { ...userIdFilter, year };
+  // 조직 모드: 조직 소유 GapAnalysis만 반환 (멤버 개인 항목 열람 아님)
+  let gapWhere: any = { ...userIdFilter, year };
+  const organizationId = searchParams.get('organizationId') ?? undefined;
+  if (organizationId) {
+    try {
+      const ws = await resolveWorkspace(session.user.id, { organizationId });
+      if (ws.organizationId) gapWhere = { organizationId: ws.organizationId, year };
+    } catch (error) {
+      if (error instanceof WorkspaceError) {
+        return NextResponse.json({ message: error.message }, { status: 403 });
+      }
+      throw error;
+    }
+  }
+
+  const compareWhere: any = organizationId
+    ? { year: compareYear }
+    : { ...userIdFilter, year: compareYear };
+  if (organizationId) {
+    try {
+      const ws = await resolveWorkspace(session.user.id, { organizationId });
+      if (ws.organizationId) compareWhere.organizationId = ws.organizationId;
+    } catch {
+      /* 이미 검증된 조직 — 무시 */
+    }
+  }
+
   const [userGaps, compareGaps] = await Promise.all([
     prisma.gapAnalysis.findMany({ where: gapWhere }),
     compareYear && compareYear !== year
       ? prisma.gapAnalysis.findMany({
-          where: { ...userIdFilter, year: compareYear },
+          where: compareWhere,
           select: { complianceItemId: true, year: true, status: true, operationStatus: true, score: true },
         })
       : Promise.resolve([]),
@@ -92,7 +119,24 @@ export async function POST(req: Request) {
     operationStatus, certType, operationDetail, relatedDocs, evidenceRecords,
     evidence, assessment, remediation, relatedEvidence, interviewee,
     managerName, reviewDate,
+    organizationId: rawOrgId,
   } = sanitizedBody;
+
+  let organizationId: string | null = null;
+  if (typeof rawOrgId === 'string' && rawOrgId.trim()) {
+    try {
+      const ws = await resolveWorkspace(session.user.id, { organizationId: rawOrgId.trim() });
+      if (!canWrite(ws)) {
+        return NextResponse.json({ message: '조직 GAP 항목을 등록할 권한이 없습니다.' }, { status: 403 });
+      }
+      organizationId = ws.organizationId;
+    } catch (error) {
+      if (error instanceof WorkspaceError) {
+        return NextResponse.json({ message: error.message }, { status: 403 });
+      }
+      throw error;
+    }
+  }
 
   if (!complianceItemId || !status) {
     return NextResponse.json({ message: '필수 항목이 누락되었습니다.' }, { status: 400 });
@@ -132,6 +176,7 @@ export async function POST(req: Request) {
       create: {
         ...data,
         userId: session.user.id,
+        organizationId,
         complianceItemId,
         year: targetYear,
       },
@@ -166,7 +211,24 @@ export async function PATCH(req: Request) {
 
   const body = await req.json();
   const sanitizedBody = sanitizeObject(body);
-  const { year, items } = sanitizedBody;
+  const { year, items, organizationId: rawOrgId } = sanitizedBody;
+
+  let organizationId: string | null = null;
+  if (typeof rawOrgId === 'string' && rawOrgId.trim()) {
+    try {
+      const ws = await resolveWorkspace(session.user.id, { organizationId: rawOrgId.trim() });
+      if (!canWrite(ws)) {
+        return NextResponse.json({ message: '조직 GAP 항목을 저장할 권한이 없습니다.' }, { status: 403 });
+      }
+      organizationId = ws.organizationId;
+    } catch (error) {
+      if (error instanceof WorkspaceError) {
+        return NextResponse.json({ message: error.message }, { status: 403 });
+      }
+      throw error;
+    }
+  }
+
   const targetYear = year || new Date().getFullYear();
 
   if (!Array.isArray(items) || items.length === 0) {
@@ -210,7 +272,7 @@ export async function PATCH(req: Request) {
           year: targetYear,
         },
       },
-      create: { ...data, userId, complianceItemId: item.complianceItemId, year: targetYear },
+      create: { ...data, userId, organizationId, complianceItemId: item.complianceItemId, year: targetYear },
       update: data,
     });
   });

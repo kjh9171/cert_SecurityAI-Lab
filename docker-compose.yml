@@ -65,6 +65,8 @@ services:
       # Optional
       OMODEPS_URL: ${OMODEPS_URL:-}
       OMODEPS_MODEL: ${OMODEPS_MODEL:-}
+      OMODEPS_EMBED_MODEL: ${OMODEPS_EMBED_MODEL:-}
+      OMODEPS_VISION_MODEL: ${OMODEPS_VISION_MODEL:-}
       CLIENT_URL: ${CLIENT_URL:-http://localhost:3011}
     volumes:
       - uploads_data:/app/uploads
@@ -77,6 +79,25 @@ services:
       retries: 20
       start_period: 30s
 
+  # ── 선택: 격리 스캔 워커 (Phase 6b) — `docker compose --profile scanner up -d`로 활성화 ──
+  redis:
+    image: redis:7-alpine
+    container_name: certlab-redis
+    profiles: ["scanner"]
+    restart: unless-stopped
+  scanner:
+    build: ./docker/scanner
+    container_name: certlab-scanner
+    profiles: ["scanner"]
+    restart: unless-stopped
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - redis
+    volumes:
+      - scan_results:/scan-results
+
 volumes:
   postgres_data:
   uploads_data:
+  scan_results:

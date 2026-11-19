@@ -6,6 +6,7 @@ import { checkDiagnosticLimit } from '@/lib/plan-guard';
 import { basicAnalyze } from '@/lib/ai';
 import { createHash } from 'crypto';
 import { sanitizeObject, sanitizeText } from '@/lib/sanitize';
+import { resolveWorkspace, WorkspaceError, canWrite } from '@/lib/grc/tenancy';
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -27,12 +28,41 @@ export async function POST(req: Request) {
   const formData = await req.formData();
   const file = formData.get('file') as File;
   const assetId = formData.get('assetId') as string | null;
+  const rawOrgId = formData.get('organizationId');
+  const organizationIdParam = typeof rawOrgId === 'string' && rawOrgId.trim() ? rawOrgId.trim() : undefined;
   if (!file) {
     return NextResponse.json({ message: '파일이 없습니다.' }, { status: 400 });
   }
 
+  // 조직 소유 진단으로 등록하려면 멤버십 + 쓰기 권한 필요
+  let organizationId: string | null = null;
+  if (organizationIdParam) {
+    try {
+      const ws = await resolveWorkspace(session.user.id, { organizationId: organizationIdParam });
+      if (!canWrite(ws)) {
+        return NextResponse.json({ message: '조직 진단을 등록할 권한이 없습니다.' }, { status: 403 });
+      }
+      organizationId = ws.organizationId;
+    } catch (error) {
+      if (error instanceof WorkspaceError) {
+        return NextResponse.json({ message: error.message }, { status: 403 });
+      }
+      throw error;
+    }
+  }
+
   if (!file.name.endsWith('.json') && !file.name.endsWith('.txt')) {
     return NextResponse.json({ message: 'JSON 또는 TXT 파일만 업로드 가능합니다.' }, { status: 400 });
+  }
+
+  if (organizationId && assetId) {
+    const asset = await prisma.asset.findFirst({
+      where: { id: assetId, organizationId },
+      select: { id: true },
+    });
+    if (!asset) {
+      return NextResponse.json({ message: '지정한 자산은 해당 조직 소속이 아닙니다.' }, { status: 400 });
+    }
   }
 
   const MAX_SCAN_FILE_SIZE = 20 * 1024 * 1024; // 20MB
@@ -189,6 +219,7 @@ export async function POST(req: Request) {
       const upload = await tx.scanUpload.create({
         data: {
           userId: session.user.id,
+          organizationId,
           assetId: assetId || null,
           fileName: file.name,
           originalName: target,
@@ -287,9 +318,23 @@ export async function GET(req: Request) {
   const pageSize = Math.min(100, Math.max(1, parseInt(searchParams.get('pageSize') || '50')));
   const skip = (page - 1) * pageSize;
 
+  const organizationId = searchParams.get('organizationId') ?? undefined;
+  let listWhere: Record<string, unknown> = { userId: session.user.id };
+  if (organizationId) {
+    try {
+      const ws = await resolveWorkspace(session.user.id, { organizationId });
+      listWhere = ws.organizationId ? { organizationId: ws.organizationId } : listWhere;
+    } catch (error) {
+      if (error instanceof WorkspaceError) {
+        return NextResponse.json({ message: error.message }, { status: 403 });
+      }
+      throw error;
+    }
+  }
+
   const [uploads, totalCount] = await Promise.all([
     prisma.scanUpload.findMany({
-      where: { userId: session.user.id },
+      where: listWhere,
       select: {
         id: true, fileName: true, originalName: true, status: true, score: true, 
         critical: true, high: true, medium: true, low: true, findings: true, 
@@ -299,7 +344,7 @@ export async function GET(req: Request) {
       skip,
       take: pageSize,
     }),
-    prisma.scanUpload.count({ where: { userId: session.user.id } }),
+    prisma.scanUpload.count({ where: listWhere }),
   ]);
 
   const scans = uploads.map((u) => ({

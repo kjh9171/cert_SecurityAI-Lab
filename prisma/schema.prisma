@@ -277,7 +277,7 @@ model ISMSControl {
 
 model ControlEmbedding {
   controlCode String        @id @map("control_code")
-  embedding   Unsupported("vector(768)")
+  embedding   Unsupported("vector(1024)")
   model       String
   updatedAt   DateTime      @default(now()) @db.Timestamptz(6) @map("updated_at")
   control     ISMSControl   @relation(fields: [controlCode], references: [code], onDelete: Cascade, onUpdate: Cascade)
@@ -357,6 +357,7 @@ model VulnISMSMapping {
 model GapAnalysis {
   id               String          @id @default(cuid())
   userId           String
+  organizationId   String?
   complianceItemId String
   year             Int             @default(2026)
   status           String
@@ -377,12 +378,14 @@ model GapAnalysis {
   updatedAt        DateTime        @updatedAt
   complianceItem   ISMSControl     @relation(fields: [complianceItemId], references: [id], onDelete: Cascade)
   user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization     Organization?   @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   scanResults      ScanResult[]    @relation("GapScanResults")
   unifiedReports   UnifiedReport[] @relation("GapUnifiedReports")
 
   @@unique([userId, complianceItemId, year])
   @@index([userId])
   @@index([year])
+  @@index([organizationId])
 }
 
 model ScanScript {
@@ -1068,6 +1071,7 @@ model Organization {
   riskAssessmentItems RiskAssessmentItem[]
   evidences    Evidence[]
   operationManuals OperationManual[]
+  gapAnalyses  GapAnalysis[]
 
   @@index([ownerId])
   @@index([slug])

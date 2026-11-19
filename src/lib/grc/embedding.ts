@@ -9,7 +9,7 @@ export interface EmbedOptions {
 }
 
 export async function embedText(text: string, opts: EmbedOptions = {}): Promise<number[]> {
-  const model = opts.model ?? process.env.OMODEPS_EMBED_MODEL ?? 'text-embedding-nomic-embed-text-v1.5';
+  const model = opts.model ?? process.env.OMODEPS_EMBED_MODEL ?? 'text-embedding-bge-m3';
   const rawBase = process.env.OMODEPS_URL?.replace(/\/+$/, '').replace(/\/v1$/i, '');
   if (!rawBase) throw new Error('OMODEPS_URL is not set');
 

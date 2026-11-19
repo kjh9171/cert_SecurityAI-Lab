@@ -15,7 +15,7 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 const APPLY = process.argv.includes('--apply');
 const FORCE = process.argv.includes('--force');
-const MODEL = process.env.OMODEPS_EMBED_MODEL ?? 'text-embedding-nomic-embed-text-v1.5';
+const MODEL = process.env.OMODEPS_EMBED_MODEL ?? 'text-embedding-bge-m3';
 
 function controlText(c: { code: string; domain: string; area: string; title: string; description: string | null; requirement: string | null; keyChecks: string | null }): string {
   return [
