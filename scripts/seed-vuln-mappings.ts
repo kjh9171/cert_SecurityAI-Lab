@@ -184,18 +184,35 @@ const mappings: MappingEntry[] = [
 ];
 
 async function main() {
-  console.log('🌱 VulnISMSMapping Seed 시작...');
+  console.log('🌱 VulnISMSMapping Seed 시작 (비파괴 upsert)...');
 
-  // 기존 데이터 삭제
-  await prisma.vulnISMSMapping.deleteMany();
-  console.log('🗑️  기존 매핑 데이터 삭제 완료');
+  // 마스터에 존재하는 controlId만 사용 (FK 오류 방지)
+  const existing = await prisma.iSMSControl.findMany({ select: { code: true } });
+  const known = new Set(existing.map((c) => c.code));
 
-  // 일괄 삽입
+  let upserted = 0;
+  let skipped = 0;
   for (const mapping of mappings) {
-    await prisma.vulnISMSMapping.create({ data: mapping });
+    if (!known.has(mapping.controlId)) {
+      skipped += 1;
+      console.warn(`  ⚠️ 알 수 없는 controlId 건너뜀: ${mapping.controlId} (${mapping.vulnType}/${mapping.checkId})`);
+      continue;
+    }
+    await prisma.vulnISMSMapping.upsert({
+      where: {
+        vulnType_checkId_controlId: {
+          vulnType: mapping.vulnType,
+          checkId: mapping.checkId,
+          controlId: mapping.controlId,
+        },
+      },
+      create: mapping,
+      update: { impactLevel: mapping.impactLevel },
+    });
+    upserted += 1;
   }
 
-  console.log(`✅ ${mappings.length}개 취약점-ISMS 매핑 삽입 완료`);
+  console.log(`✅ ${upserted}개 취약점-ISMS 매핑 upsert 완료 (건너뜀 ${skipped}개)`);
   console.log('🎉 Seed 완료!');
 }
 

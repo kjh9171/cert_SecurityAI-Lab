@@ -67,7 +67,9 @@ services:
     volumes:
       - uploads_data:/app/uploads
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:3001/api/health >/dev/null 2>&1 || exit 1"]
+      # 컨테이너 내 musl 리졸버는 localhost를 ::1(IPv6)로 먼저 해석하는데,
+      # Next.js standalone은 IPv4(0.0.0.0)만 리슨하므로 127.0.0.1 사용
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/api/health >/dev/null 2>&1 || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 20
