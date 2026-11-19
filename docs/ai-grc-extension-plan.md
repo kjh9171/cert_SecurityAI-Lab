@@ -89,6 +89,19 @@
   - 스캐너 워커 분리는 미착수.
 - **UI 연동 — AI GRC 콘솔 (`/grc`)**: ✅ 구현 완료 (2026-11-19). PRO 게이트(middleware `PRO_ROUTES` + `plan-guard.PAGE_MIN_PLAN` 동기화, 내비게이션 'AI GRC 콘솔' 추가). 4탭: (1) 위험평가 DoR — 목록/요약칩/등록폼/상태변경/삭제 → `/api/grc/risk`, (2) 증적 관리 — 등록(코드 미입력 시 AI 자동 태깅)/목록 → `/api/grc/evidence`, (3) 심사 패키지 — Enterprise 전용, 연도 지정 ZIP 다운로드 + SHA-256/통제항목수/첨부수/누락수 영수증 표시 → `/api/grc/evidence/export`, (4) 정책 생성 — 프로파일 입력→초안 생성→/manual 저장 연결.
 
+### 프로덕션 E2E 검증 (2026-11-19, 임시 계정 생성→검증→삭제)
+
+모든 신규 기능을 실사용 플로우로 검증했다 (임시 ENTERPRISE 계정으로, 완료 후 계정·증적·업로드 파일·임시 스크립트 전부 삭제, DB 1 user 상태로 복구 확인):
+
+- **로그인**: credentials 인증 세션 정상, `/dashboard` 리다이렉트
+- **`/grc` UI**: 브라우저로 실제 렌더링 확인 — 사이드바(내비 'AI GRC 콘솔')·브레드크럼·4개 탭·DoR 폼·요약칩·등록 항목 표시 모두 정상
+- **위험평가**: 생성(DoR 112, CIA 3/2/2)→목록→PATCH(MITIGATED)→요약칩 갱신→DELETE 모두 200/201
+- **증적**: 실제 PNG 업로드→`Evidence` 등록(2.5.1 매핑)→목록→파일 다운로드(소유자 200 / 익명 401) 확인
+- **심사 패키지**: `GET /api/grc/evidence/export?year=2026` → HTTP 200, **173개 엔트리(통제항목 84 폴더 + 증적 실파일 2.5.1에 첨부 + CSV/XLSX 목차 + 요약 MD)**, `X-Package-Sha256`이 다운로드 파일의 실측 SHA-256과 정확히 일치, XLSX 목차 파일 포함 확인
+- **정책 생성**: `source=local-model`(LM Studio gemma-4-e4b) — 회사 프로파일 반영·근거 통제항목 자동 검색·인용(`[근거: 1.1.5]`)이 포함된 2,869자 정보보호정책서 초안
+- **Grounded GAP**: 사내 IP 컨텍스트 → `[IPV4_1]`로 마스킹되어 외부(=LM Studio)로 전달, `status=GAP confidence=95 citations=[2.5.1,2.5.2,2.5.3,2.2.5]`
+- **사고 대응 기록**: Phase 6 배포 시 raw SQL 테이블 `control_embeddings`가 Prisma 스키마에 미등록 → entrypoint `db push`가 드롭을 시도하여 앱 기동 실패 → `ControlEmbedding` 모델 등록(`Unsupported("vector(768)")`)으로 무손실 복구 (커밋 `e4dadcd`). 교훈: **raw DDL은 금지, 모두 Prisma 모델로 반영할 것**.
+
 ### Phase 1 시연 예시
 
 ```bash
