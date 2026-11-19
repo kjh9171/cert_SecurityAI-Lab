@@ -52,6 +52,8 @@ model User {
   yearAssessments           YearAssessmentFinalization[]
   unifiedReportEditorStates UnifiedReportEditorState[]   @relation("UnifiedReportEditorState")
   networkTopologies         NetworkTopology[]
+  riskAssessmentItems       RiskAssessmentItem[]
+  evidences                 Evidence[]
   diagnosticRuns            DiagnosticRun[]
   organizationMembers       OrganizationMember[]
   organizationInvitations   OrganizationInvitation[]     @relation("OrganizationInvitations")
@@ -126,6 +128,7 @@ model Asset {
   diagnostics       Diagnostic[]
   reports           Report[]
   scanScripts       ScanScript[] @relation("AssetScanScripts")
+  riskAssessmentItems RiskAssessmentItem[]
 
   @@index([userId])
   @@index([organizationId])
@@ -567,6 +570,7 @@ model UnifiedReportEditorState {
 model OperationManual {
   id           String          @id @default(cuid())
   userId       String
+  organizationId String?
   title        String
   domain       String?
   area         String?
@@ -584,8 +588,10 @@ model OperationManual {
   versions     ManualVersion[]
   approver     User?           @relation("ApprovedManuals", fields: [approvedById], references: [id])
   user         User            @relation("UserManuals", fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization?  @relation(fields: [organizationId], references: [id], onDelete: SetNull)
 
   @@index([userId])
+  @@index([organizationId])
   @@index([status])
 }
 
@@ -925,6 +931,58 @@ model AIUsageLog {
   @@index([operation])
 }
 
+model Evidence {
+  id                 String        @id @default(cuid())
+  userId             String
+  organizationId     String?
+  title              String
+  docType            String        @default("EVIDENCE") // EVIDENCE | POLICY
+  filePath           String?       // 비공개 업로드 URL (/api/uploads/evidence/...)
+  extractedText      String?       @db.Text
+  mappedControlCodes String[]      @default([])
+  aiReviewComment    String?       @db.Text
+  version            String        @default("1.0")
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization       Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([organizationId])
+  @@index([docType])
+}
+
+model RiskAssessmentItem {
+  id                    String        @id @default(cuid())
+  userId                String
+  organizationId        String?
+  assetId               String?
+  title                 String
+  category              String?
+  confidentiality       Int           @default(1) // 1-3
+  integrity             Int           @default(1) // 1-3
+  availability          Int           @default(1) // 1-3
+  assetValue            Int           @default(3) // C+I+A (3-9) — derived, stored for querying
+  threatLikelihood      Int           @default(1) // 1-5
+  vulnerabilitySeverity Int           @default(1) // 1-5
+  dor                   Int           @default(3)  // assetValue x likelihood x severity
+  doa                   Int           @default(36) // Degree of Acceptable Risk
+  status                String        @default("OPEN") // OPEN, MITIGATED, ACCEPTED, TRANSFERRED
+  treatment             String?       // AVOID | TRANSFER | MITIGATE | ACCEPT
+  note                  String?       @db.Text
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+  user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization          Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  asset                 Asset?        @relation(fields: [assetId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([organizationId])
+  @@index([assetId])
+  @@index([status])
+  @@map("risk_assessment_items")
+}
+
 enum Role {
   USER
   MANAGER
@@ -996,6 +1054,9 @@ model Organization {
   invitations   OrganizationInvitation[]
   assets        Asset[]
   scans         ScanUpload[]
+  riskAssessmentItems RiskAssessmentItem[]
+  evidences    Evidence[]
+  operationManuals OperationManual[]
 
   @@index([ownerId])
   @@index([slug])

@@ -92,6 +92,7 @@ export async function POST(req: Request) {
       const manual = await prisma.operationManual.create({
         data: {
           userId: session.user.id,
+          organizationId: workspace.organizationId,
           title: result.title,
           domain: 'policy',
           area: policyType,

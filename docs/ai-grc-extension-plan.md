@@ -72,7 +72,13 @@
   - `src/lib/grc/policy/generate.ts` — 근거 검색(ISMS-P top-6) → PII 마스킹 프로파일 → 게이트웨이 LLM 생성(코드펜스 자동 제거) → 실패 시 템플릿 폴백. `source: gemini|local-model|fallback`.
   - `POST /api/grc/policy/generate` — PRO 게이트 + 워크스페이스 가드, `save:true` 시 기존 `OperationManual`(+`ManualVersion`)로 저장(v1.0, draft)하여 `/manual` 에디터·승인 워크플로우와 연동. 단위테스트 10건.
   - 미구현(후속): DOCX/Word 출력, 조항 diff·법령 개정 영향 하이라이트, 생성물에 실제 ISMS-P 요구조건 본문 인라인 인용, OperationManual의 `organizationId` 직접 컬럼.
-- **Phase 5 — 위험 평가 엔진 + 심사 ZIP 패키징** (엑셀 목차 + 통제번호 폴더 + 패키지 무결성 해시).
+- **Phase 5 — 위험평가 엔진 + 심사 ZIP 패키징**: ✅ 구현 완료 (2026-11-19).
+  - **스키마**: 신규 `RiskAssessmentItem`(`risk_assessment_items`) + `Evidence`(`mappedControlCodes String[]`, `docType EVIDENCE|POLICY`), `OperationManual`에 `organizationId` nullable 추가. 모두 additive — 배포 시 `prisma db push`가 자동 적용.
+  - **위험평가**: `src/lib/grc/risk/engine.ts` — DoR = CIA합계(3-9) × 발생가능성(1-5) × 심각도(1-5), DoA 기본 36(항목별 override 1-225), `riskLevel` LOW/MEDIUM/HIGH/CRITICAL, `exceedsDoA`, `residualDoR` 잔여위험 재계산. `GET|POST /api/grc/risk`, `PATCH|DELETE /api/grc/risk/[id]` (PRO 게이트 + 워크스페이스 가드 + 재평가 시 DoR 자동 갱신). 단위테스트 11건.
+  - **심사 패키징**: `src/lib/grc/evidence/audit-package.ts` — 통제항목별 폴더(`<코드>_<제목>/증적.md`) + `00_목차_index.csv`(UTF-8 BOM, Excel 호환) + `00_요약_summary.md`(준비율/분포) + Evidence 실파일 첨부 + `000_첨부누락.md` + SHA-256 무결성 영수증. `GET /api/grc/evidence/export?year=YYYY` (**ENTERPRISE 전용**): 조직 지정 시 조직 멤버 전체의 GAP 분석 + 조직 증적을 포함.
+  - **증적 등록**: `GET|POST /api/grc/evidence` (PRO) — `filePath` 화이트리스트(`/api/uploads/evidence/` + 3세그먼트 + `..` 차단), `mappedControlCodes` 마스터 존재 검증, 미지정 시 제목+텍스트 근거 검색 자동 태깅(환각 방지 원칙 재사용).
+  - jszip(+@types/jszip) 신규 의존성. 단위테스트 6건 포함 전체 185건 통과.
+  - 미구현(후속): OCR/Vision 기반 자동 태깅(현재는 키워드 리트리버), 실제 Excel(.xlsx) 포맷(현재 CSV/BOM), Evidence ↔ GapAnalysis 증적 연결 UI, 잔여위험 자동 재계산 API, 패키지 생성 시 Telegram 감사 알림.
 - **Phase 6 (선택)** — pgvector 도입, 임베딩 마이그레이션, 스캐너 워커 분리.
 
 ### Phase 1 시연 예시
