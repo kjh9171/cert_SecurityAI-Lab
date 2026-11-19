@@ -80,6 +80,7 @@
   - jszip(+@types/jszip) 신규 의존성. 단위테스트 6건 포함 전체 185건 통과.
   - 미구현(후속): OCR/Vision 기반 자동 태깅(현재는 키워드 리트리버), 실제 Excel(.xlsx) 포맷(현재 CSV/BOM), Evidence ↔ GapAnalysis 증적 연결 UI, 잔여위험 자동 재계산 API, 패키지 생성 시 Telegram 감사 알림.
 - **Phase 6 (선택)** — pgvector 도입, 임베딩 마이그레이션, 스캐너 워커 분리.
+- **UI 연동 — AI GRC 콘솔 (`/grc`)**: ✅ 구현 완료 (2026-11-19). PRO 게이트(middleware `PRO_ROUTES` + `plan-guard.PAGE_MIN_PLAN` 동기화, 내비게이션 'AI GRC 콘솔' 추가). 4탭: (1) 위험평가 DoR — 목록/요약칩/등록폼/상태변경/삭제 → `/api/grc/risk`, (2) 증적 관리 — 등록(코드 미입력 시 AI 자동 태깅)/목록 → `/api/grc/evidence`, (3) 심사 패키지 — Enterprise 전용, 연도 지정 ZIP 다운로드 + SHA-256/통제항목수/첨부수/누락수 영수증 표시 → `/api/grc/evidence/export`, (4) 정책 생성 — 프로파일 입력→초안 생성→/manual 저장 연결.
 
 ### Phase 1 시연 예시
 

@@ -13,6 +13,7 @@ import {
   FileBarChart,
   ListChecks,
   Network,
+  ShieldCheck,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -68,6 +69,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: '분석 · 문서',
     items: [
       { name: '위험분석', href: '/risk-assessment', icon: AlertTriangle, keywords: ['risk', '위험', '위험평가', 'risk-assessment'] },
+      { name: 'AI GRC 콘솔', href: '/grc', icon: ShieldCheck, keywords: ['grc', 'AI', '심사', '증적', '패키지', '위험평가', '정책 생성', 'DoR', 'audit'] },
       { name: '갭분석&운영명세서', href: '/gap', icon: ClipboardList, keywords: ['gap', '갭', 'isms', '운영명세서', '명세서'] },
       { name: '통합보고서', href: '/unified-report', icon: FileBarChart, keywords: ['unified', '통합', '종합', '보고서'] },
       { name: '자가진단 체크리스트', href: '/checklist', icon: ListChecks, keywords: ['checklist', '체크리스트', '자가진단'] },
@@ -120,6 +122,7 @@ const SUBPAGE_LABELS: Record<string, string> = {
   '/manual/review': '명세서 검토',
   '/reports': '진단&보고서',
   '/risk-assessment': '위험분석',
+  '/grc': 'AI GRC 콘솔',
   '/unified-report': '통합보고서',
   '/checklist': '자가진단 체크리스트',
   '/training': '온라인 보안교육',

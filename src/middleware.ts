@@ -4,7 +4,7 @@ import { canAccessRoute } from "@/lib/permissions-core";
 import { apiRateLimiter, authRateLimiter, uploadRateLimiter, scanRateLimiter } from "@/lib/rate-limit";
 
 // 플랜별 라우트 가드 (v2.x — plan matrix 리팩토링)
-//  PRO+ : /gap, /manual, /risk-assessment, /scan/results, /reports
+//  PRO+ : /gap, /manual, /risk-assessment, /scan/results, /reports, /grc
 //  (페이지 내부 게이팅과 별개로 미들웨어에서 1차 차단)
 
 /** DELETE /api/assets 정책상 제한 */
@@ -108,7 +108,7 @@ export default withAuth(
       }
     }
 
-    const PRO_ROUTES = ['/gap', '/manual', '/risk-assessment', '/scan/results', '/reports'];
+    const PRO_ROUTES = ['/gap', '/manual', '/risk-assessment', '/scan/results', '/reports', '/grc'];
     for (const route of PRO_ROUTES) {
       if (pathname === route || pathname.startsWith(route + '/')) {
         if (token?.plan === 'FREE') {

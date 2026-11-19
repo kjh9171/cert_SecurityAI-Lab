@@ -17,6 +17,7 @@ export const PAGE_MIN_PLAN: Record<string, PlanLevel> = {
   '/gap': 'PRO',
   '/manual': 'PRO',
   '/risk-assessment': 'PRO',
+  '/grc': 'PRO',
   '/scan/results': 'PRO',
   '/reports': 'PRO',
 };

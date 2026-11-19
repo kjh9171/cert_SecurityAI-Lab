@@ -1,0 +1,694 @@
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
+import { useSession } from 'next-auth/react';
+import toast from 'react-hot-toast';
+import {
+  ShieldCheck,
+  AlertTriangle,
+  Archive,
+  FileText,
+  FolderCheck,
+  Trash2,
+  Download,
+} from 'lucide-react';
+
+import { Card } from '@/app/(app)/ui/Card';
+import { Button } from '@/app/(app)/ui/Button';
+import { Badge } from '@/app/(app)/ui/Badge';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Input } from '@/components/ui/Input';
+import { Select } from '@/components/ui/Select';
+
+// ── Types ──────────────────────────────────────────────────────
+interface RiskItem {
+  id: string;
+  title: string;
+  category: string | null;
+  confidentiality: number;
+  integrity: number;
+  availability: number;
+  assetValue: number;
+  threatLikelihood: number;
+  vulnerabilitySeverity: number;
+  dor: number;
+  doa: number;
+  status: 'OPEN' | 'MITIGATED' | 'ACCEPTED' | 'TRANSFERRED' | string;
+  treatment: string | null;
+  note: string | null;
+  createdAt: string;
+}
+
+interface RiskSummary {
+  total: number;
+  exceedingDoA: number;
+  critical: number;
+  open: number;
+}
+
+interface EvidenceItem {
+  id: string;
+  title: string;
+  docType: 'EVIDENCE' | 'POLICY' | string;
+  filePath: string | null;
+  extractedText: string | null;
+  mappedControlCodes: string[];
+  version: string;
+  createdAt: string;
+}
+
+interface PolicyResult {
+  title: string;
+  markdown: string;
+  source: 'gemini' | 'local-model' | 'fallback';
+  groundedControls: Array<{ controlCode: string; title: string }>;
+  savedManualId: string | null;
+}
+
+type Tab = 'risk' | 'evidence' | 'package' | 'policy';
+
+const TABS: Array<{ key: Tab; label: string; icon: React.ReactNode }> = [
+  { key: 'risk', label: '위험평가 (DoR)', icon: <AlertTriangle className="w-4 h-4" /> },
+  { key: 'evidence', label: '증적 관리', icon: <FolderCheck className="w-4 h-4" /> },
+  { key: 'package', label: '심사 패키지', icon: <Archive className="w-4 h-4" /> },
+  { key: 'policy', label: '정책 생성', icon: <FileText className="w-4 h-4" /> },
+];
+
+const STATUS_LABELS: Record<string, string> = {
+  OPEN: '조치 필요',
+  MITIGATED: '완화됨',
+  ACCEPTED: '수용됨',
+  TRANSFERRED: '전가됨',
+};
+
+function riskBadgeVariant(dor: number, doa: number): 'critical' | 'high' | 'medium' | 'low' {
+  const ratio = doa > 0 ? dor / doa : 99;
+  if (ratio <= 0.5) return 'low';
+  if (ratio <= 1) return 'medium';
+  if (ratio <= 2) return 'high';
+  return 'critical';
+}
+
+function joinCsv(value: string): string[] {
+  return value
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+export default function GrcConsolePage() {
+  const { data: session } = useSession();
+  const plan = ((session?.user?.plan || 'FREE') as string).toUpperCase();
+  const isEnterprise = plan === 'ENTERPRISE';
+
+  const [tab, setTab] = useState<Tab>('risk');
+
+  return (
+    <div className="space-y-6 max-w-7xl mx-auto">
+      <PageHeader
+        eyebrow="GRC 콘솔 · AI-GRC"
+        title="AI GRC 콘솔"
+        description="위험평가(DoR), 증적 관리, 심사 증적 패키지(SHA-256), AI 정책 초안을 한 곳에서 관리합니다."
+        items={[{ label: 'GRC 콘솔' }]}
+        actions={
+          <Badge variant={isEnterprise ? 'low' : plan === 'PRO' ? 'medium' : 'neutral'} size="md">
+            {plan} 플랜
+          </Badge>
+        }
+      />
+
+      <div className="flex flex-wrap gap-2 border-b border-[--border-default] pb-3">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            onClick={() => setTab(t.key)}
+            className={`flex items-center gap-2 px-4 py-2 text-sm rounded-lg transition-all ${
+              tab === t.key
+                ? 'bg-[--accent-cyan]/10 text-cyan-300 border border-[--accent-cyan]/40'
+                : 'text-slate-400 hover:text-slate-200 border border-transparent hover:bg-[--bg-elevated]'
+            }`}
+          >
+            {t.icon}
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'risk' && <RiskTab />}
+      {tab === 'evidence' && <EvidenceTab />}
+      {tab === 'package' && <PackageTab isEnterprise={isEnterprise} />}
+      {tab === 'policy' && <PolicyTab />}
+    </div>
+  );
+}
+
+// ── Tab 1: 위험평가 ────────────────────────────────────────────
+function RiskTab() {
+  const [items, setItems] = useState<RiskItem[]>([]);
+  const [summary, setSummary] = useState<RiskSummary>({ total: 0, exceedingDoA: 0, critical: 0, open: 0 });
+  const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+
+  // form state
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState('');
+  const [cia, setCia] = useState({ c: '2', i: '2', a: '2' });
+  const [likelihood, setLikelihood] = useState('3');
+  const [severity, setSeverity] = useState('3');
+  const [doa, setDoa] = useState('36');
+  const [note, setNote] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/grc/risk');
+      if (res.ok) {
+        const data = await res.json();
+        setItems(data.items || []);
+        setSummary(data.summary || { total: 0, exceedingDoA: 0, critical: 0, open: 0 });
+      } else if (res.status === 403) {
+        toast.error('프로 플랜 이상에서만 사용할 수 있습니다.');
+      } else {
+        toast.error('위험평가 목록을 불러오지 못했습니다.');
+      }
+    } catch {
+      toast.error('네트워크 오류가 발생했습니다.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const createItem = async () => {
+    if (!title.trim()) {
+      toast.error('위험 시나리오 제목을 입력해주세요.');
+      return;
+    }
+    setCreating(true);
+    try {
+      const res = await fetch('/api/grc/risk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: title.trim(),
+          category: category.trim() || undefined,
+          confidentiality: Number(cia.c),
+          integrity: Number(cia.i),
+          availability: Number(cia.a),
+          threatLikelihood: Number(likelihood),
+          vulnerabilitySeverity: Number(severity),
+          doa: Number(doa) || 36,
+          note: note.trim() || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast.success(`등록 완료 — DoR ${data.item.dor} (DoA ${data.item.doa} 대비 ${data.evaluation.exceedsDoA ? '초과' : '수용'})`);
+        setTitle('');
+        setCategory('');
+        setNote('');
+        load();
+      } else {
+        toast.error(data.message || '등록에 실패했습니다.');
+      }
+    } catch {
+      toast.error('네트워크 오류가 발생했습니다.');
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const setStatus = async (id: string, status: string) => {
+    try {
+      const res = await fetch(`/api/grc/risk/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+      if (res.ok) {
+        toast.success('상태가 변경되었습니다.');
+        load();
+      } else {
+        const data = await res.json();
+        toast.error(data.message || '상태 변경에 실패했습니다.');
+      }
+    } catch {
+      toast.error('네트워크 오류가 발생했습니다.');
+    }
+  };
+
+  const deleteItem = async (id: string) => {
+    if (!window.confirm('이 위험평가 항목을 삭제할까요?')) return;
+    try {
+      const res = await fetch(`/api/grc/risk/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        toast.success('삭제되었습니다.');
+        load();
+      } else {
+        const data = await res.json();
+        toast.error(data.message || '삭제에 실패했습니다.');
+      }
+    } catch {
+      toast.error('네트워크 오류가 발생했습니다.');
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      {/* 등록 폼 */}
+      <Card className="lg:col-span-2 h-fit">
+        <h2 className="text-base font-semibold text-slate-100 mb-4 flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-cyan-400" /> 위험 항목 등록
+        </h2>
+        <div className="space-y-3">
+          <Input label="위험 시나리오 *" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 사내 웹서버 SQL Injection으로 고객 DB 유출" />
+          <Input label="분류" value={category} onChange={(e) => setCategory(e.target.value)} placeholder="예: 애플리케이션 / 네트워크 / 클라우드" />
+          <div className="grid grid-cols-3 gap-2">
+            <Select value={cia.c} onValueChange={(v) => setCia((s) => ({ ...s, c: v }))} options={[1, 2, 3].map(n => ({ value: String(n), label: `기밀성 ${n}` }))} />
+            <Select value={cia.i} onValueChange={(v) => setCia((s) => ({ ...s, i: v }))} options={[1, 2, 3].map(n => ({ value: String(n), label: `무결성 ${n}` }))} />
+            <Select value={cia.a} onValueChange={(v) => setCia((s) => ({ ...s, a: v }))} options={[1, 2, 3].map(n => ({ value: String(n), label: `가용성 ${n}` }))} />
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <Select value={likelihood} onValueChange={setLikelihood} options={[1, 2, 3, 4, 5].map(n => ({ value: String(n), label: `가능성 ${n}` }))} />
+            <Select value={severity} onValueChange={setSeverity} options={[1, 2, 3, 4, 5].map(n => ({ value: String(n), label: `심각도 ${n}` }))} />
+            <Input inputSize="sm" type="number" aria-label="DoA" value={doa} onChange={(e) => setDoa(e.target.value)} placeholder="DoA (기본 36)" />
+          </div>
+          <div>
+            <label className="text-sm font-medium text-slate-400 mb-1.5 block">메모</label>
+            <textarea
+              className="w-full bg-[#0F1629] border border-[rgba(0,212,255,0.15)] text-white rounded-lg px-4 py-2 text-sm placeholder:text-slate-500 focus:border-[#00D4FF] outline-none"
+              rows={2}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="근거, 담당 통제항목(예: 2.10.1), 조치 예정일 등"
+            />
+          </div>
+          <Button onClick={createItem} isLoading={creating} className="w-full">위험평가 항목 추가</Button>
+          <p className="text-[11px] text-slate-500">DoR = (기밀성+무결성+가용성) × 가능성 × 심각도 · DoR &gt; DoA이면 보호대책 선정 대상입니다.</p>
+        </div>
+      </Card>
+
+      {/* 목록 */}
+      <div className="lg:col-span-3 space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <Badge variant="neutral">전체 {summary.total}</Badge>
+          <Badge variant={summary.exceedingDoA > 0 ? 'high' : 'low'}>DoA 초과 {summary.exceedingDoA}</Badge>
+          <Badge variant={summary.critical > 0 ? 'critical' : 'low'}>치명 {summary.critical}</Badge>
+          <Badge variant="medium">조치 필요 {summary.open}</Badge>
+        </div>
+
+        {loading ? (
+          <div className="text-slate-500 text-sm">불러오는 중…</div>
+        ) : items.length === 0 ? (
+          <Card className="text-center py-10 text-slate-500 text-sm">등록된 위험평가 항목이 없습니다.</Card>
+        ) : (
+          items.map((item) => (
+            <Card key={item.id} size="sm" className="flex flex-wrap items-center gap-3">
+              <div className="flex-1 min-w-[220px]">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Badge variant={riskBadgeVariant(item.dor, item.doa)} size="sm">DoR {item.dor}</Badge>
+                  <span className="text-sm font-medium text-slate-100">{item.title}</span>
+                </div>
+                <div className="text-[11px] text-slate-500 mt-1">
+                  CIA {item.confidentiality}/{item.integrity}/{item.availability}(={item.assetValue}) · 가능성 {item.threatLikelihood} · 심각도 {item.vulnerabilitySeverity} · DoA {item.doa}
+                  {item.category ? ` · ${item.category}` : ''}
+                </div>
+              </div>
+              <Select
+                value={item.status}
+                onValueChange={(v) => setStatus(item.id, v)}
+                options={Object.entries(STATUS_LABELS).map(([value, label]) => ({ value, label }))}
+                className="w-28"
+              />
+              <button
+                onClick={() => deleteItem(item.id)}
+                aria-label="삭제"
+                className="p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </Card>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Tab 2: 증적 관리 ───────────────────────────────────────────
+function EvidenceTab() {
+  const [items, setItems] = useState<EvidenceItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [title, setTitle] = useState('');
+  const [docType, setDocType] = useState<'EVIDENCE' | 'POLICY'>('EVIDENCE');
+  const [filePath, setFilePath] = useState('');
+  const [extractedText, setExtractedText] = useState('');
+  const [codes, setCodes] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/grc/evidence');
+      if (res.ok) {
+        const data = await res.json();
+        setItems(data.evidences || []);
+      }
+    } catch {
+      toast.error('증적 목록을 불러오지 못했습니다.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const submit = async () => {
+    if (!title.trim()) {
+      toast.error('증적 제목을 입력해주세요.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/grc/evidence', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: title.trim(),
+          docType,
+          filePath: filePath.trim() || undefined,
+          extractedText: extractedText.trim() || undefined,
+          mappedControlCodes: joinCsv(codes).length > 0 ? joinCsv(codes) : undefined,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        toast.success(
+          data.autoTagged
+            ? `등록 완료 — AI가 통제항목 ${data.evidence.mappedControlCodes.join(', ')}(으)로 자동 태깅했습니다.`
+            : '증적이 등록되었습니다.'
+        );
+        setTitle('');
+        setFilePath('');
+        setExtractedText('');
+        setCodes('');
+        load();
+      } else {
+        toast.error(data.message || '등록에 실패했습니다.');
+      }
+    } catch {
+      toast.error('네트워크 오류가 발생했습니다.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <Card className="lg:col-span-2 h-fit">
+        <h2 className="text-base font-semibold text-slate-100 mb-4 flex items-center gap-2">
+          <FolderCheck className="w-4 h-4 text-cyan-400" /> 증적 등록
+        </h2>
+        <div className="space-y-3">
+          <Input label="증적 제목 *" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 2026 상반기 접근권한 전사 점검 결과" />
+          <Select value={docType} onValueChange={(v) => setDocType(v as 'EVIDENCE' | 'POLICY')} options={[{ value: 'EVIDENCE', label: '증적 (EVIDENCE)' }, { value: 'POLICY', label: '정책 문서 (POLICY)' }]} />
+          <Input label="파일 경로 (선택)" value={filePath} onChange={(e) => setFilePath(e.target.value)} placeholder="/api/uploads/evidence/<userId>/<recordId>/<file>" />
+          <div>
+            <label className="text-sm font-medium text-slate-400 mb-1.5 block">추출 텍스트 (선택)</label>
+            <textarea
+              className="w-full bg-[#0F1629] border border-[rgba(0,212,255,0.15)] text-white rounded-lg px-4 py-2 text-sm placeholder:text-slate-500 focus:border-[#00D4FF] outline-none"
+              rows={4}
+              value={extractedText}
+              onChange={(e) => setExtractedText(e.target.value)}
+              placeholder="OCR/파싱된 본문을 붙여넣으면 자동 태깅 정확도가 올라갑니다."
+            />
+          </div>
+          <Input label="통제항목 코드 (쉼표 구분, 미입력 시 AI 자동 태깅)" value={codes} onChange={(e) => setCodes(e.target.value)} placeholder="예: 2.5.1, 2.9.2" />
+          <Button onClick={submit} isLoading={submitting} className="w-full">증적 등록</Button>
+          <p className="text-[11px] text-slate-500">코드를 비우면 제목·본문을 근거로 ISMS-P 통제항목을 자동 태깅합니다 (환각 방지: 마스터에 존재하는 코드만 매핑).</p>
+        </div>
+      </Card>
+
+      <div className="lg:col-span-3 space-y-3">
+        <div className="text-sm text-slate-400">등록된 증적 {items.length}건</div>
+        {loading ? (
+          <div className="text-slate-500 text-sm">불러오는 중…</div>
+        ) : items.length === 0 ? (
+          <Card className="text-center py-10 text-slate-500 text-sm">등록된 증적이 없습니다.</Card>
+        ) : (
+          items.map((ev) => (
+            <Card key={ev.id} size="sm" className="flex flex-wrap items-start gap-3">
+              <div className="flex-1 min-w-[220px]">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Badge variant="neutral" size="sm">{ev.docType}</Badge>
+                  <span className="text-sm font-medium text-slate-100">{ev.title}</span>
+                </div>
+                <div className="flex gap-1.5 flex-wrap mt-2">
+                  {ev.mappedControlCodes.length === 0 ? (
+                    <span className="text-[11px] text-slate-500">매핑된 통제항목 없음</span>
+                  ) : (
+                    ev.mappedControlCodes.map((code) => (
+                      <Badge key={code} variant="medium" size="sm">{code}</Badge>
+                    ))
+                  )}
+                </div>
+                <div className="text-[11px] text-slate-600 mt-1.5">v{ev.version} · {new Date(ev.createdAt).toLocaleString('ko-KR')}{ev.filePath ? ' · 파일 연결됨' : ''}</div>
+              </div>
+            </Card>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Tab 3: 심사 패키지 다운로드 (Enterprise) ───────────────────
+function PackageTab({ isEnterprise }: { isEnterprise: boolean }) {
+  const yearNow = new Date().getFullYear();
+  const [year, setYear] = useState(String(yearNow));
+  const [downloading, setDownloading] = useState(false);
+  const [receipt, setReceipt] = useState<{ sha256: string; controls: string | null; attachments: string | null; missing: string | null } | null>(null);
+
+  const download = async () => {
+    const y = Number(year);
+    if (!Number.isInteger(y) || y < 2000 || y > 2100) {
+      toast.error('연도를 올바르게 입력해주세요.');
+      return;
+    }
+    setDownloading(true);
+    setReceipt(null);
+    try {
+      const res = await fetch(`/api/grc/evidence/export?year=${y}`);
+      if (res.status === 403) {
+        toast.error('심사 패키지 다운로드는 Enterprise/Audit Pack에서만 이용 가능합니다.');
+        return;
+      }
+      if (!res.ok) {
+        toast.error('패키지 생성에 실패했습니다.');
+        return;
+      }
+      const sha = res.headers.get('X-Package-Sha256') ?? '';
+      const controls = res.headers.get('X-Package-Control-Count');
+      const attachments = res.headers.get('X-Package-Attachment-Count');
+      const missing = res.headers.get('X-Package-Missing-Count');
+
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `audit-package-${y}.zip`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      setReceipt({ sha256: sha, controls, attachments, missing });
+      toast.success(`audit-package-${y}.zip 다운로드 완료`);
+    } catch {
+      toast.error('네트워크 오류가 발생했습니다.');
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  if (!isEnterprise) {
+    return (
+      <Card className="text-center py-14">
+        <Archive className="w-10 h-10 text-slate-600 mx-auto mb-4" />
+        <h2 className="text-lg font-semibold text-slate-100">심사 증적 패키지는 Enterprise 전용입니다</h2>
+        <p className="text-sm text-slate-500 mt-2">통제항목별 폴더 + Excel 목차 + 증적 실파일 + SHA-256 무결성 영수증을 원클릭으로 생성합니다.</p>
+        <Link href="/pricing" className="inline-block mt-5">
+          <Button variant="outline">Enterprise / Audit Pack 보기</Button>
+        </Link>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <Card className="lg:col-span-2 h-fit">
+        <h2 className="text-base font-semibold text-slate-100 mb-4 flex items-center gap-2">
+          <Archive className="w-4 h-4 text-cyan-400" /> 심사 증적 패키지 생성
+        </h2>
+        <div className="space-y-3">
+          <Input label="대상 연도" type="number" value={year} onChange={(e) => setYear(e.target.value)} inputSize="md" />
+          <Button onClick={download} isLoading={downloading} className="w-full" icon={<Download className="w-4 h-4" />}>
+            ZIP 패키지 다운로드
+          </Button>
+          <ul className="text-[12px] text-slate-500 space-y-1 list-disc list-inside">
+            <li>ISMS-P 전 통제항목 폴더 + 이행 상태/점수</li>
+            <li>목차 CSV (UTF-8 BOM, Excel 호환)</li>
+            <li>증적 실파일 자동 첨부 (Evidence 탭에서 등록한 파일)</li>
+            <li>SHA-256 무결성 영수증 헤더 제공</li>
+          </ul>
+        </div>
+      </Card>
+
+      <div className="lg:col-span-3 space-y-3">
+        {receipt && (
+          <Card className="border-[--accent-cyan]/40">
+            <h3 className="text-sm font-semibold text-cyan-300 mb-2">패키지 무결성 영수증</h3>
+            <dl className="text-xs text-slate-400 space-y-1 break-all">
+              <div className="flex gap-2"><dt className="text-slate-500 w-24 shrink-0">SHA-256</dt><dd className="text-slate-200 font-mono">{receipt.sha256 || '-'}</dd></div>
+              <div className="flex gap-2"><dt className="text-slate-500 w-24 shrink-0">통제항목 수</dt><dd>{receipt.controls ?? '-'}</dd></div>
+              <div className="flex gap-2"><dt className="text-slate-500 w-24 shrink-0">첨부 수</dt><dd>{receipt.attachments ?? '-'}</dd></div>
+              <div className="flex gap-2"><dt className="text-slate-500 w-24 shrink-0">누락 파일 수</dt><dd className={receipt.missing && receipt.missing !== '0' ? 'text-orange-400' : ''}>{receipt.missing ?? '-'}</dd></div>
+            </dl>
+          </Card>
+        )}
+        <Card>
+          <h3 className="text-sm font-semibold text-slate-100 mb-2">제출 절차</h3>
+          <ol className="text-[12px] text-slate-500 list-decimal list-inside space-y-1">
+            <li>Gap 분석에서 항목별 이행 상태를 갱신하세요 (/gap).</li>
+            <li>증적 파일을 이 콘솔의 [증적 관리] 탭에 등록하세요.</li>
+            <li>연도를 지정하고 ZIP을 다운로드하세요.</li>
+            <li>SHA-256을 심사 제출 문서에 첨부하면 위·변조 검증에 사용됩니다.</li>
+          </ol>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+// ── Tab 4: 정책 생성 ───────────────────────────────────────────
+const POLICY_OPTIONS = [
+  { value: 'isms-policy', label: '정보보호정책서' },
+  { value: 'privacy-policy', label: '개인정보처리방침' },
+  { value: 'internal-mgmt-plan', label: '개인정보 내부관리계획' },
+];
+
+function PolicyTab() {
+  const [policyType, setPolicyType] = useState('isms-policy');
+  const [companyName, setCompanyName] = useState('');
+  const [industry, setIndustry] = useState('');
+  const [employeeCount, setEmployeeCount] = useState('');
+  const [cloudStack, setCloudStack] = useState('');
+  const [tools, setTools] = useState('');
+  const [dataCategories, setDataCategories] = useState('');
+  const [environment, setEnvironment] = useState('hybrid');
+  const [generating, setGenerating] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [result, setResult] = useState<PolicyResult | null>(null);
+
+  const buildPayload = () => ({
+    policyType,
+    profile: {
+      companyName: companyName.trim(),
+      industry: industry.trim() || undefined,
+      employeeCount: employeeCount.trim() ? Number(employeeCount) : undefined,
+      cloudStack: joinCsv(cloudStack),
+      tools: joinCsv(tools),
+      dataCategories: joinCsv(dataCategories),
+      environment,
+    },
+  });
+
+  const generate = async (save: boolean) => {
+    if (!companyName.trim()) {
+      toast.error('회사명을 입력해주세요.');
+      return;
+    }
+    if (save) setSaving(true);
+    else setGenerating(true);
+    try {
+      const res = await fetch('/api/grc/policy/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...buildPayload(), save }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setResult(data);
+        if (save && data.savedManualId) {
+          toast.success('/manual 에서 검토·승인할 수 있도록 저장되었습니다.');
+        } else if (!save) {
+          toast.success(data.source === 'fallback' ? 'AI 모델 미연결 — 템플릿 초안이 생성되었습니다.' : 'AI 초안이 생성되었습니다.');
+        }
+      } else {
+        toast.error(data.message || '생성에 실패했습니다.');
+      }
+    } catch {
+      toast.error('네트워크 오류가 발생했습니다.');
+    } finally {
+      setGenerating(false);
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      <Card className="lg:col-span-2 h-fit">
+        <h2 className="text-base font-semibold text-slate-100 mb-4 flex items-center gap-2">
+          <FileText className="w-4 h-4 text-cyan-400" /> AI 정책 초안 생성
+        </h2>
+        <div className="space-y-3">
+          <Select value={policyType} onValueChange={setPolicyType} options={POLICY_OPTIONS} />
+          <Input label="회사명 *" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="예: ㈜에이씨엠이" />
+          <div className="grid grid-cols-2 gap-2">
+            <Input label="업종" value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="예: 전자상거래" />
+            <Input label="임직원 수" type="number" value={employeeCount} onChange={(e) => setEmployeeCount(e.target.value)} placeholder="예: 350" />
+          </div>
+          <Input label="클라우드/인프라 (쉼표)" value={cloudStack} onChange={(e) => setCloudStack(e.target.value)} placeholder="예: AWS, PostgreSQL" />
+          <Input label="사용 솔루션 (쉼표)" value={tools} onChange={(e) => setTools(e.target.value)} placeholder="예: Slack, Jira, 자체 정산시스템" />
+          <Input label="취급 정보 (쉼표)" value={dataCategories} onChange={(e) => setDataCategories(e.target.value)} placeholder="예: 회원정보, 결제정보" />
+          <Select value={environment} onValueChange={setEnvironment} options={[{ value: 'on-premise', label: '온프레미스' }, { value: 'cloud', label: '클라우드' }, { value: 'hybrid', label: '하이브리드 (기본)' }]} />
+          <Button onClick={() => generate(false)} isLoading={generating} className="w-full">초안 생성</Button>
+          <p className="text-[11px] text-slate-500">생성물은 초안입니다. /manual의 검토·승인 절차를 거쳐 확정하세요. ISMS-P 근거 통제항목은 자동으로 검색·부록에 포함됩니다.</p>
+        </div>
+      </Card>
+
+      <div className="lg:col-span-3 space-y-3">
+        {!result ? (
+          <Card className="text-center py-12 text-slate-500 text-sm">좌측에서 프로파일을 입력하고 초안을 생성하세요.</Card>
+        ) : (
+          <>
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Badge variant={result.source === 'fallback' ? 'medium' : 'low'} size="sm">source: {result.source}</Badge>
+                {result.groundedControls.map((c) => (
+                  <Badge key={c.controlCode} variant="neutral" size="sm">{c.controlCode}</Badge>
+                ))}
+              </div>
+              <Button size="sm" variant="outline" onClick={() => generate(true)} isLoading={saving}>
+                {result.savedManualId ? '저장됨 · 다시 저장' : '/manual에 저장'}
+              </Button>
+            </div>
+            {result.savedManualId && (
+              <Link href="/manual" className="text-xs text-cyan-400 hover:underline">/manual 에서 검토·승인하기 →</Link>
+            )}
+            <Card size="sm" className="max-h-[70vh] overflow-auto">
+              <pre className="whitespace-pre-wrap text-[13px] leading-6 text-slate-200 font-sans">{result.markdown}</pre>
+            </Card>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
