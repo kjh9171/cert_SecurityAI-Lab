@@ -23,6 +23,7 @@
 ### 데이터/계정
 - [ ] 관리자 계정 생성 (`scripts/seed-admin.ts` 또는 `reset-login-admin-once.ts`)
 - [ ] 시드 데이터 적용 (compliance items, kisa controls, vuln mappings, scripts, feature flags)
+- [ ] 조직 백필 (`scripts/backfill-organizations.ts` — dry-run 확인 후 `--apply`, 비파괴·멱등)
 - [ ] DB 백업/복구 계획 수립
 
 ### 기능 검증

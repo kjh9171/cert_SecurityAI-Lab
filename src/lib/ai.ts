@@ -1,4 +1,5 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { maskPII } from '@/lib/grc/pii-mask';
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GENERATIVE_AI_API_KEY || '');
 const OMODEPS_URL = process.env.OMODEPS_URL;
@@ -110,7 +111,7 @@ Return ONLY valid JSON (no markdown, no code fences) with this exact structure:
 }
 If the content is not a valid server diagnostic/security file, set isValid=false with errorCode INVALID_FILE_TYPE.`;
 
-  const user = `File name: ${fileName}\n\nContent to analyze:\n${fileContent.slice(0, 15000)}`;
+  const user = `File name: ${fileName}\n\nContent to analyze:\n${maskPII(fileContent, 15000).masked}`;
 
   const text = await localModelChat({ system, user, temperature: 0.3 });
   const cleaned = cleanJson(text);
@@ -183,7 +184,7 @@ If the file content is a valid server diagnostic scan result or system configura
 File name: ${fileName}
 
 Content to analyze:
-${fileContent.slice(0, 15000)}
+${maskPII(fileContent, 15000).masked}
 
 Analyze thoroughly. Remember, return ONLY the raw JSON output.`;
 

@@ -107,17 +107,30 @@ const complianceItems = [
 ];
 
 async function main() {
-  console.log('🌱 ISMS-P 통제항목 Seed 시작...');
+  console.log('🌱 ISMS-P 통제항목 Seed 시작 (비파괴 upsert)...');
 
-   await prisma.gapAnalysis.deleteMany();
-   await prisma.iSMSControl.deleteMany();
-  console.log('🗑️  기존 데이터 삭제 완료');
-
+  // 비파괴 모드: 기존 통제항목은 code 기준으로 갱신, 없으면 삽입한다.
+  // 사용자 데이터(GapAnalysis 등 연관 레코드)는 절대 삭제하지 않는다.
+  let upserted = 0;
   for (const item of complianceItems) {
-     await prisma.iSMSControl.create({ data: item });
+    await prisma.iSMSControl.upsert({
+      where: { code: item.code },
+      create: item,
+      update: {
+        domain: item.domain,
+        area: item.area,
+        title: item.title,
+        objective: item.objective,
+        description: item.description,
+        requirement: item.requirement,
+        keyChecks: item.keyChecks,
+        order: item.order,
+      },
+    });
+    upserted += 1;
   }
 
-  console.log(`✅ ${complianceItems.length}개 통제항목 삽입 완료`);
+  console.log(`✅ ${upserted}개 통제항목 upsert 완료`);
   console.log('🎉 Seed 완료!');
 }
 

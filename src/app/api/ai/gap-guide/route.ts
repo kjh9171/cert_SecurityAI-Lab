@@ -1,42 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { GoogleGenerativeAI } from '@google/generative-ai';
-import { localModelChat, cleanJson } from '@/lib/ai';
-
-const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GENERATIVE_AI_API_KEY || '');
-
-function delay(ms: number) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-async function generateWithRetry(
-  model: ReturnType<typeof genAI.getGenerativeModel>,
-  contents: { role: string; parts: { text: string }[] }[],
-  systemInstruction: { role: string; parts: { text: string }[] } | undefined,
-  config: Record<string, unknown>,
-  maxRetries = 3
-) {
-  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
-    try {
-      const result = await model.generateContent({
-        contents,
-        ...(systemInstruction ? { systemInstruction } : {}),
-        generationConfig: config,
-      });
-      return result;
-    } catch (error) {
-      if (attempt < maxRetries) {
-        const backoffMs = Math.min(1000 * Math.pow(2, attempt) + Math.random() * 1000, 8000);
-        console.warn('Gemini API retry ' + (attempt + 1) + '/' + maxRetries + ' after ' + backoffMs + 'ms:', error);
-        await delay(backoffMs);
-      } else {
-        throw error;
-      }
-    }
-  }
-  throw new Error('All retry attempts exhausted');
-}
+import { llmChat } from '@/lib/llm/gateway';
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -51,45 +16,19 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: '질문 내용이 필요합니다.' }, { status: 400 });
   }
 
-  // 1) Try Gemini AI first
-  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    try {
-      const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+  // 1) LLM 게이트웨이 (Gemini → 로컬 모델, PII 자동 마스킹)
+  const result = await llmChat({
+    system: systemPrompt || 'You are a helpful security compliance consultant. Answer in Korean.',
+    user: userQuery,
+    temperature: 0.7,
+    maxRetries: 3,
+  });
 
-      const result = await generateWithRetry(
-        model,
-        [{ role: 'user', parts: [{ text: userQuery }] }],
-        systemPrompt
-          ? { role: 'system', parts: [{ text: systemPrompt }] }
-          : undefined,
-        {
-          temperature: 0.7,
-          maxOutputTokens: 4096,
-          topP: 0.95,
-        },
-        3
-      );
-
-      const text = result.response.text();
-
-      return NextResponse.json({ text, source: 'ai' });
-    } catch (error) {
-      console.error('Gemini AI gap-guide error after retries:', error);
-    }
+  if (result.source !== 'none' && result.text) {
+    return NextResponse.json({ text: result.text, source: result.source });
   }
 
-  // 2) Fallback: local model (bionic/OMODEPS)
-  if (process.env.OMODEPS_URL) {
-    try {
-      const system = systemPrompt || 'You are a helpful security compliance consultant. Answer in Korean.';
-      const text = await localModelChat({ system, user: userQuery, temperature: 0.7 });
-      return NextResponse.json({ text, source: 'local-model' });
-    } catch (error) {
-      console.error('Local model gap-guide error:', error);
-    }
-  }
-
-  // 3) Fallback: static guide
+  // 2) 정적 fallback
   return NextResponse.json({
     text: generateFallbackGuide(userQuery),
     source: 'fallback',
