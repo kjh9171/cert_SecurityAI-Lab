@@ -7,7 +7,7 @@
  */
 
 import { maskPII } from '@/lib/grc/pii-mask';
-import { retrieveControls } from '@/lib/grc/retrieval';
+import { retrieveControlsHybrid } from '@/lib/grc/hybrid-retrieval';
 import { llmChat } from '@/lib/llm/gateway';
 import {
   POLICY_TYPES,
@@ -86,7 +86,7 @@ export async function generatePolicy(input: GeneratePolicyInput): Promise<Policy
   // 근거 검색 (임베딩 없이 키워드 기반) — 실패해도 생성은 진행
   let grounded: GroundedRef[] = [];
   try {
-    const retrieved = await retrieveControls(spec.retrievalQuery, { limit: 6, minScore: 2 });
+    const retrieved = await retrieveControlsHybrid(spec.retrievalQuery, { limit: 6, minScore: 2 });
     grounded = retrieved.map((c) => ({ controlCode: c.code, title: c.title }));
   } catch (e) {
     console.error('policy grounding retrieval failed:', e);

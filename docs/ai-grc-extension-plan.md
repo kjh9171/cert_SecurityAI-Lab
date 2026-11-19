@@ -82,7 +82,11 @@
   - **2026-11-19 후속**: `/api/assets` GET|POST|PATCH에 opt-in 조직 스코핑 (`organizationId` 파라미터 → 멤버십+쓰기권한 강제, 미지정 시 기존 동작 유지). 레거시 라우트 이관의 첫 사례.
   - **운영 발견 → 해결**: Docker env에 키 미주입 확인 → **LM Studio(`http://host.docker.internal:1235`, OpenAI 호환) 연결. `OMODEPS_URL`(루트 또는 /v1 허용 — 코드에서 /v1/chat/completions로 정규화), `OMODEPS_MODEL=google/gemma-4-e4b`**(qwen3.8-27b는 CPU 기준 3~4분으로 실사용 불가, gemma는 ~40초·근거 기반 GAP JSON 품질 우수). 게이트웨이/`localModelChat` 모두 (1) 베이스 URL 정규화 (2) `error`가 200 body에 담겨 오는 케이스를 실패로 처리 (3) 120초 타임아웃. 실측 스모크: source=local-model, piiMasked=true(사내 IP [IPV4_1] 치환됨), GAP/98/citations 정상 반환. 폐쇄망 설계 일치 — 외부 전송 없음. (`GOOGLE_GENERATIVE_AI_API_KEY` 넣으면 Gemini 우선, 실패 시 로컬 degrade). 참고: LM Studio는 200+`{"error": ...}`로 응답하는 특성을 코드에 반영.
   - 미구현(후속): OCR/Vision 기반 자동 태깅(현재는 키워드 리트리버), 실제 Excel(.xlsx) 포맷(현재 CSV/BOM), Evidence ↔ GapAnalysis 증적 연결 UI, 잔여위험 자동 재계산 API, 패키지 생성 시 Telegram 감사 알림.
-- **Phase 6 (선택)** — pgvector 도입, 임베딩 마이그레이션, 스캐너 워커 분리.
+- **Phase 6 — Hybrid RAG + pgvector**: ✅ 로컬 임베딩 기준 완료 (2026-11-19).
+  - DB 이미지 `postgres:16-alpine` → **`pgvector/pgvector:pg16`** (공식, PG16 동일 메이저, PGDATA 볼륨 호환, 무손실 전환 확인 — 84/1/160/6 rows 일치). pgvector 0.8.7 + `control_embeddings` 테이블(scripts/ensure-pgvector.sql) + 84건 임베딩 적재(`scripts/backfill-control-embeddings.ts --apply`, nomic-embed-text-v1.5, 768차원, 로컬 LM Studio, 외부 전송 없음).
+  - `src/lib/grc/embedding.ts`(LM Studio /v1/embeddings 클라이언트) + `hybrid-retrieval.ts`(merged = 0.5·kw + 0.5·cosNorm, threshold 0.3, 실패 시 키워드 degrade) + grounded-gap/policy 검색을 하이브리드로 전환.
+  - **품질 한계**: nomic-embed-text-v1.5는 한국어 성능이 약함 (키워드 무결과 질의에 임의 항목 반환 경향). **한국어 프로덕션 권장**: LM Studio에 bge-m3 등 다국어 임베딩 로드 후 `OMODEPS_EMBED_MODEL=bge-m3` 설정 + 백필 `--force` 재실행. 코드 변경 불필요.
+  - 스캐너 워커 분리는 미착수.
 - **UI 연동 — AI GRC 콘솔 (`/grc`)**: ✅ 구현 완료 (2026-11-19). PRO 게이트(middleware `PRO_ROUTES` + `plan-guard.PAGE_MIN_PLAN` 동기화, 내비게이션 'AI GRC 콘솔' 추가). 4탭: (1) 위험평가 DoR — 목록/요약칩/등록폼/상태변경/삭제 → `/api/grc/risk`, (2) 증적 관리 — 등록(코드 미입력 시 AI 자동 태깅)/목록 → `/api/grc/evidence`, (3) 심사 패키지 — Enterprise 전용, 연도 지정 ZIP 다운로드 + SHA-256/통제항목수/첨부수/누락수 영수증 표시 → `/api/grc/evidence/export`, (4) 정책 생성 — 프로파일 입력→초안 생성→/manual 저장 연결.
 
 ### Phase 1 시연 예시

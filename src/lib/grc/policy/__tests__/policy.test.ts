@@ -6,12 +6,12 @@
 jest.mock('@/lib/llm/gateway', () => ({
   llmChat: jest.fn(),
 }));
-jest.mock('@/lib/grc/retrieval', () => ({
-  retrieveControls: jest.fn(),
+jest.mock('@/lib/grc/hybrid-retrieval', () => ({
+  retrieveControlsHybrid: jest.fn(),
 }));
 
 import { llmChat } from '@/lib/llm/gateway';
-import { retrieveControls } from '@/lib/grc/retrieval';
+import { retrieveControlsHybrid } from '@/lib/grc/hybrid-retrieval';
 import {
   normalizeCompanyProfile,
   renderPolicyTemplate,
@@ -21,7 +21,7 @@ import {
 import { generatePolicy, stripCodeFences } from '@/lib/grc/policy/generate';
 
 const mockedLlmChat = llmChat as jest.Mock;
-const mockedRetrieve = retrieveControls as jest.Mock;
+const mockedRetrieve = retrieveControlsHybrid as jest.Mock;
 
 beforeEach(() => jest.clearAllMocks());
 

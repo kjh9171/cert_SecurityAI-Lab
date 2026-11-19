@@ -1,6 +1,7 @@
 services:
   db:
-    image: postgres:16-alpine
+    # pgvector 사전 내장 공식 이미지 - PG16 동일 메이저, PGDATA 볼륨 호환
+    image: pgvector/pgvector:pg16
     container_name: certlab-db
     restart: unless-stopped
     environment:

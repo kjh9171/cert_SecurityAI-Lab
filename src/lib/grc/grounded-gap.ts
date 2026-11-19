@@ -13,7 +13,8 @@
 import prisma from '@/lib/prisma';
 import { cleanJson } from '@/lib/ai';
 import { maskPII } from './pii-mask';
-import { retrieveControls, buildExcerpt, type ScoredControl } from './retrieval';
+import { buildExcerpt, type ScoredControl } from './retrieval';
+import { retrieveControlsHybrid } from './hybrid-retrieval';
 import { llmChat } from '@/lib/llm/gateway';
 
 export type GapStatus = 'COMPLIANT' | 'PARTIAL' | 'GAP' | 'INSUFFICIENT_GROUNDING';
@@ -244,7 +245,7 @@ export async function groundedGapAnalysis(input: GroundedGapInput): Promise<Grou
     .map((c) => String(c).trim())
     .filter((c) => /^\d+(\.\d+)+$/.test(c));
 
-  const retrieved = await retrieveControls(masked, { limit: 6, minScore: 3, focusControlCodes });
+  const retrieved = await retrieveControlsHybrid(masked, { limit: 6, minScore: 3, focusControlCodes });
 
   if (retrieved.length === 0) {
     return refusalVerdict([], 'fallback', piiMasked, hits.length);
