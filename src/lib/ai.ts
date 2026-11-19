@@ -18,12 +18,13 @@ export async function localModelChat({
   temperature?: number;
 }): Promise<string> {
   if (!OMODEPS_URL) throw new Error('OMODEPS_URL is not set');
-  const base = OMODEPS_URL.replace(/\/$/, '');
+  // OMODEPS_URL는 루트 또는 /v1 모두 허용 — /v1/chat/completions로 정규화
+  const base = OMODEPS_URL.replace(/\/+$/, '').replace(/\/v1$/i, '');
   const res = await fetch(`${base}/v1/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'local',
+      model: process.env.OMODEPS_MODEL || 'local',
       messages: [
         ...(system ? [{ role: 'system', content: system }] : []),
         { role: 'user', content: user },
@@ -31,10 +32,13 @@ export async function localModelChat({
       temperature,
       stream: false,
     }),
+    signal: AbortSignal.timeout(120000),
   });
-  if (!res.ok) throw new Error(`Local model error: ${res.status}`);
-  const data = await res.json();
-  return data.choices?.[0]?.message?.content || '';
+  const data = await res.json().catch(() => null);
+  if (!res.ok || data?.error) {
+    throw new Error(`Local model error: ${res.status} ${data?.error ?? ''}`.trim());
+  }
+  return data?.choices?.[0]?.message?.content || '';
 }
 
 export function cleanJson(text: string) {

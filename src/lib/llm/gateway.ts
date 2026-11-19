@@ -82,15 +82,17 @@ export async function llmChat(input: LLMChatInput): Promise<LLMChatResult> {
     // 지수 백오프 소진 → 로컬 모델로 degrade 시도
   }
 
-  // 2) 로컬 모델 (OMODEPS, OpenAI 호환)
-  const base = process.env.OMODEPS_URL?.replace(/\/$/, '');
-  if (base) {
+  // 2) 로컬 모델 (OMODEPS, OpenAI 호환) — 120초 타임아웃 (행 방지, 실패 시 graceful 폴백)
+  // OMODEPS_URL는 루트(http://host:1235) 또는 /v1까지 허용 — 어느 쪽이든 /v1/chat/completions로 정규화
+  const rawBase = process.env.OMODEPS_URL?.replace(/\/+$/, '').replace(/\/v1$/i, '');
+  if (rawBase) {
+    const base = rawBase;
     try {
       const res = await fetch(`${base}/v1/chat/completions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'local',
+          model: process.env.OMODEPS_MODEL || 'local',
           messages: [
             ...(maskedSystem ? [{ role: 'system', content: maskedSystem.masked }] : []),
             { role: 'user', content: maskedUser.masked },
@@ -98,9 +100,12 @@ export async function llmChat(input: LLMChatInput): Promise<LLMChatResult> {
           temperature,
           stream: false,
         }),
+        signal: AbortSignal.timeout(120000),
       });
-      if (!res.ok) throw new Error(`Local model error: ${res.status}`);
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data?.error) {
+        throw new Error(`Local model error: ${res.status} ${data?.error ?? ''}`.trim());
+      }
       const text: string | null = data?.choices?.[0]?.message?.content ?? null;
       return { text, source: 'local-model', piiMasked, attempts: 1 };
     } catch (error) {

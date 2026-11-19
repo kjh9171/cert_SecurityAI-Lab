@@ -63,6 +63,7 @@ services:
       SMTP_FROM: ${SMTP_FROM:-no-reply@localhost}
       # Optional
       OMODEPS_URL: ${OMODEPS_URL:-}
+      OMODEPS_MODEL: ${OMODEPS_MODEL:-}
       CLIENT_URL: ${CLIENT_URL:-http://localhost:3011}
     volumes:
       - uploads_data:/app/uploads
