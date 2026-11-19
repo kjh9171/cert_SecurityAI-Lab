@@ -268,10 +268,21 @@ model ISMSControl {
   vulnMappings     VulnISMSMapping[]
   scanResults      ScanResult[]
   kisaISMSMappings KisaISMSMapping[]
+  controlEmbedding ControlEmbedding?
 
   @@index([domain])
   @@index([area])
   @@index([ismsDomain])
+}
+
+model ControlEmbedding {
+  controlCode String        @id @map("control_code")
+  embedding   Unsupported("vector(768)")
+  model       String
+  updatedAt   DateTime      @default(now()) @db.Timestamptz(6) @map("updated_at")
+  control     ISMSControl   @relation(fields: [controlCode], references: [code], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("control_embeddings")
 }
 
 enum IsmsDomain {
