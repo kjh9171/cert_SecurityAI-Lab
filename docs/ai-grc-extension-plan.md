@@ -78,6 +78,9 @@
   - **심사 패키징**: `src/lib/grc/evidence/audit-package.ts` — 통제항목별 폴더(`<코드>_<제목>/증적.md`) + `00_목차_index.csv`(UTF-8 BOM, Excel 호환) + `00_요약_summary.md`(준비율/분포) + Evidence 실파일 첨부 + `000_첨부누락.md` + SHA-256 무결성 영수증. `GET /api/grc/evidence/export?year=YYYY` (**ENTERPRISE 전용**): 조직 지정 시 조직 멤버 전체의 GAP 분석 + 조직 증적을 포함.
   - **증적 등록**: `GET|POST /api/grc/evidence` (PRO) — `filePath` 화이트리스트(`/api/uploads/evidence/` + 3세그먼트 + `..` 차단), `mappedControlCodes` 마스터 존재 검증, 미지정 시 제목+텍스트 근거 검색 자동 태깅(환각 방지 원칙 재사용).
   - jszip(+@types/jszip) 신규 의존성. 단위테스트 6건 포함 전체 185건 통과.
+  - **2026-11-19 후속**: 패키지에 실제 `00_목차_index.xlsx` 추가 (exceljs — 헤더 스타일/색상코딩/자동필터/요약시트, CSV는 호환용으로 유지).
+  - **2026-11-19 후속**: `/api/assets` GET|POST|PATCH에 opt-in 조직 스코핑 (`organizationId` 파라미터 → 멤버십+쓰기권한 강제, 미지정 시 기존 동작 유지). 레거시 라우트 이관의 첫 사례.
+  - **운영 발견**: 배포 컨테이너에 `GOOGLE_GENERATIVE_AI_API_KEY`/`OMODEPS_URL` 모두 빈 값 (`.env` 선언만 있고 실제 키 없음) → 프로덕션에서 LLM 경로 전부 폴백 동작 중. **실제 키를 .env에 설정하고 compose 재기동 필요** — 그 전까지 Gemini/로컬 모델 기반 기능(스캔 AI 분석, GAP 판정, 정책 생성)은 동작하지 않는다.
   - 미구현(후속): OCR/Vision 기반 자동 태깅(현재는 키워드 리트리버), 실제 Excel(.xlsx) 포맷(현재 CSV/BOM), Evidence ↔ GapAnalysis 증적 연결 UI, 잔여위험 자동 재계산 API, 패키지 생성 시 Telegram 감사 알림.
 - **Phase 6 (선택)** — pgvector 도입, 임베딩 마이그레이션, 스캐너 워커 분리.
 - **UI 연동 — AI GRC 콘솔 (`/grc`)**: ✅ 구현 완료 (2026-11-19). PRO 게이트(middleware `PRO_ROUTES` + `plan-guard.PAGE_MIN_PLAN` 동기화, 내비게이션 'AI GRC 콘솔' 추가). 4탭: (1) 위험평가 DoR — 목록/요약칩/등록폼/상태변경/삭제 → `/api/grc/risk`, (2) 증적 관리 — 등록(코드 미입력 시 AI 자동 태깅)/목록 → `/api/grc/evidence`, (3) 심사 패키지 — Enterprise 전용, 연도 지정 ZIP 다운로드 + SHA-256/통제항목수/첨부수/누락수 영수증 표시 → `/api/grc/evidence/export`, (4) 정책 생성 — 프로파일 입력→초안 생성→/manual 저장 연결.

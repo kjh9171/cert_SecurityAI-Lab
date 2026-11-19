@@ -3,14 +3,32 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { checkAssetLimit } from '@/lib/plan-guard';
+import { resolveWorkspace, WorkspaceError, canWrite } from '@/lib/grc/tenancy';
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) return NextResponse.json({ message: '인증 필요' }, { status: 401 });
 
+    const { searchParams } = new URL(req.url);
+    const organizationId = searchParams.get('organizationId') ?? undefined;
+
+    let where: Record<string, unknown> = { userId: session.user.id };
+    if (organizationId) {
+      // 조직 공유 자산 조회 — 멤버십 강제 검증 (Phase 2 후속 이관)
+      try {
+        const workspace = await resolveWorkspace(session.user.id, { organizationId });
+        where = workspace.organizationId ? { organizationId: workspace.organizationId } : where;
+      } catch (error) {
+        if (error instanceof WorkspaceError) {
+          return NextResponse.json({ message: error.message }, { status: 403 });
+        }
+        throw error;
+      }
+    }
+
     const assets = await prisma.asset.findMany({
-      where: { userId: session.user.id },
+      where,
       orderBy: { createdAt: 'desc' },
       include: {
         _count: {
@@ -59,15 +77,34 @@ export async function POST(req: Request) {
       serverAdmin,
       ipAddresses,
       networkZone,
+      organizationId: rawOrganizationId,
     } = body;
 
     if (!name || !type || !address) {
       return NextResponse.json({ message: '필수 항목이 누락되었습니다.' }, { status: 400 });
     }
 
+    // 조직 공유 자산으로 등록하려면 해당 조직 멤버십이 필요 (write 권한)
+    let organizationId: string | null = null;
+    if (typeof rawOrganizationId === 'string' && rawOrganizationId.trim()) {
+      try {
+        const workspace = await resolveWorkspace(session.user.id, { organizationId: rawOrganizationId.trim() });
+        if (!canWrite(workspace)) {
+          return NextResponse.json({ message: '조직 자산을 등록할 권한이 없습니다.' }, { status: 403 });
+        }
+        organizationId = workspace.organizationId;
+      } catch (error) {
+        if (error instanceof WorkspaceError) {
+          return NextResponse.json({ message: error.message }, { status: 403 });
+        }
+        throw error;
+      }
+    }
+
     const asset = await prisma.asset.create({
       data: {
         userId: session.user.id,
+        organizationId,
         name,
         type,
         address,
@@ -115,6 +152,24 @@ export async function PATCH(req: Request) {
 
     if (!id) return NextResponse.json({ message: 'ID 필요' }, { status: 400 });
 
+    // 소유권/워크스페이스 판정: 조직 자산이면 MEMBER+ 역할로 수정 가능, 아니면 본인만
+    const target = await prisma.asset.findUnique({
+      where: { id },
+      select: { id: true, userId: true, organizationId: true },
+    });
+    if (!target) return NextResponse.json({ message: '자산을 찾을 수 없습니다.' }, { status: 404 });
+
+    let canEdit = target.userId === session.user.id && !target.organizationId;
+    if (!canEdit && target.organizationId) {
+      try {
+        const workspace = await resolveWorkspace(session.user.id, { organizationId: target.organizationId });
+        canEdit = canWrite(workspace);
+      } catch {
+        canEdit = false;
+      }
+    }
+    if (!canEdit) return NextResponse.json({ message: '자산을 수정할 권한이 없습니다.' }, { status: 403 });
+
     const updateData: Record<string, unknown> = {};
     if (name !== undefined) updateData.name = name;
     if (type !== undefined) updateData.type = type;
@@ -131,7 +186,7 @@ export async function PATCH(req: Request) {
     if (networkZone !== undefined) updateData.networkZone = networkZone || null;
 
     const asset = await prisma.asset.update({
-      where: { id, userId: session.user.id },
+      where: { id },
       data: updateData,
     });
 

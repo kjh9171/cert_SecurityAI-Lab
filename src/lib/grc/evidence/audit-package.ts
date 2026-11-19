@@ -7,6 +7,7 @@
 
 import JSZip from 'jszip';
 import { createHash } from 'crypto';
+import ExcelJS from 'exceljs';
 
 export interface AuditControlRow {
   controlCode: string;
@@ -53,6 +54,84 @@ function csvEscape(value: unknown): string {
 }
 
 /** Excel(KO) 호환 UTF-8 BOM CSV 인덱스 */
+/** Excel(KO) 호환 워크북 인덱스 — 심사원 제출용 목차 */
+export async function buildAuditIndexXlsx(rows: AuditControlRow[], year: number): Promise<Buffer> {
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'CERT SecurityAI Lab — AI GRC';
+  workbook.created = new Date();
+
+  const sheet = workbook.addWorksheet(`ISMS-P ${year} 목차`, { views: [{ state: 'frozen', ySplit: 1 }] });
+  sheet.columns = [
+    { header: '통제항목 코드', key: 'controlCode', width: 16 },
+    { header: '영역', key: 'domain', width: 28 },
+    { header: '분야', key: 'area', width: 28 },
+    { header: '통제항목명', key: 'title', width: 52 },
+    { header: '이행 상태', key: 'status', width: 16 },
+    { header: '점수', key: 'score', width: 8 },
+    { header: '운영 상태', key: 'operationStatus', width: 18 },
+    { header: '보완조치', key: 'remediation', width: 60 },
+    { header: '최근 수정', key: 'updatedAt', width: 22 },
+  ];
+
+  // 헤더 스타일
+  const headerRow = sheet.getRow(1);
+  headerRow.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+  headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F1629' } };
+  headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
+  headerRow.height = 20;
+  sheet.autoFilter = { from: 'A1', to: 'I1' };
+
+  const STATUS_FILL: Record<string, string> = {
+    COMPLIANT: 'FF065F46',
+    PARTIAL: 'FF92400E',
+    GAP: 'FF7F1D1D',
+    NOT_ASSESSED: 'FF1E293B',
+  };
+
+  for (const row of rows) {
+    const added = sheet.addRow({
+      controlCode: row.controlCode,
+      domain: row.domain,
+      area: row.area,
+      title: row.title,
+      status: row.status,
+      score: row.score,
+      operationStatus: row.operationStatus ?? '',
+      remediation: row.remediation ?? '',
+      updatedAt: row.updatedAt ? row.updatedAt.toISOString().slice(0, 10) : '',
+    });
+    added.alignment = { vertical: 'top', wrapText: true };
+    const key = (row.status || 'NOT_ASSESSED').toUpperCase();
+    const fill = STATUS_FILL[key];
+    if (fill) {
+      added.getCell('E').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fill } };
+      added.getCell('E').font = { color: { argb: 'FFFFFFFF' }, bold: true };
+    }
+  }
+
+  // 요약 시트
+  const summary = workbook.addWorksheet('요약');
+  summary.columns = [
+    { header: '이행 상태', key: 'k', width: 24 },
+    { header: '건수', key: 'v', width: 12 },
+  ];
+  const counts = countByStatus(rows);
+  const total = rows.length;
+  const compliant = counts.COMPLIANT ?? 0;
+  summary.addRows([
+    { k: '총 통제항목', v: total },
+    { k: '양호(COMPLIANT)', v: compliant },
+    { k: '부분적합(PARTIAL)', v: counts.PARTIAL ?? 0 },
+    { k: '취약/결함(GAP)', v: counts.GAP ?? 0 },
+    { k: '미평가', v: Math.max(0, total - (compliant + (counts.PARTIAL ?? 0) + (counts.GAP ?? 0))) },
+    { k: '인증 준비율(COMPLIANT 기준)', v: total > 0 ? `${Math.round((compliant / total) * 100)}%` : '0%' },
+  ]);
+  summary.getRow(1).font = { bold: true };
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  return Buffer.from(buffer as ArrayBuffer);
+}
+
 export function buildAuditIndexCsv(rows: AuditControlRow[]): string {
   const lines = [CSV_HEADERS.join(',')];
   for (const row of rows) {
@@ -108,7 +187,8 @@ export function buildSummaryMarkdown(input: AuditPackageInput): string {
     `- 미평가: ${Math.max(0, rows.length - assessed)}`,
     '',
     '## 구성',
-    '- `00_목차_index.csv` — 통제항목별 이행 상태·점수 목록 (Excel에서 바로 열림)',
+    '- `00_목차_index.xlsx` — 통제항목별 이행 상태·점수 목록 (Excel 기본 형식, 필터/정렬/색상)',
+    '- `00_목차_index.csv` — 동일 내용의 UTF-8 BOM CSV (호환용)',
     '- `<통제항목코드>_<제목>/증적.md` — 항목별 이행 상태, 점수, 보완조치 요약',
     '',
     '> 본 패키지는 제출 증적의 목차와 메타데이터 요약이며, 실제 증적 파일(캡처/로그/결재문서)은 각 항목 폴더에 심사 담당자가 추가해야 합니다.',
@@ -151,6 +231,7 @@ export async function generateAuditPackage(input: AuditPackageInput): Promise<Au
   const root = `audit-package-${year}`;
 
   zip.file(`${root}/00_목차_index.csv`, buildAuditIndexCsv(rows));
+  zip.file(`${root}/00_목차_index.xlsx`, await buildAuditIndexXlsx(rows, year));
   zip.file(`${root}/00_요약_summary.md`, buildSummaryMarkdown(input));
   if (input.missing && input.missing.length > 0) {
     zip.file(

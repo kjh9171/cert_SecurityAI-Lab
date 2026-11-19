@@ -70,8 +70,19 @@ describe('generateAuditPackage', () => {
     const zip = await JSZip.loadAsync(result.buffer);
     const paths = Object.keys(zip.files);
     expect(paths).toContain('audit-package-2026/00_목차_index.csv');
+    expect(paths).toContain('audit-package-2026/00_목차_index.xlsx');
     expect(paths).toContain('audit-package-2026/00_요약_summary.md');
     expect(paths.some((p) => p.startsWith('audit-package-2026/2.5.1_') && p.endsWith('증적.md'))).toBe(true);
+
+    // 실제 xlsx로 열리는지 검증
+    const xlsxBuffer = await zip.file('audit-package-2026/00_목차_index.xlsx')!.async('nodebuffer');
+    const ExcelJS = (await import('exceljs')).default;
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(xlsxBuffer as unknown as ArrayBuffer);
+    const sheet = wb.getWorksheet('ISMS-P 2026 목차');
+    expect(sheet).toBeDefined();
+    expect(sheet!.rowCount).toBe(1 + ROWS.length); // 헤더 + 데이터
+    expect(wb.getWorksheet('요약')).toBeDefined();
   });
 
   test('증적 실파일을 해당 컨트롤 폴더에 첨부하고 누락 목록을 기록한다', async () => {
