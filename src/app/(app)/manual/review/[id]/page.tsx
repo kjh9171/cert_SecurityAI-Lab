@@ -4,6 +4,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
+import { lineDiff, diffStats } from '@/lib/diff';
 
 interface ManualDetail {
   id: string;
@@ -41,6 +42,40 @@ export default function ReviewManualDetail() {
   const [saving, setSaving] = useState(false);
   const [reviewComment, setReviewComment] = useState('');
   const [rejectReason, setRejectReason] = useState('');
+  const [diffLoading, setDiffLoading] = useState(false);
+  const [diff, setDiff] = useState<{
+    lines: Array<{ type: 'same' | 'added' | 'removed'; text: string }>;
+    added: number;
+    removed: number;
+    baseVersion: string;
+  } | null>(null);
+
+  const loadDiff = async () => {
+    if (!manual) return;
+    setDiffLoading(true);
+    setDiff(null);
+    try {
+      const res = await fetch(`/api/manual/versions?manualId=${id}`);
+      if (!res.ok) {
+        alert('버전 이력을 불러오지 못했습니다.');
+        return;
+      }
+      const data = await res.json();
+      const versions = (data.versions || []) as Array<{ content: string; version: string; createdAt: string }>;
+      if (versions.length < 2) {
+        alert('비교할 이전 버전이 없습니다.');
+        return;
+      }
+      const base = versions[1]; // 최근 두 번째 버전
+      const lines = lineDiff(base.content, manual.content);
+      const stats = diffStats(lines);
+      setDiff({ lines, added: stats.added, removed: stats.removed, baseVersion: base.version });
+    } catch {
+      alert('서버 오류가 발생했습니다.');
+    } finally {
+      setDiffLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (id) loadManual();
@@ -206,6 +241,28 @@ export default function ReviewManualDetail() {
                 </div>
               </div>
             </div>
+          </Card>
+
+          {/* Diff vs previous version */}
+          <Card>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-sm font-bold text-white">이전 버전과 비교 (Diff)</h3>
+              <Button size="sm" variant="outline" onClick={loadDiff} isLoading={diffLoading}>비교 실행</Button>
+            </div>
+            {diff && (
+              <>
+                <p className="text-[11px] text-slate-500 mt-2">
+                  기준 버전 v{diff.baseVersion} · <span className="text-emerald-400">+{diff.added}</span> / <span className="text-red-400">-{diff.removed}</span>
+                </p>
+                <pre className="mt-2 max-h-72 overflow-auto text-[11px] leading-5 font-mono bg-slate-950 rounded-lg p-3 border border-slate-800">
+                  {diff.lines.map((line, i) => (
+                    <div key={i} className={line.type === 'added' ? 'text-emerald-300 bg-emerald-500/5' : line.type === 'removed' ? 'text-red-300 bg-red-500/5' : 'text-slate-500'}>
+                      {line.type === 'added' ? '+' : line.type === 'removed' ? '-' : ' '} {line.text}
+                    </div>
+                  ))}
+                </pre>
+              </>
+            )}
           </Card>
         </div>
 

@@ -111,6 +111,19 @@
 - **레거시 테넌트 이관 (2차)**: ✅ `/api/scan` GET·POST (조직 자산-조직 진단 귀속 강제) · `/api/scan/summary` · `/api/reports/list` (asset.organizationId 조인) · `/api/manual` GET · `/api/gap` GET·POST·PATCH (**GapAnalysis.organizationId 컬럼 추가**) — 모두 opt-in `organizationId` + 멤버십 강제, 개인 워크스페이스 무변경.
 - **전체 테스트 208건 통과**, tsc/lint 클린, Docker 재배포 후 healthy 확인.
 
+### 운영 기능 보강 (2026-11-19 저녁)
+
+- **Telegram 실연동**: ✅ 봇 `CERTopenclaw_bot` + 채팅 `gimjonghwan319`(7220628007) 연동 완료 — docker-compose에 `TELEGRAM_BOT_TOKEN/CHAT_ID` 미전달 버그 발견·수정(compose에 env 추가), 실발송 검증(msg_id 9474 수신 확인), `.env`에만 저장(gitignore, 미커밋). 증적 ZIP 생성 시 감사 알림 실발송 확인.
+- **DOCX 받기**: ✅ `docx` 패키지 기반 `src/lib/grc/docx.ts`(마크다운 부분집합 변환 — 제목/불릿/번호/굵은글씨, 맑은 고딕) + `POST /api/grc/policy/export` + GRC 콘솔 '정책 생성' 탭에 'DOCX 다운로드' 버튼. 단위테스트 4건(ZIP 매직넘버 검증 포함).
+- **운영 모니터링**: ✅ `/api/metrics` (prom-client: Node 기본 + GRC 카운터 5종 — 심사패키지/정책생성/위험평가등록/근거판정/스캔성공). Compose `monitoring` 프로필: Prometheus :9090 + Grafana :3012 (`monitoring/` 프로비저닝, 대시보드 'AI GRC 개요' 자동 구성). 내부망 전용, 집계 전용(테넌트 식별 라벨 없음).
+- **법령 개정 감시**: ✅ `src/lib/grc/law-watch.ts` — 법제처 공식 RSS(최신시행/시행예정법령)에서 ISMS-P 관련 키워드(개인정보/정보통신/신용정보/전자금융/위치정보/가명정보/ISMS 등) 감지 → FeatureFlag(`law_watch.state`) 해시 비교 → 변경 시 Telegram + 관리자 Notification. `GET|POST /api/admin/law-watch` (adminRouteGuard, POST=즉시 점검). `scripts/law-watch.ts` + cron 가이드. 순수함수 단위테스트 7건. FeatureFlag에 `value` 컬럼 추가(additive).
+- **관리자/unified-view 테넌트**: ✅ `/api/unified-view`에 opt-in `organizationId` 추가 — 조직 모드: 조직 소유 데이터만(갭/매뉴얼/스캔/연결/보고서), 개인 모드 무변경. 관리자 라우트는 플랫폼 운영자 범위(테넌트 격리 불가 — 설계상 의도)임을 문서로 명시.
+- **/manual 조항 Diff**: ✅ 검토 상세([id]) 페이지에 '이전 버전과 비교 (Diff)' — ManualVersion 조회 권한 확장(본인 또는 리뷰어/ADMIN/책임자), LCS diff로 +/- 라인 표시.
+- **브라우저 E2E(반복 사용 버그 확인)**: ✅ 임시 계정으로 로그인→/grc 5개 탭 전부 렌더링·콘솔 에러 0건 확인.
+- **`/api/metrics` 공개**: Prometheus 스크레이프를 위해 middleware public 목록에 추가 (집계 전용, 테넌트 식별 라벨 없음, docker 내부망 전용 — 외부 노출 금지). `docs`와 `LAUNCH_CHECKLIST.md`에 모니터링 프로필 실행 방법 추가.
+- **Telegram compose 배선 버그**: docker-compose.yml에 TELEGRAM_BOT_TOKEN/CHAT_ID 자체가 없던 문제 발견·수정 — .env에 있어도 컨테이너에 전달되지 않았음(그래서 "실발송 안 됨"). 이제 env 전달 정상화.
+- **전체 테스트 219건 통과**, tsc/lint 클린.
+
 ### Phase 1 시연 예시
 
 ```bash

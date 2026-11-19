@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { resolveWorkspace, resolveOrgMemberIds, WorkspaceError } from '@/lib/grc/tenancy';
 
 // ============================================================
 // 통합 뷰 API
@@ -35,11 +36,30 @@ export async function GET(req: Request) {
   // Handle editor state requests
   if (type === 'editor-state' && scanId) {
     // Get saved editor state for a specific scan
+    const organizationIdForLookup = searchParams.get('organizationId') ?? undefined;
+    let editorStateWhere: Record<string, unknown> = { userId: session.user.id, scanId };
+    if (organizationIdForLookup) {
+      try {
+        const ws = await resolveWorkspace(session.user.id, { organizationId: organizationIdForLookup });
+        const orgScan = await prisma.scanUpload.findFirst({ where: { id: scanId, organizationId: ws.organizationId }, select: { id: true } });
+        if (!orgScan) {
+          return NextResponse.json({ message: '조직 소속 스캔을 찾을 수 없습니다.' }, { status: 404 });
+        }
+        editorStateWhere = { scanId }; // 조직 스캔이면 편집자 상태는 조직 워크스페이스 공용
+      } catch (error) {
+        if (error instanceof WorkspaceError) {
+          return NextResponse.json({ message: error.message }, { status: 403 });
+        }
+        throw error;
+      }
+    } else {
+      const ownedScan = await prisma.scanUpload.findFirst({ where: { id: scanId, userId: session.user.id }, select: { id: true } });
+      if (!ownedScan) {
+        return NextResponse.json({ message: '본인 스캔을 찾을 수 없습니다.' }, { status: 404 });
+      }
+    }
     const editorState = await prisma.unifiedReportEditorState.findFirst({
-      where: {
-        userId: session.user.id,
-        scanId: scanId,
-      },
+      where: editorStateWhere,
     });
 
     return NextResponse.json({ editorState: editorState || null });
@@ -48,11 +68,21 @@ export async function GET(req: Request) {
   // Handle scan data requests
   if (type === 'scan-data' && scanId) {
     // Get scan data for preview
-    const scan = await prisma.scanUpload.findUnique({
-      where: {
-        id: scanId,
-        userId: session.user.id,
-      },
+    const organizationIdForScan = searchParams.get('organizationId') ?? undefined;
+    let scanWhere: Record<string, unknown> = { id: scanId, userId: session.user.id };
+    if (organizationIdForScan) {
+      try {
+        const ws = await resolveWorkspace(session.user.id, { organizationId: organizationIdForScan });
+        scanWhere = { id: scanId, organizationId: ws.organizationId };
+      } catch (error) {
+        if (error instanceof WorkspaceError) {
+          return NextResponse.json({ message: error.message }, { status: 403 });
+        }
+        throw error;
+      }
+    }
+    const scan = await prisma.scanUpload.findFirst({
+      where: scanWhere,
 
     });
 
@@ -63,22 +93,59 @@ export async function GET(req: Request) {
     return NextResponse.json({ scan });
   }
 
-  // 역할별 데이터 접근 제어
+  // 역할별/조직별 데이터 접근 제어
   const userRole = session.user.role;
   const userCompany = session.user.company;
   let targetUserIds: string[] = [session.user.id];
+  let orgId: string | null = null;
 
-  if (userRole === 'ADMIN') {
+  const organizationId = searchParams.get('organizationId') ?? undefined;
+  if (organizationId) {
+    try {
+      const ws = await resolveWorkspace(session.user.id, { organizationId });
+      orgId = ws.organizationId;
+      if (orgId) {
+        await resolveOrgMemberIds(session.user.id, orgId); // 멤버십/소유자 검증
+      }
+    } catch (error) {
+      if (error instanceof WorkspaceError) {
+        return NextResponse.json({ message: error.message }, { status: 403 });
+      }
+      throw error;
+    }
+  }
+
+  if (!orgId) {
+    if (userRole === 'ADMIN') {
+      targetUserIds = [];
+    } else if (userRole === 'MANAGER' && userCompany) {
+      const companyUsers = await prisma.user.findMany({
+        where: { company: userCompany },
+        select: { id: true },
+      });
+      targetUserIds = companyUsers.map(u => u.id);
+    }
+  } else {
     targetUserIds = [];
-  } else if (userRole === 'MANAGER' && userCompany) {
-    const companyUsers = await prisma.user.findMany({
-      where: { company: userCompany },
-      select: { id: true },
-    });
-    targetUserIds = companyUsers.map(u => u.id);
   }
 
   const userIdFilter = targetUserIds.length === 0 ? {} : { userId: { in: targetUserIds } };
+  // 조직 모드: 조직 소유 데이터만 (멤버 개인 데이터 비노출)
+  const whereFor = (model: 'gap' | 'manual' | 'scan' | 'scanResult' | 'report') => {
+    if (!orgId) return userIdFilter;
+    switch (model) {
+      case 'gap':
+        return { organizationId: orgId };
+      case 'manual':
+        return { organizationId: orgId };
+      case 'scan':
+        return { organizationId: orgId };
+      case 'scanResult':
+        return { scanUpload: { organizationId: orgId } };
+      case 'report':
+        return { asset: { organizationId: orgId } };
+    }
+  };
 
   // ============================================================
   // 1. 통제항목 전체 목록 (도메인/영역 포함)
@@ -91,7 +158,7 @@ export async function GET(req: Request) {
   // 2. 갭분석 데이터 조회
   // ============================================================
   const gapItems = await prisma.gapAnalysis.findMany({
-    where: { ...userIdFilter, year },
+    where: { ...whereFor('gap'), year },
     orderBy: { createdAt: 'desc' },
   });
 
@@ -146,7 +213,7 @@ export async function GET(req: Request) {
   // 4. 연도 목록
   // ============================================================
   const years = await prisma.gapAnalysis.findMany({
-    where: userIdFilter,
+    where: whereFor('gap'),
     select: { year: true },
     distinct: ['year'],
     orderBy: { year: 'desc' },
@@ -156,7 +223,7 @@ export async function GET(req: Request) {
   // 5. 운영매뉴얼 조회
   // ============================================================
   const manuals = await prisma.operationManual.findMany({
-    where: userIdFilter,
+    where: whereFor('manual'),
     orderBy: { updatedAt: 'desc' },
     include: {
       approver: { select: { name: true, email: true } },
@@ -172,7 +239,7 @@ export async function GET(req: Request) {
   // 6. 스캔 결과 조회
   // ============================================================
   const scanUploads = await prisma.scanUpload.findMany({
-    where: userIdFilter,
+    where: whereFor('scan'),
     select: {
       id: true, fileName: true, originalName: true, status: true, score: true,
       critical: true, high: true, medium: true, low: true, findings: true,
@@ -201,7 +268,7 @@ export async function GET(req: Request) {
   // 7. ScanResult: 스캔 결과 ↔ 통제항목 연결 데이터
   // ============================================================
   const scanResults = await prisma.scanResult.findMany({
-    where: userIdFilter,
+    where: whereFor('scanResult'),
     select: {
       id: true,
       scanUploadId: true,
@@ -243,7 +310,7 @@ export async function GET(req: Request) {
   // 8. 보고서 조회
   // ============================================================
   const reports = await prisma.report.findMany({
-    where: userIdFilter,
+    where: whereFor('report'),
     select: {
       id: true, title: true, type: true, status: true, version: true, createdAt: true,
     },
@@ -359,13 +426,18 @@ export async function POST(req: Request) {
     );
   }
 
-  // Verify the scan belongs to the user
-  const scan = await prisma.scanUpload.findFirst({
-    where: {
-      id: scanId,
-      userId: session.user.id,
-    },
-  });
+  // Verify the scan belongs to the user (조직 모드는 조직 소속 스캔 허용)
+  const organizationId = typeof body?.organizationId === 'string' ? body.organizationId : undefined;
+  let scanWhere: Record<string, unknown> = { id: scanId, userId: session.user.id };
+  if (organizationId) {
+    try {
+      const ws = await resolveWorkspace(session.user.id, { organizationId });
+      if (ws.organizationId) scanWhere = { id: scanId, organizationId: ws.organizationId };
+    } catch {
+      // 조직 지정이 잘못되면 개인 범위로 폴백
+    }
+  }
+  const scan = await prisma.scanUpload.findFirst({ where: scanWhere });
 
   if (!scan) {
     return NextResponse.json(

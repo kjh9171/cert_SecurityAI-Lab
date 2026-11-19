@@ -661,7 +661,39 @@ function PolicyTab() {
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<PolicyResult | null>(null);
   const [diffLoading, setDiffLoading] = useState(false);
+  const [docxLoading, setDocxLoading] = useState(false);
   const [diff, setDiff] = useState<{ lines: Array<{ type: 'same' | 'added' | 'removed'; text: string }>; added: number; removed: number; baseTitle: string } | null>(null);
+
+  const downloadDocx = async () => {
+    if (!result) return;
+    setDocxLoading(true);
+    try {
+      const res = await fetch('/api/grc/policy/export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markdown: result.markdown, title: result.title }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.message || 'DOCX 생성에 실패했습니다.');
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${result.title || 'policy'}.docx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast.success('DOCX 다운로드 완료');
+    } catch {
+      toast.error('네트워크 오류가 발생했습니다.');
+    } finally {
+      setDocxLoading(false);
+    }
+  };
 
   const compareWithPrevious = useCallback(async () => {
     if (!result) return;
@@ -771,6 +803,9 @@ function PolicyTab() {
               </div>
               <Button size="sm" variant="outline" onClick={() => generate(true)} isLoading={saving}>
                 {result.savedManualId ? '저장됨 · 다시 저장' : '/manual에 저장'}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={downloadDocx} isLoading={docxLoading}>
+                DOCX 다운로드
               </Button>
             </div>
             {result.savedManualId && (

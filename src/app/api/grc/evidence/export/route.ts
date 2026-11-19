@@ -5,6 +5,7 @@ import prisma from '@/lib/prisma';
 import { meetsPlan } from '@/lib/plan-guard';
 import { logActivity } from '@/lib/activity';
 import { sendTelegramAlert } from '@/lib/telegram';
+import { grcAuditPackagesTotal } from '@/lib/metrics';
 import { resolveWorkspace, WorkspaceError } from '@/lib/grc/tenancy';
 import { generateAuditPackage, type EvidenceAttachment, type AuditControlRow } from '@/lib/grc/evidence/audit-package';
 import { readFile, stat } from 'fs/promises';
@@ -177,6 +178,8 @@ export async function GET(req: Request) {
       `• SHA-256: ${sha256.slice(0, 32)}…`,
     ].join('\n'),
   ).catch(() => {});
+
+  grcAuditPackagesTotal.inc();
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/zip',

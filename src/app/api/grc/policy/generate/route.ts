@@ -8,6 +8,7 @@ import { logActivity } from '@/lib/activity';
 import { resolveWorkspace, WorkspaceError } from '@/lib/grc/tenancy';
 import { isPolicyType, normalizeCompanyProfile } from '@/lib/grc/policy/templates';
 import { generatePolicy } from '@/lib/grc/policy/generate';
+import { grcPolicyGenerationsTotal } from '@/lib/metrics';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 90;
@@ -86,6 +87,7 @@ export async function POST(req: Request) {
 
   try {
     const result = await generatePolicy({ policyType, profile, userId: session.user.id });
+    grcPolicyGenerationsTotal.inc();
 
     let savedManualId: string | null = null;
     if (wantsSave) {

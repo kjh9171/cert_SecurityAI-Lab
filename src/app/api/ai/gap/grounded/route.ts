@@ -5,6 +5,7 @@ import { meetsPlan } from '@/lib/plan-guard';
 import { sanitizeText } from '@/lib/sanitize';
 import { logActivity } from '@/lib/activity';
 import { groundedGapAnalysis } from '@/lib/grc/grounded-gap';
+import { grcGroundedGapAnalysesTotal } from '@/lib/metrics';
 import { resolveWorkspace, WorkspaceError } from '@/lib/grc/tenancy';
 
 export const dynamic = 'force-dynamic';
@@ -72,6 +73,7 @@ export async function POST(req: Request) {
   }
 
   try {
+    grcGroundedGapAnalysesTotal.inc();
     const verdict = await groundedGapAnalysis({
       context,
       focusControlCodes,

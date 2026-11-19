@@ -7,6 +7,7 @@ import { sanitizeText } from '@/lib/sanitize';
 import { logActivity } from '@/lib/activity';
 import { resolveWorkspace, WorkspaceError, canWrite } from '@/lib/grc/tenancy';
 import { evaluateRisk, DEFAULT_DOA } from '@/lib/grc/risk/engine';
+import { grcRiskItemsCreatedTotal } from '@/lib/metrics';
 
 export const dynamic = 'force-dynamic';
 
@@ -145,6 +146,7 @@ export async function POST(req: Request) {
     doa: raw.doa ?? DEFAULT_DOA,
   });
 
+  grcRiskItemsCreatedTotal.inc();
   const item = await prisma.riskAssessmentItem.create({
     data: {
       userId: session.user.id,

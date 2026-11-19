@@ -25,6 +25,8 @@
 - [ ] 시드 데이터 적용 (compliance items, kisa controls, vuln mappings, scripts, feature flags)
 - [ ] pgvector 확장 + 통제항목 임베딩 테이블 (`psql < scripts/ensure-pgvector.sql` 후 `npx tsx scripts/backfill-control-embeddings.ts --apply`, 비파괴·멱등 — bge-m3 권장, `OMODEPS_EMBED_MODEL=text-embedding-bge-m3`)
 - [ ] (선택) 격리 스캔 워커: `docker compose --profile scanner up -d redis scanner` 후 `/grc` → 외부 스캔 (Enterprise)
+- [ ] (선택) 모니터링: `docker compose --profile monitoring up -d prometheus grafana` → Grafana :3012 (PROMETHEUS_PORT/GRAFANA_PORT로 변경 가능) (지표: `/api/metrics`, admin 비밀번호 `GRAFANA_ADMIN_PASSWORD`)
+- [ ] (선택) 법령 개정 감시 cron: `0 9 * * * cd /path/to/audit2microsaas && docker compose exec -T app npx tsx scripts/law-watch.ts`
 - [ ] 조직 백필 (`scripts/backfill-organizations.ts` — dry-run 확인 후 `--apply`, 비파괴·멱등)
 - [ ] pgvector 확장 + 통제항목 임베딩 테이블 (`psql < scripts/ensure-pgvector.sql` 후 `npx tsx scripts/backfill-control-embeddings.ts --apply`, 비파괴·멱등)
 - [ ] DB 백업/복구 계획 수립

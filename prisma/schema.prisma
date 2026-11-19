@@ -920,6 +920,7 @@ model FeatureFlag {
   description String?
   enabled     Boolean  @default(false)
   plans       Plan[]   // Which plans have access
+  value       String?  // 자유 값 (예: law_watch 해시 상태)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

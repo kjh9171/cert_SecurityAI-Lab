@@ -7,6 +7,7 @@ import { basicAnalyze } from '@/lib/ai';
 import { createHash } from 'crypto';
 import { sanitizeObject, sanitizeText } from '@/lib/sanitize';
 import { resolveWorkspace, WorkspaceError, canWrite } from '@/lib/grc/tenancy';
+import { grcScanUploadSuccessesTotal } from '@/lib/metrics';
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -284,6 +285,7 @@ export async function POST(req: Request) {
       return upload;
     });
 
+    grcScanUploadSuccessesTotal.inc();
     return NextResponse.json({
       scan: {
         id: scanUpload.id,

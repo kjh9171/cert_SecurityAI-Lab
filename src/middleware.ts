@@ -136,6 +136,7 @@ export default withAuth(
           pathname.startsWith('/privacy') ||
           pathname.startsWith('/api/webhooks') ||
           pathname.startsWith('/api/health') ||
+          pathname.startsWith('/api/metrics') || // Prometheus scrape (집계 전용, 내부망)
           pathname.startsWith('/api/inquiries') ||
           pathname.startsWith('/api/contact') ||
           pathname.startsWith('/notices') ||
