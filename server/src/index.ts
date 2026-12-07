@@ -10,6 +10,7 @@ import scan from './routes/scan';
 import reports from './routes/reports';
 import gap from './routes/gap';
 import gapAnalysis from './routes/gap-analysis';
+import manual from './routes/manual';
 
 const app = new Hono();
 
@@ -31,5 +32,6 @@ app.route('/api/scan', scan);
 app.route('/api/reports', reports);
 app.route('/api/gap', gap);
 app.route('/api/gap-analysis', gapAnalysis);
+app.route('/api/manual', manual);
 
 export default app;

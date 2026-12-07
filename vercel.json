@@ -32,6 +32,8 @@
     { "source": "/api/reports/share", "destination": { "service": "server" } },
     { "source": "/api/gap/(.*)", "destination": { "service": "server" } },
     { "source": "/api/gap-analysis/(.*)", "destination": { "service": "server" } },
+    { "source": "/api/manual/(.*)", "destination": { "service": "server" } },
+    { "source": "/api/manual", "destination": { "service": "server" } },
     { "source": "/api/users/me", "destination": { "service": "server" } },
     { "source": "/api/user/profile", "destination": { "service": "server" } },
     { "source": "/api/(.*)", "destination": { "service": "app" } },
