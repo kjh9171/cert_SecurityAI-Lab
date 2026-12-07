@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, type FormEvent } from 'react';
 import Link from 'next/link';
 
 interface QA {
@@ -64,13 +64,17 @@ function findAnswer(input: string): QA | null {
   return best?.qa ?? null;
 }
 
-interface Message { role: 'user' | 'bot'; text: string; link?: { href: string; label: string } }
+interface Message {
+  role: 'user' | 'bot';
+  text: string;
+  link?: { href: string; label: string };
+}
 
 export default function Chatbot() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'bot', text: '안녕하세요! CERT SecurityAI Lab에 대해 궁금한 점을 물어보세요. (예: ISMS-P, 요금제, 진단 방법)' },
+    { role: 'bot', text: '안녕하세요. CERT SecurityAI Lab에 대해 궁금한 점을 물어보세요. (예: ISMS-P, 요금제, 진단 방법)' },
   ]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -80,13 +84,13 @@ export default function Chatbot() {
     }
   }, [open, messages]);
 
-  const handleSend = (e?: React.FormEvent) => {
-    e?.preventDefault();
+  const handleSend = (event?: FormEvent) => {
+    event?.preventDefault();
     const text = input.trim();
     if (!text) return;
     const answer = findAnswer(text);
-    setMessages((prev) => [
-      ...prev,
+    setMessages((previous) => [
+      ...previous,
       { role: 'user', text },
       { role: 'bot', text: answer ? answer.answer : FALLBACK, link: answer?.link },
     ]);
@@ -96,57 +100,74 @@ export default function Chatbot() {
   return (
     <>
       {open && (
-        <div className="fixed bottom-20 right-4 w-80 max-w-[calc(100vw-2rem)] bg-[#0F1629] border border-white/10 rounded-xl shadow-2xl z-50 overflow-hidden flex flex-col">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#0A0E1A]">
-            <h3 className="text-white font-semibold text-sm flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-xs">AI</span>
-              CERT 챗봇
-            </h3>
-            <button onClick={() => setOpen(false)} className="text-slate-400 hover:text-white text-lg leading-none" aria-label="닫기">×</button>
+        <div className="fixed bottom-[4.5rem] right-5 z-40 flex max-h-[70svh] w-[min(380px,calc(100vw-2.5rem))] flex-col border border-white/10 bg-[#0b0b0e]">
+          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+            <h3 className="lp-mono text-white/55">Support / CERT</h3>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="챗봇 닫기"
+              className="lp-mono text-white/50 transition-colors hover:text-white"
+            >
+              Close ×
+            </button>
           </div>
-          <div ref={scrollRef} className="text-slate-300 text-sm h-64 overflow-y-auto p-3 space-y-3">
-            {messages.map((m, i) => (
-              <div key={i} className={m.role === 'user' ? 'text-right' : 'text-left'}>
-                <div className={`inline-block max-w-[90%] rounded-lg px-3 py-2 ${m.role === 'user' ? 'bg-cyan-500/20 text-cyan-100' : 'bg-slate-800/60 text-slate-200'}`}>
-                  {m.text}
-                  {m.link && (
-                    <div className="mt-2">
-                      <Link href={m.link.href} className="text-cyan-400 hover:underline text-xs font-semibold">
-                        {m.link.label} →
-                      </Link>
-                    </div>
+
+          <div ref={scrollRef} className="h-64 space-y-4 overflow-y-auto p-4 text-[13px]">
+            {messages.map((message, index) =>
+              message.role === 'user' ? (
+                <p key={index} className="text-right leading-relaxed text-white/85">
+                  {message.text}
+                </p>
+              ) : (
+                <div key={index} className="border-l border-white/15 pl-3">
+                  <p className="leading-relaxed text-white/55">{message.text}</p>
+                  {message.link && (
+                    <Link
+                      href={message.link.href}
+                      className="lp-mono mt-2 inline-block text-white/60 underline-offset-4 transition-colors hover:text-white hover:underline"
+                    >
+                      {message.link.label} →
+                    </Link>
                   )}
                 </div>
-              </div>
-            ))}
+              )
+            )}
           </div>
-          <form onSubmit={handleSend} className="flex gap-2 p-3 border-t border-white/10 bg-[#0A0E1A]">
+
+          <form onSubmit={handleSend} className="flex items-center gap-3 border-t border-white/10 px-4 py-3">
+            <label htmlFor="chatbot-input" className="sr-only">
+              질문 입력
+            </label>
             <input
+              id="chatbot-input"
               type="text"
               value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="질문을 입력하세요..."
-              className="flex-1 px-3 py-2 bg-[#050B16] border border-white/20 rounded text-sm text-white focus:outline-none focus:border-cyan-500"
+              onChange={(event) => setInput(event.target.value)}
+              placeholder="질문을 입력하세요"
+              className="w-full bg-transparent text-[13px] text-white placeholder:text-white/55 focus:outline-none"
             />
-            <button type="submit" className="px-3 py-2 bg-cyan-500 hover:bg-cyan-400 text-white rounded text-sm font-semibold transition-colors">
-              전송
+            <button type="submit" className="lp-mono shrink-0 text-white/50 transition-colors hover:text-white">
+              Send →
             </button>
           </form>
-          <div className="px-3 py-2 border-t border-white/10 bg-[#0A0E1A] text-center">
-            <Link href="/inquiry" className="text-xs text-slate-400 hover:text-cyan-400 transition-colors">
+
+          <div className="border-t border-white/10 px-4 py-2.5">
+            <Link href="/inquiry" className="lp-mono text-white/50 transition-colors hover:text-white/70">
               더 자세한 답변이 필요하신가요? 문의하기 →
             </Link>
           </div>
         </div>
       )}
+
       <button
+        type="button"
         onClick={() => setOpen(!open)}
-        className="fixed bottom-4 right-4 w-12 h-12 bg-cyan-500 rounded-full flex items-center justify-center shadow-lg text-white z-50 hover:bg-cyan-400 transition-colors"
         aria-label="AI 챗봇 토글"
+        aria-expanded={open}
+        className="lp-mono fixed bottom-5 right-5 z-40 flex h-11 w-11 items-center justify-center border border-white/15 bg-[#09090b] text-[10px] text-white/60 transition-colors duration-300 hover:bg-white hover:text-black"
       >
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-        </svg>
+        AI
       </button>
     </>
   );

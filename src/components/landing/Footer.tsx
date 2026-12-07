@@ -1,64 +1,125 @@
+'use client';
+
 import Link from 'next/link';
+import Wordmark from './Wordmark';
+import { ctaCopy, footerCopy, type FooterLink } from '@/data/siteContent';
+import { openContactDrawer } from '@/lib/contact-events';
+
+function FooterLinkRow({ link }: { link: FooterLink }) {
+  const className = 'text-[12px] text-white/55 transition-colors duration-300 hover:text-white';
+
+  if (link.action === 'contact') {
+    return (
+      <button type="button" onClick={openContactDrawer} className={`${className} text-left`}>
+        {link.label}
+      </button>
+    );
+  }
+
+  if (link.href?.startsWith('mailto:')) {
+    return (
+      <a href={link.href} className={className}>
+        {link.label}
+      </a>
+    );
+  }
+
+  if (link.href?.startsWith('#')) {
+    return (
+      <a href={link.href} className={className}>
+        {link.label}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={link.href ?? '/'} className={className}>
+      {link.label}
+    </Link>
+  );
+}
 
 export default function Footer() {
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="bg-[#0A1628] text-slate-400 border-t border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-          {/* Brand */}
-          <div className="md:col-span-1">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="bg-gradient-to-tr from-blue-600 to-indigo-500 p-2 rounded-lg">
-                <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-              </div>
-              <span className="font-bold text-white">CERT SecurityAI Lab</span>
+    <footer id="contact" className="scroll-mt-[72px]">
+      {/* Closing statement on paper: the one tonal inversion of the page. */}
+      <div className="lp-paper">
+        <div className="lp-shell py-20 md:py-28">
+          <div className="flex items-center justify-between border-b border-black/15 pb-4">
+            <span className="lp-label text-black/60">(CONTACT)</span>
+            <span className="lp-label text-black/60">OPEN FOR PROPOSALS</span>
+          </div>
+
+          <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-12 md:items-end">
+            <h2 className="text-[clamp(2.75rem,7vw,6.5rem)] font-medium leading-[0.95] tracking-[-0.045em] text-[var(--lp-ink)] md:col-span-8">
+              Trust,
+              <br />
+              documented.
+            </h2>
+
+            <div className="md:col-span-4">
+              <p className="lp-keep text-[15px] leading-relaxed text-black/60">{ctaCopy.korean}</p>
+              <button
+                type="button"
+                onClick={openContactDrawer}
+                className="group mt-8 inline-flex items-center gap-3 border-b border-black/30 pb-2 text-[13px] font-medium text-[var(--lp-ink)] transition-colors duration-300 hover:border-black"
+              >
+                {ctaCopy.button}
+                <span aria-hidden className="lp-arrow text-[14px] leading-none">→</span>
+              </button>
             </div>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              KISA ISMS-P 기반 AI 보안 자동 진단 플랫폼. 단 한 줄의 진단 스크립트로 서버·네트워크 인프라를 즉시 분석합니다.
+          </div>
+        </div>
+      </div>
+
+      <div className="lp-shell pt-14 md:pt-20">
+        <div className="grid gap-12 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <Wordmark />
+            <p className="lp-keep mt-5 max-w-[30ch] text-[12px] leading-relaxed text-white/50">
+              {footerCopy.statement}
             </p>
+            <a
+              href={`mailto:${ctaCopy.email}`}
+              className="lp-underline mt-8 inline-block text-[12px] text-white/50 transition-colors hover:text-white"
+            >
+              {ctaCopy.email}
+            </a>
+            <p className="lp-mono mt-4 text-white/55">{footerCopy.hours}</p>
           </div>
 
-          {/* Product */}
-          <div>
-            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">제품</h4>
-            <ul className="space-y-2 text-xs text-slate-500">
-              <li><Link href="#features" className="hover:text-cyan-400 transition-colors">주요 특징</Link></li>
-              <li><Link href="#workflow-section" className="hover:text-cyan-400 transition-colors">진단 흐름</Link></li>
-              <li><Link href="/pricing-comparison" className="hover:text-cyan-400 transition-colors">요금제</Link></li>
-              <li><Link href="/training" className="hover:text-cyan-400 transition-colors">온라인 교육</Link></li>
-            </ul>
-          </div>
-
-          {/* Legal */}
-          <div>
-            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">법적 고지</h4>
-            <ul className="space-y-2 text-xs text-slate-500">
-              <li><Link href="/terms" className="hover:text-cyan-400 transition-colors">이용약관</Link></li>
-              <li><Link href="/privacy" className="hover:text-cyan-400 transition-colors">개인정보처리방침</Link></li>
-              <li><Link href="/notices" className="hover:text-cyan-400 transition-colors">공지사항</Link></li>
-            </ul>
-          </div>
-
-          {/* Support */}
-          <div>
-            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">지원</h4>
-            <ul className="space-y-2 text-xs text-slate-500">
-              <li><Link href="/contact" className="hover:text-cyan-400 transition-colors">문의하기</Link></li>
-              <li><Link href="/inquiry" className="hover:text-cyan-400 transition-colors">문의사항</Link></li>
-              <li>
-                <a href="mailto:gimjonghwan319@gmail.com" className="hover:text-cyan-400 transition-colors">
-                  gimjonghwan319@gmail.com
-                </a>
-              </li>
-            </ul>
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 md:col-span-7">
+            {footerCopy.columns.map((column) => (
+              <div key={column.title}>
+                <h3 className="lp-label mb-4 text-white/50">{column.title}</h3>
+                <ul className="space-y-2.5">
+                  {column.links.map((link) => (
+                    <li key={link.label}>
+                      <FooterLinkRow link={link} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="border-t border-slate-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
-          <p>© {new Date().getFullYear()} CERT SecurityAI Lab. All rights reserved.</p>
-          <p className="text-slate-700">KISA ISMS-P · AI 보안 자동 진단</p>
+        <div className="mt-16 flex flex-col gap-3 border-t border-white/[0.08] py-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="lp-mono text-white/50">© {year} CERT SecurityAI Lab</p>
+          <p className="lp-mono text-white/55">
+            {footerCopy.meta} / {footerCopy.rights}
+          </p>
+        </div>
+      </div>
+
+      {/* Oversized, clipped wordmark: a sign-off, not a logo lockup. */}
+      <div aria-hidden className="overflow-hidden pt-4">
+        <div className="lp-shell">
+          <span className="block translate-y-[18%] text-[clamp(6rem,22vw,20rem)] font-semibold leading-[0.72] tracking-[-0.07em] text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.14)]">
+            CERT
+          </span>
         </div>
       </div>
     </footer>

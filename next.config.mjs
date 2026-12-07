@@ -27,6 +27,18 @@ const nextConfig = {
         source: '/:path*',
         headers: securityHeaders,
       },
+      {
+        // Landing page: no third party needs to frame it. A minimal CSP keeps
+        // this strict without constraining the app's inline styles/scripts the
+        // way a full policy would (see the staged note above).
+        source: '/',
+        headers: [
+          {
+            key: 'Content-Security-Policy',
+            value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+          },
+        ],
+      },
     ];
   },
   webpack: (config, { nextRuntime }) => {

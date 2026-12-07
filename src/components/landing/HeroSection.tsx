@@ -1,70 +1,140 @@
-"use client"; // 클라이언트 컴포넌트
+import Link from 'next/link';
+import { heroCopy } from '@/data/siteContent';
 
-import React from 'react'; // React 임포트
-import Link from 'next/link'; // 링크 임포트
-import { ArrowRight, CreditCard } from 'lucide-react'; // 아이콘 임포트
+/**
+ * Technical-drawing backdrop. Deliberately hand-composed: an offset circle,
+ * a crosshair, tick marks and small annotations. No gradients, no glow.
+ */
+function HeroDiagram() {
+  const ticks = Array.from({ length: 72 }, (_, index) => index);
 
-export default function HeroSection() { // 히어로 섹션 컴포넌트
-  return ( // JSX 반환
-    <div className="lg:col-span-7 space-y-8"> {/* 좌측 컬럼 */}
-      {/* Badges & Announcements */}
-      <div className="inline-flex items-center space-x-2 bg-blue-950/40 border border-blue-500/20 px-3 py-1.5 rounded-full text-xs text-blue-400"> {/* 뱃지 박스 */}
-        <span className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-ping"></span> {/* 핑 애니메이션 */}
-        <span className="font-semibold tracking-wide">KISA ISMS-P 기반 AI 자동 진단 출시</span> {/* 뱃지 텍스트 */}
-      </div> {/* 뱃지 끝 */}
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 800 800"
+      className="pointer-events-none absolute -right-[26%] top-[6%] hidden h-auto w-[min(92vw,900px)] text-white/50 md:block lg:-right-[16%]"
+      fill="none"
+    >
+      <g stroke="currentColor" strokeWidth="1" opacity="0.55">
+        <circle cx="400" cy="400" r="360" opacity="0.35" />
+        <circle cx="400" cy="400" r="248" opacity="0.25" strokeDasharray="1 7" />
+        <circle cx="400" cy="400" r="120" opacity="0.2" />
+        <line x1="0" y1="400" x2="800" y2="400" opacity="0.18" />
+        <line x1="400" y1="0" x2="400" y2="800" opacity="0.18" />
+        {ticks.map((tick) => (
+          <line
+            key={tick}
+            x1="400"
+            y1="40"
+            x2="400"
+            y2={tick % 6 === 0 ? '22' : '30'}
+            transform={`rotate(${tick * 5} 400 400)`}
+          />
+        ))}
+      </g>
 
-      {/* Main Catchphrase */}
-      <div className="space-y-4">
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tighter leading-[1.08]">
-          보안을 <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-400 bg-clip-text text-transparent">쉽게</span>,<br />
-          신뢰를 <span className="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">빠르게</span>
-        </h1>
-        <p className="text-base sm:text-lg text-slate-400 leading-[1.75] max-w-xl tracking-[-0.01em]">
-          단 한 줄의 진단 스크립트 실행으로 AI가 서버 및 네트워크 인프라 자산을 즉시 분석합니다. KISA 평가 기준에 최적화된 완화 보고서를 바로 확보하세요.
-        </p>
-      </div>
+      <g stroke="currentColor" strokeWidth="1" opacity="0.45">
+        <rect x="584" y="216" width="56" height="56" />
+        <rect x="160" y="528" width="24" height="24" />
+        <line x1="612" y1="192" x2="612" y2="216" />
+        <line x1="612" y1="272" x2="612" y2="296" />
+      </g>
 
-      {/* Quick Call-To-Action */}
-      <div className="flex flex-wrap gap-4 items-center pt-2">
-        <Link href="/auth/register" className="group px-6 py-3.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold rounded-2xl shadow-xl shadow-blue-500/20 hover:shadow-blue-500/35 hover:-translate-y-0.5 transition-all duration-300 flex items-center space-x-2.5">
-          <span>무료 시작하기</span>
-          <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-        </Link>
-        <button onClick={() => window.dispatchEvent(new CustomEvent('openPricingModal'))} className="px-6 py-3.5 bg-slate-900/80 backdrop-blur-sm hover:bg-slate-800 text-slate-300 hover:text-white font-semibold rounded-2xl border border-slate-800 hover:border-cyan-500/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 flex items-center space-x-2">
-          <CreditCard className="w-4 h-4" />
-          <span>요금제 보기</span>
-        </button>
-      </div>
+      <g className="font-mono" fill="currentColor" fontSize="9" letterSpacing="2.4">
+        <text x="602" y="204">NODE 01</text>
+        <text x="70" y="120">FIG. 01</text>
+        <text x="70" y="136" opacity="0.6">SIGNAL / SURFACE</text>
+        <text x="632" y="348">SEC/TRACE</text>
+        <text x="286" y="700">SCALE 1:100</text>
+      </g>
 
-      {/* Facts-based Features Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-8 border-t border-slate-900">
-        <div className="space-y-2 bg-slate-900/30 border border-white/5 p-4 rounded-xl hover-lift hover:border-cyan-500/30">
-          <div className="flex items-center space-x-2 text-blue-400">
-            <span className="text-xl font-extrabold">50+</span>
-            <span className="text-[9px] bg-blue-500/10 px-1.5 py-0.5 rounded text-blue-300 font-bold tracking-wider">KISA</span>
-          </div>
-          <h4 className="text-xs font-bold text-slate-200">기술적 보호조치 항목 점검</h4>
-          <p className="text-[10px] text-slate-500 leading-relaxed">계정관리, 접근통제, 서비스관리 등 핵심 기술 진단 기준 100% 매핑</p>
+      <g stroke="currentColor" strokeWidth="1" opacity="0.5">
+        <line x1="200" y1="400" x2="220" y2="400" />
+        <line x1="580" y1="400" x2="600" y2="400" />
+        <line x1="400" y1="200" x2="400" y2="220" />
+        <line x1="400" y1="580" x2="400" y2="600" />
+      </g>
+    </svg>
+  );
+}
+
+export default function HeroSection() {
+  return (
+    <section id="top" className="relative flex min-h-[100svh] flex-col overflow-hidden pt-[72px]">
+      <HeroDiagram />
+
+      <div className="lp-shell relative z-10 flex flex-1 flex-col">
+        <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] py-4">
+          <span className="lp-label text-white/50">{heroCopy.meta.left}</span>
+          <span className="lp-label hidden text-white/50 sm:block">{heroCopy.meta.right}</span>
         </div>
 
-        <div className="space-y-2 bg-slate-900/30 border border-white/5 p-4 rounded-xl hover-lift hover:border-indigo-500/30">
-          <div className="flex items-center space-x-2 text-indigo-400">
-            <span className="text-xl font-extrabold">1,000+</span>
-            <span className="text-[9px] bg-indigo-500/10 px-1.5 py-0.5 rounded text-indigo-300 font-bold tracking-wider">LINES</span>
+        <div className="flex flex-1 items-center py-16 md:py-24">
+          <div className="w-full max-w-[1120px]">
+            <p className="lp-mono mb-8 flex items-center gap-3 text-white/55 md:mb-10">
+              <span aria-hidden className="inline-block h-[3px] w-[3px] bg-white/70" />
+              {heroCopy.overline}
+            </p>
+
+            <h1 className="lp-display lp-keep text-[var(--lp-fg)]">
+              {heroCopy.titleLines.map((line, index) => (
+                <span key={line} className={`block ${index === 1 ? 'md:pl-[9vw]' : ''}`}>
+                  {line}
+                </span>
+              ))}
+            </h1>
+
+            <div className="mt-10 flex flex-col gap-9 md:mt-14 md:flex-row md:items-end md:justify-between">
+              <p className="lp-body lp-keep max-w-[540px]">{heroCopy.description}</p>
+
+              <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
+                <Link
+                  href={heroCopy.primaryCta.href}
+                  className="group inline-flex items-center gap-3 border-b border-white/40 pb-2 text-[13px] font-medium text-white transition-colors duration-300 hover:border-white"
+                >
+                  {heroCopy.primaryCta.label}
+                  <span aria-hidden className="lp-arrow text-[14px] leading-none">
+                    →
+                  </span>
+                </Link>
+                <Link
+                  href={heroCopy.secondaryCta.href}
+                  className="lp-underline text-[12px] uppercase tracking-[0.12em] text-white/50 transition-colors duration-300 hover:text-white"
+                >
+                  {heroCopy.secondaryCta.label} ↗
+                </Link>
+              </div>
+            </div>
           </div>
-          <h4 className="text-xs font-bold text-slate-200">정밀 진단 스크립트 코드</h4>
-          <p className="text-[10px] text-slate-500 leading-relaxed">서버 부하와 충돌을 배제하도록 설계된 오프라인 초경량 쉘 진단 제공</p>
         </div>
 
-        <div className="space-y-2 bg-slate-900/30 border border-white/5 p-4 rounded-xl hover-lift hover:border-emerald-500/30">
-          <div className="flex items-center space-x-2 text-emerald-400">
-            <span className="text-xl font-extrabold">99.9%</span>
-            <span className="text-[9px] bg-emerald-500/10 px-1.5 py-0.5 rounded text-emerald-300 font-bold tracking-wider">STABLE</span>
+        <div className="border-t border-white/[0.08]">
+          <div className="grid grid-cols-2 md:grid-cols-4">
+            {heroCopy.domains.map((domain, index) => (
+              <div
+                key={domain.index}
+                className={[
+                  'flex flex-col gap-2 py-6 md:py-8',
+                  index % 2 === 1 ? 'border-l border-white/[0.08] pl-5 md:pl-6' : '',
+                  index >= 2 ? 'border-t border-white/[0.08] md:border-t-0' : '',
+                  index === 2 ? 'md:border-l md:pl-6' : '',
+                  index === 1 ? 'md:border-l' : '',
+                  index === 0 ? 'md:pl-0' : '',
+                  index === 3 ? 'md:border-l' : '',
+                ].join(' ')}
+              >
+                <span className="lp-index">{domain.index}</span>
+                <span className="lp-keep text-[13px] text-white/85">{domain.ko}</span>
+                <span className="lp-label text-white/50">{domain.en}</span>
+              </div>
+            ))}
           </div>
-          <h4 className="text-xs font-bold text-slate-200">비침투성 오프라인 진단</h4>
-          <p className="text-[10px] text-slate-500 leading-relaxed">외부 접속 허용 필요 없이 안심하고 돌리는 무중단 내부 무결성 검증</p>
         </div>
       </div>
-    </div> // 컴포넌트 루트 끝
-  ); // JSX 끝
-} // 컴포넌트 끝
+
+      <span className="lp-vertical lp-label absolute right-5 top-1/2 hidden -translate-y-1/2 text-white/55 lg:block">
+        {heroCopy.meta.side}
+      </span>
+    </section>
+  );
+}
