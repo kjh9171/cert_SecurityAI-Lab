@@ -46,6 +46,9 @@ import checklist from './routes/checklist';
 import isms from './routes/isms';
 import ismsspec from './routes/ismsspec';
 import evaluations from './routes/evaluations';
+import exchangeRate from './routes/exchange-rate';
+import networkDiagram from './routes/network-diagram';
+import cve from './routes/cve';
 
 const app = new Hono();
 
@@ -102,5 +105,8 @@ app.route('/api/checklist', checklist);
 app.route('/api/isms', isms);
 app.route('/api/ismsspec', ismsspec);
 app.route('/api/evaluations', evaluations);
+app.route('/api/exchange-rate', exchangeRate);
+app.route('/api/network-diagram', networkDiagram);
+app.route('/api/cve', cve);
 
 export default app;

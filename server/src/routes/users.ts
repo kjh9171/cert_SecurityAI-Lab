@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
+import { getUsageStats } from '../lib/plan-guard';
 import { requireSession } from '../middleware/auth';
 
 const users = new Hono();
@@ -29,6 +30,21 @@ users.get('/me', async (c) => {
     return c.json({ user: found });
   } catch (error) {
     console.error('[users/me] GET error:', error);
+    return c.json({ message: '서버 오류' }, 500);
+  }
+});
+
+users.get('/me/stats', async (c) => {
+  const user = c.get('user');
+
+  try {
+    const usage = await getUsageStats(user.id);
+    if (!usage) {
+      return c.json({ message: '사용자 없음' }, 404);
+    }
+    return c.json({ usage });
+  } catch (error) {
+    console.error('[Usage Stats Error]', error);
     return c.json({ message: '서버 오류' }, 500);
   }
 });
