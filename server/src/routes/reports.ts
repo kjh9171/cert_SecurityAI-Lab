@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { meetsPlan, normalizePlan } from '../lib/plan-guard';
 import { resolveWorkspace, WorkspaceError } from '../lib/tenancy';
 import { requireSession } from '../middleware/auth';
+import { generateUnifiedReport } from '../lib/report-generator';
 
 type ReportWithAsset = Prisma.ReportGetPayload<{
   include: { asset: { select: { name: true; type: true; address: true } } };
@@ -27,6 +28,315 @@ interface ReportGroup {
 const reports = new Hono();
 
 reports.use('*', requireSession);
+
+const reportInclude = {
+  asset: { select: { name: true, type: true, address: true } },
+  user: { select: { id: true, name: true, email: true } },
+  approvedBy: { select: { id: true, name: true, email: true } },
+  lastModifiedBy: { select: { id: true, name: true, email: true } },
+};
+
+/**
+ * GET /api/reports
+ * 보고서 목록 또는 특정 보고서 상세 조회.
+ * includeDetails=true 시 content JSON을 파싱하여 반환.
+ */
+reports.get('/', async (c) => {
+  const user = c.get('user');
+
+  // requirePlan('PRO') 인라인 포팅 — server plan-guard 에는 requirePlan 이 없음
+  const plan = normalizePlan(user.plan);
+  if (!meetsPlan(plan, 'PRO')) {
+    return c.json(
+      {
+        message: 'Pro 플랜에서만 이용 가능한 기능입니다.',
+        code: 'PLAN_REQUIRED',
+        requiredPlan: 'PRO',
+        currentPlan: plan,
+        upgrade: true,
+      },
+      403
+    );
+  }
+
+  const assetId = c.req.query('assetId');
+  const id = c.req.query('id');
+  const includeDetails = c.req.query('includeDetails') === 'true';
+  const limitParam = c.req.query('limit');
+
+  if (id) {
+    const report = await prisma.report.findFirst({
+      where: { id, userId: user.id },
+      include: reportInclude,
+    });
+    if (!report) {
+      return c.json({ message: '보고서를 찾을 수 없습니다.' }, 404);
+    }
+    if (includeDetails) {
+      let parsedContent = null;
+      try { parsedContent = JSON.parse(report.content); }
+      catch { parsedContent = { raw: report.content }; }
+      return c.json({ report: { ...report, parsedContent } });
+    }
+    return c.json({ report });
+  }
+
+  const where: Record<string, unknown> = { userId: user.id };
+  if (assetId) where.assetId = assetId;
+
+  const take = limitParam ? parseInt(limitParam, 10) : undefined;
+  const reportList = await prisma.report.findMany({
+    where,
+    include: reportInclude,
+    orderBy: { createdAt: 'desc' },
+    ...(take && take > 0 ? { take } : {}),
+  });
+
+  if (includeDetails) {
+    const reportsWithParsed = reportList.map(report => {
+      let parsedContent = null;
+      try { parsedContent = JSON.parse(report.content); }
+      catch { parsedContent = null; }
+      return { ...report, parsedContent };
+    });
+    return c.json({ reports: reportsWithParsed });
+  }
+
+  return c.json({ reports: reportList });
+});
+
+/**
+ * POST /api/reports
+ * 새 보고서 생성. userId가 자동으로 creator로 설정됨.
+ */
+reports.post('/', async (c) => {
+  const user = c.get('user');
+
+  // requirePlan('PRO') 인라인 포팅 — server plan-guard 에는 requirePlan 이 없음
+  const plan = normalizePlan(user.plan);
+  if (!meetsPlan(plan, 'PRO')) {
+    return c.json(
+      {
+        message: 'Pro 플랜에서만 이용 가능한 기능입니다.',
+        code: 'PLAN_REQUIRED',
+        requiredPlan: 'PRO',
+        currentPlan: plan,
+        upgrade: true,
+      },
+      403
+    );
+  }
+
+  const body = await c.req.json();
+  const { title, type, content, assetId, status, version, diagnosticId, scanUploadId, assetType: bodyAssetType } = body;
+
+  if (diagnosticId) {
+    const diagnostic = await prisma.diagnostic.findUnique({
+      where: { id: diagnosticId, userId: user.id },
+      include: { asset: { select: { name: true, type: true, address: true } } },
+    });
+    if (!diagnostic) {
+      return c.json({ message: '진단 정보를 찾을 수 없습니다.' }, 404);
+    }
+    const unifiedReport = await generateUnifiedReport({
+      diagnosticId,
+      targetName: diagnostic.asset?.name || diagnostic.hostname || diagnostic.ipAddress,
+      assetType: bodyAssetType || diagnostic.asset?.type || 'SERVER',
+      assetAddress: diagnostic.asset?.address || diagnostic.ipAddress,
+    });
+    const reportContent = JSON.stringify(unifiedReport);
+    const report = await prisma.report.create({
+      data: {
+        userId: user.id,
+        assetId: assetId || diagnostic.assetId || null,
+        title: title || unifiedReport.title,
+        type: type || 'vulnerability_assessment',
+        content: reportContent,
+        status: status || 'draft',
+        version: version || '1.0',
+      },
+      include: reportInclude,
+    });
+    return c.json({
+      report: { ...report, parsedContent: unifiedReport },
+      message: '통합 취약점 진단 결과 보고서가 생성되었습니다.',
+    });
+  }
+
+  if (scanUploadId) {
+    const scanUpload = await prisma.scanUpload.findUnique({
+      where: { id: scanUploadId, userId: user.id },
+    });
+    if (!scanUpload) {
+      return c.json({ message: '스캔 데이터를 찾을 수 없습니다.' }, 404);
+    }
+    const unifiedReport = await generateUnifiedReport({
+      scanUploadId,
+      targetName: title || scanUpload.originalName,
+      assetType: bodyAssetType || 'SERVER',
+      assetAddress: '',
+    });
+    const reportContent = JSON.stringify(unifiedReport);
+    const report = await prisma.report.create({
+      data: {
+        userId: user.id,
+        assetId: assetId || scanUpload.assetId || null,
+        title: title || unifiedReport.title,
+        type: type || 'unified_assessment',
+        content: reportContent,
+        status: status || 'draft',
+        version: version || '1.0',
+      },
+      include: reportInclude,
+    });
+    return c.json({
+      report: { ...report, parsedContent: unifiedReport },
+      message: '스캔 기반 통합 보고서가 생성되었습니다.',
+    });
+  }
+
+  if (!title || !content) {
+    return c.json({ message: '제목과 내용이 필요합니다.' }, 400);
+  }
+
+  const report = await prisma.report.create({
+    data: {
+      userId: user.id,
+      title,
+      type: type || 'summary',
+      content,
+      assetId: assetId || null,
+      status: status || 'draft',
+      version: version || '1.0',
+    },
+    include: reportInclude,
+  });
+
+  return c.json({ report });
+});
+
+/**
+ * PATCH /api/reports?id=X
+ * 보고서 수정 및 상태 변경.
+ * - status를 'published'로 변경 → approvedBy/approvedAt 자동 기록
+ * - 그 외 필드 수정 → lastModifiedBy 자동 기록
+ */
+reports.patch('/', async (c) => {
+  const user = c.get('user');
+
+  // requirePlan('PRO') 인라인 포팅 — server plan-guard 에는 requirePlan 이 없음
+  const plan = normalizePlan(user.plan);
+  if (!meetsPlan(plan, 'PRO')) {
+    return c.json(
+      {
+        message: 'Pro 플랜에서만 이용 가능한 기능입니다.',
+        code: 'PLAN_REQUIRED',
+        requiredPlan: 'PRO',
+        currentPlan: plan,
+        upgrade: true,
+      },
+      403
+    );
+  }
+
+  const id = c.req.query('id');
+  if (!id) return c.json({ message: '보고서 ID가 필요합니다.' }, 400);
+
+  const existing = await prisma.report.findFirst({
+    where: { id, userId: user.id },
+  });
+  if (!existing) {
+    return c.json({ message: '보고서를 찾을 수 없거나 권한이 없습니다.' }, 404);
+  }
+
+  const body = await c.req.json();
+  const { title, type, content, assetId, version, approvalComment } = body;
+  const newStatus = body.status;
+
+  const updateData: Record<string, unknown> = {};
+
+  if (title !== undefined) updateData.title = title;
+  if (type !== undefined) updateData.type = type;
+  if (content !== undefined) updateData.content = content;
+  if (assetId !== undefined) updateData.assetId = assetId;
+  if (version !== undefined) updateData.version = version;
+
+  // Status transition: draft → published (approve)
+  if (newStatus === 'published' && existing.status !== 'published') {
+    updateData.status = 'published';
+    updateData.approvedById = user.id;
+    updateData.approvedAt = new Date();
+    if (approvalComment !== undefined) updateData.approvalComment = approvalComment;
+  } else if (newStatus !== undefined && newStatus !== existing.status) {
+    updateData.status = newStatus;
+  }
+
+  // Track last modifier on any content/status change
+  const hasContentChange = title !== undefined || type !== undefined || content !== undefined || assetId !== undefined || version !== undefined || newStatus !== undefined;
+  if (hasContentChange) {
+    updateData.lastModifiedById = user.id;
+  }
+
+  if (Object.keys(updateData).length === 0) {
+    const report = await prisma.report.findUnique({
+      where: { id },
+      include: reportInclude,
+    });
+    return c.json({ report, message: '변경사항이 없습니다.' });
+  }
+
+  const report = await prisma.report.update({
+    where: { id },
+    data: updateData,
+    include: reportInclude,
+  });
+
+  const msg = newStatus === 'published' && existing.status !== 'published'
+    ? '보고서가 승인되었습니다.'
+    : '보고서가 업데이트되었습니다.';
+
+  return c.json({ report, message: msg });
+});
+
+/** DELETE /api/reports?id=X */
+reports.delete('/', async (c) => {
+  const user = c.get('user');
+
+  // requirePlan('PRO') 인라인 포팅 — server plan-guard 에는 requirePlan 이 없음
+  const plan = normalizePlan(user.plan);
+  if (!meetsPlan(plan, 'PRO')) {
+    return c.json(
+      {
+        message: 'Pro 플랜에서만 이용 가능한 기능입니다.',
+        code: 'PLAN_REQUIRED',
+        requiredPlan: 'PRO',
+        currentPlan: plan,
+        upgrade: true,
+      },
+      403
+    );
+  }
+
+  const id = c.req.query('id');
+  if (!id) return c.json({ message: '삭제할 보고서 ID가 필요합니다.' }, 400);
+
+  try {
+    const report = await prisma.report.findFirst({
+      where: { id, userId: user.id },
+    });
+    if (!report) {
+      return c.json({ message: '보고서를 찾을 수 없거나 권한이 없습니다.' }, 404);
+    }
+
+    await prisma.report.delete({ where: { id } });
+    return c.json({ message: '보고서가 성공적으로 삭제되었습니다.' });
+  } catch (error) {
+    return c.json({
+      message: '보고서 삭제 중 오류가 발생했습니다.',
+      error: error instanceof Error ? error.message : 'Unknown error',
+    }, 500);
+  }
+});
 
 // GET /api/reports/list
 reports.get('/list', async (c) => {
