@@ -1,48 +1,42 @@
 # syntax=docker/dockerfile:1
 
-FROM node:20-alpine AS base
+# ── Build: Vite SPA + dependencies ─────────────────────────────
+FROM node:26-alpine AS builder
 WORKDIR /app
 RUN apk add --no-cache libc6-compat openssl
 
-FROM base AS deps
-COPY package.json package-lock.json* ./
+COPY package.json package-lock.json ./
 COPY prisma ./prisma
-RUN npm ci
+COPY server/package.json server/package-lock.json ./server/
+COPY web/package.json web/package-lock.json ./web/
+RUN npm ci && npm --prefix server ci && npm --prefix web ci
 
-FROM base AS builder
-ENV NEXT_TELEMETRY_DISABLED=1
-ENV NODE_OPTIONS=--max-old-space-size=4096
-COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npx prisma generate
-RUN npm run build
+RUN npm --prefix web run build
 
-FROM base AS runner
-ENV NODE_ENV=production
-ENV NEXT_TELEMETRY_DISABLED=1
-ENV PORT=3001
-ENV HOSTNAME=0.0.0.0
+# ── Runtime: Hono API + static SPA ─────────────────────────────
+FROM node:26-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production \
+    PORT=3001 \
+    SERVE_STATIC_DIR=/app/web-dist
 
-RUN addgroup --system --gid 1001 nodejs \
-  && adduser --system --uid 1001 nextjs
+RUN apk add --no-cache openssl \
+  && addgroup -S nodejs \
+  && adduser -S appuser -G nodejs
 
-# Runtime tools for entrypoint (DB wait + prisma db push)
-COPY --from=deps /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/server ./server
 COPY --from=builder /app/prisma ./prisma
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/web/dist ./web-dist
 
-# Standalone output
-COPY --from=builder /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-
-# Private upload storage (evidence files) — volume-mountable, not web-served
-RUN mkdir -p /app/uploads/evidence && chown -R nextjs:nodejs /app/uploads
+RUN mkdir -p /app/uploads/evidence && chown -R appuser:nodejs /app
 
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-USER nextjs
+USER appuser
 EXPOSE 3001
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["node", "server.js"]
+CMD ["npm", "--prefix", "server", "run", "start"]

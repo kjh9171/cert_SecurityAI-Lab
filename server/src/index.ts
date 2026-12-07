@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { serveStatic } from '@hono/node-server/serve-static';
+import { readFile } from 'node:fs/promises';
 import health from './routes/health';
 import auth from './routes/auth';
 import users from './routes/users';
@@ -136,5 +138,21 @@ app.route('/api/admin/isms-manuals', adminIsmsManuals);
 app.route('/api/ai', ai);
 app.route('/api/vulnerabilities', vulnerabilities);
 app.route('/api/metrics', metrics);
+
+// Docker/자체 호스팅: Vite 빌드 산출물(web/dist)을 같은 서버에서 서빙한다.
+// (Vercel 배포에서는 web 서비스가 정적 파일을 담당하므로 이 블록은 비활성)
+const staticRoot = process.env.SERVE_STATIC_DIR;
+if (staticRoot) {
+  app.use('/*', serveStatic({ root: staticRoot }));
+  app.get('*', async (c, next) => {
+    if (c.req.path.startsWith('/api/')) return next();
+    try {
+      const html = await readFile(`${staticRoot}/index.html`, 'utf8');
+      return c.html(html);
+    } catch {
+      return next();
+    }
+  });
+}
 
 export default app;
