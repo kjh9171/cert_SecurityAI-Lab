@@ -84,6 +84,7 @@ DATABASE_URL="..." npx tsx scripts/backfill-control-embeddings.ts --apply
 
 ## 5. Vercel 프로젝트 설정
 
+- **Root Directory: 저장소 루트 (`./`)** — `web/` 이 아님. `vercel.json` 과 Next API 가 루트에 있습니다.
 - Framework Preset: **Next.js**
 - Node.js Version: **26.x** (`package.json` engines, Vercel 기본값)
 - Build Command: `vercel.json` 이 자동 지정 (`npm run web:build:integrated && npm run build`)
