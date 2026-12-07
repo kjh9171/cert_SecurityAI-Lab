@@ -32,6 +32,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: '관리자 권한이 필요합니다.' }, { status: 403 });
   }
 
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    return NextResponse.json(
+      { error: '파일 저장소가 설정되지 않았습니다. BLOB_READ_WRITE_TOKEN 을 설정해주세요.' },
+      { status: 503 },
+    );
+  }
+
   try {
     let formData: FormData;
     try {

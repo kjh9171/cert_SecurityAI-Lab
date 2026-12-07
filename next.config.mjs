@@ -15,7 +15,8 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
-  output: 'standalone',
+  // standalone 출력은 Docker/자체 호스팅용. Vercel은 자체 빌드 파이프라인을 사용한다.
+  ...(process.env.VERCEL ? {} : { output: 'standalone' }),
   reactStrictMode: true,
   poweredByHeader: false,
   images: {
@@ -56,6 +57,13 @@ const nextConfig = {
       };
     }
     return config;
+  },
+  experimental: {
+    // KISA 정적 스크립트는 런타임에 process.cwd()/scripts 에서 읽으므로
+    // 서버리스 함수 번들에 파일을 명시적으로 포함한다.
+    outputFileTracingIncludes: {
+      '/api/scan/script': ['./scripts/kisa-*.sh'],
+    },
   },
   eslint: {
     ignoreDuringBuilds: true,

@@ -3,8 +3,6 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { extractOSInfo } from '@/lib/cve-analyzer';
-import * as fs from 'fs';
-import * as path from 'path';
 
 export async function POST(
   req: NextRequest,
@@ -36,14 +34,9 @@ export async function POST(
       return NextResponse.json({ message: 'JSON, TXT, LOG 파일만 업로드 가능합니다.' }, { status: 415 });
     }
 
-    // Read file content
+    // Read file content (원본 파일은 저장하지 않는다 — Vercel 서버리스는 쓰기 가능한
+    // 영구 파일 시스템이 없고, 파싱 결과는 Diagnostic 레코드에 저장된다.)
     const fileContent = await file.text();
-
-    // Save file locally
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'results', session.user.id, id);
-    fs.mkdirSync(uploadDir, { recursive: true });
-    const filePath = path.join(uploadDir, file.name);
-    fs.writeFileSync(filePath, fileContent);
 
     // Extract OS info from file content
     const osInfo = extractOSInfo(fileContent);

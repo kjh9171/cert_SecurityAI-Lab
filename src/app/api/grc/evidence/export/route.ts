@@ -8,8 +8,7 @@ import { sendTelegramAlert } from '@/lib/telegram';
 import { grcAuditPackagesTotal } from '@/lib/metrics';
 import { resolveWorkspace, WorkspaceError } from '@/lib/grc/tenancy';
 import { generateAuditPackage, type EvidenceAttachment, type AuditControlRow } from '@/lib/grc/evidence/audit-package';
-import { readFile, stat } from 'fs/promises';
-import path from 'path';
+import { parseEvidenceUrl, readEvidenceFile } from '@/lib/evidence-storage';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -18,25 +17,6 @@ export const maxDuration = 120;
 const MAX_FILE_BYTES = 20 * 1024 * 1024; // 파일당 20MB
 const MAX_TOTAL_ATTACH_BYTES = 60 * 1024 * 1024; // 총 60MB
 
-function uploadBaseDir(): string {
-  return process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads', 'evidence');
-}
-
-/** private upload URL → 디스크 경로 해석 (경로 탈출 방지) */
-function resolveEvidencePath(filePath: string): string | null {
-  const marker = '/api/uploads/evidence/';
-  const idx = filePath.indexOf(marker);
-  if (idx === -1) return null;
-  const rel = filePath.slice(idx + marker.length);
-  const segments = rel.split('/').filter(Boolean);
-  if (segments.length !== 3) return null;
-  for (const seg of segments) {
-    if (seg === '..' || seg.includes('\\') || seg.includes('\0')) return null;
-  }
-  const full = path.resolve(uploadBaseDir(), ...segments);
-  if (!full.startsWith(path.resolve(uploadBaseDir()) + path.sep)) return null;
-  return full;
-}
 
 /**
  * GET /api/grc/evidence/export?year=2026&organizationId=
@@ -125,26 +105,28 @@ export async function GET(req: Request) {
   let totalBytes = 0;
   for (const ev of evidences) {
     if (!ev.filePath) continue;
-    const fullPath = resolveEvidencePath(ev.filePath);
-    if (!fullPath) {
+    const ref = parseEvidenceUrl(ev.filePath);
+    if (!ref) {
       missing.push(`${ev.title} — filePath 형식 오류`);
       continue;
     }
     try {
-      const info = await stat(fullPath);
-      if (info.size > MAX_FILE_BYTES) {
+      const file = await readEvidenceFile(ref);
+      if (!file) {
+        missing.push(`${ev.title} — 파일을 찾을 수 없음 (${ev.filePath})`);
+        continue;
+      }
+      if (file.size > MAX_FILE_BYTES) {
         missing.push(`${ev.title} — 파일 크기 초과(20MB)로 제외`);
         continue;
       }
-      if (totalBytes + info.size > MAX_TOTAL_ATTACH_BYTES) {
+      if (totalBytes + file.size > MAX_TOTAL_ATTACH_BYTES) {
         missing.push(`${ev.title} — 패키지 총 용량(60MB) 초과로 제외`);
         continue;
       }
-      const buffer = await readFile(fullPath);
-      totalBytes += buffer.length;
-      const fileName = path.basename(fullPath);
+      totalBytes += file.size;
       for (const code of ev.mappedControlCodes) {
-        attachments.push({ controlCode: code, fileName, buffer });
+        attachments.push({ controlCode: code, fileName: ref.fileName, buffer: file.data });
       }
     } catch {
       missing.push(`${ev.title} — 파일을 찾을 수 없음 (${ev.filePath})`);

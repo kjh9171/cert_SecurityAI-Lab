@@ -18,6 +18,23 @@ docker compose up -d --build
 # 로그: docker compose logs -f app
 ```
 
+### Vercel 배포
+
+Vercel(서버리스)에서는 로컬 파일 시스템 대신 PostgreSQL + Vercel Blob 을 사용합니다.
+
+```bash
+# 1) DB 마이그레이션 (direct URL)
+DATABASE_URL="postgresql://...direct..." npx prisma migrate deploy
+
+# 2) Vercel 환경 변수: DATABASE_URL, NEXTAUTH_URL, NEXTAUTH_SECRET,
+#    NEXT_PUBLIC_SITE_URL, CLIENT_URL,
+#    EVIDENCE_BLOB_READ_WRITE_TOKEN(private), BLOB_READ_WRITE_TOKEN(public)
+
+# 3) Vercel 에 Git 연결 후 배포 (Framework: Next.js, Node 20, npm run build)
+```
+
+자세한 내용은 [`docs/VERCEL_DEPLOYMENT.md`](docs/VERCEL_DEPLOYMENT.md) 를 참고하세요.
+
 시드 데이터 (선택):
 ```bash
 docker compose exec app npx tsx scripts/seed-admin.ts
@@ -54,7 +71,9 @@ npm run build   # prisma generate && next build
 | `NEXTAUTH_URL` | 인증 콜백 base | `http://localhost:3001` (dev), 프로덕션 도메인 |
 | `NEXTAUTH_SECRET` | JWT 서명 | `openssl rand -base64 32` |
 | `NEXT_PUBLIC_SITE_URL` | SEO (sitemap/robots/OG) | 프로덕션 도메인 |
-| `UPLOAD_DIR` | 증빙자료 private 저장 경로 | Docker 기본 `/app/uploads/evidence` |
+| `UPLOAD_DIR` | 증빙자료 private 저장 경로 | Docker 기본 `/app/uploads/evidence` · Vercel 에서는 Blob 토큰 사용 |
+| `EVIDENCE_BLOB_READ_WRITE_TOKEN` | 증적자료 Vercel Blob (private) | Vercel 배포 시 권장 |
+| `BLOB_READ_WRITE_TOKEN` | 공지 첨부 Vercel Blob (public) | Vercel 배포 시 필요 |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | AI 분석 | 없으면 룰 기반 fallback |
 | `YOUTUBE_API_KEY`/`GOOGLE_API_KEY` | 교육 채널 피드 | 선택 |
 | `PLAN_PRO_PRICE_USD` | Pro 가격 (USD) | 기본 49 |
