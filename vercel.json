@@ -34,6 +34,8 @@
     { "source": "/api/gap-analysis/(.*)", "destination": { "service": "server" } },
     { "source": "/api/manual/(.*)", "destination": { "service": "server" } },
     { "source": "/api/manual", "destination": { "service": "server" } },
+    { "source": "/api/manuals/compare", "destination": { "service": "server" } },
+    { "source": "/api/isms-manuals", "destination": { "service": "server" } },
     { "source": "/api/users/me", "destination": { "service": "server" } },
     { "source": "/api/user/profile", "destination": { "service": "server" } },
     { "source": "/api/(.*)", "destination": { "service": "app" } },

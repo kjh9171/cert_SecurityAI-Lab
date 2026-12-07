@@ -11,6 +11,8 @@ import reports from './routes/reports';
 import gap from './routes/gap';
 import gapAnalysis from './routes/gap-analysis';
 import manual from './routes/manual';
+import manuals from './routes/manuals';
+import ismsManuals from './routes/isms-manuals';
 
 const app = new Hono();
 
@@ -33,5 +35,7 @@ app.route('/api/reports', reports);
 app.route('/api/gap', gap);
 app.route('/api/gap-analysis', gapAnalysis);
 app.route('/api/manual', manual);
+app.route('/api/manuals', manuals);
+app.route('/api/isms-manuals', ismsManuals);
 
 export default app;
