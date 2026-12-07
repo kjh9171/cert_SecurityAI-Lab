@@ -11,9 +11,11 @@
     },
     "server": {
       "root": "server",
+      "framework": "hono",
+      "entrypoint": "src/index.ts",
       "installCommand": "npm install && npm --prefix .. install",
       "functions": {
-        "api/[...route].ts": {
+        "**/*.ts": {
           "includeFiles": "scripts/**"
         }
       }
