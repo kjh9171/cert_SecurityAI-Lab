@@ -19,6 +19,12 @@
     }
   },
   "rewrites": [
+    { "source": "/api/auth/register", "destination": { "service": "server" } },
+    { "source": "/api/auth/verify-email", "destination": { "service": "server" } },
+    { "source": "/api/auth/resend-verification", "destination": { "service": "server" } },
+    { "source": "/api/auth/reset-password", "destination": { "service": "server" } },
+    { "source": "/api/auth/update-password", "destination": { "service": "server" } },
+    { "source": "/api/auth/delete-account", "destination": { "service": "server" } },
     { "source": "/api/health", "destination": { "service": "server" } },
     { "source": "/api/dashboard/(.*)", "destination": { "service": "server" } },
     { "source": "/api/notifications", "destination": { "service": "server" } },
