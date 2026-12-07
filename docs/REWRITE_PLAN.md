@@ -100,7 +100,7 @@ Vercel Services 라우팅을 API prefix 단위로 나눈다.
 | 단계 | 내용 | 완료 기준 |
 |---|---|---|
 | Phase 0 | `server/` 스캐폴드, Hono + Prisma, health, 공용 타입 | ✅ `/api/health` 신규 서버 응답 |
-| Phase 1 | 인증 이관 (login/logout/session/register/password) | SPA 로그인·세션·가드 동작 |
+| Phase 1 | 인증 이관 (login/logout/session/register/password) | 🔄 세션 브리지 완료 · OAuth/로그인 이관 진행 중 |
 | Phase 2 | 자산·대시보드·사용자 프로필 | 해당 prefix rewrite 전환 |
 | Phase 3 | 스캔·보고서 | 업로드/다운로드 포함 |
 | Phase 4 | Gap·Manual·Risk·GRC | 플랜 게이트 포함 |

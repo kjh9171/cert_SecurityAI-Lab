@@ -3,6 +3,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
+import { readNextAuthSession } from '../lib/nextauth-bridge';
 import {
   SESSION_COOKIE,
   SESSION_MAX_AGE_SECONDS,
@@ -89,7 +90,15 @@ auth.post('/login', async (c) => {
 
 auth.get('/session', async (c) => {
   const token = getCookie(c, SESSION_COOKIE);
-  if (!token) return c.json({});
+  if (!token) {
+    // 전환기: 기존 NextAuth 세션 쿠키를 그대로 해석한다.
+    const bridged = await readNextAuthSession(c);
+    if (!bridged) return c.json({});
+    return c.json({
+      user: { ...bridged.user, exp: bridged.exp },
+      expires: bridged.exp ? new Date(bridged.exp).toISOString() : undefined,
+    });
+  }
 
   const claims = await verifySession(token);
   if (!claims) {
