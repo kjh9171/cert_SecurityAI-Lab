@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
-import { useSession, signOut } from 'next-auth/react';
+import Link from '@/lib/router-link';
+import { useSession, signOut } from '@/lib/auth-client';
 import { Button } from '@/components/ui/Button';
 
 export function Navbar() {

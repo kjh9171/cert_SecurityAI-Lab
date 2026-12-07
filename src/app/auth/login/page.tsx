@@ -1,8 +1,8 @@
 'use client';
 import { useState, Suspense, useEffect } from 'react';
-import { signIn } from 'next-auth/react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
+import { signIn } from '@/lib/auth-client';
+import { useRouter, useSearchParams } from '@/lib/router-navigation';
+import Link from '@/lib/router-link';
 import { Button } from '@/components/ui/Button';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 

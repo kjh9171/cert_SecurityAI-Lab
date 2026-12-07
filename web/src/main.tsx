@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import App from './App';
-import { SessionProvider } from './shims/next-auth-react';
+import { SessionProvider } from '@/lib/auth-client';
 import '../../src/app/globals.css';
 import './index.css';
 

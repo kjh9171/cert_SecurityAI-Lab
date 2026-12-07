@@ -1,8 +1,8 @@
 'use client';
 import { useState, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from '@/lib/router-navigation';
 import { Button } from '@/components/ui/Button';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 
 const inputClass =
   'mt-2 w-full border border-white/[0.08] bg-transparent px-3 py-2.5 text-sm text-white placeholder:text-white/20 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-white/50 focus:outline-none';

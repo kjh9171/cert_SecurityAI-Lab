@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/lib/router-navigation';
 import { Button } from '@/app/(app)/ui/Button';
 
 const inputClass =

@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 
 const webRoot = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(webRoot, '..');
-const shim = (name: string) => path.join(webRoot, 'src', 'shims', name);
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, repoRoot, '');
@@ -26,11 +25,6 @@ export default defineConfig(({ mode }) => {
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: [
-        { find: /^next\/link$/, replacement: shim('next-link.tsx') },
-        { find: /^next\/navigation$/, replacement: shim('next-navigation.ts') },
-        { find: /^next\/auth\/react$/, replacement: shim('next-auth-react.tsx') },
-        { find: /^next-auth\/react$/, replacement: shim('next-auth-react.tsx') },
-        { find: /^next\/dynamic$/, replacement: shim('next-dynamic.tsx') },
         { find: /^@\/(.*)$/, replacement: path.join(repoRoot, 'src', '$1') },
       ],
     },

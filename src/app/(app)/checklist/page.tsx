@@ -7,7 +7,7 @@ import { Badge } from '@/app/(app)/ui/Badge';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 
 interface ChecklistStep {
   id: string;

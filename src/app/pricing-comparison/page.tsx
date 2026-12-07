@@ -1,9 +1,9 @@
 'use client';
 import { useState, useEffect, Suspense } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
-import { useSession } from 'next-auth/react';
+import { usePathname, useSearchParams } from '@/lib/router-navigation';
+import { useSession } from '@/lib/auth-client';
 import { Button } from '@/components/ui/Button';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 import { Navbar } from '@/components/layout/Navbar';
 import { PRICING, formatPlanPrice, type PlanType } from '@/lib/pricing';
 import toast from 'react-hot-toast';

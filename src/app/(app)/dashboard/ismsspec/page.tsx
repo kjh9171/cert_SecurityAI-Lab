@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/lib/router-navigation';
 import { Card } from '@/app/(app)/ui/Card';
 import { Badge } from '@/app/(app)/ui/Badge';
 

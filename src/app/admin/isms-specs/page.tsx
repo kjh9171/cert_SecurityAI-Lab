@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/lib/router-navigation';
 
 interface ManualRecord {
   id: string;

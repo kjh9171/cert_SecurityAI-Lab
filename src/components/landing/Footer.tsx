@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 import Wordmark from './Wordmark';
 import { ctaCopy, footerCopy, type FooterLink } from '@/data/siteContent';
 import { openContactDrawer } from '@/lib/contact-events';

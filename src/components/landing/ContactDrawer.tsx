@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 import {
   CONTACT_LIMITS,
   EMPTY_CONTACT_INPUT,

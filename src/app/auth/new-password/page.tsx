@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
-import Link from 'next/link';
+import { useSearchParams } from '@/lib/router-navigation';
+import Link from '@/lib/router-link';
 import { Button } from '@/components/ui/Button';
 
 const inputClass =

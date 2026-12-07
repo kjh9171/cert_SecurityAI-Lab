@@ -1,9 +1,9 @@
 'use client';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { signIn } from 'next-auth/react';
+import { useRouter } from '@/lib/router-navigation';
+import { signIn } from '@/lib/auth-client';
 import { Button } from '@/components/ui/Button';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 
 const inputClass =
   'mt-2 w-full border border-white/[0.08] bg-transparent px-3 py-2.5 text-sm text-white placeholder:text-white/20 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-white/50 focus:outline-none';

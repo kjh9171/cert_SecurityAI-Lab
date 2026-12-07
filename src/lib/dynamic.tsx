@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 
-type Loader = () => Promise<{ default: React.ComponentType<Record<string, unknown>> }>;
+type Loader = () => Promise<{ default: React.ComponentType<any> }>;
 
 interface DynamicOptions {
   loading?: React.ComponentType;
@@ -12,11 +12,14 @@ interface DynamicOptions {
  * - `ssr: false` is irrelevant in a client-only SPA.
  * - 코드 스플리팅은 React.lazy 로 처리한다.
  */
-export default function dynamic(loader: Loader, options: DynamicOptions = {}) {
-  const Lazy = React.lazy(loader);
+export default function dynamic<P extends object = Record<string, unknown>>(
+  loader: Loader,
+  options: DynamicOptions = {},
+) {
+  const Lazy = React.lazy(loader) as React.ComponentType<P>;
   const Loading = options.loading;
 
-  return function DynamicComponent(props: Record<string, unknown>) {
+  return function DynamicComponent(props: P) {
     return (
       <Suspense fallback={Loading ? <Loading /> : null}>
         <Lazy {...props} />

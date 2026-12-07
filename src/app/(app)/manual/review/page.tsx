@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { Button } from '@/app/(app)/ui/Button';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/lib/router-navigation';
 
 interface ManualRecord {
   id: string;

@@ -37,11 +37,9 @@ const AuthContext = createContext<AuthContextValue | null>(null);
  */
 let refreshSession: (() => Promise<Session | null>) | null = null;
 
-/** SPA 가 /spa 하위에 배포될 때 콜백 URL 앞에 base path 를 붙인다. */
+/** SPA 가 루트(/)에 서빙되므로 별도 base path 보정이 필요 없다. */
 function withBase(url: string): string {
-  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  if (!base || !url.startsWith('/') || url.startsWith(`${base}/`)) return url;
-  return `${base}${url}`;
+  return url;
 }
 
 async function fetchSession(): Promise<Session | null> {

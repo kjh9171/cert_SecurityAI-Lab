@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useSession } from 'next-auth/react';
+import { useSession } from '@/lib/auth-client';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { UpgradeBanner } from '@/components/monetization/UpgradeBanner';

@@ -1,6 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { useSession } from './shims/next-auth-react';
+import { useSession } from '@/lib/auth-client';
 import { AppLayout } from '@/components/layout/AppLayout';
 import AdminLayout from '@/components/admin/AdminLayout';
 

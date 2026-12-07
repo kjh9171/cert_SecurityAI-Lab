@@ -4,10 +4,10 @@ import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Select } from '@/components/ui/Select';
-import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import Link from '@/lib/router-link';
+import { useSearchParams } from '@/lib/router-navigation';
 import { PlanUpgradePrompt } from '@/components/monetization/PlanUpgradePrompt';
-import { useSession } from 'next-auth/react';
+import { useSession } from '@/lib/auth-client';
 import { ScanSummary } from './components/ScanSummary';
 
 const REMEDIATION_STATUSES = [

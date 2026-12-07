@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 
 interface BreadcrumbItem {
   label: string;

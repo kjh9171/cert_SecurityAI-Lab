@@ -3,8 +3,8 @@
 export const dynamic = 'force-dynamic';
 
 import { useState, useCallback, useEffect } from 'react';
-import Link from 'next/link';
-import { useSession } from 'next-auth/react';
+import Link from '@/lib/router-link';
+import { useSession } from '@/lib/auth-client';
 import { ToastProvider, useToast } from './components/Toast';
 import { StatCards } from './components/StatCards';
 import { SummaryTab } from './components/SummaryTab';

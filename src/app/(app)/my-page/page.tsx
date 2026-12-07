@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect, Fragment, useMemo, useCallback } from 'react';
-import { useSession } from 'next-auth/react';
-import Link from 'next/link';
+import { useSession } from '@/lib/auth-client';
+import Link from '@/lib/router-link';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';

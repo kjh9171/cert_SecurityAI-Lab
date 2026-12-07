@@ -1,8 +1,8 @@
 'use client';
 import { useState, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams } from '@/lib/router-navigation';
 import { Button } from '@/components/ui/Button';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();

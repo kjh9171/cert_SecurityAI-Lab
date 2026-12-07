@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { PlanUpgradePrompt } from '@/components/monetization/PlanUpgradePrompt';
-import { useSession } from 'next-auth/react';
+import { useSession } from '@/lib/auth-client';
 import toast from 'react-hot-toast';
 
 // ── Types ──────────────────────────────────────────────────────

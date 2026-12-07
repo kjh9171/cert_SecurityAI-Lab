@@ -1,8 +1,7 @@
 import { Navbar } from '@/components/layout/Navbar';
-import Link from 'next/link';
-import type { Metadata } from 'next';
+import Link from '@/lib/router-link';
 
-export const metadata: Metadata = {
+export const metadata = {
   title: '개인정보처리방침',
   description: 'CERT SecurityAI Lab 개인정보처리방침 — ISMS-P 기반 AI 보안 진단 플랫폼 개인정보 수집, 이용, 보호 정책',
 };

@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 import PaywallModal from '@/components/plan/PaywallModal';
 import toast from 'react-hot-toast';
 import { PageHeader } from '@/components/ui/PageHeader';

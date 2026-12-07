@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useSession, signOut } from 'next-auth/react';
+import Link from '@/lib/router-link';
+import { usePathname } from '@/lib/router-navigation';
+import { useSession, signOut } from '@/lib/auth-client';
 import { ChevronDown, LogOut, PanelLeftClose, PanelLeftOpen, ShieldCheck } from 'lucide-react';
 import { NAV_GROUPS, type NavItem, type NavGroup } from './navigation';
 import { Button } from '@/components/ui/Button';

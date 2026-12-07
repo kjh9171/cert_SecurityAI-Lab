@@ -1,11 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams } from '@/lib/router-navigation';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 import { getAllItems as getKisaItems } from '@/data/unix-security-checklist';
 import type { SecurityCheckItem } from '@/data/unix-security-checklist';
 

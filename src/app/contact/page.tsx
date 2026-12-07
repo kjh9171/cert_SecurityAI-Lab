@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Navbar } from '@/components/layout/Navbar';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 
 const fieldClass =
   'w-full border border-white/[0.08] bg-transparent text-sm text-[#ededef] placeholder:text-white/25 transition-colors duration-300 focus:border-white/50 focus:outline-none';

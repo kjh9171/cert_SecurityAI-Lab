@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useMemo, useCallback, Fragment } from 'react';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';

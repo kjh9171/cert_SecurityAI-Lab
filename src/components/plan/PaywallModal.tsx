@@ -1,6 +1,6 @@
 'use client';
 import { Button } from '@/app/(app)/ui/Button';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 
 interface PaywallModalProps {
   isOpen: boolean;

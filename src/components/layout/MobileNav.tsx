@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useSession, signOut } from 'next-auth/react';
+import Link from '@/lib/router-link';
+import { usePathname } from '@/lib/router-navigation';
+import { useSession, signOut } from '@/lib/auth-client';
 import { FileText, Home, Menu, Search, Server, ShieldCheck, X } from 'lucide-react';
 import { NAV_GROUPS } from './navigation';
 

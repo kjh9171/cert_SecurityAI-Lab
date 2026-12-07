@@ -1,5 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 
 interface EmptyStateProps {
   onAction: 'scan' | 'asset' | 'guide';

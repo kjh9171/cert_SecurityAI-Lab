@@ -1,10 +1,10 @@
 'use client';
 import { useState, Suspense } from 'react';
-import { signIn } from 'next-auth/react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { signIn } from '@/lib/auth-client';
+import { useRouter, useSearchParams } from '@/lib/router-navigation';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 
 function LoginFormInner() {

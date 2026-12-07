@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 import { CheckCircle, ArrowRight, Loader2 } from 'lucide-react';
 
 interface Stats {

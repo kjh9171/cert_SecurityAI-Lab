@@ -105,7 +105,7 @@ Vercel Services 라우팅을 API prefix 단위로 나눈다.
 | Phase 3 | 스캔·보고서 | ✅ 전체 이관 완료 (`/api/scan*`, `/api/reports*`) |
 | Phase 4 | Gap·Manual·Risk·GRC | ✅ 전체 이관 완료 (`/api/gap*`, `/api/manual*`, `/api/isms-manuals`, `/api/grc/*`) |
 | Phase 5 | Admin·결제·교육 | ✅ 전체 이관 완료 (Training, Payments, Admin 메인+하위) |
-| Phase 6 | Next 제거 | 🔄 `src/app/api` 133개 라우트 삭제 완료 · 남음: shim 제거, `middleware.ts`/`next-auth` 정리, `next` 패키지 제거 |
+| Phase 6 | Next 제거 | ✅ `next`/`next-auth` 패키지 제거 · shim 제거 · Next API/설정 삭제 · 남음: Docker/문서 정리 |
 | Phase 6 | Next 페이지/API 제거, shim 삭제 | `next` 의존성 제거 |
 
 각 Phase 는 별도 세션으로 진행하는 것을 권장한다. Phase 6 에서야 `next` 패키지를 삭제한다.

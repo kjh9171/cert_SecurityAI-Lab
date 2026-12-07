@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/lib/router-navigation';
 import { Clock, CornerDownLeft, Search, type LucideIcon } from 'lucide-react';
 import { NAV_GROUPS } from './navigation';
 

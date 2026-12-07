@@ -1,8 +1,8 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Link from '@/lib/router-link';
+import { usePathname } from '@/lib/router-navigation';
 import { Menu, Search } from 'lucide-react';
 import { getBreadcrumbs } from './navigation';
 import { NotificationBell } from '@/components/notifications/NotificationBell';

@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { Card } from '@/app/(app)/ui/Card';
 import { Badge } from '@/app/(app)/ui/Badge';
 import { PageHeader } from '@/components/ui/PageHeader';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 
 interface Inquiry {
   id: string;

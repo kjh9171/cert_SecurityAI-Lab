@@ -1,10 +1,6 @@
 /**
  * @jest-environment node
  */
-jest.mock('next/server', () => ({
-  NextResponse: { json: jest.fn((body: unknown, init?: ResponseInit) => new Response(JSON.stringify(body), init)) },
-}));
-
 import { extractWebhookHeaders, isTrustedCertUrl, verifyWebhookSignature } from '@/lib/paypal';
 
 const ORIGINAL_ENV = { ...process.env };

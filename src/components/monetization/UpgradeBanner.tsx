@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 import { Sparkles, ArrowRight } from 'lucide-react';
 
 export function UpgradeBanner({ plan }: { plan?: string }) {

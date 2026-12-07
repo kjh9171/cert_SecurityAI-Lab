@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/lib/router-link';
 import { ArrowRight } from 'lucide-react';
 
 type Tone = 'cyan' | 'blue' | 'green' | 'amber' | 'purple' | 'rose';
