@@ -12,6 +12,8 @@
 //   S7: 중복 controlCode는 dedupe (codes 배열)
 // ============================================================
 
+import fs from 'fs';
+import path from 'path';
 import { extractKisaFindingRowsFromJson } from './kisa-parser';
 
 describe('KISA finding extraction', () => {
@@ -261,8 +263,6 @@ describe('KISA finding extraction', () => {
     });
 
     test('real kisa-server-linux.sh output: all 28 rows have valid status', () => {
-      const fs = require('fs');
-      const path = require('path');
       const outPath = path.join(process.cwd(), 'kisa-server-linux-20260605_184329.json');
       if (!fs.existsSync(outPath)) {
         // skip when fixture not present

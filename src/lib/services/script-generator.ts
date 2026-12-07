@@ -261,7 +261,7 @@ function generateBashScript(
   lines.push('EOFHEADER');
   lines.push('');
 
-  items.forEach((item, idx) => {
+  items.forEach((item) => {
     const code = `${assetType}-${String(item.order).padStart(2, '0')}`;
 
     lines.push(`echo "------------------------------------------------------------------------" >> "$OUTPUT_FILE"`);

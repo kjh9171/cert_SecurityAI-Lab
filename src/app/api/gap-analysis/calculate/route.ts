@@ -101,7 +101,7 @@ export async function POST(req: Request) {
     let partialCount = 0;
     let gapCount = 0;
 
-    for (const [code, result] of Object.entries(controlResults)) {
+    for (const result of Object.values(controlResults)) {
       if (result.vulns.length === 0) {
         result.status = 'not_applicable';
       } else if (result.score >= 80) {
@@ -156,7 +156,7 @@ export async function POST(req: Request) {
 
     // 6. Create notifications for non_compliant items & update ISMS specs
     const nonCompliantItems = Object.entries(controlResults)
-      .filter(([_, r]) => r.status === 'non_compliant')
+      .filter(([, r]) => r.status === 'non_compliant')
       .slice(0, 5); // Limit to top 5 to avoid notification spam
 
     for (const [controlCode, r] of nonCompliantItems) {

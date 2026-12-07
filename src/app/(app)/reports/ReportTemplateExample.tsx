@@ -115,29 +115,29 @@ export default function ReportTemplateExample() {
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-4">
+      <div className="flex flex-wrap gap-2">
         <button
           onClick={() => setShowPreview(!showPreview)}
-          className="px-4 py-2 bg-cyan-600 text-white rounded-lg hover:bg-cyan-700 transition"
+          className="border border-[#ededef] bg-[#ededef] px-4 py-2 text-[12px] font-medium text-[#09090b] transition-colors duration-300 hover:bg-transparent hover:text-[#ededef]"
         >
           {showPreview ? '미리보기 숨기기' : '템플릿 미리보기'}
         </button>
         <button
           onClick={handleDownloadHtml}
-          className="px-4 py-2 bg-slate-600 text-white rounded-lg hover:bg-slate-700 transition"
+          className="border border-white/20 px-4 py-2 text-[12px] font-medium text-white/60 transition-colors duration-300 hover:border-white hover:text-white"
         >
           HTML 다운로드
         </button>
         <button
           onClick={handlePrint}
-          className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
+          className="border border-white/20 px-4 py-2 text-[12px] font-medium text-white/60 transition-colors duration-300 hover:border-white hover:text-white"
         >
           인쇄 / PDF 저장
         </button>
       </div>
 
       {showPreview && (
-        <div className="border border-slate-200 rounded-xl overflow-hidden">
+        <div className="overflow-hidden border border-white/[0.08]">
           <ReportTemplate data={sampleReportData} />
         </div>
       )}

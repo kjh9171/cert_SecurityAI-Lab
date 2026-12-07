@@ -8,7 +8,8 @@ import { PLAN_PRICES_USD } from '@/lib/pricing';
 interface PayPalWebhookResource {
   id?: string;
   custom_id?: string;
-  amount?: { total?: string; currency?: string };
+  amount?: { total?: string; value?: string; currency?: string; currency_code?: string };
+  supplementary_data?: { related_ids?: { custom_id?: string } };
 }
 
 function isPayPalWebhookBody(value: unknown): value is { event_type?: string; resource?: PayPalWebhookResource } {
@@ -51,7 +52,7 @@ export async function POST(req: Request) {
       case 'PAYMENT.CAPTURE.COMPLETED': {
         const customId = String(
           resource.custom_id
-          || (resource as any)?.supplementary_data?.related_ids?.custom_id
+          || resource.supplementary_data?.related_ids?.custom_id
           || ''
         );
         const parts = customId.split(':');
@@ -61,13 +62,13 @@ export async function POST(req: Request) {
         const newPlan = planRaw === 'enterprise' ? 'ENTERPRISE' : 'PRO';
 
         // v1 sale: resource.id/amount.total/currency, v2 capture: resource.id/amount.value/currency_code
-        const paymentId = String(resource.id || (resource as any)?.id || '');
+        const paymentId = String(resource.id || '');
         const amount = parseFloat(
-          (resource as any)?.amount?.total
-          ?? (resource as any)?.amount?.value
+          resource.amount?.total
+          ?? resource.amount?.value
           ?? '0'
         );
-        const currency = String((resource as any)?.amount?.currency ?? (resource as any)?.amount?.currency_code ?? 'USD');
+        const currency = String(resource.amount?.currency ?? resource.amount?.currency_code ?? 'USD');
 
         if (!userId) {
           console.warn('[PayPal] No userId in custom_id', { eventType, customId });

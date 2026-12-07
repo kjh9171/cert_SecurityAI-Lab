@@ -262,7 +262,7 @@ export async function POST(req: Request) {
 
       // Create Vulnerability records from findings for remediation tracking
       if (sanitizedFindings && sanitizedFindings.length > 0) {
-        const vulnerabilityData = sanitizedFindings.map((finding: any, index: number) => ({
+        const vulnerabilityData = sanitizedFindings.map((finding, index: number) => ({
           scanUploadId: upload.id,
           cveId: finding.cveId || null,
           title: finding.title || `취약점 ${index + 1}`,

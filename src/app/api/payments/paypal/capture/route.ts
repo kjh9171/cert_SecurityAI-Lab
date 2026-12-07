@@ -19,7 +19,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: '로그인이 필요합니다.' }, { status: 401 });
     }
 
-    const body = await req.json().catch(() => ({} as any));
+    const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     const orderId = typeof body.orderId === 'string' ? body.orderId.trim() : '';
     if (!orderId) {
       return NextResponse.json({ message: 'orderId가 필요합니다.' }, { status: 400 });
@@ -32,12 +32,6 @@ export async function POST(req: Request) {
     });
 
     // 이미 캡처/완료된 거래인지(웹훅 선처리 등) 확인
-    const already = await prisma.subscription.findFirst({
-      where: { userId: session.user.id, paymentStatus: 'completed', paymentId: { not: null } },
-      orderBy: { createdAt: 'desc' },
-      select: { id: true, plan: true, paymentId: true },
-    });
-
     const capture = await capturePayPalOrder(orderId);
     if (!capture.ok) {
       // 웹훅이 이미 처리했을 가능성: 사용자 플랜/구독 상태 재확인

@@ -28,7 +28,7 @@ export async function POST(req: Request) {
       message: `${deletedCount.count}개의 통제항목이 삭제되었습니다.`,
       deletedCount: deletedCount.count,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ 
       message: '대량 삭제 중 오류가 발생했습니다.' 
     }, { status: 500 });

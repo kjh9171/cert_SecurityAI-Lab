@@ -1,7 +1,6 @@
 'use client'
 
-import { useState } from 'react'
-import { Shield, Settings, CheckCircle, ArrowRight } from 'lucide-react'
+import { Shield, Settings, ArrowRight } from 'lucide-react'
 
 export default function OnboardingWizard() {
   return (

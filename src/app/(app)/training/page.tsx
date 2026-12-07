@@ -5,8 +5,6 @@ import { Search, CheckCircle, Clock, Play, Filter } from 'lucide-react';
 import { extractVideoId } from '@/lib/youtube-utils';
 import toast from 'react-hot-toast';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { Skeleton } from '@/components/ui/Skeleton';
 
 const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@certlab_SecuAI';
 const YOUTUBE_CHANNEL_HANDLE = '@certlab_SecuAI';
@@ -79,8 +77,8 @@ function StarRating({ value, onChange }: { value: number; onChange?: (v: number)
           type={onChange ? 'button' : undefined}
           disabled={!onChange}
           onClick={() => onChange?.(star)}
-          className={`text-2xl transition-colors ${onChange ? 'cursor-pointer hover:scale-110' : 'cursor-default'} ${
-            star <= value ? 'text-yellow-400' : 'text-gray-600'
+          className={`text-xl transition-colors ${onChange ? 'cursor-pointer' : 'cursor-default'} ${
+            star <= value ? 'text-amber-400' : 'text-white/15'
           }`}
         >
           ★
@@ -131,42 +129,42 @@ function ReviewForm({ onSubmitted }: { onSubmitted: () => void }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="bg-[#0D1321] border border-gray-800 rounded-xl p-6 space-y-4">
-      <h3 className="text-lg font-bold text-white">교육 후기 남기기</h3>
+    <form onSubmit={handleSubmit} className="space-y-4 border border-white/[0.08] bg-[#111114] p-6">
+      <h3 className="text-lg font-semibold tracking-tight text-[#ededef]">교육 후기 남기기</h3>
 
       <div>
-        <label className="text-xs text-gray-400 block mb-1">이름</label>
+        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">이름</label>
         <input
           type="text"
           value={authorName}
           onChange={(e) => setAuthorName(e.target.value)}
           placeholder="이름을 입력해주세요"
-          className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-cyan-500/50"
+          className="w-full border border-white/[0.12] bg-transparent px-3 py-2 text-sm text-[#ededef] placeholder:text-white/20 transition-colors focus:border-white focus:outline-none"
         />
       </div>
 
       <div>
-        <label className="text-xs text-gray-400 block mb-1">평점</label>
+        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">평점</label>
         <StarRating value={rating} onChange={setRating} />
       </div>
 
       <div>
-        <label className="text-xs text-gray-400 block mb-1">내용</label>
+        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">내용</label>
         <textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="교육에 대한 소중한 의견을 남겨주세요"
           rows={4}
-          className="w-full bg-[#080B11] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-cyan-500/50 resize-none"
+          className="w-full resize-none border border-white/[0.12] bg-transparent px-3 py-2 text-sm text-[#ededef] placeholder:text-white/20 transition-colors focus:border-white focus:outline-none"
         />
       </div>
 
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && <p className="text-xs text-[#f87171]">{error}</p>}
 
       <button
         type="submit"
         disabled={submitting}
-        className="w-full py-2.5 px-4 bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-sm font-semibold rounded-xl hover:opacity-90 transition-all disabled:opacity-50"
+        className="w-full border border-[#ededef] bg-[#ededef] px-4 py-2.5 text-sm font-medium text-[#09090b] transition-colors hover:bg-transparent hover:text-[#ededef] disabled:opacity-40"
       >
         {submitting ? '등록 중...' : '등록하기'}
       </button>
@@ -205,15 +203,16 @@ function VideoModal({
       onClick={onClose}
     >
       <div
-        className="bg-[#0D1321] border border-gray-700 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto border border-white/[0.12] bg-[#111114]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-0 bg-[#0D1321] border-b border-gray-700 px-6 py-4 flex items-center justify-between">
-          <h3 className="text-lg font-bold text-white">{video.title}</h3>
+        <div className="sticky top-0 flex items-center justify-between border-b border-white/[0.08] bg-[#111114] px-6 py-4">
+          <h3 className="text-lg font-semibold text-[#ededef]">{video.title}</h3>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-800 rounded-lg transition-colors text-gray-400 hover:text-white"
+            aria-label="닫기"
+            className="p-2 text-white/40 transition-colors hover:text-white"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -222,9 +221,9 @@ function VideoModal({
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-4">
+        <div className="space-y-4 p-6">
           {/* Video Player */}
-          <div className="aspect-video rounded-xl overflow-hidden bg-black border border-gray-800">
+          <div className="aspect-video overflow-hidden border border-white/[0.08] bg-black">
             <iframe
               src={embedUrl}
               title={video.title}
@@ -236,24 +235,24 @@ function VideoModal({
 
           {/* Description */}
           {video.description && (
-            <div className="bg-[#080B11] rounded-xl p-4 border border-gray-800">
-              <h4 className="text-sm font-semibold text-white mb-2">설명</h4>
-              <p className="text-sm text-gray-400 leading-relaxed">{video.description}</p>
+            <div className="border border-white/[0.08] bg-white/[0.02] p-4">
+              <h4 className="mb-2 text-sm font-medium text-[#ededef]">설명</h4>
+              <p className="text-sm leading-relaxed text-white/45">{video.description}</p>
             </div>
           )}
 
           {/* Progress & Complete Button */}
-          <div className="flex items-center justify-between pt-4 border-t border-gray-800">
+          <div className="flex items-center justify-between border-t border-white/[0.08] pt-4">
             <div className="flex items-center gap-3">
-              <div className={`px-3 py-1.5 rounded-full text-xs font-medium ${
+              <div className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] ${
                 progress?.completed
-                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                  : 'bg-gray-800 text-gray-400 border border-gray-700'
+                  ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-400'
+                  : 'border-white/15 bg-white/[0.03] text-white/45'
               }`}>
                 {progress?.completed ? '수강 완료' : '수강 중'}
               </div>
               {progress?.completed && (
-                <span className="text-xs text-gray-500">
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-white/30">
                   {new Date(progress.watchedAt).toLocaleDateString('ko-KR')}
                 </span>
               )}
@@ -262,10 +261,10 @@ function VideoModal({
             <button
               onClick={handleMarkComplete}
               disabled={progress?.completed || isSubmitting}
-              className={`px-4 py-2 rounded-xl text-sm font-semibold transition-all ${
+              className={`border px-4 py-2 text-sm font-medium transition-colors ${
                 progress?.completed
-                  ? 'bg-gray-800 text-gray-500 cursor-default'
-                  : 'bg-cyan-500 hover:bg-cyan-600 text-white'
+                  ? 'cursor-default border-white/10 text-white/25'
+                  : 'border-[#ededef] bg-[#ededef] text-[#09090b] hover:bg-transparent hover:text-[#ededef]'
               }`}
             >
               {isSubmitting ? '처리 중...' : progress?.completed ? '수강 완료됨' : '수강 완료'}
@@ -389,12 +388,14 @@ export default function TrainingPage() {
     if (videos.length > 0) {
       loadProgress();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload progress when video list arrives; loadProgress is recreated each render
   }, [videos]);
 
   useEffect(() => {
     if (videos.length > 0) {
       loadVideos(searchQuery, activeCategory === '전체' ? undefined : activeCategory);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch on query/category change; videos.length is only a guard
   }, [searchQuery, activeCategory]);
 
   const completedCount = progress.size;
@@ -409,14 +410,14 @@ export default function TrainingPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#080B11]">
+    <div className="space-y-10 break-keep">
       <PageHeader
         eyebrow="ONLINE SECURITY TRAINING"
         title="온라인 보안 교육"
         description={
           <>
             ISMS-P 인증 대비 및 정보보안 실무 역량 강화를 위한 교육 영상을 제공합니다. CERT SecurityAI Lab{' '}
-            <span className="text-cyan-400 font-medium">{YOUTUBE_CHANNEL_HANDLE}</span> 채널의 최신 보안 교육 콘텐츠를 조회하고 바로 시청할 수 있습니다.
+            <span className="font-medium text-white">{YOUTUBE_CHANNEL_HANDLE}</span> 채널의 최신 보안 교육 콘텐츠를 조회하고 바로 시청할 수 있습니다.
           </>
         }
         items={[{ label: '지원' }, { label: '온라인 보안 교육' }]}
@@ -425,7 +426,7 @@ export default function TrainingPage() {
             href={YOUTUBE_CHANNEL_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2 whitespace-nowrap border border-white/20 px-5 py-2.5 text-[13px] text-white/80 transition-colors hover:border-white hover:text-white"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
               <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
@@ -434,34 +435,26 @@ export default function TrainingPage() {
           </a>
         }
       />
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-medium mb-4" hidden>
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-              CERT SecurityAI Lab
-            </div>
 
-
-      
       {/* Video Section */}
       <div className="max-w-6xl mx-auto px-4 pb-16">
         {/* Channel Videos (YouTube @certlab_SecuAI) */}
         <section className="mb-12">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <span className="text-red-500">▶</span>
+              <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-[#ededef]">
+                <span className="text-white/30">▶</span>
                 CERT SecurityAI Lab 채널 영상
               </h2>
-              <p className="text-xs text-gray-400 mt-1">YouTube 채널의 최신 교육 영상을 조회하고 바로 시청할 수 있습니다.</p>
+              <p className="text-xs text-white/45 mt-1">YouTube 채널의 최신 교육 영상을 조회하고 바로 시청할 수 있습니다.</p>
             </div>
-            <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="text-xs text-cyan-400 hover:text-cyan-300">
+            <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/40 transition-colors hover:text-white">
               채널 열기 →
             </a>
           </div>
           {channelLoading ? (
-            <div className="flex items-center justify-center py-10 bg-[#0D1321] border border-gray-800 rounded-xl">
-              <div className="w-7 h-7 border-2 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
+            <div className="flex items-center justify-center border border-white/[0.08] bg-[#111114] py-10">
+              <div className="h-6 w-6 animate-spin rounded-full border border-white/20 border-t-white" />
             </div>
           ) : channelVideos.length > 0 ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -469,32 +462,33 @@ export default function TrainingPage() {
                 <button
                   key={video.videoId}
                   onClick={() => setActiveChannelVideo(video)}
-                  className="text-left bg-[#0D1321] border border-gray-800 rounded-xl overflow-hidden hover:border-cyan-500/40 transition-colors group"
+                  className="group overflow-hidden border border-white/[0.08] bg-[#111114] text-left transition-colors hover:border-white/20"
                 >
                   <div className="relative aspect-video bg-black overflow-hidden">
-                    <img src={video.thumbnailUrl || `https://img.youtube.com/vi/${video.videoId}/hqdefault.jpg`} alt={video.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <div className="w-12 h-12 bg-red-600/90 rounded-full flex items-center justify-center">
-                        <Play className="w-6 h-6 text-white" />
+                    {/* eslint-disable-next-line @next/next/no-img-element -- dynamic remote YouTube thumbnail; next/image would need remotePatterns config */}
+                    <img src={video.thumbnailUrl || `https://img.youtube.com/vi/${video.videoId}/hqdefault.jpg`} alt={video.title} className="h-full w-full object-cover" />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+                      <div className="flex h-12 w-12 items-center justify-center border border-white/30 bg-black/60">
+                        <Play className="h-6 w-6 text-white" />
                       </div>
                     </div>
                   </div>
                   <div className="p-4">
-                    <h3 className="text-sm font-semibold text-white group-hover:text-cyan-400 transition-colors line-clamp-2">{video.title}</h3>
+                    <h3 className="line-clamp-2 text-sm font-medium text-white/80 transition-colors group-hover:text-white">{video.title}</h3>
                     {video.publishedAt && (
-                      <p className="text-[11px] text-gray-500 mt-1">{new Date(video.publishedAt).toLocaleDateString('ko-KR')}</p>
+                      <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.1em] text-white/30">{new Date(video.publishedAt).toLocaleDateString('ko-KR')}</p>
                     )}
                     {video.description && (
-                      <p className="text-xs text-gray-500 mt-1.5 line-clamp-2">{video.description}</p>
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/35">{video.description}</p>
                     )}
                   </div>
                 </button>
               ))}
             </div>
           ) : (
-            <div className="text-center py-10 bg-[#0D1321] border border-gray-800 rounded-xl">
-              <p className="text-sm text-gray-400 mb-3">{channelMessage || '채널 영상 목록을 표시할 수 없습니다.'}</p>
-              <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-lg transition-colors">
+            <div className="border border-white/[0.08] bg-[#111114] py-10 text-center">
+              <p className="mb-3 text-sm text-white/45">{channelMessage || '채널 영상 목록을 표시할 수 없습니다.'}</p>
+              <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 border border-white/20 px-4 py-2 text-[13px] text-white/80 transition-colors hover:border-white hover:text-white">
                 YouTube 채널에서 보기
               </a>
             </div>
@@ -502,25 +496,25 @@ export default function TrainingPage() {
         </section>
 
         {/* Progress Stats */}
-        <div className="mb-8 bg-[#0D1321] border border-gray-800 rounded-xl p-4">
-          <div className="flex items-center justify-between mb-2">
+        <div className="mb-8 border border-white/[0.08] bg-[#111114] p-4">
+          <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-cyan-500/10 rounded-lg">
-                <CheckCircle className="w-5 h-5 text-cyan-400" />
+              <div className="border border-white/15 p-2 text-white/60">
+                <CheckCircle className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-sm text-gray-400">진행률</p>
-                <p className="text-lg font-bold text-white">{completedCount}/{totalCount} 영상 완료</p>
+                <p className="text-[13px] text-white/40">진행률</p>
+                <p className="text-lg font-semibold text-[#ededef]">{completedCount}/{totalCount} 영상 완료</p>
               </div>
             </div>
             <div className="text-right">
-              <p className="text-sm text-gray-400">완료율</p>
-              <p className="text-lg font-bold text-cyan-400">{progressPercentage}%</p>
+              <p className="text-[13px] text-white/40">완료율</p>
+              <p className="font-mono text-lg text-white">{progressPercentage}%</p>
             </div>
           </div>
-          <div className="w-full bg-gray-800 rounded-full h-2">
+          <div className="h-1.5 w-full bg-white/10">
             <div
-              className="bg-gradient-to-r from-cyan-500 to-blue-500 h-2 rounded-full transition-all duration-300"
+              className="h-full bg-white transition-[width] duration-500"
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
@@ -528,27 +522,27 @@ export default function TrainingPage() {
 
         {videosLoading ? (
           <div className="flex items-center justify-center py-20">
-            <div className="w-8 h-8 border-2 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin" />
+            <div className="h-7 w-7 animate-spin rounded-full border border-white/20 border-t-white" />
           </div>
         ) : videos.length === 0 ? (
-          <div className="text-center py-16 bg-[#0D1321] rounded-xl border border-gray-800">
-            <svg className="w-16 h-16 mx-auto text-gray-600 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="border border-white/[0.08] bg-[#111114] py-16 text-center">
+            <svg className="w-16 h-16 mx-auto text-white/20 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
             </svg>
-            <p className="text-gray-500 text-sm">아직 등록된 교육 영상이 없습니다.</p>
+            <p className="text-white/30 text-sm">아직 등록된 교육 영상이 없습니다.</p>
           </div>
         ) : (
           <>
             {/* Featured Video */}
             {featuredVideo && (
               <div className="mb-12">
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="px-2.5 py-0.5 bg-cyan-500/10 text-cyan-400 text-xs font-semibold rounded-full border border-cyan-500/20">
+                <div className="mb-4 flex flex-wrap items-center gap-2">
+                  <span className="border border-white/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/50">
                     대표 영상
                   </span>
-                  <h2 className="text-xl font-bold text-white">{featuredVideo.title}</h2>
+                  <h2 className="text-lg font-semibold tracking-tight text-[#ededef]">{featuredVideo.title}</h2>
                 </div>
-                <div className="aspect-video rounded-xl overflow-hidden bg-[#0D1321] border border-gray-800 shadow-2xl">
+                <div className="aspect-video overflow-hidden border border-white/[0.08] bg-[#111114]">
                   <iframe
                     src={getYouTubeEmbedUrl(featuredVideo.youtubeUrl)}
                     title={featuredVideo.title}
@@ -558,7 +552,7 @@ export default function TrainingPage() {
                   />
                 </div>
                 {featuredVideo.description && (
-                  <p className="text-sm text-gray-400 mt-3 leading-relaxed">{featuredVideo.description}</p>
+                  <p className="text-sm text-white/45 mt-3 leading-relaxed">{featuredVideo.description}</p>
                 )}
               </div>
             )}
@@ -567,26 +561,26 @@ export default function TrainingPage() {
             <div className="mb-6 space-y-4">
               {/* Search Bar */}
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="영상 제목이나 설명으로 검색..."
-                  className="w-full bg-[#0D1321] border border-gray-700 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-cyan-500/50 transition-colors"
+                  className="w-full border border-white/[0.12] bg-transparent py-3 pl-10 pr-4 text-sm text-[#ededef] placeholder:text-white/20 transition-colors focus:border-white focus:outline-none"
                 />
               </div>
 
               {/* Category Filter Tabs */}
               <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-hide">
-                <Filter className="w-4 h-4 text-gray-500 flex-shrink-0 mr-2" />
+                <Filter className="w-4 h-4 text-white/30 flex-shrink-0 mr-2" />
                 <div className="flex gap-2">
                   <button
                     onClick={() => setActiveCategory('전체')}
-                    className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                    className={`whitespace-nowrap border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
                       activeCategory === '전체'
-                        ? 'bg-cyan-500 text-white'
-                        : 'bg-[#0D1321] text-gray-400 border border-gray-700 hover:border-gray-600'
+                        ? 'border-white bg-white text-[#09090b]'
+                        : 'border-white/15 text-white/40 hover:border-white/30 hover:text-white/70'
                     }`}
                   >
                     전체
@@ -595,10 +589,10 @@ export default function TrainingPage() {
                     <button
                       key={cat.name}
                       onClick={() => setActiveCategory(cat.name)}
-                      className={`px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                      className={`whitespace-nowrap border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
                         activeCategory === cat.name
-                          ? 'bg-cyan-500 text-white'
-                          : 'bg-[#0D1321] text-gray-400 border border-gray-700 hover:border-gray-600'
+                          ? 'border-white bg-white text-[#09090b]'
+                          : 'border-white/15 text-white/40 hover:border-white/30 hover:text-white/70'
                       }`}
                     >
                       {cat.name} ({cat.count})
@@ -610,8 +604,8 @@ export default function TrainingPage() {
 
             {/* Video Grid */}
             <div>
-              <h2 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
-                <svg className="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <h2 className="mb-6 flex items-center gap-2 text-lg font-semibold tracking-tight text-[#ededef]">
+                <svg className="h-5 w-5 text-white/30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                 </svg>
                 전체 영상 ({filteredVideos.length})
@@ -622,44 +616,45 @@ export default function TrainingPage() {
                   return (
                     <div
                       key={video.id}
-                      className="bg-[#0D1321] border border-gray-800 rounded-xl overflow-hidden hover:border-gray-700 transition-colors group cursor-pointer"
+                      className="group cursor-pointer overflow-hidden border border-white/[0.08] bg-[#111114] transition-colors hover:border-white/20"
                       onClick={() => setSelectedVideo(video)}
                     >
                       {/* Thumbnail Card */}
                       <div className="relative aspect-video bg-black overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- dynamic remote YouTube thumbnail; next/image would need remotePatterns config */}
                         <img
                           src={`https://img.youtube.com/vi/${extractVideoId(video.youtubeUrl)}/hqdefault.jpg`}
                           alt={video.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          className="h-full w-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          <div className="w-12 h-12 bg-cyan-500/90 rounded-full flex items-center justify-center">
-                            <Play className="w-6 h-6 text-white" />
+                        <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100">
+                          <div className="flex h-12 w-12 items-center justify-center border border-white/30 bg-black/60">
+                            <Play className="h-6 w-6 text-white" />
                           </div>
                         </div>
                         {videoProgress?.completed && (
-                          <div className="absolute top-2 right-2 px-2 py-1 bg-emerald-500/90 text-white text-xs font-semibold rounded-full flex items-center gap-1">
-                            <CheckCircle className="w-3 h-3" />
+                          <div className="absolute right-2 top-2 flex items-center gap-1 border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-emerald-400">
+                            <CheckCircle className="h-3 w-3" />
                             수강완료
                           </div>
                         )}
                         {!videoProgress?.completed && (
-                          <div className="absolute top-2 right-2 px-2 py-1 bg-gray-800/80 text-gray-400 text-xs font-medium rounded-full flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
+                          <div className="absolute right-2 top-2 flex items-center gap-1 border border-white/15 bg-black/60 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-white/40">
+                            <Clock className="h-3 w-3" />
                             미수강
                           </div>
                         )}
                       </div>
                       <div className="p-4">
-                        <h3 className="text-sm font-semibold text-white group-hover:text-cyan-400 transition-colors line-clamp-2">
+                        <h3 className="line-clamp-2 text-sm font-medium text-white/80 transition-colors group-hover:text-white">
                           {video.title}
                         </h3>
                         {video.description && (
-                          <p className="text-xs text-gray-500 mt-1.5 line-clamp-2">{video.description}</p>
+                          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/35">{video.description}</p>
                         )}
                         {video.category && (
                           <div className="mt-2">
-                            <span className="inline-flex items-center px-2 py-0.5 bg-gray-800 text-gray-400 text-xs rounded-full border border-gray-700">
+                            <span className="inline-flex items-center border border-white/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/35">
                               {video.category}
                             </span>
                           </div>
@@ -682,14 +677,14 @@ export default function TrainingPage() {
           </div>
 
           <div className="md:col-span-3">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <svg className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 24 24">
+            <div className="mb-6 flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-[#ededef]">
+                <svg className="h-5 w-5 text-amber-400/80" fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                 </svg>
                 교육 후기
               </h2>
-              <span className="text-xs font-mono text-gray-500 bg-gray-800 border border-gray-700 px-3 py-1.5 rounded-lg">
+              <span className="border border-white/15 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white/40">
                 총 {reviews.length}개
               </span>
             </div>
@@ -697,47 +692,47 @@ export default function TrainingPage() {
             {reviewsLoading ? (
               <div className="space-y-3">
                 {Array.from({ length: 2 }).map((_, i) => (
-                  <div key={i} className="bg-[#0D1321] border border-gray-800 rounded-xl overflow-hidden animate-pulse">
+                  <div key={i} className="animate-pulse overflow-hidden border border-white/[0.08] bg-[#111114]">
                     <div className="p-5">
-                      <div className="flex items-center gap-3 mb-3">
-                        <div className="h-4 w-16 bg-gray-800 rounded" />
-                        <div className="h-3 w-24 bg-gray-800/50 rounded" />
+                      <div className="mb-3 flex items-center gap-3">
+                        <div className="h-4 w-16 bg-white/[0.04]" />
+                        <div className="h-3 w-24 bg-white/[0.03]" />
                       </div>
-                      <div className="h-3 bg-gray-800/50 rounded w-3/4" />
+                      <div className="h-3 w-3/4 bg-white/[0.03]" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : reviews.length === 0 ? (
-              <div className="text-center py-12 bg-[#0D1321] rounded-xl border border-gray-800">
-                <svg className="w-12 h-12 mx-auto text-gray-600 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <div className="border border-white/[0.08] bg-[#111114] py-12 text-center">
+                <svg className="mx-auto mb-3 h-12 w-12 text-white/20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                 </svg>
-                <p className="text-gray-500 text-sm">아직 등록된 후기가 없습니다.<br />가장 먼저 후기를 남겨보세요!</p>
+                <p className="text-sm text-white/30">아직 등록된 후기가 없습니다.<br />가장 먼저 후기를 남겨보세요!</p>
               </div>
             ) : (
               <div className="space-y-3">
                 {reviews.map((review) => {
-                  const ratingColor = review.rating >= 4 ? 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20' :
-                                     review.rating >= 3 ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
-                                     'bg-gray-500/10 text-gray-400 border-gray-500/20';
+                  const ratingColor = review.rating >= 4 ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-400' :
+                                     review.rating >= 3 ? 'border-amber-500/20 bg-amber-500/[0.04] text-amber-400/80' :
+                                     'border-white/15 bg-white/[0.03] text-white/45';
                   return (
-                    <div key={review.id} className="bg-[#0D1321] border border-gray-800 rounded-xl overflow-hidden transition-all duration-200 hover:border-gray-700">
+                    <div key={review.id} className="overflow-hidden border border-white/[0.08] bg-[#111114] transition-colors duration-200 hover:border-white/[0.15]">
                       <div className="p-5">
-                        <div className="flex items-center justify-between mb-2">
+                        <div className="mb-2 flex items-center justify-between">
                           <div className="flex items-center gap-3">
-                            <span className={`px-2 py-0.5 border text-[10px] font-bold rounded-md ${ratingColor}`}>
+                            <span className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${ratingColor}`}>
                               ★ {review.rating}
                             </span>
-                            <span className="text-sm font-semibold text-white">{review.authorName}</span>
+                            <span className="text-sm font-medium text-[#ededef]">{review.authorName}</span>
                           </div>
-                          <span className="text-[11px] text-gray-500">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-white/30">
                             {new Date(review.createdAt).toLocaleDateString('ko-KR', {
                               year: 'numeric', month: '2-digit', day: '2-digit'
                             })}
                           </span>
                         </div>
-                        <p className="text-sm text-gray-300 leading-relaxed mt-1">{review.content}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-white/60">{review.content}</p>
                       </div>
                     </div>
                   );
@@ -749,9 +744,9 @@ export default function TrainingPage() {
       </div>
 
       {/* Footer */}
-      <footer className="border-t border-gray-800 py-8">
+      <footer className="border-t border-white/[0.08] py-8">
         <div className="max-w-6xl mx-auto px-4 text-center">
-          <p className="text-sm text-gray-500">CERT SecurityAI Lab 온라인 보안 교육</p>
+          <p className="text-sm text-white/30">CERT SecurityAI Lab 온라인 보안 교육</p>
         </div>
       </footer>
 
@@ -768,23 +763,23 @@ export default function TrainingPage() {
       {/* Channel Video Modal */}
       {activeChannelVideo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm" onClick={() => setActiveChannelVideo(null)}>
-          <div className="bg-[#0D1321] border border-gray-700 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto mx-4" onClick={(e) => e.stopPropagation()}>
-            <div className="sticky top-0 bg-[#0D1321] border-b border-gray-700 px-6 py-4 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-white pr-4">{activeChannelVideo.title}</h3>
-              <button onClick={() => setActiveChannelVideo(null)} className="p-2 hover:bg-gray-800 rounded-lg transition-colors text-gray-400 hover:text-white">✕</button>
+          <div className="mx-4 max-h-[90vh] w-full max-w-4xl overflow-y-auto border border-white/[0.12] bg-[#111114]" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 flex items-center justify-between border-b border-white/[0.08] bg-[#111114] px-6 py-4">
+              <h3 className="pr-4 text-lg font-semibold text-[#ededef]">{activeChannelVideo.title}</h3>
+              <button onClick={() => setActiveChannelVideo(null)} aria-label="닫기" className="p-2 text-white/40 transition-colors hover:text-white">✕</button>
             </div>
-            <div className="p-6 space-y-4">
-              <div className="aspect-video rounded-xl overflow-hidden bg-black border border-gray-800">
-                <iframe src={activeChannelVideo.embedUrl} title={activeChannelVideo.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="w-full h-full" />
+            <div className="space-y-4 p-6">
+              <div className="aspect-video overflow-hidden border border-white/[0.08] bg-black">
+                <iframe src={activeChannelVideo.embedUrl} title={activeChannelVideo.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="h-full w-full" />
               </div>
               {activeChannelVideo.description && (
-                <div className="bg-[#080B11] rounded-xl p-4 border border-gray-800">
-                  <p className="text-sm text-gray-400 leading-relaxed whitespace-pre-wrap">{activeChannelVideo.description}</p>
+                <div className="border border-white/[0.08] bg-white/[0.02] p-4">
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/45">{activeChannelVideo.description}</p>
                 </div>
               )}
-              <div className="flex justify-between items-center text-xs text-gray-500">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-white/30">
                 <span>{activeChannelVideo.publishedAt ? new Date(activeChannelVideo.publishedAt).toLocaleString('ko-KR') : ''}</span>
-                <a href={activeChannelVideo.url} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:text-cyan-300">YouTube에서 열기 →</a>
+                <a href={activeChannelVideo.url} target="_blank" rel="noopener noreferrer" className="text-white/50 transition-colors hover:text-white">YouTube에서 열기 →</a>
               </div>
             </div>
           </div>

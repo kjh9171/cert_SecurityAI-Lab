@@ -17,36 +17,36 @@ export function QuickActionCards({ actions }: { actions: ActionCard[] }) {
   if (!actions || actions.length === 0) return null;
 
   return (
-    <div className="bg-card border border-b rounded-xl p-5 shadow-lg h-full">
-      <h3 className="text-sm font-bold text-t0 mb-3">빠른 액션</h3>
+    <div className="h-full border border-white/[0.08] bg-[#111114] p-5">
+      <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">빠른 액션</h3>
       <div className="space-y-2.5">
         {actions.map((action) => (
           <Link
             key={action.title}
             href={action.disabled ? '#' : action.href}
-            className={`block p-3 rounded-lg border transition-all ${
+            className={`block border p-3 transition-colors duration-300 ${
               action.disabled
-                ? 'bg-b/30 border-b1/50 opacity-50 cursor-not-allowed'
-                : 'bg-b/50 border-b1 hover:border-acc/40 hover:bg-cardH'
+                ? 'cursor-not-allowed border-white/[0.06] opacity-40'
+                : 'border-white/[0.08] hover:border-white/25'
             }`}
             onClick={(e) => action.disabled && e.preventDefault()}
           >
             <div className="flex items-start gap-3">
-              <span className="text-lg flex-shrink-0 mt-0.5">{action.icon}</span>
+              <span className="mt-0.5 flex-shrink-0 text-base opacity-60 grayscale">{action.icon}</span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-semibold text-t0">{action.title}</span>
+                  <span className="text-sm font-medium text-[#ededef]">{action.title}</span>
                   {action.disabled && (
-                    <span className="text-[10px] text-t2 bg-b px-1.5 py-0.5 rounded">
+                    <span className="border border-white/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-white/30">
                       잠김
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-t2 mt-0.5 leading-tight">
+                <p className="mt-0.5 text-[11px] leading-tight text-white/35">
                   {action.disabled ? action.disabledReason : action.description}
                 </p>
                 {!action.disabled && (
-                  <span className="text-[11px] text-acc font-medium mt-1 inline-block">
+                  <span className="mt-1 inline-block font-mono text-[10px] uppercase tracking-[0.08em] text-white/45">
                     {action.cta} →
                   </span>
                 )}

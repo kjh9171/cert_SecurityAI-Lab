@@ -31,6 +31,9 @@ const LOG_TYPE_LABELS: Record<string, string> = {
   ADMIN_ACTION: '관리자행위',
 };
 
+const FIELD_CLASS =
+  'h-10 border border-white/15 bg-transparent px-3 text-xs text-white/80 placeholder:text-white/25 outline-none transition-colors duration-300 focus:border-white/60 [color-scheme:dark]';
+
 export function LogSearchBar({
   searchValue,
   typeValue,
@@ -42,17 +45,17 @@ export function LogSearchBar({
   onChange,
 }: LogSearchBarProps) {
   return (
-    <div className="flex items-center gap-3 flex-wrap">
+    <div className="flex flex-wrap items-center gap-3">
       <input
         value={searchValue}
         onChange={(e) => onChange('search', e.target.value)}
         placeholder="검색어..."
-        className="h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-xs text-white placeholder:text-slate-500 focus:border-cyan-500 outline-none w-40"
+        className={`${FIELD_CLASS} w-40`}
       />
       <select
         value={typeValue}
         onChange={(e) => onChange('type', e.target.value)}
-        className="h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-xs text-white focus:border-cyan-500 outline-none"
+        className={FIELD_CLASS}
       >
         <option value="">전체 유형</option>
         {availableFilters?.types?.map((t) => (
@@ -65,24 +68,24 @@ export function LogSearchBar({
         type="date"
         value={dateFrom}
         onChange={(e) => onChange('dateFrom', e.target.value)}
-        className="h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-xs text-white focus:border-cyan-500 outline-none"
+        className={FIELD_CLASS}
       />
-      <span className="text-slate-600 text-xs">~</span>
+      <span className="font-mono text-[10px] text-white/25">~</span>
       <input
         type="date"
         value={dateTo}
         onChange={(e) => onChange('dateTo', e.target.value)}
-        className="h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-xs text-white focus:border-cyan-500 outline-none"
+        className={FIELD_CLASS}
       />
       <button
         onClick={onSearch}
-        className="h-10 px-4 bg-cyan-500/10 text-cyan-400 text-xs font-bold rounded-lg border border-cyan-500/20 hover:bg-cyan-500/20 transition-colors"
+        className="h-10 border border-[#ededef] bg-[#ededef] px-4 text-xs font-medium text-[#09090b] transition-colors duration-300 hover:bg-transparent hover:text-[#ededef]"
       >
         검색
       </button>
       <button
         onClick={onReset}
-        className="h-10 px-4 bg-slate-800 text-slate-300 text-xs font-bold rounded-lg border border-slate-600 hover:bg-slate-700 transition-colors"
+        className="h-10 border border-white/20 px-4 text-xs font-medium text-white/60 transition-colors duration-300 hover:border-white hover:text-white"
       >
         초기화
       </button>

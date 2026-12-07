@@ -32,7 +32,7 @@ export function RingChart({ complianceRate, size = 120, strokeWidth = 12, showLa
             cy={size / 2}
             r={radius}
             fill="transparent"
-            stroke="rgba(31, 41, 55, 0.8)"
+            stroke="rgba(255,255,255,0.08)"
             strokeWidth={strokeWidth}
           />
           <circle
@@ -50,13 +50,13 @@ export function RingChart({ complianceRate, size = 120, strokeWidth = 12, showLa
         </svg>
         {showLabel && (
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-2xl font-extrabold text-white">{complianceRate}</span>
-            <span className="text-xs text-slate-400 font-bold">%</span>
+            <span className="text-2xl font-semibold tabular-nums text-white/85">{complianceRate}</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">%</span>
           </div>
         )}
       </div>
       {showLabel && (
-        <p className="text-[10px] text-cyan-400 font-semibold uppercase tracking-wider">준수율 스코어</p>
+        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/35">준수율 스코어</p>
       )}
     </div>
   );
@@ -79,7 +79,7 @@ export function DomainBarChart({ data, height = 250, showGrid = true }: DomainBa
           <>
             <defs>
               <pattern id="grid-pattern" width="10" height="10" patternUnits="userSpaceOnUse">
-                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(31, 41, 55, 0.5)" strokeWidth="0.5" />
+                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" />
               </pattern>
             </defs>
             <rect width="400" height="250" fill="url(#grid-pattern)" />
@@ -98,9 +98,9 @@ export function DomainBarChart({ data, height = 250, showGrid = true }: DomainBa
                   y={y}
                   width={Math.max(barWidth * 300, 30)}
                   height={barHeight}
-                  fill="var(--accent-cyan)"
-                  rx={4}
-                  ry={4}
+                  fill="rgba(237,237,239,0.75)"
+                  rx={0}
+                  ry={0}
                   className="transition-all duration-500"
                 />
                 <text
@@ -108,7 +108,7 @@ export function DomainBarChart({ data, height = 250, showGrid = true }: DomainBa
                   y={235}
                   textAnchor="middle"
                   fontSize="9"
-                  fill="var(--text-secondary)"
+                  fill="rgba(255,255,255,0.45)"
                   className="font-medium"
                 >
                   {item.domain || item.name}
@@ -118,7 +118,7 @@ export function DomainBarChart({ data, height = 250, showGrid = true }: DomainBa
                   y={y - 5}
                   textAnchor="middle"
                   fontSize="10"
-                  fill="var(--accent-cyan)"
+                  fill="rgba(237,237,239,0.85)"
                   className="font-bold"
                 >
                   {item.value}
@@ -155,7 +155,7 @@ export function AreaRadarChart({
   }, [data, multiYearData]);
 
   const years = useMemo(() => [currentYear, ...Object.keys(multiYearData).map(Number).filter(y => y !== currentYear)], [multiYearData, currentYear]);
-  const YEAR_COLORS = ['#06B6D4', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+  const YEAR_COLORS = ['#EDEDEF', '#A1A1AA', '#7B7B7D', '#D4D4D8', '#52525B', '#3F3F46'];
 
   const centerX = 200;
   const centerY = height / 2;
@@ -171,7 +171,7 @@ export function AreaRadarChart({
       <svg viewBox={'0 0 400 ' + height} className="w-full h-full" preserveAspectRatio="none">
         <defs>
           <pattern id="radar-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-            <circle cx="10" cy="10" r="1" fill="rgba(31, 41, 55, 0.3)" />
+            <circle cx="10" cy="10" r="1" fill="rgba(255,255,255,0.1)" />
           </pattern>
         </defs>
 
@@ -181,7 +181,7 @@ export function AreaRadarChart({
           {years.map((year, yearIndex) => {
             const yearData = year === currentYear ? data : multiYearData[year] || [];
             const color = YEAR_COLORS[yearIndex % YEAR_COLORS.length];
-            const opacity = year === currentYear ? 0.35 : 0.25;
+            const opacity = year === currentYear ? 0.14 : 0.08;
 
             const points = allAreas.map((area, i) => {
               const areaData = yearData.find(d => (d.domain || d.name) === area);
@@ -199,8 +199,8 @@ export function AreaRadarChart({
                 fill={color}
                 fillOpacity={opacity}
                 stroke={color}
-                strokeWidth={2}
-                strokeOpacity={0.9}
+                strokeWidth={1.5}
+                strokeOpacity={0.8}
                 className="transition-all duration-300"
               />
             );
@@ -220,7 +220,7 @@ export function AreaRadarChart({
                   y1={centerY}
                   x2={centerX + Math.cos(angle) * maxRadius}
                   y2={centerY + Math.sin(angle) * maxRadius}
-                  stroke="rgba(31, 41, 55, 0.5)"
+                  stroke="rgba(255,255,255,0.08)"
                   strokeWidth={1}
                 />
                 <text
@@ -228,7 +228,7 @@ export function AreaRadarChart({
                   y={labelPoint.y + 4}
                   textAnchor={textAnchor}
                   fontSize="9"
-                  fill="var(--text-secondary)"
+                  fill="rgba(255,255,255,0.45)"
                   className="font-medium"
                   dominantBaseline="middle"
                 >
@@ -245,7 +245,7 @@ export function AreaRadarChart({
               cy={centerY}
               r={(level / 100) * maxRadius}
               fill="none"
-              stroke="rgba(31, 41, 55, 0.3)"
+              stroke="rgba(255,255,255,0.06)"
               strokeWidth={0.5}
               strokeDasharray="2 2"
             />
@@ -253,10 +253,10 @@ export function AreaRadarChart({
         </g>
       </svg>
 
-      <div className="flex flex-wrap justify-center gap-2 mt-3">
+      <div className="mt-3 flex flex-wrap justify-center gap-2">
         {years.map((year, i) => (
-          <span key={year} className="flex items-center gap-1.5 text-xs text-slate-400">
-            <span className="w-3 h-3 rounded-full" style={{ backgroundColor: YEAR_COLORS[i % YEAR_COLORS.length] }} />
+          <span key={year} className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: YEAR_COLORS[i % YEAR_COLORS.length] }} />
             {year}년
           </span>
         ))}
@@ -278,7 +278,7 @@ export function CompliancePieChart({ data, size = 250 }: CompliancePieChartProps
   if (total === 0) {
     return (
       <div className="flex items-center justify-center" style={{ width: size, height: size }}>
-        <span className="text-xs text-slate-500">데이터 없음</span>
+        <span className="text-[11px] text-white/30">데이터 없음</span>
       </div>
     );
   }
@@ -304,7 +304,7 @@ export function CompliancePieChart({ data, size = 250 }: CompliancePieChartProps
               strokeWidth={30}
               strokeDasharray={strokeDasharray}
               strokeDashoffset={strokeDashoffset}
-              strokeLinecap="round"
+              strokeLinecap="butt"
               transform={'rotate(' + (rotateOffset * 3.6 - 90) + ' ' + size / 2 + ' ' + size / 2 + ')'}
               className="transition-all duration-1000 ease-out"
             />

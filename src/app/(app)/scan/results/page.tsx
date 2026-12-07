@@ -51,40 +51,40 @@ function VulnerabilityFindingsList({
   return (
     <div className="space-y-2">
       {findings.map((finding, idx) => {
-        const sevColor = finding.severity === 'critical' ? 'border-red-900/50 bg-red-900/10'
-          : finding.severity === 'high' ? 'border-orange-900/50 bg-orange-900/10'
-          : finding.severity === 'medium' ? 'border-yellow-900/50 bg-yellow-900/10'
-          : 'border-green-900/50 bg-green-900/10';
+        const sevColor = finding.severity === 'critical' ? 'border-[#e5484d]/30'
+          : finding.severity === 'high' ? 'border-amber-500/30'
+          : finding.severity === 'medium' ? 'border-white/20'
+          : 'border-emerald-500/30';
         const currentStatus = finding.remediationStatus || 'PENDING';
         const remediationConfig = getRemediationBadge(currentStatus);
-        const isUpdating = updatingRemediation === (finding as any).vulnerabilityId;
+        const isUpdating = updatingRemediation === finding.vulnerabilityId;
 
         return (
-          <div key={idx} className={`border rounded-lg p-3 ${sevColor}`}>
+          <div key={idx} className={`border p-3 ${sevColor}`}>
             <div className="flex items-start justify-between gap-2">
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] font-bold uppercase text-text-secondary">{finding.severity}</span>
-                  <span className="text-xs font-bold text-text-primary">{finding.title || '미분류'}</span>
-                  <Badge variant={remediationConfig.color as any}>{remediationConfig.label}</Badge>
+              <div className="min-w-0 flex-1">
+                <div className="mb-1 flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-white/35">{finding.severity}</span>
+                  <span className="break-keep text-[12px] font-medium text-white/70">{finding.title || '미분류'}</span>
+                  <Badge variant={remediationConfig.color}>{remediationConfig.label}</Badge>
                 </div>
                 {finding.description && (
-                  <p className="text-xs text-text-secondary mt-1">{finding.description}</p>
+                  <p className="mt-1 break-keep text-[11px] leading-relaxed text-white/35">{finding.description}</p>
                 )}
                 {finding.evidence && (
                   <details className="mt-2">
-                    <summary className="text-[10px] text-brand-accent cursor-pointer">근거 보기</summary>
-                    <pre className="text-[10px] text-text-secondary mt-1 bg-gray-900 p-2 rounded whitespace-pre-wrap">{finding.evidence}</pre>
+                    <summary className="cursor-pointer font-mono text-[9px] uppercase tracking-[0.08em] text-white/35">근거 보기</summary>
+                    <pre className="mt-1 whitespace-pre-wrap border border-white/[0.08] bg-black/30 p-2 font-mono text-[10px] leading-relaxed text-white/35">{finding.evidence}</pre>
                   </details>
                 )}
                 {/* Remediation Status Selector */}
-                <div className="mt-3 pt-3 border-t border-white/10">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <label className="text-[10px] font-bold text-text-secondary">조치 상태:</label>
+                <div className="mt-3 border-t border-white/[0.08] pt-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label className="font-mono text-[9px] uppercase tracking-[0.08em] text-white/30">조치 상태:</label>
                     <Select
                       value={currentStatus}
                       onValueChange={(value) => onUpdateRemediation(
-                        (finding as any).vulnerabilityId || '',
+                        finding.vulnerabilityId || '',
                         selectedScanId || '',
                         value
                       )}
@@ -93,11 +93,11 @@ function VulnerabilityFindingsList({
                       className="w-full sm:w-48"
                     />
                     {isUpdating && (
-                      <span className="text-[10px] text-amber-400 animate-pulse">저장 중...</span>
+                      <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-amber-400/80">저장 중...</span>
                     )}
                   </div>
                   {finding.remediationNote && (
-                    <p className="text-[10px] text-slate-400 mt-1">
+                    <p className="mt-1 break-keep text-[10px] text-white/30">
                       메모: {finding.remediationNote}
                     </p>
                   )}
@@ -205,8 +205,8 @@ function ScanResultsContent() {
       if (res.ok) {
         // Update local state
         if (selectedScan) {
-          const updatedFindings = (selectedScan.findings as Array<Record<string, unknown>>).map((f: Record<string, unknown>) => {
-            if ((f as any).vulnerabilityId === vulnerabilityId) {
+          const updatedFindings = (selectedScan.findings as VulnerabilityFinding[]).map((f) => {
+            if (f.vulnerabilityId === vulnerabilityId) {
               return { ...f, remediationStatus: newStatus, remediationNote: note };
             }
             return f;
@@ -225,17 +225,17 @@ function ScanResultsContent() {
   };
 
   const scoreColor = (score: number | null) => {
-    if (score == null) return 'text-slate-400';
-    if (score >= 80) return 'text-green-400';
-    if (score >= 60) return 'text-amber-400';
-    return 'text-red-400';
+    if (score == null) return 'text-white/30';
+    if (score >= 80) return 'text-emerald-400/90';
+    if (score >= 60) return 'text-amber-400/90';
+    return 'text-[#f87171]';
   };
 
   const scoreBg = (score: number | null) => {
-    if (score == null) return 'bg-slate-800 border-slate-700';
-    if (score >= 80) return 'bg-green-900/20 border-green-900/30';
-    if (score >= 60) return 'bg-amber-900/20 border-amber-900/30';
-    return 'bg-red-900/20 border-red-900/30';
+    if (score == null) return 'border-white/[0.08]';
+    if (score >= 80) return 'border-emerald-500/30';
+    if (score >= 60) return 'border-amber-500/30';
+    return 'border-[#e5484d]/30';
   };
 
   const formatDate = (dateStr: string) => {
@@ -250,67 +250,67 @@ function ScanResultsContent() {
 
   if (selectedScan) {
     return (
-      <div className="space-y-6 max-w-5xl mx-auto">
+      <div className="space-y-6">
         <button
           onClick={() => setSelectedScan(null)}
-          className="text-sm text-brand-accent hover:underline"
+          className="font-mono text-[10px] uppercase tracking-[0.1em] text-white/40 transition-colors duration-300 hover:text-white"
         >
           ← 결과 내역으로 돌아가기
         </button>
 
         <Card>
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-xl font-bold text-brand-primary">
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <h2 className="break-keep text-[15px] font-medium text-white/80">
                 {selectedScan.originalName}
               </h2>
-              <p className="text-xs text-text-secondary mt-1">
+              <p className="mt-1 font-mono text-[10px] text-white/25">
                 {formatDate(selectedScan.createdAt)}
               </p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
               <Link href="/reports">
-                <Button variant="outline" className="text-xs py-1.5 h-auto">
+                <Button variant="outline" size="sm">
                   보고서 보기
                 </Button>
               </Link>
               <Link href="/scan">
-                <Button variant="primary" className="text-xs py-1.5 h-auto">
+                <Button variant="primary" size="sm">
                   새 진단
                 </Button>
               </Link>
             </div>
           </div>
 
-          <div className="grid grid-cols-5 gap-3">
-            <div className={`border rounded-xl p-4 text-center ${scoreBg(selectedScan.score)}`}>
-              <p className={`text-2xl font-bold ${scoreColor(selectedScan.score)}`}>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
+            <div className={`border p-4 text-center ${scoreBg(selectedScan.score)}`}>
+              <p className={`text-[1.5rem] font-medium leading-none ${scoreColor(selectedScan.score)}`}>
                 {selectedScan.score ?? '-'}
               </p>
-              <p className="text-[10px] text-text-secondary">보안 점수</p>
+              <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-white/30">보안 점수</p>
             </div>
-            <div className="bg-red-900/20 border border-red-900/30 rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-red-400">{selectedScan.critical}</p>
-              <p className="text-[10px] text-text-secondary">치명</p>
+            <div className="border border-[#e5484d]/30 p-4 text-center">
+              <p className="text-[1.5rem] font-medium leading-none text-[#f87171]">{selectedScan.critical}</p>
+              <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-white/30">치명</p>
             </div>
-            <div className="bg-orange-900/20 border border-orange-900/30 rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-orange-400">{selectedScan.high}</p>
-              <p className="text-[10px] text-text-secondary">높음</p>
+            <div className="border border-amber-500/30 p-4 text-center">
+              <p className="text-[1.5rem] font-medium leading-none text-amber-400/90">{selectedScan.high}</p>
+              <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-white/30">높음</p>
             </div>
-            <div className="bg-yellow-900/20 border border-yellow-900/30 rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-yellow-400">{selectedScan.medium}</p>
-              <p className="text-[10px] text-text-secondary">보통</p>
+            <div className="border border-white/20 p-4 text-center">
+              <p className="text-[1.5rem] font-medium leading-none text-white/60">{selectedScan.medium}</p>
+              <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-white/30">보통</p>
             </div>
-            <div className="bg-blue-900/20 border border-blue-900/30 rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-blue-400">{selectedScan.low}</p>
-              <p className="text-[10px] text-text-secondary">낮음</p>
+            <div className="border border-emerald-500/30 p-4 text-center">
+              <p className="text-[1.5rem] font-medium leading-none text-emerald-400/90">{selectedScan.low}</p>
+              <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-white/30">낮음</p>
             </div>
           </div>
         </Card>
 
         {selectedScan.findings && (selectedScan.findings as Array<Record<string, unknown>>).length > 0 && (
           <Card>
-            <h3 className="text-sm font-bold text-text-primary mb-3">
+            <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.12em] text-white/45">
               발견된 취약점 ({(selectedScan.findings as Array<Record<string, unknown>>).length}건)
             </h3>
             <VulnerabilityFindingsList 
@@ -333,16 +333,20 @@ function ScanResultsContent() {
   }
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="flex items-center justify-between border-b pb-4 border-slate-700/50">
-        <div>
-          <h1 className="text-2xl font-bold text-brand-primary">진단 이력</h1>
-          <p className="text-sm text-text-secondary mt-1">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-3 border-b border-white/[0.08] pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
+            <span aria-hidden className="inline-block h-[3px] w-[3px] bg-white/50" />
+            Scan Results
+          </p>
+          <h1 className="break-keep text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#ededef]">진단 이력</h1>
+          <p className="mt-1 break-keep text-[12px] text-white/40">
             자산별 진단 이력을 확인하고 상세 리포트를 조회합니다.
           </p>
         </div>
         <Link href="/scan">
-          <Button variant="primary" className="text-xs py-1.5 h-auto">서버 진단</Button>
+          <Button variant="primary" size="sm">서버 진단</Button>
         </Link>
       </div>
 
@@ -354,24 +358,24 @@ function ScanResultsContent() {
 
       {/* 대시보드 통계 카드 */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="bg-bg-elevated border border-slate-700/50 rounded-xl p-4 text-center">
-          <p className="text-2xl font-bold text-text-primary">{assetGroups.length}</p>
-          <p className="text-[10px] text-text-secondary">등록 자산</p>
+        <div className="border border-white/[0.08] p-4 text-center">
+          <p className="text-[1.5rem] font-medium leading-none text-white/80">{assetGroups.length}</p>
+          <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-white/30">등록 자산</p>
         </div>
-        <div className="bg-bg-elevated border border-slate-700/50 rounded-xl p-4 text-center">
-          <p className="text-2xl font-bold text-cyan-400">{scans.length}</p>
-          <p className="text-[10px] text-text-secondary">총 진단</p>
+        <div className="border border-white/[0.08] p-4 text-center">
+          <p className="text-[1.5rem] font-medium leading-none text-white/60">{scans.length}</p>
+          <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-white/30">총 진단</p>
         </div>
-        <div className="bg-bg-elevated border border-slate-700/50 rounded-xl p-4 text-center">
-          <p className="text-2xl font-bold text-amber-400">
+        <div className="border border-white/[0.08] p-4 text-center">
+          <p className="text-[1.5rem] font-medium leading-none text-amber-400/80">
             {assetGroups.filter(g => g.totalScans > 1).length}
           </p>
-          <p className="text-[10px] text-text-secondary">재진단 자산</p>
+          <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-white/30">재진단 자산</p>
         </div>
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-text-secondary">로딩 중...</div>
+        <div className="py-12 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">로딩 중...</div>
       ) : assetGroups.length > 0 ? (
         <div className="space-y-3">
           {assetGroups.map((group) => {
@@ -380,45 +384,44 @@ function ScanResultsContent() {
             return (
               <div
                 key={group.assetId || group.assetName}
-                className="bg-bg-elevated border border-slate-700/50 rounded-xl p-4 hover:border-brand-accent/50 transition cursor-pointer"
+                className="cursor-pointer border border-white/[0.08] bg-[#111114] p-4 transition-colors duration-300 hover:border-white/25"
                 onClick={() => latest && setSelectedScan(latest)}
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className={`w-14 h-14 rounded-xl flex items-center justify-center border ${scoreBg(latest?.score ?? null)}`}>
-                      <span className={`text-lg font-bold ${scoreColor(latest?.score ?? null)}`}>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-center gap-4">
+                    <div className={`flex h-14 w-14 shrink-0 items-center justify-center border ${scoreBg(latest?.score ?? null)}`}>
+                      <span className={`text-[15px] font-medium ${scoreColor(latest?.score ?? null)}`}>
                         {hasScan ? latest!.score : '-'}
                       </span>
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-medium text-sm text-text-primary">{group.assetName}</h3>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="break-keep text-[12px] font-medium text-white/70">{group.assetName}</h3>
                         {group.totalScans > 1 && (
-                          <span className="text-[10px] bg-cyan-900/30 text-cyan-400 px-1.5 py-0.5 rounded font-medium">
+                          <span className="border border-white/15 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.06em] text-white/40">
                             {group.totalScans}회 진단
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-text-secondary mt-1">
-                        최초: {group.firstScan ? formatDate(group.firstScan.createdAt) : '-'} | 
-                        최신: {latest ? formatDate(latest.createdAt) : '-'}
+                      <p className="mt-1 font-mono text-[10px] text-white/25">
+                        최초: {group.firstScan ? formatDate(group.firstScan.createdAt) : '-'} · 최신: {latest ? formatDate(latest.createdAt) : '-'}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4">
+                  <div className="flex shrink-0 items-center gap-4">
                     {group.improvement && (
                       <div className="text-right">
-                        <p className={`text-xs font-bold ${group.improvement.score >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                        <p className={`font-mono text-[11px] ${group.improvement.score >= 0 ? 'text-emerald-400/90' : 'text-[#f87171]'}`}>
                           {group.improvement.score >= 0 ? '+' : ''}{group.improvement.score}점
                         </p>
-                        <p className="text-[10px] text-text-secondary">개선</p>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.06em] text-white/25">개선</p>
                       </div>
                     )}
-                    <div className="hidden sm:flex items-center gap-2 text-xs">
-                      {latest && latest.critical > 0 && <span className="text-red-400 font-bold">C:{latest.critical}</span>}
-                      {latest && latest.high > 0 && <span className="text-orange-400 font-bold">H:{latest.high}</span>}
+                    <div className="hidden items-center gap-2 font-mono text-[10px] sm:flex">
+                      {latest && latest.critical > 0 && <span className="text-[#f87171]">C:{latest.critical}</span>}
+                      {latest && latest.high > 0 && <span className="text-amber-400/90">H:{latest.high}</span>}
                     </div>
-                    <span className="text-brand-accent text-xs">상세 →</span>
+                    <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-white/35">상세 →</span>
                   </div>
                 </div>
               </div>
@@ -426,9 +429,9 @@ function ScanResultsContent() {
           })}
         </div>
       ) : (
-        <Card className="text-center py-12">
-          <h3 className="text-lg font-medium text-text-primary mb-2">진단 결과가 없습니다</h3>
-          <p className="text-sm text-text-secondary mb-6">서버 진단을 수행하고 결과를 확인하세요.</p>
+        <Card className="py-12 text-center">
+          <h3 className="mb-2 break-keep text-[13px] font-medium text-white/60">진단 결과가 없습니다</h3>
+          <p className="mb-6 break-keep text-[11px] text-white/30">서버 진단을 수행하고 결과를 확인하세요.</p>
           <Link href="/scan">
             <Button variant="primary">서버 진단 하러가기</Button>
           </Link>
@@ -440,7 +443,7 @@ function ScanResultsContent() {
 
 export default function ScanResults() {
   return (
-    <Suspense fallback={<div className="text-center py-12 text-text-secondary">로딩 중...</div>}>
+    <Suspense fallback={<div className="text-center py-12 text-white/40">로딩 중...</div>}>
       <ScanResultsContent />
     </Suspense>
   );

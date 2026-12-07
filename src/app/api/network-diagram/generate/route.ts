@@ -58,10 +58,10 @@ export async function POST(req: Request) {
       ...result,
       assetCount: assets.length,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error('[Network Diagram Generate Error]', error);
     return NextResponse.json(
-      { message: error?.message || 'AI 네트워크 구성도 생성 중 오류가 발생했습니다.' },
+      { message: error instanceof Error ? error.message : 'AI 네트워크 구성도 생성 중 오류가 발생했습니다.' },
       { status: 500 },
     );
   }

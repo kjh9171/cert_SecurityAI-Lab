@@ -21,6 +21,7 @@ export default function Header() {
 
   useEffect(() => {
     if (!menuOpen) return;
+    const menuButton = menuButtonRef.current;
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     // The overlay becomes visible this frame; focus after the browser has
@@ -54,7 +55,7 @@ export default function Header() {
       document.body.style.overflow = previous;
       window.clearTimeout(focusTimer);
       window.removeEventListener('keydown', onKey);
-      menuButtonRef.current?.focus();
+      menuButton?.focus();
     };
   }, [menuOpen]);
 

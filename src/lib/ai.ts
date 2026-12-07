@@ -60,6 +60,10 @@ export interface AIAnalysisResult {
     description: string;
     severity: 'critical' | 'high' | 'medium' | 'low';
     recommendation: string;
+    cveId?: string;
+    impact?: string;
+    effort?: string;
+    estimatedTime?: string;
   }>;
 }
 
@@ -1071,6 +1075,24 @@ export async function generateNetworkTopology(params: {
   return heuristicGenerateNetworkTopology(params);
 }
 
+type RawTopologyNode = {
+  id: string;
+  label?: string;
+  type?: string;
+  ip?: string;
+  status?: string;
+  layer?: number;
+  model?: string | null;
+};
+
+type RawTopologyEdge = {
+  id?: string;
+  source: string;
+  target: string;
+  type?: string;
+  label?: string;
+};
+
 async function localGenerateNetworkTopology(
   userPrompt: string,
   assets: RegisteredAssetSummary[],
@@ -1094,15 +1116,21 @@ Return ONLY valid JSON (no markdown, no code fences, no commentary):
   const user = `[사용자 요청]\n${userPrompt}${assetContext}\n\n위 규칙에 따라 네트워크 토폴로지를 JSON으로 생성하세요.`;
 
   const text = await localModelChat({ system, user, temperature: 0.4 });
-  const parsed = JSON.parse(cleanJson(text));
+  const parsed = JSON.parse(cleanJson(text)) as {
+    nodes?: RawTopologyNode[];
+    edges?: RawTopologyEdge[];
+    summary?: string;
+  };
 
   const validTypes: TopologyNode['type'][] = ['router', 'firewall', 'switch', 'server', 'cloud', 'client'];
   const validEdgeTypes: TopologyEdge['type'][] = ['wan', 'lan', 'vpn', 'db'];
   const assetById = new Map(assets.map((a) => [a.id, a]));
   const validNodeIds = new Set<string>();
 
-  const nodes: TopologyNode[] = (parsed.nodes || []).map((raw: any) => {
-    const type = validTypes.includes(raw.type) ? raw.type : 'server';
+  const nodes: TopologyNode[] = (parsed.nodes || []).map((raw) => {
+    const type: TopologyNode['type'] = (validTypes as string[]).includes(raw.type ?? '')
+      ? (raw.type as TopologyNode['type'])
+      : 'server';
     const matchedAsset = assetById.has(raw.id) ? assetById.get(raw.id)! : null;
     validNodeIds.add(raw.id);
     return {
@@ -1118,12 +1146,14 @@ Return ONLY valid JSON (no markdown, no code fences, no commentary):
   });
 
   const edges: TopologyEdge[] = (parsed.edges || [])
-    .filter((e: any) => validNodeIds.has(e.source) && validNodeIds.has(e.target))
-    .map((e: any) => ({
+    .filter((e) => validNodeIds.has(e.source) && validNodeIds.has(e.target))
+    .map((e) => ({
       id: e.id || `e-ai-${Math.random().toString(36).slice(2, 8)}`,
       source: e.source,
       target: e.target,
-      type: validEdgeTypes.includes(e.type) ? e.type : 'lan',
+      type: (validEdgeTypes as string[]).includes(e.type ?? '')
+        ? (e.type as TopologyEdge['type'])
+        : 'lan',
       label: e.label || undefined,
     }));
 

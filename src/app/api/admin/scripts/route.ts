@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
+import { Prisma } from '@prisma/client';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { adminRouteGuard } from '@/lib/permissions';
@@ -13,7 +14,7 @@ export async function GET(req: Request) {
   const version = searchParams.get('version');
   const downloaded = searchParams.get('downloaded');
 
-  const where: any = {};
+  const where: Prisma.ScanScriptWhereInput = {};
   
   if (assetType) {
     where.assetType = assetType;
@@ -141,7 +142,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ message: '스크립트 ID가 필요합니다.' }, { status: 400 });
   }
 
-  const updateData: any = {};
+  const updateData: Prisma.ScanScriptUpdateInput = {};
   
   if (assetType !== undefined) updateData.assetType = assetType;
   if (fileName !== undefined) updateData.fileName = fileName;
@@ -164,7 +165,9 @@ export async function PATCH(req: Request) {
     }
     updateData.version = version;
   }
-  if (assetId !== undefined) updateData.assetId = assetId;
+  if (assetId !== undefined) {
+    updateData.asset = assetId ? { connect: { id: assetId } } : { disconnect: true };
+  }
   if (downloaded !== undefined) updateData.downloaded = downloaded;
 
   if (Object.keys(updateData).length === 0) {

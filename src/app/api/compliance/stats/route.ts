@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
-export async function GET(req: Request) {
+export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id || session.user.role !== 'ADMIN') {
     return NextResponse.json({ message: '관리자 권한이 필요합니다.' }, { status: 403 });
@@ -30,7 +30,7 @@ export async function GET(req: Request) {
       areaStats,
       totalCount,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ 
       message: '통계 정보를 가져오는 중 오류가 발생했습니다.' 
     }, { status: 500 });

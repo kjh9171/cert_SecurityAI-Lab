@@ -5,7 +5,7 @@ import prisma from '@/lib/prisma';
 import { meetsPlan } from '@/lib/plan-guard';
 
 // GET: 커스텀 통제항목 목록 조회
-export async function GET(req: Request) {
+export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ message: '인증이 필요합니다.' }, { status: 401 });

@@ -55,7 +55,11 @@ export async function getYouTubeTokens(code: string): Promise<{
   );
 
   const { tokens } = await oauth2Client.getToken(code);
-  return tokens as any;
+  return {
+    access_token: tokens.access_token as string,
+    refresh_token: tokens.refresh_token as string,
+    expiry_date: tokens.expiry_date as number,
+  };
 }
 
 export async function getUserChannel(accessToken: string): Promise<YouTubeChannel | null> {

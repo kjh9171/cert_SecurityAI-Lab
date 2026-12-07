@@ -23,6 +23,13 @@ interface VulnerabilityChecklist {
   severity?: string;
 }
 
+const SEVERITY_VARIANTS = ['critical', 'high', 'medium', 'low', 'neutral'] as const;
+type SeverityVariant = (typeof SEVERITY_VARIANTS)[number];
+
+function toSeverityVariant(severity?: string): SeverityVariant {
+  return SEVERITY_VARIANTS.find(v => v === severity) ?? 'medium';
+}
+
 export default function ChecklistPage() {
   const [checklists, setChecklists] = useState<VulnerabilityChecklist[]>([]);
   const [loading, setLoading] = useState(true);
@@ -68,16 +75,16 @@ export default function ChecklistPage() {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto space-y-3">
+      <div className="mx-auto max-w-5xl space-y-3">
         {[...Array(3)].map((_, i) => (
-          <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+          <Skeleton key={i} className="h-28 w-full rounded-none" />
         ))}
       </div>
     );
   }
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="mx-auto max-w-5xl space-y-6 break-keep">
       <PageHeader
         eyebrow="ACTION GUIDE"
         title="조치 가이드 체크리스트"
@@ -89,61 +96,68 @@ export default function ChecklistPage() {
         }
       />
 
-              {checklists.length === 0 ? (
-                <Card>
-                  <EmptyState
-                    icon={
-                      <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                      </svg>
-                    }
-                    title="생성된 조치 가이드가 없습니다"
-                    description="보안 진단을 실행하면 취약점별 조치 가이드가 자동으로 생성됩니다."
-                    action={
-                      <Link href="/scan">
-                        <Button variant="primary">진단 시작하기</Button>
-                      </Link>
-                    }
-                  />
-                </Card>
-              ) : (
-                checklists.map(checklist => (
-                  <Card key={checklist.vulnerabilityId} className="mb-4">
-                    <div className="p-4 space-y-3">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <h3 className="font-bold text-text-primary">{checklist.title || '취약점 조치 가이드'}</h3>
-                          <Badge variant={(checklist.severity as any) || 'medium'}>{(checklist.severity as any) || '중등도'}</Badge>
-                        </div>
-                        <Button 
-                          variant="outline" 
-                          className="text-xs py-1.5 h-auto" 
-                          onClick={handleReScan}
-                          disabled={checklist.steps.every(s => s.completed)}
-                        >
-                          재스캔하기
-                        </Button>
-                      </div>
+      {checklists.length === 0 ? (
+        <Card>
+          <EmptyState
+            icon={
+              <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+            }
+            title="생성된 조치 가이드가 없습니다"
+            description="보안 진단을 실행하면 취약점별 조치 가이드가 자동으로 생성됩니다."
+            action={
+              <Link href="/scan">
+                <Button variant="primary">진단 시작하기</Button>
+              </Link>
+            }
+          />
+        </Card>
+      ) : (
+        checklists.map(checklist => (
+          <Card key={checklist.vulnerabilityId}>
+            <div className="space-y-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 space-y-2">
+                  <h3 className="text-sm font-semibold leading-snug text-white/85">
+                    {checklist.title || '취약점 조치 가이드'}
+                  </h3>
+                  <Badge variant={toSeverityVariant(checklist.severity)}>
+                    {checklist.severity || '중등도'}
+                  </Badge>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleReScan}
+                  disabled={checklist.steps.every(s => s.completed)}
+                >
+                  재스캔하기
+                </Button>
+              </div>
 
-                      <div className="space-y-2">
-                        {checklist.steps.map((step) => (
-                          <label key={step.id} className="flex items-start gap-3 p-2 bg-slate-800/50 rounded hover:bg-slate-700/50 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={step.completed}
-                              onChange={() => toggleStep(checklist.vulnerabilityId, step.stepIndex)}
-                              className="mt-1 w-4 h-4 text-brand-primary rounded border-gray-300 focus:ring-brand-primary"
-                            />
-                            <span className={`flex-1 text-sm ${step.completed ? 'line-through text-text-secondary' : 'text-text-primary'}`}>
-                              {step.description}
-                            </span>
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  </Card>
-                ))
-              )}
+              <div className="divide-y divide-white/[0.08] border-t border-white/[0.08]">
+                {checklist.steps.map((step) => (
+                  <label
+                    key={step.id}
+                    className="flex cursor-pointer items-start gap-3 py-3 transition-colors hover:bg-white/[0.02]"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={step.completed}
+                      onChange={() => toggleStep(checklist.vulnerabilityId, step.stepIndex)}
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/60"
+                    />
+                    <span className={`flex-1 text-[13px] leading-relaxed ${step.completed ? 'text-white/30 line-through' : 'text-white/70'}`}>
+                      {step.description}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </Card>
+        ))
+      )}
     </div>
   );
 }

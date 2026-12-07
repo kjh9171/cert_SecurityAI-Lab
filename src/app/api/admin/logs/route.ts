@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
 import prisma from '@/lib/prisma';
 import { adminRouteGuard } from '@/lib/permissions';
 
@@ -52,7 +53,7 @@ export async function GET(req: Request) {
 
     const [logs, total] = await Promise.all([
       prisma.activityLog.findMany({
-        where: where as any,
+        where: where as Prisma.ActivityLogWhereInput,
         orderBy: { createdAt: sortDir },
         skip: (page - 1) * pageSize,
         take: pageSize,
@@ -60,7 +61,7 @@ export async function GET(req: Request) {
           user: { select: { id: true, name: true, email: true, role: true, plan: true } },
         },
       }),
-      prisma.activityLog.count({ where: where as any }),
+      prisma.activityLog.count({ where: where as Prisma.ActivityLogWhereInput }),
     ]);
 
     // Get unique log types and users for filter dropdowns

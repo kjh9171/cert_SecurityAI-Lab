@@ -1,5 +1,3 @@
-import type { NextRequest } from 'next/server';
-
 const SANDBOX_BASE_URL = 'https://api-m.sandbox.paypal.com';
 const LIVE_BASE_URL = 'https://api-m.paypal.com';
 const ALLOWED_CERT_HOST_SUFFIX = '.paypal.com';
@@ -311,7 +309,21 @@ export async function capturePayPalOrder(orderId: string): Promise<CaptureOrderR
       },
     });
 
-    const data = (await res.json().catch(() => ({}))) as any;
+    const data = (await res.json().catch(() => ({}))) as {
+      status?: string;
+      purchase_units?: Array<{
+        custom_id?: string;
+        amount?: { value?: string; currency_code?: string };
+        payments?: {
+          captures?: Array<{
+            id?: string;
+            status?: string;
+            custom_id?: string;
+            amount?: { value?: string; currency_code?: string };
+          }>;
+        };
+      }>;
+    };
     if (!res.ok) {
       console.error('[PayPal] capture order 실패:', res.status, JSON.stringify(data));
       return { ok: false, reason: 'API_ERROR' };

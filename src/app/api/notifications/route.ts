@@ -42,7 +42,7 @@ export async function GET(request: Request) {
     }
 
     // Prisma isRead 필드를 프론트엔드 기대 필드 read로 매핑
-    const mapped = notifications.map((n: any) => ({
+    const mapped = notifications.map((n) => ({
       id: n.id,
       type: n.type,
       title: n.title,

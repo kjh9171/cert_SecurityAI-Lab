@@ -17,6 +17,7 @@ interface StepProgressProps {
 
 /**
  * 가로형 단계 진행 표시기. 진단·보고서·갭분석 등 여러 단계로 이어지는 작업의 위치를 보여줍니다.
+ * Editorial: square indices, hairline connectors, monochrome.
  */
 export function StepProgress({
   steps,
@@ -30,7 +31,7 @@ export function StepProgress({
   for (let i = 0; i < current; i += 1) done.add(i);
 
   return (
-    <ol className={`flex items-start w-full ${className}`}>
+    <ol className={`flex w-full items-start ${className}`}>
       {steps.map((label, i) => {
         const isDone = done.has(i) && i !== current;
         const isCurrent = i === current;
@@ -38,28 +39,28 @@ export function StepProgress({
         const clickable = !!onStepClick && (isDone || i <= current);
 
         const stepEl = (
-          <span className="flex flex-col items-center gap-2 group">
+          <span className="group flex flex-col items-center gap-2">
             <span
               className={[
-                'flex items-center justify-center w-9 h-9 rounded-full border text-xs font-bold transition-all duration-200 shrink-0',
+                'flex h-8 w-8 shrink-0 items-center justify-center border font-mono text-xs transition-colors duration-300 sm:h-9 sm:w-9',
                 isDone
-                  ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-300'
+                  ? 'border-white/30 text-white/60'
                   : isCurrent
-                    ? 'bg-cyan-500 border-cyan-400 text-[#080B11] shadow-[0_0_18px_rgba(6,182,212,0.45)]'
-                    : 'bg-[#0D1321] border-slate-700 text-slate-500',
+                    ? 'border-[#ededef] bg-[#ededef] text-[#09090b]'
+                    : 'border-white/[0.08] text-white/25',
                 clickable ? 'cursor-pointer' : 'cursor-default',
-                clickable && !isCurrent ? 'group-hover:border-cyan-500/50 group-hover:bg-cyan-500/10' : '',
+                clickable && !isCurrent ? 'group-hover:border-white/40 group-hover:text-white' : '',
               ].join(' ')}
             >
-              {isDone ? <Check className="w-4 h-4" strokeWidth={3} /> : i + 1}
+              {isDone ? <Check className="h-4 w-4" strokeWidth={2.5} /> : i + 1}
             </span>
             <span
-              className={`hidden text-[11px] font-medium text-center leading-tight whitespace-nowrap sm:block ${
+              className={`hidden max-w-[10rem] break-keep text-center text-[11px] font-medium leading-tight sm:block ${
                 isCurrent
-                  ? 'text-white'
+                  ? 'text-[#ededef]'
                   : isDone
-                    ? 'text-cyan-300/80'
-                    : 'text-slate-500'
+                    ? 'text-white/40'
+                    : 'text-white/25'
               }`}
             >
               {label}
@@ -79,10 +80,10 @@ export function StepProgress({
               {stepEl}
             </button>
             {!isLast && (
-              <div className="flex-1 flex items-center px-2 pt-4 min-w-[24px]">
-                <div className="h-px w-full bg-slate-800 relative overflow-hidden">
+              <div className="flex min-w-[16px] flex-1 items-center px-2 pt-4">
+                <div className="relative h-px w-full overflow-hidden bg-white/[0.08]">
                   <div
-                    className="absolute inset-y-0 left-0 bg-cyan-500/60 transition-all duration-500"
+                    className="absolute inset-y-0 left-0 bg-white/40 transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
                     style={{ width: isDone || i < current ? '100%' : '0%' }}
                   />
                 </div>

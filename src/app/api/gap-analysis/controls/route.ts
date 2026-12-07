@@ -18,7 +18,6 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const domain = searchParams.get('domain');
     const area = searchParams.get('area');
-    const status = searchParams.get('status');
     const specId = searchParams.get('specId');
 
     // If specId is provided, return the specific ISMSSpec with its gap data

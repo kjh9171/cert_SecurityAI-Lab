@@ -21,11 +21,6 @@ export async function GET() {
 
     if (scanCount === 0) {
       // No scans yet - show onboarding action
-      const assets = await prisma.asset.findMany({
-        where: { userId, status: 'active' },
-        select: { id: true, name: true },
-      });
-
       allActions.push({
         id: 'action-onboard-1',
         title: '첫 번째 자산 진단 시작',

@@ -3,7 +3,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter, usePathname } from 'next/navigation';
-import toast from 'react-hot-toast';
 import {
   Activity,
   AlertTriangle,
@@ -80,11 +79,6 @@ interface ManualSummary {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const TYPE_LABELS: Record<string, string> = {
-  SERVER: '서버', NETWORK: '네트워크', DATABASE: 'DB',
-  WEB: '웹', CLOUD: '클라우드', ENDPOINT: '단말',
-};
-
 const TYPE_ICONS: Record<string, string> = {
   SERVER: '🖥️', NETWORK: '🌐', DATABASE: '🗄️', WEB: '📡', CLOUD: '☁️', ENDPOINT: '📱',
 };
@@ -97,12 +91,8 @@ const SEV_CONFIG: Record<string, { label: string; hint: string }> = {
 };
 
 function scoreColor(s: number | null | undefined): string {
-  if (s == null) return '#9CA3AF';
-  return s < 60 ? '#EF4444' : s < 80 ? '#F59E0B' : '#10B981';
-}
-
-function fmt(d: string) {
-  return new Date(d).toLocaleDateString('ko-KR', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  if (s == null) return '#7B7B7D';
+  return s < 60 ? '#E5484D' : s < 80 ? '#F59E0B' : '#10B981';
 }
 
 // ─── Shared bits ──────────────────────────────────────────────────────────────
@@ -118,17 +108,16 @@ function ScoreRing({ score, size = 112 }: { score: number; size?: number }) {
   return (
     <div className="relative flex items-center justify-center shrink-0" style={{ width: size, height: size }}>
       <svg className="h-full w-full -rotate-90" viewBox="0 0 110 110">
-        <circle cx="55" cy="55" r={r} fill="none" stroke="rgba(148,163,184,0.12)" strokeWidth="9" />
+        <circle cx="55" cy="55" r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
         <circle
-          cx="55" cy="55" r={r} fill="none" stroke={c} strokeWidth="9"
-          strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={offset}
-          className="transition-all duration-1000 ease-out"
-          style={{ filter: `drop-shadow(0 0 8px ${c}55)` }}
+          cx="55" cy="55" r={r} fill="none" stroke={c} strokeWidth="6"
+          strokeLinecap="butt" strokeDasharray={circ} strokeDashoffset={offset}
+          className="transition-all duration-700 ease-out"
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-xl font-black text-white">{pct}</span>
-        <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: c }}>
+        <span className="text-[1.75rem] font-medium leading-none tracking-[-0.03em] text-[#ededef]">{pct}</span>
+        <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em]" style={{ color: c }}>
           {grade} 등급
         </span>
       </div>
@@ -148,10 +137,8 @@ function Card({
   return (
     <div
       onClick={onClick}
-      className={`rounded-2xl border border-line bg-[#0D1321] p-5 transition-all duration-200 ${
-        onClick
-          ? 'cursor-pointer hover:border-cyan-500/30 hover:bg-surface-hover hover:-translate-y-0.5'
-          : ''
+      className={`border border-white/[0.08] bg-[#111114] p-5 transition-colors duration-300 ${
+        onClick ? 'cursor-pointer hover:border-white/25' : ''
       } ${className}`}
     >
       {children}
@@ -169,9 +156,9 @@ function CardTitle({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-4 flex items-center justify-between gap-3">
-      <h3 className="flex items-center gap-2 text-sm font-bold text-white">
-        {icon && <span className="text-cyan-400">{icon}</span>}
+    <div className="mb-4 flex items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
+      <h3 className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-white/50">
+        {icon && <span className="text-white/35">{icon}</span>}
         {label}
       </h3>
       {action}
@@ -184,7 +171,7 @@ function SectionLink({ onClick, label }: { onClick: () => void; label: string })
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-400 transition-colors hover:text-cyan-300"
+      className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.1em] text-white/40 transition-colors duration-300 hover:text-white"
     >
       {label}
       <ArrowRight className="h-3 w-3" />
@@ -198,38 +185,38 @@ function GuideModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
   if (!isOpen) return null;
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-line-strong bg-[#0D1321] p-6 shadow-popover animate-scale-in">
-        <div className="mb-4 flex items-center justify-between border-b border-line pb-4">
-          <h3 className="flex items-center gap-2 text-base font-bold text-white">
-            <ShieldCheck className="h-5 w-5 text-cyan-400" />
+      <div className="w-full max-w-lg border border-white/[0.08] bg-[#111114] p-6">
+        <div className="mb-4 flex items-center justify-between border-b border-white/[0.08] pb-4">
+          <h3 className="flex items-center gap-2 text-[14px] font-medium text-[#ededef]">
+            <ShieldCheck className="h-4 w-4 text-white/40" />
             ISMS-P 및 보안 표준 가이드라인
           </h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+            className="flex h-7 w-7 items-center justify-center border border-white/[0.08] text-white/40 transition-colors duration-300 hover:border-white/30 hover:text-white"
           >
-            <ChevronRight className="h-5 w-5 rotate-45" />
+            <ChevronRight className="h-4 w-4 rotate-45" />
           </button>
         </div>
 
-        <div className="max-h-[55vh] space-y-4 overflow-y-auto pr-1 text-xs leading-relaxed text-slate-300">
+        <div className="max-h-[55vh] space-y-4 overflow-y-auto pr-1 text-[12px] leading-relaxed text-white/50 break-keep">
           <div>
-            <p className="mb-1 font-bold text-white">1. 통제 수립의 개요 (ISMS-P 인증 기준)</p>
-            <p className="text-slate-400">
+            <p className="mb-1 font-medium text-white/70">1. 통제 수립의 개요 (ISMS-P 인증 기준)</p>
+            <p className="text-white/40">
               KISA 가이드에 따르면 모든 웹서비스 및 핵심 인프라 서버는 허가되지 않은 포트 접근을
               차단하고, 포트 스캔 및 패키지 보안 위협을 실시간 추적해야 합니다.
             </p>
           </div>
           <div>
-            <p className="mb-1 font-bold text-white">2. 권장 패치 및 정기 검사 수칙</p>
-            <ul className="list-disc space-y-1.5 pl-5 text-slate-400">
+            <p className="mb-1 font-medium text-white/70">2. 권장 패치 및 정기 검사 수칙</p>
+            <ul className="list-disc space-y-1.5 pl-5 text-white/40">
               <li>SSH Root 로그인 차단 및 암호 키 교체 주기(90일) 설정</li>
               <li>Apache, Nginx 등 웹 서비스 데몬 프로세스의 최신 보안 업데이트 상시 적용</li>
               <li>사용하지 않는 디버깅 포트(예: 8080, 9000) 접근 제어 리스트(ACL) 등록</li>
@@ -237,16 +224,16 @@ function GuideModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
             </ul>
           </div>
           <div>
-            <p className="mb-1 font-bold text-white">3. 등급 판정 기준 수치</p>
-            <ul className="space-y-1 pl-1 text-slate-400">
-              <li><strong className="text-emerald-400">A 등급:</strong> 90점 이상 (적격 상태)</li>
-              <li><strong className="text-amber-400">B 등급:</strong> 60점 ~ 89점 (취약성 일부 존재, 조치 권장)</li>
-              <li><strong className="text-rose-400">C 등급:</strong> 60점 미만 (보안 침해 우려 상태, 즉시 패치 필요)</li>
+            <p className="mb-1 font-medium text-white/70">3. 등급 판정 기준 수치</p>
+            <ul className="space-y-1 pl-1 text-white/40">
+              <li><strong className="font-medium text-emerald-400/90">A 등급:</strong> 90점 이상 (적격 상태)</li>
+              <li><strong className="font-medium text-amber-400/90">B 등급:</strong> 60점 ~ 89점 (취약성 일부 존재, 조치 권장)</li>
+              <li><strong className="font-medium text-[#e5484d]">C 등급:</strong> 60점 미만 (보안 침해 우려 상태, 즉시 패치 필요)</li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-5 flex justify-end border-t border-line pt-4">
+        <div className="mt-5 flex justify-end border-t border-white/[0.08] pt-4">
           <Button variant="primary" onClick={onClose}>확인 완료</Button>
         </div>
       </div>
@@ -270,24 +257,24 @@ function AssetModal({
   if (!isOpen) return null;
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/70 p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-line-strong bg-[#0D1321] p-6 shadow-popover animate-scale-in">
-        <div className="mb-4 flex items-center justify-between border-b border-line pb-4">
-          <h3 className="flex items-center gap-2 text-base font-bold text-white">
-            <Server className="h-5 w-5 text-cyan-400" />
+      <div className="w-full max-w-lg border border-white/[0.08] bg-[#111114] p-6">
+        <div className="mb-4 flex items-center justify-between border-b border-white/[0.08] pb-4">
+          <h3 className="flex items-center gap-2 text-[14px] font-medium text-[#ededef]">
+            <Server className="h-4 w-4 text-white/40" />
             전체 등록 자산 현황
           </h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+            className="flex h-7 w-7 items-center justify-center border border-white/[0.08] text-white/40 transition-colors duration-300 hover:border-white/30 hover:text-white"
           >
-            <ChevronRight className="h-5 w-5 rotate-45" />
+            <ChevronRight className="h-4 w-4 rotate-45" />
           </button>
         </div>
 
@@ -311,28 +298,28 @@ function AssetModal({
                     onClose();
                     router.push(`/assets?highlight=${asset.id}`);
                   }}
-                  className="group flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-[#080B11] p-3.5 text-left transition-all hover:border-cyan-500/30 hover:bg-surface-hover"
+                  className="group flex w-full items-center justify-between gap-3 border border-white/[0.08] bg-transparent p-3.5 text-left transition-colors duration-300 hover:border-white/25"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="text-base">{TYPE_ICONS[asset.type] || '🖥️'}</span>
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-bold text-white group-hover:text-cyan-400">
+                      <p className="truncate text-[12px] font-medium text-white/80 transition-colors group-hover:text-white">
                         {asset.name}
                       </p>
-                      <p className="truncate text-[10px] text-slate-500">
+                      <p className="truncate font-mono text-[10px] text-white/30">
                         {asset.os || asset.address}
                       </p>
                     </div>
                   </div>
                   {hasScan ? (
                     <span
-                      className="shrink-0 rounded px-2 py-1 text-xs font-bold font-mono"
-                      style={{ color: scoreColor(scan!.score), backgroundColor: `${scoreColor(scan!.score)}18` }}
+                      className="shrink-0 border px-2 py-1 font-mono text-[11px]"
+                      style={{ color: scoreColor(scan!.score), borderColor: `${scoreColor(scan!.score)}40` }}
                     >
                       {scan!.score}점
                     </span>
                   ) : (
-                    <span className="shrink-0 rounded bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-300">
+                    <span className="shrink-0 border border-amber-500/25 px-2 py-0.5 font-mono text-[10px] text-amber-400/80">
                       미진단
                     </span>
                   )}
@@ -342,7 +329,7 @@ function AssetModal({
           )}
         </div>
 
-        <div className="mt-5 flex justify-end border-t border-line pt-4">
+        <div className="mt-5 flex justify-end border-t border-white/[0.08] pt-4">
           <Button variant="ghost" onClick={onClose}>닫기</Button>
         </div>
       </div>
@@ -404,17 +391,17 @@ function NotificationWidget() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-1.5">
           {(['all', 'plan', 'role'] as const).map((f) => (
             <button
               key={f}
               type="button"
               onClick={() => setFilter(f)}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-300 ${
                 filter === f
-                  ? 'border border-cyan-500/30 bg-cyan-500/15 text-cyan-300'
-                  : 'border border-transparent text-slate-500 hover:bg-white/5 hover:text-slate-300'
+                  ? 'border-white/40 text-white'
+                  : 'border-transparent text-white/30 hover:border-white/15 hover:text-white/60'
               }`}
             >
               {f === 'all' ? '전체' : f === 'plan' ? '플랜별' : '역할별'}
@@ -424,7 +411,7 @@ function NotificationWidget() {
         <button
           type="button"
           onClick={markAllAsRead}
-          className="text-[11px] font-semibold text-cyan-400 transition-colors hover:text-cyan-300"
+          className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/40 transition-colors duration-300 hover:text-white"
         >
           전체 읽음
         </button>
@@ -448,38 +435,38 @@ function NotificationWidget() {
           {notifications.map((n) => (
             <div
               key={n.id}
-              className={`flex items-start gap-3 rounded-xl border p-3 transition-all ${
+              className={`flex items-start gap-3 border p-3 transition-colors duration-300 ${
                 n.read
-                  ? 'border-line bg-[#080B11]/60'
-                  : 'border-cyan-500/20 bg-cyan-500/[0.06] hover:bg-cyan-500/[0.09]'
+                  ? 'border-white/[0.08] bg-transparent'
+                  : 'border-white/20 bg-white/[0.02] hover:bg-white/[0.04]'
               }`}
             >
               <span
-                className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                className={`mt-1.5 h-1.5 w-1.5 shrink-0 ${
                   n.read
-                    ? 'bg-slate-700'
+                    ? 'bg-white/15'
                     : n.priority === 'high'
-                      ? 'bg-red-400'
+                      ? 'bg-[#e5484d]'
                       : n.priority === 'medium'
                         ? 'bg-amber-400'
-                        : 'bg-cyan-400'
+                        : 'bg-white/60'
                 }`}
               />
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
-                  <p className={`text-xs ${n.read ? 'text-slate-400' : 'font-semibold text-white'}`}>
+                  <p className={`break-keep text-[12px] ${n.read ? 'text-white/40' : 'font-medium text-white/80'}`}>
                     {n.title}
                   </p>
-                  <span className="shrink-0 text-[10px] text-slate-600">
+                  <span className="shrink-0 font-mono text-[10px] text-white/25">
                     {new Date(n.createdAt).toLocaleDateString('ko-KR')}
                   </span>
                 </div>
-                <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500">{n.message}</p>
+                <p className="mt-0.5 line-clamp-1 text-[11px] text-white/30">{n.message}</p>
                 {!n.read && (
                   <button
                     type="button"
                     onClick={() => markAsRead(n.id)}
-                    className="mt-1.5 text-[10px] font-medium text-cyan-400 transition-colors hover:text-cyan-300"
+                    className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/40 transition-colors duration-300 hover:text-white"
                   >
                     읽음으로 표시
                   </button>
@@ -491,30 +478,30 @@ function NotificationWidget() {
       )}
 
       {session?.user && (
-        <div className="rounded-xl border border-line bg-[#080B11]/60 p-3">
-          <p className="mb-1.5 text-[11px] text-slate-500">
-            현재 플랜: <span className="font-semibold text-slate-300">{session.user.plan}</span>
+        <div className="border border-white/[0.08] p-3">
+          <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">
+            현재 플랜: <span className="text-white/60">{session.user.plan}</span>
           </p>
           {session.user.plan === 'FREE' && (
             <div className="flex items-start gap-2">
-              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
-              <p className="text-[11px] leading-relaxed text-slate-400">
+              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400/70" />
+              <p className="break-keep text-[11px] leading-relaxed text-white/35">
                 Pro 플랜 업그레이드 시 갭분석·PDF 보고서·팀 협업을 이용할 수 있습니다.
               </p>
             </div>
           )}
           {session.user.plan === 'PRO' && (
             <div className="flex items-start gap-2">
-              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
-              <p className="text-[11px] leading-relaxed text-slate-400">
+              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/40" />
+              <p className="break-keep text-[11px] leading-relaxed text-white/35">
                 Enterprise 플랜으로 전체 기능과 전용 지원을 이용할 수 있습니다.
               </p>
             </div>
           )}
           {(session.user.role === 'ADMIN' || session.user.role === 'MANAGER') && (
             <div className="mt-2 flex items-start gap-2">
-              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
-              <p className="text-[11px] leading-relaxed text-slate-400">
+              <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400/70" />
+              <p className="break-keep text-[11px] leading-relaxed text-white/35">
                 관리자 페이지에서 회원·결제·설정을 관리할 수 있습니다.
               </p>
             </div>
@@ -543,31 +530,28 @@ function NextStepsCard({ steps, onShowGuide }: { steps: Step[]; onShowGuide: () 
   const allDone = !nextStep;
 
   return (
-    <Card className="relative overflow-hidden">
-      <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-cyan-500/10 blur-3xl" />
-
-      <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center">
+    <Card>
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-center">
         {/* 진행률 */}
         <div className="flex items-center gap-4 lg:w-64 lg:shrink-0">
           <div className="relative h-20 w-20 shrink-0">
             <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
-              <circle cx="18" cy="18" r="15.915" fill="none" stroke="rgba(148,163,184,0.12)" strokeWidth="3" />
+              <circle cx="18" cy="18" r="15.915" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="2" />
               <circle
-                cx="18" cy="18" r="15.915" fill="none" stroke="#06B6D4" strokeWidth="3"
-                strokeLinecap="round"
+                cx="18" cy="18" r="15.915" fill="none" stroke="#EDEDEF" strokeWidth="2"
+                strokeLinecap="butt"
                 strokeDasharray={`${pct} 100`} strokeDashoffset="25"
                 className="transition-all duration-700 ease-out"
-                style={{ filter: 'drop-shadow(0 0 6px rgba(6,182,212,0.5))' }}
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-lg font-black text-white">{doneCount}</span>
-              <span className="text-[9px] font-semibold text-slate-500">/ {total} 단계</span>
+              <span className="text-[1.25rem] font-medium leading-none text-[#ededef]">{doneCount}</span>
+              <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.1em] text-white/30">/ {total} 단계</span>
             </div>
           </div>
-          <div>
-            <p className="text-sm font-bold text-white">ISMS-P 대응 준비</p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">
+          <div className="min-w-0">
+            <p className="break-keep text-[13px] font-medium text-white/80">ISMS-P 대응 준비</p>
+            <p className="mt-1 break-keep text-[11px] leading-relaxed text-white/35">
               {allDone
                 ? '모든 단계를 완료했습니다. 지속적인 점검을 권장합니다.'
                 : `다음 단계를 완료하면 준비도가 높아집니다.`}
@@ -575,9 +559,9 @@ function NextStepsCard({ steps, onShowGuide }: { steps: Step[]; onShowGuide: () 
             <button
               type="button"
               onClick={onShowGuide}
-              className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-400 transition-colors hover:text-cyan-300"
+              className="mt-2 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.08em] text-white/40 transition-colors duration-300 hover:text-white"
             >
-              <ShieldCheck className="h-3.5 w-3.5" />
+              <ShieldCheck className="h-3 w-3" />
               KISA 가이드 보기
             </button>
           </div>
@@ -592,35 +576,35 @@ function NextStepsCard({ steps, onShowGuide }: { steps: Step[]; onShowGuide: () 
                 key={step.label}
                 type="button"
                 onClick={() => router.push(step.href)}
-                className={`group relative flex items-start gap-3 rounded-xl border p-3 text-left transition-all ${
+                className={`group flex items-start gap-3 border p-3 text-left transition-colors duration-300 ${
                   step.done
-                    ? 'border-emerald-500/20 bg-emerald-500/[0.06]'
+                    ? 'border-white/[0.08] bg-white/[0.02]'
                     : isNext
-                      ? 'border-cyan-500/35 bg-cyan-500/[0.08] shadow-[0_0_20px_rgba(6,182,212,0.1)]'
-                      : 'border-line bg-[#080B11]/50 hover:border-slate-600'
+                      ? 'border-white/30 bg-white/[0.03]'
+                      : 'border-white/[0.08] hover:border-white/20'
                 }`}
               >
                 <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-bold ${
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center border font-mono text-[10px] ${
                     step.done
-                      ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
+                      ? 'border-emerald-500/30 text-emerald-400/80'
                       : isNext
-                        ? 'border-cyan-500/50 bg-cyan-500/20 text-cyan-300'
-                        : 'border-slate-700 bg-slate-800 text-slate-500'
+                        ? 'border-white/40 text-white'
+                        : 'border-white/15 text-white/30'
                   }`}
                 >
-                  {step.done ? <CheckCircle2 className="h-3.5 w-3.5" /> : i + 1}
+                  {step.done ? <CheckCircle2 className="h-3 w-3" /> : i + 1}
                 </span>
                 <span className="min-w-0">
-                  <span className={`block text-xs font-bold ${step.done ? 'text-emerald-300' : 'text-white'}`}>
+                  <span className={`block break-keep text-[11px] font-medium ${step.done ? 'text-white/45' : 'text-white/75'}`}>
                     {step.label}
                     {isNext && (
-                      <span className="ml-1.5 rounded bg-cyan-500/20 px-1 py-0.5 text-[9px] font-bold text-cyan-300">
+                      <span className="ml-1.5 border border-white/20 px-1 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] text-white/50">
                         다음
                       </span>
                     )}
                   </span>
-                  <span className="mt-0.5 block text-[10px] leading-snug text-slate-500">
+                  <span className="mt-0.5 block break-keep text-[10px] leading-snug text-white/25">
                     {step.description}
                   </span>
                 </span>
@@ -707,29 +691,27 @@ function MainDashboardSection({
         {/* 종합 점수 */}
         <Card
           onClick={() => router.push('/scan')}
-          className="relative overflow-hidden"
         >
-          <div className="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-cyan-500/10 blur-3xl" />
-          <div className="relative flex items-center justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">
                 종합 보안 점수
               </p>
               <div className="mt-3 flex items-baseline gap-1">
-                <span className="text-5xl font-black tracking-tighter text-white">
+                <span className="text-[2.75rem] font-medium leading-none tracking-[-0.04em] text-[#ededef]">
                   {s?.avgScore ?? 0}
                 </span>
-                <span className="text-sm font-bold text-slate-500">/ 100</span>
+                <span className="font-mono text-[11px] text-white/30">/ 100</span>
               </div>
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 break-keep text-[11px] leading-relaxed text-white/35">
                 {s && s.avgScore >= 80
                   ? '양호한 보안 수준입니다.'
                   : s && s.avgScore >= 60
                     ? '일부 취약점에 조치가 필요합니다.'
                     : '즉시 점검과 조치가 필요합니다.'}
               </p>
-              <span className="mt-4 inline-flex items-center gap-1.5 rounded-md border border-cyan-500/20 bg-cyan-500/10 px-2.5 py-1 text-[10px] font-semibold text-cyan-400">
-                <ShieldCheck className="h-3.5 w-3.5" />
+              <span className="mt-4 inline-flex items-center gap-1.5 border border-white/15 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.1em] text-white/45">
+                <ShieldCheck className="h-3 w-3" />
                 KISA ISMS-P 기준
               </span>
             </div>
@@ -802,7 +784,7 @@ function MainDashboardSection({
           <CardTitle
             icon={<Activity className="h-4 w-4" />}
             label="월별 취약점 추이"
-            action={<span className="text-[10px] text-slate-500">최근 6개월</span>}
+            action={<span className="font-mono text-[9px] uppercase tracking-[0.08em] text-white/25">최근 6개월</span>}
           />
           <div className="space-y-2.5">
             {trend.map((d, i) => {
@@ -818,39 +800,39 @@ function MainDashboardSection({
                   className="group flex w-full items-center gap-3"
                 >
                   <span
-                    className={`w-10 shrink-0 text-right text-[11px] font-bold ${
-                      isCurrent ? 'text-cyan-400' : 'text-slate-500 group-hover:text-cyan-400'
-                    } transition-colors`}
+                    className={`w-10 shrink-0 text-right font-mono text-[10px] ${
+                      isCurrent ? 'text-white/70' : 'text-white/30 group-hover:text-white/60'
+                    } transition-colors duration-300`}
                   >
                     {month}
                   </span>
-                  <div className="flex h-5 flex-1 overflow-hidden rounded-md bg-[#080B11]">
+                  <div className="flex h-4 flex-1 overflow-hidden bg-white/[0.03]">
                     {d.critical > 0 && (
-                      <div style={{ width: `${(d.critical / maxVal) * 100}%` }} className="h-full bg-red-500" />
+                      <div style={{ width: `${(d.critical / maxVal) * 100}%` }} className="h-full bg-[#e5484d]/75" />
                     )}
                     {d.high > 0 && (
-                      <div style={{ width: `${(d.high / maxVal) * 100}%` }} className="h-full bg-amber-500" />
+                      <div style={{ width: `${(d.high / maxVal) * 100}%` }} className="h-full bg-amber-500/70" />
                     )}
                     {d.medium > 0 && (
-                      <div style={{ width: `${(d.medium / maxVal) * 100}%` }} className="h-full bg-blue-500" />
+                      <div style={{ width: `${(d.medium / maxVal) * 100}%` }} className="h-full bg-white/35" />
                     )}
                     {d.low > 0 && (
-                      <div style={{ width: `${(d.low / maxVal) * 100}%` }} className="h-full bg-slate-600" />
+                      <div style={{ width: `${(d.low / maxVal) * 100}%` }} className="h-full bg-white/15" />
                     )}
-                    {total === 0 && <div className="h-full w-full bg-slate-800" />}
+                    {total === 0 && <div className="h-full w-full bg-white/[0.05]" />}
                   </div>
-                  <span className="w-10 shrink-0 text-left text-[11px] font-bold text-slate-300 group-hover:text-cyan-400 transition-colors">
+                  <span className="w-10 shrink-0 text-left font-mono text-[10px] text-white/40 transition-colors duration-300 group-hover:text-white/70">
                     {total}건
                   </span>
                 </button>
               );
             })}
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-3 text-[10px] text-slate-500">
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-red-500" /> 치명</span>
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-amber-500" /> 높음</span>
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-blue-500" /> 보통</span>
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-slate-600" /> 낮음</span>
+          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-white/[0.08] pt-3 font-mono text-[9px] uppercase tracking-[0.08em] text-white/25">
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 bg-[#e5484d]/75" /> 치명</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 bg-amber-500/70" /> 높음</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 bg-white/35" /> 보통</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 bg-white/15" /> 낮음</span>
           </div>
         </Card>
 
@@ -860,11 +842,11 @@ function MainDashboardSection({
             label="운영명세서 & 갭분석 요약"
             action={
               gapAnalysis ? (
-                <span className="rounded-full border border-cyan-500/20 bg-cyan-500/10 px-2.5 py-0.5 text-[10px] font-bold text-cyan-400">
+                <span className="border border-white/15 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-white/50">
                   이행률 {gapAnalysis.complianceRate}%
                 </span>
               ) : (
-                <span className="rounded-full border border-line bg-white/5 px-2.5 py-0.5 text-[10px] font-bold text-slate-400">
+                <span className="border border-white/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-white/25">
                   데이터 없음
                 </span>
               )
@@ -876,37 +858,37 @@ function MainDashboardSection({
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
                 <div className="relative h-24 w-24 shrink-0">
                   <svg viewBox="0 0 36 36" className="h-full w-full -rotate-90">
-                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="rgba(148,163,184,0.12)" strokeWidth="3" />
+                    <circle cx="18" cy="18" r="15.915" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="2" />
                     {gapAnalysis.totalItems > 0 && (
                       <>
-                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#10B981" strokeWidth="3"
+                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#10B981" strokeWidth="2"
                           strokeDasharray={`${(gapAnalysis.compliant / gapAnalysis.totalItems) * 100} 100`}
                           strokeDashoffset="25" />
-                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F59E0B" strokeWidth="3"
+                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F59E0B" strokeWidth="2"
                           strokeDasharray={`${(gapAnalysis.partial / gapAnalysis.totalItems) * 100} 100`}
                           strokeDashoffset={`${25 - (gapAnalysis.compliant / gapAnalysis.totalItems) * 100}`} />
-                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#EF4444" strokeWidth="3"
+                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#E5484D" strokeWidth="2"
                           strokeDasharray={`${(gapAnalysis.nonCompliant / gapAnalysis.totalItems) * 100} 100`}
                           strokeDashoffset={`${25 - ((gapAnalysis.compliant + gapAnalysis.partial) / gapAnalysis.totalItems) * 100}`} />
                       </>
                     )}
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-lg font-black text-white">{gapAnalysis.complianceRate}%</span>
-                    <span className="text-[9px] text-slate-500">이행률</span>
+                    <span className="text-[1.1rem] font-medium leading-none text-[#ededef]">{gapAnalysis.complianceRate}%</span>
+                    <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.1em] text-white/30">이행률</span>
                   </div>
                 </div>
 
                 <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4">
-                  <MiniStat label="이행" value={gapAnalysis.compliant} tone="text-emerald-400" />
-                  <MiniStat label="미흡" value={gapAnalysis.partial} tone="text-amber-400" />
-                  <MiniStat label="미이행" value={gapAnalysis.nonCompliant} tone="text-red-400" />
-                  <MiniStat label="미평가" value={gapAnalysis.notAssessed} tone="text-slate-400" />
+                  <MiniStat label="이행" value={gapAnalysis.compliant} tone="text-emerald-400/90" />
+                  <MiniStat label="미흡" value={gapAnalysis.partial} tone="text-amber-400/90" />
+                  <MiniStat label="미이행" value={gapAnalysis.nonCompliant} tone="text-[#e5484d]" />
+                  <MiniStat label="미평가" value={gapAnalysis.notAssessed} tone="text-white/35" />
                 </div>
               </div>
 
-              <div className="rounded-xl border border-line bg-[#080B11]/60 p-3">
-                <p className="mb-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <div className="border border-white/[0.08] p-3">
+                <p className="mb-2.5 font-mono text-[9px] uppercase tracking-[0.12em] text-white/30">
                   도메인별 이행 현황
                 </p>
                 <div className="space-y-2.5">
@@ -921,17 +903,17 @@ function MainDashboardSection({
                         className="group block w-full"
                       >
                         <div className="mb-1 flex items-center justify-between gap-2">
-                          <span className="truncate text-[11px] text-slate-300 group-hover:text-cyan-400 transition-colors">
+                          <span className="truncate text-[11px] text-white/50 transition-colors duration-300 group-hover:text-white/80">
                             {domain}
                           </span>
-                          <span className="text-[10px] font-bold text-slate-500">{rate}%</span>
+                          <span className="font-mono text-[10px] text-white/30">{rate}%</span>
                         </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
+                        <div className="h-1 overflow-hidden bg-white/[0.05]">
                           <div
-                            className="h-full rounded-full transition-all duration-500"
+                            className="h-full transition-all duration-500"
                             style={{
                               width: `${rate}%`,
-                              background: rate >= 80 ? '#10B981' : rate >= 60 ? '#F59E0B' : '#EF4444',
+                              background: rate >= 80 ? '#10B981' : rate >= 60 ? '#F59E0B' : '#E5484D',
                             }}
                           />
                         </div>
@@ -944,20 +926,20 @@ function MainDashboardSection({
               <button
                 type="button"
                 onClick={() => router.push('/gap')}
-                className="flex w-full items-center justify-between rounded-xl border border-line bg-[#080B11]/60 p-3 text-left transition-colors hover:border-cyan-500/25"
+                className="flex w-full items-center justify-between border border-white/[0.08] p-3 text-left transition-colors duration-300 hover:border-white/25"
               >
-                <span className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-500/20 bg-cyan-500/10">
-                    <FileText className="h-4 w-4 text-cyan-400" />
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-white/15">
+                    <FileText className="h-3.5 w-3.5 text-white/45" />
                   </span>
-                  <span>
-                    <span className="block text-xs font-semibold text-white">운영명세서</span>
-                    <span className="block text-[10px] text-slate-500">
+                  <span className="min-w-0">
+                    <span className="block break-keep text-[12px] font-medium text-white/70">운영명세서</span>
+                    <span className="block font-mono text-[9px] uppercase tracking-[0.08em] text-white/25">
                       {manualSummary?.finalizedCount || 0}건 승인 완료
                     </span>
                   </span>
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-400">
+                <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[9px] uppercase tracking-[0.08em] text-white/35">
                   상세 보기
                   <ArrowRight className="h-3 w-3" />
                 </span>
@@ -997,25 +979,25 @@ function MainDashboardSection({
                   key={a.id}
                   type="button"
                   onClick={() => router.push(`/assets?highlight=${a.id}`)}
-                  className="group flex w-full items-center justify-between gap-2 rounded-lg py-2.5 text-left transition-colors hover:bg-white/[0.03]"
+                  className="group flex w-full items-center justify-between gap-2 border-b border-white/[0.06] py-2.5 text-left transition-colors duration-300 last:border-b-0 hover:bg-white/[0.02]"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="shrink-0 text-base">{TYPE_ICONS[a.type] || '🖥️'}</span>
                     <div className="min-w-0">
-                      <span className="block truncate text-xs font-semibold text-white group-hover:text-cyan-400 transition-colors">
+                      <span className="block truncate text-[12px] font-medium text-white/70 transition-colors duration-300 group-hover:text-white">
                         {a.name}
                       </span>
-                      <span className="block truncate text-[11px] text-slate-500">
+                      <span className="block truncate font-mono text-[10px] text-white/25">
                         {a.os || a.address}
                       </span>
                     </div>
                   </div>
                   {hasScan ? (
-                    <span className="shrink-0 text-xs font-bold" style={{ color: scoreColor(scan!.score) }}>
+                    <span className="shrink-0 font-mono text-[11px]" style={{ color: scoreColor(scan!.score) }}>
                       {scan!.score}점
                     </span>
                   ) : (
-                    <span className="shrink-0 rounded bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-300">
+                    <span className="shrink-0 border border-amber-500/25 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.06em] text-amber-400/80">
                       미진단
                     </span>
                   )}
@@ -1034,7 +1016,7 @@ function MainDashboardSection({
           <button
             type="button"
             onClick={() => router.push('/assets')}
-            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-[#080B11]/60 py-2.5 text-xs text-slate-400 transition-colors hover:border-cyan-500/25 hover:text-white"
+            className="mt-3 flex w-full items-center justify-center gap-1.5 border border-white/[0.08] py-2.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/35 transition-colors duration-300 hover:border-white/25 hover:text-white"
           >
             <Plus className="h-3.5 w-3.5" />
             자산 등록하러 가기
@@ -1051,37 +1033,37 @@ function MainDashboardSection({
             {compliance.length > 0 ? (
               compliance.map((c) => (
                 <div key={c.standard + c.category} className="group">
-                  <div className="mb-1.5 flex justify-between text-xs font-bold">
-                    <span className="text-slate-200 group-hover:text-cyan-400 transition-colors">
+                  <div className="mb-1.5 flex justify-between font-mono text-[10px] uppercase tracking-[0.06em]">
+                    <span className="truncate text-white/45 transition-colors duration-300 group-hover:text-white/70">
                       {c.category}
                     </span>
                     <span
                       className={
                         c.progress >= 80
-                          ? 'text-emerald-400'
+                          ? 'text-emerald-400/90'
                           : c.progress >= 50
-                            ? 'text-amber-400'
-                            : 'text-red-400'
+                            ? 'text-amber-400/90'
+                            : 'text-[#e5484d]'
                       }
                     >
                       {c.progress}%
                     </span>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#080B11]">
+                  <div className="h-1 w-full overflow-hidden bg-white/[0.05]">
                     <div
-                      className="h-full rounded-full transition-all duration-700"
+                      className="h-full transition-all duration-700"
                       style={{
                         width: `${c.progress}%`,
                         background:
                           c.progress >= 80
-                            ? 'linear-gradient(90deg, #10B981, #34D399)'
+                            ? '#10B981'
                             : c.progress >= 50
-                              ? 'linear-gradient(90deg, #F59E0B, #FBBF24)'
-                              : 'linear-gradient(90deg, #EF4444, #F87171)',
+                              ? '#F59E0B'
+                              : '#E5484D',
                       }}
                     />
                   </div>
-                  <p className="mt-1 text-[11px] text-slate-500">
+                  <p className="mt-1 break-keep font-mono text-[9px] uppercase tracking-[0.06em] text-white/20">
                     ISMS-P · {c.completedItems}/{c.totalItems} 항목
                   </p>
                 </div>
@@ -1118,22 +1100,22 @@ function MainDashboardSection({
                       key={sev}
                       type="button"
                       onClick={() => router.push(`/scan?severity=${sev}`)}
-                      className="rounded-lg border border-line bg-[#080B11]/60 p-3 text-center transition-colors hover:border-cyan-500/25"
+                      className="border border-white/[0.08] p-3 text-center transition-colors duration-300 hover:border-white/25"
                     >
                       <div
-                        className={`text-lg font-black ${
+                        className={`text-[1.1rem] font-medium leading-none ${
                           sev === 'critical'
-                            ? 'text-red-400'
+                            ? 'text-[#e5484d]'
                             : sev === 'high'
-                              ? 'text-amber-400'
+                              ? 'text-amber-400/90'
                               : sev === 'medium'
-                                ? 'text-blue-400'
-                                : 'text-slate-400'
+                                ? 'text-white/60'
+                                : 'text-white/35'
                         }`}
                       >
                         {total}
                       </div>
-                      <span className="text-[10px] text-slate-500">{cfg.label}</span>
+                      <span className="mt-1 block font-mono text-[9px] uppercase tracking-[0.08em] text-white/25">{cfg.label}</span>
                     </button>
                   );
                 })}
@@ -1148,16 +1130,16 @@ function MainDashboardSection({
                       key={a.id}
                       type="button"
                       onClick={() => router.push(`/assets?highlight=${a.id}`)}
-                      className="group flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-[#080B11]/60 p-2.5 text-left transition-colors hover:border-cyan-500/25"
+                      className="group flex w-full items-center justify-between gap-2 border border-white/[0.08] p-2.5 text-left transition-colors duration-300 hover:border-white/25"
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <span className="shrink-0 text-base">{TYPE_ICONS[a.type] || '🖥️'}</span>
-                        <span className="truncate text-xs text-white group-hover:text-cyan-400 transition-colors">
+                        <span className="truncate text-[11px] text-white/60 transition-colors duration-300 group-hover:text-white">
                           {a.name}
                         </span>
                       </div>
                       <span
-                        className="shrink-0 text-xs font-bold group-hover:text-cyan-400 transition-colors"
+                        className="shrink-0 font-mono text-[11px]"
                         style={{ color: scoreColor(a.latestScan!.score) }}
                       >
                         {a.latestScan!.score}점
@@ -1169,7 +1151,7 @@ function MainDashboardSection({
               <button
                 type="button"
                 onClick={() => router.push('/reports')}
-                className="flex w-full items-center justify-center gap-1 rounded-lg border border-line bg-[#080B11]/60 py-2 text-[11px] font-semibold text-cyan-400 transition-colors hover:border-cyan-500/25 hover:text-cyan-300"
+                className="flex w-full items-center justify-center gap-1 border border-white/[0.08] py-2 font-mono text-[10px] uppercase tracking-[0.08em] text-white/35 transition-colors duration-300 hover:border-white/25 hover:text-white"
               >
                 전체 보고서 보기
                 <ArrowRight className="h-3 w-3" />
@@ -1206,9 +1188,9 @@ function MainDashboardSection({
 
 function MiniStat({ label, value, tone }: { label: string; value: number; tone: string }) {
   return (
-    <div className="rounded-lg border border-line bg-[#080B11]/60 p-2.5 text-center">
-      <span className={`text-[10px] font-bold ${tone}`}>{label}</span>
-      <div className={`mt-0.5 text-base font-extrabold ${tone}`}>{value}</div>
+    <div className="border border-white/[0.08] p-2.5 text-center">
+      <span className={`font-mono text-[9px] uppercase tracking-[0.06em] ${tone}`}>{label}</span>
+      <div className={`mt-1 text-[13px] font-medium ${tone}`}>{value}</div>
     </div>
   );
 }
@@ -1222,9 +1204,9 @@ export default function DashboardPage() {
 
   const [stats, setStats] = useState<StatsData | null>(null);
   const [assets, setAssets] = useState<AssetRow[]>([]);
-  const [actions, setActions] = useState<ImmediateAction[]>([]);
+  const [, setActions] = useState<ImmediateAction[]>([]);
   const [trend, setTrend] = useState<TrendPoint[]>([]);
-  const [activity, setActivity] = useState<ActivityEvent[]>([]);
+  const [, setActivity] = useState<ActivityEvent[]>([]);
   const [compliance, setCompliance] = useState<ComplianceItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [gapAnalysis, setGapAnalysis] = useState<GapAnalysisSummary | null>(null);
@@ -1297,7 +1279,7 @@ export default function DashboardPage() {
             string,
             { total: number; compliant: number; partial: number; nonCompliant: number }
           > = {};
-          (d.gapDetail || []).forEach((item: any) => {
+          (d.gapDetail || []).forEach((item: { control?: { domain?: string }; gap?: { status?: string } }) => {
             const domain = item.control?.domain || '기타';
             if (!domainStats[domain]) {
               domainStats[domain] = { total: 0, compliant: 0, partial: 0, nonCompliant: 0 };
@@ -1321,9 +1303,9 @@ export default function DashboardPage() {
         if (d.manuals) {
           setManualSummary({
             totalManuals: d.manuals.length || 0,
-            finalizedCount: d.manuals.filter((m: any) => m.finalization?.status === 'approved').length,
+            finalizedCount: d.manuals.filter((m: { finalization?: { status?: string } }) => m.finalization?.status === 'approved').length,
             lastFinalizedAt:
-              d.manuals.find((m: any) => m.finalization?.status === 'approved')?.finalization
+              d.manuals.find((m: { finalization?: { status?: string; approvedAt?: string | null } }) => m.finalization?.status === 'approved')?.finalization
                 ?.approvedAt || null,
           });
         }
@@ -1333,7 +1315,7 @@ export default function DashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [session, pathname]);
+  }, [session, pathname, status]);
 
   useEffect(() => {
     if (status === 'authenticated') fetchDashboard();
@@ -1343,8 +1325,8 @@ export default function DashboardPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-cyan-400/25 border-t-cyan-400" />
-          <p className="text-sm text-slate-400">대시보드를 불러오는 중...</p>
+          <div className="h-8 w-8 animate-spin border border-white/15 border-t-white" />
+          <p className="break-keep font-mono text-[10px] uppercase tracking-[0.14em] text-white/35">대시보드를 불러오는 중...</p>
         </div>
       </div>
     );
@@ -1394,16 +1376,16 @@ export default function DashboardPage() {
               key={s.n}
               type="button"
               onClick={() => router.push(s.href)}
-              className="group flex items-start gap-3 rounded-2xl border border-line bg-[#0D1321] p-4 text-left transition-all hover:border-cyan-500/30 hover:bg-surface-hover"
+              className="group flex items-start gap-3 border border-white/[0.08] bg-[#111114] p-4 text-left transition-colors duration-300 hover:border-white/25"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-500/25 bg-cyan-500/10 text-sm font-bold text-cyan-400">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-white/15 font-mono text-[11px] text-white/45">
                 {s.n}
               </span>
-              <span>
-                <span className="block text-sm font-bold text-white group-hover:text-cyan-300">
+              <span className="min-w-0">
+                <span className="block break-keep text-[13px] font-medium text-white/75 transition-colors duration-300 group-hover:text-white">
                   {s.title}
                 </span>
-                <span className="mt-0.5 block text-xs text-slate-500">{s.desc}</span>
+                <span className="mt-0.5 block break-keep text-[11px] leading-relaxed text-white/30">{s.desc}</span>
               </span>
             </button>
           ))}
@@ -1428,7 +1410,7 @@ export default function DashboardPage() {
         description="인프라 취약점 진단과 ISMS-P 준수 상태를 한눈에 확인하세요."
         actions={
           <>
-            <span className="hidden items-center gap-1.5 rounded-lg border border-line bg-[#0D1321] px-2.5 py-2 text-xs text-slate-400 sm:inline-flex">
+            <span className="hidden items-center gap-1.5 border border-white/[0.08] px-2.5 py-2 font-mono text-[10px] uppercase tracking-[0.08em] text-white/35 sm:inline-flex">
               <CalendarDays className="h-3.5 w-3.5" />
               {new Date().toLocaleDateString('ko-KR', {
                 year: 'numeric',

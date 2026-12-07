@@ -10,21 +10,13 @@ interface StatCardsProps {
   onFilterChange: (filter: FilterStatus) => void;
 }
 
-const STATUS_ICONS = {
-  Y: CheckCircle,
-  P: AlertTriangle,
-  N: XCircle,
-  NA: Slash,
-  unassessed: HelpCircle,
-} as const;
-
-const STATUS_COLORS: Record<FilterStatus, { bg: string; border: string; text: string }> = {
-  Y: { bg: 'bg-emerald-500/10', border: 'border-emerald-500/30', text: 'text-emerald-400' },
-  P: { bg: 'bg-amber-500/10', border: 'border-amber-500/30', text: 'text-amber-400' },
-  N: { bg: 'bg-red-500/10', border: 'border-red-500/30', text: 'text-red-400' },
-  NA: { bg: 'bg-slate-500/10', border: 'border-slate-500/30', text: 'text-slate-400' },
-  unassessed: { bg: 'bg-cyan-500/10', border: 'border-cyan-500/30', text: 'text-cyan-400' },
-  all: { bg: 'bg-cyan-500/10', border: 'border-cyan-500/30', text: 'text-cyan-400' },
+const STATUS_DOTS: Record<FilterStatus, string> = {
+  Y: 'bg-emerald-400',
+  P: 'bg-amber-400',
+  N: 'bg-red-400',
+  NA: 'bg-white/30',
+  unassessed: 'bg-white/20',
+  all: 'bg-white/40',
 };
 
 const STATUS_LABELS: Record<FilterStatus, string> = {
@@ -58,50 +50,51 @@ export function StatCards({ items, activeFilter, onFilterChange }: StatCardsProp
   };
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
       {stats.map(({ key, count, Icon }) => {
-        const colors = STATUS_COLORS[key];
         const isActive = activeFilter === key;
         return (
           <button
             key={key}
             onClick={() => handleClick(key)}
             className={`
-              p-4 rounded-xl transition-all duration-200
-              ${colors.bg} ${colors.border} ${colors.text}
-              ${isActive ? 'ring-2 ring-cyan-400 scale-[1.02] shadow-lg shadow-cyan-500/20' : 'hover:shadow-md hover:border-cyan-500/50'}
-              flex flex-col items-center gap-2
+              border p-4 text-left transition-colors duration-300
+              ${isActive
+                ? 'border-white/60 bg-white/[0.03]'
+                : 'border-white/[0.08] bg-[#111114] hover:border-white/25'
+              }
             `}
             aria-pressed={isActive}
             aria-label={`${STATUS_LABELS[key]} ${count}건 필터링`}
           >
-            <div className="flex items-center justify-between w-full">
-              <span className="text-[10px] font-bold uppercase tracking-wider">
-                {STATUS_LABELS[key]}
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex min-w-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOTS[key]}`} aria-hidden />
+                <span className="truncate">{STATUS_LABELS[key]}</span>
               </span>
-              <Icon className="w-4 h-4" />
+              <Icon className="h-3.5 w-3.5 shrink-0 text-white/25" />
             </div>
-            <div className="flex items-baseline gap-1 w-full justify-center">
-              <span className="text-2xl font-extrabold">{count}</span>
-              <span className="text-[10px] opacity-70">건</span>
+            <div className="mt-3 flex items-baseline gap-1">
+              <span className="text-2xl font-semibold tabular-nums text-white/85">{count}</span>
+              <span className="text-[10px] text-white/30">건</span>
             </div>
           </button>
         );
       })}
 
       {/* 종합 점수 카드 */}
-      <div className="p-4 rounded-xl bg-gradient-to-br from-cyan-500/10 to-blue-500/10 border border-cyan-500/30 col-span-2 md:col-span-1">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1">
-            <Award className="w-3 h-3" />
+      <div className="border border-white/[0.08] bg-[#111114] p-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">
             종합 완수율
           </span>
+          <Award className="h-3.5 w-3.5 shrink-0 text-white/25" />
         </div>
-        <div className="flex items-baseline gap-1 justify-center">
-          <span className="text-3xl font-extrabold text-cyan-400">{score}</span>
-          <span className="text-[10px] text-slate-400">%</span>
+        <div className="mt-3 flex items-baseline gap-1">
+          <span className="text-2xl font-semibold tabular-nums text-white/85">{score}</span>
+          <span className="text-[10px] text-white/30">%</span>
         </div>
-        <div className="mt-1 text-[9px] text-slate-500 text-center">
+        <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.1em] text-white/25">
           {assessed}/{items.length}개 평가완료
         </div>
       </div>

@@ -14,13 +14,6 @@ export default function SecurityScore({ score, trend, lastUpdated }: SecuritySco
     return 'text-red-500'
   }
 
-  const getScoreBg = (s: number): string => {
-    if (s >= 90) return 'bg-emerald-500'
-    if (s >= 75) return 'bg-teal-500'
-    if (s >= 60) return 'bg-amber-500'
-    return 'bg-red-500'
-  }
-
   const getScoreRing = (s: number): string => {
     if (s >= 90) return 'stroke-emerald-500'
     if (s >= 75) return 'stroke-teal-500'

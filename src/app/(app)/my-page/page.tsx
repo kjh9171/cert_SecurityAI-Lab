@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { Bell, Settings, User, LogOut, ChevronDown, ArrowUpRight, ArrowDownRight, Minus, Activity, TrendingUp, TrendingDown, Shield, Search, FileText, BarChart3, AlertTriangle, CheckCircle, XCircle, Clock, Menu, X, Home, Crown, Lock } from 'lucide-react';
+import { User, ArrowUpRight, ArrowDownRight, Minus, Activity, TrendingUp, TrendingDown, Shield, Search, FileText, BarChart3, CheckCircle, XCircle, Clock, Crown, Lock } from 'lucide-react';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 interface Asset {
@@ -100,77 +100,60 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 const TYPE_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  SERVER: { bg: 'bg-emerald-500/10', text: 'text-emerald-400', border: 'border-emerald-500/20' },
-  NETWORK: { bg: 'bg-amber-500/10', text: 'text-amber-400', border: 'border-amber-500/20' },
-  DATABASE: { bg: 'bg-blue-500/10', text: 'text-blue-400', border: 'border-blue-500/20' },
-  WEB: { bg: 'bg-purple-500/10', text: 'text-purple-400', border: 'border-purple-500/20' },
-  CLOUD: { bg: 'bg-cyan-500/10', text: 'text-cyan-400', border: 'border-cyan-500/20' },
-  ENDPOINT: { bg: 'bg-gray-500/10', text: 'text-gray-400', border: 'border-gray-500/20' },
-};
-
-const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
-  active: { bg: 'bg-emerald-500/10', text: 'text-emerald-400' },
-  inactive: { bg: 'bg-gray-500/10', text: 'text-gray-400' },
-  completed: { bg: 'bg-emerald-500/10', text: 'text-emerald-400' },
-  pending: { bg: 'bg-amber-500/10', text: 'text-amber-400' },
-  failed: { bg: 'bg-red-500/10', text: 'text-red-400' },
-  draft: { bg: 'bg-slate-500/10', text: 'text-slate-400' },
-  published: { bg: 'bg-blue-500/10', text: 'text-blue-400' },
-};
-
-const SEVERITY_CONFIG = {
-  critical: { label: '긴급', color: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/20', icon: AlertTriangle },
-  high: { label: '높음', color: 'text-orange-400', bg: 'bg-orange-500/10', border: 'border-orange-500/20', icon: AlertTriangle },
-  medium: { label: '보통', color: 'text-amber-400', bg: 'bg-amber-500/10', border: 'border-amber-500/20', icon: AlertTriangle },
-  low: { label: '낮음', color: 'text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20', icon: CheckCircle },
+  SERVER: { bg: 'bg-white/[0.04]', text: 'text-white/60', border: 'border-white/15' },
+  NETWORK: { bg: 'bg-white/[0.04]', text: 'text-white/60', border: 'border-white/15' },
+  DATABASE: { bg: 'bg-white/[0.04]', text: 'text-white/60', border: 'border-white/15' },
+  WEB: { bg: 'bg-white/[0.04]', text: 'text-white/60', border: 'border-white/15' },
+  CLOUD: { bg: 'bg-white/[0.04]', text: 'text-white/60', border: 'border-white/15' },
+  ENDPOINT: { bg: 'bg-white/[0.04]', text: 'text-white/60', border: 'border-white/15' },
 };
 
 const REPORT_TYPE_CONFIG: Record<string, { label: string; icon: React.ElementType; color: string; bg: string; border: string }> = {
   vulnerability_assessment: {
     label: '서버진단결과보고서',
     icon: BarChart3,
-    color: 'text-emerald-400',
-    bg: 'bg-emerald-500/10',
-    border: 'border-emerald-500/20',
+    color: 'text-white/60',
+    bg: 'bg-white/[0.04]',
+    border: 'border-white/15',
   },
   unified_assessment: {
     label: '위협분석보고서',
     icon: Shield,
-    color: 'text-amber-400',
-    bg: 'bg-amber-500/10',
-    border: 'border-amber-500/20',
+    color: 'text-white/60',
+    bg: 'bg-white/[0.04]',
+    border: 'border-white/15',
   },
   threat_analysis: {
     label: '위협분석보고서',
     icon: Shield,
-    color: 'text-amber-400',
-    bg: 'bg-amber-500/10',
-    border: 'border-amber-500/20',
+    color: 'text-white/60',
+    bg: 'bg-white/[0.04]',
+    border: 'border-white/15',
   },
   gap_analysis: {
     label: '갭분석결과',
     icon: BarChart3,
-    color: 'text-blue-400',
-    bg: 'bg-blue-500/10',
-    border: 'border-blue-500/20',
+    color: 'text-white/60',
+    bg: 'bg-white/[0.04]',
+    border: 'border-white/15',
   },
   summary: {
     label: '요약보고서',
     icon: FileText,
-    color: 'text-purple-400',
-    bg: 'bg-purple-500/10',
-    border: 'border-purple-500/20',
+    color: 'text-white/60',
+    bg: 'bg-white/[0.04]',
+    border: 'border-white/15',
   },
 };
 
 const STATUS_ICONS = {
   active: { icon: CheckCircle, color: 'text-emerald-400' },
-  inactive: { icon: Minus, color: 'text-slate-400' },
+  inactive: { icon: Minus, color: 'text-white/45' },
   completed: { icon: CheckCircle, color: 'text-emerald-400' },
   pending: { icon: Clock, color: 'text-amber-400' },
   failed: { icon: XCircle, color: 'text-red-400' },
-  draft: { icon: FileText, color: 'text-slate-400' },
-  published: { icon: CheckCircle, color: 'text-blue-400' },
+  draft: { icon: FileText, color: 'text-white/45' },
+  published: { icon: CheckCircle, color: 'text-white/60' },
 };
 
 function scoreColor(s: number | null | undefined): string {
@@ -179,48 +162,24 @@ function scoreColor(s: number | null | undefined): string {
 }
 
 function getTrend(current: number, previous: number): { icon: typeof TrendingUp | typeof TrendingDown | typeof Minus; color: string; label: string } {
-  if (previous === 0) return { icon: Minus, color: 'text-slate-400', label: '—' };
+  if (previous === 0) return { icon: Minus, color: 'text-white/45', label: '—' };
   const change = ((current - previous) / previous) * 100;
   if (change > 5) return { icon: TrendingUp, color: 'text-emerald-400', label: `+${change.toFixed(1)}%` };
   if (change < -5) return { icon: TrendingDown, color: 'text-red-400', label: `${change.toFixed(1)}%` };
-  return { icon: Minus, color: 'text-slate-400', label: '보합' };
+  return { icon: Minus, color: 'text-white/45', label: '보합' };
 }
 
 // ── Components ──────────────────────────────────────────────────────────────
-function LoadingSpinner() {
-  return (
-    <div className="flex items-center justify-center p-12">
-      <div className="inline-block w-10 h-10 border-4 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin"></div>
-    </div>
-  );
-}
-
-function SkeletonCard() {
-  return (
-    <Card className="p-4">
-      <div className="animate-pulse space-y-3">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-slate-700"></div>
-          <div className="flex-1 space-y-2">
-            <div className="h-4 bg-slate-700 rounded w-3/4"></div>
-            <div className="h-3 bg-slate-700 rounded w-1/2"></div>
-          </div>
-        </div>
-      </div>
-    </Card>
-  );
-}
-
 function SkeletonAssetRow() {
   return (
     <Card className="p-4">
       <div className="animate-pulse space-y-3">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-slate-700"></div>
+          <div className="h-12 w-12 bg-white/10"></div>
           <div className="flex-1 space-y-2">
-            <div className="h-4 bg-slate-700 rounded w-1/3"></div>
-            <div className="h-3 bg-slate-700 rounded w-2/3"></div>
-            <div className="h-3 bg-slate-700 rounded w-1/2"></div>
+            <div className="h-4 w-1/3 bg-white/10"></div>
+            <div className="h-3 w-2/3 bg-white/10"></div>
+            <div className="h-3 w-1/2 bg-white/10"></div>
           </div>
         </div>
       </div>
@@ -236,7 +195,7 @@ function ErrorState({ message, onRetry }: { message: string; onRetry: () => void
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
       </div>
-      <p className="text-slate-300 mb-3">{message}</p>
+      <p className="text-white/60 mb-3">{message}</p>
       <Button variant="outline" onClick={onRetry}>다시 시도</Button>
     </Card>
   );
@@ -308,13 +267,13 @@ function EmptyState({ message, type = 'assets' }: { message: string; type?: 'ass
   const Icon = config.icon as typeof Shield;
 
   return (
-    <Card className="text-center py-16 px-8 bg-gradient-to-br from-slate-900/50 to-slate-800/30 border-slate-700/50">
-      <div className="max-w-md mx-auto">
-        <div className="w-16 h-16 mx-auto mb-6 rounded-full bg-cyan-500/10 flex items-center justify-center">
-          <Icon className="w-8 h-8 text-cyan-400" />
+    <Card className="break-keep px-8 py-16 text-center">
+      <div className="mx-auto max-w-md">
+        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center border border-white/15 text-white/40">
+          <Icon className="h-7 w-7" strokeWidth={1.4} />
         </div>
-        <h3 className="text-xl font-bold text-slate-200 mb-3">{config.title}</h3>
-        <p className="text-slate-400 mb-8 leading-relaxed">{config.description}</p>
+        <h3 className="mb-3 text-xl font-semibold tracking-tight text-[#ededef]">{config.title}</h3>
+        <p className="mb-8 leading-relaxed text-white/45">{config.description}</p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link href={config.primaryAction.href}>
             <Button className="w-full sm:w-auto">
@@ -334,7 +293,7 @@ function EmptyState({ message, type = 'assets' }: { message: string; type?: 'ass
   );
 }
 
-function AssetRow({ item: asset, index: _i }: { item: Asset; index: number }) {
+function AssetRow({ item: asset }: { item: Asset; index: number }) {
   const tc = TYPE_COLORS[asset.type] || TYPE_COLORS.SERVER;
   const date = new Date(asset.createdAt).toLocaleDateString('ko-KR');
   const statusConfig = STATUS_ICONS[asset.status as keyof typeof STATUS_ICONS] || STATUS_ICONS.inactive;
@@ -342,35 +301,35 @@ function AssetRow({ item: asset, index: _i }: { item: Asset; index: number }) {
 
   return (
     <Link href={`/assets?id=${asset.id}`} className="block group">
-      <Card className="hover:border-cyan-500/30 hover:bg-slate-800/50 transition-all cursor-pointer">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <Card className="cursor-pointer transition-colors hover:border-white/20 hover:bg-white/[0.03]">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div className="flex items-center gap-4">
-            <div className={`p-3 rounded-xl border ${tc.bg} ${tc.text} ${tc.border}`}>
-              <span className="text-lg">{TYPE_LABELS[asset.type] || '기타'}</span>
+            <div className={`border p-2.5 ${tc.bg} ${tc.text} ${tc.border}`}>
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em]">{TYPE_LABELS[asset.type] || '기타'}</span>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-slate-200 group-hover:text-cyan-400 transition-colors">{asset.name}</h3>
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'bg-emerald-500/10' : statusConfig.icon === Minus ? 'bg-slate-500/10' : 'bg-red-500/10'}`}>
+                <h3 className="font-medium text-[#ededef] transition-colors group-hover:text-white">{asset.name}</h3>
+                <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Minus ? 'border-white/15 bg-white/[0.03]' : 'border-[#e5484d]/30 bg-[#e5484d]/[0.06]'}`}>
                   <StatusIcon className="w-3 h-3" />
                   {asset.status === 'active' ? '활성' : asset.status === 'inactive' ? '비활성' : '폐기'}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-white/45 mt-0.5">
                 {asset.os || 'OS 미등록'} • {asset.address}
                 {asset.location && ` • ${asset.location}`}
               </p>
               {(asset.managerName || asset.responsiblePerson) && (
-                <p className="text-xs text-slate-500 mt-0.5">
-                  {asset.managerName && <span className="inline-flex items-center gap-0.5 text-slate-500">관리자: {asset.managerName}</span>}
-                  {asset.managerName && asset.responsiblePerson && <span className="mx-1 text-slate-600">·</span>}
-                  {asset.responsiblePerson && <span className="inline-flex items-center gap-0.5 text-slate-500">책임자: {asset.responsiblePerson}</span>}
+                <p className="text-xs text-white/30 mt-0.5">
+                  {asset.managerName && <span className="inline-flex items-center gap-0.5 text-white/30">관리자: {asset.managerName}</span>}
+                  {asset.managerName && asset.responsiblePerson && <span className="mx-1 text-white/20">·</span>}
+                  {asset.responsiblePerson && <span className="inline-flex items-center gap-0.5 text-white/30">책임자: {asset.responsiblePerson}</span>}
                 </p>
               )}
             </div>
           </div>
-          <div className="flex items-center gap-3 text-xs text-slate-500">
-            <span className="text-slate-400">등록일: {date}</span>
+          <div className="flex items-center gap-3 text-xs text-white/30">
+            <span className="text-white/45">등록일: {date}</span>
           </div>
         </div>
       </Card>
@@ -378,7 +337,7 @@ function AssetRow({ item: asset, index: _i }: { item: Asset; index: number }) {
   );
 }
 
-function ScanRow({ item: scan, index: _i }: { item: ScanResult; index: number }) {
+function ScanRow({ item: scan }: { item: ScanResult; index: number }) {
   const date = new Date(scan.createdAt).toLocaleDateString('ko-KR');
   const score = scan.score;
   const scColor = scoreColor(score);
@@ -387,31 +346,31 @@ function ScanRow({ item: scan, index: _i }: { item: ScanResult; index: number })
 
   return (
     <Link href={`/scan/results?scanId=${scan.id}`} className="block group">
-      <Card className="hover:border-cyan-500/30 hover:bg-slate-800/50 transition-all cursor-pointer">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              <h3 className="font-bold text-slate-200 group-hover:text-cyan-400 transition-colors truncate">
+      <Card className="cursor-pointer transition-colors hover:border-white/20 hover:bg-white/[0.03]">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div className="min-w-0 flex-1">
+            <div className="mb-1 flex items-center gap-2">
+              <h3 className="truncate font-medium text-[#ededef] transition-colors group-hover:text-white">
                 {scan.originalName || scan.fileName}
               </h3>
-              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'bg-emerald-500/10' : statusConfig.icon === Clock ? 'bg-amber-500/10' : 'bg-red-500/10'}`}>
-                <StatusIcon className="w-3 h-3" />
+              <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Clock ? 'border-amber-500/30 bg-amber-500/[0.06]' : 'border-[#e5484d]/30 bg-[#e5484d]/[0.06]'}`}>
+                <StatusIcon className="h-3 w-3" />
                 {scan.status === 'completed' ? '완료' : scan.status === 'pending' ? '대기중' : '실패'}
               </span>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-white/45">
               {scan.status === 'completed' && score !== null && (
                 <span>
                   점수: <span style={{ color: scColor }}>{score}</span>점
-                  {score >= 80 && <span className="text-emerald-400 ml-1 font-bold">양호</span>}
-                  {score >= 60 && score < 80 && <span className="text-amber-400 ml-1 font-bold">주의</span>}
-                  {score < 60 && <span className="text-red-400 ml-1 font-bold">위험</span>}
+                  {score >= 80 && <span className="ml-1 font-medium text-emerald-400">양호</span>}
+                  {score >= 60 && score < 80 && <span className="ml-1 font-medium text-amber-400">주의</span>}
+                  {score < 60 && <span className="ml-1 font-medium text-red-400">위험</span>}
                 </span>
               )}
             </p>
           </div>
-          <div className="flex items-center gap-3 text-xs text-slate-500 shrink-0">
-            <span className="text-slate-400">진단일: {date}</span>
+          <div className="flex shrink-0 items-center gap-3 font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">
+            <span>진단일: {date}</span>
           </div>
         </div>
       </Card>
@@ -447,40 +406,38 @@ function getScoreFromContent(content: string): number | null {
 function UserBadge({ user, label }: { user?: Report['user'] | Report['approvedBy'] | Report['lastModifiedBy'] | null; label: string }) {
   if (!user) return null;
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] text-slate-500" title={`${label}: ${user.name || user.email || ''}`}>
-      <User className="w-3 h-3 text-slate-600" />
-      <span>{label} <span className="text-slate-400 font-medium">{user.name || user.email?.split('@')[0] || '알 수 없음'}</span></span>
+    <span className="inline-flex items-center gap-1 text-[11px] text-white/30" title={`${label}: ${user.name || user.email || ''}`}>
+      <User className="w-3 h-3 text-white/20" />
+      <span>{label} <span className="text-white/45 font-medium">{user.name || user.email?.split('@')[0] || '알 수 없음'}</span></span>
     </span>
   );
 }
 
-function ReportRow({ item: report, index: _i }: { item: Report; index: number }) {
+function ReportRow({ item: report }: { item: Report; index: number }) {
   const createdAt = new Date(report.createdAt).toLocaleDateString('ko-KR');
   const statusConfig = STATUS_ICONS[report.status as keyof typeof STATUS_ICONS] || STATUS_ICONS.draft;
   const StatusIcon = statusConfig.icon;
   const score = getScoreFromContent(report.content);
   const preview = getContentPreview(report.content);
-  const assetType = report.asset?.type || '';
-  const typeColors = TYPE_COLORS[assetType] || null;
   const reportTypeConfig = REPORT_TYPE_CONFIG[report.type] || null;
 
   return (
     <Link href={`/reports?id=${report.id}`} className="block group">
-      <Card className="hover:border-cyan-500/30 hover:bg-slate-800/50 transition-all cursor-pointer">
+      <Card className="cursor-pointer transition-colors hover:border-white/20 hover:bg-white/[0.03]">
         <div className="flex items-start justify-between gap-4">
-          <div className="flex-1 min-w-0 space-y-2">
+          <div className="min-w-0 flex-1 space-y-2">
             {/* Title + Type badge + Status */}
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex flex-wrap items-center gap-2">
               {reportTypeConfig && (
-                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold ${reportTypeConfig.bg} ${reportTypeConfig.color} ${reportTypeConfig.border} border`}>
+                <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${reportTypeConfig.bg} ${reportTypeConfig.color} ${reportTypeConfig.border}`}>
                   {reportTypeConfig.label}
                 </span>
               )}
-              <h3 className="font-bold text-sm text-slate-200 group-hover:text-cyan-400 transition-colors truncate">
+              <h3 className="truncate text-sm font-medium text-[#ededef] transition-colors group-hover:text-white">
                 {report.title}
               </h3>
-              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${report.status === 'published' ? 'bg-blue-500/10 text-blue-400' : 'bg-slate-500/10 text-slate-400'}`}>
-                <StatusIcon className="w-2.5 h-2.5" />
+              <span className={`inline-flex items-center gap-1 border border-white/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${report.status === 'published' ? 'bg-white/[0.04] text-white/60' : 'bg-white/[0.02] text-white/45'}`}>
+                <StatusIcon className="h-2.5 w-2.5" />
                 {report.status === 'published' ? '승인됨' : '초안'}
               </span>
             </div>
@@ -497,13 +454,13 @@ function ReportRow({ item: report, index: _i }: { item: Report; index: number })
             </div>
 
             {report.approvalComment && (
-              <div className="mt-2 text-xs text-slate-500 bg-slate-800/30 rounded-lg p-2 border border-slate-700/50">
-                <span className="text-slate-400 font-medium">승인 코멘트:</span> {report.approvalComment}
+              <div className="mt-2 text-xs text-white/30 bg-white/[0.02] rounded-lg p-2 border border-white/[0.08]">
+                <span className="text-white/45 font-medium">승인 코멘트:</span> {report.approvalComment}
               </div>
             )}
 
             {/* Asset + Type + Date */}
-            <div className="flex items-center gap-3 text-[11px] text-slate-600">
+            <div className="flex items-center gap-3 text-[11px] text-white/20">
               {report.asset && (
                 <span className="flex items-center gap-1">
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -517,7 +474,7 @@ function ReportRow({ item: report, index: _i }: { item: Report; index: number })
                 {createdAt}
               </span>
               {report.approvedAt && (
-                <span className="flex items-center gap-1 text-blue-400/60">
+                <span className="flex items-center gap-1 text-white/45">
                   <CheckCircle className="w-3 h-3" />
                   승인일: {new Date(report.approvedAt).toLocaleDateString('ko-KR')}
                 </span>
@@ -526,26 +483,26 @@ function ReportRow({ item: report, index: _i }: { item: Report; index: number })
 
             {/* Content preview */}
             {preview !== '내용 없음' && (
-              <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">{preview}</p>
+              <p className="text-xs text-white/30 line-clamp-2 leading-relaxed">{preview}</p>
             )}
           </div>
 
           {/* Score badge */}
           <div className="flex flex-col items-center gap-1 shrink-0">
             {score != null ? (
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-sm font-bold border ${
-                score >= 80 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
-                score >= 60 ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
-                'bg-red-500/10 text-red-400 border-red-500/20'
+              <div className={`flex h-12 w-12 items-center justify-center border font-mono text-sm ${
+                score >= 80 ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-400' :
+                score >= 60 ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-400' :
+                'border-[#e5484d]/30 bg-[#e5484d]/[0.06] text-[#f87171]'
               }`}>
                 {score}
               </div>
             ) : (
-              <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-slate-800/50 border border-slate-700">
-                <FileText className="w-5 h-5 text-slate-500" />
+              <div className="flex h-12 w-12 items-center justify-center border border-white/[0.12] bg-white/[0.03]">
+                <FileText className="h-5 w-5 text-white/30" />
               </div>
             )}
-            <span className="text-[10px] text-slate-500">점수</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">점수</span>
           </div>
         </div>
       </Card>
@@ -705,21 +662,29 @@ export default function MyPage() {
     // Sort
     const [field, order] = sort.split('-');
     filtered = [...filtered].sort((a, b) => {
-      let aVal: any = a[field as keyof T];
-      let bVal: any = b[field as keyof T];
+      let aVal: unknown = a[field as keyof T];
+      let bVal: unknown = b[field as keyof T];
       
       if (field === 'createdAt') {
-        aVal = new Date(aVal).getTime();
-        bVal = new Date(bVal).getTime();
+        aVal = new Date(aVal as string).getTime();
+        bVal = new Date(bVal as string).getTime();
       }
       
       if (typeof aVal === 'string') {
         aVal = aVal.toLowerCase();
-        bVal = bVal.toLowerCase();
+        bVal = String(bVal).toLowerCase();
       }
-      
-      if (aVal < bVal) return order === 'asc' ? -1 : 1;
-      if (aVal > bVal) return order === 'asc' ? 1 : -1;
+
+      if (typeof aVal === 'string' && typeof bVal === 'string') {
+        if (aVal < bVal) return order === 'asc' ? -1 : 1;
+        if (aVal > bVal) return order === 'asc' ? 1 : -1;
+        return 0;
+      }
+
+      const aNum = Number(aVal);
+      const bNum = Number(bVal);
+      if (aNum < bNum) return order === 'asc' ? -1 : 1;
+      if (aNum > bNum) return order === 'asc' ? 1 : -1;
       return 0;
     });
     
@@ -766,7 +731,7 @@ export default function MyPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="mx-auto max-w-5xl space-y-6 break-keep">
       <PageHeader
         eyebrow="MY PAGE"
         title={session?.user?.name || '내 페이지'}
@@ -780,7 +745,7 @@ export default function MyPage() {
               </Badge>
             )}
             {session?.user?.role && (
-              <Badge variant="neutral" className="text-xs bg-slate-700 text-slate-300">
+              <Badge variant="neutral" className="text-xs bg-white/[0.06] text-white/60">
                 {getRoleLabel(session.user.role)}
               </Badge>
             )}
@@ -797,36 +762,36 @@ export default function MyPage() {
           title="총 자산"
           value={assets.length}
           subtitle="등록됨"
-          icon={<Shield className="text-cyan-400 text-xl" />}
-          bg="from-cyan-900/20 to-blue-900/20"
-          border="border-cyan-500/20"
+          icon={<Shield className="text-xl text-white/60" />}
+          bg="bg-white/[0.03]"
+          border="border-white/15"
           trend={getTrend(assets.length, Math.max(0, assets.length - 1))}
         />
         <KPICard
           title="진단 상태"
           value={scans.filter(s => s.status === 'completed').length}
           subtitle={scans.length > 0 ? `${scans.filter(s => s.status === 'completed').length}/${scans.length} 완료` : '없음'}
-          icon={<Activity className="text-emerald-400 text-xl" />}
-          bg="from-emerald-900/20 to-green-900/20"
-          border="border-emerald-500/20"
+          icon={<Activity className="text-xl text-emerald-400" />}
+          bg="bg-white/[0.03]"
+          border="border-white/15"
           trend={getTrend(scans.filter(s => s.status === 'completed').length, Math.max(0, scans.filter(s => s.status === 'completed').length - 1))}
         />
         <KPICard
           title="보고서"
           value={reports.length}
           subtitle={`${reports.filter(r => r.status === 'published').length}개 게시됨`}
-          icon={<FileText className="text-purple-400 text-xl" />}
-          bg="from-purple-900/20 to-pink-900/20"
-          border="border-purple-500/20"
+          icon={<FileText className="text-xl text-white/60" />}
+          bg="bg-white/[0.03]"
+          border="border-white/15"
           trend={getTrend(reports.length, Math.max(0, reports.length - 1))}
         />
         <KPICard
           title="보안 점수"
           value={scans.length > 0 ? Math.round(scans.filter(s => s.score).reduce((sum, s) => sum + (s.score || 0), 0) / scans.filter(s => s.score).length) : 0}
           subtitle="평균 점수"
-          icon={<BarChart3 className="text-amber-400 text-xl" />}
-          bg="from-amber-900/20 to-orange-900/20"
-          border="border-amber-500/20"
+          icon={<BarChart3 className="text-xl text-amber-400" />}
+          bg="bg-white/[0.03]"
+          border="border-white/15"
           trend={getTrend(
             scans.length > 0 ? Math.round(scans.filter(s => s.score).reduce((sum, s) => sum + (s.score || 0), 0) / scans.filter(s => s.score).length) : 0,
             Math.max(0, scans.length > 0 ? Math.round(scans.filter(s => s.score).reduce((sum, s) => sum + (s.score || 0), 0) / scans.filter(s => s.score).length) : 0 - 5)
@@ -837,22 +802,22 @@ export default function MyPage() {
       {/* Quick Action Buttons */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
         <Link href="/assets">
-          <Button className="w-full h-11 sm:h-12 text-sm sm:text-base font-medium touch-manipulation">
-            <span className="mr-2 text-lg">🛡️</span>
+          <Button className="h-11 w-full touch-manipulation text-sm font-medium sm:h-12 sm:text-base">
+            <Shield className="mr-2 h-4 w-4" />
             <span className="hidden sm:inline">자산 관리</span>
             <span className="sm:hidden">자산</span>
           </Button>
         </Link>
         <Link href="/scan">
-          <Button variant="outline" className="w-full h-11 sm:h-12 text-sm sm:text-base font-medium touch-manipulation">
-            <span className="mr-2 text-lg">🔍</span>
+          <Button variant="outline" className="h-11 w-full touch-manipulation text-sm font-medium sm:h-12 sm:text-base">
+            <Search className="mr-2 h-4 w-4" />
             <span className="hidden sm:inline">보안 진단 실행</span>
             <span className="sm:hidden">진단</span>
           </Button>
         </Link>
         <Link href="/reports?new=true">
-          <Button variant="outline" className="w-full h-11 sm:h-12 text-sm sm:text-base font-medium touch-manipulation">
-            <span className="mr-2 text-lg">📊</span>
+          <Button variant="outline" className="h-11 w-full touch-manipulation text-sm font-medium sm:h-12 sm:text-base">
+            <BarChart3 className="mr-2 h-4 w-4" />
             <span className="hidden sm:inline">보고서 생성</span>
             <span className="sm:hidden">보고서</span>
           </Button>
@@ -907,42 +872,23 @@ export default function MyPage() {
       />
 
       {/* Tab Navigation */}
-      <div className="relative">
-        <div className="flex gap-1 sm:gap-2 p-1 bg-slate-900/50 rounded-xl border border-slate-800/50 backdrop-blur-sm">
-          {tabs.map((tab) => {
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as 'assets' | 'scans' | 'reports')}
-                className={`relative flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg text-sm font-medium transition-all duration-200 ${isActive
-                    ? 'text-white'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/30'
-                  }`}
-              >
-                {isActive && (
-                  <div className="absolute inset-0 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg shadow-lg shadow-cyan-500/30" />
-                )}
-                <div className="relative flex items-center justify-center gap-2">
-                  <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${isActive
-                      ? 'bg-white/20 text-white'
-                      : 'bg-slate-800/50 text-slate-400'}
-                  }`}>{tab.icon}</span>
-                  <span>{tab.label}</span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-        
-        {/* Active indicator */}
-        <div
-          className="absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full transition-all duration-300 ease-out"
-          style={{
-            width: `${100 / tabs.length}%`,
-            transform: `translateX(${activeTab === 'assets' ? 0 : activeTab === 'scans' ? '100%' : '200%'})`
-          }}
-        />
+      <div className="flex flex-wrap gap-x-6 gap-y-1 border-b border-white/[0.08]">
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id as 'assets' | 'scans' | 'reports')}
+              className={`-mb-px flex items-center gap-2 border-b px-0.5 py-2.5 text-[13px] transition-colors ${isActive
+                  ? 'border-white text-white'
+                  : 'border-transparent text-white/40 hover:text-white/70'
+                }`}
+            >
+              <span className={`font-mono text-[10px] uppercase tracking-[0.1em] ${isActive ? 'text-white/60' : 'text-white/25'}`}>{tab.icon}</span>
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Tab Content */}
@@ -951,7 +897,7 @@ export default function MyPage() {
         {activeTab === 'assets' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-300">등록된 자산 ({filteredAssets.length}/{assets.length})</h2>
+              <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">등록된 자산 ({filteredAssets.length}/{assets.length})</h2>
             </div>
             {assetsLoading ? (
               <div className="space-y-3">
@@ -980,7 +926,7 @@ export default function MyPage() {
         {activeTab === 'scans' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-slate-300">진단 이력 ({filteredScans.length}/{scans.length})</h2>
+              <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">진단 이력 ({filteredScans.length}/{scans.length})</h2>
             </div>
             {scansLoading ? (
               <div className="space-y-3">
@@ -1009,55 +955,55 @@ export default function MyPage() {
         {activeTab === 'reports' && (
           <>
             {session?.user?.plan === 'FREE' ? (
-              <div className="text-center py-16 bg-slate-800/20 rounded-xl border border-slate-800">
-                <Lock className="w-16 h-16 mx-auto text-slate-600 mb-4" />
-                <h3 className="text-xl font-bold text-slate-300 mb-2">PRO 플랜 필요</h3>
-                <p className="text-slate-400 text-sm mb-6 max-w-md mx-auto">
-                  보고서 탭은 <strong className="text-cyan-400">PRO 플랜</strong> 이상에서 이용 가능합니다.<br />
+              <div className="border border-white/[0.08] bg-[#111114] py-16 text-center">
+                <Lock className="mx-auto mb-4 h-10 w-10 text-white/20" strokeWidth={1.4} />
+                <h3 className="mb-2 text-xl font-semibold tracking-tight text-[#ededef]">PRO 플랜 필요</h3>
+                <p className="mx-auto mb-6 max-w-md text-sm leading-relaxed text-white/45">
+                  보고서 탭은 <strong className="text-white">PRO 플랜</strong> 이상에서 이용 가능합니다.<br />
                   플랜을 업그레이드하고 통합 보고서를 확인하세요.
                 </p>
                 <Link
                   href="/pricing"
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-semibold rounded-xl hover:opacity-90 transition-all shadow-lg shadow-cyan-500/20"
+                  className="inline-flex items-center gap-2 border border-[#ededef] bg-[#ededef] px-6 py-3 text-[13px] font-medium text-[#09090b] transition-colors hover:bg-transparent hover:text-[#ededef]"
                 >
-                  <Crown className="w-4 h-4" />
+                  <Crown className="h-4 w-4" />
                   플랜 업그레이드
                 </Link>
               </div>
             ) : (
               <div className="space-y-4">
                 {/* Header + CTA */}
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="text-sm font-bold text-slate-300">보고서 ({filteredReports.length}/{reports.length})</h2>
-                  <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">보고서 ({filteredReports.length}/{reports.length})</h2>
+                  <div className="flex flex-wrap items-center gap-3">
                     {/* Group toggle */}
-                    <div className="flex items-center gap-1 bg-slate-800/50 rounded-lg p-0.5 border border-slate-700">
+                    <div className="flex items-center border border-white/[0.12]">
                       <button
                         onClick={() => setGroupBy('none')}
-                        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
+                        className={`px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors ${
                           groupBy === 'none'
-                            ? 'bg-cyan-500 text-white shadow-sm'
-                            : 'text-slate-400 hover:text-white'
+                            ? 'bg-white text-[#09090b]'
+                            : 'text-white/45 hover:text-white'
                         }`}
                       >
                         리스트
                       </button>
                       <button
                         onClick={() => setGroupBy('type')}
-                        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
+                        className={`px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors ${
                           groupBy === 'type'
-                            ? 'bg-cyan-500 text-white shadow-sm'
-                            : 'text-slate-400 hover:text-white'
+                            ? 'bg-white text-[#09090b]'
+                            : 'text-white/45 hover:text-white'
                         }`}
                       >
                         유형별
                       </button>
                       <button
                         onClick={() => setGroupBy('asset')}
-                        className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-all ${
+                        className={`px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors ${
                           groupBy === 'asset'
-                            ? 'bg-cyan-500 text-white shadow-sm'
-                            : 'text-slate-400 hover:text-white'
+                            ? 'bg-white text-[#09090b]'
+                            : 'text-white/45 hover:text-white'
                         }`}
                       >
                         자산별
@@ -1066,9 +1012,9 @@ export default function MyPage() {
                     {/* Create report button */}
                     <Link
                       href="/reports?new=true"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-xs font-semibold rounded-lg hover:opacity-90 transition-all shadow-lg shadow-cyan-500/20"
+                      className="inline-flex items-center gap-1.5 border border-white/20 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/80 transition-colors hover:border-white hover:text-white"
                     >
-                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                       </svg>
                       보고서 생성
@@ -1095,18 +1041,18 @@ export default function MyPage() {
                   ) : groupBy === 'type' ? (
                     <ReportsByTypeView reports={filteredReports} />
                   ) : (
-                    <div className="overflow-x-auto rounded-xl border border-slate-800">
+                    <div className="overflow-x-auto border border-white/[0.08]">
                       <table className="w-full text-sm">
-                        <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+                        <thead className="border-b border-white/[0.08] font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">
                           <tr>
-                            <th className="px-3 py-2 w-6"></th>
-                            <th className="px-3 py-2">보고서</th>
-                            <th className="px-3 py-2">유형</th>
-                            <th className="px-3 py-2">사용자</th>
-                            <th className="px-3 py-2">자산</th>
-                            <th className="px-3 py-2">상태</th>
-                            <th className="px-3 py-2">생성/수정</th>
-                            <th className="px-3 py-2">횟수</th>
+                            <th className="w-6 px-3 py-2"></th>
+                            <th className="px-3 py-2 text-left font-normal">보고서</th>
+                            <th className="px-3 py-2 text-left font-normal">유형</th>
+                            <th className="px-3 py-2 text-left font-normal">사용자</th>
+                            <th className="px-3 py-2 text-left font-normal">자산</th>
+                            <th className="px-3 py-2 text-left font-normal">상태</th>
+                            <th className="px-3 py-2 text-left font-normal">생성/수정</th>
+                            <th className="px-3 py-2 text-left font-normal">횟수</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -1124,10 +1070,10 @@ export default function MyPage() {
 
                             return (
                               <Fragment key={group.title}>
-                                <tr className="border-b border-slate-700 hover:bg-slate-800/50 cursor-pointer"
+                                <tr className="cursor-pointer border-b border-white/[0.08] transition-colors hover:bg-white/[0.02]"
                                   onClick={() => toggleReportGroup(group.title)}>
                                   <td className="px-3 py-3">
-                                    <svg className={`w-3.5 h-3.5 text-slate-500 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+                                    <svg className={`w-3.5 h-3.5 text-white/30 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
                                       fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                                     </svg>
@@ -1135,7 +1081,7 @@ export default function MyPage() {
                                   <td className="px-3 py-3">
                                     <div>
                                       <span className="font-medium text-white">{group.title}</span>
-                                      <span className="ml-2 text-[10px] text-slate-500">({group.items.length}회)</span>
+                                      <span className="ml-2 text-[10px] text-white/30">({group.items.length}회)</span>
                                     </div>
                                   </td>
                                   <td className="px-3 py-3">
@@ -1143,58 +1089,58 @@ export default function MyPage() {
                                       {types.map(t => <Badge key={t} variant="neutral" className="text-[9px]">{t}</Badge>)}
                                     </div>
                                   </td>
-                                  <td className="px-3 py-3 text-slate-400 text-[10px]">{users.join(', ') || '-'}</td>
-                                  <td className="px-3 py-3 text-slate-400 text-[10px]">{assets.join(', ') || '-'}</td>
+                                  <td className="px-3 py-3 text-white/45 text-[10px]">{users.join(', ') || '-'}</td>
+                                  <td className="px-3 py-3 text-white/45 text-[10px]">{assets.join(', ') || '-'}</td>
                                   <td className="px-3 py-3">
                                     <Badge variant={allSame ? (statuses[0] === 'published' ? 'low' : 'medium') : 'neutral'} className="text-[9px]">
                                       {allSame ? (statuses[0] === 'published' ? '발행' : statuses[0]) : `${statuses.length}종`}
                                     </Badge>
                                   </td>
-                                  <td className="px-3 py-3 text-slate-400 text-[10px] whitespace-nowrap">
+                                  <td className="px-3 py-3 text-white/45 text-[10px] whitespace-nowrap">
                                     {earliestDate.toLocaleDateString('ko-KR')}
                                     {earliestDate.toISOString() !== latestDate.toISOString() && (
-                                      <span className="text-slate-600"> ~ {latestDate.toLocaleDateString('ko-KR')}</span>
+                                      <span className="text-white/20"> ~ {latestDate.toLocaleDateString('ko-KR')}</span>
                                     )}
                                   </td>
-                                  <td className="px-3 py-3 text-center text-slate-400 text-[10px]">{group.items.length}</td>
+                                  <td className="px-3 py-3 text-center text-white/45 text-[10px]">{group.items.length}</td>
                                 </tr>
                                 {isExpanded && group.items
                                   .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
                                   .map((report, idx) => (
-                                  <tr key={report.id} className="border-b border-slate-800/50 bg-slate-900/30">
+                                  <tr key={report.id} className="border-b border-white/[0.08] bg-white/[0.01]">
                                     <td className="px-3 py-2"></td>
                                     <td className="px-3 py-2 pl-6" colSpan={7}>
                                       <div className="flex items-center gap-3 py-1">
-                                        <div className="flex items-center gap-2 min-w-0 flex-1">
-                                          <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold shrink-0 ${
+                                        <div className="flex min-w-0 flex-1 items-center gap-2">
+                                          <div className={`flex h-5 w-5 shrink-0 items-center justify-center border font-mono text-[8px] ${
                                             report.status === 'published'
-                                              ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-                                              : 'bg-slate-500/20 text-slate-400 border border-slate-500/30'
+                                              ? 'border-white/25 bg-white/[0.06] text-white/70'
+                                              : 'border-white/15 bg-white/[0.03] text-white/40'
                                           }`}>
                                             {idx + 1}
                                           </div>
                                           <div className="flex items-center gap-2 flex-wrap min-w-0">
-                                            <span className="text-[10px] text-slate-500 whitespace-nowrap">
+                                            <span className="text-[10px] text-white/30 whitespace-nowrap">
                                               {new Date(report.createdAt).toLocaleString('ko-KR', {
                                                 year: 'numeric', month: '2-digit', day: '2-digit',
                                                 hour: '2-digit', minute: '2-digit'
                                               })}
                                             </span>
-                                            <span className="text-slate-600">·</span>
-                                            <span className="text-[10px] text-slate-400">
+                                            <span className="text-white/20">·</span>
+                                            <span className="text-[10px] text-white/45">
                                               생성: {report.user?.name || report.user?.email?.split('@')[0] || '-'}
                                             </span>
                                             {report.lastModifiedBy && report.lastModifiedBy.id !== report.user?.id && (
                                               <>
-                                                <span className="text-slate-600">·</span>
-                                                <span className="text-[10px] text-slate-400">
+                                                <span className="text-white/20">·</span>
+                                                <span className="text-[10px] text-white/45">
                                                   수정: {report.lastModifiedBy.name || report.lastModifiedBy.email?.split('@')[0] || '-'}
                                                 </span>
                                               </>
                                             )}
                                             {report.approvedBy && (
                                               <>
-                                                <span className="text-slate-600">·</span>
+                                                <span className="text-white/20">·</span>
                                                 <span className="text-[10px] text-green-400/70">
                                                   승인: {report.approvedBy.name || report.approvedBy.email?.split('@')[0] || '-'}
                                                 </span>
@@ -1202,15 +1148,15 @@ export default function MyPage() {
                                             )}
                                             {report.asset?.name && (
                                               <>
-                                                <span className="text-slate-600">·</span>
-                                                <span className="text-[10px] text-slate-500">자산: {report.asset.name}</span>
+                                                <span className="text-white/20">·</span>
+                                                <span className="text-[10px] text-white/30">자산: {report.asset.name}</span>
                                               </>
                                             )}
-                                            <span className="text-slate-600">·</span>
+                                            <span className="text-white/20">·</span>
                                             <Badge variant={report.status === 'published' ? 'low' : 'medium'} className="text-[9px]">
                                               {report.status === 'published' ? '발행' : '초안'}
                                             </Badge>
-                                            <span className="text-[9px] font-mono text-slate-500">v{report.version || '1'}</span>
+                                            <span className="text-[9px] font-mono text-white/30">v{report.version || '1'}</span>
                                           </div>
                                         </div>
                                       </div>
@@ -1223,23 +1169,23 @@ export default function MyPage() {
                         </tbody>
                       </table>
                       {filteredReports.length === 0 && (
-                        <div className="text-center py-8 text-slate-500">일치하는 보고서가 없습니다.</div>
+                        <div className="text-center py-8 text-white/30">일치하는 보고서가 없습니다.</div>
                       )}
                     </div>
                   )
                 ) : reports.length > 0 ? (
                   <EmptyState message="검색 조건에 맞는 보고서가 없습니다." type="reports" />
                 ) : (
-                  <div className="text-center py-12 bg-slate-800/20 rounded-xl border border-slate-800">
-                    <svg className="w-12 h-12 mx-auto text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="border border-white/[0.08] bg-[#111114] py-12 text-center">
+                    <svg className="mx-auto mb-3 h-12 w-12 text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    <p className="text-slate-400 text-sm mb-4">아직 생성된 보고서가 없습니다.<br />진단을 완료하고 첫 보고서를 만들어보세요.</p>
+                    <p className="mb-4 text-sm text-white/45">아직 생성된 보고서가 없습니다.<br />진단을 완료하고 첫 보고서를 만들어보세요.</p>
                     <Link
                       href="/reports?new=true"
-                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-sm font-semibold rounded-xl hover:opacity-90 transition-all"
+                      className="inline-flex items-center gap-1.5 border border-[#ededef] bg-[#ededef] px-4 py-2 text-[13px] font-medium text-[#09090b] transition-colors hover:bg-transparent hover:text-[#ededef]"
                     >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                       </svg>
                       첫 보고서 생성하기
@@ -1269,7 +1215,7 @@ interface TabContentViewProps<T> {
 function TabContentView<T>({ data, viewMode, renderCard: Card, renderTable: Table }: TabContentViewProps<T>) {
   if (viewMode === 'table' && Table) {
     return (
-      <div className="overflow-x-auto rounded-xl border border-slate-800">
+      <div className="overflow-x-auto border border-white/[0.08]">
         <table className="w-full text-sm">
           <tbody>
             {data.map((item, index) => (
@@ -1300,24 +1246,24 @@ interface KPICardProps {
   trend: { icon: typeof TrendingUp | typeof TrendingDown | typeof Minus; color: string; label: string };
 }
 
-function KPICard({ title, value, subtitle, icon, bg, border, trend }: KPICardProps) {
+function KPICard({ title, value, subtitle, icon, border, trend }: KPICardProps) {
   const TrendIcon = trend.icon;
   return (
-    <Card className={`p-3 sm:p-4 ${bg} ${border}`}>
+    <Card className={`p-3 sm:p-4 ${border}`}>
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm text-slate-400 mb-1">{title}</p>
-          <p className="text-2xl font-bold text-white">{value}</p>
-          <p className="text-xs text-slate-500 mt-1">{subtitle}</p>
+          <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">{title}</p>
+          <p className="text-2xl font-semibold tracking-tight text-[#ededef]">{value}</p>
+          <p className="mt-1 text-xs text-white/30">{subtitle}</p>
         </div>
-        <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${bg} ${border}`}>
+        <div className={`flex h-10 w-10 items-center justify-center border ${border}`}>
           {icon}
         </div>
       </div>
-      <div className="mt-3 pt-3 border-t border-slate-800/50 flex items-center gap-1">
-        <TrendIcon className={`w-4 h-4 ${trend.color}`} />
+      <div className="mt-3 flex items-center gap-1 border-t border-white/[0.08] pt-3">
+        <TrendIcon className={`h-4 w-4 ${trend.color}`} />
         <span className={`text-xs font-medium ${trend.color}`}>{trend.label}</span>
-        <span className="text-xs text-slate-500">전월 대비</span>
+        <span className="text-xs text-white/30">전월 대비</span>
       </div>
     </Card>
   );
@@ -1355,27 +1301,27 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
   ];
 
   return (
-    <Card className="p-4 border-slate-800/50">
-      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+    <Card className="p-4 border-white/[0.08]">
+      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         {/* Search */}
         <div className="relative w-full sm:w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="검색..."
-            className="w-full pl-10 pr-4 py-2 bg-slate-800/50 border border-slate-700 rounded-lg text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500/50"
+            className="w-full border border-white/[0.12] bg-transparent py-2 pl-10 pr-4 text-sm text-[#ededef] placeholder:text-white/20 transition-colors focus:border-white focus:outline-none"
           />
         </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
           {/* Date Range */}
           <select
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value as 'all' | 'today' | 'week' | 'month' | 'quarter' | 'year')}
-            className="px-3 py-2 bg-slate-800/50 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500/50"
+            className="border border-white/[0.12] bg-transparent px-3 py-2 text-sm text-[#ededef] transition-colors focus:border-white focus:outline-none"
           >
             {dateOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -1386,7 +1332,7 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="px-3 py-2 bg-slate-800/50 border border-slate-700 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500/50"
+            className="border border-white/[0.12] bg-transparent px-3 py-2 text-sm text-[#ededef] transition-colors focus:border-white focus:outline-none"
           >
             {sortOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -1394,27 +1340,27 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
           </select>
 
           {/* View Mode */}
-          <div className="flex items-center gap-1 bg-slate-800/50 rounded-lg p-1 border border-slate-700">
+          <div className="flex items-center border border-white/[0.12]">
             <button
               onClick={() => setViewMode('card')}
-              className={`px-3 py-1.5 rounded-md text-sm transition-colors ${viewMode === 'card' ? 'bg-cyan-500 text-white' : 'text-slate-400 hover:text-white'}`}
+              className={`px-3 py-1.5 text-sm transition-colors ${viewMode === 'card' ? 'bg-white text-[#09090b]' : 'text-white/45 hover:text-white'}`}
               aria-label="카드 뷰"
             >
-              <div className="w-5 h-5 grid grid-cols-2 gap-1">
-                <div className="bg-white/20 rounded" />
-                <div className="bg-white/20 rounded" />
-                <div className="bg-white/20 rounded" />
-                <div className="bg-white/20 rounded" />
+              <div className="grid h-5 w-5 grid-cols-2 gap-1">
+                <div className="bg-current opacity-50" />
+                <div className="bg-current opacity-50" />
+                <div className="bg-current opacity-50" />
+                <div className="bg-current opacity-50" />
               </div>
             </button>
             <button
               onClick={() => setViewMode('table')}
-              className={`px-3 py-1.5 rounded-md text-sm transition-colors ${viewMode === 'table' ? 'bg-cyan-500 text-white' : 'text-slate-400 hover:text-white'}`}
+              className={`px-3 py-1.5 text-sm transition-colors ${viewMode === 'table' ? 'bg-white text-[#09090b]' : 'text-white/45 hover:text-white'}`}
               aria-label="테이블 뷰"
             >
-              <div className="w-5 h-5 grid grid-rows-2 gap-1">
-                <div className="bg-white/20 rounded h-1" />
-                <div className="bg-white/20 rounded h-1" />
+              <div className="grid h-5 w-5 grid-rows-2 gap-1">
+                <div className="h-1 bg-current opacity-50" />
+                <div className="h-1 bg-current opacity-50" />
               </div>
             </button>
           </div>
@@ -1423,10 +1369,10 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
           <Button
             variant="outline"
             onClick={onExport}
-            className="hidden sm:flex items-center gap-2 px-4 py-2"
+            className="hidden items-center gap-2 px-4 py-2 sm:flex"
             aria-label={`${activeTab === 'assets' ? '자산' : activeTab === 'scans' ? '진단' : '보고서'} 내보내기`}
           >
-            <FileText className="w-4 h-4" />
+            <FileText className="h-4 w-4" />
             <span>내보내기</span>
           </Button>
         </div>
@@ -1435,12 +1381,12 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
   );
 }
 
-function AssetTableRow({ item, index }: { item: Asset; index: number }) {
+function AssetTableRow({ item }: { item: Asset; index: number }) {
   return (
-    <tr className="border-b border-slate-800/50 last:border-0 hover:bg-slate-800/20">
-      <td className="px-4 py-3 text-sm text-white">{item.name}</td>
-      <td className="px-4 py-3 text-sm text-slate-400">{item.type}</td>
-      <td className="px-4 py-3 text-sm text-slate-400">{item.address}</td>
+    <tr className="border-b border-white/[0.08] transition-colors last:border-0 hover:bg-white/[0.02]">
+      <td className="px-4 py-3 text-sm text-[#ededef]">{item.name}</td>
+      <td className="px-4 py-3 text-sm text-white/45">{item.type}</td>
+      <td className="px-4 py-3 text-sm text-white/45">{item.address}</td>
       <td className="px-4 py-3">
         <Badge variant={item.status === 'active' ? 'low' : item.status === 'maintenance' ? 'medium' : 'high'}>
           {item.status === 'active' ? '활성' : item.status === 'maintenance' ? '점검' : '중단'}
@@ -1450,46 +1396,16 @@ function AssetTableRow({ item, index }: { item: Asset; index: number }) {
   );
 }
 
-function ScanTableRow({ item, index }: { item: ScanResult; index: number }) {
+function ScanTableRow({ item }: { item: ScanResult; index: number }) {
   const score = item.score ?? 0;
   return (
-    <tr className="border-b border-slate-800/50 last:border-0 hover:bg-slate-800/20">
-      <td className="px-4 py-3 text-sm text-white">{item.originalName || item.fileName}</td>
-      <td className="px-4 py-3 text-sm text-slate-400">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
-      <td className="px-4 py-3 text-sm font-bold">{score}</td>
+    <tr className="border-b border-white/[0.08] transition-colors last:border-0 hover:bg-white/[0.02]">
+      <td className="px-4 py-3 text-sm text-[#ededef]">{item.originalName || item.fileName}</td>
+      <td className="px-4 py-3 text-sm text-white/45">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
+      <td className="px-4 py-3 font-mono text-sm">{score}</td>
       <td className="px-4 py-3">
         <Badge variant={item.status === 'completed' ? 'low' : item.status === 'processing' ? 'medium' : 'high'}>
           {item.status === 'completed' ? '완료' : item.status === 'processing' ? '분석중' : '실패'}
-        </Badge>
-      </td>
-    </tr>
-  );
-}
-
-function ReportTableRow({ item, index }: { item: Report; index: number }) {
-  const score = getScoreFromContent(item.content);
-  return (
-    <tr className="border-b border-slate-800/50 last:border-0 hover:bg-slate-800/20">
-      <td className="px-4 py-3">
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-white truncate max-w-[200px]">{item.title}</span>
-          {score != null && (
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-              score >= 80 ? 'text-emerald-400 bg-emerald-500/10' :
-              score >= 60 ? 'text-amber-400 bg-amber-500/10' :
-              'text-red-400 bg-red-500/10'
-            }`}>{score}</span>
-          )}
-        </div>
-      </td>
-      <td className="px-4 py-3 text-sm text-slate-400">{item.type}</td>
-      <td className="px-4 py-3 text-sm text-slate-400">
-        {item.asset?.name || '-'}
-      </td>
-      <td className="px-4 py-3 text-sm text-slate-400">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
-      <td className="px-4 py-3">
-        <Badge variant={item.status === 'published' ? 'low' : 'neutral'}>
-          {item.status === 'published' ? '발행' : '초안'}
         </Badge>
       </td>
     </tr>
@@ -1522,8 +1438,8 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
   });
 
   const statusConfig = {
-    draft: { icon: FileText, color: 'text-slate-400', bg: 'bg-slate-500/10', label: '초안' },
-    published: { icon: CheckCircle, color: 'text-blue-400', bg: 'bg-blue-500/10', label: '게시됨' },
+    draft: { icon: FileText, color: 'text-white/45', bg: 'bg-white/[0.04]', label: '초안' },
+    published: { icon: CheckCircle, color: 'text-white/60', bg: 'bg-white/[0.04]', label: '게시됨' },
   };
 
   return (
@@ -1542,36 +1458,36 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
         return (
           <Card key={assetId} className="p-5">
             {/* Asset Header */}
-            <div className="flex items-center gap-3 mb-4 pb-4 border-b border-slate-700/50">
-              <div className={`p-2.5 rounded-xl border ${typeColors.bg} ${typeColors.text} ${typeColors.border}`}>
-                <span className="text-sm font-bold">{typeLabel}</span>
+            <div className="flex items-center gap-3 mb-4 pb-4 border-b border-white/[0.08]">
+              <div className={`border p-2.5 ${typeColors.bg} ${typeColors.text} ${typeColors.border}`}>
+                <span className="font-mono text-[11px] uppercase tracking-[0.08em]">{typeLabel}</span>
               </div>
-              <div className="flex-1 min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-slate-200 truncate">{assetName}</h3>
+                  <h3 className="truncate font-medium text-[#ededef]">{assetName}</h3>
                   {lastScore != null && (
-                    <span className={`text-xs font-bold px-1.5 py-0.5 rounded ${
-                      lastScore >= 80 ? 'text-emerald-400 bg-emerald-500/10' :
-                      lastScore >= 60 ? 'text-amber-400 bg-amber-500/10' :
-                      'text-red-400 bg-red-500/10'
+                    <span className={`border px-1.5 py-0.5 font-mono text-[10px] ${
+                      lastScore >= 80 ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-400' :
+                      lastScore >= 60 ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-400' :
+                      'border-[#e5484d]/30 bg-[#e5484d]/[0.06] text-[#f87171]'
                     }`}>
                       {lastScore}점
                     </span>
                   )}
                 </div>
                 {asset && asset.address && (
-                  <p className="text-xs text-slate-500 mt-0.5">{asset.address}</p>
+                  <p className="text-xs text-white/30 mt-0.5">{asset.address}</p>
                 )}
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-500">{groupReports.length}개 보고서</span>
+                <span className="text-xs text-white/30">{groupReports.length}개 보고서</span>
                 {scores.length >= 2 && scores[0] != null && lastScore != null && (
                   lastScore > scores[0] ? (
                     <TrendingUp className="w-4 h-4 text-emerald-400" />
                   ) : lastScore < scores[0] ? (
                     <TrendingDown className="w-4 h-4 text-red-400" />
                   ) : (
-                    <Minus className="w-4 h-4 text-slate-500" />
+                    <Minus className="w-4 h-4 text-white/30" />
                   )
                 )}
               </div>
@@ -1602,17 +1518,17 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                     <div className="relative flex flex-col items-center w-8">
                       {/* Connecting line */}
                       {!isLast && (
-                        <div className="absolute top-4 bottom-0 left-1/2 w-0.5 bg-gradient-to-b from-slate-600/40 to-slate-700/20" style={{ transform: 'translateX(-50%)' }} />
+                        <div className="absolute bottom-0 left-1/2 top-4 w-px bg-white/10" style={{ transform: 'translateX(-50%)' }} />
                       )}
                       {/* Score dot */}
-                      <div className={`relative z-10 w-8 h-8 rounded-full border-2 flex items-center justify-center text-[10px] font-bold ${
+                      <div className={`relative z-10 flex h-8 w-8 items-center justify-center border font-mono text-[10px] ${
                         score != null
                           ? score >= 80
-                            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400'
                             : score >= 60
-                              ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
-                              : 'bg-red-500/15 text-red-400 border-red-500/30'
-                          : `${status.bg} ${status.color} border-slate-600`
+                              ? 'border-amber-500/30 bg-amber-500/10 text-amber-400'
+                              : 'border-[#e5484d]/30 bg-[#e5484d]/10 text-[#f87171]'
+                          : `${status.bg} ${status.color} border-white/20`
                       }`}>
                         {score != null ? score : <StatusIcon className="w-3.5 h-3.5" />}
                       </div>
@@ -1623,47 +1539,47 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                       <Link
                         href={`/reports?id=${report.id}`}
                         onClick={(e) => { e.preventDefault(); onViewReport(report.id); }}
-                        className="block bg-slate-800/20 rounded-xl p-4 hover:bg-slate-800/40 transition-all border border-slate-700/30 hover:border-cyan-500/20 group"
+                        className="group block border border-white/[0.08] p-4 transition-colors hover:border-white/20 hover:bg-white/[0.02]"
                       >
                         <div className="flex items-start justify-between gap-3">
-                          <div className="flex-1 min-w-0">
+                          <div className="min-w-0 flex-1">
                             {/* Title + Type badge + Status */}
-                            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                            <div className="mb-1.5 flex flex-wrap items-center gap-2">
                               {REPORT_TYPE_CONFIG[report.type] && (
-                                <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold ${REPORT_TYPE_CONFIG[report.type].bg} ${REPORT_TYPE_CONFIG[report.type].color} border ${REPORT_TYPE_CONFIG[report.type].border}`}>
+                                <span className={`inline-flex items-center border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${REPORT_TYPE_CONFIG[report.type].bg} ${REPORT_TYPE_CONFIG[report.type].color} ${REPORT_TYPE_CONFIG[report.type].border}`}>
                                   {REPORT_TYPE_CONFIG[report.type].label}
                                 </span>
                               )}
-                              <h4 className="font-bold text-sm text-slate-200 group-hover:text-cyan-400 transition-colors truncate">
+                              <h4 className="truncate text-sm font-medium text-[#ededef] transition-colors group-hover:text-white">
                                 {report.title}
                               </h4>
-                              <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium shrink-0 ${status.bg} ${status.color}`}>
-                                <StatusIcon className="w-2.5 h-2.5" />
+                              <span className={`inline-flex shrink-0 items-center gap-1 border border-white/15 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${status.bg} ${status.color}`}>
+                                <StatusIcon className="h-2.5 w-2.5" />
                                 {status.label}
                               </span>
                             </div>
 
                             {/* Content preview */}
                             {preview !== '내용 없음' && (
-                              <p className="text-[11px] text-slate-500 mb-2 line-clamp-1">{preview}</p>
+                              <p className="text-[11px] text-white/30 mb-2 line-clamp-1">{preview}</p>
                             )}
 
                             {/* Lifecycle: Created by → Modified by → Approved by */}
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-600 mb-1.5">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-white/20 mb-1.5">
                               {report.user && (
                                 <span className="flex items-center gap-1" title={`생성: ${report.user.name || report.user.email || ''}`}>
-                                  <User className="w-2.5 h-2.5 text-slate-600" />
-                                  생성: <span className="text-slate-400 font-medium">{report.user.name || report.user.email?.split('@')[0] || '알 수 없음'}</span>
+                                  <User className="w-2.5 h-2.5 text-white/20" />
+                                  생성: <span className="text-white/45 font-medium">{report.user.name || report.user.email?.split('@')[0] || '알 수 없음'}</span>
                                 </span>
                               )}
                               {report.lastModifiedBy && report.lastModifiedBy.id !== report.user?.id && (
                                 <span className="flex items-center gap-1" title={`수정: ${report.lastModifiedBy.name || report.lastModifiedBy.email || ''}`}>
-                                  <User className="w-2.5 h-2.5 text-slate-600" />
-                                  수정: <span className="text-slate-400 font-medium">{report.lastModifiedBy.name || report.lastModifiedBy.email?.split('@')[0] || '알 수 없음'}</span>
+                                  <User className="w-2.5 h-2.5 text-white/20" />
+                                  수정: <span className="text-white/45 font-medium">{report.lastModifiedBy.name || report.lastModifiedBy.email?.split('@')[0] || '알 수 없음'}</span>
                                 </span>
                               )}
                               {report.approvedBy && (
-                                <span className="flex items-center gap-1 text-blue-400/70" title={`승인: ${report.approvedBy.name || report.approvedBy.email || ''}`}>
+                                <span className="flex items-center gap-1 text-white/45" title={`승인: ${report.approvedBy.name || report.approvedBy.email || ''}`}>
                                   <CheckCircle className="w-2.5 h-2.5" />
                                   승인: <span className="font-medium">{report.approvedBy.name || report.approvedBy.email?.split('@')[0] || '알 수 없음'}</span>
                                 </span>
@@ -1671,7 +1587,7 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                             </div>
 
                             {/* Meta row */}
-                            <div className="flex items-center gap-3 text-[11px] text-slate-600">
+                            <div className="flex items-center gap-3 text-[11px] text-white/20">
                               <span className="flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
                                 {date} {time}
@@ -1682,15 +1598,15 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                           {/* Score + trend */}
                           <div className="flex flex-col items-center gap-1 shrink-0">
                             {score != null ? (
-                              <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-xs font-bold border ${
-                                score >= 80 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
-                                score >= 60 ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
-                                'bg-red-500/10 text-red-400 border-red-500/20'
+                              <div className={`flex h-10 w-10 items-center justify-center border font-mono text-xs ${
+                                score >= 80 ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-400' :
+                                score >= 60 ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-400' :
+                                'border-[#e5484d]/30 bg-[#e5484d]/[0.06] text-[#f87171]'
                               }`}>
                                 {score}
                               </div>
                             ) : (
-                              <div className={`w-10 h-10 rounded-lg flex items-center justify-center border ${status.bg} border-slate-700`}>
+                              <div className={`flex h-10 w-10 items-center justify-center border border-white/[0.12] ${status.bg}`}>
                                 <StatusIcon className={`w-4 h-4 ${status.color}`} />
                               </div>
                             )}
@@ -1740,12 +1656,12 @@ function ReportsByTypeView({ reports }: { reports: Report[] }) {
 
         return (
           <div key={type}>
-            <div className="flex items-center gap-3 mb-3">
-              <div className={`p-2 rounded-lg border ${config?.bg || 'bg-slate-500/10'} ${config?.color || 'text-slate-400'} ${config?.border || 'border-slate-500/20'}`}>
-                {config?.icon ? <config.icon className="w-4 h-4" /> : <FileText className="w-4 h-4" />}
+            <div className="mb-3 flex items-center gap-3">
+              <div className={`border p-2 ${config?.bg || 'bg-white/[0.04]'} ${config?.color || 'text-white/45'} ${config?.border || 'border-white/15'}`}>
+                {config?.icon ? <config.icon className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
               </div>
-              <h3 className="font-bold text-slate-200 text-sm">{config?.label || type}</h3>
-              <span className="text-xs text-slate-500">{typeReports.length}건</span>
+              <h3 className="text-sm font-medium text-[#ededef]">{config?.label || type}</h3>
+              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-white/30">{typeReports.length}건</span>
             </div>
             <div className="space-y-2">
               {typeReports.map((report, index) => (

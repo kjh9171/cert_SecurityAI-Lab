@@ -39,7 +39,7 @@ export function sanitizeHtml(dirty: string, options?: SanitizeHtmlOptions): stri
  * @param input - Potentially unsafe text input
  * @returns Sanitized plain text
  */
-export function sanitizeText(input: string): string {
+export function sanitizeText(input: string | null | undefined): string {
   if (!input || typeof input !== 'string') return '';
   return purify.sanitize(input, { ALLOWED_TAGS: [], ALLOWED_ATTR: [] });
 }

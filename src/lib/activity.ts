@@ -7,19 +7,11 @@ export type LogType = 'LOGIN' | 'LOGOUT' | 'ASSET_CREATE' | 'ASSET_UPDATE' | 'AS
   | 'GAP_UPDATE' | 'MANUAL_UPDATE' | 'INQUIRY_CREATE' | 'ADMIN_ACTION'
   | 'NETWORK_DIAGRAM_CREATE' | 'NETWORK_DIAGRAM_DELETE';
 
-// Abnormal activity patterns that trigger Telegram alerts
-const ABNORMAL_PATTERNS: { types: LogType[]; threshold?: number }[] = [
-  { types: ['ADMIN_ACTION'] },              // All admin actions
-  { types: ['ASSET_DELETE'] },               // Asset deletions
-  { types: ['LOGIN'], threshold: 10 },       // 10+ logins in short period = brute force
-  { types: ['SCAN_UPLOAD'], threshold: 20 }, // Bulk uploads
-];
-
 // Track login attempts per user for brute force detection
 const loginCache = new Map<string, { count: number; lastReset: number }>();
 const LOGIN_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
 
-function checkAbnormal(userId: string, type: LogType, action: string): boolean {
+function checkAbnormal(userId: string, type: LogType): boolean {
   // All admin actions are abnormal
   if (type === 'ADMIN_ACTION') return true;
 
@@ -78,7 +70,7 @@ export async function logActivity(params: {
     });
 
     // Check for abnormal patterns and send Telegram alert
-    if (checkAbnormal(params.userId, params.type, params.action)) {
+    if (checkAbnormal(params.userId, params.type)) {
       const user = await prisma.user.findUnique({
         where: { id: params.userId },
         select: { name: true, email: true },

@@ -2,7 +2,7 @@
 jest.mock('next-auth', () => ({ getServerSession: jest.fn() }));
 jest.mock('next/server', () => ({
   NextResponse: {
-    json: jest.fn((body: any, init?: any) => {
+    json: jest.fn((body: unknown, init?: { status?: number }) => {
       const res = { status: init?.status ?? 200, json: async () => body, __body: body };
       return res;
     }),
@@ -31,8 +31,8 @@ import prisma from '@/lib/prisma';
 import { verifyCapture } from '@/lib/paypal';
 import { POST } from '../route';
 
-function mockReq(body: any) {
-  return { json: async () => body } as any;
+function mockReq(body: unknown): Request {
+  return { json: async () => body } as unknown as Request;
 }
 
 describe('Subscriptions Confirm Route', () => {
@@ -43,7 +43,7 @@ describe('Subscriptions Confirm Route', () => {
   test('returns 401 when not authenticated', async () => {
     (getServerSession as jest.Mock).mockResolvedValue(null);
     const req = mockReq({});
-    const res = await POST(req as any);
+    const res = await POST(req);
     expect(res.status).toBe(401);
   });
 
@@ -51,7 +51,7 @@ describe('Subscriptions Confirm Route', () => {
     (getServerSession as jest.Mock).mockResolvedValue({ user: { id: 'user-1' } });
     (prisma.subscription.findFirst as jest.Mock).mockResolvedValue(null);
     const req = mockReq({});
-    const res = await POST(req as any);
+    const res = await POST(req);
     expect(res.status).toBe(404);
   });
 
@@ -61,7 +61,7 @@ describe('Subscriptions Confirm Route', () => {
       id: 'sub-1', userId: 'user-1', plan: 'PRO', paymentStatus: 'completed', paymentId: 'TXN-123',
     });
     const req = mockReq({});
-    const res = await POST(req as any);
+    const res = await POST(req);
     expect(res.status).toBe(200);
   });
 
@@ -71,7 +71,7 @@ describe('Subscriptions Confirm Route', () => {
       id: 'sub-1', userId: 'user-1', plan: 'PRO', paymentStatus: 'pending', paymentId: null,
     });
     const req = mockReq({});
-    const res = await POST(req as any);
+    const res = await POST(req);
     expect(res.status).toBe(400);
   });
 
@@ -82,7 +82,7 @@ describe('Subscriptions Confirm Route', () => {
     });
     (verifyCapture as jest.Mock).mockResolvedValue({ verified: false, reason: 'NOT_COMPLETED' });
     const req = mockReq({});
-    const res = await POST(req as any);
+    const res = await POST(req);
     expect(res.status).toBe(422);
   });
 
@@ -96,7 +96,7 @@ describe('Subscriptions Confirm Route', () => {
     (prisma.user.update as jest.Mock).mockResolvedValue({ id: 'user-1', plan: 'PRO' });
 
     const req = mockReq({});
-    const res = await POST(req as any);
+    const res = await POST(req);
     expect(res.status).toBe(200);
     expect(prisma.subscription.update).toHaveBeenCalled();
     expect(prisma.user.update).toHaveBeenCalledWith(

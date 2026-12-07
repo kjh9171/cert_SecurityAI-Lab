@@ -176,17 +176,17 @@ function AccordionGroup({
       {/* Group Header */}
       <button
         onClick={onToggle}
-        className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all duration-200
+        className={`flex w-full items-center gap-3 px-4 py-2.5 text-[12px] transition-colors duration-200
           ${isGroupActive
-            ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20'
-            : 'text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent'
+            ? 'bg-white/[0.04] text-white'
+            : 'text-white/40 hover:bg-white/[0.02] hover:text-white'
           }`}
       >
-        <span className={`shrink-0 ${isGroupActive ? 'text-cyan-400' : 'text-slate-400'}`}>
+        <span className={`shrink-0 ${isGroupActive ? 'text-white' : 'text-white/25'}`}>
           {group.icon}
         </span>
-        <span className="flex-1 text-left truncate">{group.label}</span>
-        <span className={`shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}>
+        <span className="flex-1 truncate text-left">{group.label}</span>
+        <span className={`shrink-0 text-white/25 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}>
           {Icons.ChevronDown}
         </span>
       </button>
@@ -197,12 +197,12 @@ function AccordionGroup({
           isOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
         }`}
       >
-        <div className="ml-4 mt-1 space-y-0.5 border-l border-slate-700/50 pl-3">
+        <div className="ml-4 mt-1 space-y-0.5 border-l border-white/[0.08] pl-3">
           {group.subGroups ? (
             // Sub-grouped items (보안 기능 관리)
             group.subGroups.map((subGroup) => (
               <div key={subGroup.label} className="mb-3">
-                <p className="text-[10px] uppercase tracking-wider text-slate-500 font-medium px-3 py-1.5">
+                <p className="px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.16em] text-white/25">
                   {subGroup.label}
                 </p>
                 {subGroup.items.map((item) => (
@@ -231,13 +231,13 @@ function SidebarItem({ item, pathname }: { item: MenuItem; pathname: string }) {
   return (
     <Link
       href={item.href}
-      className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150
+      className={`flex items-center gap-2.5 border-l px-3 py-2 text-[11px] transition-colors duration-150
         ${isActive
-          ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/20 shadow-[0_0_10px_rgba(6,182,212,0.1)]'
-          : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 border border-transparent'
+          ? 'border-white bg-white/[0.05] text-white'
+          : 'border-transparent text-white/35 hover:bg-white/[0.02] hover:text-white/80'
         }`}
     >
-      <span className={`shrink-0 ${isActive ? 'text-cyan-400' : 'text-slate-500'}`}>
+      <span className={`shrink-0 ${isActive ? 'text-white' : 'text-white/25'}`}>
         {item.icon}
       </span>
       <span className="truncate">{item.label}</span>
@@ -269,22 +269,18 @@ export default function AdminSidebar({ isMobileOpen, onCloseMobile }: AdminSideb
   const sidebarContent = (
     <div className="flex flex-col h-full">
       {/* Logo */}
-      <div className="px-5 py-6 border-b border-slate-700/50">
-        <Link href="/admin" className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-            </svg>
-          </div>
+      <div className="border-b border-white/[0.08] px-5 py-5">
+        <Link href="/admin" className="flex items-center gap-2.5">
+          <span className="text-[14px] font-semibold tracking-[-0.045em] text-white">CERT</span>
+          <span aria-hidden className="h-3 w-px bg-white/20" />
           <div>
-            <p className="text-sm font-bold text-white tracking-tight">CERT SecurityAI Lab</p>
-            <p className="text-[10px] text-slate-400">관리자 대시보드</p>
+            <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-white/35">Admin Console</p>
           </div>
         </Link>
       </div>
 
       {/* Menu */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
         {MENU_GROUPS.map((group) => (
           <AccordionGroup
             key={group.id}
@@ -297,14 +293,14 @@ export default function AdminSidebar({ isMobileOpen, onCloseMobile }: AdminSideb
       </nav>
 
       {/* User Info */}
-      <div className="px-4 py-4 border-t border-slate-700/50">
+      <div className="border-t border-white/[0.08] px-4 py-4">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white text-xs font-bold">
+          <div className="flex h-8 w-8 items-center justify-center border border-white/20 text-[11px] text-white/70">
             A
           </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-medium text-white truncate">관리자</p>
-            <p className="text-[10px] text-slate-400 truncate">Admin Console</p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[11px] text-white/70">관리자</p>
+            <p className="truncate font-mono text-[8px] uppercase tracking-[0.12em] text-white/25">Admin Console</p>
           </div>
         </div>
       </div>
@@ -314,27 +310,28 @@ export default function AdminSidebar({ isMobileOpen, onCloseMobile }: AdminSideb
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-[280px] lg:fixed lg:inset-y-0 bg-[#0a0f1a] border-r border-slate-700/50 z-40">
+      <aside className="z-40 hidden border-r border-white/[0.08] bg-[#0b0b0e] lg:fixed lg:inset-y-0 lg:flex lg:w-[280px] lg:flex-col">
         {sidebarContent}
       </aside>
 
       {/* Mobile Sidebar Overlay */}
       {isMobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-50">
+        <div className="fixed inset-0 z-50 lg:hidden">
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+            className="absolute inset-0 bg-black/70 backdrop-blur-[2px] transition-opacity"
             onClick={onCloseMobile}
           />
           {/* Sidebar */}
-          <aside className="absolute inset-y-0 left-0 w-[280px] bg-[#0a0f1a] border-r border-slate-700/50 transform transition-transform duration-300 ease-in-out">
+          <aside className="absolute inset-y-0 left-0 w-[280px] transform border-r border-white/[0.08] bg-[#0b0b0e] transition-transform duration-300 ease-in-out">
             {/* Close Button */}
             <button
               onClick={onCloseMobile}
-              className="absolute top-4 right-4 p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+              className="absolute right-4 top-4 p-2 text-white/40 transition-colors hover:text-white"
+              aria-label="메뉴 닫기"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
             {sidebarContent}

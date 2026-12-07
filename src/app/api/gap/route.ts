@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
+import { Prisma } from '@prisma/client';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { meetsPlan } from '@/lib/plan-guard';
@@ -40,7 +41,7 @@ export async function GET(req: Request) {
   const userIdFilter = targetUserIds.length === 0 ? {} : { userId: { in: targetUserIds } };
 
   // 조직 모드: 조직 소유 GapAnalysis만 반환 (멤버 개인 항목 열람 아님)
-  let gapWhere: any = { ...userIdFilter, year };
+  let gapWhere: Prisma.GapAnalysisWhereInput = { ...userIdFilter, year };
   const organizationId = searchParams.get('organizationId') ?? undefined;
   if (organizationId) {
     try {
@@ -54,9 +55,9 @@ export async function GET(req: Request) {
     }
   }
 
-  const compareWhere: any = organizationId
-    ? { year: compareYear }
-    : { ...userIdFilter, year: compareYear };
+  const compareWhere: Prisma.GapAnalysisWhereInput = organizationId
+    ? { year: compareYear ?? undefined }
+    : { ...userIdFilter, year: compareYear ?? undefined };
   if (organizationId) {
     try {
       const ws = await resolveWorkspace(session.user.id, { organizationId });
@@ -199,6 +200,23 @@ export async function POST(req: Request) {
   }
 }
 
+type GapItemInput = {
+  complianceItemId: string;
+  status: string;
+  operationStatus?: string | null;
+  certType?: string | null;
+  operationDetail?: string | null;
+  relatedDocs?: string | null;
+  evidenceRecords?: string | null;
+  evidence?: string | null;
+  assessment?: string | null;
+  remediation?: string | null;
+  relatedEvidence?: string | null;
+  interviewee?: string | null;
+  managerName?: string | null;
+  reviewDate?: string | null;
+};
+
 export async function PATCH(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
@@ -245,7 +263,7 @@ export async function PATCH(req: Request) {
   }
 
   const userId = session.user.id;
-  const operations = items.map((item: any) => {
+  const operations = items.map((item: GapItemInput) => {
     const score = item.status === 'Y' ? 100 : item.status === 'P' ? 50 : 0;
     const data = {
       status: item.status,

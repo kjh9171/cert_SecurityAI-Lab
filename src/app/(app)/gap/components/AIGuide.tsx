@@ -125,73 +125,71 @@ export function AIGuide({ selectedItem, onInsertTemplate, showToast }: AIGuidePr
 
   if (!selectedItem) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-center">
-        <Sparkles className="w-12 h-12 text-slate-600 mb-3" />
-        <p className="text-sm text-slate-400 font-medium">통제항목을 선택하면 AI 가이드를 제공합니다</p>
-        <p className="text-[10px] text-slate-500 mt-1">좌측 목록에서 항목을 선택하고 AI 심사 가이드를 생성해보세요</p>
+      <div className="flex flex-col items-center justify-center py-12 text-center break-keep">
+        <Sparkles className="mb-3 h-10 w-10 text-white/20" />
+        <p className="text-[13px] font-medium text-white/50">통제항목을 선택하면 AI 가이드를 제공합니다</p>
+        <p className="mt-1 text-[10px] text-white/25">좌측 목록에서 항목을 선택하고 AI 심사 가이드를 생성해보세요</p>
       </div>
     );
   }
 
   return (
-    <div className="h-full flex flex-col">
-      <div className="flex items-center justify-between p-4 border-b border-slate-800">
-        <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-purple-400" />
-          <span className="text-xs font-bold text-purple-400 uppercase tracking-wider">AI 실시간 심사 가이드</span>
+    <div className="flex h-full flex-col break-keep">
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] p-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <Sparkles className="h-4 w-4 shrink-0 text-white/40" />
+          <span className="truncate font-mono text-[10px] uppercase tracking-[0.14em] text-white/35">AI 실시간 심사 가이드</span>
         </div>
         <button
           onClick={generateAIRecommendation}
           disabled={aiGenerating}
-          className="px-3 py-1.5 bg-purple-500/20 text-purple-400 text-[10px] font-bold rounded-lg border border-purple-500/30 hover:bg-purple-500/30 transition flex items-center gap-1.5 disabled:opacity-50"
+          className="flex shrink-0 items-center gap-1.5 border border-white/[0.12] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white/60 transition-colors duration-300 hover:border-white/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <RotateCw className={`w-3 h-3 ${aiGenerating ? 'animate-spin' : ''}`} />
+          <RotateCw className={`h-3 w-3 ${aiGenerating ? 'animate-spin' : ''}`} />
           {aiGenerating ? '생성 중...' : 'AI 가이드 생성'}
         </button>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4">
         {aiGenerating ? (
-          <div className="flex flex-col items-center justify-center py-12 space-y-4">
-            <div className="w-12 h-12 rounded-full border-3 border-purple-500 border-t-transparent animate-spin" />
-            <p className="text-sm text-slate-300 font-medium">AI가 ISMS-P 인증기준 데이터셋을 기반으로</p>
-            <p className="text-xs text-slate-500">최적의 증적 조안 및 기술 보고서를 실시간 생성하고 있습니다...</p>
+          <div className="flex flex-col items-center justify-center space-y-4 py-12">
+            <div className="h-10 w-10 animate-spin rounded-full border border-white/20 border-t-white" />
+            <p className="text-[13px] font-medium text-white/60">AI가 ISMS-P 인증기준 데이터셋을 기반으로</p>
+            <p className="text-[11px] text-white/30">최적의 증적 조안 및 기술 보고서를 실시간 생성하고 있습니다...</p>
           </div>
         ) : aiResponse ? (
           <div className="space-y-4">
-            <div className="bg-slate-900/50 border border-purple-500/20 rounded-xl p-5 text-sm text-slate-300 leading-relaxed whitespace-pre-wrap font-sans">
+            <div className="whitespace-pre-wrap border border-white/[0.08] bg-[#111114] p-5 text-[13px] leading-relaxed text-white/70">
               {aiResponse}
             </div>
 
             <div className="flex gap-2">
               <button
                 onClick={handleInsertTemplate}
-                className="flex-1 px-3 py-2 bg-cyan-500/20 text-cyan-400 text-[10px] font-bold rounded-lg border border-cyan-500/30 hover:bg-cyan-500/30 transition flex items-center justify-center gap-1.5"
+                className="flex flex-1 items-center justify-center gap-1.5 border border-white/[0.12] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.1em] text-white/60 transition-colors duration-300 hover:border-white/35 hover:text-white"
               >
-                <FileText className="w-3 h-3" />
+                <FileText className="h-3 w-3" />
                 5W1H 템플릿 운영현황에 삽입
               </button>
               <button
                 onClick={generateAIRecommendation}
-                className="flex-1 px-3 py-2 bg-purple-500/20 text-purple-400 text-[10px] font-bold rounded-lg border border-purple-500/30 hover:bg-purple-500/30 transition flex items-center justify-center gap-1.5"
+                className="flex flex-1 items-center justify-center gap-1.5 border border-white/[0.12] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.1em] text-white/60 transition-colors duration-300 hover:border-white/35 hover:text-white"
               >
-                <RotateCw className="w-3 h-3" />
+                <RotateCw className="h-3 w-3" />
                 다시 생성
               </button>
             </div>
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center py-12 space-y-4">
-            <div className="w-16 h-16 rounded-full bg-purple-500/10 flex items-center justify-center">
-              <Lightbulb className="w-8 h-8 text-purple-400" />
-            </div>
+          <div className="flex flex-col items-center justify-center space-y-4 py-12">
+            <Lightbulb className="h-8 w-8 text-white/20" />
             <div className="text-center">
-              <p className="text-sm font-semibold text-slate-200">인증 심사 통과를 위한 맞춤형 AI 지원</p>
-              <p className="text-xs text-slate-500 mt-2 max-w-md">
+              <p className="text-[13px] font-semibold text-white/70">인증 심사 통과를 위한 맞춤형 AI 지원</p>
+              <p className="mx-auto mt-2 max-w-md text-[11px] leading-relaxed text-white/35">
                 버튼을 클릭하면 AI 실시간 모델이 본 항목에 최적화된 5W1H 모범 작성 및 필수 보관용 증적 파일 종류를 컨설팅해 드립니다.
                 {selectedItem.description && (
-                  <span className="block mt-2 p-2 rounded bg-slate-800/50 text-slate-400 border border-slate-700">
-                    <AlertCircle className="w-3 h-3 inline mr-1" />
+                  <span className="mt-2 block border border-white/[0.08] bg-white/[0.02] p-2 text-left text-white/40">
+                    <AlertCircle className="mr-1 inline h-3 w-3" />
                     {selectedItem.description}
                   </span>
                 )}
@@ -199,18 +197,18 @@ export function AIGuide({ selectedItem, onInsertTemplate, showToast }: AIGuidePr
             </div>
             <button
               onClick={generateAIRecommendation}
-              className="px-6 py-2.5 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white text-xs font-bold rounded-lg shadow-lg shadow-purple-500/20 transition-all hover:scale-105"
+              className="flex items-center gap-1.5 border border-white/40 px-6 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white transition-colors duration-300 hover:bg-white hover:text-[#09090b]"
             >
-              <Sparkles className="w-3.5 h-3.5 inline mr-1.5" />
+              <Sparkles className="h-3.5 w-3.5" />
               AI 심사 가이드 생성하기
             </button>
           </div>
         )}
 
         {selectedItem.description && aiResponse && (
-          <div className="mt-4 p-3 bg-slate-800/20 border border-slate-700 rounded-lg">
-            <p className="text-xs font-bold text-slate-400 mb-1">통제 요구사항:</p>
-            <p className="text-[11px] text-slate-500 leading-relaxed">
+          <div className="mt-4 border border-white/[0.08] p-3">
+            <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">통제 요구사항:</p>
+            <p className="text-[11px] leading-relaxed text-white/45">
               {selectedItem.description || selectedItem.requirement || '가이드 정보 없음'}
             </p>
           </div>

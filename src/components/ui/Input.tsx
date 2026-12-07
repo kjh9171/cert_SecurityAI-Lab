@@ -15,30 +15,31 @@ export function Input({
   ...props 
 }: InputProps) {
   const sizeStyles = {
-    sm: "h-10 px-3 text-sm rounded-md",
-    md: "h-12 px-4 text-base rounded-lg",
-    lg: "h-14 px-6 text-base rounded-xl"
+    sm: "h-10 px-3 text-sm",
+    md: "h-12 px-4 text-base",
+    lg: "h-14 px-5 text-base"
   };
 
-  const baseStyles = "w-full transition-all duration-200";
+  const baseStyles = "w-full border bg-transparent text-[#ededef] placeholder:text-white/25 transition-colors duration-300 focus:outline-none";
   
-  const inputClasses = `${baseStyles} ${sizeStyles[inputSize]} bg-[#0F1629] border border-[rgba(0,212,255,0.15)] 
-    text-white placeholder:text-slate-500
-    focus:border-[#00D4FF] focus:ring-2 focus:ring-[#00D4FF]/20 
-    outline-none`;
+  const inputClasses = `${baseStyles} ${sizeStyles[inputSize]} border-white/[0.08] focus:border-white/50`;
 
-  const errorBorder = error ? "border-[#EF4444] focus:border-[#EF4444]" : "";
-  const disabledBg = disabled ? "bg-[#0F1629]/50 cursor-not-allowed" : "";
+  const errorBorder = error ? "border-[#e5484d] focus:border-[#e5484d]" : "";
+  const disabledBg = disabled ? "cursor-not-allowed opacity-40" : "";
   
   return (
-    <div className={`w-full flex flex-col gap-1.5 ${className}`}>
-      {label && <label className="text-sm font-medium text-slate-400">{label}</label>}
+    <div className={`w-full flex flex-col gap-1.5 break-keep ${className}`}>
+      {label && (
+        <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/40">
+          {label}
+        </label>
+      )}
       <input 
         className={`${inputClasses} ${errorBorder} ${disabledBg}`}
         disabled={disabled}
         {...props}
       />
-      {error && <span className="text-xs text-[#EF4444]">{error}</span>}
+      {error && <span className="text-xs leading-relaxed text-[#f87171]">{error}</span>}
     </div>
   );
 }

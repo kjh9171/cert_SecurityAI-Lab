@@ -3,7 +3,7 @@ import { ComparisonAnalysisService } from '@/services/ComparisonAnalysisService'
 import { ComparisonReport } from '@/types/comparison';
 
 interface SourcePayload {
-    [key: string]: any; // Represents the structure of sourceA and sourceB
+    [key: string]: unknown; // Represents the structure of sourceA and sourceB
 }
 
 export async function POST(request: NextRequest) {

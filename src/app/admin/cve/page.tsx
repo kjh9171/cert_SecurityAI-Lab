@@ -91,9 +91,12 @@ export default function AdminCVEPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-cyan-400">CVE/CWE 관리</h1>
-        <div className="flex gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">Admin / CVE</p>
+          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#ededef]">CVE/CWE 관리</h1>
+        </div>
+        <div className="flex flex-wrap gap-2">
           <Button variant="primary" onClick={handleSync} isLoading={syncing}>
             NVD 동기화
           </Button>
@@ -104,30 +107,30 @@ export default function AdminCVEPage() {
       </div>
 
       {lastSync && (
-        <p className="text-xs text-slate-500">
+        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/30">
           마지막 동기화: {new Date(lastSync).toLocaleString('ko-KR')}
         </p>
       )}
 
       {syncResult && (
-        <div className="bg-cyan-500/10 border border-cyan-500/20 rounded-lg px-4 py-2 text-sm text-cyan-400">
+        <div className="border border-white/[0.08] bg-[#111114] px-4 py-2 text-[12px] text-white/60">
           {syncResult}
         </div>
       )}
 
       {/* 필터 */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="CVE ID, CWE ID, 설명으로 검색..."
-          className="flex-1 max-w-sm h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white placeholder:text-slate-500 focus:border-cyan-500 outline-none"
+          className="h-10 max-w-sm flex-1 border border-white/[0.08] bg-transparent px-3 text-[12px] text-white placeholder:text-white/20 focus:border-white/50 focus:outline-none"
         />
         <select
           value={severityFilter}
           onChange={(e) => setSeverityFilter(e.target.value)}
-          className="h-10 bg-slate-800 border border-slate-600 rounded-lg px-3 text-sm text-white focus:border-cyan-500 outline-none"
+          className="h-10 border border-white/[0.08] bg-transparent px-3 text-[12px] text-white focus:border-white/50 focus:outline-none [&>option]:bg-[#111114] [&>option]:text-white"
         >
           <option value="">전체 심각도</option>
           <option value="CRITICAL">Critical</option>
@@ -139,48 +142,48 @@ export default function AdminCVEPage() {
 
       <Card>
         {loading ? (
-          <div className="flex items-center justify-center h-32">
-            <p className="text-slate-400">로딩 중...</p>
+          <div className="flex h-32 items-center justify-center">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">로딩 중...</p>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-slate-500">등록된 CVE 데이터가 없습니다.</p>
-            <p className="text-xs text-slate-600 mt-1">NVD 동기화 버튼을 눌러 최신 CVE 데이터를 가져오세요.</p>
+          <div className="py-12 text-center">
+            <p className="text-[12px] text-white/30">등록된 CVE 데이터가 없습니다.</p>
+            <p className="mt-1 text-[11px] text-white/20">NVD 동기화 버튼을 눌러 최신 CVE 데이터를 가져오세요.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-xs text-left">
-              <thead className="text-[10px] text-slate-400 uppercase bg-slate-800/50 border-b border-slate-700">
+            <table className="min-w-full text-left text-[12px]">
+              <thead className="border-b border-white/[0.08] font-mono text-[9px] uppercase tracking-[0.14em] text-white/35">
                 <tr>
-                  <th className="px-3 py-2">CVE ID</th>
-                  <th className="px-3 py-2">CWE ID</th>
-                  <th className="px-3 py-2">심각도</th>
-                  <th className="px-3 py-2">CVSS</th>
-                  <th className="px-3 py-2">설명</th>
-                  <th className="px-3 py-2">공개일</th>
-                  <th className="px-3 py-2">캐시일</th>
+                  <th className="px-3 py-2.5 font-normal">CVE ID</th>
+                  <th className="px-3 py-2.5 font-normal">CWE ID</th>
+                  <th className="px-3 py-2.5 font-normal">심각도</th>
+                  <th className="px-3 py-2.5 font-normal">CVSS</th>
+                  <th className="px-3 py-2.5 font-normal">설명</th>
+                  <th className="px-3 py-2.5 font-normal">공개일</th>
+                  <th className="px-3 py-2.5 font-normal">캐시일</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.slice(0, 50).map((cve, idx) => {
                   const sevInfo = SEVERITY_CONFIG[cve.severity.toUpperCase()] || SEVERITY_CONFIG.MEDIUM;
                   return (
-                    <tr key={idx} className="border-b border-slate-700/50 hover:bg-slate-800/30 text-white">
-                      <td className="px-3 py-2 font-mono text-cyan-400">{cve.cveId}</td>
-                      <td className="px-3 py-2 font-mono text-slate-400">{cve.cweId || '-'}</td>
-                      <td className="px-3 py-2">
+                    <tr key={idx} className="border-b border-white/[0.08] text-white transition-colors hover:bg-white/[0.02]">
+                      <td className="px-3 py-2.5 font-mono text-[11px] text-[#ededef]">{cve.cveId}</td>
+                      <td className="px-3 py-2.5 font-mono text-[11px] text-white/40">{cve.cweId || '-'}</td>
+                      <td className="px-3 py-2.5">
                         <Badge variant={sevInfo.level}>{sevInfo.label}</Badge>
                       </td>
-                      <td className="px-3 py-2 text-slate-300">
+                      <td className="px-3 py-2.5 font-mono text-[11px] text-white/70">
                         {cve.cvssScore != null ? cve.cvssScore.toFixed(1) : '-'}
                       </td>
-                      <td className="px-3 py-2 text-slate-400 max-w-[300px] truncate" title={cve.description}>
+                      <td className="max-w-[300px] truncate px-3 py-2.5 text-white/40" title={cve.description}>
                         {cve.description || '-'}
                       </td>
-                      <td className="px-3 py-2 text-slate-500 whitespace-nowrap">
+                      <td className="whitespace-nowrap px-3 py-2.5 text-white/30">
                         {cve.publishedAt ? new Date(cve.publishedAt).toLocaleDateString('ko-KR') : '-'}
                       </td>
-                      <td className="px-3 py-2 text-slate-600 whitespace-nowrap">
+                      <td className="whitespace-nowrap px-3 py-2.5 text-white/20">
                         {cve.fetchedAt ? new Date(cve.fetchedAt).toLocaleDateString('ko-KR') : '-'}
                       </td>
                     </tr>

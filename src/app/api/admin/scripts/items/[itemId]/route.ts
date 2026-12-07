@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
+import { Prisma } from '@prisma/client';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
@@ -21,7 +22,7 @@ export async function PATCH(
       return NextResponse.json({ message: '점검 항목을 찾을 수 없습니다.' }, { status: 404 });
     }
 
-    const updateData: any = {};
+    const updateData: Prisma.ScriptCheckItemUpdateInput = {};
     if (category !== undefined) updateData.category = category;
     if (checkName !== undefined) updateData.checkName = checkName;
     if (description !== undefined) updateData.description = description;

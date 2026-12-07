@@ -26,11 +26,13 @@ interface ManualDetail {
 }
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  draft: { label: '작성중', color: 'bg-slate-600' },
-  submitted: { label: '검토대기', color: 'bg-blue-500' },
-  published: { label: '승인 완료', color: 'bg-green-500' },
-  archived: { label: '보관', color: 'bg-gray-500' },
+  draft: { label: '작성중', color: 'border-white/15 bg-white/[0.03] text-white/50' },
+  submitted: { label: '검토대기', color: 'border-amber-500/40 bg-amber-500/10 text-amber-400' },
+  published: { label: '승인 완료', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' },
+  archived: { label: '보관', color: 'border-white/15 bg-white/[0.03] text-white/40' },
 };
+
+const FIELD_CLASS = 'w-full border border-white/[0.08] bg-transparent p-2 text-[12px] text-white placeholder:text-white/20 focus:border-white/50 focus:outline-none';
 
 export default function ReviewIsmsSpec() {
   const router = useRouter();
@@ -45,6 +47,8 @@ export default function ReviewIsmsSpec() {
 
   useEffect(() => {
     if (id) loadManual();
+    // loadManual is re-created each render; this effect intentionally reloads only when the route id changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const loadManual = async () => {
@@ -94,13 +98,13 @@ export default function ReviewIsmsSpec() {
   };
 
   if (loading) {
-    return <div className="flex items-center justify-center h-64"><p className="text-slate-400">로딩 중...</p></div>;
+    return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">로딩 중...</p></div>;
   }
 
   if (!manual) {
     return (
-      <div className="text-center py-12">
-        <p className="text-slate-400 mb-4">운영명세서를 찾을 수 없습니다.</p>
+      <div className="py-12 text-center">
+        <p className="mb-4 text-[12px] text-white/30">운영명세서를 찾을 수 없습니다.</p>
         <Button variant="outline" onClick={() => router.push('/admin/isms-specs')}>목록으로</Button>
       </div>
     );
@@ -115,37 +119,37 @@ export default function ReviewIsmsSpec() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <button
             onClick={() => router.push('/admin/isms-specs')}
-            className="text-xs text-slate-400 hover:text-cyan-400 mb-2 flex items-center gap-1"
+            className="mb-2 flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-white/30 transition-colors hover:text-white"
           >
-            <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <svg className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
             목록으로
           </button>
-          <h1 className="text-2xl font-bold text-white">운영명세서 검토</h1>
+          <h1 className="text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#ededef]">운영명세서 검토</h1>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left: Spec Content */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="space-y-4 lg:col-span-2">
           <Card>
             <div className="space-y-4">
-              <div className="flex items-start justify-between">
+              <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-bold text-white">{manual.title}</h2>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <h2 className="break-keep text-[15px] font-semibold tracking-[-0.02em] text-[#ededef]">{manual.title}</h2>
+                  <p className="mt-1 text-[11px] text-white/30">
                     {manual.domain && `${manual.domain} > `}{manual.area}
                   </p>
                 </div>
                 <Badge variant="neutral">v{manual.version}</Badge>
               </div>
 
-              <div className="flex items-center gap-4 text-xs text-slate-400 border-t border-slate-800 pt-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/[0.08] pt-3 text-[11px] text-white/30">
                 <span>작성자: {manual.user.name || manual.user.email}</span>
                 <span>작성일: {new Date(manual.createdAt).toLocaleDateString('ko-KR')}</span>
                 {manual.submittedAt && (
@@ -153,27 +157,27 @@ export default function ReviewIsmsSpec() {
                 )}
               </div>
               {manual.rejectReason && manual.status === 'draft' && (
-                <div className="mt-2 p-2 bg-red-900/20 border border-red-800/50 rounded-lg">
-                  <p className="text-[10px] font-bold text-red-400 uppercase mb-1">반려 사유</p>
-                  <p className="text-xs text-red-300">{manual.rejectReason}</p>
+                <div className="mt-2 border border-[#e5484d]/30 bg-[#e5484d]/[0.04] p-3">
+                  <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#f87171]">반려 사유</p>
+                  <p className="break-keep text-[12px] text-[#f87171]/80">{manual.rejectReason}</p>
                 </div>
               )}
 
-              <div className="border-t border-slate-800 pt-4">
-                <h3 className="text-sm font-bold text-white mb-3">명세서 내용</h3>
+              <div className="border-t border-white/[0.08] pt-4">
+                <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">명세서 내용</h3>
                 <div className="space-y-3">
                   {Object.entries(content).map(([key, value]) => (
                     <div key={key}>
-                      <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                      <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">
                         {key.replace(/_/g, ' ')}
                       </p>
-                      <p className="text-sm text-slate-300 bg-slate-900/50 rounded-lg p-3">
+                      <p className="whitespace-pre-wrap break-keep border border-white/[0.06] bg-white/[0.02] p-3 text-[12px] leading-relaxed text-white/60">
                         {typeof value === 'string' ? value : JSON.stringify(value)}
                       </p>
                     </div>
                   ))}
                   {Object.keys(content).length === 0 && (
-                    <p className="text-sm text-slate-500">내용이 비어있습니다.</p>
+                    <p className="text-[12px] text-white/30">내용이 비어있습니다.</p>
                   )}
                 </div>
               </div>
@@ -184,14 +188,14 @@ export default function ReviewIsmsSpec() {
         {/* Right: Review Panel */}
         <div className="space-y-4">
           <Card>
-            <h3 className="text-sm font-bold text-white mb-4">검토 패널</h3>
+            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">검토 패널</h3>
 
             <div className="mb-4">
-              <p className="text-[10px] font-bold text-slate-500 uppercase mb-1">현재 상태</p>
-              <span className={`inline-flex items-center px-3 py-1 rounded-lg text-xs font-bold ${
-                manual.status === 'published' ? 'bg-green-900/50 text-green-400' :
-                manual.status === 'submitted' ? 'bg-blue-900/50 text-blue-400' :
-                'bg-slate-700 text-slate-300'
+              <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">현재 상태</p>
+              <span className={`inline-flex items-center border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] ${
+                manual.status === 'published' ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' :
+                manual.status === 'submitted' ? 'border-amber-500/40 bg-amber-500/10 text-amber-400' :
+                'border-white/15 bg-white/[0.03] text-white/50'
               }`}>
                 {STATUS_LABELS[manual.status]?.label || manual.status}
               </span>
@@ -200,22 +204,22 @@ export default function ReviewIsmsSpec() {
             {manual.status === 'submitted' && (
               <div className="space-y-4">
                 <div>
-                  <label className="text-xs font-medium text-slate-300 block mb-1">검토 의견</label>
+                  <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">검토 의견</label>
                   <textarea
                     value={adminComment}
                     onChange={(e) => setAdminComment(e.target.value)}
-                    className="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 text-xs text-white"
+                    className={FIELD_CLASS}
                     rows={3}
                     placeholder="검토 의견을 입력하세요 (선택사항)"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-medium text-slate-300 block mb-1">반려 사유</label>
+                  <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">반려 사유</label>
                   <textarea
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
-                    className="w-full bg-slate-800 border border-slate-600 rounded-lg p-2 text-xs text-white"
+                    className={FIELD_CLASS}
                     rows={2}
                     placeholder="반려 시 사유를 입력하세요 (필수)"
                   />
@@ -224,15 +228,15 @@ export default function ReviewIsmsSpec() {
                 <div className="space-y-2">
                   <Button
                     variant="primary"
-                    className="w-full !bg-emerald-600 hover:!bg-emerald-500"
+                    className="w-full"
                     isLoading={saving}
                     onClick={() => handleReview('published')}
                   >
                     승인
                   </Button>
                   <Button
-                    variant="outline"
-                    className="w-full !border-red-700 !text-red-400 hover:!bg-red-900/30"
+                    variant="danger"
+                    className="w-full"
                     isLoading={saving}
                     onClick={() => handleReview('draft')}
                   >
@@ -244,24 +248,24 @@ export default function ReviewIsmsSpec() {
 
             {manual.status === 'published' && (
               <div className="space-y-3">
-                <div className="p-3 bg-green-900/30 border border-green-700/50 rounded-lg text-center">
-                  <p className="text-sm text-green-400 font-bold">✅ 승인 완료</p>
+                <div className="border border-emerald-500/30 bg-emerald-500/[0.06] p-3 text-center">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-400">✅ 승인 완료</p>
                 </div>
-                <div className="bg-slate-800/50 border border-slate-700 rounded-lg p-3 space-y-2 text-xs">
-                  <p className="text-slate-400">
-                    <span className="text-slate-500">승인자:</span>{' '}
-                    <span className="text-white">{manual.approvedBy || manual.approver?.name || '-'}</span>
+                <div className="space-y-2 border border-white/[0.08] bg-white/[0.02] p-3 text-[12px]">
+                  <p className="text-white/30">
+                    <span className="text-white/20">승인자:</span>{' '}
+                    <span className="text-white/70">{manual.approvedBy || manual.approver?.name || '-'}</span>
                   </p>
                   {manual.approvedAt && (
-                    <p className="text-slate-400">
-                      <span className="text-slate-500">승인일:</span>{' '}
-                      <span className="text-white">{new Date(manual.approvedAt).toLocaleDateString('ko-KR')}</span>
+                    <p className="text-white/30">
+                      <span className="text-white/20">승인일:</span>{' '}
+                      <span className="text-white/70">{new Date(manual.approvedAt).toLocaleDateString('ko-KR')}</span>
                     </p>
                   )}
                   {manual.signature && (
-                    <p className="text-slate-400">
-                      <span className="text-slate-500">서명:</span>{' '}
-                      <span className="text-cyan-400 font-bold">{manual.signature}</span>
+                    <p className="text-white/30">
+                      <span className="text-white/20">서명:</span>{' '}
+                      <span className="font-mono text-white/70">{manual.signature}</span>
                     </p>
                   )}
                 </div>
@@ -269,8 +273,8 @@ export default function ReviewIsmsSpec() {
             )}
 
             {manual.status === 'draft' && (
-              <div className="p-3 bg-slate-800/50 border border-slate-600 rounded-lg text-center">
-                <p className="text-sm text-slate-400">아직 검토 요청되지 않음</p>
+              <div className="border border-white/[0.08] bg-white/[0.02] p-3 text-center">
+                <p className="text-[12px] text-white/30">아직 검토 요청되지 않음</p>
               </div>
             )}
           </Card>

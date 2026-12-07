@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
+import { Prisma } from '@prisma/client';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
@@ -17,7 +18,7 @@ export async function GET(req: Request) {
   const limit = parseInt(searchParams.get('limit') || '50');
   const offset = (page - 1) * limit;
 
-  const where: any = {};
+  const where: Prisma.ISMSControlWhereInput = {};
   
   if (domain) {
     where.domain = { contains: domain, mode: 'insensitive' };
@@ -126,7 +127,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ message: 'ID가 필요합니다.' }, { status: 400 });
   }
 
-  const updateData: any = {};
+  const updateData: Prisma.ISMSControlUpdateInput = {};
   
   if (code !== undefined) {
     const existing = await prisma.iSMSControl.findFirst({ 

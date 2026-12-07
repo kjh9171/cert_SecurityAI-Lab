@@ -49,25 +49,31 @@ const TABS: Array<{ key: ActiveTab; label: string; icon: React.ReactNode; descri
   {
     key: 'edit', 
     label: '운영현황', 
-    icon: <Edit3 className="w-3.5 h-3.5" />,
+    icon: <Edit3 className="h-3.5 w-3.5" />,
     description: '통제항목별 운영 현황 상세 작성'
   },
   {
     key: 'guide', 
     label: 'AI 가이드', 
-    icon: <Sparkles className="w-3.5 h-3.5" />,
+    icon: <Sparkles className="h-3.5 w-3.5" />,
     description: 'AI 기반 실시간 심사 가이드'
   },
   {
     key: 'evidence', 
     label: '증적 매핑', 
-    icon: <Paperclip className="w-3.5 h-3.5" />,
+    icon: <Paperclip className="h-3.5 w-3.5" />,
     description: '증적 파일명 매핑 및 검증'
   },
 ];
 
+const FIELD_CLASS =
+  'w-full border border-white/[0.12] bg-transparent p-2.5 text-[11px] text-white/85 outline-none transition-colors placeholder:text-white/20 focus:border-white';
+
+const SELECT_CLASS =
+  'border border-white/[0.12] bg-transparent px-2 py-1.5 text-[11px] text-white/60 outline-none transition-colors focus:border-white [&>option]:bg-[#111114]';
+
 export function DetailTabs({
-  items, selectedId, onSelect, onSave, showToast, year, loading, initialFilter = 'all'
+  items, selectedId, onSelect, onSave, showToast, initialFilter = 'all'
 }: DetailTabsProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [domainFilter, setDomainFilter] = useState('all');
@@ -221,6 +227,7 @@ export function DetailTabs({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handleSave is recreated each render; listener deps cover the values it reads
   }, [selectedIndex, filteredItems.length, saving, selectItem]);
 
   const handleFormChange = (field: string, value: string) => {
@@ -244,17 +251,9 @@ export function DetailTabs({
       case 'Y': return { color: 'text-emerald-400', bg: 'bg-emerald-500/10', dot: 'bg-emerald-400' };
       case 'P': return { color: 'text-amber-400', bg: 'bg-amber-500/10', dot: 'bg-amber-400' };
       case 'N': return { color: 'text-red-400', bg: 'bg-red-500/10', dot: 'bg-red-400' };
-      case 'NA': return { color: 'text-slate-400', bg: 'bg-slate-500/10', dot: 'bg-slate-400' };
-      default: return { color: 'text-slate-500', bg: 'bg-slate-600/10', dot: 'bg-slate-600' };
+      case 'NA': return { color: 'text-white/45', bg: 'bg-white/[0.04]', dot: 'bg-white/30' };
+      default: return { color: 'text-white/25', bg: 'bg-white/[0.02]', dot: 'bg-white/15' };
     }
-  };
-
-  const handlePrev = () => {
-    if (selectedIndex !== null && selectedIndex > 0) selectItem(selectedIndex - 1);
-  };
-
-  const handleNext = () => {
-    if (selectedIndex !== null && selectedIndex < filteredItems.length - 1) selectItem(selectedIndex + 1);
   };
 
   const handleEvidenceClick = () => {
@@ -263,25 +262,25 @@ export function DetailTabs({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div className="lg:col-span-5 bg-[--bg-surface] border border-[--border-default] rounded-xl flex flex-col" style={{ height: 'calc(100vh - 280px)', minHeight: '500px' }}>
-          <div className="p-3 border-b border-[--border-default] bg-[--bg-elevated] space-y-2">
+    <div className="space-y-4 break-keep">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+        <div className="flex flex-col border border-white/[0.08] bg-[#111114] lg:col-span-5" style={{ height: 'calc(100vh - 280px)', minHeight: '500px' }}>
+          <div className="space-y-2 border-b border-white/[0.08] p-3">
             <div className="relative">
-              <Search className="absolute left-3 top-2.5 w-4 h-4 text-[--text-muted]" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-white/25" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="ID 또는 통제항목명 검색..."
-                className="w-full text-xs bg-[--bg-surface] text-[--text-primary] border border-[--border-default] rounded-lg pl-9 pr-4 py-2 outline-none focus:border-[--accent-cyan]"
+                className={`${FIELD_CLASS} pl-9 pr-4`}
               />
             </div>
             <div className="flex gap-2">
               <select
                 value={domainFilter}
                 onChange={(e) => setDomainFilter(e.target.value)}
-                className="flex-1 text-xs bg-[--bg-surface] text-[--text-primary] border border-[--border-default] rounded-lg px-2 py-1.5 outline-none focus:border-[--accent-cyan]"
+                className={`${SELECT_CLASS} flex-1`}
               >
                 <option value="all">전체 도메인</option>
                 {domains.filter(d => d !== 'all').map(d => (
@@ -291,7 +290,7 @@ export function DetailTabs({
               <select
                 value={statusFilterLocal}
                 onChange={(e) => setStatusFilterLocal(e.target.value)}
-                className="text-xs bg-[--bg-surface] text-[--text-primary] border border-[--border-default] rounded-lg px-2 py-1.5 outline-none focus:border-[--accent-cyan]"
+                className={SELECT_CLASS}
               >
                 <option value="all">전체 상태</option>
                 <option value="Y">Y (이행 완료)</option>
@@ -303,12 +302,12 @@ export function DetailTabs({
             </div>
           </div>
 
-          <div className="flex-grow overflow-y-auto divide-y divide-[--border-default]">
+          <div className="flex-grow divide-y divide-white/[0.08] overflow-y-auto">
             {filteredItems.length === 0 ? (
-              <div className="p-8 text-center text-[--text-muted] text-xs space-y-2">
-                <AlertCircle className="w-8 h-8 mx-auto text-slate-600" />
+              <div className="space-y-2 p-8 text-center text-[11px] text-white/30">
+                <AlertCircle className="mx-auto h-8 w-8 text-white/15" />
                 <p>검색 결과가 없습니다.</p>
-                <p className="text-[10px] text-slate-600">필터 조건을 변경해보세요</p>
+                <p className="text-[10px] text-white/20">필터 조건을 변경해보세요</p>
               </div>
             ) : (
               filteredItems.map((item, index) => {
@@ -319,20 +318,20 @@ export function DetailTabs({
                     key={item.id}
                     onClick={() => selectItem(index)}
                     className={[
-                      'px-3 py-2.5 flex justify-between items-center cursor-pointer transition text-xs',
+                      'flex cursor-pointer items-center justify-between px-3 py-2.5 text-[11px] transition-colors duration-300',
                       isActive
-                        ? 'bg-[--accent-cyan]/10 border-l-2 border-[--accent-cyan]'
-                        : 'hover:bg-[--bg-hover]/40 border-l-2 border-transparent',
+                        ? 'border-l-2 border-white bg-white/[0.03]'
+                        : 'border-l-2 border-transparent hover:bg-white/[0.02]',
                     ].join(' ')}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className={'w-2 h-2 rounded-full shrink-0 ' + st.dot} />
-                        <span className="font-mono font-bold text-[--text-primary]">{item.code}</span>
+                        <span className={'h-2 w-2 shrink-0 rounded-full ' + st.dot} />
+                        <span className="font-mono font-semibold text-white/85">{item.code}</span>
                       </div>
-                      <h4 className="font-medium text-[--text-secondary] truncate mt-0.5 ml-3.5">{item.title}</h4>
+                      <h4 className="mt-0.5 ml-3.5 truncate font-medium text-white/45">{item.title}</h4>
                     </div>
-                    <span className={['font-bold text-[10px] ml-2 shrink-0 px-1.5 py-0.5 rounded', st.bg, st.color].join(' ')}>
+                    <span className={['ml-2 shrink-0 border border-white/[0.08] px-1.5 py-0.5 font-mono text-[10px] font-semibold', st.bg, st.color].join(' ')}>
                       {item.gap?.status || '-'}
                     </span>
                   </div>
@@ -341,77 +340,76 @@ export function DetailTabs({
             )}
           </div>
 
-          <div className="p-2 border-t border-[--border-default] bg-[--bg-elevated] text-[10px] text-[--text-muted] flex justify-between items-center">
+          <div className="flex items-center justify-between border-t border-white/[0.08] p-2 font-mono text-[10px] text-white/25">
             <span>총 {items.length}개 중 {filteredItems.length}개 표시</span>
             <button
               onClick={() => void handleSaveAll()}
               disabled={savingAll}
-              className="px-3 py-1.5 bg-[--accent-cyan]/10 text-[--accent-cyan] border border-[--accent-cyan]/30 rounded-lg hover:bg-[--accent-cyan]/20 transition disabled:opacity-50 flex items-center gap-1 font-bold"
+              className="flex items-center gap-1 border border-white/[0.12] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/60 transition-colors duration-300 hover:border-white/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
             >
-              <SaveAll className="w-3 h-3" />
+              <SaveAll className="h-3 w-3" />
               {savingAll ? '저장 중...' : '전체 저장'}
             </button>
           </div>
         </div>
 
-        <div className="lg:col-span-7 bg-[--bg-surface] border border-[--border-default] rounded-xl flex flex-col" style={{ height: 'calc(100vh - 280px)', minHeight: '500px' }}>
+        <div className="flex flex-col border border-white/[0.08] bg-[#111114] lg:col-span-7" style={{ height: 'calc(100vh - 280px)', minHeight: '500px' }}>
           {selectedItem ? (
             <>
-              <div className="flex-1 flex flex-col min-h-0">
-                <div className="p-4 border-b border-[--border-default] space-y-2">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[--accent-cyan]/20 text-[--accent-cyan]">{selectedItem.code}</span>
-                    <span className="text-[10px] text-[--text-muted]">{selectedItem.domain} → {selectedItem.area}</span>
+              <div className="flex min-h-0 flex-1 flex-col">
+                <div className="space-y-2 border-b border-white/[0.08] p-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="border border-white/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/60">{selectedItem.code}</span>
+                    <span className="font-mono text-[10px] text-white/25">{selectedItem.domain} → {selectedItem.area}</span>
                     {hasChanges && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                      <span className="border border-amber-500/30 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-amber-400">
                         변경됨
                       </span>
                     )}
                   </div>
-                  <h3 className="text-sm font-bold text-[--text-primary]">{selectedItem.title}</h3>
-                  <div className="bg-[--bg-elevated] border border-[--border-default] rounded-lg p-2.5 text-xs text-[--text-secondary] leading-relaxed">
-                    <p className="font-bold text-[--text-primary] mb-0.5">인증기준 통제 상세요구사항:</p>
+                  <h3 className="text-[13px] font-semibold text-white/85">{selectedItem.title}</h3>
+                  <div className="border border-white/[0.08] bg-white/[0.02] p-2.5 text-[11px] leading-relaxed text-white/45">
+                    <p className="mb-0.5 font-semibold text-white/70">인증기준 통제 상세요구사항:</p>
                     <p className="whitespace-pre-wrap text-[11px]">{selectedItem.description || selectedItem.requirement || '상세 설명 없음'}</p>
                   </div>
                 </div>
 
-                <div className="flex border-b border-[--border-default] gap-1 px-4 pt-2">
+                <div className="flex gap-1 border-b border-white/[0.08] px-4 pt-2">
                   {TABS.map(({ key, label, icon, description }) => (
                     <button
                       key={key}
                       onClick={() => setActiveTab(key)}
                       className={[
-                        'pb-2 px-3 text-[10px] font-bold border-b-2 flex items-center gap-1.5 transition group',
+                        'flex items-center gap-1.5 border-b-2 px-3 pb-2 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-300',
                         activeTab === key
-                          ? 'border-[--accent-cyan] text-[--accent-cyan]'
-                          : 'border-transparent text-[--text-muted] hover:text-[--text-secondary]',
+                          ? 'border-white text-white'
+                          : 'border-transparent text-white/30 hover:text-white/60',
                       ].join(' ')}
                       title={description}
                     >
                       {icon}
                       <span className="hidden sm:inline">{label}</span>
-                      <span className="hidden sm:inline text-[10px] opacity-50 ml-1">{description}</span>
                     </button>
                   ))}
                 </div>
 
                 <div className="flex-1 overflow-y-auto">
                   {activeTab === 'edit' && (
-                    <div className="p-4 space-y-4">
+                    <div className="space-y-4 p-4">
                       <div>
-                        <label className="block text-[10px] font-bold text-[--text-muted] mb-1">운영여부</label>
+                        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">운영여부</label>
                         <div className="flex gap-1.5">
                           {['Y', 'P', 'N', 'NA'].map(s => (
                             <button
                               key={s}
                               onClick={() => handleFormChange('status', s)}
-                              className={'flex-1 py-1.5 rounded-lg text-[10px] font-bold transition ' + (
+                              className={'flex-1 border py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-300 ' + (
                                 editForm.status === s
-                                  ? s === 'Y' ? 'bg-emerald-500 text-white'
-                                    : s === 'P' ? 'bg-amber-500 text-white'
-                                    : s === 'N' ? 'bg-red-500 text-white'
-                                    : 'bg-gray-500 text-white'
-                                  : 'bg-[--bg-elevated] text-[--text-secondary] border border-[--border-default]'
+                                  ? s === 'Y' ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300'
+                                    : s === 'P' ? 'border-amber-500/50 bg-amber-500/10 text-amber-300'
+                                    : s === 'N' ? 'border-red-500/50 bg-red-500/10 text-red-300'
+                                    : 'border-white/20 bg-white/[0.06] text-white/60'
+                                  : 'border-white/[0.08] text-white/30 hover:border-white/20 hover:text-white/60'
                               )}
                             >
                               {s}
@@ -421,21 +419,21 @@ export function DetailTabs({
                       </div>
 
                       <div>
-                        <div className="flex justify-between items-center mb-1">
-                          <label className="text-[10px] font-bold text-[--text-muted]">실제 운영현황 (5W1H)</label>
+                        <div className="mb-1 flex items-center justify-between">
+                          <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">실제 운영현황 (5W1H)</label>
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleFormChange('operationDetail', TEMPLATE_5W1H)}
-                              className="text-[10px] text-[--accent-cyan] hover:underline flex items-center gap-1"
+                              className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.06em] text-white/45 transition-colors hover:text-white"
                             >
-                              <FileTextIcon className="w-3 h-3" />
+                              <FileTextIcon className="h-3 w-3" />
                               템플릿 삽입
                             </button>
                             <button
                               onClick={() => setActiveTab('guide')}
-                              className="text-[10px] text-purple-400 hover:underline flex items-center gap-1 font-bold"
+                              className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.06em] text-white/45 transition-colors hover:text-white"
                             >
-                              <Sparkles className="w-3 h-3" />
+                              <Sparkles className="h-3 w-3" />
                               AI 생성
                             </button>
                           </div>
@@ -445,30 +443,30 @@ export function DetailTabs({
                           onChange={(e) => handleFormChange('operationDetail', e.target.value)}
                           rows={6}
                           placeholder="누가, 언제, 어디서, 무엇을, 왜, 어떻게 작업했는지 구체적으로 기재하세요."
-                          className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan] leading-relaxed"
+                          className={`${FIELD_CLASS} leading-relaxed`}
                         />
-                        <p className="text-[10px] text-[--text-muted] text-right mt-0.5">{(editForm.operationDetail || '').length}자</p>
+                        <p className="mt-0.5 text-right font-mono text-[10px] text-white/20">{(editForm.operationDetail || '').length}자</p>
                       </div>
 
                       <div>
-                        <label className="block text-[10px] font-bold text-[--text-muted] mb-1">관련문서</label>
+                        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">관련문서</label>
                         <textarea
                           value={editForm.relatedDocs}
                           onChange={(e) => handleFormChange('relatedDocs', e.target.value)}
                           rows={2}
                           placeholder="사내 규정, 지침, 세부 조항 및 장/절 번호 포함"
-                          className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan]"
+                          className={FIELD_CLASS}
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[10px] font-bold text-[--text-muted] mb-1">기록 (증적자료)</label>
+                        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">기록 (증적자료)</label>
                         <textarea
                           value={editForm.evidenceRecords}
                           onChange={(e) => handleFormChange('evidenceRecords', e.target.value)}
                           rows={2}
                           placeholder="심사 시 제출할 실제 이행 증적자료 파일명"
-                          className="w-full p-2.5 border border-[--border-default] rounded-lg bg-[--bg-surface] text-[--text-primary] text-xs outline-none focus:border-[--accent-cyan]"
+                          className={FIELD_CLASS}
                         />
                       </div>
                     </div>
@@ -483,12 +481,12 @@ export function DetailTabs({
                   )}
 
                   {activeTab === 'evidence' && (
-                    <div className="p-4 space-y-4">
+                    <div className="space-y-4 p-4">
                       <div className="flex items-center gap-2">
-                        <Paperclip className="w-4 h-4 text-cyan-400" />
-                        <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">증적 파일명 매핑 및 검증</span>
+                        <Paperclip className="h-4 w-4 text-white/40" />
+                        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/35">증적 파일명 매핑 및 검증</span>
                       </div>
-                      <p className="text-xs text-[--text-muted]">업로드 및 보관 예정인 실제 정량 문서들의 파일명을 세미콜론(;)으로 구분하여 명세하십시오.</p>
+                      <p className="text-[11px] text-white/35">업로드 및 보관 예정인 실제 정량 문서들의 파일명을 세미콜론(;)으로 구분하여 명세하십시오.</p>
 
                       <div className="relative">
                         <input
@@ -496,47 +494,47 @@ export function DetailTabs({
                           value={editForm.evidence}
                           onChange={(e) => handleFormChange('evidence', e.target.value)}
                           placeholder="예: 2026_정보보호_방침.pdf; 연간_예산확정서_서명본.xlsx"
-                          className="w-full bg-[--bg-elevated] border border-[--border-default] rounded-lg px-4 py-2 text-sm text-[--text-primary] outline-none focus:border-[--accent-cyan]"
+                          className={`${FIELD_CLASS} px-4 py-2`}
                         />
                         <button
                           onClick={handleEvidenceClick}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-[--accent-cyan] hover:text-[--accent-cyan]/80"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-white/35 transition-colors hover:text-white"
                         >
-                          <FolderOpen className="w-4 h-4" />
+                          <FolderOpen className="h-4 w-4" />
                         </button>
                       </div>
 
                       <div 
-                        className={`border border-dashed border-[--border-default] rounded-xl p-6 text-center transition-colors ${
+                        className={`border border-dashed p-6 text-center transition-colors duration-300 ${
                           isEditingEvidence 
-                            ? 'border-[--accent-cyan] bg-[--accent-cyan]/5' 
-                            : 'hover:border-[--accent-cyan]/50 hover:bg-[--bg-hover]/20'
+                            ? 'border-white/50 bg-white/[0.03]'
+                            : 'border-white/20 hover:border-white/40 hover:bg-white/[0.02]'
                         }`}
                         onClick={handleEvidenceClick}
                       >
-                        <Paperclip className="w-8 h-8 text-[--text-muted] mx-auto mb-2" />
-                        <p className="text-xs text-[--text-secondary]">이곳을 클릭하거나 파일을 끌어다 놓아 증적 서류를 임시 연결할 수 있습니다.</p>
-                        <p className="text-[10px] text-[--text-muted] mt-1">PDF, DOCX, XLSX, PNG 형태 지원 (최대 50MB)</p>
-                        <button className="mt-3 px-3 py-1.5 text-xs font-bold text-[--accent-cyan] hover:text-[--accent-cyan]/80 transition">
-                          <RotateCw className="w-3 h-3 inline mr-1" />
+                        <Paperclip className="mx-auto mb-2 h-8 w-8 text-white/20" />
+                        <p className="text-[11px] text-white/45">이곳을 클릭하거나 파일을 끌어다 놓아 증적 서류를 임시 연결할 수 있습니다.</p>
+                        <p className="mt-1 font-mono text-[10px] text-white/20">PDF, DOCX, XLSX, PNG 형태 지원 (최대 50MB)</p>
+                        <button className="mt-3 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/45 transition-colors hover:text-white">
+                          <RotateCw className="mr-1 inline h-3 w-3" />
                           파일 찾기
                         </button>
                       </div>
 
                       {editForm.evidence && (
                         <div className="space-y-2">
-                          <div className="text-xs font-bold text-[--text-muted]">등록된 매핑 문서:</div>
+                          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/35">등록된 매핑 문서:</div>
                           <div className="flex flex-wrap gap-2">
                             {editForm.evidence.split(';').filter(Boolean).map((file, i) => (
-                              <div key={i} className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-800 rounded-md border border-[--border-default] text-xs text-[--text-secondary] group">
-                                <FileTextIcon className="w-3.5 h-3.5 text-emerald-400" />
+                              <div key={i} className="group flex items-center gap-1.5 border border-white/[0.08] px-2.5 py-1 text-[11px] text-white/45">
+                                <FileTextIcon className="h-3.5 w-3.5 text-emerald-400" />
                                 <span>{file.trim()}</span>
                                 <button 
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleFormChange('evidence', editForm.evidence.replace(file, '').replace(';;', ';').replace(/^;|;$/g, ''));
                                   }}
-                                  className="opacity-0 group-hover:opacity-100 transition-opacity text-[--text-muted] hover:text-[--text-danger]"
+                                  className="text-white/20 opacity-0 transition-opacity hover:text-red-400 group-hover:opacity-100"
                                 >
                                   ×
                                 </button>
@@ -551,11 +549,11 @@ export function DetailTabs({
               </div>
             </>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-[--text-muted] text-sm">
+            <div className="flex flex-1 items-center justify-center text-[13px] text-white/30">
               <div className="text-center">
-                <FileText className="w-12 h-12 mx-auto mb-2 text-slate-600" />
+                <FileText className="mx-auto mb-2 h-10 w-10 text-white/15" />
                 <p className="font-medium">좌측 목록에서 통제항목을 선택하세요</p>
-                <p className="text-[10px] mt-1 text-slate-500">ISMS-P 84개 주요확인사항 상세현황을 편집할 수 있습니다</p>
+                <p className="mt-1 font-mono text-[10px] text-white/20">ISMS-P 84개 주요확인사항 상세현황을 편집할 수 있습니다</p>
               </div>
             </div>
           )}

@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
 
 interface ComplianceItem {
   id: string;
@@ -25,6 +24,8 @@ interface ComplianceStats {
   totalCount: number;
 }
 
+const FIELD_CLASS = 'border border-white/[0.08] bg-transparent px-3 py-2 text-[12px] text-white placeholder:text-white/20 focus:border-white/50 focus:outline-none';
+
 export default function ComplianceManagementPage() {
   const [items, setItems] = useState<ComplianceItem[]>([]);
   const [stats, setStats] = useState<ComplianceStats | null>(null);
@@ -44,6 +45,8 @@ export default function ComplianceManagementPage() {
   useEffect(() => {
     loadData();
     loadStats();
+    // loaders are re-created each render; this effect intentionally re-runs only on page/filter changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, domainFilter, areaFilter]);
 
   const loadData = async () => {
@@ -132,18 +135,13 @@ export default function ComplianceManagementPage() {
     );
   };
 
-  const toggleSelectAll = () => {
-    if (selectedItems.length === items.length) {
-      setSelectedItems([]);
-    } else {
-      setSelectedItems(items.map(item => item.id));
-    }
-  };
-
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-cyan-400">ISMS 통제항목 관리</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">Admin / Compliance</p>
+          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#ededef]">ISMS 통제항목 관리</h1>
+        </div>
         <Button 
           variant="primary" 
           onClick={() => setShowCreateForm(true)}
@@ -154,15 +152,15 @@ export default function ComplianceManagementPage() {
 
       {/* 통계 */}
       {stats && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <Card className="text-center p-3">
-            <p className="text-[10px] text-slate-400 mb-1">전체 항목 수</p>
-            <p className="text-2xl font-bold text-cyan-400">{stats.totalCount}</p>
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <Card className="p-4">
+            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">전체 항목 수</p>
+            <p className="mt-3 text-[1.75rem] font-medium leading-none tracking-[-0.03em] text-[#ededef]">{stats.totalCount}</p>
           </Card>
           {stats.domainStats.slice(0, 2).map((stat, index) => (
-          <Card key={index} className="text-center p-3">
-            <p className="text-[10px] text-slate-400 mb-1">{stat.domain}</p>
-            <p className="text-2xl font-bold text-cyan-400">{stat._count.id}</p>
+          <Card key={index} className="p-4">
+            <p className="break-keep font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">{stat.domain}</p>
+            <p className="mt-3 text-[1.75rem] font-medium leading-none tracking-[-0.03em] text-[#ededef]">{stat._count.id}</p>
             </Card>
           ))}
         </div>
@@ -170,14 +168,15 @@ export default function ComplianceManagementPage() {
 
       {/* 검색 및 필터 */}
       <Card>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
-          <Input
+        <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-4">
+          <input
             placeholder="통제항목 검색..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
+            className={FIELD_CLASS}
           />
           <select 
-            className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white"
+            className={`${FIELD_CLASS} [&>option]:bg-[#111114] [&>option]:text-white`}
             value={domainFilter}
             onChange={(e) => setDomainFilter(e.target.value)}
           >
@@ -187,7 +186,7 @@ export default function ComplianceManagementPage() {
             ))}
           </select>
           <select 
-            className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-xs text-white"
+            className={`${FIELD_CLASS} [&>option]:bg-[#111114] [&>option]:text-white`}
             value={areaFilter}
             onChange={(e) => setAreaFilter(e.target.value)}
           >
@@ -200,7 +199,7 @@ export default function ComplianceManagementPage() {
         </div>
 
         {selectedItems.length > 0 && (
-          <div className="flex items-center gap-2 mb-4">
+          <div className="mb-4 flex items-center gap-2">
             <Button 
               variant="danger" 
               onClick={handleBulkDelete}
@@ -208,7 +207,7 @@ export default function ComplianceManagementPage() {
             >
               {selectedItems.length}개 삭제
             </Button>
-            <span className="text-xs text-slate-400">아이템 선택됨</span>
+            <span className="text-[11px] text-white/30">아이템 선택됨</span>
           </div>
         )}
       </Card>
@@ -216,33 +215,33 @@ export default function ComplianceManagementPage() {
       {/* 테이블 */}
       <Card>
         <div className="overflow-x-auto">
-          <table className="min-w-full text-xs text-left">
-            <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+          <table className="min-w-full text-left text-[12px]">
+            <thead className="border-b border-white/[0.08] font-mono text-[9px] uppercase tracking-[0.14em] text-white/35">
               <tr>
-                <th className="px-3 py-2"></th>
-                <th className="px-3 py-2 text-slate-300">코드</th>
-                <th className="px-3 py-2 text-slate-300">도메인</th>
-                <th className="px-3 py-2 text-slate-300">영역</th>
-                <th className="px-3 py-2 text-slate-300">제목</th>
-                <th className="px-3 py-2 text-slate-300">순서</th>
-                <th className="px-3 py-2 text-slate-300">생성일</th>
-                <th className="px-3 py-2 text-slate-300">관리</th>
+                <th className="px-3 py-2.5 font-normal"></th>
+                <th className="px-3 py-2.5 font-normal">코드</th>
+                <th className="px-3 py-2.5 font-normal">도메인</th>
+                <th className="px-3 py-2.5 font-normal">영역</th>
+                <th className="px-3 py-2.5 font-normal">제목</th>
+                <th className="px-3 py-2.5 font-normal">순서</th>
+                <th className="px-3 py-2.5 font-normal">생성일</th>
+                <th className="px-3 py-2.5 font-normal">관리</th>
               </tr>
             </thead>
             <tbody>
               {items.map((item) => (
-                <tr key={item.id} className="border-b border-slate-700 hover:bg-slate-800/50">
-                  <td className="px-3 py-2"><input type="checkbox" checked={selectedItems.includes(item.id)} onChange={() => toggleSelect(item.id)} /></td>
-                  <td className="px-3 py-2 font-mono text-[10px] text-cyan-400">{item.code}</td>
-                  <td className="px-3 py-2"><span className="bg-blue-900/50 text-blue-300 px-2 py-1 rounded text-xs">{item.domain}</span></td>
-                  <td className="px-3 py-2"><span className="bg-green-900/50 text-green-300 px-2 py-1 rounded text-xs">{item.area}</span></td>
-                  <td className="px-3 py-2 font-medium text-white">{item.title}</td>
-                  <td className="px-3 py-2 text-slate-400">{item.order}</td>
-                  <td className="px-3 py-2 text-slate-400">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
-                  <td className="px-3 py-2">
+                <tr key={item.id} className="border-b border-white/[0.08] transition-colors hover:bg-white/[0.02]">
+                  <td className="px-3 py-2.5"><input type="checkbox" className="h-3.5 w-3.5 cursor-pointer accent-[#ededef]" checked={selectedItems.includes(item.id)} onChange={() => toggleSelect(item.id)} /></td>
+                  <td className="px-3 py-2.5 font-mono text-[11px] text-white/70">{item.code}</td>
+                  <td className="px-3 py-2.5"><span className="border border-white/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/50">{item.domain}</span></td>
+                  <td className="px-3 py-2.5"><span className="border border-white/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/50">{item.area}</span></td>
+                  <td className="break-keep px-3 py-2.5 font-medium text-[#ededef]">{item.title}</td>
+                  <td className="px-3 py-2.5 font-mono text-[11px] text-white/40">{item.order}</td>
+                  <td className="px-3 py-2.5 text-white/40">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
+                  <td className="px-3 py-2.5">
                     <div className="flex gap-1">
-                      <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1" onClick={() => handleEdit(item)}>수정</Button>
-                      <Button variant="outline" className="text-[10px] py-0.5 h-auto px-1 text-red-400 border-red-700" onClick={() => handleDelete(item.id)}>삭제</Button>
+                      <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]" onClick={() => handleEdit(item)}>수정</Button>
+                      <Button variant="danger" size="sm" className="h-7 px-2 text-[10px]" onClick={() => handleDelete(item.id)}>삭제</Button>
                     </div>
                   </td>
                 </tr>
@@ -250,23 +249,23 @@ export default function ComplianceManagementPage() {
             </tbody>
           </table>
           {loading && (
-            <div className="text-center py-8 text-slate-500">로딩 중...</div>
+            <div className="py-8 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">로딩 중...</div>
           )}
           {items.length === 0 && !loading && (
-            <div className="text-center py-8 text-slate-500">통제항목이 없습니다.</div>
+            <div className="py-8 text-center text-[12px] text-white/30">통제항목이 없습니다.</div>
           )}
         </div>
 
         {/* 페이지네이션 */}
         {totalPages > 1 && (
-          <div className="flex justify-center gap-1 mt-4">
+          <div className="mt-4 flex flex-wrap justify-center gap-1">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
               <button
                 key={page}
-                className={`px-3 py-1 rounded text-xs ${
+                className={`border px-3 py-1 font-mono text-[10px] transition-colors ${
                   currentPage === page 
-                    ? 'bg-brand-primary text-white' 
-                : 'bg-slate-700 hover:bg-slate-600 text-slate-300'
+                    ? 'border-[#ededef] bg-[#ededef] text-[#09090b]'
+                : 'border-white/15 bg-transparent text-white/40 hover:border-white/40 hover:text-white'
             }`}
                 onClick={() => setCurrentPage(page)}
               >
@@ -281,71 +280,71 @@ export default function ComplianceManagementPage() {
       {(showCreateForm || editingItem) && (
         <Card>
           <div className="space-y-4">
-            <h3 className="text-lg font-bold text-white">
+            <h3 className="text-[15px] font-semibold tracking-[-0.02em] text-[#ededef]">
               {showCreateForm ? '새 통제항목 생성' : '통제항목 수정'}
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <input
                 type="text"
                 placeholder="통제항목 코드"
                 value={editingItem?.code || ''}
                 onChange={(e) => editingItem && (editingItem.code = e.target.value)}
-                className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white"
+                className={FIELD_CLASS}
               />
               <input
                 type="text"
                 placeholder="도메인 (예: 관리체계)"
                 value={editingItem?.domain || ''}
                 onChange={(e) => editingItem && (editingItem.domain = e.target.value)}
-                className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white"
+                className={FIELD_CLASS}
               />
               <input
                 type="text"
                 placeholder="영역 (예: 계정 관리)"
                 value={editingItem?.area || ''}
                 onChange={(e) => editingItem && (editingItem.area = e.target.value)}
-                className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white"
+                className={FIELD_CLASS}
               />
               <input
                 type="text"
                 placeholder="제목"
                 value={editingItem?.title || ''}
                 onChange={(e) => editingItem && (editingItem.title = e.target.value)}
-                className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white"
+                className={FIELD_CLASS}
               />
               <input
                 type="number"
                 placeholder="순서"
                 value={editingItem?.order || 0}
                 onChange={(e) => editingItem && (editingItem.order = parseInt(e.target.value) || 0)}
-                className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white"
+                className={FIELD_CLASS}
               />
               <textarea
                 placeholder="통제목적"
                 value={editingItem?.objective || ''}
                 onChange={(e) => editingItem && (editingItem.objective = e.target.value)}
-                className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white"
+                className={FIELD_CLASS}
                 rows={2}
               />
               <textarea
                 placeholder="상세 설명"
                 value={editingItem?.description || ''}
                 onChange={(e) => editingItem && (editingItem.description = e.target.value)}
-                className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white"
+                className={FIELD_CLASS}
                 rows={3}
               />
               <textarea
                 placeholder="요구사항"
                 value={editingItem?.requirement || ''}
                 onChange={(e) => editingItem && (editingItem.requirement = e.target.value)}
-                className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white"
+                className={FIELD_CLASS}
                 rows={3}
               />
               <textarea
                 placeholder="주요확인사항"
                 value={editingItem?.keyChecks || ''}
                 onChange={(e) => editingItem && (editingItem.keyChecks = e.target.value)}
-                className="bg-slate-800 border border-slate-600 rounded px-3 py-2 text-sm text-white"
+                className={FIELD_CLASS}
                 rows={3}
               />
             </div>

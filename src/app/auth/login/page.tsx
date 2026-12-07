@@ -4,9 +4,15 @@ import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
-import { AuthBackground } from '@/components/auth/AuthBackground';
+
+const inputClass =
+  'mt-2 w-full border border-white/[0.08] bg-transparent px-3 py-2.5 text-sm text-white placeholder:text-white/20 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-white/50 focus:outline-none';
+
+const fieldLabelClass = 'text-[11px] font-medium tracking-[0.02em] text-[#A1A1AA]';
+
+const googleButtonClass =
+  'flex h-11 w-full items-center justify-center gap-3 border border-white/[0.18] bg-transparent text-[13px] text-[#EDEDEF] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-white hover:bg-white/[0.04] focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B]';
 
 function LoginFormInner() {
   const router = useRouter();
@@ -55,122 +61,127 @@ function LoginFormInner() {
   };
 
   return (
-    <div className="min-h-screen flex relative">
-      <AuthBackground />
+    <div className="min-h-screen bg-[#09090B] text-[#EDEDEF] lg:grid lg:grid-cols-12">
+      {/* Left: Editorial Panel */}
+      <aside className="relative hidden border-r border-white/[0.08] lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12 xl:px-16">
+        <div className="flex items-center justify-between gap-6">
+          <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#EDEDEF]">
+            CERT SecurityAI Lab
+          </Link>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">v2.0</span>
+        </div>
 
-      {/* Left: Branding Panel (40%) */}
-      <div className="hidden lg:flex lg:w-[40%] flex-col relative overflow-hidden bg-gradient-to-br from-[#0A1628]/80 to-[#0F1E3D]/80 backdrop-blur-sm border-r border-cyan-500/10">
-        <div
-          className="absolute bottom-0 right-0 w-[300px] h-[300px] bg-cyan-500/10 rounded-full blur-[100px]"
-          style={{ animation: 'blob-drift 20s ease-in-out infinite' }}
-        />
-        <div
-          className="absolute top-10 left-0 w-[240px] h-[240px] bg-indigo-500/10 rounded-full blur-[90px]"
-          style={{ animation: 'blob-drift 26s ease-in-out infinite reverse' }}
-        />
+        <div className="break-keep py-16">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">Security operations</p>
+          <h1 className="mt-6 max-w-[16ch] text-[3.25rem] font-medium leading-[0.95] tracking-[-0.03em] text-[#EDEDEF] xl:text-[4rem]">
+            보안 진단을 위한 단일한 작업 공간.
+          </h1>
+          <p className="mt-6 max-w-[34ch] text-sm leading-relaxed text-[#A1A1AA]">
+            KISA 기반 취약점 분석부터 ISMS-P 매핑, AI 보고서까지 한 흐름으로.
+          </p>
 
-        <div className="relative z-10 flex flex-col justify-center px-12 h-full">
-          {/* Logo */}
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 flex items-center justify-center">
-              <svg className="w-7 h-7 text-cyan-400" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-              </svg>
-            </div>
-            <div>
-              <span
-                className="text-white text-3xl font-bold tracking-tight"
-                style={{ fontFamily: "'Rajdhani', sans-serif" }}
-              >
-                CERT SecurityAI Lab
-              </span>
-              <sup className="text-[10px] text-cyan-400 bg-cyan-400/20 px-1.5 rounded font-semibold ml-1">2.0</sup>
-            </div>
-          </div>
-
-          {/* Feature list */}
-          <div className="space-y-4">
+          <ul className="mt-12 border-t border-white/[0.08]">
             {[
               'KISA 기반 취약점 분석',
               'ISMS-P 80개 항목 자동 매핑',
               'AI 기반 즉시 보고서',
-            ].map((feature) => (
-              <div key={feature} className="flex items-center gap-3 text-slate-400 text-sm">
-                <svg className="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                {feature}
-              </div>
+            ].map((feature, index) => (
+              <li
+                key={feature}
+                className="flex items-baseline justify-between gap-6 border-b border-white/[0.08] py-4 text-sm text-[#A1A1AA]"
+              >
+                <span>{feature}</span>
+                <span className="font-mono text-[10px] tracking-[0.14em] text-[#7B7B7D]">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
-      </div>
 
-      {/* Right: Form Panel (60%) */}
-      <div className="flex-1 flex items-center justify-center px-8 py-12 relative">
-        <div className="glass-premium auth-glass rounded-3xl w-full max-w-md p-8 sm:p-10">
-          {/* Logo */}
-          <Link href="/" className="inline-flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-            </div>
-            <span className="text-xl font-bold text-white tracking-tight">CERT SecurityAI Lab</span>
+        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">
+          © 2026 CERT SecurityAI Lab
+        </p>
+      </aside>
+
+      {/* Right: Form Panel */}
+      <main className="flex min-h-screen items-center justify-center px-6 py-12 sm:px-10 lg:col-span-7 lg:min-h-0 lg:px-16 xl:px-24">
+        <div className="w-full max-w-[400px]">
+          <Link
+            href="/"
+            className="mb-10 inline-flex items-center gap-2 text-[13px] font-medium tracking-[-0.01em] text-[#EDEDEF] lg:hidden"
+          >
+            CERT SecurityAI Lab
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">2.0</span>
           </Link>
 
-          <h2 className="text-white text-2xl font-bold">로그인</h2>
-          <p className="text-slate-400 text-sm mt-1 mb-6">계정에 로그인하여 보안 진단을 시작하세요.</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">(01) Access</p>
+          <h2 className="mt-4 text-[2rem] font-medium leading-none tracking-[-0.03em]">로그인</h2>
+          <p className="mt-3 text-sm text-[#A1A1AA] break-keep">계정에 로그인하여 보안 진단을 시작하세요.</p>
 
-          {/* Registered / Verified success message */}
           {verified && (
-            <div className="w-full mb-4 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-center">
-              <p className="text-emerald-400 text-sm font-medium">✅ 이메일 인증이 완료되었습니다. 로그인해주세요.</p>
+            <div className="mt-6 border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-2.5 text-[13px] leading-relaxed text-emerald-400 break-keep">
+              이메일 인증이 완료되었습니다. 로그인해주세요.
             </div>
           )}
           {registered && !verified && (
-            <div className="w-full mb-4 p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-center">
-              <p className="text-emerald-400 text-sm font-medium">✅ 회원가입이 완료되었습니다. 안내에 따라 로그인해주세요.</p>
+            <div className="mt-6 border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-2.5 text-[13px] leading-relaxed text-emerald-400 break-keep">
+              회원가입이 완료되었습니다. 안내에 따라 로그인해주세요.
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <Input
-              label="이메일"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="example@company.com"
-              required
-              autoComplete="email"
-            />
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-medium text-slate-400">비밀번호</label>
-                <Link href="/auth/reset-password" className="text-[10px] text-cyan-400 hover:underline">
+              <label htmlFor="login-email" className={fieldLabelClass}>
+                이메일
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="example@company.com"
+                required
+                autoComplete="email"
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between gap-4">
+                <label htmlFor="login-password" className={fieldLabelClass}>
+                  비밀번호
+                </label>
+                <Link
+                  href="/auth/reset-password"
+                  className="text-[11px] text-[#7B7B7D] underline underline-offset-4 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-[#EDEDEF]"
+                >
                   비밀번호 찾기
                 </Link>
               </div>
               <div className="relative">
-                <Input
+                <input
+                  id="login-password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="비밀번호 입력"
                   required
                   autoComplete="current-password"
+                  className={`${inputClass} pr-10`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition"
+                  aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 표시'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7B7B7D] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-[#EDEDEF] focus:outline-none focus-visible:text-[#EDEDEF]"
                 >
                   {showPassword ? (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21" />
                     </svg>
                   ) : (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                       <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                     </svg>
@@ -180,75 +191,78 @@ function LoginFormInner() {
             </div>
 
             {error && (
-              <div className="text-sm text-red-400 bg-red-500/10 p-3 rounded-lg border border-red-500/20 flex items-center gap-2">
-                <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+              <div
+                role="alert"
+                className="flex items-start gap-2.5 border border-red-500/20 bg-red-500/[0.06] px-3 py-2.5 text-[13px] leading-relaxed text-red-400 break-keep"
+              >
+                <svg className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 {error}
               </div>
             )}
 
-            <Button type="submit" className="w-full h-12 text-base" isLoading={loading}>
+            <Button type="submit" className="h-12 w-full text-[13px] tracking-[0.02em]" isLoading={loading}>
               로그인
             </Button>
           </form>
 
           {/* Divider */}
-          <div className="my-6 flex items-center gap-3">
-            <div className="flex-1 h-px bg-slate-800" />
-            <span className="text-xs text-slate-500">또는</span>
-            <div className="flex-1 h-px bg-slate-800" />
+          <div className="my-8 flex items-center gap-4">
+            <div className="h-px flex-1 bg-white/[0.08]" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">또는</span>
+            <div className="h-px flex-1 bg-white/[0.08]" />
           </div>
 
           {/* OAuth Buttons */}
-          <div className="space-y-3">
-            <button
-              onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
-              className="w-full h-12 flex items-center justify-center gap-3 bg-white border border-slate-200 rounded-xl text-slate-700 font-medium hover:bg-slate-50 transition-colors"
-              type="button"
-            >
-              <svg className="w-5 h-5" viewBox="0 0 24 24">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-              </svg>
-              Google로 계속하기
-            </button>
-          </div>
+          <button
+            onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
+            className={googleButtonClass}
+            type="button"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+              <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+              <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
+              <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+            </svg>
+            Google로 계속하기
+          </button>
 
           {/* Register CTA */}
-          <div className="text-center">
-            <p className="text-sm text-slate-400 mb-3">아직 계정이 없으신가요?</p>
+          <div className="mt-8 text-center">
+            <p className="mb-3 text-sm text-[#A1A1AA]">아직 계정이 없으신가요?</p>
             <Link href="/auth/register">
-              <Button variant="outline" className="w-full h-12 text-base">
+              <Button variant="outline" className="h-11 w-full text-[13px]">
                 무료 회원가입 →
               </Button>
             </Link>
           </div>
 
           {/* Footer links */}
-          <div className="mt-8 flex justify-center gap-6 text-[10px] text-slate-600">
-            <Link href="/terms" className="hover:text-slate-400 transition">이용약관</Link>
-            <Link href="/privacy" className="hover:text-slate-400 transition">개인정보처리방침</Link>
-            <Link href="/pricing-comparison" className="hover:text-slate-400 transition">요금제</Link>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-white/[0.08] pt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">
+            <Link href="/terms" className="transition-colors duration-300 hover:text-[#EDEDEF]">
+              이용약관
+            </Link>
+            <Link href="/privacy" className="transition-colors duration-300 hover:text-[#EDEDEF]">
+              개인정보처리방침
+            </Link>
+            <Link href="/pricing-comparison" className="transition-colors duration-300 hover:text-[#EDEDEF]">
+              요금제
+            </Link>
           </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
 
 function LoginPageFallback() {
   return (
-    <div className="min-h-screen bg-[#080B11] flex flex-col items-center justify-center px-8">
-      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center mb-4 shadow-lg shadow-cyan-500/20">
-        <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-        </svg>
-      </div>
-      <div className="w-8 h-8 border-4 border-cyan-400/30 border-t-cyan-400 rounded-full animate-spin mb-4" />
-      <p className="text-slate-400 text-sm">로딩 중...</p>
+    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-[#09090B] px-8">
+      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">CERT SecurityAI Lab</p>
+      <div className="h-6 w-6 animate-spin rounded-full border border-white/20 border-t-white" />
+      <p className="text-sm text-[#A1A1AA]">로딩 중...</p>
     </div>
   );
 }

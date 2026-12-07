@@ -1,10 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useSession } from 'next-auth/react';
 
 export default function MfaModal() {
-  const { data: session } = useSession();
   const [isVisible, setIsVisible] = useState(false);
   const [token, setToken] = useState('');
   const [status, setStatus] = useState<string | null>(null);
@@ -32,21 +30,21 @@ export default function MfaModal() {
     <>
       <button 
         onClick={handleDownloadReport}
-        className="px-4 py-1.5 bg-b hover:bg-b1 text-t1 text-xs font-semibold rounded border border-b1 transition-colors"
+        className="border border-white/20 px-4 py-1.5 text-xs font-medium text-white/60 transition-colors duration-300 hover:border-white hover:text-white"
       >
         보안 리포트 다운로드 (MFA 필요)
       </button>
 
       {isVisible && (
-        <div className="fixed inset-0 bg-card/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-card border border-b max-w-md w-full rounded-xl p-6 space-y-4">
-            <div className="flex items-center space-x-3 text-high">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-md space-y-4 border border-white/[0.08] bg-[#111114] p-6">
+            <div className="flex items-center space-x-3 text-white/50">
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
-              <h3 className="text-base font-bold text-t0">보안 리포트 다운로드 인증</h3>
+              <h3 className="text-base font-medium text-[#ededef]">보안 리포트 다운로드 인증</h3>
             </div>
-            <p className="text-xs text-t2">
+            <p className="text-xs leading-relaxed text-white/35">
               보안 리포트 다운로드는 추가 인증이 필요합니다. 
               인증 앱에서 생성된 6 자리 일회용 코드를 입력해주세요.
             </p>
@@ -58,12 +56,12 @@ export default function MfaModal() {
                 value={token}
                 onChange={(e) => setToken(e.target.value.replace(/[^0-9]/g, ''))}
                 placeholder="000000"
-                className="w-full bg-b border border-b1 rounded px-3 py-2 text-center text-xl font-mono tracking-widest focus:outline-none focus:border-acc text-t0"
+                className="w-full border border-white/15 bg-transparent px-3 py-2 text-center font-mono text-xl tracking-widest text-[#ededef] outline-none transition-colors duration-300 placeholder:text-white/20 focus:border-white/60"
                 autoFocus
               />
               
               {status && (
-                <div className={`text-xs p-2 bg-b/50 border border-b1 text-center rounded font-medium ${status.includes('성공') ? 'text-safe' : 'text-crit'}`}>
+                <div className={`border border-white/10 bg-white/[0.02] p-2 text-center text-xs font-medium ${status.includes('성공') ? 'text-emerald-400' : 'text-[#f87171]'}`}>
                   {status}
                 </div>
               )}
@@ -76,13 +74,13 @@ export default function MfaModal() {
                     setToken('');
                     setStatus(null);
                   }}
-                  className="flex-1 px-4 py-2 bg-b hover:bg-b1 text-xs font-semibold rounded text-t1 transition-colors"
+                  className="flex-1 border border-white/15 px-4 py-2 text-xs font-medium text-white/50 transition-colors duration-300 hover:border-white/40 hover:text-white"
                 >
                   취소
                 </button>
                 <button 
                   type="submit"
-                  className="flex-1 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold rounded text-white transition-colors"
+                  className="flex-1 border border-[#ededef] bg-[#ededef] px-4 py-2 text-xs font-medium text-[#09090b] transition-colors duration-300 hover:bg-transparent hover:text-[#ededef]"
                 >
                   인증 및 실행
                 </button>

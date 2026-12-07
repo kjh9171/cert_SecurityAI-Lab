@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ChevronRight, Home } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 
 interface BreadcrumbItem {
@@ -16,20 +16,20 @@ interface BreadcrumbsProps {
   separator?: React.ReactNode;
 }
 
-export function Breadcrumbs({ items, className = '', separator = <ChevronRight className="w-4 h-4 text-[--text-muted]" /> }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, className = '', separator = <ChevronRight className="w-3 h-3 text-white/25" /> }: BreadcrumbsProps) {
   return (
-    <nav className={`flex items-center gap-2 text-sm ${className}`} aria-label="브레드크럼">
-      <ol className="flex items-center gap-2">
+    <nav className={`flex min-w-0 items-center gap-2 font-mono text-[11px] tracking-[0.04em] ${className}`} aria-label="브레드크럼">
+      <ol className="flex min-w-0 items-center gap-2">
         {items.map((item, index) => (
-          <li key={item.label} className="flex items-center gap-2">
+          <li key={item.label} className="flex min-w-0 items-center gap-2">
             {index > 0 && (
-              <span className="flex-shrink-0 text-[--text-muted]" aria-hidden="true">
+              <span className="flex-shrink-0 text-white/25" aria-hidden="true">
                 {separator}
               </span>
             )}
             {item.isActive || index === items.length - 1 ? (
               <span
-                className="font-medium text-[--text-primary] truncate max-w-[200px]"
+                className="max-w-[140px] truncate font-medium text-[#ededef] sm:max-w-[200px]"
                 aria-current={item.isActive || index === items.length - 1 ? 'page' : undefined}
               >
                 {item.label}
@@ -37,12 +37,12 @@ export function Breadcrumbs({ items, className = '', separator = <ChevronRight c
             ) : item.href ? (
               <Link
                 href={item.href}
-                className="text-[--text-secondary] hover:text-[--accent-cyan] transition-colors truncate max-w-[200px]"
+                className="max-w-[140px] truncate text-white/45 transition-colors duration-300 hover:text-white sm:max-w-[200px]"
               >
                 {item.label}
               </Link>
             ) : (
-              <span className="text-[--text-secondary] truncate max-w-[200px]">{item.label}</span>
+              <span className="max-w-[140px] truncate text-white/45 sm:max-w-[200px]">{item.label}</span>
             )}
           </li>
         ))}
@@ -60,7 +60,7 @@ interface GapBreadcrumbsProps {
   onAreaClick?: () => void;
 }
 
-export function GapBreadcrumbs({ domain, area, controlCode, controlTitle, onDomainClick, onAreaClick }: GapBreadcrumbsProps) {
+export function GapBreadcrumbs({ domain, area, controlCode, controlTitle }: GapBreadcrumbsProps) {
   const items: BreadcrumbItem[] = [
     { label: '갭분석', href: '/gap' },
   ];

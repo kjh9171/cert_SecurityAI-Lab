@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
+import { Prisma } from '@prisma/client';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { sendMail } from '@/lib/mailer';
@@ -80,7 +81,7 @@ export async function POST(req: Request) {
       guestEmail = emailRaw.slice(0, 120);
     }
 
-    const inquiryData: any = { title, content };
+    const inquiryData: Prisma.InquiryUncheckedCreateInput = { title, content };
     if (userId) inquiryData.userId = userId;
     if (guestName) inquiryData.guestName = guestName;
     if (guestEmail) inquiryData.guestEmail = guestEmail;

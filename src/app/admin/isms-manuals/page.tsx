@@ -78,6 +78,18 @@ const AREA_PRESETS: Record<string, string[]> = {
   '개인정보보호': ['3.1 개인정보수집', '3.2 개인정보이용제공', '3.3 개인정보파기', '3.4 정보주체권리'],
 };
 
+const FIELD_CLASS = 'w-full border border-white/[0.08] bg-transparent px-3 py-2 text-[12px] text-white placeholder:text-white/20 focus:border-white/50 focus:outline-none';
+const LABEL_CLASS = 'mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-white/30';
+const PRIMARY_BTN = 'border border-[#ededef] bg-[#ededef] px-4 py-2 text-[12px] font-medium text-[#09090b] transition-colors hover:bg-transparent hover:text-[#ededef] disabled:opacity-40';
+const SECONDARY_BTN = 'border border-white/20 bg-transparent px-4 py-2 text-[12px] font-medium text-white/70 transition-colors hover:border-white hover:text-white';
+const DANGER_BTN = 'border border-[#e5484d]/40 bg-transparent px-4 py-2 text-[12px] font-medium text-[#f87171] transition-colors hover:border-[#e5484d] hover:bg-[#e5484d]/10 disabled:opacity-40';
+const PRESET_BTN = (active: boolean) =>
+  `border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors ${
+    active
+      ? 'border-[#ededef] bg-[#ededef] text-[#09090b]'
+      : 'border-white/20 bg-transparent text-white/50 hover:border-white/40 hover:text-white'
+  }`;
+
 // ============================================================
 // 메인 컴포넌트
 // ============================================================
@@ -133,6 +145,8 @@ export default function AdminIsmsManuals() {
     setLoading(false);
   };
 
+  // loadData is re-created each render and also reads searchQuery, which is applied manually via handleSearch.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadData(); }, [domainFilter, areaFilter, page]);
 
   // 검색 시 페이지 초기화
@@ -309,13 +323,13 @@ export default function AdminIsmsManuals() {
   // 스타일 유틸리티
   // ============================================================
   const DOMAIN_COLORS: Record<string, string> = {
-    '관리체계 수립': 'border-l-blue-500 bg-blue-500/10',
-    '보호대책': 'border-l-emerald-500 bg-emerald-500/10',
-    '개인정보보호': 'border-l-purple-500 bg-purple-500/10',
+    '관리체계 수립': 'bg-white/[0.03]',
+    '보호대책': 'bg-white/[0.02]',
+    '개인정보보호': 'bg-white/[0.015]',
   };
 
   const getDomainColor = (domain: string) => {
-    return DOMAIN_COLORS[domain] || 'border-l-slate-500 bg-slate-500/10';
+    return DOMAIN_COLORS[domain] || 'bg-white/[0.02]';
   };
 
   // ============================================================
@@ -324,12 +338,13 @@ export default function AdminIsmsManuals() {
   return (
     <div className="space-y-6">
       {/* 헤더 */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="flex flex-col justify-between items-start gap-4 md:flex-row md:items-end">
         <div>
-          <h1 className="text-2xl font-bold text-cyan-400">ISMS 통제항목 관리</h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">Admin / ISMS Controls</p>
+          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#ededef]">ISMS 통제항목 관리</h1>
+          <p className="mt-1 break-keep text-[12px] text-white/30">
             ISMS-P 인증 기준 통제항목을 관리합니다. (추가/수정/삭제) 
-            {pageData && <span className="ml-2 text-slate-500">총 {pageData.total}개 항목</span>}
+            {pageData && <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.12em] text-white/20">총 {pageData.total}개 항목</span>}
           </p>
         </div>
         <button
@@ -338,9 +353,9 @@ export default function AdminIsmsManuals() {
             setError(null);
             setShowAddModal(true);
           }}
-          className="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-xs rounded-lg transition flex items-center gap-1.5"
+          className={`${PRIMARY_BTN} flex items-center gap-1.5`}
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
           새 통제항목 추가
@@ -349,41 +364,41 @@ export default function AdminIsmsManuals() {
 
       {/* 알림 메시지 */}
       {error && (
-        <div className="bg-red-500/15 border border-red-500/25 rounded-xl p-3 text-red-300 text-xs flex justify-between items-center">
-          <span>{error}</span>
-          <button onClick={() => setError(null)} className="text-red-400 hover:text-red-300 ml-2">&times;</button>
+        <div className="flex items-center justify-between border border-[#e5484d]/30 bg-[#e5484d]/[0.04] p-3 text-[12px] text-[#f87171]">
+          <span className="break-keep">{error}</span>
+          <button onClick={() => setError(null)} className="ml-2 text-[#f87171]/60 transition-colors hover:text-[#f87171]">&times;</button>
         </div>
       )}
       {success && (
-        <div className="bg-emerald-500/15 border border-emerald-500/25 rounded-xl p-3 text-emerald-300 text-xs flex justify-between items-center">
-          <span>{success}</span>
-          <button onClick={() => setSuccess(null)} className="text-emerald-400 hover:text-emerald-300 ml-2">&times;</button>
+        <div className="flex items-center justify-between border border-emerald-500/30 bg-emerald-500/[0.06] p-3 text-[12px] text-emerald-400">
+          <span className="break-keep">{success}</span>
+          <button onClick={() => setSuccess(null)} className="ml-2 text-emerald-400/60 transition-colors hover:text-emerald-400">&times;</button>
         </div>
       )}
 
       {/* 도메인별 통계 */}
       {pageData?.domains && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {pageData.domains.map(d => (
             <div
               key={d.domain}
-              className={`rounded-xl p-4 border-l-4 cursor-pointer transition ${getDomainColor(d.domain)} ${domainFilter === d.domain ? 'ring-2 ring-cyan-400/50' : 'hover:brightness-110'}`}
+              className={`cursor-pointer border p-4 transition-colors ${domainFilter === d.domain ? 'border-white/40' : 'border-white/[0.08] hover:border-white/20'} ${getDomainColor(d.domain)}`}
               onClick={() => setDomainFilter(domainFilter === d.domain ? '' : d.domain)}
             >
-              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{d.domain}</div>
-              <div className="text-2xl font-extrabold text-white mt-1">{d.count}</div>
-              <div className="text-[10px] text-slate-500">개 통제항목</div>
+              <div className="break-keep font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">{d.domain}</div>
+              <div className="mt-2 text-[1.75rem] font-medium leading-none tracking-[-0.03em] text-[#ededef]">{d.count}</div>
+              <div className="mt-1 text-[10px] text-white/20">개 통제항목</div>
             </div>
           ))}
         </div>
       )}
 
       {/* 필터 영역 */}
-      <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-4 space-y-3">
+      <div className="space-y-3 border border-white/[0.08] bg-[#111114] p-4">
         <div className="flex flex-wrap items-end gap-3">
           {/* 검색 */}
-          <div className="flex-1 min-w-[200px]">
-            <label className="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">검색 (코드/제목/설명)</label>
+          <div className="min-w-[200px] flex-1">
+            <label className={LABEL_CLASS}>검색 (코드/제목/설명)</label>
             <div className="flex gap-1">
               <input
                 type="text"
@@ -391,9 +406,9 @@ export default function AdminIsmsManuals() {
                 onChange={e => setSearchQuery(e.target.value)}
                 onKeyDown={handleSearchKeyDown}
                 placeholder="통제항목 코드 또는 제목 입력..."
-                className="flex-1 bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-500"
+                className={`${FIELD_CLASS} flex-1`}
               />
-              <button onClick={handleSearch} className="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-lg text-xs font-bold transition">
+              <button onClick={handleSearch} className={SECONDARY_BTN}>
                 검색
               </button>
             </div>
@@ -401,11 +416,11 @@ export default function AdminIsmsManuals() {
 
           {/* 도메인 선택 */}
           <div className="w-44">
-            <label className="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">도메인</label>
+            <label className={LABEL_CLASS}>도메인</label>
             <select
               value={domainFilter}
               onChange={e => { setDomainFilter(e.target.value); setAreaFilter(''); setPage(1); }}
-              className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-cyan-500"
+              className={`${FIELD_CLASS} [&>option]:bg-[#111114] [&>option]:text-white`}
             >
               <option value="">전체 도메인</option>
               {pageData?.domains.map(d => (
@@ -416,11 +431,11 @@ export default function AdminIsmsManuals() {
 
           {/* 영역 선택 */}
           <div className="w-44">
-            <label className="block text-[10px] font-bold text-slate-400 mb-1 uppercase tracking-wider">영역</label>
+            <label className={LABEL_CLASS}>영역</label>
             <select
               value={areaFilter}
               onChange={e => { setAreaFilter(e.target.value); setPage(1); }}
-              className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-cyan-500"
+              className={`${FIELD_CLASS} [&>option]:bg-[#111114] [&>option]:text-white`}
             >
               <option value="">전체 영역</option>
               {availableAreas.map(a => (
@@ -432,16 +447,16 @@ export default function AdminIsmsManuals() {
       </div>
 
       {/* 통제항목 목록 */}
-      <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl overflow-hidden">
+      <div className="overflow-hidden border border-white/[0.08] bg-[#111114]">
         {loading ? (
-          <div className="text-center py-16 text-slate-400 text-sm">로딩 중...</div>
+          <div className="py-16 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">로딩 중...</div>
         ) : !pageData || pageData.controls.length === 0 ? (
-          <div className="text-center py-16 text-slate-500 text-sm">
-            <div className="text-4xl mb-3">📋</div>
+          <div className="py-16 text-center text-[12px] text-white/30">
+            <div className="mb-3 text-2xl text-white/20">📋</div>
             <p>등록된 통제항목이 없습니다.</p>
             <button
               onClick={() => { setForm({ ...INITIAL_FORM }); setShowAddModal(true); }}
-              className="mt-3 text-cyan-400 hover:text-cyan-300 text-xs font-bold underline"
+              className="mt-3 text-[12px] font-medium text-white/60 underline underline-offset-2 transition-colors hover:text-white"
             >
               첫 번째 통제항목 추가하기
             </button>
@@ -449,7 +464,7 @@ export default function AdminIsmsManuals() {
         ) : (
           <div>
             {/* 테이블 헤더 */}
-            <div className="hidden md:grid grid-cols-12 gap-2 px-5 py-3 bg-slate-900/80 text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-700/50">
+            <div className="hidden border-b border-white/[0.08] px-5 py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-white/35 md:grid md:grid-cols-12 md:gap-2">
               <div className="col-span-1">코드</div>
               <div className="col-span-1">도메인</div>
               <div className="col-span-2">영역</div>
@@ -460,38 +475,37 @@ export default function AdminIsmsManuals() {
             </div>
 
             {/* 항목 리스트 */}
-            <div className="divide-y divide-slate-700/50">
+            <div className="divide-y divide-white/[0.08]">
               {pageData.controls.map((control) => {
                 const isExpanded = expandedId === control.id;
-                const dc = getDomainColor(control.domain);
 
                 return (
                   <div key={control.id}>
                     {/* 요약 행 */}
                     <div
                       onClick={() => setExpandedId(isExpanded ? null : control.id)}
-                      className="grid grid-cols-1 md:grid-cols-12 gap-2 px-5 py-3 text-xs cursor-pointer hover:bg-slate-700/20 transition items-center"
+                      className="grid cursor-pointer grid-cols-1 items-center gap-2 px-5 py-3 text-[12px] transition-colors hover:bg-white/[0.02] md:grid-cols-12"
                     >
                       {/* 모바일: 한 줄 표시 */}
-                      <div className="md:hidden flex items-center gap-2">
-                        <span className={`w-2 h-2 rounded-full shrink-0 ${dc.split(' ')[0].replace('border-l-', 'bg-') || 'bg-slate-500'}`} />
-                        <span className="font-mono font-bold text-cyan-400">{control.code}</span>
-                        <span className="text-slate-300 font-medium truncate flex-1">{control.title}</span>
-                        <span className="text-slate-500 text-[10px]">{control.domain.substring(0, 6)}</span>
+                      <div className="flex items-center gap-2 md:hidden">
+                        <span className="h-2 w-2 shrink-0 rounded-full bg-white/30" />
+                        <span className="font-mono font-medium text-white/60">{control.code}</span>
+                        <span className="flex-1 truncate font-medium text-white/70">{control.title}</span>
+                        <span className="text-[10px] text-white/20">{control.domain.substring(0, 6)}</span>
                       </div>
 
                       {/* 데스크탑: 그리드 */}
-                      <div className="hidden md:flex md:contents items-center">
+                      <div className="hidden items-center md:contents">
                         <div className="col-span-1 flex items-center gap-1.5">
-                          <span className={`w-2 h-2 rounded-full shrink-0 ${dc.includes('blue') ? 'bg-blue-400' : dc.includes('emerald') ? 'bg-emerald-400' : 'bg-purple-400'}`} />
-                          <span className="font-mono font-bold text-cyan-400">{control.code}</span>
+                          <span className="h-2 w-2 shrink-0 rounded-full bg-white/30" />
+                          <span className="font-mono font-medium text-white/60">{control.code}</span>
                         </div>
-                        <div className="col-span-1 text-slate-400">{control.domain}</div>
-                        <div className="col-span-2 text-slate-400 truncate">{control.area}</div>
-                        <div className="col-span-4 text-white font-medium truncate">{control.title}</div>
-                        <div className="col-span-1 text-center text-slate-500">{control.order}</div>
+                        <div className="col-span-1 truncate text-white/40">{control.domain}</div>
+                        <div className="col-span-2 truncate text-white/40">{control.area}</div>
+                        <div className="col-span-4 truncate font-medium text-[#ededef]">{control.title}</div>
+                        <div className="col-span-1 text-center font-mono text-[11px] text-white/20">{control.order}</div>
                         <div className="col-span-1 text-center">
-                          <span className="text-[10px] text-slate-500">{control._count.gapAnalyses + control._count.ismsspecs + control._count.evaluations}</span>
+                          <span className="font-mono text-[10px] text-white/30">{control._count.gapAnalyses + control._count.ismsspecs + control._count.evaluations}</span>
                         </div>
                       </div>
 
@@ -499,20 +513,20 @@ export default function AdminIsmsManuals() {
                       <div className="col-span-2 flex justify-end gap-1">
                         <button
                           onClick={(e) => { e.stopPropagation(); handleEdit(control); }}
-                          className="px-2 py-1 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded text-[10px] font-medium transition"
+                          className="border border-white/20 px-2 py-1 text-[10px] font-medium text-white/50 transition-colors hover:border-white/40 hover:text-white"
                           title="수정"
                         >
-                          ✏️ 수정
+                          수정
                         </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); setDeleteTarget(control); setShowDeleteModal(true); }}
-                          className="px-2 py-1 bg-red-900/30 hover:bg-red-800/50 text-red-300 rounded text-[10px] font-medium transition"
+                          className="border border-[#e5484d]/30 px-2 py-1 text-[10px] font-medium text-[#f87171] transition-colors hover:border-[#e5484d] hover:bg-[#e5484d]/10"
                           title="삭제"
                         >
-                          🗑️ 삭제
+                          삭제
                         </button>
-                        <button className="px-2 py-1 text-slate-500 hover:text-slate-300 transition">
-                          <svg className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <button className="px-2 py-1 text-white/20 transition-colors hover:text-white/60">
+                          <svg className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                           </svg>
                         </button>
@@ -521,33 +535,33 @@ export default function AdminIsmsManuals() {
 
                     {/* 상세 패널 */}
                     {isExpanded && (
-                      <div className="px-5 pb-4 pt-2 bg-slate-900/40 border-t border-slate-700/30 space-y-3 text-xs">
+                      <div className="space-y-3 border-t border-white/[0.08] bg-white/[0.02] px-5 pb-4 pt-2 text-[12px]">
                         {control.description && (
                           <div>
-                            <span className="text-[10px] font-bold text-slate-500 block mb-0.5">설명</span>
-                            <div className="p-2 bg-slate-900/60 border border-slate-700 rounded text-slate-300 whitespace-pre-wrap leading-relaxed">{control.description}</div>
+                            <span className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">설명</span>
+                            <div className="whitespace-pre-wrap border border-white/[0.06] bg-white/[0.02] p-2 leading-relaxed text-white/50">{control.description}</div>
                           </div>
                         )}
                         {control.requirement && (
                           <div>
-                            <span className="text-[10px] font-bold text-slate-500 block mb-0.5">요구사항</span>
-                            <div className="p-2 bg-slate-900/60 border border-slate-700 rounded text-slate-300 whitespace-pre-wrap leading-relaxed">{control.requirement}</div>
+                            <span className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">요구사항</span>
+                            <div className="whitespace-pre-wrap border border-white/[0.06] bg-white/[0.02] p-2 leading-relaxed text-white/50">{control.requirement}</div>
                           </div>
                         )}
                         {control.objective && (
                           <div>
-                            <span className="text-[10px] font-bold text-slate-500 block mb-0.5">목적</span>
-                            <div className="text-slate-400">{control.objective}</div>
+                            <span className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">목적</span>
+                            <div className="break-keep text-white/40">{control.objective}</div>
                           </div>
                         )}
                         {control.keyChecks && (
                           <div>
-                            <span className="text-[10px] font-bold text-slate-500 block mb-0.5">주요 확인사항</span>
-                            <div className="p-2 bg-cyan-900/20 border border-cyan-700/30 rounded text-cyan-300 whitespace-pre-wrap">{control.keyChecks}</div>
+                            <span className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">주요 확인사항</span>
+                            <div className="whitespace-pre-wrap border border-white/[0.08] bg-white/[0.03] p-2 text-white/50">{control.keyChecks}</div>
                           </div>
                         )}
                         {!control.description && !control.requirement && !control.objective && !control.keyChecks && (
-                          <p className="text-slate-500 text-center py-2">상세 정보가 등록되지 않았습니다. ✏️ 수정하여 정보를 입력하세요.</p>
+                          <p className="py-2 text-center text-white/20">상세 정보가 등록되지 않았습니다. 수정하여 정보를 입력하세요.</p>
                         )}
                       </div>
                     )}
@@ -558,15 +572,15 @@ export default function AdminIsmsManuals() {
 
             {/* 페이지네이션 */}
             {pageData.totalPages > 1 && (
-              <div className="flex items-center justify-between px-5 py-3 border-t border-slate-700/50 bg-slate-900/50">
-                <span className="text-[10px] text-slate-500">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] bg-white/[0.02] px-5 py-3">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/20">
                   {pageData.total}개 중 {(page - 1) * pageData.limit + 1}-{Math.min(page * pageData.limit, pageData.total)} 표시
                 </span>
-                <div className="flex gap-1">
+                <div className="flex flex-wrap gap-1">
                   <button
                     onClick={() => setPage(p => Math.max(1, p - 1))}
                     disabled={page <= 1}
-                    className="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 disabled:opacity-30 text-slate-300 rounded text-[10px] font-bold transition"
+                    className="border border-white/15 px-2.5 py-1 font-mono text-[10px] text-white/40 transition-colors hover:border-white/40 hover:text-white disabled:opacity-30"
                   >
                     ◀ 이전
                   </button>
@@ -578,7 +592,7 @@ export default function AdminIsmsManuals() {
                       <button
                         key={p}
                         onClick={() => setPage(p)}
-                        className={`px-2.5 py-1 rounded text-[10px] font-bold transition ${page === p ? 'bg-cyan-500 text-black' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}
+                        className={`border px-2.5 py-1 font-mono text-[10px] transition-colors ${page === p ? 'border-[#ededef] bg-[#ededef] text-[#09090b]' : 'border-white/15 text-white/40 hover:border-white/40 hover:text-white'}`}
                       >
                         {p}
                       </button>
@@ -587,7 +601,7 @@ export default function AdminIsmsManuals() {
                   <button
                     onClick={() => setPage(p => Math.min(pageData.totalPages, p + 1))}
                     disabled={page >= pageData.totalPages}
-                    className="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 disabled:opacity-30 text-slate-300 rounded text-[10px] font-bold transition"
+                    className="border border-white/15 px-2.5 py-1 font-mono text-[10px] text-white/40 transition-colors hover:border-white/40 hover:text-white disabled:opacity-30"
                   >
                     다음 ▶
                   </button>
@@ -602,11 +616,11 @@ export default function AdminIsmsManuals() {
           모달: 통제항목 추가
           ═══════════════════════════════════════════════════════════════ */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setShowAddModal(false)}>
-          <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto shadow-2xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-bold text-white">새 통제항목 추가</h2>
-              <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-white text-xl">&times;</button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70" onClick={() => setShowAddModal(false)}>
+          <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-white/[0.18] bg-[#111114] p-6" onClick={e => e.stopPropagation()}>
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold tracking-[-0.02em] text-[#ededef]">새 통제항목 추가</h2>
+              <button onClick={() => setShowAddModal(false)} className="text-xl text-white/30 transition-colors hover:text-white">&times;</button>
             </div>
 
             <FormFields
@@ -617,11 +631,11 @@ export default function AdminIsmsManuals() {
               isEdit={false}
             />
 
-            <div className="flex gap-3 mt-6 pt-4 border-t border-slate-700">
-              <button onClick={() => setShowAddModal(false)} className="flex-1 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-lg text-xs font-bold transition">
+            <div className="mt-6 flex gap-3 border-t border-white/[0.08] pt-4">
+              <button onClick={() => setShowAddModal(false)} className={`${SECONDARY_BTN} flex-1`}>
                 취소
               </button>
-              <button onClick={handleAdd} disabled={saving} className="flex-1 px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-black rounded-lg text-xs font-bold transition disabled:opacity-50">
+              <button onClick={handleAdd} disabled={saving} className={`${PRIMARY_BTN} flex-1`}>
                 {saving ? '저장 중...' : '추가하기'}
               </button>
             </div>
@@ -633,14 +647,14 @@ export default function AdminIsmsManuals() {
           모달: 통제항목 수정
           ═══════════════════════════════════════════════════════════════ */}
       {showEditModal && editTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setShowEditModal(false)}>
-          <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto shadow-2xl" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70" onClick={() => setShowEditModal(false)}>
+          <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-white/[0.18] bg-[#111114] p-6" onClick={e => e.stopPropagation()}>
+            <div className="mb-5 flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-bold text-white">통제항목 수정</h2>
-                <p className="text-xs text-slate-400 mt-0.5">{editTarget.code} - {editTarget.title}</p>
+                <h2 className="text-[15px] font-semibold tracking-[-0.02em] text-[#ededef]">통제항목 수정</h2>
+                <p className="mt-0.5 text-[11px] text-white/30">{editTarget.code} - {editTarget.title}</p>
               </div>
-              <button onClick={() => setShowEditModal(false)} className="text-slate-400 hover:text-white text-xl">&times;</button>
+              <button onClick={() => setShowEditModal(false)} className="text-xl text-white/30 transition-colors hover:text-white">&times;</button>
             </div>
 
             <FormFields
@@ -651,11 +665,11 @@ export default function AdminIsmsManuals() {
               isEdit={true}
             />
 
-            <div className="flex gap-3 mt-6 pt-4 border-t border-slate-700">
-              <button onClick={() => setShowEditModal(false)} className="flex-1 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-lg text-xs font-bold transition">
+            <div className="mt-6 flex gap-3 border-t border-white/[0.08] pt-4">
+              <button onClick={() => setShowEditModal(false)} className={`${SECONDARY_BTN} flex-1`}>
                 취소
               </button>
-              <button onClick={handleSaveEdit} disabled={saving} className="flex-1 px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-black rounded-lg text-xs font-bold transition disabled:opacity-50">
+              <button onClick={handleSaveEdit} disabled={saving} className={`${PRIMARY_BTN} flex-1`}>
                 {saving ? '저장 중...' : '수정 완료'}
               </button>
             </div>
@@ -667,25 +681,23 @@ export default function AdminIsmsManuals() {
           모달: 삭제 확인
           ═══════════════════════════════════════════════════════════════ */}
       {showDeleteModal && deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setShowDeleteModal(false)}>
-          <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 w-full max-w-md mx-4 shadow-2xl" onClick={e => e.stopPropagation()}>
-            <div className="text-center mb-6">
-              <div className="w-14 h-14 rounded-full bg-red-500/10 flex items-center justify-center mx-auto mb-4">
-                <svg className="w-7 h-7 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2">통제항목 삭제</h3>
-              <p className="text-sm text-slate-400">
-                <strong className="text-white">{deleteTarget.code}</strong> - {deleteTarget.title}
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70" onClick={() => setShowDeleteModal(false)}>
+          <div className="mx-4 w-full max-w-md border border-white/[0.18] bg-[#111114] p-6" onClick={e => e.stopPropagation()}>
+            <div className="mb-6 text-center">
+              <svg className="mx-auto mb-4 h-6 w-6 text-[#f87171]/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+              </svg>
+              <h3 className="mb-2 text-[15px] font-semibold tracking-[-0.02em] text-[#ededef]">통제항목 삭제</h3>
+              <p className="break-keep text-[12px] text-white/40">
+                <strong className="text-white/70">{deleteTarget.code}</strong> - {deleteTarget.title}
               </p>
-              <p className="text-xs text-red-400 mt-2">이 작업은 되돌릴 수 없습니다.</p>
+              <p className="mt-2 text-[11px] text-[#f87171]">이 작업은 되돌릴 수 없습니다.</p>
             </div>
             <div className="flex gap-3">
-              <button onClick={() => setShowDeleteModal(false)} className="flex-1 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-lg text-xs font-bold transition">
+              <button onClick={() => setShowDeleteModal(false)} className={`${SECONDARY_BTN} flex-1`}>
                 취소
               </button>
-              <button onClick={handleDeleteConfirm} disabled={saving} className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-lg text-xs font-bold transition disabled:opacity-50">
+              <button onClick={handleDeleteConfirm} disabled={saving} className={`${DANGER_BTN} flex-1`}>
                 {saving ? '처리 중...' : '삭제 확인'}
               </button>
             </div>
@@ -721,41 +733,37 @@ function FormFields({
       {/* 코드 + 순서 */}
       <div className="grid grid-cols-3 gap-3">
         <div className="col-span-2">
-          <label className="block text-[10px] font-bold text-slate-400 mb-1">통제항목 코드 *</label>
+          <label className={LABEL_CLASS}>통제항목 코드 *</label>
           <input
             type="text"
             value={form.code}
             onChange={e => updateField('code', e.target.value)}
             placeholder="예: 1.1.1, 2.3.4"
-            className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-500"
+            className={FIELD_CLASS}
             readOnly={isEdit}
           />
         </div>
         <div>
-          <label className="block text-[10px] font-bold text-slate-400 mb-1">정렬 순서</label>
+          <label className={LABEL_CLASS}>정렬 순서</label>
           <input
             type="number"
             value={form.order}
             onChange={e => updateField('order', parseInt(e.target.value) || 0)}
-            className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-cyan-500"
+            className={FIELD_CLASS}
           />
         </div>
       </div>
 
       {/* 도메인 */}
       <div>
-        <label className="block text-[10px] font-bold text-slate-400 mb-1">도메인 *</label>
-        <div className="flex gap-1.5 flex-wrap">
+        <label className={LABEL_CLASS}>도메인 *</label>
+        <div className="flex flex-wrap gap-1.5">
           {DOMAIN_PRESETS.map(d => (
             <button
               key={d}
               type="button"
               onClick={() => onDomainChange(d)}
-              className={`px-3 py-1.5 rounded-lg text-[10px] font-bold transition ${
-                form.domain === d
-                  ? 'bg-cyan-500 text-black'
-                  : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
-              }`}
+              className={PRESET_BTN(form.domain === d)}
             >
               {d}
             </button>
@@ -765,26 +773,22 @@ function FormFields({
             value={!DOMAIN_PRESETS.includes(form.domain) ? form.domain : ''}
             onChange={e => updateField('domain', e.target.value)}
             placeholder="직접 입력"
-            className="flex-1 min-w-[100px] bg-slate-900 border border-slate-600 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-500"
+            className={`${FIELD_CLASS} min-w-[100px] flex-1 py-1.5`}
           />
         </div>
       </div>
 
       {/* 영역 */}
       <div>
-        <label className="block text-[10px] font-bold text-slate-400 mb-1">영역 *</label>
+        <label className={LABEL_CLASS}>영역 *</label>
         {form.domain && AREA_PRESETS[form.domain] ? (
-          <div className="flex gap-1.5 flex-wrap">
+          <div className="flex flex-wrap gap-1.5">
             {AREA_PRESETS[form.domain].map(a => (
               <button
                 key={a}
                 type="button"
                 onClick={() => updateField('area', a)}
-                className={`px-3 py-1.5 rounded-lg text-[10px] font-medium transition ${
-                  form.area === a
-                    ? 'bg-cyan-500 text-black'
-                    : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
-                }`}
+                className={PRESET_BTN(form.area === a)}
               >
                 {a}
               </button>
@@ -794,7 +798,7 @@ function FormFields({
               value={form.area && !(AREA_PRESETS[form.domain] || []).includes(form.area) ? form.area : ''}
               onChange={e => updateField('area', e.target.value)}
               placeholder="직접 입력"
-              className="flex-1 min-w-[100px] bg-slate-900 border border-slate-600 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-500"
+              className={`${FIELD_CLASS} min-w-[100px] flex-1 py-1.5`}
             />
           </div>
         ) : (
@@ -803,47 +807,47 @@ function FormFields({
             value={form.area}
             onChange={e => updateField('area', e.target.value)}
             placeholder="먼저 도메인을 선택하거나 직접 입력"
-            className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-500"
+            className={FIELD_CLASS}
           />
         )}
       </div>
 
       {/* 제목 */}
       <div>
-        <label className="block text-[10px] font-bold text-slate-400 mb-1">통제항목명 *</label>
+        <label className={LABEL_CLASS}>통제항목명 *</label>
         <input
           type="text"
           value={form.title}
           onChange={e => updateField('title', e.target.value)}
           placeholder="통제항목의 이름을 입력하세요"
-          className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 outline-none focus:border-cyan-500"
+          className={FIELD_CLASS}
         />
       </div>
 
       {/* 목적 */}
       <div>
-        <div className="flex justify-between items-center mb-1">
-          <label className="text-[10px] font-bold text-slate-400">목적</label>
+        <div className="mb-1 flex items-center justify-between">
+          <label className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">목적</label>
         </div>
         <textarea
           value={form.objective}
           onChange={e => updateField('objective', e.target.value)}
           rows={2}
           placeholder="해당 통제항목의 목적을 입력하세요"
-          className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-500 resize-y"
+          className={`${FIELD_CLASS} resize-y`}
         />
       </div>
 
       {/* 설명 */}
       <div>
-        <div className="flex justify-between items-center mb-1">
-          <label className="text-[10px] font-bold text-slate-400">설명</label>
+        <div className="mb-1 flex items-center justify-between">
+          <label className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">설명</label>
           <button
             type="button"
             onClick={() => insertTemplate5W1H('description')}
-            className="text-[10px] text-cyan-400 hover:text-cyan-300 underline"
+            className="text-[10px] text-white/40 underline underline-offset-2 transition-colors hover:text-white"
           >
-            📋 5W1H 템플릿 삽입
+            5W1H 템플릿 삽입
           </button>
         </div>
         <textarea
@@ -851,21 +855,21 @@ function FormFields({
           onChange={e => updateField('description', e.target.value)}
           rows={3}
           placeholder="통제항목에 대한 상세 설명 (5W1H 템플릿 활용 가능)"
-          className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-500 resize-y"
+          className={`${FIELD_CLASS} resize-y`}
         />
-        <p className="text-[10px] text-slate-500 text-right mt-0.5">{form.description.length}자</p>
+        <p className="mt-0.5 text-right font-mono text-[10px] text-white/20">{form.description.length}자</p>
       </div>
 
       {/* 요구사항 */}
       <div>
-        <div className="flex justify-between items-center mb-1">
-          <label className="text-[10px] font-bold text-slate-400">인증기준 요구사항</label>
+        <div className="mb-1 flex items-center justify-between">
+          <label className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">인증기준 요구사항</label>
           <button
             type="button"
             onClick={() => insertTemplate5W1H('requirement')}
-            className="text-[10px] text-cyan-400 hover:text-cyan-300 underline"
+            className="text-[10px] text-white/40 underline underline-offset-2 transition-colors hover:text-white"
           >
-            📋 5W1H 템플릿 삽입
+            5W1H 템플릿 삽입
           </button>
         </div>
         <textarea
@@ -873,19 +877,19 @@ function FormFields({
           onChange={e => updateField('requirement', e.target.value)}
           rows={3}
           placeholder="KISA ISMS-P 인증 기준 상세 요구사항"
-          className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-500 resize-y"
+          className={`${FIELD_CLASS} resize-y`}
         />
       </div>
 
       {/* 주요 확인사항 */}
       <div>
-        <label className="block text-[10px] font-bold text-slate-400 mb-1">주요 확인사항 (keyChecks)</label>
+        <label className={LABEL_CLASS}>주요 확인사항 (keyChecks)</label>
         <textarea
           value={form.keyChecks}
           onChange={e => updateField('keyChecks', e.target.value)}
           rows={2}
           placeholder="진단 시 확인해야 할 주요 사항 (줄바꿈으로 구분)"
-          className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-cyan-500 resize-y"
+          className={`${FIELD_CLASS} resize-y`}
         />
       </div>
     </div>

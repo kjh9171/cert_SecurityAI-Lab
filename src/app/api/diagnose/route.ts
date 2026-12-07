@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   }
 
   const body = await req.json().catch(() => ({}));
-  const { scanData, fileName, assetId } = body as {
+  const { scanData, fileName } = body as {
     scanData: Record<string, unknown> | string;
     fileName?: string;
     assetId?: string;

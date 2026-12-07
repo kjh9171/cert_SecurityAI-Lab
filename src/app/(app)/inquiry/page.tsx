@@ -1,8 +1,9 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { useSession } from 'next-auth/react';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { MessageSquare } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface Inquiry {
@@ -24,8 +25,10 @@ const STATUS_CONFIG: Record<string, { label: string; level: 'critical' | 'high' 
   CLOSED: { label: '종료', level: 'neutral' },
 };
 
+const inputClass =
+  'w-full border border-white/[0.12] bg-transparent px-4 py-2.5 text-sm text-[#ededef] placeholder:text-white/20 transition-colors focus:border-white focus:outline-none';
+
 export default function InquiryPage() {
-  const { data: session } = useSession();
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -78,41 +81,41 @@ export default function InquiryPage() {
   if (selected) {
     const statusInfo = STATUS_CONFIG[selected.status] || STATUS_CONFIG.PENDING;
     return (
-      <div className="space-y-6 max-w-4xl mx-auto">
+      <div className="mx-auto max-w-4xl space-y-6 break-keep">
         <button
           onClick={() => setSelected(null)}
-          className="inline-flex items-center gap-1 text-cyan-400 text-sm hover:text-cyan-300 transition-colors"
+          className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white/40 transition-colors hover:text-white"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
           </svg>
           목록으로
         </button>
-        <div className="bg-[#0F1629] border border-[rgba(0,212,255,0.12)] rounded-xl p-6 lg:p-8">
-          <div className="flex items-center justify-between mb-2">
-            <h1 className="text-2xl font-bold text-white">{selected.title}</h1>
+        <div className="border border-white/[0.08] bg-[#111114] p-6 lg:p-8">
+          <div className="mb-2 flex items-start justify-between gap-4">
+            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[#ededef]">{selected.title}</h1>
             <Badge variant={statusInfo.level}>{statusInfo.label}</Badge>
           </div>
-          <p className="text-xs text-slate-500 mb-6">
+          <p className="mb-6 font-mono text-[10px] uppercase tracking-[0.12em] text-white/30">
             {new Date(selected.createdAt).toLocaleDateString('ko-KR', {
               year: 'numeric', month: 'long', day: 'numeric',
             })}
           </p>
-          <div className="bg-[#0A0E1A] border border-[rgba(0,212,255,0.08)] rounded-lg p-4 mb-6">
-            <p className="text-sm text-slate-300 whitespace-pre-wrap leading-relaxed">{selected.content}</p>
+          <div className="mb-6 border border-white/[0.08] bg-white/[0.02] p-4">
+            <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/60">{selected.content}</p>
           </div>
           {selected.answer && (
-            <div className="border-t border-[rgba(255,255,255,0.05)] pt-6">
-              <div className="flex items-center gap-2 mb-3">
+            <div className="border-t border-white/[0.08] pt-6">
+              <div className="mb-3 flex flex-wrap items-center gap-2">
                 <Badge variant="medium">관리자 답변</Badge>
-                <span className="text-xs text-slate-500">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/30">
                   {selected.updatedAt !== selected.createdAt
                     ? new Date(selected.updatedAt).toLocaleDateString('ko-KR')
                     : ''}
                 </span>
               </div>
-              <div className="bg-cyan-500/5 border border-cyan-500/20 rounded-lg p-4">
-                <p className="text-sm text-slate-300 whitespace-pre-wrap leading-relaxed">{selected.answer}</p>
+              <div className="border-l border-white/30 bg-white/[0.02] p-4">
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/60">{selected.answer}</p>
               </div>
             </div>
           )}
@@ -122,42 +125,42 @@ export default function InquiryPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-white">문의사항</h1>
-          <p className="text-slate-400 text-sm mt-1">궁금한 점을 문의하세요.</p>
-        </div>
-        <Button variant="primary" onClick={() => setShowForm(true)} className="text-sm">
-          + 문의하기
-        </Button>
-      </div>
-
-
+    <div className="space-y-6 break-keep">
+      <PageHeader
+        eyebrow="SUPPORT"
+        title="문의사항"
+        description="궁금한 점을 문의하세요."
+        items={[{ label: '지원' }, { label: '문의사항' }]}
+        actions={
+          <Button variant="primary" onClick={() => setShowForm(true)} className="text-sm">
+            + 문의하기
+          </Button>
+        }
+      />
 
       {loading ? (
-        <div className="text-center py-16 text-slate-500">로딩 중...</div>
+        <div className="py-16 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">로딩 중...</div>
       ) : inquiries.length > 0 ? (
-        <div className="space-y-3">
+        <div className="divide-y divide-white/[0.08] border border-white/[0.08]">
           {inquiries.map((inq) => {
             const statusInfo = STATUS_CONFIG[inq.status] || STATUS_CONFIG.PENDING;
             return (
               <div
                 key={inq.id}
                 onClick={() => setSelected(inq)}
-                className="bg-[#0F1629] border border-[rgba(0,212,255,0.12)] rounded-xl p-5 cursor-pointer hover:border-[rgba(0,212,255,0.3)] hover:shadow-[0_0_20px_rgba(0,212,255,0.08)] transition-all duration-200"
+                className="cursor-pointer p-5 transition-colors hover:bg-white/[0.02]"
               >
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-white font-semibold text-sm">{inq.title}</h3>
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <h3 className="text-sm font-medium text-[#ededef]">{inq.title}</h3>
                   <Badge variant={statusInfo.level}>{statusInfo.label}</Badge>
                 </div>
-                <p className="text-slate-400 text-xs line-clamp-2 mb-2">{inq.content}</p>
+                <p className="mb-2 line-clamp-2 text-[13px] leading-relaxed text-white/45">{inq.content}</p>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-slate-500">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/30">
                     {new Date(inq.createdAt).toLocaleDateString('ko-KR')}
                   </span>
                   {inq.answer && (
-                    <span className="text-xs text-cyan-400">답변 완료</span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/50">답변 완료</span>
                   )}
                 </div>
               </div>
@@ -165,22 +168,23 @@ export default function InquiryPage() {
           })}
         </div>
       ) : (
-        <div className="bg-[#0F1629] border border-[rgba(0,212,255,0.12)] rounded-xl py-16 text-center">
-          <div className="text-4xl mb-4">💬</div>
-          <h3 className="text-lg font-semibold text-white mb-2">문의 내역이 없습니다</h3>
-          <p className="text-sm text-slate-400 mb-6">궁금한 점을 물어보세요.</p>
+        <div className="border border-white/[0.08] bg-[#111114] py-16 text-center">
+          <MessageSquare className="mx-auto mb-4 h-8 w-8 text-white/20" strokeWidth={1.4} />
+          <h3 className="mb-2 text-lg font-semibold tracking-tight text-[#ededef]">문의 내역이 없습니다</h3>
+          <p className="mb-6 text-sm text-white/35">궁금한 점을 물어보세요.</p>
           <Button variant="primary" onClick={() => setShowForm(true)}>첫 문의하기</Button>
         </div>
       )}
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-[#0F1629] border border-[rgba(0,212,255,0.12)] rounded-2xl w-full max-w-md p-6 shadow-2xl">
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="text-base font-bold text-white">문의 작성</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-md border border-white/[0.12] bg-[#111114] p-6">
+            <div className="mb-5 flex items-center justify-between">
+              <h3 className="text-base font-semibold text-[#ededef]">문의 작성</h3>
               <button
                 onClick={() => setShowForm(false)}
-                className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white/5 text-slate-500 hover:text-slate-300 transition"
+                aria-label="닫기"
+                className="flex h-7 w-7 items-center justify-center text-white/40 transition-colors hover:text-white"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -189,31 +193,31 @@ export default function InquiryPage() {
             </div>
             <div className="space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1.5">제목</label>
+                <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">제목</label>
                 <input
                   type="text"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full h-12 bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all"
+                  className={inputClass}
                   placeholder="문의 제목"
                   required
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1.5">내용</label>
+                <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">내용</label>
                 <textarea
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
-                  className="w-full bg-[#0A0E1A] border border-[rgba(0,212,255,0.15)] rounded-lg px-4 py-3 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 outline-none transition-all resize-none"
+                  className={`${inputClass} resize-none`}
                   rows={5}
                   placeholder="문의 내용을 자세히 작성해주세요."
                   required
                 />
               </div>
             </div>
-            <div className="flex gap-3 mt-6">
-              <Button variant="outline" className="flex-1 h-12" onClick={() => setShowForm(false)}>취소</Button>
-              <Button variant="primary" className="flex-1 h-12" isLoading={saving} onClick={handleSubmit}>제출</Button>
+            <div className="mt-6 flex gap-3">
+              <Button variant="outline" className="h-11 flex-1" onClick={() => setShowForm(false)}>취소</Button>
+              <Button variant="primary" className="h-11 flex-1" isLoading={saving} onClick={handleSubmit}>제출</Button>
             </div>
           </div>
         </div>

@@ -27,11 +27,16 @@ function format(level: LogLevel, message: string, context?: LogContext): string 
   });
 }
 
+type SentryLike = {
+  captureException: (error: unknown, context?: { extra?: LogContext }) => void;
+  captureMessage: (message: string, context?: { level?: string; extra?: LogContext }) => void;
+};
+
 function sendToSentry(level: LogLevel, message: string, context?: LogContext, error?: Error) {
   if (level !== 'error') return;
   try {
     // Sentry가 설정된 경우에만 호출 (optional dependency)
-    const Sentry = (global as any).__sentry__;
+    const Sentry = (global as typeof globalThis & { __sentry__?: SentryLike }).__sentry__;
     if (Sentry && typeof Sentry.captureException === 'function') {
       if (error) Sentry.captureException(error, { extra: context });
       else Sentry.captureMessage(message, { level: 'error', extra: context });

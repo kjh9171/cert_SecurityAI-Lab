@@ -34,7 +34,7 @@ export async function DELETE(
   }
 
   // Soft delete: set isPublished to false and record deletedAt timestamp
-  const deletedNotice = await prisma.notice.update({
+  await prisma.notice.update({
     where: { id },
     data: {
       isPublished: false,

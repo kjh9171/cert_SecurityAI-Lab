@@ -35,7 +35,7 @@ export async function GET() {
     }
 
     const bruteForceAlerts = Array.from(ipGroups.entries())
-      .filter(([_, g]) => g.count >= 5)
+      .filter(([, g]) => g.count >= 5)
       .map(([ip, g]) => ({
         type: 'BRUTE_FORCE',
         severity: g.count >= 20 ? 'critical' : g.count >= 10 ? 'high' : 'medium',
@@ -67,7 +67,7 @@ export async function GET() {
     }
 
     const adminAlert = Array.from(adminGroups.entries())
-      .filter(([_, g]) => g.count >= 20)
+      .filter(([, g]) => g.count >= 20)
       .map(([uid, g]) => ({
         type: 'ADMIN_OVERACTIVE',
         severity: 'medium',
@@ -89,7 +89,7 @@ export async function GET() {
       orderBy: { createdAt: 'desc' },
     });
 
-    const uploadGroups = new Map<string, { count: number; user: any }>();
+    const uploadGroups = new Map<string, { count: number; user: (typeof bulkUploads)[number]['user'] }>();
     for (const u of bulkUploads) {
       const g = uploadGroups.get(u.userId) || { count: 0, user: u.user };
       g.count++;
@@ -97,7 +97,7 @@ export async function GET() {
     }
 
     const bulkUploadAlerts = Array.from(uploadGroups.entries())
-      .filter(([_, g]) => g.count >= 10)
+      .filter(([, g]) => g.count >= 10)
       .map(([uid, g]) => ({
         type: 'BULK_UPLOAD',
         severity: 'low',
@@ -148,31 +148,6 @@ export async function GET() {
       userId: u.id,
       daysInactive: Math.floor((Date.now() - u.updatedAt.getTime()) / (24 * 60 * 60 * 1000)),
     }));
-
-    // 6. LOGOUT anomalies (no matching LOGIN before)
-    const recentLogouts = await prisma.activityLog.findMany({
-      where: {
-        type: 'LOGOUT',
-        createdAt: { gte: windowStart },
-      },
-      include: { user: { select: { id: true, name: true, email: true } } },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    const logoutAnomalies = recentLogouts
-      .filter(l => {
-        // Check if there was a LOGIN for this user within the window
-        // Simplified: just flag if there are many logouts without context
-        return false; // Too noisy, disabled for now
-      })
-      .map(l => ({
-        type: 'LOGOUT_ANOMALY',
-        severity: 'low' as const,
-        title: '비정상 로그아웃',
-        description: `${l.user?.name || l.userId}`,
-        userId: l.userId,
-        lastAt: l.createdAt.toISOString(),
-      }));
 
     // Combine all anomalies sorted by severity
     const allAnomalies = [

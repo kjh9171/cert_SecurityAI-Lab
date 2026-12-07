@@ -15,24 +15,24 @@ interface SecurityScoreProps {
 }
 
 const getScoreColor = (score: number) => {
-  if (score >= 90) return 'text-emerald-400';
-  if (score >= 70) return 'text-blue-400';
-  if (score >= 40) return 'text-orange-400';
-  return 'text-red-400';
+  if (score >= 90) return 'text-[#ededef]';
+  if (score >= 70) return 'text-white/80';
+  if (score >= 40) return 'text-white/55';
+  return 'text-white/35';
 };
 
 const getScoreRingColor = (score: number) => {
-  if (score >= 90) return 'stroke-cyan-400';
-  if (score >= 70) return 'stroke-blue-500';
-  if (score >= 40) return 'stroke-orange-400';
-  return 'stroke-red-400';
+  if (score >= 90) return 'stroke-[#ededef]';
+  if (score >= 70) return 'stroke-white/70';
+  if (score >= 40) return 'stroke-white/45';
+  return 'stroke-white/25';
 };
 
 const getScoreLabel = (score: number) => {
-  if (score >= 90) return { text: '우수', color: 'text-emerald-400', bg: 'bg-emerald-500/10 border-emerald-500/30' };
-  if (score >= 70) return { text: '양호', color: 'text-blue-400', bg: 'bg-blue-500/10 border-blue-500/30' };
-  if (score >= 40) return { text: '보통', color: 'text-orange-400', bg: 'bg-orange-500/10 border-orange-500/30' };
-  return { text: '취약', color: 'text-red-400', bg: 'bg-red-500/10 border-red-500/30' };
+  if (score >= 90) return { text: '우수', color: 'text-emerald-400', bg: 'border-emerald-500/30' };
+  if (score >= 70) return { text: '양호', color: 'text-white/80', bg: 'border-white/25' };
+  if (score >= 40) return { text: '보통', color: 'text-amber-400', bg: 'border-amber-500/30' };
+  return { text: '취약', color: 'text-[#f87171]', bg: 'border-[#e5484d]/40' };
 };
 
 const getStrokeDashoffset = (score: number) => {
@@ -49,60 +49,57 @@ export function SecurityScoreHero({
   issues
 }: SecurityScoreProps) {
   const label = getScoreLabel(score);
-  const changeColor = weekChange >= 0 ? 'text-emerald-400' : 'text-red-400';
+  const changeColor = weekChange >= 0 ? 'text-emerald-400' : 'text-[#f87171]';
   const changeIcon = weekChange >= 0 ? '↑' : '↓';
 
   return (
-    <div className="bg-[#111827] border border-gray-800 rounded-xl p-6 shadow-lg h-full relative overflow-hidden">
-      {/* Gradient accent bar on left */}
-      <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-blue-500 to-cyan-400" />
-
-      {/* Real-time indicator with spinning icon */}
-      <div className="flex items-center gap-1.5 text-xs text-t2 absolute top-4 right-4">
-        <span className="animate-spin rounded-full h-3 w-3 border-2 border-cyan-400 border-t-transparent" />
+    <div className="relative h-full overflow-hidden border border-white/[0.08] bg-[#111114] p-6">
+      {/* Real-time indicator */}
+      <div className="absolute right-4 top-4 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">
+        <span className="h-1.5 w-1.5 rounded-full bg-white/40" />
         <span>실시간 연동 중</span>
       </div>
-      <div className="flex items-center gap-2 mb-4">
-        <span className="text-sm text-t1">현재 보안 점수</span>
-        <span className={`text-xs px-2 py-0.5 rounded-full font-medium border ${label.color} ${label.bg}`}>
+      <div className="mb-4 flex items-center gap-2">
+        <span className="text-sm text-white/50">현재 보안 점수</span>
+        <span className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${label.color} ${label.bg}`}>
           {label.text}
         </span>
       </div>
 
       <div className="flex items-center gap-6">
         <div className="relative flex-shrink-0">
-          <svg className="w-28 h-28 transform -rotate-90" viewBox="0 0 100 100">
-            {/* Base ring with gradient */}
+          <svg className="h-28 w-28 -rotate-90" viewBox="0 0 100 100">
+            {/* Base ring */}
             <circle
               cx="50" cy="50" r="42"
               fill="transparent"
               stroke="currentColor"
               strokeWidth="8"
-              className="text-b/20"
+              className="text-white/[0.08]"
               strokeDasharray={`${2 * Math.PI * 42}`}
             />
-            {/* Score ring with gradient color */}
+            {/* Score ring */}
             <circle
               cx="50" cy="50" r="42"
               fill="transparent"
               stroke="currentColor"
               strokeWidth="8"
               strokeLinecap="round"
-              className={`${getScoreRingColor(score)} transition-all duration-1000`}
+              className={`${getScoreRingColor(score)} transition-colors duration-700`}
               strokeDasharray={`${2 * Math.PI * 42}`}
               strokeDashoffset={getStrokeDashoffset(score)}
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className={`text-3xl font-bold ${getScoreColor(score)}`}>
+            <span className={`text-3xl font-medium tracking-[-0.03em] ${getScoreColor(score)}`}>
               {score}
             </span>
-            <span className="text-[10px] text-t2 -mt-0.5">/100</span>
+            <span className="font-mono text-[10px] text-white/30">/100</span>
           </div>
 
           {/* KISA ISMS-P compliance button */}
-          <button className="absolute bottom-4 left-4 right-auto flex items-center gap-2 px-3 py-1.5 bg-[#080B11] border border-gray-800 rounded-lg text-xs text-cyan-400 hover:bg-cyan-500/10 transition-colors">
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <button className="absolute bottom-4 left-4 right-auto flex items-center gap-2 border border-white/15 bg-[#09090b] px-3 py-1.5 text-xs text-white/50 transition-colors duration-300 hover:border-white/35 hover:text-white">
+            <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <span>KISA ISMS-P 가이드 준수</span>
@@ -111,33 +108,33 @@ export function SecurityScoreHero({
 
         <div className="space-y-2">
           <div>
-            <div className={`text-lg font-bold ${changeColor}`}>
+            <div className={`font-mono text-lg font-medium ${changeColor}`}>
               {changeIcon}{Math.abs(weekChange)}
             </div>
-            <div className="text-xs text-t2">전주 대비</div>
+            <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">전주 대비</div>
           </div>
-          <div className="text-xs text-t2">
+          <div className="text-xs text-white/35">
             이전: {previousScore || '-'}점
           </div>
         </div>
 
-        <div className="flex-1 bg-b border border-b rounded-lg p-3 space-y-1.5">
-            {[
-            { label: 'Critical', count: issues.critical, color: 'text-red-400', dot: 'bg-red-500' },
-            { label: 'High', count: issues.high, color: 'text-orange-400', dot: 'bg-orange-500' },
-            { label: 'Medium', count: issues.medium, color: 'text-yellow-400', dot: 'bg-yellow-500' },
-            { label: 'Low', count: issues.low, color: 'text-emerald-400', dot: 'bg-emerald-500' },
+        <div className="flex-1 space-y-1.5 border border-white/[0.08] p-3">
+          {[
+            { label: 'Critical', count: issues.critical, color: 'text-[#f87171]', dot: 'bg-[#e5484d]' },
+            { label: 'High', count: issues.high, color: 'text-amber-400', dot: 'bg-amber-500' },
+            { label: 'Medium', count: issues.medium, color: 'text-white/60', dot: 'bg-white/50' },
+            { label: 'Low', count: issues.low, color: 'text-white/35', dot: 'bg-white/25' },
           ].map((item) => (
             <div key={item.label} className="flex items-center gap-2 text-xs">
-              <span className={`w-1.5 h-1.5 rounded-full ${item.dot}`} />
-              <span className="text-t2 flex-1">{item.label}</span>
-              <span className={`font-mono font-bold ${item.color}`}>{item.count}</span>
+              <span className={`h-1.5 w-1.5 rounded-full ${item.dot}`} />
+              <span className="flex-1 text-white/35">{item.label}</span>
+              <span className={`font-mono font-medium ${item.color}`}>{item.count}</span>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-b flex justify-between text-xs text-t2">
+      <div className="mt-4 flex justify-between border-t border-white/[0.08] pt-3 font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">
         <span>자산 {totalAssets}개</span>
         <span>스캔 {scanCount}회</span>
       </div>

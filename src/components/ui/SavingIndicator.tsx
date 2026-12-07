@@ -25,36 +25,36 @@ export function SavingIndicator({ status, lastSaved, showLabel = true, className
     return d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
   };
 
-  const configs: Record<SaveStatus, { icon: React.ReactNode; color: string; label: string; bg: string }> = {
+  const configs: Record<SaveStatus, { icon: React.ReactNode; color: string; label: string; border: string }> = {
     idle: {
-      icon: <Save className="w-4 h-4" />,
-      color: 'text-[--text-muted]',
+      icon: <Save className="w-3.5 h-3.5" />,
+      color: 'text-white/35',
       label: '대기 중',
-      bg: 'bg-[--bg-elevated]',
+      border: 'border-white/[0.08]',
     },
     saving: {
-      icon: <Loader2 className="w-4 h-4 animate-spin" />,
-      color: 'text-[--accent-cyan]',
+      icon: <Loader2 className="w-3.5 h-3.5 animate-spin" />,
+      color: 'text-white/70',
       label: '저장 중...',
-      bg: 'bg-[--accent-cyan]/10 border-[--accent-cyan]/30',
+      border: 'border-white/25',
     },
     saved: {
-      icon: <Check className="w-4 h-4" />,
+      icon: <Check className="w-3.5 h-3.5" />,
       color: 'text-emerald-400',
       label: lastSaved ? `저장됨 (${formatTime(lastSaved)})` : '저장 완료',
-      bg: 'bg-emerald-500/10 border-emerald-500/30',
+      border: 'border-emerald-500/30',
     },
     error: {
-      icon: <AlertCircle className="w-4 h-4" />,
-      color: 'text-red-400',
+      icon: <AlertCircle className="w-3.5 h-3.5" />,
+      color: 'text-[#f87171]',
       label: '저장 실패',
-      bg: 'bg-red-500/10 border-red-500/30',
+      border: 'border-[#e5484d]/30',
     },
     unsaved: {
-      icon: <AlertCircle className="w-4 h-4" />,
+      icon: <AlertCircle className="w-3.5 h-3.5" />,
       color: 'text-amber-400',
       label: '미저장 변경사항 있음',
-      bg: 'bg-amber-500/10 border-amber-500/30',
+      border: 'border-amber-500/30',
     },
   };
 
@@ -62,7 +62,7 @@ export function SavingIndicator({ status, lastSaved, showLabel = true, className
 
   return (
     <div
-      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border transition-all duration-300 ${config.bg} ${className}`}
+      className={`inline-flex items-center gap-2 border bg-transparent px-3 py-1.5 break-keep transition-colors duration-300 ${config.border} ${className}`}
       role="status"
       aria-live="polite"
     >
@@ -87,14 +87,14 @@ export function AutoSaveStatus({ status, lastSaved, isEnabled = true, onToggle, 
     <div className={`flex items-center gap-2 ${className}`}>
       <SavingIndicator status={status} lastSaved={lastSaved} showLabel={true} />
       {onToggle && (
-        <label className="inline-flex items-center gap-1.5 cursor-pointer">
+        <label className="inline-flex cursor-pointer items-center gap-1.5">
           <input
             type="checkbox"
             checked={isEnabled}
             onChange={(e) => onToggle(e.target.checked)}
-            className="w-4 h-4 accent-[--accent-cyan] border-[--border-default] bg-[--bg-surface] rounded"
+            className="h-3.5 w-3.5 border border-white/20 bg-transparent accent-[#ededef]"
           />
-          <span className="text-xs text-[--text-secondary]">자동 저장</span>
+          <span className="text-xs text-white/45">자동 저장</span>
         </label>
       )}
     </div>

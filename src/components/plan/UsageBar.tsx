@@ -13,30 +13,30 @@ export function UsageBar({ used, max, label }: UsageBarProps) {
   const isAtLimit = used >= max;
 
   return (
-    <div className="p-4 bg-[#0b1220] rounded-xl border border-slate-700 shadow-md">
-      <div className="flex justify-between items-center mb-2">
-        <h3 className="text-sm font-semibold text-white">{label}</h3>
-        <span className="text-xs text-slate-400">
+    <div className="border border-white/[0.08] bg-[#111114] p-4">
+      <div className="mb-2 flex items-center justify-between">
+        <h3 className="text-sm font-medium text-[#ededef]">{label}</h3>
+        <span className="font-mono text-[10px] text-white/35">
           {used} / {max}
         </span>
       </div>
 
-      <div className="w-full bg-slate-700 rounded-full h-2.5 overflow-hidden">
+      <div className="h-1.5 w-full overflow-hidden bg-white/10">
         <div 
-          className={`h-full rounded-full transition-all duration-500 ${isAtLimit ? 'bg-red-500' : 'bg-cyan-500'}`}
+          className={`h-full transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isAtLimit ? 'bg-[#e5484d]' : 'bg-white/70'}`}
           style={{ width: `${percentage}%` }}
         />
       </div>
 
-      <p className="text-[10px] text-slate-500 mt-1">
-        {isAtLimit ? '🚨 한도 초과' : `${Math.round(percentage)}% 사용 중`}
+      <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.08em] text-white/25">
+        {isAtLimit ? '한도 초과' : `${Math.round(percentage)}% 사용 중`}
       </p>
 
       {isAtLimit && (
-        <div className="mt-3 p-2 bg-red-900/30 border border-red-700/50 rounded-lg">
-          <p className="text-[10px] text-red-300 text-center">
+        <div className="mt-3 border border-[#e5484d]/30 p-2">
+          <p className="text-center text-[10px] text-[#f87171]">
             더 많은 기능을 사용하려면{' '}
-             <a href="/pricing" className="text-cyan-400 font-bold hover:underline">플랜 업그레이드</a>
+             <a href="/pricing" className="font-medium text-white underline transition-colors duration-300 hover:text-white/70">플랜 업그레이드</a>
           </p>
         </div>
       )}

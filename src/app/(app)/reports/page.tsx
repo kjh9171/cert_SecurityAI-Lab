@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { PlanUpgradePrompt } from '@/components/monetization/PlanUpgradePrompt';
 import { useSession } from 'next-auth/react';
 import toast from 'react-hot-toast';
@@ -27,11 +27,27 @@ interface DiskUsage {
   usage: number;
 }
 
-interface OpenPortInfo {
-  port: number;
-  protocol: string;
-  service: string;
-  state: string;
+interface ScanFindingData {
+  title?: string;
+  severity?: string;
+  description?: string;
+  desc?: string;
+  impact?: string;
+  evidence?: string;
+  evidenceLog?: string;
+  recommendation?: string;
+  remediation?: string;
+}
+
+interface VulnerableItem {
+  id: string;
+  category: string;
+  title: string;
+  importance: string;
+  score: number;
+  status: string;
+  code: string;
+  _f: ScanFindingData;
 }
 
 interface SystemMetrics {
@@ -212,15 +228,14 @@ export default function ReportsPage() {
   const [loaded, setLoaded] = useState(false);
 
   const [savingToDB, setSavingToDB] = useState(false);
-  const [savingTargets, setSavingTargets] = useState(false);
   const [gapSummary, setGapSummary] = useState<{ complianceRate: number; total: number; compliant: number; partial: number; nonCompliant: number } | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const autoSaveTimer = useRef<NodeJS.Timeout | null>(null);
   const COMPANY_FALLBACK = '정보보안 점검 기관';
 
   // ── Report List View State ───────────────────────────────────
-  const [viewMode, setViewMode] = useState<'editor' | 'list'>('editor');
-  const [reportsList, setReportsList] = useState<Array<{
+  const [, setViewMode] = useState<'editor' | 'list'>('editor');
+  const [, setReportsList] = useState<Array<{
     id: string;
     title: string;
     type: string;
@@ -231,8 +246,7 @@ export default function ReportsPage() {
     createdAt: string;
     updatedAt: string;
   }>>([]);
-  const [reportsListLoading, setReportsListLoading] = useState(false);
-  const [groupBy, setGroupBy] = useState<'asset' | 'date' | 'type'>('asset');
+  const [, setReportsListLoading] = useState(false);
 
   // ── Load from localStorage / API ───────────────────────────
   const loadSavedReportById = async (id: string) => {
@@ -262,10 +276,20 @@ export default function ReportsPage() {
       if (res.ok) {
         const result = await res.json();
         const reports = result.reports || [];
-        const reportsWithAssets = await Promise.all(reports.map(async (r: any) => {
-          const assetName = r.asset?.name || null;
-          const assetAddress = r.asset?.address || null;
-          return { ...r, assetName, assetAddress };
+        const reportsWithAssets = await Promise.all(reports.map(async (r: {
+          id: string;
+          title: string;
+          type: string;
+          status: string;
+          assetId: string | null;
+          createdAt: string;
+          updatedAt: string;
+          asset?: { name?: string | null; address?: string | null } | null;
+        }) => {
+          const { asset, ...rest } = r;
+          const assetName = asset?.name || null;
+          const assetAddress = asset?.address || null;
+          return { ...rest, assetName, assetAddress };
         }));
         setReportsList(reportsWithAssets);
       }
@@ -275,37 +299,6 @@ export default function ReportsPage() {
       setReportsListLoading(false);
     }
   };
-
-  const groupedReports = useMemo(() => {
-    const groups: Record<string, typeof reportsList> = {};
-    
-    if (groupBy === 'asset') {
-      reportsList.forEach(report => {
-        const key = report.assetName || report.assetAddress || '미분류 자산';
-        if (!groups[key]) groups[key] = [];
-        groups[key].push(report);
-      });
-    } else if (groupBy === 'date') {
-      reportsList.forEach(report => {
-        const date = new Date(report.createdAt).toLocaleDateString('ko-KR');
-        const key = `📅 ${date}`;
-        if (!groups[key]) groups[key] = [];
-        groups[key].push(report);
-      });
-    } else if (groupBy === 'type') {
-      reportsList.forEach(report => {
-        const key = report.type || '기타';
-        if (!groups[key]) groups[key] = [];
-        groups[key].push(report);
-      });
-    }
-    
-    Object.keys(groups).forEach(key => {
-      groups[key].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    });
-    
-    return groups;
-  }, [reportsList, groupBy]);
 
   useEffect(() => {
     const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
@@ -336,6 +329,7 @@ export default function ReportsPage() {
     }
     loadGapData();
     setLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount; loaders are recreated each render
   }, []);
 
   // KISA 체크리스트 표준 카테고리 매핑 테이블
@@ -447,7 +441,7 @@ export default function ReportsPage() {
         const assetsData = await assetsRes.json();
         const assets = assetsData.assets || [];
         if (assets.length > 0) {
-          const targets: TargetServer[] = assets.map((a: any) => ({
+          const targets: TargetServer[] = assets.map((a: { id?: string; name: string; address?: string; ipAddresses?: string[]; os?: string; description?: string; location?: string }) => ({
             id: a.id,
             name: a.name,
             hostname: a.name,
@@ -468,7 +462,7 @@ export default function ReportsPage() {
           const findings = latest.findings || [];
 
           // ── 취약 항목 → KISA 카테고리 기반으로 checkItems 생성 ──
-          const vulnerableItems = findings.map((f: any, i: number) => {
+          const vulnerableItems: VulnerableItem[] = findings.map((f: ScanFindingData, i: number) => {
             // "[1.3]" 형식에서 KISA 코드 추출
             const codeMatch = (f.title || '').match(/\[([^\]]+)\]/);
             const checkId = codeMatch ? codeMatch[1] : String(i + 1);
@@ -481,7 +475,7 @@ export default function ReportsPage() {
 
           // ── 양호 항목 생성: KISA 표준 항목 중 취약 목록에 없는 항목 ──
           // Scoring: 양호(상)=3점, 양호(중)=2점, 양호(하)=1점, 취약=0점
-          const vulnIds = new Set(vulnerableItems.map((v: any) => v.id));
+          const vulnIds = new Set(vulnerableItems.map((v) => v.id));
           const passItems: CheckItem[] = [];
           for (const [code, name] of Object.entries(KISA_CHECK_NAMES)) {
             if (!vulnIds.has(code)) {
@@ -493,7 +487,7 @@ export default function ReportsPage() {
 
           // ── 전체 checkItems: 코드 번호 기준 정렬 ──
           const allItems: CheckItem[] = [
-            ...vulnerableItems.map((v: any) => ({ id: v.id, category: v.category, title: v.title, importance: v.importance as '상' | '중' | '하', score: v.score, status: v.status, code: v.code })),
+            ...vulnerableItems.map((v) => ({ id: v.id, category: v.category, title: v.title, importance: v.importance, score: v.score, status: v.status, code: v.code })),
             ...passItems,
           ].sort((a, b) => {
             const [aMaj, aMin = '0'] = a.id.split('.');
@@ -513,7 +507,7 @@ export default function ReportsPage() {
           ];
 
           // ── 조치 가이드(remediations) 생성 ──
-          const remediations: Remediation[] = vulnerableItems.map((v: any, i: number) => ({
+          const remediations: Remediation[] = vulnerableItems.map((v, i) => ({
             id: String(i + 1),
             importance: v.importance,
             category: v.category,
@@ -571,7 +565,7 @@ export default function ReportsPage() {
             const unifiedReport = detail.unifiedReport;
 
             if (unifiedReport?.checkResults?.length > 0) {
-              const items: CheckItem[] = unifiedReport.checkResults.map((cr: any, i: number) => {
+              const items: CheckItem[] = unifiedReport.checkResults.map((cr: { severity?: string; result?: string; code?: string; category?: string; checkName?: string; title?: string }, i: number) => {
                 const imp = cr.severity === 'CRITICAL' || cr.severity === 'HIGH' ? '상' : cr.severity === 'MEDIUM' ? '중' : '하';
                 const isPass = cr.result === 'PASS';
                 const sc = isPass ? (imp === '상' ? 3 : imp === '중' ? 2 : 1) : 0;
@@ -600,7 +594,7 @@ export default function ReportsPage() {
 
             const vulns = diagnostic?.vulnerabilities || [];
             if (Array.isArray(vulns) && vulns.length > 0) {
-              const rems: Remediation[] = vulns.map((v: any, i: number) => ({
+              const rems: Remediation[] = vulns.map((v: { severity?: string; category?: string; title?: string; name?: string; description?: string; desc?: string; impact?: string; evidenceLog?: string; recommendation?: string; remediation?: string }, i: number) => ({
                 id: `${i + 1}`,
                 importance: v.severity === 'critical' || v.severity === 'high' ? '상' : v.severity === 'medium' ? '중' : '하',
                 category: v.category || '기타',
@@ -663,26 +657,6 @@ export default function ReportsPage() {
     setSavingToDB(false);
   };
 
-  // ── 타겟 서버 DB 저장 ──────────────────────────────────────
-  const saveTargets = useCallback(async () => {
-    setSavingTargets(true);
-    try {
-      for (const t of data.targets) {
-        if (t.id) {
-          await fetch('/api/assets', {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: t.id, address: t.ip, os: t.os, name: t.name }),
-          });
-        }
-      }
-      toast.success('자산 정보가 저장되었습니다.');
-    } catch {
-      toast.error('저장 실패');
-    }
-    setSavingTargets(false);
-  }, [data.targets]);
-
   // ── 가장 최근 저장된 보고서 자동 불러오기 ───────────────────
   // Text-only fields safe to merge from saved drafts.
   // Data-derived fields (targets, checkItems, remediations, diskUsage, netInterfaces, stats)
@@ -709,7 +683,7 @@ export default function ReportsPage() {
               const textOnly: Partial<ReportState> = {};
               for (const key of TEXT_ONLY_KEYS) {
                 if (saved[key] !== undefined && saved[key] !== null) {
-                  (textOnly as any)[key] = saved[key];
+                  (textOnly as unknown as Record<string, unknown>)[key] = saved[key];
                 }
               }
               if (Object.keys(textOnly).length > 0) {
@@ -874,13 +848,6 @@ export default function ReportsPage() {
     if (deleteWarning) alert(deleteWarning);
   };
 
-  const updateCheckItem = (index: number, field: keyof CheckItem, value: string | number) => {
-    setData(prev => ({
-      ...prev,
-      checkItems: prev.checkItems.map((c, i) => i === index ? { ...c, [field]: value } : c),
-    }));
-  };
-
   const handlePrint = () => {
     setTimeout(() => window.print(), 100);
   };
@@ -929,7 +896,7 @@ export default function ReportsPage() {
   const diskColor = (usage: number) => {
     if (usage >= 80) return 'bg-red-500';
     if (usage >= 60) return 'bg-amber-500';
-    if (usage >= 30) return 'bg-blue-500';
+    if (usage >= 30) return 'bg-slate-500';
     return 'bg-emerald-500';
   };
 
@@ -949,92 +916,92 @@ export default function ReportsPage() {
         </div>
       )}
       {/* ── Sticky Header ── */}
-      <div className="sticky top-0 z-50 bg-slate-900 text-white px-4 py-3 shadow-md no-print flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#09090b] px-4 py-3 no-print flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <div className="bg-indigo-500 text-white p-1.5 rounded-lg font-bold">
+          <div className="border border-white/20 p-1.5 text-white/50">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
           </div>
           <div>
-            <h1 className="text-base font-bold leading-tight">서버 보안점검 결과 보고서</h1>
-            <p className="text-[10px] text-slate-400">값을 바꾸면 실시간으로 우측에 반영됩니다</p>
+            <h1 className="text-[13px] font-medium leading-tight text-white/80">서버 보안점검 결과 보고서</h1>
+            <p className="font-mono text-[10px] text-white/25">값을 바꾸면 실시간으로 우측에 반영됩니다</p>
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[10px] text-slate-400 flex items-center gap-1.5 px-2">
+          <span className="font-mono text-[10px] text-white/25 flex items-center gap-1.5 px-2">
             {savingToDB ? (
-              <><span className="w-1.5 h-1.5 bg-amber-400 rounded-full animate-pulse" /> 저장 중…</>
+              <><span className="h-1.5 w-1.5 bg-amber-400/80" /> 저장 중…</>
             ) : lastSavedAt ? (
-              <><span className="w-1.5 h-1.5 bg-emerald-400 rounded-full" /> 자동 저장됨 · {lastSavedAt.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</>
+              <><span className="h-1.5 w-1.5 bg-emerald-400/80" /> 자동 저장됨 · {lastSavedAt.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}</>
             ) : (
-              <><span className="w-1.5 h-1.5 bg-slate-500 rounded-full" /> 자동 저장 대기</>
+              <><span className="h-1.5 w-1.5 bg-white/20" /> 자동 저장 대기</>
             )}
           </span>
           <button onClick={handlePrint}
-            className="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+            className="flex items-center gap-1.5 border border-[#ededef] bg-[#ededef] px-3 py-1.5 text-[11px] font-medium text-[#09090b] transition-colors duration-300 hover:bg-transparent hover:text-[#ededef]">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
             인쇄 / PDF 저장
           </button>
           <button onClick={handlePdfDownload} disabled={pdfExporting}
-            className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+            className="flex items-center gap-1.5 border border-white/20 px-3 py-1.5 text-[11px] font-medium text-white/60 transition-colors duration-300 hover:border-white hover:text-white disabled:opacity-40">
             {pdfExporting ? (
               <><span className="w-3 h-3 border-2 border-white/40 border-t-white rounded-full animate-spin inline-block" /> 생성 중…</>
             ) : (
               <><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3M3 17v2a2 2 0 002 2h14a2 2 0 002-2v-2M7 9l5-5 5 5" /></svg> PDF 다운로드</>
             )}
           </button>
-          <button onClick={handleReset} className="bg-red-950/40 hover:bg-red-900 border border-red-800 text-red-200 px-2 py-1.5 rounded-lg text-[10px] transition" title="초기화">
+          <button onClick={handleReset} className="border border-[#e5484d]/30 px-2 py-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-[#f87171]/80 transition-colors duration-300 hover:border-[#e5484d] hover:text-[#f87171]" title="초기화">
             <svg className="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
             초기화
           </button>
         </div>
       </div>
 
-      <div className="flex flex-col lg:flex-row w-full max-w-[1600px] mx-auto min-h-screen">
+      <div className="flex w-full flex-col lg:flex-row">
         {/* ── Sidebar Editor ── */}
-        <aside className="w-full lg:w-[400px] lg:min-h-screen bg-slate-900 text-slate-100 p-5 flex-shrink-0 no-print overflow-y-auto lg:sticky lg:top-14 lg:max-h-screen">
+        <aside className="w-full flex-shrink-0 overflow-y-auto border-r border-white/[0.08] bg-[#09090b] p-5 text-[#ededef] no-print lg:sticky lg:top-14 lg:max-h-screen lg:w-[400px]">
           <div className="space-y-6">
             {/* ── 1. Basic Info ── */}
             <section>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">1. 기본정보 편집</h3>
+              <h3 className="mb-3 border-b border-white/[0.08] pb-2 font-mono text-[9px] uppercase tracking-[0.12em] text-white/30">1. 기본정보 편집</h3>
               <div className="space-y-2.5">
                 <div>
-                  <label className="block text-xs mb-0.5 text-slate-300">보고서 제목</label>
+                  <label className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.08em] text-white/30">보고서 제목</label>
                   <input type="text" value={data.title}
                     onChange={e => updateData('title', e.target.value)}
-                    className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                    className="w-full border border-white/[0.08] bg-transparent px-3 py-1.5 text-[12px] text-white/80 focus:border-white focus:outline-none" />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-xs mb-0.5 text-slate-300">시작일</label>
+                    <label className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.08em] text-white/30">시작일</label>
                     <input type="date" value={data.startDate}
                       onChange={e => updateData('startDate', e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                      className="w-full border border-white/[0.08] bg-transparent px-3 py-1.5 text-[12px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-xs mb-0.5 text-slate-300">종료일</label>
+                    <label className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.08em] text-white/30">종료일</label>
                     <input type="date" value={data.endDate}
                       onChange={e => updateData('endDate', e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                      className="w-full border border-white/[0.08] bg-transparent px-3 py-1.5 text-[12px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-xs mb-0.5 text-slate-300">담당자</label>
+                    <label className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.08em] text-white/30">담당자</label>
                     <input type="text" value={data.officer}
                       onChange={e => updateData('officer', e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1.5 text-[11px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-xs mb-0.5 text-slate-300">관리자</label>
+                    <label className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.08em] text-white/30">관리자</label>
                     <input type="text" value={data.manager}
                       onChange={e => updateData('manager', e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1.5 text-[11px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-xs mb-0.5 text-slate-300">책임자</label>
+                    <label className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.08em] text-white/30">책임자</label>
                     <input type="text" value={data.director}
                       onChange={e => updateData('director', e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1.5 text-[11px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                 </div>
               </div>
@@ -1042,31 +1009,31 @@ export default function ReportsPage() {
 
             {/* ── 2. Risk Statistics ── */}
             <section>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">2. 위험도 통계 편집</h3>
+              <h3 className="mb-3 border-b border-white/[0.08] pb-2 font-mono text-[9px] uppercase tracking-[0.12em] text-white/30">2. 위험도 통계 편집</h3>
               <div className="space-y-1.5">
                 <div className="grid grid-cols-6 gap-1 text-center text-[10px]">
                   <div></div>
-                  <div className="col-span-2 text-green-400 font-medium">전체</div>
-                  <div className="col-span-1 text-green-400 font-medium">양호</div>
-                  <div className="col-span-2 text-red-400 font-medium">취약</div>
+                  <div className="col-span-2 font-medium text-white/50">전체</div>
+                  <div className="col-span-1 font-medium text-white/50">양호</div>
+                  <div className="col-span-2 font-medium text-[#f87171]/80">취약</div>
                 </div>
                 {data.stats.map((s, i) => (
                   <div key={s.importance} className="grid grid-cols-6 gap-1 items-center">
-                    <span className="text-xs text-slate-300 font-medium">{s.importance}</span>
+                    <span className="font-mono text-[10px] text-white/40">{s.importance}</span>
                     <div className="col-span-2">
                       <input type="number" value={s.total}
                         onChange={e => updateStats(i, 'total', Number(e.target.value))}
-                        className="w-full bg-slate-800 text-center border border-slate-700 rounded p-1 text-xs text-white" />
+                        className="w-full border border-white/[0.08] bg-transparent p-1 text-center text-[11px] text-white/80 focus:border-white focus:outline-none" />
                     </div>
                     <div className="col-span-1">
                       <input type="number" value={s.ok}
                         onChange={e => updateStats(i, 'ok', Number(e.target.value))}
-                        className="w-full bg-slate-800 text-center border border-slate-700 rounded p-1 text-xs text-white" />
+                        className="w-full border border-white/[0.08] bg-transparent p-1 text-center text-[11px] text-white/80 focus:border-white focus:outline-none" />
                     </div>
                     <div className="col-span-2">
                       <input type="number" value={s.nok}
                         onChange={e => updateStats(i, 'nok', Number(e.target.value))}
-                        className="w-full bg-slate-800 text-center border border-slate-700 rounded p-1 text-xs text-white" />
+                        className="w-full border border-white/[0.08] bg-transparent p-1 text-center text-[11px] text-white/80 focus:border-white focus:outline-none" />
                     </div>
                   </div>
                 ))}
@@ -1075,29 +1042,29 @@ export default function ReportsPage() {
 
             {/* ── 3. Disk Usage ── */}
             <section>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">3. 디스크 사용률 (%)</h3>
+              <h3 className="mb-3 border-b border-white/[0.08] pb-2 font-mono text-[9px] uppercase tracking-[0.12em] text-white/30">3. 디스크 사용률 (%)</h3>
               <div className="space-y-2">
                 {data.diskUsage.map((d, i) => (
                   <div key={d.mount}>
                     <div className="flex justify-between items-center mb-0.5">
                       <input type="text" value={d.mount}
                         onChange={e => { const upd = [...data.diskUsage]; upd[i] = { ...upd[i], mount: e.target.value }; setData(p => ({ ...p, diskUsage: upd })); }}
-                        className="w-24 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white" />
+                        className="w-24 border border-white/[0.08] bg-transparent px-1.5 py-0.5 text-[11px] text-white/80 focus:border-white focus:outline-none" />
                       <div className="flex items-center gap-1">
                         <input type="number" min={0} max={100} value={d.usage}
                           onChange={e => updateDisk(i, Number(e.target.value))}
-                          className="w-14 bg-slate-800 text-center border border-slate-700 rounded p-0.5 text-xs text-white" />
+                          className="w-14 border border-white/[0.08] bg-transparent p-0.5 text-center text-[11px] text-white/80 focus:border-white focus:outline-none" />
                         <button onClick={() => setData(p => ({ ...p, diskUsage: p.diskUsage.filter((_, j) => j !== i) }))}
-                          className="text-red-400 hover:text-red-300 text-xs p-0.5" title="삭제">&times;</button>
+                          className="p-0.5 text-[11px] text-[#f87171]/70 hover:text-[#f87171]" title="삭제">&times;</button>
                       </div>
                     </div>
-                    <div className="w-full bg-slate-700 rounded-full h-1.5">
-                      <div className={`${diskColor(d.usage)} h-1.5 rounded-full transition-all`} style={{ width: `${d.usage}%` }}></div>
+                    <div className="h-1 w-full bg-white/[0.06]">
+                      <div className={`${diskColor(d.usage)} h-1 transition-all`} style={{ width: `${d.usage}%` }}></div>
                     </div>
                   </div>
                 ))}
                 <button onClick={() => setData(p => ({ ...p, diskUsage: [...p.diskUsage, { mount: '/new', usage: 0 }] }))}
-                  className="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1 mt-1">
+                  className="mt-1 flex items-center gap-1 font-mono text-[9px] uppercase tracking-[0.06em] text-white/35 hover:text-white">
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
                   마운트 추가
                 </button>
@@ -1106,125 +1073,125 @@ export default function ReportsPage() {
 
             {/* ── 3-2. System Metrics ── */}
             <section>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">3-2. 시스템 분석 지표</h3>
+              <h3 className="mb-3 border-b border-white/[0.08] pb-2 font-mono text-[9px] uppercase tracking-[0.12em] text-white/30">3-2. 시스템 분석 지표</h3>
               <div className="space-y-2">
                 <div className="grid grid-cols-2 gap-1.5">
                   <div className="col-span-2">
-                    <label className="block text-[10px] text-slate-400">OS 버전</label>
+                    <label className="block font-mono text-[10px] text-white/25">OS 버전</label>
                     <input type="text" value={data.systemMetrics.osVersion}
                       onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, osVersion: e.target.value } }))}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">커널 버전</label>
+                    <label className="block font-mono text-[10px] text-white/25">커널 버전</label>
                     <input type="text" value={data.systemMetrics.kernelVersion}
                       onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, kernelVersion: e.target.value } }))}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">가동시간 (Uptime)</label>
+                    <label className="block font-mono text-[10px] text-white/25">가동시간 (Uptime)</label>
                     <input type="text" value={data.systemMetrics.uptime}
                       onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, uptime: e.target.value } }))}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
                   <div>
-                    <label className="block text-[10px] text-slate-400">CPU 코어</label>
+                    <label className="block font-mono text-[10px] text-white/25">CPU 코어</label>
                     <input type="number" value={data.systemMetrics.cpuCores}
                       onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, cpuCores: Number(e.target.value) } }))}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">CPU 부하</label>
+                    <label className="block font-mono text-[10px] text-white/25">CPU 부하</label>
                     <input type="text" value={data.systemMetrics.cpuLoad}
                       onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, cpuLoad: e.target.value } }))}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-1.5">
                   <div>
-                    <label className="block text-[10px] text-slate-400">총 메모리</label>
+                    <label className="block font-mono text-[10px] text-white/25">총 메모리</label>
                     <input type="text" value={data.systemMetrics.totalMemory}
                       onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, totalMemory: e.target.value } }))}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">사용 메모리</label>
+                    <label className="block font-mono text-[10px] text-white/25">사용 메모리</label>
                     <input type="text" value={data.systemMetrics.usedMemory}
                       onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, usedMemory: e.target.value } }))}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">사용률 (%)</label>
+                    <label className="block font-mono text-[10px] text-white/25">사용률 (%)</label>
                     <input type="number" min={0} max={100} value={data.systemMetrics.memoryUsagePercent}
                       onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, memoryUsagePercent: Number(e.target.value) } }))}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
                   <div>
-                    <label className="block text-[10px] text-slate-400">전체 프로세스</label>
+                    <label className="block font-mono text-[10px] text-white/25">전체 프로세스</label>
                     <input type="number" value={data.systemMetrics.totalProcesses}
                       onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, totalProcesses: Number(e.target.value) } }))}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">실행 서비스</label>
+                    <label className="block font-mono text-[10px] text-white/25">실행 서비스</label>
                     <input type="number" value={data.systemMetrics.runningServices}
                       onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, runningServices: Number(e.target.value) } }))}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-400">서비스 포트 (열린 포트)</label>
+                  <label className="block font-mono text-[10px] text-white/25">서비스 포트 (열린 포트)</label>
                   <input type="number" value={data.systemMetrics.openServicePorts}
                     onChange={e => setData(p => ({ ...p, systemMetrics: { ...p.systemMetrics, openServicePorts: Number(e.target.value) } }))}
-                    className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                    className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none" />
                 </div>
               </div>
             </section>
 
             {/* ── 4. Target Servers ── */}
             <section>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">4. 점검 대상 서버</h3>
+              <h3 className="mb-3 border-b border-white/[0.08] pb-2 font-mono text-[9px] uppercase tracking-[0.12em] text-white/30">4. 점검 대상 서버</h3>
               {data.targets.map((t, i) => (
-                <details key={t.name + i} className="mb-2 bg-slate-800/50 rounded border border-slate-700">
-                  <summary className="px-3 py-1.5 text-xs font-medium cursor-pointer hover:text-indigo-300 flex items-center justify-between">
+                <details key={t.name + i} className="mb-2 border border-white/[0.08]">
+                  <summary className="flex cursor-pointer items-center justify-between px-3 py-1.5 text-[11px] text-white/50 hover:text-white">
                     <span>{t.name}</span>
                     <button onClick={(e) => { e.preventDefault(); removeTarget(i); }}
-                      className="text-red-400 hover:text-red-300 ml-2 p-0.5" title="삭제">
+                      className="ml-2 p-0.5 text-[#f87171]/70 hover:text-[#f87171]" title="삭제">
                       <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                     </button>
                   </summary>
                   <div className="px-3 pb-2 space-y-1.5 text-xs">
                     <input type="text" value={t.hostname} onChange={e => updateTarget(i, 'hostname', e.target.value)}
-                      className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-white" placeholder="Hostname" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/70 focus:border-white focus:outline-none" placeholder="Hostname" />
                     <input type="text" value={t.ip} onChange={e => updateTarget(i, 'ip', e.target.value)}
-                      className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-white" placeholder="IP" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/70 focus:border-white focus:outline-none" placeholder="IP" />
                     <input type="text" value={t.os} onChange={e => updateTarget(i, 'os', e.target.value)}
-                      className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-white" placeholder="OS" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/70 focus:border-white focus:outline-none" placeholder="OS" />
                     <input type="text" value={t.note} onChange={e => updateTarget(i, 'note', e.target.value)}
-                      className="w-full bg-slate-700 border border-slate-600 rounded px-2 py-1 text-white" placeholder="비고" />
+                      className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/70 focus:border-white focus:outline-none" placeholder="비고" />
                     <button onClick={() => saveTargetToServer(t)}
-                      className="mt-1 w-full bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] py-1 rounded font-semibold transition">
+                      className="mt-1 w-full border border-white/20 py-1 font-mono text-[9px] uppercase tracking-[0.06em] text-white/50 transition-colors hover:border-white hover:text-white">
                       서버 정보 저장
                     </button>
                   </div>
                 </details>
               ))}
               {data.targets.length === 0 && (
-                <p className="text-xs text-slate-500 text-center py-4">등록된 점검 대상 서버가 없습니다.</p>
+                <p className="py-4 text-center font-mono text-[10px] text-white/25">등록된 점검 대상 서버가 없습니다.</p>
               )}
               <div className="flex gap-2 mt-2">
                 <button onClick={addTarget}
-                  className="flex-1 text-xs text-indigo-400 hover:text-indigo-300 flex items-center justify-center gap-1 py-1.5 border border-dashed border-slate-700 rounded-lg">
+                  className="flex flex-1 items-center justify-center gap-1 border border-dashed border-white/15 py-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-white/35 hover:border-white/30 hover:text-white">
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
                   서버 추가
                 </button>
                 {data.targets.length > 0 && (
                   <button onClick={saveAllTargets}
-                    className="flex-1 text-xs bg-emerald-700 hover:bg-emerald-600 text-white py-1.5 rounded-lg font-semibold transition flex items-center justify-center gap-1">
+                    className="flex flex-1 items-center justify-center gap-1 border border-white/20 py-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-white/50 transition-colors hover:border-white hover:text-white">
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
                     전체 저장
                   </button>
@@ -1234,32 +1201,32 @@ export default function ReportsPage() {
 
             {/* ── 5. Company Info ── */}
             <section>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">5. 회사 정보</h3>
+              <h3 className="mb-3 border-b border-white/[0.08] pb-2 font-mono text-[9px] uppercase tracking-[0.12em] text-white/30">5. 회사 정보</h3>
               <div className="space-y-2.5">
                 <div>
-                  <label className="block text-xs mb-0.5 text-slate-300">회사명</label>
+                  <label className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.08em] text-white/30">회사명</label>
                   <input type="text" value={data.company}
                     onChange={e => updateData('company', e.target.value)}
-                    className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                    className="w-full border border-white/[0.08] bg-transparent px-3 py-1.5 text-[12px] text-white/80 focus:border-white focus:outline-none" />
                 </div>
                 <div>
-                  <label className="block text-xs mb-0.5 text-slate-300">부서</label>
+                  <label className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.08em] text-white/30">부서</label>
                   <input type="text" value={data.department}
                     onChange={e => updateData('department', e.target.value)}
-                    className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                    className="w-full border border-white/[0.08] bg-transparent px-3 py-1.5 text-[12px] text-white/80 focus:border-white focus:outline-none" />
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-xs mb-0.5 text-slate-300">발행일자</label>
+                    <label className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.08em] text-white/30">발행일자</label>
                     <input type="date" value={data.issueDate}
                       onChange={e => updateData('issueDate', e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                      className="w-full border border-white/[0.08] bg-transparent px-3 py-1.5 text-[12px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                   <div>
-                    <label className="block text-xs mb-0.5 text-slate-300">분류</label>
+                    <label className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.08em] text-white/30">분류</label>
                     <input type="text" value={data.classification}
                       onChange={e => updateData('classification', e.target.value)}
-                      className="w-full bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                      className="w-full border border-white/[0.08] bg-transparent px-3 py-1.5 text-[12px] text-white/80 focus:border-white focus:outline-none" />
                   </div>
                 </div>
               </div>
@@ -1267,66 +1234,66 @@ export default function ReportsPage() {
 
             {/* ── 6. Opinion ── */}
             <section>
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-2 mb-3">6. 총평 및 권고사항</h3>
+              <h3 className="mb-3 border-b border-white/[0.08] pb-2 font-mono text-[9px] uppercase tracking-[0.12em] text-white/30">6. 총평 및 권고사항</h3>
               <div className="space-y-2">
                 <div>
-                  <label className="block text-[10px] text-slate-400">자동 요약</label>
+                  <label className="block font-mono text-[10px] text-white/25">자동 요약</label>
                   <textarea value={data.opinionAutoSummary}
                     onChange={e => updateData('opinionAutoSummary', e.target.value)}
                     rows={2}
-                    className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white resize-y" />
+                    className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none resize-y" />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-400">우선 조치 사항</label>
+                  <label className="block font-mono text-[10px] text-white/25">우선 조치 사항</label>
                   <textarea value={data.opinionPriorityAction}
                     onChange={e => updateData('opinionPriorityAction', e.target.value)}
                     rows={2}
-                    className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white resize-y" />
+                    className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none resize-y" />
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-400">상세 권고사항</label>
+                  <label className="block font-mono text-[10px] text-white/25">상세 권고사항</label>
                   <textarea value={data.opinion}
                     onChange={e => updateData('opinion', e.target.value)}
                     rows={5}
-                    className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-white resize-y" />
+                    className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none resize-y" />
                 </div>
               </div>
             </section>
 
             {gapSummary !== null && gapSummary.total > 0 && (
-              <section className="bg-amber-950/30 border border-amber-800/50 rounded-lg p-3">
-                <h4 className="text-xs font-bold text-amber-300 uppercase tracking-wide mb-2">Gap 분석 현황 (자동 연동)</h4>
+              <section className="border border-white/[0.08] p-3">
+                <h4 className="mb-2 font-mono text-[9px] uppercase tracking-[0.12em] text-white/35">Gap 분석 현황 (자동 연동)</h4>
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="bg-amber-900/20 rounded p-2 text-center">
-                    <div className="text-lg font-bold text-amber-300">{gapSummary.complianceRate}%</div>
-                    <div className="text-amber-400/70">준수율</div>
+                  <div className="border border-white/[0.08] p-2 text-center">
+                    <div className="text-[13px] font-medium text-amber-400/80">{gapSummary.complianceRate}%</div>
+                    <div className="font-mono text-[9px] uppercase text-white/25">준수율</div>
                   </div>
-                  <div className="bg-amber-900/20 rounded p-2 text-center">
-                    <div className="text-lg font-bold text-slate-200">{gapSummary.total}</div>
-                    <div className="text-slate-400">전체 항목</div>
+                  <div className="border border-white/[0.08] p-2 text-center">
+                    <div className="text-[13px] font-medium text-white/70">{gapSummary.total}</div>
+                    <div className="font-mono text-[9px] uppercase text-white/25">전체 항목</div>
                   </div>
-                  <div className="bg-green-900/20 rounded p-2 text-center">
-                    <div className="text-lg font-bold text-green-400">{gapSummary.compliant}</div>
-                    <div className="text-green-400/70">적합</div>
+                  <div className="border border-white/[0.08] p-2 text-center">
+                    <div className="text-[13px] font-medium text-emerald-400/80">{gapSummary.compliant}</div>
+                    <div className="font-mono text-[9px] uppercase text-white/25">적합</div>
                   </div>
-                  <div className="bg-red-900/20 rounded p-2 text-center">
-                    <div className="text-lg font-bold text-red-400">{gapSummary.nonCompliant}</div>
-                    <div className="text-red-400/70">부적합</div>
+                  <div className="border border-white/[0.08] p-2 text-center">
+                    <div className="text-[13px] font-medium text-[#f87171]">{gapSummary.nonCompliant}</div>
+                    <div className="font-mono text-[9px] uppercase text-white/25">부적합</div>
                   </div>
                 </div>
               </section>
             )}
 
-            <div className="bg-indigo-950 border border-indigo-800 rounded-lg p-4">
-              <h4 className="text-xs font-bold text-indigo-300 uppercase tracking-wide mb-1">인쇄 및 PDF 다운로드</h4>
-              <p className="text-xs text-indigo-200 mb-3 leading-relaxed">인쇄는 브라우저 인쇄 창을, PDF 다운로드는 A4 다중 페이지 PDF 파일을 생성합니다.</p>
+            <div className="border border-white/[0.08] p-4">
+              <h4 className="mb-1 font-mono text-[9px] uppercase tracking-[0.12em] text-white/35">인쇄 및 PDF 다운로드</h4>
+              <p className="mb-3 text-[11px] leading-relaxed text-white/30">인쇄는 브라우저 인쇄 창을, PDF 다운로드는 A4 다중 페이지 PDF 파일을 생성합니다.</p>
               <button onClick={handlePrint}
-                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2 px-4 rounded text-sm shadow flex items-center justify-center gap-2 transition-colors">
+                className="flex w-full items-center justify-center gap-2 border border-[#ededef] bg-[#ededef] px-4 py-2 text-[12px] font-medium text-[#09090b] transition-colors duration-300 hover:bg-transparent hover:text-[#ededef]">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
                 결과 보고서 인쇄 / PDF 저장
               </button>
               <button onClick={handlePdfDownload} disabled={pdfExporting}
-                className="mt-2 w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-semibold py-2 px-4 rounded text-sm shadow flex items-center justify-center gap-2 transition-colors">
+                className="mt-2 flex w-full items-center justify-center gap-2 border border-white/20 px-4 py-2 text-[12px] font-medium text-white/60 transition-colors duration-300 hover:border-white hover:text-white disabled:opacity-40">
                 {pdfExporting ? (
                   <><span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin inline-block" /> PDF 생성 중…</>
                 ) : (
@@ -1335,13 +1302,13 @@ export default function ReportsPage() {
               </button>
             </div>
 
-            <p className="text-[10px] text-slate-500 text-center">CERT SecurityAI Lab • Server Auditing Tool</p>
+            <p className="text-center font-mono text-[9px] uppercase tracking-[0.06em] text-white/20">CERT SecurityAI Lab • Server Auditing Tool</p>
           </div>
         </aside>
 
         {/* ── Main Content (A4 Preview) ── */}
-        <div ref={printRef} className="reports-print-area flex-1 p-4 md:p-8 lg:p-12 xl:p-16 flex justify-center bg-slate-50">
-          <div className="w-full max-w-4xl bg-white shadow-2xl border border-slate-200 p-6 md:p-12 print-page text-slate-900">
+        <div ref={printRef} className="reports-print-area flex flex-1 justify-center bg-[#09090b] p-4 md:p-8 lg:p-12 xl:p-16">
+          <div className="print-page w-full max-w-4xl overflow-x-auto break-keep border border-white/[0.08] bg-white p-6 text-slate-900 md:p-12">
             {/* ══════ COVER PAGE ══════ */}
             <div className="min-h-[1000px] flex flex-col justify-between border-b border-slate-100 pb-16 print:border-none print:min-h-0 print:pb-0">
               {/* Signature Table */}
@@ -1364,7 +1331,7 @@ export default function ReportsPage() {
 
               {/* Title */}
               <div className="my-auto text-center py-20">
-                <div className="inline-block bg-indigo-50 text-indigo-700 px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase mb-4">
+                <div className="mb-4 inline-block bg-[#0A0A0B] px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-[#ECECE8]">
                   TECHNICAL SECURITY AUDIT
                 </div>
                 <h1 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-normal">
@@ -1418,7 +1385,7 @@ export default function ReportsPage() {
             {/* ══════ SECTION 1: 개요 ══════ */}
             <div className="print:break-before-page pt-12">
               <h2 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-                <span className="bg-slate-900 text-white w-6 h-6 rounded-md flex items-center justify-center text-sm">1</span>
+                <span className="bg-slate-900 text-white w-6 h-6  flex items-center justify-center text-sm">1</span>
                 개 요
               </h2>
 
@@ -1492,7 +1459,7 @@ export default function ReportsPage() {
             {/* ══════ SECTION 2: 보안 점검 수행내역 ══════ */}
             <div className="print:break-before-page pt-12">
               <h2 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-                <span className="bg-slate-900 text-white w-6 h-6 rounded-md flex items-center justify-center text-sm">2</span>
+                <span className="bg-slate-900 text-white w-6 h-6  flex items-center justify-center text-sm">2</span>
                 보안 점검 수행내역
               </h2>
 
@@ -1508,7 +1475,7 @@ export default function ReportsPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     {/* Stats Table */}
-                    <div className="border border-slate-200 rounded-lg p-3">
+                    <div className="border border-slate-200  p-3">
                       <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2 text-center">전체 진단 통계 (등급별)</h4>
                       <table className="w-full border-collapse border border-slate-300 text-xs text-center">
                         <thead className="bg-slate-50">
@@ -1533,7 +1500,7 @@ export default function ReportsPage() {
                     </div>
 
                     {/* Donut Chart */}
-                    <div className="border border-slate-200 rounded-lg p-3 flex flex-col justify-between">
+                    <div className="border border-slate-200  p-3 flex flex-col justify-between">
                       <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2 text-center">위험 비율 분석</h4>
                       {data.checkItems.length > 0 ? (
                       <div className="flex items-center justify-around h-full">
@@ -1567,7 +1534,7 @@ export default function ReportsPage() {
                   <h3 className="font-bold text-slate-800 text-base mb-2">2.2 시스템 분석 지표 데이터</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* System Metrics (OS/CPU/Memory/Services) */}
-                    <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                    <div className="bg-slate-50  p-4 border border-slate-200">
                       <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">시스템 기본 정보</h4>
                       <table className="w-full border-collapse text-xs text-left">
                         <tbody className="divide-y divide-slate-200">
@@ -1612,7 +1579,7 @@ export default function ReportsPage() {
                     </div>
 
                     {/* Disk Usage */}
-                    <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                    <div className="bg-slate-50  p-4 border border-slate-200">
                       <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">디스크 사용률 현황</h4>
                       <div className="space-y-3 text-xs">
                         {data.diskUsage.map(d => (
@@ -1621,8 +1588,8 @@ export default function ReportsPage() {
                               <span className="font-semibold text-slate-700">{d.mount}</span>
                               <span className="text-slate-600 font-bold">{d.usage}%</span>
                             </div>
-                            <div className="w-full bg-slate-200 rounded-full h-2">
-                              <div className={`${diskColor(d.usage)} h-2 rounded-full transition-all`} style={{ width: `${d.usage}%` }}></div>
+                            <div className="w-full bg-slate-200 h-2">
+                              <div className={`${diskColor(d.usage)} h-2 transition-all`} style={{ width: `${d.usage}%` }}></div>
                             </div>
                           </div>
                         ))}
@@ -1630,7 +1597,7 @@ export default function ReportsPage() {
                     </div>
 
                     {/* Network Traffic */}
-                    <div className="bg-slate-50 rounded-lg p-4 border border-slate-200 flex flex-col justify-between">
+                    <div className="bg-slate-50  p-4 border border-slate-200 flex flex-col justify-between">
                       <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">네트워크 인터페이스별 트래픽</h4>
                       <table className="w-full border-collapse text-xs text-left">
                         <thead>
@@ -1643,7 +1610,7 @@ export default function ReportsPage() {
                         <tbody className="divide-y divide-slate-200">
                           {data.netInterfaces.map(net => (
                             <tr key={net.name}>
-                              <td className="py-2 font-mono font-bold text-indigo-600">{net.name}</td>
+                              <td className="py-2 font-mono font-bold text-slate-800">{net.name}</td>
                               <td className="py-2">{net.rx}</td>
                               <td className="py-2">{net.tx}</td>
                             </tr>
@@ -1659,18 +1626,18 @@ export default function ReportsPage() {
             {/* ══════ SECTION 3: 상세 보안 점검 결과 ══════ */}
             <div className="print:break-before-page pt-12">
               <h2 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-                <span className="bg-slate-900 text-white w-6 h-6 rounded-md flex items-center justify-center text-sm">3</span>
+                <span className="bg-slate-900 text-white w-6 h-6  flex items-center justify-center text-sm">3</span>
                 상세 보안 점검 결과
               </h2>
 
               {/* Filter Toolbar */}
-              <div className="bg-slate-100 p-3 rounded-lg flex flex-wrap gap-2 items-center justify-between mb-4 no-print">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border border-slate-300 p-3 no-print">
                 <span className="text-xs font-bold text-slate-600">목록 필터:</span>
                 <div className="flex gap-1">
                   {['all', '상', '중', '하'].map(imp => (
                     <button key={imp}
                       onClick={() => setFilterImportance(imp)}
-                      className={`px-2.5 py-1 text-xs rounded font-medium transition ${filterImportance === imp ? 'bg-indigo-600 text-white shadow' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'}`}>
+                      className={`px-2.5 py-1 text-xs  font-medium transition ${filterImportance === imp ? 'bg-slate-900 text-white' : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'}`}>
                       {imp === 'all' ? '전체' : imp}
                     </button>
                   ))}
@@ -1679,7 +1646,7 @@ export default function ReportsPage() {
                   {[{ v: 'all', l: '모든 결과' }, { v: '취약', l: '취약' }, { v: '양호', l: '양호' }].map(s => (
                     <button key={s.v}
                       onClick={() => setFilterStatus(s.v)}
-                      className={`px-2.5 py-1 text-xs rounded font-medium transition ${filterStatus === s.v ? (s.v === '취약' ? 'bg-red-600 text-white shadow' : 'bg-slate-600 text-white shadow') : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'}`}>
+                      className={`px-2.5 py-1 text-xs  font-medium transition ${filterStatus === s.v ? (s.v === '취약' ? 'bg-red-700 text-white' : 'bg-slate-800 text-white') : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'}`}>
                       {s.l}
                     </button>
                   ))}
@@ -1700,7 +1667,7 @@ export default function ReportsPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200">
-                    {allFiltered.map((item, i) => (
+                    {allFiltered.map((item) => (
                       <tr key={item.id} className="checklist-row text-center">
                         <td className="border border-slate-300 py-1.5 font-semibold">{item.id}</td>
                         <td className="border border-slate-300 py-1.5 text-slate-600">{item.category}</td>
@@ -1708,7 +1675,7 @@ export default function ReportsPage() {
                         <td className={`border border-slate-300 py-1.5 ${impStyle(item.importance)}`}>{item.importance}</td>
                         <td className="border border-slate-300 py-1.5">{item.score}점</td>
                         <td className="border border-slate-300 py-1.5">
-                          <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold border ${statusBadge(item.status)}`}>
+                          <span className={`px-1.5 py-0.5  text-[10px] font-bold border ${statusBadge(item.status)}`}>
                             {item.status}
                           </span>
                         </td>
@@ -1725,10 +1692,10 @@ export default function ReportsPage() {
                   if (filterImportance !== 'all' && r.importance !== filterImportance) return false;
                   return true;
                 }).map((rem) => (
-                  <details key={rem.id} className="border border-slate-200 rounded-lg overflow-hidden bg-white shadow-sm">
+                  <details key={rem.id} className="border border-slate-200  overflow-hidden bg-white ">
                     <summary className="p-3 md:p-4 flex items-center justify-between cursor-pointer bg-slate-50 hover:bg-slate-100 border-b border-slate-200">
                       <div className="flex items-center gap-3">
-                        <span className={`px-2 py-0.5 text-[10px] font-bold rounded border ${impStyle(rem.importance).replace('font-bold', '')} ${
+                        <span className={`px-2 py-0.5 text-[10px] font-bold  border ${impStyle(rem.importance).replace('font-bold', '')} ${
                           rem.importance === '상' ? 'bg-red-50 text-red-700 border-red-200' :
                           rem.importance === '중' ? 'bg-amber-50 text-amber-700 border-amber-200' :
                           'bg-yellow-50 text-yellow-700 border-yellow-200'
@@ -1745,20 +1712,20 @@ export default function ReportsPage() {
                     <div className="p-4 space-y-3 text-xs">
                       <p className="text-slate-600 leading-relaxed">{rem.desc}</p>
                       {rem.impact && (
-                        <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                        <div className="bg-red-50 border border-red-200  p-3">
                           <span className="text-[10px] font-bold text-red-600 block mb-0.5">영향도</span>
                           <p className="text-xs text-red-800">{rem.impact}</p>
                         </div>
                       )}
                       {rem.evidenceLog && (
-                        <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                        <div className="bg-slate-50 border border-slate-200  p-3">
                           <span className="text-[10px] font-bold text-slate-500 block mb-0.5">근거 자료</span>
                           <pre className="text-xs text-slate-600 whitespace-pre-wrap font-mono">{rem.evidenceLog}</pre>
                         </div>
                       )}
-                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                        <span className="text-[10px] font-bold text-blue-700 block mb-1">[조치 가이드]</span>
-                        <pre className="text-xs text-blue-900 leading-relaxed whitespace-pre-wrap font-sans">{rem.recommendation}</pre>
+                      <div className="border border-gray-300 bg-gray-50  p-3">
+                        <span className="text-[10px] font-bold text-gray-600 block mb-1">[조치 가이드]</span>
+                        <pre className="text-xs text-gray-700 leading-relaxed whitespace-pre-wrap font-sans">{rem.recommendation}</pre>
                       </div>
                     </div>
                   </details>
@@ -1769,13 +1736,13 @@ export default function ReportsPage() {
             {/* ══════ SECTION 4: 총평 및 권고사항 ══════ */}
             <div className="print:break-before-page pt-12">
               <h2 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-                <span className="bg-slate-900 text-white w-6 h-6 rounded-md flex items-center justify-center text-sm">4</span>
+                <span className="bg-slate-900 text-white w-6 h-6  flex items-center justify-center text-sm">4</span>
                 총평 및 권고사항
               </h2>
 
               {/* 자동 생성 요약 템플릿 */}
               {data.opinionAutoSummary && (
-                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5 md:p-6 mb-4">
+                <div className="bg-emerald-50 border border-emerald-200  p-5 md:p-6 mb-4">
                   <h4 className="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     진단 결과 요약
@@ -1785,14 +1752,14 @@ export default function ReportsPage() {
               )}
 
               {/* 상세 총평 */}
-              <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 md:p-6">
+              <div className="bg-slate-50 border border-slate-200  p-5 md:p-6">
                 <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">상세 진단 의견</h4>
                 <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{data.opinion}</p>
               </div>
 
               {/* 우선 조치 사항 */}
               {data.opinionPriorityAction && (
-                <div className="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-5 md:p-6">
+                <div className="mt-4 bg-amber-50 border border-amber-200  p-5 md:p-6">
                   <h4 className="text-xs font-bold text-amber-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
                     우선 조치 사항
@@ -1803,7 +1770,7 @@ export default function ReportsPage() {
 
               {/* 종합 진단 결과 / 우선 조치 권고 */}
               <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                <div className="bg-white border border-slate-200  p-4 ">
                   <h4 className="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
                     <svg className="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     종합 진단 결과
@@ -1816,7 +1783,7 @@ export default function ReportsPage() {
                     {passRate >= 80 ? ' 시스템이 비교적 안정적인 상태입니다.' : ' 체계적인 보안 개선이 필요합니다.'}
                   </p>
                 </div>
-                <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                <div className="bg-white border border-slate-200  p-4 ">
                   <h4 className="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
                     <svg className="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
                     우선 조치 권고 사항

@@ -45,7 +45,7 @@ const severityLabels: Record<string, string> = {
 function getScoreColor(score: number): string {
   if (score >= 80) return '#10B981';
   if (score >= 60) return '#F59E0B';
-  return '#EF4444';
+  return '#E5484D';
 }
 
 function getScoreLabel(score: number): string {
@@ -56,10 +56,10 @@ function getScoreLabel(score: number): string {
 
 function getBadgeStyle(severity: string): string {
   switch (severity) {
-    case 'critical': return 'background:#EF444420;color:#EF4444;border:1px solid #EF444430;';
-    case 'high': return 'background:#F59E0B20;color:#F59E0B;border:1px solid #F59E0B30;';
-    case 'medium': return 'background:#3B82F620;color:#3B82F6;border:1px solid #3B82F630;';
-    case 'low': return 'background:#10B98120;color:#10B981;border:1px solid #10B98130;';
+    case 'critical': return 'background:#FEF2F2;color:#B91C1C;border:1px solid #E5484D40;';
+    case 'high': return 'background:#FFFBEB;color:#B45309;border:1px solid #F59E0B40;';
+    case 'medium': return 'background:#FAFAFA;color:#52525B;border:1px solid #D4D4D8;';
+    case 'low': return 'background:#ECFDF5;color:#047857;border:1px solid #10B98140;';
     default: return 'background:#6B728020;color:#6B7280;border:1px solid #6B728030;';
   }
 }
@@ -76,10 +76,10 @@ export function generateReportHtml(data: ReportHtmlData): string {
     const severity = item.severity as string;
     const prio = idx + 1;
     return `
-    <div style="border:1px solid #E5E7EB;border-radius:12px;background:#FFFFFF;overflow:hidden;margin-bottom:12px;page-break-inside:avoid;">
+    <div style="border:1px solid #E5E7EB;background:#FFFFFF;overflow:hidden;margin-bottom:12px;page-break-inside:avoid;">
       <div style="padding:16px 20px;display:flex;align-items:center;gap:12px;background:#F9FAFB;border-bottom:1px solid #E5E7EB;">
-        <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#1F2937;color:#FFFFFF;font-size:12px;font-weight:bold;">${prio}</span>
-        <span style="${getBadgeStyle(severity)}padding:4px 10px;border-radius:6px;font-size:12px;font-weight:bold;">${severityLabels[item.severity] || item.severity}</span>
+        <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:#1F2937;color:#FFFFFF;font-size:12px;font-weight:bold;">${prio}</span>
+        <span style="${getBadgeStyle(severity)}padding:4px 10px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:bold;">${severityLabels[item.severity] || item.severity}</span>
         <div style="flex:1;">
           <div style="font-size:11px;color:#6B7280;margin-bottom:2px;">${item.checkItemCode || ''}</div>
           <div style="font-size:14px;font-weight:bold;color:#111827;">${item.checkItemName || item.title}</div>
@@ -88,23 +88,23 @@ export function generateReportHtml(data: ReportHtmlData): string {
       <div style="padding:16px 20px;">
         <p style="font-size:13px;color:#4B5563;line-height:1.6;margin-bottom:12px;">${item.description || item.desc}</p>
         ${item.impact ? `
-        <div style="background:#FEF2F2;border:1px solid #FECACA;border-radius:8px;padding:10px 14px;margin-bottom:12px;">
+        <div style="background:#FEF2F2;border:1px solid #FECACA;padding:10px 14px;margin-bottom:12px;">
           <div style="font-size:11px;font-weight:bold;color:#DC2626;margin-bottom:4px;">영향도</div>
           <p style="font-size:12px;color:#7F1D1D;line-height:1.5;margin:0;">${item.impact}</p>
         </div>` : ''}
         ${item.evidenceLog ? `
-        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:12px;margin-bottom:12px;">
+        <div style="background:#FAFAFA;border:1px solid #E5E7EB;padding:12px;margin-bottom:12px;">
           <div style="font-size:11px;font-weight:bold;color:#475569;margin-bottom:6px;">[근거 자료]</div>
-          <pre style="font-size:11px;color:#64748B;line-height:1.6;white-space:pre-wrap;font-family:'Courier New',monospace;margin:0;background:#F1F5F9;padding:8px;border-radius:4px;">${item.evidenceLog}</pre>
+          <pre style="font-size:11px;color:#64748B;line-height:1.6;white-space:pre-wrap;font-family:'Courier New',monospace;margin:0;background:#FFFFFF;padding:8px;border:1px solid #E5E7EB;">${item.evidenceLog}</pre>
         </div>` : ''}
         ${item.checkStandard ? `
-        <div style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:10px 14px;margin-bottom:12px;">
+        <div style="background:#F0FDF4;border:1px solid #BBF7D0;padding:10px 14px;margin-bottom:12px;">
           <div style="font-size:11px;font-weight:bold;color:#16A34A;margin-bottom:4px;">점검 기준</div>
           <p style="font-size:12px;color:#166534;line-height:1.5;margin:0;">${item.checkStandard}</p>
         </div>` : ''}
-        <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:12px;">
-          <div style="font-size:12px;font-weight:bold;color:#1D4ED8;margin-bottom:6px;">[조치 가이드]</div>
-          <pre style="font-size:12px;color:#1E3A5F;line-height:1.6;white-space:pre-wrap;font-family:inherit;margin:0;">${item.remediation || item.recommendation}</pre>
+        <div style="background:#FAFAFA;border:1px solid #D4D4D8;padding:12px;">
+          <div style="font-size:12px;font-weight:bold;color:#3F3F46;margin-bottom:6px;">[조치 가이드]</div>
+          <pre style="font-size:12px;color:#3F3F46;line-height:1.6;white-space:pre-wrap;font-family:inherit;margin:0;">${item.remediation || item.recommendation}</pre>
         </div>
       </div>
     </div>`;
@@ -138,13 +138,13 @@ export function generateReportHtml(data: ReportHtmlData): string {
     <!-- ===== COVER PAGE ===== -->
     <div class="cover-page" style="padding:60px 40px;">
         <div style="margin-bottom:40px;">
-            <div style="width:80px;height:80px;margin:0 auto 16px;background:linear-gradient(135deg,#3B82F6,#06B6D4);border-radius:20px;display:flex;align-items:center;justify-content:center;">
+            <div style="width:80px;height:80px;margin:0 auto 16px;background:#0A0A0B;display:flex;align-items:center;justify-content:center;">
                 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
             </div>
-            <p style="color:#06B6D4;font-size:14px;font-weight:600;letter-spacing:2px;margin-bottom:8px;text-transform:uppercase;">CERT SecurityAI Lab</p>
-            <h1 style="font-size:32px;font-weight:800;color:#111827;margin-bottom:8px;letter-spacing:-1px;">서버 보안 진단 보고서</h1>
-            <div style="width:100px;height:4px;background:linear-gradient(90deg,#3B82F6,#06B6D4);margin:16px auto;border-radius:2px;"></div>
-            <p style="font-size:16px;color:#6B7280;font-weight:400;">Server Security Diagnostic Report</p>
+            <p style="color:#6B7280;font-size:12px;font-weight:600;letter-spacing:3px;font-family:'Courier New',monospace;margin-bottom:8px;text-transform:uppercase;">CERT SecurityAI Lab</p>
+            <h1 style="font-size:30px;font-weight:700;color:#111827;margin-bottom:8px;letter-spacing:-1px;">서버 보안 진단 보고서</h1>
+            <div style="width:100px;height:1px;background:#111827;margin:16px auto;"></div>
+            <p style="font-size:15px;color:#6B7280;font-weight:400;">Server Security Diagnostic Report</p>
         </div>
         <div style="margin-top:60px;text-align:center;">
             <table class="signature-table" style="margin:0 auto;">
@@ -163,11 +163,11 @@ export function generateReportHtml(data: ReportHtmlData): string {
     <!-- ===== EXECUTIVE SUMMARY ===== -->
     <div class="page-break" style="padding:40px;">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;border-bottom:3px solid #111827;padding-bottom:12px;">
-            <span style="background:#111827;color:#FFFFFF;font-size:16px;font-weight:bold;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;">Ⅰ</span>
+            <span style="background:#111827;color:#FFFFFF;font-size:15px;font-weight:bold;width:36px;height:36px;display:flex;align-items:center;justify-content:center;">Ⅰ</span>
             <h2 style="font-size:22px;font-weight:700;color:#111827;">Executive Summary</h2>
         </div>
 
-        <div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:12px;padding:24px;margin-bottom:24px;">
+        <div style="background:#FAFAFA;border:1px solid #E5E7EB;padding:24px;margin-bottom:24px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;">
                 <div style="flex:1;min-width:200px;">
                     <h3 style="font-size:15px;font-weight:700;color:#111827;margin-bottom:8px;">${data.targetName}</h3>
@@ -180,7 +180,7 @@ export function generateReportHtml(data: ReportHtmlData): string {
                         <span style="font-weight:600;color:#111827;">${company}</span>
                     </div>
                 </div>
-                <div style="text-align:center;padding:16px 32px;background:#FFFFFF;border-radius:12px;border:1px solid #E5E7EB;">
+                <div style="text-align:center;padding:16px 32px;background:#FFFFFF;border:1px solid #E5E7EB;">
                     <div style="font-size:40px;font-weight:900;color:${scoreColor};">${data.score}</div>
                     <div style="font-size:12px;color:#6B7280;">/ 100</div>
                     <div style="font-size:11px;font-weight:600;color:${scoreColor};margin-top:4px;">${scoreLabel} (${scoreLevelText})</div>
@@ -188,8 +188,8 @@ export function generateReportHtml(data: ReportHtmlData): string {
             </div>
         </div>
 
-        <div style="background:#FFFBEB;border-left:4px solid #F59E0B;border-radius:0 8px 8px 0;padding:16px 20px;margin-bottom:24px;">
-            <p style="font-size:13px;font-weight:600;color:#92400E;margin-bottom:4px;">📋 개요 (Overview)</p>
+        <div style="background:#FFFBEB;border-left:2px solid #F59E0B;padding:16px 20px;margin-bottom:24px;">
+            <p style="font-size:13px;font-weight:600;color:#92400E;margin-bottom:4px;">개요 (Overview)</p>
             <p style="font-size:12px;color:#78350F;line-height:1.7;">
                 본 보고서는 <strong>${data.targetName}</strong>에 대해 수행된 보안 취약점 진단 결과입니다.
                 전체 <strong>${data.totalItems || totalVulns || 0}개</strong> 점검 항목 중
@@ -205,19 +205,19 @@ export function generateReportHtml(data: ReportHtmlData): string {
         <!-- Severity distribution -->
         <h3 style="font-size:15px;font-weight:700;color:#111827;margin-bottom:12px;">취약점 심각도 분포</h3>
         <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;">
-            <div style="text-align:center;padding:16px;border-radius:10px;border:1px solid #FECACA;background:#FEF2F2;">
+            <div style="text-align:center;padding:16px;border:1px solid #FCA5A5;background:#FEF2F2;">
                 <div style="font-size:28px;font-weight:900;color:#DC2626;">${data.severityCounts.critical}</div>
                 <div style="font-size:11px;color:#991B1B;font-weight:600;">치명 (Critical)</div>
             </div>
-            <div style="text-align:center;padding:16px;border-radius:10px;border:1px solid #FED7AA;background:#FFF7ED;">
+            <div style="text-align:center;padding:16px;border:1px solid #FCD34D;background:#FFFBEB;">
                 <div style="font-size:28px;font-weight:900;color:#F97316;">${data.severityCounts.high}</div>
                 <div style="font-size:11px;color:#9A3412;font-weight:600;">높음 (High)</div>
             </div>
-            <div style="text-align:center;padding:16px;border-radius:10px;border:1px solid #BFDBFE;background:#EFF6FF;">
-                <div style="font-size:28px;font-weight:900;color:#3B82F6;">${data.severityCounts.medium}</div>
-                <div style="font-size:11px;color:#1E40AF;font-weight:600;">보통 (Medium)</div>
+            <div style="text-align:center;padding:16px;border:1px solid #D4D4D8;background:#FAFAFA;">
+                <div style="font-size:28px;font-weight:900;color:#52525B;">${data.severityCounts.medium}</div>
+                <div style="font-size:11px;color:#52525B;font-weight:600;">보통 (Medium)</div>
             </div>
-            <div style="text-align:center;padding:16px;border-radius:10px;border:1px solid #A7F3D0;background:#ECFDF5;">
+            <div style="text-align:center;padding:16px;border:1px solid #6EE7B7;background:#ECFDF5;">
                 <div style="font-size:28px;font-weight:900;color:#10B981;">${data.severityCounts.low}</div>
                 <div style="font-size:11px;color:#065F46;font-weight:600;">낮음 (Low)</div>
             </div>
@@ -254,15 +254,15 @@ export function generateReportHtml(data: ReportHtmlData): string {
     <!-- ===== DETAILED FINDINGS ===== -->
     <div class="page-break" style="padding:40px;">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;border-bottom:3px solid #111827;padding-bottom:12px;">
-            <span style="background:#111827;color:#FFFFFF;font-size:16px;font-weight:bold;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;">Ⅱ</span>
+            <span style="background:#111827;color:#FFFFFF;font-size:15px;font-weight:bold;width:36px;height:36px;display:flex;align-items:center;justify-content:center;">Ⅱ</span>
             <h2 style="font-size:22px;font-weight:700;color:#111827;">상세 점검 결과 및 조치 권고사항</h2>
         </div>
         <p style="font-size:12px;color:#6B7280;margin-bottom:20px;line-height:1.6;">
             각 항목별 발견된 취약점 내역과 상세 조치 방법입니다. 심각도가 높은 항목부터 우선적으로 조치를 수행하시기 바랍니다.
         </p>
         ${data.actionItems.length > 0 ? actionItemsHtml : `
-        <div style="text-align:center;padding:48px 24px;background:#F9FAFB;border:1px solid #E5E7EB;border-radius:12px;">
-            <div style="font-size:40px;margin-bottom:12px;">✅</div>
+        <div style="text-align:center;padding:48px 24px;background:#FAFAFA;border:1px solid #E5E7EB;">
+            <div style="font-size:28px;margin-bottom:12px;color:#9CA3AF;">—</div>
             <h3 style="font-size:16px;font-weight:700;color:#111827;margin-bottom:8px;">취약점이 발견되지 않았습니다</h3>
             <p style="font-size:12px;color:#6B7280;">모든 점검 항목이 양호 상태입니다.</p>
         </div>
@@ -272,11 +272,11 @@ export function generateReportHtml(data: ReportHtmlData): string {
     <!-- ===== APPENDIX / FOOTER ===== -->
     <div class="page-break" style="padding:40px;">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;border-bottom:3px solid #111827;padding-bottom:12px;">
-            <span style="background:#111827;color:#FFFFFF;font-size:16px;font-weight:bold;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;">Ⅲ</span>
+            <span style="background:#111827;color:#FFFFFF;font-size:15px;font-weight:bold;width:36px;height:36px;display:flex;align-items:center;justify-content:center;">Ⅲ</span>
             <h2 style="font-size:22px;font-weight:700;color:#111827;">부록</h2>
         </div>
 
-        <div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:12px;padding:20px;margin-bottom:20px;">
+        <div style="background:#FAFAFA;border:1px solid #E5E7EB;padding:20px;margin-bottom:20px;">
             <h3 style="font-size:14px;font-weight:700;color:#111827;margin-bottom:8px;">ISMS-P 통제항목 매핑</h3>
             <p style="font-size:12px;color:#6B7280;line-height:1.6;">
                 본 진단 결과는 KISA ISMS-P 인증 기준의 통제항목과 연계되어 분석되었습니다.
@@ -285,7 +285,7 @@ export function generateReportHtml(data: ReportHtmlData): string {
             </p>
         </div>
 
-        <div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:12px;padding:20px;margin-bottom:20px;">
+        <div style="background:#FAFAFA;border:1px solid #E5E7EB;padding:20px;margin-bottom:20px;">
             <h3 style="font-size:14px;font-weight:700;color:#111827;margin-bottom:8px;">조치 권고사항 요약</h3>
             <p style="font-size:12px;color:#6B7280;line-height:1.6;">
                 ${data.targetName}의 보안 점수 <strong>${data.score}점</strong>은 ${scoreLevelText}입니다.

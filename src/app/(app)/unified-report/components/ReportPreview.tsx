@@ -82,7 +82,7 @@ export default function ReportPreview({ editorState, selectedScan }: ReportPrevi
     }
   }, [htmlContent]);
 
-  const calculateScore = (state: any) => {
+  const calculateScore = (state: ReportPreviewProps['editorState']) => {
     const total = (parseInt(state.highNok) || 0) + 
                   (parseInt(state.midNok) || 0) + 
                   (parseInt(state.lowNok) || 0);
@@ -90,23 +90,23 @@ export default function ReportPreview({ editorState, selectedScan }: ReportPrevi
   };
 
   if (loading) {
-    return <div className="flex h-[400px] items-center justify-center text-slate-500">
+    return <div className="flex h-[400px] items-center justify-center text-[11px] text-white/30">
       보고서 미리보기를 생성하는 중...
     </div>;
   }
 
   if (!selectedScan) {
-    return <div className="flex h-[400px] items-center justify-center text-slate-400">
+    return <div className="flex h-[400px] items-center justify-center text-[11px] text-white/25">
       스캔을 선택하면 보고서 미리보기가 여기에 표시됩니다.
     </div>;
   }
 
   return (
-    <div className="relative w-full h-[800px] min-h-[600px] bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+    <div className="relative h-[800px] min-h-[600px] w-full overflow-hidden border border-white/[0.08] bg-white">
       {/* Loading overlay */}
       {loading && (
-        <div className="absolute inset-0 bg-white/50 flex items-center justify-center z-10">
-          <div className="text-slate-500">보고서 생성 중...</div>
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/50">
+          <div className="text-[11px] text-white/30">보고서 생성 중...</div>
         </div>
       )}
       
@@ -114,7 +114,7 @@ export default function ReportPreview({ editorState, selectedScan }: ReportPrevi
       <iframe
         ref={iframeRef}
         title="Report preview"
-        className="w-full h-full border-0"
+        className="h-full w-full border-0"
         sandbox="allow-scripts allow-same-origin"
       />
     </div>

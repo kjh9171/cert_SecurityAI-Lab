@@ -1,16 +1,21 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
+import type { Prisma } from '@prisma/client';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { requirePlan } from '@/lib/plan-guard';
 import { resolveWorkspace, WorkspaceError } from '@/lib/grc/tenancy';
+
+type ReportWithAsset = Prisma.ReportGetPayload<{
+  include: { asset: { select: { name: true; type: true; address: true } } };
+}>;
 
 interface ReportGroup {
   assetId: string;
   assetName: string;
   assetType: string;
   assetAddress: string;
-  reports: any[];
+  reports: ReportWithAsset[];
   latestDate: string;
   earliestDate: string;
   reportCount: number;

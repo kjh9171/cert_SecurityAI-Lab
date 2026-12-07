@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
+import { Prisma } from '@prisma/client';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
@@ -16,7 +17,7 @@ export async function GET(
   const category = searchParams.get('category');
   const severity = searchParams.get('severity');
 
-  const where: any = { scriptId: params.id };
+  const where: Prisma.ScriptCheckItemWhereInput = { scriptId: params.id };
   if (category) where.category = category;
   if (severity) where.severity = severity;
 

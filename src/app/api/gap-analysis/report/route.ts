@@ -93,7 +93,7 @@ export async function POST(req: Request) {
     };
 
     const findings = Object.entries(controlResults)
-      .filter(([_, r]) => r.status !== 'compliant' && r.status !== 'not_applicable')
+      .filter(([, r]) => r.status !== 'compliant' && r.status !== 'not_applicable')
       .map(([controlCode, r]) => ({
         controlCode,
         status: r.status,

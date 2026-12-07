@@ -69,6 +69,17 @@ export async function POST(req: Request) {
 }
 
 // GET /api/reports/share?token=X - Validate and get shared report
+type ShareToken = {
+  token: string;
+  expiresAt: string;
+  allowDownload?: boolean;
+};
+
+type ReportContent = {
+  shareTokens?: ShareToken[];
+  [key: string]: unknown;
+};
+
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
@@ -87,8 +98,8 @@ export async function GET(req: Request) {
     // Filter reports that contain the share token in their content
     const reports = allReports.filter((r) => {
       try {
-        const c = JSON.parse(r.content || '{}');
-        return c.shareTokens?.some((s: any) => s.token === token);
+        const c = JSON.parse(r.content || '{}') as ReportContent;
+        return c.shareTokens?.some((s) => s.token === token);
       } catch { return false; }
     });
 
@@ -97,9 +108,9 @@ export async function GET(req: Request) {
 
     for (const report of reports) {
       try {
-        const content = JSON.parse(report.content || '{}');
+        const content = JSON.parse(report.content || '{}') as ReportContent;
         const shareTokens = content.shareTokens || [];
-        const match = shareTokens.find((s: any) => s.token === token);
+        const match = shareTokens.find((s) => s.token === token);
         if (match) {
           if (new Date(match.expiresAt) < new Date()) {
             return NextResponse.json({ message: '만료된 공유 링크입니다.' }, { status: 410 });
@@ -111,7 +122,7 @@ export async function GET(req: Request) {
       } catch { continue; }
     }
 
-    if (!sharedReport) {
+    if (!sharedReport || !shareInfo) {
       return NextResponse.json({ message: '유효하지 않은 공유 링크입니다.' }, { status: 404 });
     }
 
@@ -163,16 +174,16 @@ export async function DELETE(req: Request) {
 
     const reports = userReports.filter((r) => {
       try {
-        const c = JSON.parse(r.content || '{}');
-        return c.shareTokens?.some((s: any) => s.token === token);
+        const c = JSON.parse(r.content || '{}') as ReportContent;
+        return c.shareTokens?.some((s) => s.token === token);
       } catch { return false; }
     });
 
     for (const report of reports) {
       try {
-        const content = JSON.parse(report.content || '{}');
+        const content = JSON.parse(report.content || '{}') as ReportContent;
         const shareTokens = content.shareTokens || [];
-        const filtered = shareTokens.filter((s: any) => s.token !== token);
+        const filtered = shareTokens.filter((s) => s.token !== token);
         if (filtered.length !== shareTokens.length) {
           content.shareTokens = filtered;
           await prisma.report.update({

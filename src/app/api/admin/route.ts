@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
+import { Plan } from '@prisma/client';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { sendPaymentAlert } from '@/lib/telegram';
@@ -1006,7 +1007,7 @@ export async function PATCH(req: Request) {
     if (plan && subscription.paymentStatus === 'completed') {
       await prisma.user.update({
         where: { id: subscription.userId },
-        data: { plan: plan as any },
+        data: { plan: plan as Plan },
       });
     }
 

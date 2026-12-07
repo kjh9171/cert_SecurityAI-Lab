@@ -16,19 +16,19 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 const TYPE_COLORS: Record<string, string> = {
-  BRUTE_FORCE: 'bg-red-900/30 text-red-300 border-red-700/40',
-  ADMIN_OVERACTIVE: 'bg-orange-900/30 text-orange-300 border-orange-700/40',
-  BULK_UPLOAD: 'bg-yellow-900/30 text-yellow-300 border-yellow-700/40',
-  ASSET_DELETION: 'bg-rose-900/30 text-rose-300 border-rose-700/40',
-  DORMANT_USER: 'bg-slate-700/50 text-slate-300 border-slate-600/40',
-  SUSPICIOUS_LOGIN: 'bg-red-900/30 text-red-300 border-red-700/40',
-  RAPID_SCAN: 'bg-amber-900/30 text-amber-300 border-amber-700/40',
-  UNUSUAL_HOURS: 'bg-purple-900/30 text-purple-300 border-purple-700/40',
+  BRUTE_FORCE: 'border-[#e5484d]/40 text-[#f87171]',
+  ADMIN_OVERACTIVE: 'border-amber-500/40 text-amber-400',
+  BULK_UPLOAD: 'border-white/20 text-white/60',
+  ASSET_DELETION: 'border-[#e5484d]/40 text-[#f87171]',
+  DORMANT_USER: 'border-white/10 text-white/40',
+  SUSPICIOUS_LOGIN: 'border-[#e5484d]/40 text-[#f87171]',
+  RAPID_SCAN: 'border-amber-500/40 text-amber-400',
+  UNUSUAL_HOURS: 'border-white/20 text-white/60',
 };
 
 export function AnomalyTypeBadge({ type }: AnomalyTypeBadgeProps) {
   return (
-    <span className={`text-[10px] px-2 py-0.5 rounded font-medium border ${TYPE_COLORS[type] || 'bg-slate-700/50 text-slate-300 border-slate-600/40'}`}>
+    <span className={`border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${TYPE_COLORS[type] || 'border-white/10 text-white/40'}`}>
       {TYPE_LABELS[type] || type}
     </span>
   );

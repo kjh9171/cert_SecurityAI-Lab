@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useRef, useEffect } from 'react';
+import React from 'react';
 
 export interface SelectOption {
   value: string;
@@ -24,9 +24,9 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         onChange={(e) => onValueChange(e.target.value)}
         disabled={disabled}
         className={`
-          w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white 
-          focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent
-          disabled:opacity-50 disabled:cursor-not-allowed
+          w-full appearance-none border border-white/[0.08] bg-transparent px-3 py-2 text-sm text-[#ededef] break-keep
+          transition-colors duration-300 focus:border-white/50 focus:outline-none
+          disabled:cursor-not-allowed disabled:opacity-40
           ${className}
         `}
         {...props}

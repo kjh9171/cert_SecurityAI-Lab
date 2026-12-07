@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
-import { PieChart, Pie, Cell, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, BarChart, Bar, CartesianGrid, XAxis, YAxis, Legend, Tooltip, ResponsiveContainer } from 'recharts';
+import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, BarChart, Bar, CartesianGrid, XAxis, YAxis, Legend, Tooltip, ResponsiveContainer } from 'recharts';
 import { Award, Target, CheckCircle, AlertTriangle, XCircle, Slash } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
@@ -21,7 +21,7 @@ interface YearAreaScore {
   score: number;
 }
 
-const YEAR_COLORS = ['#00D4FF', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
+const YEAR_COLORS = ['#EDEDEF', '#A1A1AA', '#7B7B7D', '#D4D4D8', '#52525B', '#3F3F46'];
 
 export function SummaryTab({ summary, items, year, availableYears = [] }: SummaryTabProps) {
   const [multiYearData, setMultiYearData] = useState<Record<number, YearAreaScore[]>>({});
@@ -110,10 +110,10 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
 
   const pieData = useMemo(() => [
     { name: '이행(Y)', value: summary.compliant, color: '#10B981' },
-    { name: '부분이행(P)', value: summary.partial, color: '#EAB308' },
+    { name: '부분이행(P)', value: summary.partial, color: '#F59E0B' },
     { name: '미이행(N)', value: summary.nonCompliant, color: '#EF4444' },
-    { name: '해당없음(NA)', value: summary.na, color: '#9CA3AF' },
-    { name: '미평가', value: summary.notAssessed, color: '#D1D5DB' },
+    { name: '해당없음(NA)', value: summary.na, color: '#71717A' },
+    { name: '미평가', value: summary.notAssessed, color: '#3F3F46' },
   ].filter(d => d.value > 0), [summary]);
 
   const groupedByDomain = useMemo(() => {
@@ -127,40 +127,40 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
   }, [items]);
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="animate-fade-in space-y-6 break-keep">
       {/* Compliance Score Card */}
-      <Card className="flex flex-col md:flex-row items-center gap-6">
+      <Card className="flex flex-col items-center gap-6 md:flex-row">
         <div className="shrink-0">
           <RingChart complianceRate={summary.complianceRate} size={140} strokeWidth={14} />
         </div>
 
-        <div className="space-y-2 flex-1">
+        <div className="flex-1 space-y-3">
           <div className="flex items-center gap-2">
-            <Award className="w-5 h-5 text-[--accent-cyan]" />
-            <h3 className="font-bold text-[--text-primary] text-lg">종합 컴플라이언스 이행 스코어</h3>
+            <Award className="h-4 w-4 text-white/40" />
+            <h3 className="text-[15px] font-semibold tracking-tight text-white/85">종합 컴플라이언스 이행 스코어</h3>
           </div>
-          <p className="text-xs text-[--text-secondary] leading-relaxed">
-            미이행 상태의 통제 약점은 <strong className="text-[--accent-red]">{summary.nonCompliant}건</strong>이며,
-            부분 이행 상태에서 이행 완료로 전이가 필요한 마일스톤은 <strong className="text-[--accent-yellow]">{summary.partial}건</strong>입니다.
+          <p className="text-[12px] leading-relaxed text-white/45">
+            미이행 상태의 통제 약점은 <strong className="font-semibold text-red-400">{summary.nonCompliant}건</strong>이며,
+            부분 이행 상태에서 이행 완료로 전이가 필요한 마일스톤은 <strong className="font-semibold text-amber-400">{summary.partial}건</strong>입니다.
             {summary.notAssessed > 0 && (
-              <> 미평가 상태의 항목은 <strong className="text-[--accent-cyan]">{summary.notAssessed}건</strong>입니다.</>
+              <> 미평가 상태의 항목은 <strong className="font-semibold text-white/70">{summary.notAssessed}건</strong>입니다.</>
             )}
           </p>
-          <div className="flex gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1 text-[10px] bg-[--accent-green]/10 text-[--accent-green] font-semibold px-2 py-1 rounded border border-[--accent-green]/30">
-              <CheckCircle className="w-3 h-3" /> 이행 완료: {summary.compliant}건
+          <div className="flex flex-wrap gap-2">
+            <span className="inline-flex items-center gap-1 border border-emerald-500/30 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-emerald-400">
+              <CheckCircle className="h-3 w-3" /> 이행 완료: {summary.compliant}건
             </span>
-            <span className="inline-flex items-center gap-1 text-[10px] bg-[--accent-yellow]/10 text-[--accent-yellow] font-semibold px-2 py-1 rounded border border-[--accent-yellow]/30">
-              <AlertTriangle className="w-3 h-3" /> 부분 이행: {summary.partial}건
+            <span className="inline-flex items-center gap-1 border border-amber-500/30 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-amber-400">
+              <AlertTriangle className="h-3 w-3" /> 부분 이행: {summary.partial}건
             </span>
-            <span className="inline-flex items-center gap-1 text-[10px] bg-[--accent-red]/10 text-[--accent-red] font-semibold px-2 py-1 rounded border border-[--accent-red]/30">
-              <XCircle className="w-3 h-3" /> 미이행: {summary.nonCompliant}건
+            <span className="inline-flex items-center gap-1 border border-red-500/30 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-red-400">
+              <XCircle className="h-3 w-3" /> 미이행: {summary.nonCompliant}건
             </span>
-            <span className="inline-flex items-center gap-1 text-[10px] bg-slate-500/10 text-slate-400 font-semibold px-2 py-1 rounded border border-slate-500/30">
-              <Slash className="w-3 h-3" /> 해당없음: {summary.na}건
+            <span className="inline-flex items-center gap-1 border border-white/15 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-white/45">
+              <Slash className="h-3 w-3" /> 해당없음: {summary.na}건
             </span>
             {summary.notAssessed > 0 && (
-              <span className="inline-flex items-center gap-1 text-[10px] bg-cyan-500/10 text-cyan-400 font-semibold px-2 py-1 rounded border border-cyan-500/30">
+              <span className="inline-flex items-center gap-1 border border-white/15 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-white/45">
                 미평가: {summary.notAssessed}건
               </span>
             )}
@@ -169,23 +169,23 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
       </Card>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Card>
-          <div className="flex items-center gap-2 mb-4">
-            <CheckCircle className="w-4 h-4 text-cyan-400" />
-            <h3 className="text-sm font-medium text-[--text-secondary] uppercase tracking-wider">상태 분포</h3>
+          <div className="mb-4 flex items-center gap-2">
+            <CheckCircle className="h-4 w-4 text-white/40" />
+            <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/35">상태 분포</h3>
           </div>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-col items-center gap-6 sm:flex-row">
             <div className="shrink-0">
               <CompliancePieChart data={pieData} size={180} />
             </div>
             <div className="flex-1 space-y-2">
               {pieData.map(d => (
-                <div key={d.name} className="flex items-center gap-2 text-xs">
-                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: d.color }} />
-                  <span className="text-slate-400 flex-1">{d.name}</span>
-                  <span className="text-white font-bold">{d.value}건</span>
-                  <span className="text-slate-500">
+                <div key={d.name} className="flex items-center gap-2 text-[11px]">
+                  <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: d.color }} />
+                  <span className="flex-1 text-white/45">{d.name}</span>
+                  <span className="tabular-nums text-white/85">{d.value}건</span>
+                  <span className="tabular-nums text-white/30">
                     ({summary.total > 0 ? Math.round((d.value / summary.total) * 100) : 0}%)
                   </span>
                 </div>
@@ -195,29 +195,30 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
         </Card>
 
         <Card>
-          <div className="flex items-center gap-2 mb-4">
-            <Award className="w-4 h-4 text-cyan-400" />
-            <h3 className="text-sm font-medium text-[--text-secondary] uppercase tracking-wider">도메인별 준수율 달성도</h3>
+          <div className="mb-4 flex items-center gap-2">
+            <Award className="h-4 w-4 text-white/40" />
+            <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/35">도메인별 준수율 달성도</h3>
           </div>
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={domainScores}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(31,41,55,0.5)" />
-              <XAxis dataKey="domain" fontSize={10} tick={{ fill: 'var(--text-secondary)' }} />
-              <YAxis domain={[0, 100]} tick={{ fill: 'var(--text-secondary)' }} fontSize={10} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+              <XAxis dataKey="domain" fontSize={10} tick={{ fill: 'rgba(255,255,255,0.45)' }} axisLine={{ stroke: 'rgba(255,255,255,0.08)' }} tickLine={false} />
+              <YAxis domain={[0, 100]} tick={{ fill: 'rgba(255,255,255,0.45)' }} fontSize={10} axisLine={{ stroke: 'rgba(255,255,255,0.08)' }} tickLine={false} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: 'var(--bg-surface)',
-                  border: '1px solid var(--border-default)',
-                  borderRadius: '8px',
-                  color: 'var(--text-primary)',
+                  backgroundColor: '#111114',
+                  border: '1px solid rgba(255,255,255,0.08)',
+                  borderRadius: '2px',
+                  color: '#ededef',
+                  fontSize: '11px',
                 }}
               />
               <Bar
                 dataKey="score"
-                fill="var(--accent-cyan)"
-                radius={[4, 4, 0, 0]}
+                fill="rgba(237,237,239,0.8)"
+                radius={[0, 0, 0, 0]}
                 maxBarSize={60}
-                label={{ position: 'top', fontSize: 10, fill: 'var(--accent-cyan)' }}
+                label={{ position: 'top', fontSize: 10, fill: 'rgba(255,255,255,0.45)' }}
               />
             </BarChart>
           </ResponsiveContainer>
@@ -227,85 +228,85 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
       {/* Radar Chart */}
       {domainScores.length > 2 && (
         <Card>
-          <h3 className="text-sm font-medium mb-4 text-[--text-secondary] uppercase tracking-wider">도메인별 레이더 분석</h3>
+          <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-white/35">도메인별 레이더 분석</h3>
           <ResponsiveContainer width="100%" height={300}>
             <RadarChart data={domainScores}>
-              <PolarGrid />
-              <PolarAngleAxis dataKey="domain" fontSize={10} />
-              <PolarRadiusAxis domain={[0, 100]} />
-              <Radar name="준수율" dataKey="score" stroke="var(--accent-cyan)" fill="var(--accent-cyan)" fillOpacity={0.3} />
-              <Legend />
+              <PolarGrid stroke="rgba(255,255,255,0.08)" />
+              <PolarAngleAxis dataKey="domain" fontSize={10} tick={{ fill: 'rgba(255,255,255,0.45)' }} />
+              <PolarRadiusAxis domain={[0, 100]} tick={{ fill: 'rgba(255,255,255,0.3)' }} axisLine={false} />
+              <Radar name="준수율" dataKey="score" stroke="#EDEDEF" fill="#EDEDEF" fillOpacity={0.15} />
+              <Legend wrapperStyle={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)' }} />
             </RadarChart>
           </ResponsiveContainer>
         </Card>
       )}
 
       {/* 통제항목별 준수달성도 - 방사형 차트 (연도별 비교) */}
-        <Card>
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <Target className="w-4 h-4 text-[--accent-cyan]" />
-              <h3 className="text-sm font-medium text-[--text-secondary] uppercase tracking-wider">통제항목별 준수달성도 (영역별 연도 비교)</h3>
-            </div>
-            {loadingYears && <span className="text-[10px] text-[--text-muted] animate-pulse">연도 데이터 로딩...</span>}
+      <Card>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Target className="h-4 w-4 text-white/40" />
+            <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/35">통제항목별 준수달성도 (영역별 연도 비교)</h3>
           </div>
-          {radarData.length > 0 ? (
-            <ResponsiveContainer width="100%" height={Math.max(450, radarData.length * 30)}>
-              <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="70%">
-                <PolarGrid />
-                <PolarAngleAxis dataKey="area" fontSize={9} tick={{ fill: 'var(--text-secondary)' }} />
-                <PolarRadiusAxis domain={[0, 100]} fontSize={9} tickCount={5} />
-                {radarKeys.map((key, i) => (
-                  <Radar
-                    key={key}
-                    name={`${key}년`}
-                    dataKey={key}
-                    stroke={YEAR_COLORS[i % YEAR_COLORS.length]}
-                    fill={YEAR_COLORS[i % YEAR_COLORS.length]}
-                    fillOpacity={0.35}
-                    strokeWidth={2}
-                    strokeOpacity={0.9}
-                  />
-                ))}
-                <Tooltip
-                  content={({ active, payload }) => {
-                    if (!active || !payload?.length) return null;
-                    return (
-                      <div className="bg-[--bg-surface] border border-[--border-default] rounded-lg p-3 text-xs shadow-xl">
-                        <p className="font-bold text-[--text-primary] mb-1">{payload[0]?.payload?.area}</p>
-                        {payload.map((p, i) => (
-                          <p key={i} style={{ color: p.color }}>{p.name}: {p.value}점</p>
-                        ))}
-                      </div>
-                    );
-                  }}
+          {loadingYears && <span className="animate-pulse font-mono text-[10px] uppercase tracking-[0.1em] text-white/25">연도 데이터 로딩...</span>}
+        </div>
+        {radarData.length > 0 ? (
+          <ResponsiveContainer width="100%" height={Math.max(450, radarData.length * 30)}>
+            <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="70%">
+              <PolarGrid stroke="rgba(255,255,255,0.08)" />
+              <PolarAngleAxis dataKey="area" fontSize={9} tick={{ fill: 'rgba(255,255,255,0.45)' }} />
+              <PolarRadiusAxis domain={[0, 100]} fontSize={9} tickCount={5} tick={{ fill: 'rgba(255,255,255,0.3)' }} axisLine={false} />
+              {radarKeys.map((key, i) => (
+                <Radar
+                  key={key}
+                  name={`${key}년`}
+                  dataKey={key}
+                  stroke={YEAR_COLORS[i % YEAR_COLORS.length]}
+                  fill={YEAR_COLORS[i % YEAR_COLORS.length]}
+                  fillOpacity={0.12}
+                  strokeWidth={1.5}
+                  strokeOpacity={0.9}
                 />
-                <Legend />
-              </RadarChart>
-            </ResponsiveContainer>
-          ) : (
-            <p className="text-xs text-[--text-muted] text-center py-8">표시할 데이터가 없습니다.</p>
-          )}
+              ))}
+              <Tooltip
+                content={({ active, payload }) => {
+                  if (!active || !payload?.length) return null;
+                  return (
+                    <div className="border border-white/[0.08] bg-[#111114] p-3 text-[11px]">
+                      <p className="mb-1 font-semibold text-white/85">{payload[0]?.payload?.area}</p>
+                      {payload.map((p, i) => (
+                        <p key={i} style={{ color: p.color }}>{p.name}: {p.value}점</p>
+                      ))}
+                    </div>
+                  );
+                }}
+              />
+              <Legend wrapperStyle={{ fontSize: '11px', color: 'rgba(255,255,255,0.45)' }} />
+            </RadarChart>
+          </ResponsiveContainer>
+        ) : (
+          <p className="py-8 text-center text-[11px] text-white/25">표시할 데이터가 없습니다.</p>
+        )}
       </Card>
 
       {/* Summary Table */}
       <Card>
-        <h3 className="font-bold text-[--text-primary] text-lg mb-4">ISMS 인증기준 대비 Gap 분석 요약 표</h3>
+        <h3 className="mb-4 text-[15px] font-semibold tracking-tight text-white/85">ISMS 인증기준 대비 Gap 분석 요약 표</h3>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
+          <table className="w-full border-collapse text-left text-[11px]">
             <thead>
-              <tr className="bg-[--bg-elevated] text-[--text-muted] font-bold border-b border-[--border-default]">
-                <th className="p-3">통제 도메인</th>
-                <th className="p-3">영역</th>
-                <th className="p-3">총 항목 수</th>
-                <th className="p-3 text-[--accent-green]">Y (이행)</th>
-                <th className="p-3 text-[--accent-yellow]">P (부분결여)</th>
-                <th className="p-3 text-[--accent-red]">N (미이행)</th>
-                <th className="p-3">NA (해당없음)</th>
-                <th className="p-3 font-bold">종합 점수</th>
+              <tr className="border-b border-white/[0.08]">
+                <th className="p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-white/35">통제 도메인</th>
+                <th className="p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-white/35">영역</th>
+                <th className="p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-white/35">총 항목 수</th>
+                <th className="p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-emerald-400/70">Y (이행)</th>
+                <th className="p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-amber-400/70">P (부분결여)</th>
+                <th className="p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-red-400/70">N (미이행)</th>
+                <th className="p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-white/35">NA (해당없음)</th>
+                <th className="p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-white/35">종합 점수</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[--border-default]">
+            <tbody className="divide-y divide-white/[0.08]">
               {Object.entries(groupedByDomain).map(([domain, areas]) =>
                 Object.entries(areas).map(([area, areaItems]) => {
                   const y = areaItems.filter(i => i.gap?.status === 'Y').length;
@@ -316,20 +317,20 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
                   const valid = total - na > 0 ? total - na : total;
                   const score = valid > 0 ? Math.round(((y * 1.0 + p * 0.5) / valid) * 100) : 0;
                   return (
-                    <tr key={`${domain}-${area}`} className="hover:bg-[--bg-hover]/40 transition">
-                      <td className="p-3 font-semibold text-[--text-primary]">{domain}</td>
-                      <td className="p-3 text-[--text-secondary]">{area}</td>
-                      <td className="p-3 text-[--text-primary] font-bold">{total}</td>
-                      <td className="p-3 text-[--accent-green] font-bold">{y}</td>
-                      <td className="p-3 text-[--accent-yellow] font-bold">{p}</td>
-                      <td className="p-3 text-[--accent-red] font-bold">{n}</td>
-                      <td className="p-3 text-[--text-muted]">{na}</td>
+                    <tr key={`${domain}-${area}`} className="transition-colors hover:bg-white/[0.02]">
+                      <td className="p-3 font-semibold text-white/85">{domain}</td>
+                      <td className="p-3 text-white/45">{area}</td>
+                      <td className="p-3 font-semibold tabular-nums text-white/85">{total}</td>
+                      <td className="p-3 font-semibold tabular-nums text-emerald-400">{y}</td>
+                      <td className="p-3 font-semibold tabular-nums text-amber-400">{p}</td>
+                      <td className="p-3 font-semibold tabular-nums text-red-400">{n}</td>
+                      <td className="p-3 tabular-nums text-white/30">{na}</td>
                       <td className="p-3">
                         <span
-                          className="text-xs font-bold px-2 py-0.5 rounded-full"
+                          className="border px-2 py-0.5 font-mono text-[10px] tabular-nums"
                           style={{
                             color: score >= 80 ? '#10B981' : score >= 60 ? '#F59E0B' : '#EF4444',
-                            backgroundColor: score >= 80 ? 'rgba(16,185,129,0.1)' : score >= 60 ? 'rgba(245,158,11,0.1)' : 'rgba(239,68,68,0.1)',
+                            borderColor: score >= 80 ? 'rgba(16,185,129,0.3)' : score >= 60 ? 'rgba(245,158,11,0.3)' : 'rgba(239,68,68,0.3)',
                           }}
                         >
                           {score}점
@@ -346,12 +347,12 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
 
       {/* Compliance Readiness */}
       <Card>
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="font-medium text-[--text-primary]">인증 준비도</h3>
-          <span className="text-2xl font-bold text-[--accent-cyan]">{summary.complianceRate}%</span>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/35">인증 준비도</h3>
+          <span className="text-xl font-semibold tabular-nums text-white/85">{summary.complianceRate}%</span>
         </div>
         <ProgressBar progress={summary.complianceRate} label="충족률" variant="success" />
-        <div className="mt-3 text-xs text-[--text-secondary]">
+        <div className="mt-3 text-[11px] text-white/35">
           미평가 항목: {summary.notAssessed}개
         </div>
       </Card>

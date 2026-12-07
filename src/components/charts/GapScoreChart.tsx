@@ -38,15 +38,14 @@ function ScoreRing({ score, size = 120 }: { score: number; size?: number }) {
       <svg className="w-full h-full -rotate-90" viewBox={`0 0 ${size} ${size}`}>
         <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--color-bg-darker)" strokeWidth="8" />
         <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={c} strokeWidth="8.5"
-          strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={offset}
+          strokeLinecap="butt" strokeDasharray={circ} strokeDashoffset={offset}
           className="transition-all duration-1000 ease-out"
-          style={{ filter: `drop-shadow(0 0 8px ${c}50)` }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[10px] font-bold tracking-widest uppercase" style={{ color: c }}>등급</span>
-        <span className="text-2xl font-black text-white">{grade}</span>
-        <span className="text-xs text-slate-500">{Math.round(pct)}점</span>
+        <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: c }}>등급</span>
+        <span className="text-2xl font-semibold text-white">{grade}</span>
+        <span className="text-xs text-white/40">{Math.round(pct)}점</span>
       </div>
     </div>
   );
@@ -68,12 +67,12 @@ function HorizontalBarChart({ categories }: { categories: GapScoreChartProps['ca
               </span>
             </div>
           </div>
-          <div className="w-full bg-slate-900 h-3 rounded-full overflow-hidden">
+          <div className="h-2 w-full overflow-hidden bg-white/[0.06]">
             <div
-              className="h-full rounded-full transition-all duration-700"
+              className="h-full transition-all duration-700"
               style={{
                 width: `${cat.score}%`,
-                background: `linear-gradient(90deg, ${getColor(cat.score)}80, ${getColor(cat.score)})`,
+                backgroundColor: getColor(cat.score),
               }}
             />
           </div>
@@ -111,11 +110,11 @@ function DonutChart({ score }: { score: number }) {
 
 export default function GapScoreChart({ overallScore, categories, showLegend = true }: GapScoreChartProps) {
   return (
-    <div className="bg-[--bg-base] rounded-2xl p-6 border border-[--border-primary]">
-      <div className="flex items-center justify-between mb-6">
+    <div className="border border-white/[0.08] bg-[#111114] p-6">
+      <div className="mb-6 flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-bold text-white">ISMS-P 인증 규격 비교 분석</h3>
-          <p className="text-xs text-slate-400 mt-1">정보보호 관리체계 및 보호대책 기준 100점 만점 평가</p>
+          <h3 className="text-sm font-medium text-white">ISMS-P 인증 규격 비교 분석</h3>
+          <p className="mt-1 text-xs text-white/40">정보보호 관리체계 및 보호대책 기준 100점 만점 평가</p>
         </div>
       </div>
 

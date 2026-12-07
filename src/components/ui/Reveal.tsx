@@ -8,6 +8,9 @@ interface RevealProps {
   delayMs?: number;
 }
 
+/**
+ * Quiet editorial reveal: opacity only, no lift.
+ */
 export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -38,8 +41,8 @@ export function Reveal({ children, className = '', delayMs = 0 }: RevealProps) {
     <div
       ref={ref}
       style={{ transitionDelay: `${delayMs}ms` }}
-      className={`transition-all duration-700 ease-out ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+      className={`transition-opacity duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        visible ? 'opacity-100' : 'opacity-0'
       } ${className}`}
     >
       {children}

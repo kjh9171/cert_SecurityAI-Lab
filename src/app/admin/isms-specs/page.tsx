@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react';
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
-import { Badge } from '@/app/(app)/ui/Badge';
 import { useRouter } from 'next/navigation';
 
 interface ManualRecord {
@@ -18,10 +17,10 @@ interface ManualRecord {
 }
 
 const STATUS_STYLES: Record<string, { label: string; color: string }> = {
-  draft: { label: '작성중', color: 'bg-slate-600' },
-  submitted: { label: '검토대기', color: 'bg-blue-500' },
-  published: { label: '승인', color: 'bg-green-500' },
-  archived: { label: '보관', color: 'bg-gray-500' },
+  draft: { label: '작성중', color: 'bg-white/30' },
+  submitted: { label: '검토대기', color: 'bg-amber-400/70' },
+  published: { label: '승인', color: 'bg-emerald-400/70' },
+  archived: { label: '보관', color: 'bg-white/15' },
 };
 
 export default function AdminIsmsSpecs() {
@@ -32,6 +31,8 @@ export default function AdminIsmsSpecs() {
 
   useEffect(() => {
     loadManuals();
+    // loadManuals is re-created each render; this effect intentionally re-runs only when the filter changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter]);
 
   const loadManuals = async () => {
@@ -53,7 +54,7 @@ export default function AdminIsmsSpecs() {
   };
 
   const statusColor = (status: string) => {
-    const s = STATUS_STYLES[status] || { label: status, color: 'bg-gray-500' };
+    const s = STATUS_STYLES[status] || { label: status, color: 'bg-white/15' };
     return s.color;
   };
 
@@ -63,19 +64,22 @@ export default function AdminIsmsSpecs() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-cyan-400">운영명세서 검토</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">Admin / ISMS Specs</p>
+          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#ededef]">운영명세서 검토</h1>
+        </div>
       </div>
 
-      <div className="flex gap-2 mb-4">
+      <div className="mb-4 flex flex-wrap gap-2">
         {['', 'submitted', 'published', 'draft'].map((s) => (
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+            className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
               statusFilter === s
-                ? 'bg-cyan-500 text-white'
-                : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                ? 'border-[#ededef] bg-[#ededef] text-[#09090b]'
+                : 'border-white/20 bg-transparent text-white/50 hover:border-white/40 hover:text-white'
             }`}
           >
             {s === '' ? '전체' : statusLabel(s)}
@@ -85,46 +89,47 @@ export default function AdminIsmsSpecs() {
 
       <Card>
         {loading ? (
-          <div className="text-center py-8 text-slate-400">로딩 중...</div>
+          <div className="py-8 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">로딩 중...</div>
         ) : manuals.length === 0 ? (
-          <div className="text-center py-8 text-slate-500">검토 대기 중인 운영명세서가 없습니다.</div>
+          <div className="py-8 text-center text-[12px] text-white/30">검토 대기 중인 운영명세서가 없습니다.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-xs text-left">
-              <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
+            <table className="min-w-full text-left text-[12px]">
+              <thead className="border-b border-white/[0.08] font-mono text-[9px] uppercase tracking-[0.14em] text-white/35">
                 <tr>
-                  <th className="px-3 py-2 text-slate-300">이용자</th>
-                  <th className="px-3 py-2 text-slate-300">제목</th>
-                  <th className="px-3 py-2 text-slate-300">도메인</th>
-                  <th className="px-3 py-2 text-slate-300">상태</th>
-                  <th className="px-3 py-2 text-slate-300">버전</th>
-                  <th className="px-3 py-2 text-slate-300">제출일</th>
-                  <th className="px-3 py-2 text-slate-300">액션</th>
+                  <th className="px-3 py-2.5 font-normal">이용자</th>
+                  <th className="px-3 py-2.5 font-normal">제목</th>
+                  <th className="px-3 py-2.5 font-normal">도메인</th>
+                  <th className="px-3 py-2.5 font-normal">상태</th>
+                  <th className="px-3 py-2.5 font-normal">버전</th>
+                  <th className="px-3 py-2.5 font-normal">제출일</th>
+                  <th className="px-3 py-2.5 font-normal">액션</th>
                 </tr>
               </thead>
               <tbody>
                 {manuals.map((m) => (
-                  <tr key={m.id} className="border-b border-slate-700 hover:bg-slate-800/50">
-                    <td className="px-3 py-2">
+                  <tr key={m.id} className="border-b border-white/[0.08] transition-colors hover:bg-white/[0.02]">
+                    <td className="px-3 py-2.5">
                       <div>
-                        <p className="font-medium text-white">{m.user.name || m.user.company || '-'}</p>
-                        <p className="text-[10px] text-slate-400">{m.user.email}</p>
+                        <p className="font-medium text-[#ededef]">{m.user.name || m.user.company || '-'}</p>
+                        <p className="text-[10px] text-white/30">{m.user.email}</p>
                       </div>
                     </td>
-                    <td className="px-3 py-2 font-medium text-white">{m.title}</td>
-                    <td className="px-3 py-2 text-slate-400">{m.domain || '-'}</td>
-                    <td className="px-3 py-2">
-                      <span className={`inline-block w-2 h-2 rounded-full ${statusColor(m.status)} mr-1.5`} />
-                      <span className="text-slate-300">{statusLabel(m.status)}</span>
+                    <td className="break-keep px-3 py-2.5 font-medium text-[#ededef]">{m.title}</td>
+                    <td className="px-3 py-2.5 text-white/40">{m.domain || '-'}</td>
+                    <td className="px-3 py-2.5">
+                      <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${statusColor(m.status)}`} />
+                      <span className="text-white/50">{statusLabel(m.status)}</span>
                     </td>
-                    <td className="px-3 py-2 text-slate-400">v{m.version}</td>
-                    <td className="px-3 py-2 text-slate-400">
+                    <td className="px-3 py-2.5 font-mono text-[11px] text-white/40">v{m.version}</td>
+                    <td className="px-3 py-2.5 text-white/40">
                       {new Date(m.createdAt).toLocaleDateString('ko-KR')}
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-3 py-2.5">
                       <Button
                         variant="outline"
-                        className="text-[10px] py-1 h-auto"
+                        size="sm"
+                        className="h-7 px-2 text-[10px]"
                         onClick={() => router.push(`/admin/isms-specs/${m.id}/review`)}
                       >
                         검토하기

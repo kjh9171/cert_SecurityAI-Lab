@@ -24,14 +24,6 @@ const statusConfig: Record<StatusType, { variant: BadgeProps['variant']; label: 
   draft: { variant: 'neutral', label: '임시저장' },
 };
 
-const glowStyles: Record<string, string> = {
-  low: 'hover:shadow-[0_0_12px_rgba(16,185,129,0.4)]',
-  medium: 'hover:shadow-[0_0_12px_rgba(245,158,11,0.4)]',
-  critical: 'hover:shadow-[0_0_12px_rgba(239,68,68,0.4)]',
-  neutral: 'hover:shadow-[0_0_12px_rgba(107,114,128,0.4)]',
-  high: 'hover:shadow-[0_0_12px_rgba(249,115,22,0.4)]',
-};
-
 export function StatusBadge({ status, showIcon = false, size = 'sm', className = '', ...props }: StatusBadgeProps) {
   const config = statusConfig[status] || statusConfig['-'];
   const variant = config.variant ?? 'neutral';
@@ -40,9 +32,10 @@ export function StatusBadge({ status, showIcon = false, size = 'sm', className =
     <Badge
       variant={variant}
       size={size}
-      className={`${glowStyles[variant] ?? ''} transition-all duration-200 cursor-default ${className}`}
+      className={`cursor-default transition-colors duration-300 ${className}`}
       {...props}
     >
+      {showIcon && config.icon}
       {config.label}
     </Badge>
   );
@@ -64,15 +57,15 @@ export function StatusDot({ status, size = 'sm', className = '' }: StatusDotProp
   const colorClasses: Record<StatusType, string> = {
     Y: 'bg-emerald-400',
     P: 'bg-amber-400',
-    N: 'bg-red-400',
-    NA: 'bg-slate-500',
-    '-': 'bg-slate-600',
+    N: 'bg-[#f87171]',
+    NA: 'bg-white/30',
+    '-': 'bg-white/20',
     completed: 'bg-emerald-400',
     in_progress: 'bg-amber-400',
     approved: 'bg-emerald-400',
-    rejected: 'bg-red-400',
-    submitted: 'bg-blue-400',
-    draft: 'bg-slate-500',
+    rejected: 'bg-[#f87171]',
+    submitted: 'bg-white/50',
+    draft: 'bg-white/20',
   };
 
   return (
@@ -94,12 +87,12 @@ export function StatusChip({ status, count, className = '', onClick }: StatusChi
   const config = statusConfig[status] || statusConfig['-'];
   const variant = config.variant ?? 'neutral';
 
-  const variantBg: Record<string, string> = {
-    low: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
-    medium: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
-    critical: 'bg-red-500/10 border-red-500/30 text-red-400',
-    neutral: 'bg-slate-500/10 border-slate-500/30 text-slate-400',
-    high: 'bg-orange-500/10 border-orange-500/30 text-orange-400',
+  const variantBorder: Record<string, string> = {
+    low: 'border-emerald-500/30 text-emerald-400',
+    medium: 'border-amber-500/30 text-amber-400',
+    critical: 'border-[#e5484d]/40 text-[#f87171]',
+    neutral: 'border-white/15 text-white/50',
+    high: 'border-amber-500/40 text-amber-400',
   };
 
   const isInteractive = typeof onClick === 'function';
@@ -110,16 +103,16 @@ export function StatusChip({ status, count, className = '', onClick }: StatusChi
       onClick={onClick}
       disabled={!isInteractive}
       className={`
-        inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border font-medium text-sm transition-all duration-200
-        ${variantBg[variant]}
-        ${isInteractive ? 'hover:shadow-[0_0_15px_rgba(0,212,255,0.2)] hover:border-[--accent-cyan]/50 cursor-pointer' : 'cursor-default'}
+        inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-300
+        ${variantBorder[variant]}
+        ${isInteractive ? 'cursor-pointer hover:border-white/40 hover:text-white' : 'cursor-default'}
         ${className}
       `}
       aria-pressed={isInteractive ? undefined : false}
     >
-      <span className="font-semibold">{config.label}</span>
+      <span className="font-medium">{config.label}</span>
       {count !== undefined && (
-        <span className="px-2 py-0.5 rounded-full bg-white/10 text-white font-bold text-xs">
+        <span className="border border-white/15 px-1.5 py-0.5 text-[10px] font-medium text-white/60">
           {count}
         </span>
       )}

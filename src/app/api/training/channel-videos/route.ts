@@ -26,7 +26,7 @@ export async function GET() {
       const ch = await youtube.channels.list({
         part: ['id', 'snippet', 'contentDetails'],
         forHandle: CHANNEL_HANDLE,
-      } as any);
+      });
       channelId = ch.data.items?.[0]?.id || undefined;
     } catch {
       // ignore and try fallback

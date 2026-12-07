@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
+import { Prisma } from '@prisma/client';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { adminRouteGuard } from '@/lib/permissions';
@@ -11,20 +12,17 @@ export async function POST(req: Request) {
   const body = await req.json();
   const { ids, dateRange, status } = body;
 
-  const where: any = {};
+  const where: Prisma.ScanUploadWhereInput = {};
 
   if (ids && Array.isArray(ids) && ids.length > 0) {
     where.id = { in: ids };
   } else {
     if (dateRange) {
       const { startDate, endDate } = dateRange;
-      if (startDate) {
-        where.createdAt = { gte: new Date(startDate) };
-      }
-      if (endDate) {
-        where.createdAt = { 
-          ...where.createdAt,
-          lte: new Date(endDate) 
+      if (startDate || endDate) {
+        where.createdAt = {
+          ...(startDate ? { gte: new Date(startDate) } : {}),
+          ...(endDate ? { lte: new Date(endDate) } : {}),
         };
       }
     }
@@ -57,13 +55,13 @@ export async function POST(req: Request) {
       }
     });
 
-    const deletedCount = await prisma.scanUpload.deleteMany({ where });
+    await prisma.scanUpload.deleteMany({ where });
 
     return NextResponse.json({ 
       message: `${totalCount}개의 진단 내역이 삭제되었습니다.`,
       deletedCount: totalCount
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ 
       message: '대량 삭제 중 오류가 발생했습니다.' 
     }, { status: 500 });
@@ -80,21 +78,18 @@ export async function GET(req: Request) {
   const dateRange = searchParams.get('dateRange');
   const status = searchParams.get('status');
 
-  const where: any = {};
+  const where: Prisma.ScanUploadWhereInput = {};
   
   if (status) {
-    where.status = status;
+    where.status = status as Prisma.ScanUploadWhereInput['status'];
   }
   
   if (dateRange) {
     const [startDate, endDate] = dateRange.split(',');
-    if (startDate) {
-      where.createdAt = { gte: new Date(startDate) };
-    }
-    if (endDate) {
-      where.createdAt = { 
-        ...where.createdAt,
-        lte: new Date(endDate) 
+    if (startDate || endDate) {
+      where.createdAt = {
+        ...(startDate ? { gte: new Date(startDate) } : {}),
+        ...(endDate ? { lte: new Date(endDate) } : {}),
       };
     }
   }
@@ -123,7 +118,7 @@ export async function GET(req: Request) {
       dateRange: { startDate: dateRange?.split(',')[0], endDate: dateRange?.split(',')[1] },
       status
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ 
       message: '진단 내역을 불러오는 중 오류가 발생했습니다.' 
     }, { status: 500 });

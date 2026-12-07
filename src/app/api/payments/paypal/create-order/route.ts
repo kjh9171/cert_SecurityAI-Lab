@@ -17,10 +17,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: '로그인이 필요합니다.' }, { status: 401 });
     }
 
-    const body = await req.json().catch(() => ({} as any));
+    const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     const subscriptionId = typeof body.subscriptionId === 'string' ? body.subscriptionId : '';
 
-    let subscription = subscriptionId
+    const subscription = subscriptionId
       ? await prisma.subscription.findFirst({
           where: { id: subscriptionId, userId: session.user.id, paymentStatus: 'pending' },
         })

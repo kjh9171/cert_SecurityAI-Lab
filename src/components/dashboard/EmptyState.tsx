@@ -61,38 +61,38 @@ export function EmptyState({ onAction }: EmptyStateProps) {
   const message = getEmptyMessage();
 
   return (
-    <div className="bg-card border border-b rounded-xl p-12 text-center">
+    <div className="break-keep border border-white/[0.08] bg-[#111114] p-12 text-center">
       {/* 큰 아이콘 */}
-      <div className="text-9xl mb-6 animate-bounce" title={message.icon}>
+      <div className="mb-6 text-4xl opacity-50 grayscale" title={message.icon}>
         {message.icon}
       </div>
 
       {/* 제목 */}
-      <h2 className="text-xl font-bold text-t0 mb-3">{message.title}</h2>
+      <h2 className="mb-3 text-xl font-medium tracking-[-0.02em] text-[#ededef]">{message.title}</h2>
 
       {/* 서브제목 */}
-      <p className="text-t1 mb-8 max-w-md mx-auto">{message.subtitle}</p>
+      <p className="mx-auto mb-8 max-w-md text-sm leading-relaxed text-white/40">{message.subtitle}</p>
 
       {/* CTA 버튼 */}
       <Link 
         href={onAction === 'scan' ? '/assets/new' : onAction === 'asset' ? '/assets/new' : '/manual'}
-        className="inline-flex items-center px-8 py-3 bg-brand-primary hover:bg-brand-primary/90 text-t0 font-semibold rounded-lg transition-colors shadow-md"
+        className="inline-flex items-center border border-[#ededef] bg-[#ededef] px-8 py-3 text-sm font-medium text-[#09090b] transition-colors duration-300 hover:bg-transparent hover:text-[#ededef]"
       >
         {message.ctaText}
       </Link>
 
       {/* 단계 가이드 */}
-      <div className="mt-12 space-y-4 text-left max-w-lg mx-auto">
+      <div className="mx-auto mt-12 max-w-lg space-y-4 text-left">
         <div className="flex items-start space-x-3">
-          <span className="text-sm font-bold text-t2">STEP</span>
-          <div className="bg-b rounded-lg p-4 border border-b1 flex-1">
+          <span className="pt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">STEP</span>
+          <div className="flex-1 space-y-2 border border-white/[0.08] p-4">
             {message.steps.map((step, index) => (
               <Link
                 key={index}
                 href={step.link}
-                className="flex items-center space-x-2 text-sm text-t1 hover:text-acc transition-colors"
+                className="flex items-center space-x-2 text-sm text-white/50 transition-colors duration-300 hover:text-white"
               >
-                <span className="text-xs font-mono text-t2">→</span>
+                <span className="font-mono text-xs text-white/25">→</span>
                 <span>{step.text}</span>
               </Link>
             ))}

@@ -1,4 +1,4 @@
-import { Shield, Clock, CheckCircle, AlertTriangle } from 'lucide-react'
+import { Shield, CheckCircle, AlertTriangle } from 'lucide-react'
 
 const statusConfig = {
   scanned: { 

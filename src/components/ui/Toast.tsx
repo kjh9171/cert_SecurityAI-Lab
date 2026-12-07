@@ -60,7 +60,7 @@ export function useToast() {
 
 function ToastContainer({ toasts, onRemove }: { toasts: Toast[]; onRemove: (id: string) => void }) {
   return (
-    <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none">
+    <div className="pointer-events-none fixed right-4 top-4 z-50 flex w-[calc(100vw-2rem)] flex-col gap-2 sm:w-auto sm:min-w-[320px] sm:max-w-md">
       {toasts.map(toast => (
         <ToastItem key={toast.id} toast={toast} onRemove={onRemove} />
       ))}
@@ -81,10 +81,17 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
   }, [toast.id, toast.duration, onRemove]);
 
   const typeStyles = {
-    success: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
-    error: 'bg-red-500/10 border-red-500/30 text-red-400',
-    info: 'bg-cyan-500/10 border-cyan-500/30 text-cyan-400',
-    warning: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
+    success: 'border-l-emerald-500/70',
+    error: 'border-l-[#e5484d]/70',
+    info: 'border-l-white/40',
+    warning: 'border-l-amber-500/70',
+  };
+
+  const typeIconStyles = {
+    success: 'text-emerald-400',
+    error: 'text-[#f87171]',
+    info: 'text-white/60',
+    warning: 'text-amber-400',
   };
 
   const icons = {
@@ -113,25 +120,24 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
   return (
     <div
       className={`
-        pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl border shadow-lg
-        min-w-[300px] max-w-md animate-in slide-in-from-right duration-300
-        ${isExiting ? 'animate-out slide-out-to-right duration-200 opacity-0' : ''}
+        pointer-events-auto flex items-start gap-3 border border-white/[0.08] border-l-2 bg-[#111114] px-4 py-3
+        transition-opacity duration-300
+        ${isExiting ? 'opacity-0' : 'opacity-100'}
         ${typeStyles[toast.type]}
-        bg-[--bg-surface] backdrop-blur-sm
       `}
       role="alert"
       aria-live="polite"
     >
-      <div className="flex-shrink-0 mt-0.5">{icons[toast.type]}</div>
-      <div className="flex-1 min-w-0">
-        <p className="font-semibold text-sm">{toast.title}</p>
+      <div className={`mt-0.5 flex-shrink-0 ${typeIconStyles[toast.type]}`}>{icons[toast.type]}</div>
+      <div className="min-w-0 flex-1 break-keep">
+        <p className="text-sm font-medium text-[#ededef]">{toast.title}</p>
         {toast.message && (
-          <p className="text-sm opacity-80 mt-0.5">{toast.message}</p>
+          <p className="mt-0.5 text-sm leading-relaxed text-white/50">{toast.message}</p>
         )}
         {toast.action && (
           <button
             onClick={toast.action.onClick}
-            className="mt-2 text-xs font-semibold underline hover:no-underline"
+            className="mt-2 border-b border-white/30 pb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/60 transition-colors duration-300 hover:border-white hover:text-white"
           >
             {toast.action.label}
           </button>
@@ -139,7 +145,7 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
       </div>
       <button
         onClick={() => onRemove(toast.id)}
-        className="flex-shrink-0 opacity-50 hover:opacity-100 transition-opacity"
+        className="flex-shrink-0 text-white/30 transition-colors duration-300 hover:text-white"
         aria-label="닫기"
       >
         <X className="w-4 h-4" />

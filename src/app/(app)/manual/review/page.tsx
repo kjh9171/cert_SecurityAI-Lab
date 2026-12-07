@@ -1,8 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
-import { Badge } from '@/app/(app)/ui/Badge';
 import { useRouter } from 'next/navigation';
 
 interface ManualRecord {
@@ -18,20 +16,21 @@ interface ManualRecord {
 }
 
 const STATUS_STYLES: Record<string, { label: string; color: string }> = {
-  draft: { label: '작성중', color: 'bg-slate-600' },
-  submitted: { label: '검토대기', color: 'bg-blue-500' },
-  published: { label: '승인', color: 'bg-green-500' },
-  archived: { label: '보관', color: 'bg-gray-500' },
+  draft: { label: '작성중', color: 'bg-white/25' },
+  submitted: { label: '검토대기', color: 'bg-amber-400' },
+  published: { label: '승인', color: 'bg-emerald-400' },
+  archived: { label: '보관', color: 'bg-white/15' },
 };
 
 export default function ReviewListPage() {
   const router = useRouter();
   const [manuals, setManuals] = useState<ManualRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState('submitted');
+  const [statusFilter] = useState('submitted');
 
   useEffect(() => {
     loadManuals();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount; loadManuals is recreated each render
   }, []);
 
   const loadManuals = async () => {
@@ -56,65 +55,69 @@ export default function ReviewListPage() {
 
   const statusLabel = (s: string) => STATUS_STYLES[s]?.label || s;
   const statusColor = (s: string) => {
-    const st = STATUS_STYLES[s] || { label: s, color: 'bg-gray-500' };
+    const st = STATUS_STYLES[s] || { label: s, color: 'bg-white/15' };
     return st.color;
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto max-w-5xl space-y-6 break-keep">
+      <div className="flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-brand-primary">운영명세서 검토</h1>
-          <p className="text-sm text-text-secondary mt-1">정보보호책임자 권한으로 제출된 운영명세서를 검토합니다.</p>
+          <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
+            <span aria-hidden className="inline-block h-[3px] w-[3px] bg-white/50" />
+            MANUAL REVIEW
+          </p>
+          <h1 className="text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-white/85">운영명세서 검토</h1>
+          <p className="mt-1 text-[11px] text-white/35">정보보호책임자 권한으로 제출된 운영명세서를 검토합니다.</p>
         </div>
       </div>
 
-      <Card>
+      <div className="border border-white/[0.08] bg-[#111114]">
         {loading ? (
-          <div className="text-center py-8 text-slate-400">로딩 중...</div>
+          <div className="py-8 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">로딩 중...</div>
         ) : manuals.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="text-4xl mb-4">📋</div>
-            <h3 className="text-lg font-medium text-text-primary mb-2">검토할 운영명세서가 없습니다</h3>
-            <p className="text-sm text-text-secondary">검토 대기 중인 운영명세서가 없습니다.</p>
+          <div className="py-12 text-center">
+            <div className="mx-auto mb-4 h-8 w-8 border border-white/15" />
+            <h3 className="mb-2 text-[13px] font-medium text-white/70">검토할 운영명세서가 없습니다</h3>
+            <p className="text-[11px] text-white/35">검토 대기 중인 운영명세서가 없습니다.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full text-xs text-left">
-              <thead className="text-[10px] text-slate-400 uppercase bg-slate-800 border-b border-slate-700">
-                <tr>
-                  <th className="px-3 py-2 text-slate-300">작성자</th>
-                  <th className="px-3 py-2 text-slate-300">회사</th>
-                  <th className="px-3 py-2 text-slate-300">제목</th>
-                  <th className="px-3 py-2 text-slate-300">도메인</th>
-                  <th className="px-3 py-2 text-slate-300">상태</th>
-                  <th className="px-3 py-2 text-slate-300">버전</th>
-                  <th className="px-3 py-2 text-slate-300">제출일</th>
-                  <th className="px-3 py-2 text-slate-300">액션</th>
+            <table className="min-w-full text-left text-[11px]">
+              <thead>
+                <tr className="border-b border-white/[0.08]">
+                  <th className="px-3 py-2.5 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-white/35">작성자</th>
+                  <th className="px-3 py-2.5 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-white/35">회사</th>
+                  <th className="px-3 py-2.5 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-white/35">제목</th>
+                  <th className="px-3 py-2.5 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-white/35">도메인</th>
+                  <th className="px-3 py-2.5 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-white/35">상태</th>
+                  <th className="px-3 py-2.5 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-white/35">버전</th>
+                  <th className="px-3 py-2.5 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-white/35">제출일</th>
+                  <th className="px-3 py-2.5 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-white/35">액션</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-white/[0.08]">
                 {manuals.map((m) => (
-                  <tr key={m.id} className="border-b border-slate-700 hover:bg-slate-800/50">
-                    <td className="px-3 py-2">
-                      <p className="font-medium text-white">{m.user.name || '-'}</p>
-                      <p className="text-[10px] text-slate-400">{m.user.email}</p>
+                  <tr key={m.id} className="transition-colors hover:bg-white/[0.02]">
+                    <td className="px-3 py-2.5">
+                      <p className="font-medium text-white/85">{m.user.name || '-'}</p>
+                      <p className="font-mono text-[10px] text-white/30">{m.user.email}</p>
                     </td>
-                    <td className="px-3 py-2 text-slate-400">{m.user.company || '-'}</td>
-                    <td className="px-3 py-2 font-medium text-white">{m.title}</td>
-                    <td className="px-3 py-2 text-slate-400">{m.domain || '-'}</td>
-                    <td className="px-3 py-2">
-                      <span className={`inline-block w-2 h-2 rounded-full ${statusColor(m.status)} mr-1.5`} />
-                      <span className="text-slate-300">{statusLabel(m.status)}</span>
+                    <td className="px-3 py-2.5 text-white/40">{m.user.company || '-'}</td>
+                    <td className="px-3 py-2.5 font-medium text-white/70">{m.title}</td>
+                    <td className="px-3 py-2.5 text-white/40">{m.domain || '-'}</td>
+                    <td className="px-3 py-2.5">
+                      <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${statusColor(m.status)}`} />
+                      <span className="text-white/50">{statusLabel(m.status)}</span>
                     </td>
-                    <td className="px-3 py-2 text-slate-400">v{m.version}</td>
-                    <td className="px-3 py-2 text-slate-400">
+                    <td className="px-3 py-2.5 font-mono text-white/40">v{m.version}</td>
+                    <td className="px-3 py-2.5 text-white/40">
                       {new Date(m.createdAt).toLocaleDateString('ko-KR')}
                     </td>
-                    <td className="px-3 py-2">
+                    <td className="px-3 py-2.5">
                       <Button
                         variant="outline"
-                        className="text-[10px] py-1 h-auto"
+                        size="sm"
                         onClick={() => router.push(`/manual/review/${m.id}`)}
                       >
                         검토하기
@@ -126,7 +129,7 @@ export default function ReviewListPage() {
             </table>
           </div>
         )}
-      </Card>
+      </div>
     </div>
   );
 }

@@ -33,33 +33,33 @@ export function ComplianceScoreCard({
   const getScoreColor = (score: number) => {
     if (score >= 80) return 'text-emerald-400';
     if (score >= 60) return 'text-amber-400';
-    return 'text-red-400';
+    return 'text-[#f87171]';
   };
 
-  const getScoreBg = (score: number) => {
-    if (score >= 80) return 'bg-emerald-500/10 border-emerald-500/30';
-    if (score >= 60) return 'bg-amber-500/10 border-amber-500/30';
-    return 'bg-red-500/10 border-red-500/30';
+  const getScoreBorder = (score: number) => {
+    if (score >= 80) return 'border-emerald-500/30';
+    if (score >= 60) return 'border-amber-500/30';
+    return 'border-[#e5484d]/30';
   };
 
   return (
-    <Card variant="elevated" className={className}>
-      <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+    <Card variant="elevated" className={`break-keep ${className}`}>
+      <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
         <div className="flex items-center gap-4">
           <div
-            className={`w-20 h-20 rounded-2xl flex flex-col items-center justify-center shrink-0 border-4 ${getScoreBg(score)}`}
+            className={`flex h-20 w-20 shrink-0 flex-col items-center justify-center border bg-transparent ${getScoreBorder(score)}`}
           >
-            <span className={`text-3xl font-extrabold ${getScoreColor(score)}`}>
+            <span className={`text-3xl font-medium tracking-[-0.03em] ${getScoreColor(score)}`}>
               {score}
             </span>
-            <span className="text-[10px] text-[--text-muted] font-semibold uppercase">점수</span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/35">점수</span>
           </div>
-          <div>
-            <h3 className="font-bold text-[--text-primary] text-lg">{label}</h3>
-            <p className="text-xs text-[--text-secondary] mt-0.5">
-              평가 완료: <strong className="text-[--text-primary]">{assessed}</strong> / {total}개
+          <div className="min-w-0">
+            <h3 className="text-lg font-medium tracking-[-0.02em] text-[#ededef]">{label}</h3>
+            <p className="mt-1 text-xs leading-relaxed text-white/45">
+              평가 완료: <strong className="font-medium text-[#ededef]">{assessed}</strong> / {total}개
               {notAssessed > 0 && (
-                <span className="text-[--accent-cyan] ml-2">(미평가 {notAssessed}개)</span>
+                <span className="ml-2 text-white/30">(미평가 {notAssessed}개)</span>
               )}
             </p>
           </div>
@@ -67,21 +67,21 @@ export function ComplianceScoreCard({
 
         {showBreakdown && (
           <div className="flex flex-wrap items-center gap-2 md:ml-auto">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/30 rounded-lg">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span className="text-xs font-semibold text-emerald-400">이행: {compliant}</span>
+            <div className="flex items-center gap-1.5 border border-white/[0.08] px-2.5 py-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-emerald-400">이행: {compliant}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-lg">
-              <span className="w-2 h-2 rounded-full bg-amber-400" />
-              <span className="text-xs font-semibold text-amber-400">부분: {partial}</span>
+            <div className="flex items-center gap-1.5 border border-white/[0.08] px-2.5 py-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-amber-400">부분: {partial}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-red-500/10 border border-red-500/30 rounded-lg">
-              <span className="w-2 h-2 rounded-full bg-red-400" />
-              <span className="text-xs font-semibold text-red-400">미이행: {nonCompliant}</span>
+            <div className="flex items-center gap-1.5 border border-white/[0.08] px-2.5 py-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#f87171]" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#f87171]">미이행: {nonCompliant}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-500/10 border border-slate-500/30 rounded-lg">
-              <span className="w-2 h-2 rounded-full bg-slate-500" />
-              <span className="text-xs font-semibold text-slate-400">해당없음: {na}</span>
+            <div className="flex items-center gap-1.5 border border-white/[0.08] px-2.5 py-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-white/45">해당없음: {na}</span>
             </div>
           </div>
         )}
@@ -128,7 +128,7 @@ export function ComplianceScoreRing({
             cy={size / 2}
             r={radius}
             fill="transparent"
-            stroke="var(--border-default)"
+            stroke="rgba(255,255,255,0.08)"
             strokeWidth={strokeWidth}
           />
           <circle
@@ -146,10 +146,10 @@ export function ComplianceScoreRing({
         </svg>
         {showLabel && (
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className={`text-2xl font-extrabold`} style={{ color }}>
+            <span className="text-2xl font-medium tracking-[-0.03em]" style={{ color }}>
               {score}%
             </span>
-            <span className="text-[10px] text-[--text-muted] font-semibold uppercase">{label}</span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/35">{label}</span>
           </div>
         )}
       </div>

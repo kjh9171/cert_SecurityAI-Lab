@@ -33,7 +33,6 @@ describe('Plan Guard — meetsPlan', () => {
 
 describe('Plan Guard — getUserLimits', () => {
   test('FREE user has limited resources', () => {
-    const mockUser = { plan: 'FREE' };
     const limits = {
       plan: 'FREE',
       maxAssets: 1,
@@ -52,7 +51,6 @@ describe('Plan Guard — getUserLimits', () => {
   });
 
   test('PRO user has unlimited resources except team members', () => {
-    const mockUser = { plan: 'PRO' };
     const limits = {
       plan: 'PRO',
       maxAssets: Infinity,
@@ -71,7 +69,6 @@ describe('Plan Guard — getUserLimits', () => {
   });
 
   test('ENTERPRISE user has all features enabled', () => {
-    const mockUser = { plan: 'ENTERPRISE' };
     const limits = {
       plan: 'ENTERPRISE',
       maxAssets: Infinity,
@@ -91,14 +88,12 @@ describe('Plan Guard — getUserLimits', () => {
 
 describe('Plan Guard — checkAssetLimit', () => {
   test('FREE user with 0 assets can add', () => {
-    const mockUser = { plan: 'FREE' };
     const mockCount = 0;
     const result = { allowed: mockCount < 1 };
     expect(result.allowed).toBe(true);
   });
 
   test('FREE user with 1 asset cannot add', () => {
-    const mockUser = { plan: 'FREE' };
     const mockCount = 1;
     const result = { allowed: mockCount < 1, reason: 'FREE_ASSET_LIMIT' };
     expect(result.allowed).toBe(false);
@@ -106,7 +101,6 @@ describe('Plan Guard — checkAssetLimit', () => {
   });
 
   test('PRO user can always add assets', () => {
-    const mockUser = { plan: 'PRO' };
     const result = { allowed: true };
     expect(result.allowed).toBe(true);
   });
@@ -114,14 +108,12 @@ describe('Plan Guard — checkAssetLimit', () => {
 
 describe('Plan Guard — checkDiagnosticLimit', () => {
   test('FREE user with 0 diagnostics can start', () => {
-    const mockUser = { plan: 'FREE' };
     const mockCount = 0;
     const result = { allowed: mockCount < 1 };
     expect(result.allowed).toBe(true);
   });
 
   test('FREE user with 1 diagnostic cannot start', () => {
-    const mockUser = { plan: 'FREE' };
     const mockCount = 1;
     const result = { allowed: mockCount < 1, reason: 'FREE_DIAGNOSTIC_LIMIT' };
     expect(result.allowed).toBe(false);
@@ -129,7 +121,6 @@ describe('Plan Guard — checkDiagnosticLimit', () => {
   });
 
   test('PRO user can always start diagnostics', () => {
-    const mockUser = { plan: 'PRO' };
     const result = { allowed: true };
     expect(result.allowed).toBe(true);
   });

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
+import type { Prisma } from '@prisma/client';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 import { checkDiagnosticLimit } from '@/lib/plan-guard';
@@ -25,7 +26,7 @@ export async function GET(req: Request) {
     if (id) {
       const userRole = session.user.role;
       const userCompany = session.user.company;
-      let diagnosticWhere: { id: string; userId: string } | { id: string } = { id, userId: session.user.id };
+      let diagnosticWhere: Prisma.DiagnosticWhereInput = { id, userId: session.user.id };
 
       if (userRole === 'ADMIN') {
         diagnosticWhere = { id };
@@ -34,11 +35,11 @@ export async function GET(req: Request) {
           where: { company: userCompany },
           select: { id: true },
         });
-        diagnosticWhere = { id, userId: { in: companyUsers.map(u => u.id) } } as any;
+        diagnosticWhere = { id, userId: { in: companyUsers.map(u => u.id) } };
       }
 
       const diagnostic = await prisma.diagnostic.findUnique({
-        where: diagnosticWhere as any,
+        where: diagnosticWhere as Prisma.DiagnosticWhereUniqueInput,
         include: {
           asset: { select: { name: true, type: true, address: true, os: true } },
           evaluations: { orderBy: { createdAt: 'desc' } },

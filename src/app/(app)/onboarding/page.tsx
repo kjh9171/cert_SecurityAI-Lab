@@ -1,9 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { Button } from '@/app/(app)/ui/Button';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { CheckCircle, Shield, ArrowRight, Sparkles, Loader2 } from 'lucide-react';
+import { CheckCircle, ArrowRight, Loader2 } from 'lucide-react';
 
 interface Stats {
   total_assets: number;
@@ -13,7 +11,6 @@ interface Stats {
 }
 
 export default function Onboarding() {
-  const router = useRouter();
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -40,51 +37,61 @@ export default function Onboarding() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#0A0E1A] via-[#0D1321] to-[#080B11] text-white px-6 py-16">
-      <div className="max-w-3xl mx-auto space-y-10">
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-full bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 text-xs font-bold text-cyan-300 mb-2">
-            <Shield className="w-3.5 h-3.5" /> 온보딩 가이드
-          </div>
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">보안 컴플라이언스를 시작하세요</h1>
-          <p className="text-slate-400">3단계로 ISMS-P 대응을 완성합니다. Pro 업그레이드로 PDF 보고서와 Gap 분석을 잠금 해제하세요.</p>
+    <div className="mx-auto max-w-3xl space-y-10 break-keep">
+      <header className="space-y-3">
+        <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
+          <span aria-hidden className="inline-block h-[3px] w-[3px] bg-white/50" />
+          Onboarding · 시작 가이드
+        </p>
+        <h1 className="text-[1.85rem] font-semibold leading-tight tracking-[-0.03em] text-[#ededef] md:text-[2.25rem]">
+          보안 컴플라이언스를 시작하세요
+        </h1>
+        <p className="max-w-xl text-[13px] leading-relaxed text-white/45">
+          3단계로 ISMS-P 대응을 완성합니다. Pro 업그레이드로 PDF 보고서와 Gap 분석을 잠금 해제하세요.
+        </p>
+      </header>
+
+      {loading ? (
+        <div className="flex h-40 items-center justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-white/40" />
         </div>
-
-        {loading ? (
-          <div className="flex items-center justify-center h-40">
-            <Loader2 className="w-8 h-8 animate-spin text-cyan-400" />
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {steps.map((s) => (
-              <Link key={s.num} href={s.href} className="block group">
-                <div className={`rounded-2xl p-6 border transition h-full ${s.done ? 'bg-emerald-900/20 border-emerald-500/30' : 'bg-[#111827] border-white/10 group-hover:border-cyan-500/30'}`}>
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-extrabold ${s.done ? 'bg-emerald-500 text-white' : 'bg-cyan-500/10 text-cyan-300 border border-cyan-500/20'}`}>
-                      {s.done ? <CheckCircle className="w-4 h-4" /> : s.num}
-                    </div>
-                    <h3 className="font-bold text-lg">{s.title}</h3>
-                  </div>
-                  <p className="text-sm text-slate-400">{s.desc}</p>
-                  {s.done && <span className="inline-flex items-center gap-1 text-emerald-300 text-xs font-semibold mt-3"><CheckCircle className="w-3 h-3" /> 완료</span>}
-                  {!s.done && <span className="inline-flex items-center gap-1 text-cyan-300 text-xs font-semibold mt-3 group-hover:underline">시작하기 <ArrowRight className="w-3 h-3" /></span>}
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-
-        <div className="rounded-2xl bg-gradient-to-r from-cyan-900/30 to-indigo-900/30 border border-cyan-400/20 p-8 text-center space-y-4 shadow-2xl shadow-cyan-500/10">
-          <h3 className="text-xl font-extrabold text-white">다음 단계로 이어가기</h3>
-          <p className="text-slate-400 text-sm">자산 등록 후 진단을 실행하면 AI가 취약점을 분석합니다. <span className="text-cyan-300 font-semibold">Pro 플랜</span>으로 PDF 보고서와 Gap 분석 기능을 활성화하세요.</p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-            <Link href="/assets" className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#080B11] font-extrabold px-6 py-3 shadow-lg shadow-cyan-500/20 transition-colors">
-              자산 등록하기 <ArrowRight className="w-4 h-4" />
+      ) : (
+        <div className="grid grid-cols-1 gap-px border border-white/[0.08] bg-white/[0.08] sm:grid-cols-3">
+          {steps.map((s) => (
+            <Link key={s.num} href={s.href} className="group block bg-[#111114] p-6 transition-colors hover:bg-white/[0.02]">
+              <div className="mb-3 flex items-center gap-3">
+                <span className={`flex h-8 w-8 items-center justify-center border font-mono text-[11px] ${s.done ? 'border-white/40 text-white' : 'border-white/15 text-white/40'}`}>
+                  {s.done ? <CheckCircle className="h-4 w-4" strokeWidth={1.6} /> : String(s.num).padStart(2, '0')}
+                </span>
+                <h3 className="text-[15px] font-semibold tracking-tight text-[#ededef]">{s.title}</h3>
+              </div>
+              <p className="text-[13px] leading-relaxed text-white/40">{s.desc}</p>
+              {s.done ? (
+                <span className="mt-3 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-400/80">
+                  <CheckCircle className="h-3 w-3" /> 완료
+                </span>
+              ) : (
+                <span className="mt-3 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-white/40 transition-colors group-hover:text-white">
+                  시작하기 <ArrowRight className="h-3 w-3" />
+                </span>
+              )}
             </Link>
-            <Link href="/pricing-comparison" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold px-6 py-3 transition-colors">
-              <Sparkles className="w-4 h-4 text-amber-300" /> Pro 업그레이드
-            </Link>
-          </div>
+          ))}
+        </div>
+      )}
+
+      <div className="border border-white/[0.08] bg-[#111114] p-8">
+        <h3 className="text-lg font-semibold tracking-tight text-[#ededef]">다음 단계로 이어가기</h3>
+        <p className="mt-2 text-[13px] leading-relaxed text-white/45">
+          자산 등록 후 진단을 실행하면 AI가 취약점을 분석합니다. <span className="text-white">Pro 플랜</span>으로 PDF 보고서와 Gap 분석 기능을 활성화하세요.
+        </p>
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+          <Link href="/assets" className="inline-flex items-center justify-center gap-2 border border-[#ededef] bg-[#ededef] px-6 py-3 text-[13px] font-medium text-[#09090b] transition-colors hover:bg-transparent hover:text-[#ededef]">
+            자산 등록하기 <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link href="/pricing-comparison" className="inline-flex items-center justify-center gap-2 border border-white/20 px-6 py-3 text-[13px] font-medium text-white/80 transition-colors hover:border-white hover:text-white">
+            Pro 업그레이드
+          </Link>
         </div>
       </div>
     </div>
