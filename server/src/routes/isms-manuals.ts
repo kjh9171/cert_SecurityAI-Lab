@@ -1,5 +1,5 @@
 import { Hono, type Context } from 'hono';
-import type { Role } from '../../../src/types/rbac';
+import type { Role } from '../types/rbac';
 import { prisma } from '../lib/prisma';
 import { requireSession } from '../middleware/auth';
 
