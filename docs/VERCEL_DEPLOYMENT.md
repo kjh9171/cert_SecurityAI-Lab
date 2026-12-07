@@ -6,7 +6,7 @@ CERT SecurityAI Lab 을 Vercel 에 배포하기 위한 설정입니다.
 
 | 구성요소 | Vercel 환경 |
 |---|---|
-| 앱 런타임 | Next.js 14 App Router · Node.js 20 |
+| 앱 런타임 | Next.js 14 App Router · Node.js 26 |
 | DB | PostgreSQL (Neon / Supabase / Vercel Postgres 등 외부 관리형) |
 | 증적자료 저장 | Vercel Blob **private** 스토어 (`EVIDENCE_BLOB_READ_WRITE_TOKEN`) |
 | 공지 첨부 저장 | Vercel Blob public 스토어 (`BLOB_READ_WRITE_TOKEN`) |
@@ -81,7 +81,7 @@ DATABASE_URL="..." npx tsx scripts/backfill-control-embeddings.ts --apply
 ## 5. Vercel 프로젝트 설정
 
 - Framework Preset: **Next.js**
-- Node.js Version: **20.x** (`package.json` engines)
+- Node.js Version: **26.x** (`package.json` engines, Vercel 기본값)
 - Build Command: `npm run build` (기본값, `postinstall` 에서 `prisma generate` 수행)
 - Output Directory: 기본값 (standalone 아님)
 - Function Region: DB 와 가까운 리전 (예: 서울 `icn1`)
