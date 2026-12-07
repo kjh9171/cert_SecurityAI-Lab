@@ -2,18 +2,18 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
     "web": {
-      "root": "web",
-      "framework": "vite",
-      "installCommand": "npm install && npm --prefix .. install",
+      "root": ".",
+      "installCommand": "npm install",
+      "buildCommand": "npm --prefix web run build",
+      "outputDirectory": "web/dist",
       "rewrites": [
         { "source": "/(.*)", "destination": "/index.html" }
       ]
     },
     "server": {
-      "root": "server",
+      "root": ".",
       "framework": "hono",
-      "entrypoint": "src/index.ts",
-      "installCommand": "npm install && npm --prefix .. install",
+      "entrypoint": "server/src/index.ts",
       "functions": {
         "**/*.ts": {
           "includeFiles": "scripts/**"
