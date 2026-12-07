@@ -53,6 +53,8 @@ import organizations from './routes/organizations';
 import org from './routes/org';
 import upload from './routes/upload';
 import uploads from './routes/uploads';
+import diagnostics from './routes/diagnostics';
+import diagnose from './routes/diagnose';
 
 const app = new Hono();
 
@@ -116,5 +118,7 @@ app.route('/api/organizations', organizations);
 app.route('/api/org', org);
 app.route('/api/upload', upload);
 app.route('/api/uploads', uploads);
+app.route('/api/diagnostics', diagnostics);
+app.route('/api/diagnose', diagnose);
 
 export default app;
