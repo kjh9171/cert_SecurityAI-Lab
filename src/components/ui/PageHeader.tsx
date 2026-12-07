@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ChevronRight, Home } from 'lucide-react';
 
 export interface PageHeaderItem {
   label: string;
@@ -26,7 +25,8 @@ interface PageHeaderProps {
 }
 
 /**
- * 공통 페이지 헤더 — 브레드크럼 + 제목 + 설명 + 액션을 일관된 간격/스타일로 표시합니다.
+ * 공통 페이지 헤더 — 브레드크럼 + 제목 + 설명 + 액션.
+ * Editorial: mono metadata, tight title, no decorative chrome.
  */
 export function PageHeader({
   title,
@@ -40,28 +40,19 @@ export function PageHeader({
   return (
     <div className={`space-y-4 ${className}`}>
       {items && items.length > 0 && (
-        <nav aria-label="브레드크럼" className="flex items-center gap-1.5 text-xs text-slate-500">
-          <Link
-            href="/dashboard"
-            className="flex items-center gap-1 hover:text-cyan-400 transition-colors shrink-0"
-          >
-            <Home className="w-3.5 h-3.5" />
-            <span className="sr-only">대시보드</span>
+        <nav aria-label="브레드크럼" className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">
+          <Link href="/dashboard" className="transition-colors hover:text-white">
+            Dashboard
           </Link>
           {items.map((item, i) => {
             const isLast = i === items.length - 1;
             return (
               <React.Fragment key={`${item.label}-${i}`}>
-                <ChevronRight className="w-3 h-3 text-slate-600 shrink-0" />
+                <span aria-hidden className="text-white/20">/</span>
                 {isLast || !item.href ? (
-                  <span className="text-slate-300 font-medium truncate max-w-[220px]">
-                    {item.label}
-                  </span>
+                  <span className="max-w-[220px] truncate text-white/60">{item.label}</span>
                 ) : (
-                  <Link
-                    href={item.href}
-                    className="hover:text-cyan-400 transition-colors truncate max-w-[220px]"
-                  >
+                  <Link href={item.href} className="max-w-[220px] truncate transition-colors hover:text-white">
                     {item.label}
                   </Link>
                 )}
@@ -74,20 +65,21 @@ export function PageHeader({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           {eyebrow && (
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-cyan-400/90 mb-1.5">
+            <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
+              <span aria-hidden className="inline-block h-[3px] w-[3px] bg-white/50" />
               {eyebrow}
             </p>
           )}
-          <h1 className="text-2xl lg:text-[1.7rem] font-bold tracking-tight text-white leading-tight">
+          <h1 className="text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#ededef] lg:text-[1.85rem]">
             {title}
           </h1>
           {description && (
-            <p className="mt-1.5 text-sm text-slate-400 leading-relaxed max-w-2xl">
+            <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-white/45">
               {description}
             </p>
           )}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
+        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
 
       {children}

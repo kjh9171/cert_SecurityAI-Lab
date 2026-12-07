@@ -138,48 +138,48 @@ function ProfileModal({
   };
 
   const inputClass =
-    'w-full rounded-xl border border-line bg-[#080B11] px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-cyan-500/50 focus:outline-none focus:ring-2 focus:ring-cyan-500/20';
+    'w-full border border-white/[0.08] bg-transparent px-3 py-2.5 text-sm text-white placeholder:text-white/20 transition-colors focus:border-white/50 focus:outline-none';
 
   return (
     <div
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4 backdrop-blur-[2px] animate-fade-in"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-line-strong bg-[#0D1321] shadow-popover animate-scale-in">
+      <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden border border-white/10 bg-[#0b0b0e] animate-scale-in">
         {/* 헤더 */}
-        <div className="flex items-center justify-between border-b border-line px-6 py-4">
+        <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 text-base font-bold text-white">
+            <span className="flex h-9 w-9 items-center justify-center border border-white/20 text-sm font-medium text-white/80">
               {session?.user?.name?.charAt(0) || 'U'}
             </span>
             <div>
-              <h3 className="text-base font-bold text-white">내 프로필</h3>
-              <p className="text-xs text-slate-500">{session?.user?.email}</p>
+              <h3 className="text-[13px] font-medium text-white">내 프로필</h3>
+              <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-white/30">{session?.user?.email}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white transition-colors"
+            className="p-1.5 text-white/40 transition-colors hover:text-white"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" strokeWidth={1.6} />
           </button>
         </div>
 
-        <div className="max-h-[70vh] overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-6">
           {profileLoading ? (
             <div className="flex flex-col items-center justify-center py-12">
-              <div className="h-8 w-8 animate-spin rounded-full border-4 border-cyan-400/30 border-t-cyan-400" />
-              <p className="mt-3 text-sm text-slate-400">프로필을 불러오는 중...</p>
+              <div className="h-6 w-6 animate-spin rounded-full border border-white/20 border-t-white" />
+              <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.12em] text-white/30">Loading profile</p>
             </div>
           ) : (
             <div className="space-y-7">
               {/* 기본 정보 */}
               <section>
-                <h4 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <h4 className="mb-3 font-mono text-[9px] uppercase tracking-[0.16em] text-white/30">
                   기본 정보
                 </h4>
                 <div className="space-y-3">
@@ -197,7 +197,7 @@ function ProfileModal({
                       <input className={inputClass} value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
                     </Field>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 rounded-xl border border-line bg-[#080B11] p-3">
+                  <div className="grid grid-cols-3 gap-3 border border-white/[0.08] p-3">
                     <InfoCell label="플랜" value={profileData?.plan || '-'} accent />
                     <InfoCell label="권한" value={profileData?.role || '-'} />
                     <InfoCell
@@ -217,8 +217,8 @@ function ProfileModal({
               </section>
 
               {/* 비밀번호 변경 */}
-              <section className="border-t border-line pt-6">
-                <h4 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <section className="border-t border-white/[0.08] pt-6">
+                <h4 className="mb-3 font-mono text-[9px] uppercase tracking-[0.16em] text-white/30">
                   비밀번호 변경
                 </h4>
                 <div className="space-y-3">
@@ -251,7 +251,7 @@ function ProfileModal({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-slate-400">{label}</span>
+      <span className="mb-1.5 block font-mono text-[9px] uppercase tracking-[0.12em] text-white/30">{label}</span>
       {children}
     </label>
   );
@@ -260,8 +260,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function InfoCell({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="min-w-0">
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-      <p className={`mt-0.5 truncate text-sm font-semibold ${accent ? 'text-cyan-400' : 'text-slate-200'}`}>
+      <p className="font-mono text-[8px] uppercase tracking-[0.12em] text-white/25">{label}</p>
+      <p className={`mt-1 truncate text-[12px] ${accent ? 'text-white' : 'text-white/60'}`}>
         {value}
       </p>
     </div>
@@ -290,7 +290,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (status === 'unauthenticated') {
     return (
-      <div className="min-h-screen bg-[#080B11]">
+      <div className="min-h-screen bg-[#09090b]">
         <main className="mx-auto max-w-4xl px-4 py-10">{children}</main>
       </div>
     );
@@ -298,17 +298,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (status === 'loading') {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#080B11]">
+      <div className="flex h-screen items-center justify-center bg-[#09090b]">
         <div className="flex flex-col items-center gap-4">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-cyan-400/25 border-t-cyan-400" />
-          <p className="text-sm text-slate-500">불러오는 중...</p>
+          <div className="h-6 w-6 animate-spin rounded-full border border-white/20 border-t-white" />
+          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">Loading</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#080B11] text-slate-200 antialiased">
+    <div className="flex h-screen overflow-hidden bg-[#09090b] text-[#ededef] antialiased">
       <AppSidebar
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
@@ -322,7 +322,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         />
 
         <main className="flex-1 overflow-y-auto pb-24 md:pb-0">
-          <div className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-8">
+          <div className="mx-auto max-w-[1500px] px-4 py-6 md:px-8 md:py-8">
             {session?.user?.plan === 'FREE' && (
               <div className="mb-6">
                 <UpgradeBanner plan="FREE" />

@@ -8,7 +8,7 @@ interface SkeletonProps {
 
 /** 로딩 중 표시할 기본 스켈레톤 블록. */
 export function Skeleton({ className = '' }: SkeletonProps) {
-  return <div className={`skeleton rounded-lg ${className}`} aria-hidden="true" />;
+  return <div className={`skeleton ${className}`} aria-hidden="true" />;
 }
 
 interface SkeletonCardProps {
@@ -19,15 +19,12 @@ interface SkeletonCardProps {
 /** 카드 형태의 스켈레톤 플레이스홀더. */
 export function SkeletonCard({ lines = 3, className = '' }: SkeletonCardProps) {
   return (
-    <div
-      className={`rounded-2xl border border-line bg-[#0D1321] p-5 ${className}`}
-      aria-hidden="true"
-    >
-      <Skeleton className="h-3 w-24 mb-4" />
-      <Skeleton className="h-8 w-32 mb-4" />
+    <div className={`border border-white/[0.08] bg-[#111114] p-5 ${className}`} aria-hidden="true">
+      <Skeleton className="mb-4 h-2.5 w-24" />
+      <Skeleton className="mb-4 h-7 w-32" />
       <div className="space-y-2">
         {Array.from({ length: lines }).map((_, i) => (
-          <Skeleton key={i} className="h-2.5 w-full" />
+          <Skeleton key={i} className="h-2 w-full" />
         ))}
       </div>
     </div>

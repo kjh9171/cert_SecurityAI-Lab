@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronRight, Menu, Search } from 'lucide-react';
+import { Menu, Search } from 'lucide-react';
 import { getBreadcrumbs } from './navigation';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
 
@@ -20,33 +20,33 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
   const currentLabel = crumbs.length > 0 ? crumbs[crumbs.length - 1].label : '대시보드';
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-line bg-[#0B101C]/85 px-4 backdrop-blur-md md:px-6">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-white/[0.08] bg-[#09090b]/85 px-4 backdrop-blur-md md:px-6">
       {/* 모바일: 내비게이션 열기 */}
       <button
         type="button"
         onClick={onOpenMobileNav}
         aria-label="메뉴 열기"
-        className="rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white transition-colors md:hidden"
+        className="p-2 text-white/40 transition-colors hover:text-white md:hidden"
       >
-        <Menu className="w-5 h-5" />
+        <Menu className="h-4 w-4" strokeWidth={1.6} />
       </button>
 
       {/* 브레드크럼 (데스크톱) */}
-      <nav aria-label="브레드크럼" className="hidden min-w-0 items-center gap-1.5 text-sm md:flex">
+      <nav aria-label="브레드크럼" className="hidden min-w-0 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] md:flex">
         {crumbs.length === 0 ? (
-          <span className="font-semibold text-white">대시보드</span>
+          <span className="text-white/60">Dashboard</span>
         ) : (
           crumbs.map((c, i) => {
             const isLast = i === crumbs.length - 1;
             return (
               <React.Fragment key={`${c.label}-${i}`}>
-                {i > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-600" />}
+                {i > 0 && <span aria-hidden className="shrink-0 text-white/20">/</span>}
                 {isLast || !c.href ? (
-                  <span className="truncate font-semibold text-white max-w-[220px]">{c.label}</span>
+                  <span className="max-w-[220px] truncate text-white/60">{c.label}</span>
                 ) : (
                   <Link
                     href={c.href}
-                    className="truncate text-slate-400 hover:text-cyan-400 transition-colors max-w-[180px]"
+                    className="max-w-[180px] truncate text-white/35 transition-colors hover:text-white"
                   >
                     {c.label}
                   </Link>
@@ -59,7 +59,7 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
 
       {/* 현재 페이지 제목 (모바일) */}
       <div className="min-w-0 flex-1 md:hidden">
-        <p className="truncate text-sm font-bold text-white">{currentLabel}</p>
+        <p className="truncate text-[13px] font-medium text-white/80">{currentLabel}</p>
       </div>
 
       <div className="ml-auto flex items-center gap-2">
@@ -67,11 +67,11 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
         <button
           type="button"
           onClick={onOpenSearch}
-          className="hidden items-center gap-2 rounded-xl border border-line bg-[#0D1321] px-3 py-2 text-sm text-slate-500 transition-colors hover:border-cyan-500/30 hover:text-slate-300 sm:flex sm:w-56 lg:w-64"
+          className="hidden items-center gap-2 border border-white/[0.08] bg-transparent px-3 py-1.5 text-white/30 transition-colors hover:border-white/25 hover:text-white/60 sm:flex sm:w-52 lg:w-60"
         >
-          <Search className="h-4 w-4" />
-          <span className="flex-1 text-left text-xs">메뉴 검색...</span>
-          <kbd className="hidden items-center gap-0.5 rounded border border-slate-700 bg-slate-800/60 px-1.5 py-0.5 text-[10px] font-mono text-slate-500 lg:flex">
+          <Search className="h-3.5 w-3.5" strokeWidth={1.6} />
+          <span className="flex-1 text-left font-mono text-[9px] uppercase tracking-[0.12em]">Search</span>
+          <kbd className="hidden border border-white/10 px-1 py-0.5 font-mono text-[9px] text-white/25 lg:flex">
             ⌘K
           </kbd>
         </button>
@@ -79,9 +79,9 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
           type="button"
           onClick={onOpenSearch}
           aria-label="메뉴 검색"
-          className="rounded-lg p-2 text-slate-400 hover:bg-white/5 hover:text-white transition-colors sm:hidden"
+          className="p-2 text-white/40 transition-colors hover:text-white sm:hidden"
         >
-          <Search className="w-5 h-5" />
+          <Search className="h-4 w-4" strokeWidth={1.6} />
         </button>
 
         <NotificationBell />

@@ -19,7 +19,7 @@ interface EmptyStateProps {
 }
 
 /**
- * 데이터가 없을 때 안내 문구와 다음 행동을 제시하는 공통 빈 상태 컴포넌트.
+ * 데이터가 없을 때의 안내. 아이콘은 박스 없이, 텍스트는 담백하게.
  */
 export function EmptyState({
   icon,
@@ -37,23 +37,11 @@ export function EmptyState({
       } ${className}`}
     >
       {icon && (
-        <div
-          className={`flex items-center justify-center rounded-2xl border mb-4 ${
-            compact ? 'w-12 h-12 mb-3' : 'w-16 h-16 mb-5'
-          } bg-cyan-500/10 border-cyan-500/15 text-cyan-400`}
-        >
-          {icon}
-        </div>
+        <div className={`mb-4 text-white/25 ${compact ? 'scale-90' : ''}`}>{icon}</div>
       )}
-      <p className={`font-semibold text-slate-200 ${compact ? 'text-sm' : 'text-base'}`}>
-        {title}
-      </p>
+      <p className={`text-white/65 ${compact ? 'text-[12px]' : 'text-[13px]'}`}>{title}</p>
       {description && (
-        <p
-          className={`text-slate-500 leading-relaxed max-w-md ${
-            compact ? 'text-xs mt-1' : 'text-sm mt-1.5'
-          }`}
-        >
+        <p className={`mt-1.5 max-w-md leading-relaxed text-white/30 ${compact ? 'text-[11px]' : 'text-[12px]'}`}>
           {description}
         </p>
       )}

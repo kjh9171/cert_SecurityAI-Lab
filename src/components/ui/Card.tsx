@@ -12,9 +12,12 @@ export interface CardProps {
   children?: React.ReactNode;
 }
 
+/**
+ * Flat editorial surface: hairline border, no shadow, no radius beyond 2px.
+ */
 export const Card = forwardRef<HTMLDivElement, CardProps>(
-  ({ 
-    variant = 'default', 
+  ({
+    variant = 'default',
     size = 'md',
     theme = 'dark',
     className = '',
@@ -23,33 +26,31 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
     selected = false,
     ariaLabel,
     role,
-    ...props 
+    ...props
   }, ref) => {
-    const baseStyles = "transition-all duration-200 focus-within:outline-none";
-    
+    const baseStyles = 'transition-colors duration-300 focus-within:outline-none';
+
     const sizeStyles = {
-      sm: "p-4 rounded-lg",
-      md: "p-6 rounded-xl",
-      lg: "p-8 rounded-2xl"
+      sm: 'p-4',
+      md: 'p-6',
+      lg: 'p-8',
     };
-    
+
     const themeStyles = {
-      light: "bg-white text-gray-900",
-      dark: "bg-[--bg-surface] text-[--text-primary]"
+      light: 'bg-[#ecece8] text-[#0a0a0b]',
+      dark: 'bg-[#111114] text-[#ededef]',
     };
-    
+
     const variantStyles = {
-      default: `border border-[--border-default] shadow-sm`,
-      elevated: `bg-[--bg-elevated] border border-[--border-default] shadow-md hover:shadow-lg`,
-      outlined: `border-2 border-[--accent-cyan]/30 bg-transparent hover:border-[--accent-cyan]/50`
+      default: 'border border-white/[0.08]',
+      elevated: 'border border-white/[0.08] bg-[#17171a]',
+      outlined: 'border border-white/20 bg-transparent hover:border-white/35',
     };
-    
-    const selectedBorder = selected 
-      ? "ring-2 ring-[--accent-cyan] ring-offset-0" 
-      : "";
-    
+
+    const selectedBorder = selected ? 'border-white/60' : '';
+
     return (
-      <div 
+      <div
         ref={ref}
         className={`${baseStyles} ${sizeStyles[size]} ${themeStyles[theme]} ${variantStyles[variant]} ${selectedBorder} ${className}`}
         onClick={onClick}

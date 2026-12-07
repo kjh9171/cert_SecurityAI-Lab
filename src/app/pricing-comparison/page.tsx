@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useCallback, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { Button } from '@/components/ui/Button';
@@ -11,6 +11,9 @@ import toast from 'react-hot-toast';
 interface ExchangeRateInfo { rate: number; date: string; source: string; }
 
 type PaymentState = 'idle' | 'creating' | 'awaiting' | 'capturing' | 'success' | 'cancelled' | 'error';
+
+interface SubscriptionRow { id: string; paymentId?: string | null }
+type NextAuthWindow = Window & { __nextauth_update?: () => void };
 
 function PricingComparisonInner() {
   const { data: session } = useSession();
@@ -57,7 +60,7 @@ function PricingComparisonInner() {
           // 1) Orders v2 흐름: 서버 캡처 시도 (orderId는 subscription.paymentId에 저장됨)
           const subRes = await fetch('/api/payments/subscriptions');
           const subData = subRes.ok ? await subRes.json().catch(() => ({})) : {};
-          const sub = (subData.subscriptions || []).find((s: any) => s.id === subscriptionId);
+          const sub = (subData.subscriptions || []).find((s: SubscriptionRow) => s.id === subscriptionId);
           const orderId = sub?.paymentId;
           if (orderId && typeof orderId === 'string' && !orderId.startsWith('CAPTURE-')) {
             const capRes = await fetch('/api/payments/paypal/capture', {
@@ -70,7 +73,7 @@ function PricingComparisonInner() {
               setPaymentState('success');
               setPaymentMessage(capData.message || '결제가 완료되어 플랜이 활성화되었습니다.');
               toast.success(capData.message || '결제 완료!');
-              try { (window as any).__nextauth_update?.(); } catch {}
+              try { (window as NextAuthWindow).__nextauth_update?.(); } catch {}
               return;
             }
             // capture 실패 (이미 웹훅이 처리했거나 미완료) → confirm으로 폴백
@@ -87,7 +90,7 @@ function PricingComparisonInner() {
             setPaymentState('success');
             setPaymentMessage(data.message || '결제가 확인되어 플랜이 활성화되었습니다.');
             toast.success(data.message || '결제 완료!');
-            try { (window as any).__nextauth_update?.(); } catch {}
+            try { (window as NextAuthWindow).__nextauth_update?.(); } catch {}
           } else {
             setPaymentState('awaiting');
             setPaymentMessage(data.message || '결제가 아직 확인되지 않았습니다. 잠시 후 다시 시도하거나 결제 거래ID를 직접 입력해주세요.');
@@ -206,50 +209,66 @@ function PricingComparisonInner() {
   const statusBanner = (() => {
     if (paymentState === 'idle') return null;
     const tone =
-      paymentState === 'success' ? 'emerald'
-        : paymentState === 'cancelled' ? 'amber'
-        : paymentState === 'error' ? 'red'
-        : 'cyan';
-    const toneClasses: Record<string, string> = {
-      emerald: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-300',
-      amber: 'bg-amber-500/10 border-amber-500/20 text-amber-300',
-      red: 'bg-red-500/10 border-red-500/20 text-red-300',
-      cyan: 'bg-cyan-500/10 border-cyan-500/20 text-cyan-300',
-    };
+      paymentState === 'success'
+        ? 'bg-emerald-400'
+        : paymentState === 'cancelled'
+          ? 'bg-amber-400'
+          : paymentState === 'error'
+            ? 'bg-[#e5484d]'
+            : 'bg-white/60';
     const spinner = paymentState === 'creating' || paymentState === 'capturing';
     return (
-      <div className={`rounded-xl border p-4 text-sm ${toneClasses[tone]}`}>
-        <div className="flex items-center gap-2">
-          {spinner && <span className="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />}
-          <span className="font-semibold">{paymentMessage}</span>
-        </div>
+      <div role="status" className="flex items-center gap-3 border border-white/[0.08] px-4 py-3 text-[12px] text-white/55">
+        <span className={`h-1.5 w-1.5 shrink-0 ${tone}`} />
+        {spinner && <span className="h-3 w-3 shrink-0 animate-spin rounded-full border border-white/25 border-t-white" />}
+        <span className="break-keep">{paymentMessage}</span>
       </div>
     );
   })();
 
+  const renderCell = (value: string, strong = false) => {
+    if (value === '✓') return <span className={strong ? 'text-white' : 'text-white/55'}>+</span>;
+    if (value === '✗') return <span className="text-white/15">−</span>;
+    return <span className={strong ? 'text-white' : 'text-white/45'}>{value}</span>;
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#0A0E1A] via-[#0D1321] to-[#080B11]">
+    <div className="min-h-screen bg-[#09090b] text-[#ededef]">
       {showNavbar && <Navbar />}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
-        <div className="text-center space-y-3">
-          <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight bg-gradient-to-b from-white via-cyan-100 to-slate-300 bg-clip-text text-transparent">요금제</h1>
-          <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-            서비스 기능과 이용량에 따라 차등화된 플랜으로 필요한 만큼 선택하세요.
-            <span className="block text-cyan-300/80 text-base mt-1">무료 체험부터 실무 운영, 조직 확장까지 단계별로 이용할 수 있습니다.</span>
-          </p>
-          {isAuthenticated && (
-            <div className="mt-4 inline-flex items-center px-4 py-2 rounded-full bg-cyan-500/10 text-cyan-400 font-semibold text-sm border border-cyan-500/20">
-              현재 플랜: <span className="ml-1 font-bold">{PRICING[userPlan].name}</span>
+      <main className="mx-auto max-w-[1400px] space-y-20 px-5 py-14 sm:px-8 lg:px-10 lg:py-20">
+        {/* Hero */}
+        <section>
+          <div className="flex items-center justify-between border-b border-white/[0.08] pb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">
+            <span>(01) Pricing</span>
+            <span className="hidden sm:inline">Plans / USD · KRW</span>
+          </div>
+
+          <div className="mt-12 grid gap-10 md:grid-cols-12">
+            <h1 className="break-keep text-[clamp(2.75rem,6vw,5rem)] font-semibold leading-[1.02] tracking-[-0.04em] md:col-span-7">
+              필요한 만큼만,
+              <br />
+              <span className="text-white/30">명확하게.</span>
+            </h1>
+            <div className="md:col-span-4 md:col-start-9 md:self-end">
+              <p className="break-keep text-[15px] leading-relaxed text-white/45">
+                서비스 기능과 이용량에 따라 차등화된 플랜으로 필요한 만큼 선택하세요. 무료 체험부터 실무 운영, 조직 확장까지 단계별로 이용할 수 있습니다.
+              </p>
+              {isAuthenticated && (
+                <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.12em] text-white/30">
+                  Current plan / <span className="text-white">{PRICING[userPlan].name}</span>
+                </p>
+              )}
             </div>
-          )}
-        </div>
+          </div>
 
-        {statusBanner}
+          {statusBanner && <div className="mt-10">{statusBanner}</div>}
+        </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+        {/* Tiers */}
+        <section aria-label="요금제 목록" className="grid gap-px border border-white/[0.08] bg-white/[0.08] md:grid-cols-3">
           {tiers.map((plan) => {
             const isCurrentPlan = isAuthenticated && userPlan === plan.key;
-            const highlight = plan.key === 'PRO';
+            const paper = plan.key === 'PRO';
             const cta = getCta(plan.key);
             const showRate = plan.period === 'month';
             const isUpgradeTarget = isAuthenticated && plan.key !== 'FREE' && plan.key !== userPlan;
@@ -257,94 +276,129 @@ function PricingComparisonInner() {
               ...plan.features.map((text) => ({ ok: true, text })),
               ...plan.limitations.map((text) => ({ ok: false, text })),
             ];
+            const planIndex = plan.key === 'FREE' ? '01' : plan.key === 'PRO' ? '02' : '03';
+            const ctaTone = paper
+              ? '!border-black !bg-black !text-[#ecece8] hover:!bg-transparent hover:!text-black'
+              : '';
+
             return (
               <div
                 key={plan.key}
-                className={`relative flex flex-col bg-gradient-to-b from-[#111827] to-[#0D1321] rounded-2xl border-2 p-8 transition-transform duration-300 hover:-translate-y-1 hover:shadow-2xl ${
-                  highlight ? 'border-cyan-400/60 shadow-xl shadow-cyan-500/10 scale-[1.03] z-10' : 'border-[rgba(255,255,255,0.08)] hover:border-cyan-500/30'
-                } ${isCurrentPlan ? 'ring-2 ring-cyan-400/40 shadow-lg shadow-cyan-500/10' : ''}`}
+                className={`flex flex-col p-7 md:p-8 ${paper ? 'bg-[#ecece8] text-[#0a0a0b]' : 'bg-[#09090b] text-[#ededef]'}`}
               >
-                {highlight && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-xs font-extrabold px-4 py-1.5 rounded-full whitespace-nowrap shadow-lg shadow-cyan-500/30 border border-cyan-300/20">
-                    추천 플랜
-                  </div>
-                )}
-                {isCurrentPlan && (
-                  <div className="absolute -top-3 right-4 bg-gradient-to-r from-emerald-500 to-teal-400 text-white text-xs font-extrabold px-3 py-1 rounded-full shadow-md shadow-emerald-500/20 border border-emerald-300/20">
-                    현재 플랜
-                  </div>
-                )}
-                <h3 className="text-xl font-bold text-white mb-1">{plan.name}</h3>
-                <p className="text-xs text-slate-400 mb-3 min-h-[32px]">{plan.description}</p>
-                <div className="mb-1">
-                  <span className="text-4xl font-extrabold text-white">{formatPlanPrice(plan.key)}</span>
+                <div className={`flex items-center justify-between gap-3 border-b pb-4 ${paper ? 'border-black/15' : 'border-white/[0.08]'}`}>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] opacity-45">
+                    {planIndex} / {plan.name}
+                  </span>
+                  <span className="flex shrink-0 gap-1.5">
+                    {paper && (
+                      <span className="border border-black/25 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] text-black/55">
+                        추천
+                      </span>
+                    )}
+                    {isCurrentPlan && (
+                      <span className={`border px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] ${paper ? 'border-black/25 text-black/55' : 'border-white/20 text-white/50'}`}>
+                        현재 플랜
+                      </span>
+                    )}
+                  </span>
                 </div>
-                {showRate ? (
-                  <div className="text-sm text-slate-500 mb-4">
-                    (환율 적용 약 {rateLoading ? '₩...' : `${formatWon(plan.priceUsd)}/월`})
-                    <span className="block text-[10px] text-slate-600 mt-0.5">
-                      * 기준일: {rateDate || '조회 중'} | {rateSource || 'USD/KRW'} | {rateLoading ? '조회 중' : `USD/KRW ${rate.toLocaleString()}`}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="text-sm text-slate-500 mb-4">
-                    {plan.key === 'FREE' ? '가입 후 바로 이용' : '도입 범위에 따라 맞춤 견적'}
-                    <span className="block text-[10px] text-slate-600 mt-0.5">
-                      {plan.key === 'ENTERPRISE' ? '문의 접수 후 요구사항에 맞춰 안내' : '핵심 기능을 제한된 범위로 제공'}
-                    </span>
-                  </div>
-                )}
-                <ul className="space-y-3 mb-8 flex-1">
+
+                <div className="mt-8">
+                  <p className={`min-h-[32px] break-keep text-[11px] leading-relaxed ${paper ? 'text-black/45' : 'text-white/30'}`}>
+                    {plan.description}
+                  </p>
+                  <p className="mt-4 text-[clamp(2.25rem,4vw,3rem)] font-medium leading-none tracking-[-0.045em]">
+                    {formatPlanPrice(plan.key)}
+                  </p>
+                  {showRate ? (
+                    <p className="mt-3 font-mono text-[9px] leading-relaxed tracking-[0.02em] opacity-40">
+                      환율 적용 약 {rateLoading ? '₩…' : `${formatWon(plan.priceUsd)}/월`}
+                      <span className="mt-1 block">
+                        기준일 {rateDate || '조회 중'} · {rateSource || 'USD/KRW'} · {rateLoading ? '조회 중' : `USD/KRW ${rate.toLocaleString()}`}
+                      </span>
+                    </p>
+                  ) : (
+                    <p className="mt-3 font-mono text-[9px] leading-relaxed tracking-[0.02em] opacity-40">
+                      {plan.key === 'FREE' ? '가입 후 바로 이용' : '도입 범위에 따라 맞춤 견적'}
+                      <span className="mt-1 block">
+                        {plan.key === 'ENTERPRISE' ? '문의 접수 후 요구사항에 맞춰 안내' : '핵심 기능을 제한된 범위로 제공'}
+                      </span>
+                    </p>
+                  )}
+                </div>
+
+                <ul className={`mt-8 flex-1 border-t ${paper ? 'border-black/15' : 'border-white/[0.08]'}`}>
                   {combinedFeatures.map((f, j) => (
-                    <li key={j} className={`flex items-start text-sm ${f.ok ? 'text-slate-200' : 'text-slate-600'}`}>
-                      <span className={`mr-2 font-bold ${f.ok ? 'text-cyan-400' : 'text-slate-600'}`}>{f.ok ? '✓' : '✗'}</span>
-                      {f.text}
+                    <li
+                      key={j}
+                      className={`flex items-start gap-3 border-b py-2.5 text-[12px] ${
+                        paper ? 'border-black/10' : 'border-white/[0.06]'
+                      } ${f.ok ? (paper ? 'text-black/70' : 'text-white/65') : paper ? 'text-black/25' : 'text-white/20'}`}
+                    >
+                      <span aria-hidden className="mt-[1px] w-3 shrink-0 font-mono text-[10px]">
+                        {f.ok ? '+' : '−'}
+                      </span>
+                      <span className="break-keep">{f.text}</span>
                     </li>
                   ))}
                 </ul>
-                {isCurrentPlan ? (
-                  <Button variant="outline" className="w-full" disabled>현재 사용 중</Button>
-                ) : isUpgradeTarget ? (
-                  <Button
-                    variant={cta.variant}
-                    className="w-full"
-                    onClick={() => handleUpgrade(plan.key)}
-                    disabled={paymentState === 'creating' || paymentState === 'capturing'}
-                  >
-                    {paymentState === 'creating' ? '처리 중...' : cta.label}
-                  </Button>
-                ) : cta.external ? (
-                  <a href={cta.href} target="_blank" rel="noopener noreferrer">
-                    <Button variant={cta.variant} className="w-full">{cta.label}</Button>
-                  </a>
-                ) : (
-                  <Link href={cta.href}>
-                    <Button variant={cta.variant} className="w-full">{cta.label}</Button>
-                  </Link>
-                )}
+
+                <div className="mt-8">
+                  {isCurrentPlan ? (
+                    <Button variant="outline" className={`w-full ${paper ? '!border-black/20 !text-black/35' : ''}`} disabled>
+                      현재 사용 중
+                    </Button>
+                  ) : isUpgradeTarget ? (
+                    <Button
+                      variant={cta.variant}
+                      className={`w-full ${ctaTone}`}
+                      onClick={() => handleUpgrade(plan.key)}
+                      disabled={paymentState === 'creating' || paymentState === 'capturing'}
+                    >
+                      {paymentState === 'creating' ? '처리 중…' : cta.label}
+                    </Button>
+                  ) : cta.external ? (
+                    <a href={cta.href} target="_blank" rel="noopener noreferrer">
+                      <Button variant={cta.variant} className={`w-full ${ctaTone}`}>{cta.label}</Button>
+                    </a>
+                  ) : (
+                    <Link href={cta.href}>
+                      <Button variant={cta.variant} className={`w-full ${ctaTone}`}>{cta.label}</Button>
+                    </Link>
+                  )}
+                </div>
               </div>
             );
           })}
-        </div>
+        </section>
 
         {/* Receipt submission for pending payments */}
         {isAuthenticated && (
-          <div className="bg-[#0F1629] border border-[rgba(0,212,255,0.12)] rounded-xl p-6 space-y-3">
-            <h3 className="text-base font-bold text-white">결제 완료 후 활성화</h3>
-            <p className="text-xs text-slate-400">
-              PayPal 결제를 완료했다면, 결제 후 자동으로 활성화됩니다 (보통 1분 이내).
-              자동 활성화가 안 되면 PayPal 거래ID를 입력해 즉시 검증·활성화할 수 있습니다.
+          <section className="space-y-4 border border-white/[0.08] p-6 md:p-8">
+            <div className="flex items-baseline justify-between gap-4">
+              <h3 className="text-[13px] text-white/70">결제 완료 후 활성화</h3>
+              <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/25">Manual verify</span>
+            </div>
+            <p className="max-w-2xl break-keep text-[11px] leading-relaxed text-white/35">
+              PayPal 결제를 완료했다면 결제 후 자동으로 활성화됩니다 (보통 1분 이내). 자동 활성화가 되지 않으면 PayPal 거래ID를 입력해 즉시 검증·활성화할 수 있습니다.
             </p>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                type="text"
-                value={receiptId}
-                onChange={(e) => setReceiptId(e.target.value)}
-                placeholder="PayPal 거래ID (Transaction ID)"
-                className="flex-1 h-10 px-3 rounded-lg bg-[#0A0E1A] border border-[rgba(0,212,255,0.12)] text-sm text-white placeholder:text-slate-600 focus:border-cyan-500/50 focus:outline-none"
-              />
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <div className="flex-1">
+                <label htmlFor="receipt-id" className="mb-1 block font-mono text-[9px] uppercase tracking-[0.12em] text-white/25">
+                  Transaction ID
+                </label>
+                <input
+                  id="receipt-id"
+                  type="text"
+                  value={receiptId}
+                  onChange={(e) => setReceiptId(e.target.value)}
+                  placeholder="PayPal 거래ID"
+                  className="w-full border-b border-white/15 bg-transparent py-2 text-[13px] text-white placeholder:text-white/20 transition-colors focus:border-white focus:outline-none"
+                />
+              </div>
               <Button
-                variant="primary"
+                variant="outline"
                 onClick={handleConfirmReceipt}
                 isLoading={confirming}
                 disabled={!receiptId.trim()}
@@ -352,43 +406,49 @@ function PricingComparisonInner() {
                 거래ID로 활성화
               </Button>
             </div>
-          </div>
+          </section>
         )}
 
-        <div className="bg-amber-500/5 border border-amber-500/15 rounded-xl p-4 text-center">
-          <p className="text-xs text-amber-400/80">
+        <div className="flex items-start gap-3 border-l border-white/15 pl-4">
+          <span className="mt-0.5 shrink-0 font-mono text-[9px] uppercase tracking-[0.12em] text-white/25">Note</span>
+          <p className="break-keep text-[11px] leading-relaxed text-white/30">
             결제 수단/링크는 운영 환경 설정에 따라 제공됩니다. 결제 링크가 노출되지 않는 경우 문의를 통해 업그레이드 절차를 안내받을 수 있습니다.
           </p>
         </div>
 
-        <div className="bg-[#0F1629] rounded-xl border border-[rgba(0,212,255,0.12)] overflow-hidden">
-          <div className="px-6 py-4 bg-[#0A0E1A] border-b border-[rgba(0,212,255,0.08)] flex justify-between items-center">
-            <h2 className="text-lg font-bold text-white">상세 기능/이용 한도 비교</h2>
-            {isAuthenticated && <span className="text-xs text-slate-500">✓ 표시는 현재 플랜에서 사용 가능한 기능입니다</span>}
+        {/* Comparison table */}
+        <section className="border border-white/[0.08]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-4">
+            <h2 className="text-[13px] text-white/65">상세 기능 / 이용 한도 비교</h2>
+            {isAuthenticated && (
+              <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-white/25">
+                + 표시는 현재 플랜에서 사용 가능
+              </span>
+            )}
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[680px] text-[12px]">
               <thead>
-                <tr className="border-b border-[rgba(0,212,255,0.08)] bg-[#0A0E1A]">
-                  <th className="px-6 py-3 text-left text-xs font-semibold text-slate-400 uppercase">항목</th>
-                  <th className="px-6 py-3 text-center text-xs font-semibold text-slate-400 uppercase">Free</th>
-                  <th className="px-6 py-3 text-center text-xs font-semibold text-cyan-400 uppercase">Pro</th>
-                  <th className="px-6 py-3 text-center text-xs font-semibold text-white uppercase">Enterprise</th>
-                  {isAuthenticated && <th className="px-6 py-3 text-center text-xs font-semibold text-emerald-400 uppercase">내 플랜</th>}
+                <tr className="border-b border-white/[0.08] bg-white/[0.02] font-mono text-[9px] uppercase tracking-[0.1em] text-white/30">
+                  <th className="px-5 py-3 text-left font-normal">Item</th>
+                  <th className="px-5 py-3 text-center font-normal">Free</th>
+                  <th className="px-5 py-3 text-center font-normal text-white/60">Pro</th>
+                  <th className="px-5 py-3 text-center font-normal text-white/60">Enterprise</th>
+                  {isAuthenticated && <th className="px-5 py-3 text-center font-normal">내 플랜</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(0,212,255,0.06)]">
+              <tbody>
                 {comparisonRows.map((row, i) => {
                   const available = isFeatureAvailable(row.plan);
                   return (
-                    <tr key={i} className={`hover:bg-white/[0.03] ${!available && isAuthenticated ? 'bg-white/[0.02]' : ''}`}>
-                      <td className="px-6 py-3 font-medium text-slate-200">{row.feature}</td>
-                      <td className="px-6 py-3 text-center text-slate-400">{row.free}</td>
-                      <td className="px-6 py-3 text-center font-semibold text-cyan-400">{row.pro}</td>
-                      <td className="px-6 py-3 text-center font-semibold text-white">{row.ent}</td>
+                    <tr key={i} className="border-b border-white/[0.05] transition-colors last:border-0 hover:bg-white/[0.02]">
+                      <td className="px-5 py-3 text-white/60">{row.feature}</td>
+                      <td className="px-5 py-3 text-center">{renderCell(row.free)}</td>
+                      <td className="px-5 py-3 text-center">{renderCell(row.pro, true)}</td>
+                      <td className="px-5 py-3 text-center">{renderCell(row.ent, true)}</td>
                       {isAuthenticated && (
-                        <td className="px-6 py-3 text-center">
-                          {available ? <span className="text-emerald-400 font-bold">✓</span> : <span className="text-slate-600">✗</span>}
+                        <td className="px-5 py-3 text-center">
+                          {available ? <span className="text-white">+</span> : <span className="text-white/15">−</span>}
                         </td>
                       )}
                     </tr>
@@ -397,28 +457,44 @@ function PricingComparisonInner() {
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
 
-        <div className="bg-[#0F1629] border border-[rgba(0,212,255,0.12)] rounded-xl p-8">
-          <h3 className="text-lg font-bold text-white mb-4 text-center">CERT SecurityAI Lab 이용 흐름</h3>
-          <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
-            {['자산선택', '스크립트 다운로드', '실행 후 결과 업로드', 'AI 분석', '보고서/분석'].map((step, i) => (
-              <div key={i} className="flex items-center gap-4">
-                <div className="bg-cyan-500 text-white px-4 py-2 rounded-lg font-medium">{step}</div>
-                {i < 4 && <span className="text-cyan-400 text-xl">→</span>}
-              </div>
-            ))}
+        {/* Flow */}
+        <section>
+          <div className="flex items-baseline justify-between border-b border-white/[0.08] pb-4">
+            <h3 className="text-[13px] text-white/60">CERT SecurityAI Lab 이용 흐름</h3>
+            <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/25">01 → 05</span>
           </div>
-          <p className="text-center text-sm text-slate-400 mt-6 max-w-2xl mx-auto leading-relaxed">
+          <ol className="mt-0 grid gap-px border-x border-b border-white/[0.08] bg-white/[0.08] sm:grid-cols-5">
+            {['자산 선택', '스크립트 다운로드', '실행 후 결과 업로드', 'AI 분석', '보고서/분석'].map((step, i) => (
+              <li key={i} className="bg-[#09090b] p-4">
+                <span className="font-mono text-[9px] text-white/25">{String(i + 1).padStart(2, '0')}</span>
+                <p className="mt-3 break-keep text-[12px] text-white/60">{step}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-5 max-w-2xl break-keep text-[11px] leading-relaxed text-white/30">
             대상 시스템 진단 결과를 업로드하면 AI가 취약점과 조치 방안을 분석합니다. 플랜에 따라 자산/진단 한도와 보고서·갭 분석·운영명세서 등 고급 기능 이용 범위가 달라집니다.
           </p>
-        </div>
+        </section>
 
-        <div className="text-center bg-[#0F1629] border border-[rgba(0,212,255,0.12)] rounded-xl p-8">
-          <h3 className="text-lg font-bold text-white mb-2">맞춤형 도입/견적이 필요하신가요?</h3>
-          <p className="text-slate-400 mb-4">조직 규모, 자산 수, 운영 방식에 맞춘 Enterprise 구성을 문의해주세요.</p>
-          <Link href="/contact"><Button variant="outline">영업팀에 문의하기</Button></Link>
-        </div>
+        {/* Enterprise */}
+        <section className="grid gap-8 border border-white/[0.08] p-8 md:grid-cols-12 md:items-end md:p-10">
+          <div className="md:col-span-7">
+            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/25">(02) Enterprise</p>
+            <h3 className="mt-4 text-[clamp(1.75rem,3.5vw,2.75rem)] font-medium leading-none tracking-[-0.035em]">
+              Custom scope.
+            </h3>
+            <p className="mt-4 max-w-lg break-keep text-[13px] leading-relaxed text-white/40">
+              조직 규모, 자산 수, 운영 방식에 맞춘 Enterprise 구성을 문의해주세요.
+            </p>
+          </div>
+          <div className="md:col-span-4 md:col-start-9">
+            <Link href="/contact">
+              <Button variant="outline" className="w-full">영업팀에 문의하기</Button>
+            </Link>
+          </div>
+        </section>
       </main>
     </div>
   );
@@ -427,7 +503,7 @@ function PricingComparisonInner() {
 
 export default function PricingComparison() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-gradient-to-b from-[#0A0E1A] via-[#0D1321] to-[#080B11] flex items-center justify-center"><div className="w-8 h-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" /></div>}>
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[#09090b]"><div className="h-6 w-6 animate-spin rounded-full border border-white/20 border-t-white" /></div>}>
       <PricingComparisonInner />
     </Suspense>
   );

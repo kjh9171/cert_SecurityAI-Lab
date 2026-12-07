@@ -50,7 +50,7 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
     <>
       {/* 하단 탭 바 */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-line bg-[#0B101C]/95 backdrop-blur-md md:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/[0.08] bg-[#0b0b0e]/95 backdrop-blur-md md:hidden"
         aria-label="모바일 내비게이션"
       >
         <div className="grid grid-cols-5">
@@ -61,17 +61,11 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
               <Link
                 key={tab.href}
                 href={tab.href}
-                className={`flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium transition-colors ${
-                  active ? 'text-cyan-400' : 'text-slate-500 hover:text-slate-300'
+                className={`flex flex-col items-center gap-1 py-2.5 font-mono text-[8px] uppercase tracking-[0.08em] transition-colors ${
+                  active ? 'text-white' : 'text-white/30 hover:text-white/60'
                 }`}
               >
-                <span
-                  className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${
-                    active ? 'bg-cyan-500/15' : ''
-                  }`}
-                >
-                  <Icon className="h-5 w-5" strokeWidth={active ? 2.2 : 1.8} />
-                </span>
+                <Icon className="h-4 w-4" strokeWidth={active ? 1.9 : 1.5} />
                 {tab.name}
               </Link>
             );
@@ -79,11 +73,9 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
           <button
             type="button"
             onClick={onOpenSheet}
-            className="flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium text-slate-500 hover:text-slate-300 transition-colors"
+            className="flex flex-col items-center gap-1 py-2.5 font-mono text-[8px] uppercase tracking-[0.08em] text-white/30 transition-colors hover:text-white/60"
           >
-            <span className="flex h-8 w-14 items-center justify-center rounded-full">
-              <Menu className="h-5 w-5" strokeWidth={1.8} />
-            </span>
+            <Menu className="h-4 w-4" strokeWidth={1.5} />
             더보기
           </button>
         </div>
@@ -93,31 +85,33 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
 
       {/* 더보기 시트 */}
       {sheetOpen && (
-        <div className="fixed inset-0 z-50 md:hidden">
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="전체 메뉴">
           <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in"
+            className="absolute inset-0 animate-fade-in bg-black/70"
             onClick={onCloseSheet}
+            aria-hidden
           />
-          <div className="absolute bottom-0 left-0 right-0 max-h-[80vh] overflow-y-auto rounded-t-3xl border-t border-line-strong bg-[#0B101C] shadow-popover animate-slide-up">
-            <div className="sticky top-0 flex items-center justify-between border-b border-line bg-[#0B101C] px-5 py-4">
-              <p className="text-sm font-bold text-white">전체 메뉴</p>
+          <div className="absolute bottom-0 left-0 right-0 max-h-[82vh] animate-slide-up overflow-y-auto border-t border-white/15 bg-[#0b0b0e]">
+            <div className="sticky top-0 flex items-center justify-between border-b border-white/[0.08] bg-[#0b0b0e] px-5 py-4">
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">Index / All</p>
               <button
                 type="button"
                 aria-label="닫기"
                 onClick={onCloseSheet}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"
+                className="p-1.5 text-white/40 transition-colors hover:text-white"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" strokeWidth={1.6} />
               </button>
             </div>
 
-            <div className="px-4 py-4">
-              {NAV_GROUPS.map((group) => (
-                <div key={group.label} className="mb-5">
-                  <p className="mb-2 px-2 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-600">
-                    {group.label}
+            <div className="px-5 py-5">
+              {NAV_GROUPS.map((group, groupIndex) => (
+                <div key={group.label} className="mb-6">
+                  <p className="mb-2 flex items-baseline gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-white/25">
+                    <span>{String(groupIndex + 1).padStart(2, '0')}</span>
+                    <span>{group.label}</span>
                   </p>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-x-4">
                     {group.items.map((item) => {
                       const active = isActive(item.href);
                       const Icon = item.icon;
@@ -125,20 +119,12 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
                         <Link
                           key={item.href}
                           href={item.href}
-                          className={`flex items-center gap-3 rounded-xl border px-3 py-3 transition-colors ${
-                            active
-                              ? 'border-cyan-500/30 bg-cyan-500/10 text-white'
-                              : 'border-line bg-[#0D1321] text-slate-300'
+                          className={`flex items-center gap-2.5 border-b border-white/[0.06] py-2.5 text-[12px] transition-colors ${
+                            active ? 'text-white' : 'text-white/40 hover:text-white/75'
                           }`}
                         >
-                          <span
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                              active ? 'bg-cyan-500/20 text-cyan-300' : 'bg-white/5 text-slate-400'
-                            }`}
-                          >
-                            <Icon className="h-4 w-4" strokeWidth={1.8} />
-                          </span>
-                          <span className="truncate text-xs font-semibold">{item.name}</span>
+                          <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-white' : 'text-white/25'}`} strokeWidth={1.6} />
+                          <span className="truncate">{item.name}</span>
                         </Link>
                       );
                     })}
@@ -146,17 +132,19 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
                 </div>
               ))}
 
-              <div className="mt-2 space-y-2 border-t border-line pt-4">
+              <div className="mt-2 space-y-1 border-t border-white/[0.08] pt-4">
                 <Link
                   href="/my-page"
-                  className="flex items-center gap-3 rounded-xl border border-line bg-[#0D1321] px-3 py-3 text-slate-300"
+                  className="flex items-center gap-3 py-2 text-white/50 transition-colors hover:text-white"
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 text-xs font-bold text-white">
+                  <span className="flex h-7 w-7 items-center justify-center border border-white/20 text-[11px] text-white/80">
                     {session?.user?.name?.charAt(0) || 'U'}
                   </span>
                   <span className="flex-1">
-                    <span className="block text-xs font-semibold text-white">{session?.user?.name}</span>
-                    <span className="block text-[10px] text-slate-500">{session?.user?.plan} PLAN</span>
+                    <span className="block text-[12px] text-white/80">{session?.user?.name}</span>
+                    <span className="block font-mono text-[8px] uppercase tracking-[0.12em] text-white/25">
+                      {session?.user?.plan} Plan
+                    </span>
                   </span>
                 </Link>
 
@@ -165,19 +153,19 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
                     href="/admin"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 rounded-xl border border-line bg-[#0D1321] px-3 py-3 text-slate-300"
+                    className="flex items-center gap-3 py-2 text-white/40 transition-colors hover:text-white"
                   >
-                    <ShieldCheck className="h-4 w-4 text-cyan-400" />
-                    <span className="text-xs font-semibold">관리자 페이지</span>
+                    <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.6} />
+                    <span className="text-[12px]">관리자 페이지</span>
                   </a>
                 )}
 
                 <button
                   type="button"
                   onClick={() => signOut({ callbackUrl: '/' })}
-                  className="flex w-full items-center gap-3 rounded-xl border border-line bg-[#0D1321] px-3 py-3 text-slate-400"
+                  className="flex w-full items-center gap-3 py-2 text-[12px] text-white/40 transition-colors hover:text-white"
                 >
-                  <span className="text-xs font-semibold">로그아웃</span>
+                  로그아웃
                 </button>
               </div>
             </div>

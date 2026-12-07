@@ -5,13 +5,13 @@ import { TrendingUp, TrendingDown } from 'lucide-react';
 
 type Tone = 'default' | 'critical' | 'warning' | 'success' | 'info' | 'accent';
 
-const toneStyles: Record<Tone, { icon: string; glow: string; value: string }> = {
-  default: { icon: 'bg-slate-500/10 border-slate-500/20 text-slate-300', glow: '', value: 'text-white' },
-  critical: { icon: 'bg-red-500/10 border-red-500/20 text-red-400', glow: 'shadow-[0_0_24px_rgba(239,68,68,0.12)]', value: 'text-red-400' },
-  warning: { icon: 'bg-amber-500/10 border-amber-500/20 text-amber-400', glow: 'shadow-[0_0_24px_rgba(245,158,11,0.12)]', value: 'text-amber-400' },
-  success: { icon: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400', glow: 'shadow-[0_0_24px_rgba(16,185,129,0.12)]', value: 'text-emerald-400' },
-  info: { icon: 'bg-blue-500/10 border-blue-500/20 text-blue-400', glow: 'shadow-[0_0_24px_rgba(59,130,246,0.12)]', value: 'text-blue-400' },
-  accent: { icon: 'bg-cyan-500/10 border-cyan-500/20 text-cyan-400', glow: 'shadow-[0_0_24px_rgba(6,182,212,0.12)]', value: 'text-cyan-400' },
+const toneStyles: Record<Tone, { value: string; icon: string }> = {
+  default: { value: 'text-[#ededef]', icon: 'text-white/40' },
+  critical: { value: 'text-[#f87171]', icon: 'text-[#f87171]' },
+  warning: { value: 'text-amber-400', icon: 'text-amber-400' },
+  success: { value: 'text-emerald-400', icon: 'text-emerald-400' },
+  info: { value: 'text-white/70', icon: 'text-white/50' },
+  accent: { value: 'text-[#ededef]', icon: 'text-white/60' },
 };
 
 interface StatCardProps {
@@ -30,7 +30,7 @@ interface StatCardProps {
 }
 
 /**
- * 수치/지표를 보여주는 공통 카드.
+ * 수치/지표 카드. 플랫 서피스 + 헤어라인, 아이콘은 박스 없이 그대로.
  */
 export function StatCard({
   label,
@@ -62,36 +62,27 @@ export function StatCard({
           : undefined
       }
       className={[
-        'rounded-2xl border border-line bg-[#0D1321] p-4 transition-all duration-200',
-        interactive ? 'cursor-pointer hover:border-cyan-500/30 hover:bg-surface-hover hover:-translate-y-0.5' : '',
-        t.glow,
+        'border border-white/[0.08] bg-[#111114] p-4 transition-colors duration-300',
+        interactive ? 'cursor-pointer hover:border-white/25' : '',
         className,
       ].join(' ')}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-        {icon && (
-          <span className={`flex items-center justify-center w-8 h-8 rounded-lg border shrink-0 ${t.icon}`}>
-            {icon}
-          </span>
-        )}
+        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/40">{label}</p>
+        {icon && <span className={`shrink-0 ${t.icon}`}>{icon}</span>}
       </div>
 
-      <div className="mt-3 flex items-baseline gap-2 flex-wrap">
-        <span className={`text-2xl font-bold tracking-tight ${t.value}`}>{value}</span>
+      <div className="mt-4 flex flex-wrap items-baseline gap-2">
+        <span className={`text-[1.75rem] font-medium leading-none tracking-[-0.03em] ${t.value}`}>{value}</span>
         {delta && (
-          <span
-            className={`inline-flex items-center gap-0.5 text-xs font-semibold ${
-              positive ? 'text-emerald-400' : 'text-red-400'
-            }`}
-          >
-            {positive ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
+          <span className={`inline-flex items-center gap-0.5 font-mono text-[10px] ${positive ? 'text-emerald-400' : 'text-[#f87171]'}`}>
+            {positive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
             {delta}
           </span>
         )}
       </div>
 
-      {hint && <p className="mt-1.5 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-2 text-[11px] leading-relaxed text-white/30">{hint}</p>}
     </div>
   );
 }

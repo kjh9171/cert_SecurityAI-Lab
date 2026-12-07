@@ -5,23 +5,26 @@ import { Sparkles, ArrowRight } from 'lucide-react';
 export function UpgradeBanner({ plan }: { plan?: string }) {
   if (plan === 'PRO' || plan === 'ENTERPRISE') return null;
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-cyan-900/40 via-indigo-900/30 to-cyan-900/40 border border-cyan-400/20 px-6 py-5 shadow-lg shadow-cyan-500/5">
-      <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-400/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
-      <div className="relative flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+    <div className="border border-white/[0.08] bg-[#111114] px-6 py-5">
+      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Sparkles className="w-4 h-4 text-cyan-300" />
-            <span className="text-xs font-bold text-cyan-300 tracking-wide uppercase">Pro Upgrade</span>
+          <div className="mb-2 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-white/35">
+            <Sparkles className="h-3 w-3" strokeWidth={1.6} />
+            Pro upgrade
           </div>
-          <h3 className="text-white font-bold text-lg leading-tight">ISMS-P Gap 분석, PDF 보고서, 팀 협업을 지금 시작하세요</h3>
-          <p className="text-slate-400 text-sm mt-1">Pro 플랜으로 업그레이드하여 보고서, 갭 분석, 운영명세서 등 고급 기능을 이용하세요.</p>
+          <h3 className="text-[15px] font-medium leading-tight tracking-[-0.01em] text-white/85">
+            ISMS-P Gap 분석, PDF 보고서, 팀 협업을 지금 시작하세요
+          </h3>
+          <p className="mt-1 text-[11px] leading-relaxed text-white/35">
+            Pro 플랜으로 업그레이드하여 보고서, 갭 분석, 운영명세서 등 고급 기능을 이용하세요.
+          </p>
         </div>
         <Link
           href="/pricing-comparison"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-[#080B11] font-extrabold px-6 py-3 shadow-lg shadow-cyan-500/20 transition-colors whitespace-nowrap"
+          className="inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap border border-[#ededef] bg-[#ededef] px-5 py-2.5 text-[12px] font-medium text-[#09090b] transition-colors duration-300 hover:bg-transparent hover:text-[#ededef]"
         >
           Pro 업그레이드
-          <ArrowRight className="w-4 h-4" />
+          <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
     </div>
