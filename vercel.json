@@ -90,6 +90,7 @@
     { "source": "/api/change-password", "destination": { "service": "server" } },
     { "source": "/api/user/change-password", "destination": { "service": "server" } },
     { "source": "/api/webhooks/(.*)", "destination": { "service": "server" } },
+    { "source": "/api/scripts/(.*)", "destination": { "service": "server" } },
     { "source": "/api/user/profile", "destination": { "service": "server" } },
     { "source": "/api/(.*)", "destination": { "service": "app" } },
     { "source": "/_next/(.*)", "destination": { "service": "app" } },
