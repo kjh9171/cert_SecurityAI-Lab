@@ -55,6 +55,8 @@ import upload from './routes/upload';
 import uploads from './routes/uploads';
 import diagnostics from './routes/diagnostics';
 import diagnose from './routes/diagnose';
+import changePassword from './routes/change-password';
+import webhooks from './routes/webhooks';
 
 const app = new Hono();
 
@@ -120,5 +122,7 @@ app.route('/api/upload', upload);
 app.route('/api/uploads', uploads);
 app.route('/api/diagnostics', diagnostics);
 app.route('/api/diagnose', diagnose);
+app.route('/api/change-password', changePassword);
+app.route('/api/webhooks', webhooks);
 
 export default app;
