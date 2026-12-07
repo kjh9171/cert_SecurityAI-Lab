@@ -58,6 +58,7 @@
     { "source": "/api/admin/finalize", "destination": { "service": "server" } },
     { "source": "/api/admin/bulk-delete-scans", "destination": { "service": "server" } },
     { "source": "/api/admin/youtube/search", "destination": { "service": "server" } },
+    { "source": "/api/admin", "destination": { "service": "server" } },
     { "source": "/api/users/me", "destination": { "service": "server" } },
     { "source": "/api/user/profile", "destination": { "service": "server" } },
     { "source": "/api/(.*)", "destination": { "service": "app" } },
