@@ -49,6 +49,8 @@ import evaluations from './routes/evaluations';
 import exchangeRate from './routes/exchange-rate';
 import networkDiagram from './routes/network-diagram';
 import cve from './routes/cve';
+import organizations from './routes/organizations';
+import org from './routes/org';
 
 const app = new Hono();
 
@@ -108,5 +110,7 @@ app.route('/api/evaluations', evaluations);
 app.route('/api/exchange-rate', exchangeRate);
 app.route('/api/network-diagram', networkDiagram);
 app.route('/api/cve', cve);
+app.route('/api/organizations', organizations);
+app.route('/api/org', org);
 
 export default app;
