@@ -3,6 +3,7 @@ import health from './routes/health';
 import auth from './routes/auth';
 import users from './routes/users';
 import user from './routes/user';
+import dashboard from './routes/dashboard';
 
 const app = new Hono();
 
@@ -17,5 +18,6 @@ app.route('/api/health', health);
 app.route('/api/auth', auth);
 app.route('/api/users', users);
 app.route('/api/user', user);
+app.route('/api/dashboard', dashboard);
 
 export default app;
