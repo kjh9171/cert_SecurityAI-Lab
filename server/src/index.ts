@@ -13,6 +13,7 @@ import gapAnalysis from './routes/gap-analysis';
 import manual from './routes/manual';
 import manuals from './routes/manuals';
 import ismsManuals from './routes/isms-manuals';
+import grcRisk from './routes/grc-risk';
 
 const app = new Hono();
 
@@ -37,5 +38,6 @@ app.route('/api/gap-analysis', gapAnalysis);
 app.route('/api/manual', manual);
 app.route('/api/manuals', manuals);
 app.route('/api/isms-manuals', ismsManuals);
+app.route('/api/grc/risk', grcRisk);
 
 export default app;
