@@ -3,6 +3,10 @@
   "description": "KISA ISMS-P 기반 AI 보안 자동 진단 플랫폼 — CERT SecurityAI Lab",
   "version": "1.0.0",
   "private": true,
+  "workspaces": [
+    "web",
+    "server"
+  ],
   "engines": {
     "node": "26.x"
   },

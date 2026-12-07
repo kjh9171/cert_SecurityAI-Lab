@@ -7,9 +7,9 @@ RUN apk add --no-cache libc6-compat openssl
 
 COPY package.json package-lock.json ./
 COPY prisma ./prisma
-COPY server/package.json server/package-lock.json ./server/
-COPY web/package.json web/package-lock.json ./web/
-RUN npm ci && npm --prefix server ci && npm --prefix web ci
+COPY server/package.json ./server/
+COPY web/package.json ./web/
+RUN npm ci
 
 COPY . .
 RUN npm --prefix web run build
