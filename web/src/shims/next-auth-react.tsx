@@ -58,12 +58,6 @@ async function fetchSession(): Promise<Session | null> {
   }
 }
 
-async function getCsrfToken(): Promise<string> {
-  const res = await fetch('/api/auth/csrf', { credentials: 'include' });
-  const data = await res.json();
-  return data.csrfToken as string;
-}
-
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<Session | null>(null);
   const [status, setStatus] = useState<SessionStatus>('loading');
@@ -115,74 +109,39 @@ export interface SignInResult {
   url?: string | null;
 }
 
-function submitForm(action: string, fields: Record<string, string>): void {
-  const form = document.createElement('form');
-  form.method = 'POST';
-  form.action = action;
-  for (const [name, value] of Object.entries(fields)) {
-    const input = document.createElement('input');
-    input.type = 'hidden';
-    input.name = name;
-    input.value = value;
-    form.appendChild(input);
-  }
-  document.body.appendChild(form);
-  form.submit();
-}
-
 export async function signIn(provider: string, options: SignInOptions = {}): Promise<SignInResult> {
   const callbackUrl = withBase(options.callbackUrl || '/dashboard');
-  const csrfToken = await getCsrfToken();
 
   if (provider === 'credentials') {
-    const body = new URLSearchParams({
-      csrfToken,
-      email: String(options.email || ''),
-      password: String(options.password || ''),
-      callbackUrl,
-      json: 'true',
-    });
-
-    const res = await fetch('/api/auth/callback/credentials', {
+    const res = await fetch('/api/auth/login', {
       method: 'POST',
       credentials: 'include',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: options.email, password: options.password }),
     });
 
-    let url: string | null = null;
-    try {
-      url = (await res.json())?.url ?? null;
-    } catch {
-      // NextAuth 가 JSON 을 반환하지 않는 경우 (리다이렉트 폴백)
-    }
-
-    if (!res.ok || (url ? /[?&]error=/.test(url) : false)) {
-      return { error: 'CredentialsSignin', ok: false, status: res.status, url };
+    if (!res.ok) {
+      return { error: 'CredentialsSignin', ok: false, status: res.status, url: null };
     }
 
     // SPA 컨텍스트의 세션을 먼저 갱신한 뒤 페이지가 라우팅하도록 한다.
     await refreshSession?.();
 
     if (options.redirect !== false) window.location.assign(callbackUrl);
-    return { error: null, ok: true, status: res.status, url };
+    return { error: null, ok: true, status: res.status, url: callbackUrl };
   }
 
-  // OAuth: NextAuth signin 엔드포인트로 form POST → provider 로 이동
-  submitForm(`/api/auth/signin/${provider}`, { csrfToken, callbackUrl });
+  // OAuth: 서버가 state/PKCE 를 처리하고 provider 로 리다이렉트한다.
+  window.location.assign(
+    `/api/auth/oauth/${encodeURIComponent(provider)}?callbackUrl=${encodeURIComponent(callbackUrl)}`,
+  );
   return { error: null, ok: true, status: 200, url: callbackUrl };
 }
 
 export async function signOut(options: { callbackUrl?: string; redirect?: boolean } = {}): Promise<void> {
   const callbackUrl = withBase(options.callbackUrl || '/auth/login');
   try {
-    const csrfToken = await getCsrfToken();
-    await fetch('/api/auth/signout', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ csrfToken, callbackUrl, json: 'true' }),
-    });
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
   } finally {
     if (options.redirect !== false) window.location.assign(callbackUrl);
   }
