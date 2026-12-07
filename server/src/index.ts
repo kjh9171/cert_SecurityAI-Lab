@@ -45,6 +45,7 @@ import compliance from './routes/compliance';
 import checklist from './routes/checklist';
 import isms from './routes/isms';
 import ismsspec from './routes/ismsspec';
+import evaluations from './routes/evaluations';
 
 const app = new Hono();
 
@@ -100,5 +101,6 @@ app.route('/api/compliance', compliance);
 app.route('/api/checklist', checklist);
 app.route('/api/isms', isms);
 app.route('/api/ismsspec', ismsspec);
+app.route('/api/evaluations', evaluations);
 
 export default app;

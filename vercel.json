@@ -70,6 +70,8 @@
     { "source": "/api/isms/(.*)", "destination": { "service": "server" } },
     { "source": "/api/ismsspec/(.*)", "destination": { "service": "server" } },
     { "source": "/api/ismsspec", "destination": { "service": "server" } },
+    { "source": "/api/evaluations/(.*)", "destination": { "service": "server" } },
+    { "source": "/api/evaluations", "destination": { "service": "server" } },
     { "source": "/api/users/me", "destination": { "service": "server" } },
     { "source": "/api/user/profile", "destination": { "service": "server" } },
     { "source": "/api/(.*)", "destination": { "service": "app" } },
