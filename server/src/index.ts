@@ -36,6 +36,7 @@ import {
   adminPageAccess,
   adminLawWatch,
 } from './routes/admin-operations';
+import { adminFinalize, adminBulkDeleteScans, adminYoutubeSearch } from './routes/admin-jobs';
 
 const app = new Hono();
 
@@ -79,5 +80,8 @@ app.route('/api/admin/network-topology', adminNetworkTopology);
 app.route('/api/admin/feature-flags', adminFeatureFlags);
 app.route('/api/admin/page-access', adminPageAccess);
 app.route('/api/admin/law-watch', adminLawWatch);
+app.route('/api/admin/finalize', adminFinalize);
+app.route('/api/admin/bulk-delete-scans', adminBulkDeleteScans);
+app.route('/api/admin/youtube/search', adminYoutubeSearch);
 
 export default app;
