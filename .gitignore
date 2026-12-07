@@ -2,6 +2,11 @@
 
 # dependencies
 /node_modules
+/web/node_modules
+
+# vite
+/web/dist
+/public/spa
 /.pnp
 .pnp.js
 .yarn/install-state.gz

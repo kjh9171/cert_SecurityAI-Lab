@@ -32,35 +32,41 @@ function metricsRegistry(): Registry {
   return globalRegistry.__metricsRegistry;
 }
 
-export const grcAuditPackagesTotal = new Counter({
-  name: 'grc_audit_packages_generated_total',
-  help: 'Total number of Enterprise audit evidence packages generated',
-  registers: [metricsRegistry()],
-});
+/**
+ * 동일 프로세스에서 모듈이 여러 번 평가되어도(개발 모드 핫 리로드, 라우트별 번들)
+ * 같은 이름의 메트릭을 중복 등록하지 않는다.
+ */
+function counter(name: string, help: string): Counter {
+  const registry = metricsRegistry();
+  const existing = registry.getSingleMetric(name);
+  if (existing) return existing as Counter;
+  return new Counter({ name, help, registers: [registry] });
+}
 
-export const grcPolicyGenerationsTotal = new Counter({
-  name: 'grc_policy_generations_total',
-  help: 'Total number of AI policy drafts generated',
-  registers: [metricsRegistry()],
-});
+export const grcAuditPackagesTotal = counter(
+  'grc_audit_packages_generated_total',
+  'Total number of Enterprise audit evidence packages generated',
+);
 
-export const grcRiskItemsCreatedTotal = new Counter({
-  name: 'grc_risk_items_created_total',
-  help: 'Total number of risk assessment items created',
-  registers: [metricsRegistry()],
-});
+export const grcPolicyGenerationsTotal = counter(
+  'grc_policy_generations_total',
+  'Total number of AI policy drafts generated',
+);
 
-export const grcGroundedGapAnalysesTotal = new Counter({
-  name: 'grc_gap_grounded_analyses_total',
-  help: 'Total number of grounded (citation-enforced) GAP analyses executed',
-  registers: [metricsRegistry()],
-});
+export const grcRiskItemsCreatedTotal = counter(
+  'grc_risk_items_created_total',
+  'Total number of risk assessment items created',
+);
 
-export const grcScanUploadSuccessesTotal = new Counter({
-  name: 'grc_scan_upload_successes_total',
-  help: 'Total number of successful scan uploads processed',
-  registers: [metricsRegistry()],
-});
+export const grcGroundedGapAnalysesTotal = counter(
+  'grc_gap_grounded_analyses_total',
+  'Total number of grounded (citation-enforced) GAP analyses executed',
+);
+
+export const grcScanUploadSuccessesTotal = counter(
+  'grc_scan_upload_successes_total',
+  'Total number of successful scan uploads processed',
+);
 
 export async function renderMetrics(): Promise<{ contentType: string; body: string }> {
   const registry = metricsRegistry();

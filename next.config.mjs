@@ -42,6 +42,14 @@ const nextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return [
+      // Vite SPA (public/spa) — 정적 자산은 파일 시스템이 먼저 처리하고,
+      // 나머지 딥링크는 index.html 로 폴백한다.
+      { source: '/spa', destination: '/spa/index.html' },
+      { source: '/spa/:path*', destination: '/spa/index.html' },
+    ];
+  },
   webpack: (config, { nextRuntime }) => {
     // Edge runtime 번들에서는 Node 전용 모듈(ioredis/diagnostics_channel)을 제외한다.
     // (레이트리밋은 Edge에서 in-memory fallback 사용)

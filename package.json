@@ -9,6 +9,10 @@
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "next dev -p 3001",
+    "web:dev": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build",
+    "web:build:integrated": "node scripts/build-spa.mjs",
+    "web:install": "npm --prefix web install",
     "build": "prisma generate && next build",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",

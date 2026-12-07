@@ -60,6 +60,10 @@ Vercel 빌드에서는 DB 마이그레이션을 실행하지 않습니다 (빌�
 DATABASE_URL="postgresql://...direct..." npx prisma migrate deploy
 ```
 
+- `prisma/migrations/0_init` + `prisma/migrations/1_sync_schema` (현재 스키마 동기화, pgvector 확장 포함)
+- pgvector 를 지원하지 않는 DB 에서는 `1_sync_schema` 의 `CREATE EXTENSION vector` 가 실패할 수 있습니다.
+  Neon/Supabase 또는 pgvector 가 설치된 PostgreSQL 을 사용하세요.
+
 초기 데이터 시드 (운영 DB URL 로 로컬에서 실행):
 
 ```bash
@@ -82,9 +86,12 @@ DATABASE_URL="..." npx tsx scripts/backfill-control-embeddings.ts --apply
 
 - Framework Preset: **Next.js**
 - Node.js Version: **26.x** (`package.json` engines, Vercel 기본값)
-- Build Command: `npm run build` (기본값, `postinstall` 에서 `prisma generate` 수행)
+- Build Command: `vercel.json` 이 자동 지정 (`npm run web:build:integrated && npm run build`)
+- Install Command: `vercel.json` 이 자동 지정 (`npm install && npm --prefix web install`)
 - Output Directory: 기본값 (standalone 아님)
 - Function Region: DB 와 가까운 리전 (예: 서울 `icn1`)
+
+Vite SPA 는 같은 배포의 `/spa` 경로로 서빙됩니다 (API 와 동일 도메인 → NextAuth 쿠키 유지).
 
 ## 6. 파일 업로드 동작
 
@@ -96,6 +103,7 @@ DATABASE_URL="..." npx tsx scripts/backfill-control-embeddings.ts --apply
 ## 7. 배포 후 확인
 
 - `GET /api/health` → `{ status: "ok", db: "up" }`
+- `/spa` → Vite SPA 랜딩/로그인, `/spa/dashboard` 딥링크 새로고침 확인
 - 로그인 → 증적자료 업로드 → 다운로드 (Blob 토큰 동작 확인)
 - `/admin/notices` 에서 첨부 업로드 (public Blob)
 - PayPal 웹훅을 사용한다면 `https://<domain>/api/webhooks/paypal` 등록
