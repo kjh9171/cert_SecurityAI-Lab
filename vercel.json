@@ -22,6 +22,8 @@
     { "source": "/api/health", "destination": { "service": "server" } },
     { "source": "/api/dashboard/(.*)", "destination": { "service": "server" } },
     { "source": "/api/notifications", "destination": { "service": "server" } },
+    { "source": "/api/assets/(.*)", "destination": { "service": "server" } },
+    { "source": "/api/assets", "destination": { "service": "server" } },
     { "source": "/api/users/me", "destination": { "service": "server" } },
     { "source": "/api/user/profile", "destination": { "service": "server" } },
     { "source": "/api/(.*)", "destination": { "service": "app" } },
