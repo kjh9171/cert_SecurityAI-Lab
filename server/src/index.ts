@@ -21,6 +21,8 @@ import training from './routes/training';
 import payments from './routes/payments';
 import adminIsmsSpecs from './routes/admin-isms-specs';
 import adminScripts from './routes/admin-scripts';
+import adminTrainingVideos from './routes/admin-training-videos';
+import adminTrainingReviews from './routes/admin-training-reviews';
 
 const app = new Hono();
 
@@ -53,5 +55,7 @@ app.route('/api/training', training);
 app.route('/api/payments', payments);
 app.route('/api/admin/isms-specs', adminIsmsSpecs);
 app.route('/api/admin/scripts', adminScripts);
+app.route('/api/admin/training-videos', adminTrainingVideos);
+app.route('/api/admin/training-reviews', adminTrainingReviews);
 
 export default app;
