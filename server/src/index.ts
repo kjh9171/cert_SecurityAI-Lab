@@ -4,6 +4,7 @@ import auth from './routes/auth';
 import users from './routes/users';
 import user from './routes/user';
 import dashboard from './routes/dashboard';
+import notifications from './routes/notifications';
 
 const app = new Hono();
 
@@ -19,5 +20,6 @@ app.route('/api/auth', auth);
 app.route('/api/users', users);
 app.route('/api/user', user);
 app.route('/api/dashboard', dashboard);
+app.route('/api/notifications', notifications);
 
 export default app;
