@@ -81,6 +81,8 @@
     { "source": "/api/organizations/(.*)", "destination": { "service": "server" } },
     { "source": "/api/organizations", "destination": { "service": "server" } },
     { "source": "/api/org/(.*)", "destination": { "service": "server" } },
+    { "source": "/api/upload/(.*)", "destination": { "service": "server" } },
+    { "source": "/api/uploads/(.*)", "destination": { "service": "server" } },
     { "source": "/api/user/profile", "destination": { "service": "server" } },
     { "source": "/api/(.*)", "destination": { "service": "app" } },
     { "source": "/_next/(.*)", "destination": { "service": "app" } },

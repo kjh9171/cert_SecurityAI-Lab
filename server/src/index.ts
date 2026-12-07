@@ -51,6 +51,8 @@ import networkDiagram from './routes/network-diagram';
 import cve from './routes/cve';
 import organizations from './routes/organizations';
 import org from './routes/org';
+import upload from './routes/upload';
+import uploads from './routes/uploads';
 
 const app = new Hono();
 
@@ -112,5 +114,7 @@ app.route('/api/network-diagram', networkDiagram);
 app.route('/api/cve', cve);
 app.route('/api/organizations', organizations);
 app.route('/api/org', org);
+app.route('/api/upload', upload);
+app.route('/api/uploads', uploads);
 
 export default app;
