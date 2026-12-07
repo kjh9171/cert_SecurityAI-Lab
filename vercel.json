@@ -25,6 +25,8 @@
     { "source": "/api/assets/(.*)", "destination": { "service": "server" } },
     { "source": "/api/assets", "destination": { "service": "server" } },
     { "source": "/api/scan/summary", "destination": { "service": "server" } },
+    { "source": "/api/scan/from-checklist", "destination": { "service": "server" } },
+    { "source": "/api/scan", "destination": { "service": "server" } },
     { "source": "/api/reports/list", "destination": { "service": "server" } },
     { "source": "/api/reports/share", "destination": { "service": "server" } },
     { "source": "/api/users/me", "destination": { "service": "server" } },
