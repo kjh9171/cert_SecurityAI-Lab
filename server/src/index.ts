@@ -23,6 +23,13 @@ import adminIsmsSpecs from './routes/admin-isms-specs';
 import adminScripts from './routes/admin-scripts';
 import adminTrainingVideos from './routes/admin-training-videos';
 import adminTrainingReviews from './routes/admin-training-reviews';
+import {
+  adminLogs,
+  adminHealth,
+  adminAnomalies,
+  adminAiUsage,
+  adminStats,
+} from './routes/admin-monitoring';
 
 const app = new Hono();
 
@@ -57,5 +64,10 @@ app.route('/api/admin/isms-specs', adminIsmsSpecs);
 app.route('/api/admin/scripts', adminScripts);
 app.route('/api/admin/training-videos', adminTrainingVideos);
 app.route('/api/admin/training-reviews', adminTrainingReviews);
+app.route('/api/admin/logs', adminLogs);
+app.route('/api/admin/health', adminHealth);
+app.route('/api/admin/anomalies', adminAnomalies);
+app.route('/api/admin/ai-usage', adminAiUsage);
+app.route('/api/admin/stats', adminStats);
 
 export default app;
