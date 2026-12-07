@@ -105,7 +105,7 @@ Vercel Services 라우팅을 API prefix 단위로 나눈다.
 | Phase 3 | 스캔·보고서 | ✅ 전체 이관 완료 (`/api/scan*`, `/api/reports*`) |
 | Phase 4 | Gap·Manual·Risk·GRC | ✅ 전체 이관 완료 (`/api/gap*`, `/api/manual*`, `/api/isms-manuals`, `/api/grc/*`) |
 | Phase 5 | Admin·결제·교육 | ✅ 전체 이관 완료 (Training, Payments, Admin 메인+하위) |
-| Phase 6 | Next 제거 | 🔄 기타 API 그룹 이관 중 · `notices`, `contact`, `inquiries`, `compliance`, `checklist`, `isms*`, `evaluations`, `network-diagram`, `cve/search`, `exchange-rate`, `users/me/stats`, `organizations`, `upload(s)`, `diagnostics`/`diagnose`, `change-password`, `webhooks/paypal`, `scripts`, 커스텀 `auth/*` ✅ · NextAuth 최종 전환 남음 |
+| Phase 6 | Next 제거 | 🔄 기타 API 그룹 이관 중 · `notices`, `contact`, `inquiries`, `compliance`, `checklist`, `isms*`, `evaluations`, `network-diagram`, `cve/search`, `exchange-rate`, `users/me/stats`, `organizations`, `upload(s)`, `diagnostics`/`diagnose`, `change-password`, `webhooks/paypal`, `scripts`, `unified-view`, 커스텀 `auth/*` ✅ · NextAuth 최종 전환 남음 |
 | Phase 6 | Next 페이지/API 제거, shim 삭제 | `next` 의존성 제거 |
 
 각 Phase 는 별도 세션으로 진행하는 것을 권장한다. Phase 6 에서야 `next` 패키지를 삭제한다.

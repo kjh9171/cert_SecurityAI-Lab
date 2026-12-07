@@ -58,6 +58,7 @@ import diagnose from './routes/diagnose';
 import changePassword from './routes/change-password';
 import webhooks from './routes/webhooks';
 import scripts from './routes/scripts';
+import unifiedView from './routes/unified-view';
 
 const app = new Hono();
 
@@ -126,5 +127,6 @@ app.route('/api/diagnose', diagnose);
 app.route('/api/change-password', changePassword);
 app.route('/api/webhooks', webhooks);
 app.route('/api/scripts', scripts);
+app.route('/api/unified-view', unifiedView);
 
 export default app;
