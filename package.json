@@ -18,7 +18,7 @@
     "web:install": "npm --prefix web install",
     "server:dev": "npm --prefix server run dev",
     "server:install": "npm --prefix server install",
-    "build": "npm run web:build",
+    "build": "npm --prefix server run typecheck",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
