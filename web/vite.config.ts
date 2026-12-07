@@ -9,15 +9,15 @@ const repoRoot = path.resolve(webRoot, '..');
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, repoRoot, '');
 
-  // NEXT_PUBLIC_* 값을 기존 Next 코드와 동일하게 process.env 로 노출한다.
-  const defines: Record<string, string> = {
-    'process.env.NODE_ENV': JSON.stringify(mode),
-  };
+  // Next 시절과 동일하게 process.env 객체를 주입한다.
+  // (NEXT_PUBLIC_* 만 노출, 그 외 서버 시크릿은 브라우저 번들에 포함되지 않음)
+  const publicEnv: Record<string, string> = { NODE_ENV: mode };
   for (const [key, value] of Object.entries(env)) {
-    if (key.startsWith('NEXT_PUBLIC_')) {
-      defines[`process.env.${key}`] = JSON.stringify(value);
-    }
+    if (key.startsWith('NEXT_PUBLIC_')) publicEnv[key] = value;
   }
+  const defines: Record<string, string> = {
+    'process.env': JSON.stringify(publicEnv),
+  };
 
   return {
     base: process.env.VITE_BASE || '/',

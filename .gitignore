@@ -31,9 +31,10 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# local env files
-.env
-.env*.local
+# local env files (예시 파일만 추적)
+.env*
+!.env.example
+!.env.docker.example
 
 # vercel
 .vercel
@@ -43,5 +44,4 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
-.env.local
 .omo/
