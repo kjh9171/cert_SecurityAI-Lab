@@ -38,6 +38,9 @@ import {
 } from './routes/admin-operations';
 import { adminFinalize, adminBulkDeleteScans, adminYoutubeSearch } from './routes/admin-jobs';
 import admin from './routes/admin';
+import notices from './routes/notices';
+import contact from './routes/contact';
+import inquiries from './routes/inquiries';
 
 const app = new Hono();
 
@@ -86,5 +89,8 @@ app.route('/api/admin/bulk-delete-scans', adminBulkDeleteScans);
 app.route('/api/admin/youtube/search', adminYoutubeSearch);
 // 정확한 /api/admin 경로만 담당 (하위 prefix 라우터보다 마지막에 등록)
 app.route('/api/admin', admin);
+app.route('/api/notices', notices);
+app.route('/api/contact', contact);
+app.route('/api/inquiries', inquiries);
 
 export default app;
