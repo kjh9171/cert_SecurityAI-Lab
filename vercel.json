@@ -12,9 +12,14 @@
       "rewrites": [
         { "source": "/(.*)", "destination": "/index.html" }
       ]
+    },
+    "server": {
+      "root": "server",
+      "installCommand": "npm install && npm --prefix .. install"
     }
   },
   "rewrites": [
+    { "source": "/api/health", "destination": { "service": "server" } },
     { "source": "/api/(.*)", "destination": { "service": "app" } },
     { "source": "/_next/(.*)", "destination": { "service": "app" } },
     { "source": "/(.*)", "destination": { "service": "web" } }

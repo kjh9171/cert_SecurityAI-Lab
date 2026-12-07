@@ -45,15 +45,17 @@ npm run web:build   # web/dist
 
 ## Vercel 배포 (Services)
 
-Vercel **Services** 로 하나의 프로젝트에서 두 서비스를 함께 배포합니다.
+Vercel **Services** 로 하나의 프로젝트에서 세 서비스를 함께 배포합니다.
 
 ```json
 {
   "services": {
     "app": { "root": ".", "framework": "nextjs" },
-    "web": { "root": "web", "framework": "vite" }
+    "web": { "root": "web", "framework": "vite" },
+    "server": { "root": "server" }
   },
   "rewrites": [
+    { "source": "/api/health", "destination": { "service": "server" } },
     { "source": "/api/(.*)", "destination": { "service": "app" } },
     { "source": "/_next/(.*)", "destination": { "service": "app" } },
     { "source": "/(.*)", "destination": { "service": "web" } }
@@ -62,20 +64,18 @@ Vercel **Services** 로 하나의 프로젝트에서 두 서비스를 함께 배
 ```
 
 - `web` 서비스가 루트(`/`)의 모든 사용자 페이지를 서빙합니다.
-- `app` 서비스는 `/api`(NextAuth·Prisma·API)와 Next 내부 `_next` 자산만 담당합니다.
-- 같은 도메인이라 NextAuth 쿠키/CSRF 가 그대로 동작합니다.
-- `web` 서비스는 루트 `src` 컴포넌트를 재사용하므로 설치 시 루트 의존성도 함께 설치합니다
-  (`npm install && npm --prefix .. install`).
+- `server` 서비스는 이관된 API(`/api/health`, 이후 `/api/auth` 등)를 담당합니다.
+- `app` 서비스는 아직 이관되지 않은 Next API 와 `_next` 자산을 담당합니다.
+- 같은 도메인이라 세션 쿠키가 그대로 동작합니다.
+- `web`/`server` 서비스는 루트 `src`/Prisma Client 를 재사용하므로 설치 시 루트 의존성도 설치합니다.
 - Vercel 프로젝트 설정: Framework **Services**, Root Directory **저장소 루트**.
-
-> Vite 는 프론트엔드 빌드 도구이고, Vite 빌드와 `/api` 백엔드는 Node 런타임에서 실행됩니다.
-> Node 자체를 없애는 것은 불가능합니다.
 
 로컬 개발:
 
 ```bash
-npm run dev       # Next API 백엔드 (:3001)
-npm run web:dev   # Vite SPA (:3002, /api 프록시)
+npm run dev          # Next API 백엔드 (:3001)
+npm run web:dev      # Vite SPA (:3002, /api 프록시)
+npm run server:dev   # 새 Hono API (:3003)
 ```
 
 ## 남은 작업

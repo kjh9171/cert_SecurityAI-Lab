@@ -88,14 +88,15 @@ DATABASE_URL="..." npx tsx scripts/backfill-control-embeddings.ts --apply
 
 | 서비스 | root | framework | 공개 경로 |
 |---|---|---|---|
-| `app` | `.` | Next.js | `/api/*`, `/_next/*` |
+| `app` | `.` | Next.js | `/api/*` (이관 전), `/_next/*` |
 | `web` | `web` | Vite | 그 외 모든 경로 (`/`) |
+| `server` | `server` | Hono (Node) | `/api/health` (Phase 0 이관 완료) |
 
 - Vercel 프로젝트 → Settings → Build and Deployment → **Framework: Services**
-- **Root Directory: 저장소 루트 (`./`)** — `vercel.json` 위치
+- **Root Directory: 저장소 루트 (`./`)**
 - Node.js Version: **26.x**
-- 서비스는 각각 독립 빌드됩니다. `web` 서비스는 루트 `src` 컴포넌트를 재사용하므로
-  설치 명령에서 루트 의존성도 설치합니다 (`npm install && npm --prefix .. install`).
+- 서비스는 각각 독립 빌드됩니다. `web`/`server` 서비스는 루트 의존성(Prisma Client 등)도
+  설치합니다 (`npm install && npm --prefix .. install`).
 
 ## 6. 파일 업로드 동작
 

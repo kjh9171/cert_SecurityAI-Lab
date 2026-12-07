@@ -141,7 +141,6 @@ export default withAuth(
           pathname.startsWith('/api/contact') ||
           pathname.startsWith('/notices') ||
           pathname.startsWith('/api/notices') ||
-          pathname.startsWith('/spa') || // Vite SPA (자체 라우팅/세션 가드)
           pathname.startsWith('/training') ||
           pathname.startsWith('/api/training')
         ) {

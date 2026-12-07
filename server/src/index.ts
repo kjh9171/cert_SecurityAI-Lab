@@ -1,0 +1,17 @@
+import { Hono } from 'hono';
+import health from './routes/health';
+import auth from './routes/auth';
+
+const app = new Hono();
+
+app.onError((error, c) => {
+  console.error('[server] unhandled error:', error);
+  return c.json({ error: '서버 오류가 발생했습니다.' }, 500);
+});
+
+app.notFound((c) => c.json({ error: '요청한 경로를 찾을 수 없습니다.' }, 404));
+
+app.route('/api/health', health);
+app.route('/api/auth', auth);
+
+export default app;
