@@ -16,6 +16,7 @@ import ismsManuals from './routes/isms-manuals';
 import grcRisk from './routes/grc-risk';
 import grcScan from './routes/grc-scan';
 import grcPolicy from './routes/grc-policy';
+import grcEvidence from './routes/grc-evidence';
 
 const app = new Hono();
 
@@ -43,5 +44,6 @@ app.route('/api/isms-manuals', ismsManuals);
 app.route('/api/grc/risk', grcRisk);
 app.route('/api/grc/scan', grcScan);
 app.route('/api/grc/policy', grcPolicy);
+app.route('/api/grc/evidence', grcEvidence);
 
 export default app;

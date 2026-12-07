@@ -40,6 +40,7 @@
     { "source": "/api/grc/risk", "destination": { "service": "server" } },
     { "source": "/api/grc/scan/external", "destination": { "service": "server" } },
     { "source": "/api/grc/policy/export", "destination": { "service": "server" } },
+    { "source": "/api/grc/evidence", "destination": { "service": "server" } },
     { "source": "/api/users/me", "destination": { "service": "server" } },
     { "source": "/api/user/profile", "destination": { "service": "server" } },
     { "source": "/api/(.*)", "destination": { "service": "app" } },
