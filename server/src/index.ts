@@ -42,6 +42,7 @@ import notices from './routes/notices';
 import contact from './routes/contact';
 import inquiries from './routes/inquiries';
 import compliance from './routes/compliance';
+import checklist from './routes/checklist';
 
 const app = new Hono();
 
@@ -94,5 +95,6 @@ app.route('/api/notices', notices);
 app.route('/api/contact', contact);
 app.route('/api/inquiries', inquiries);
 app.route('/api/compliance', compliance);
+app.route('/api/checklist', checklist);
 
 export default app;
