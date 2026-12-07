@@ -104,7 +104,7 @@ Vercel Services 라우팅을 API prefix 단위로 나눈다.
 | Phase 2 | 자산·대시보드·사용자 프로필 | ✅ `assets`, `dashboard/*`, `notifications`, `user/profile`, `users/me` 이관 완료 |
 | Phase 3 | 스캔·보고서 | 🔄 `scan`(GET/POST/upload/summary/from-checklist), `reports/list`, `reports/share` 이관 완료 · `scan/script` 남음 |
 | Phase 4 | Gap·Manual·Risk·GRC | ✅ 전체 이관 완료 (`/api/gap*`, `/api/manual*`, `/api/isms-manuals`, `/api/grc/*`) |
-| Phase 5 | Admin·결제·교육 | 🔄 Training ✅ · Payments ✅ · Admin `isms-specs`/`scripts`/`training-*`/`logs`/`health`/`anomalies`/`ai-usage`/`stats` ✅ |
+| Phase 5 | Admin·결제·교육 | 🔄 Training ✅ · Payments ✅ · Admin 대부분 ✅ (`network-topology`/`feature-flags`/`page-access`/`law-watch` 포함) · `finalize`/`bulk-delete-scans`/`youtube/search`/메인 `/api/admin` 남음 |
 | Phase 6 | Next 페이지/API 제거, shim 삭제 | `next` 의존성 제거 |
 
 각 Phase 는 별도 세션으로 진행하는 것을 권장한다. Phase 6 에서야 `next` 패키지를 삭제한다.

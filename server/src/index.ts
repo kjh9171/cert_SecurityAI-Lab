@@ -30,6 +30,12 @@ import {
   adminAiUsage,
   adminStats,
 } from './routes/admin-monitoring';
+import {
+  adminNetworkTopology,
+  adminFeatureFlags,
+  adminPageAccess,
+  adminLawWatch,
+} from './routes/admin-operations';
 
 const app = new Hono();
 
@@ -69,5 +75,9 @@ app.route('/api/admin/health', adminHealth);
 app.route('/api/admin/anomalies', adminAnomalies);
 app.route('/api/admin/ai-usage', adminAiUsage);
 app.route('/api/admin/stats', adminStats);
+app.route('/api/admin/network-topology', adminNetworkTopology);
+app.route('/api/admin/feature-flags', adminFeatureFlags);
+app.route('/api/admin/page-access', adminPageAccess);
+app.route('/api/admin/law-watch', adminLawWatch);
 
 export default app;
