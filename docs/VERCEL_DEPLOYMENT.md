@@ -91,7 +91,7 @@ DATABASE_URL="..." npx tsx scripts/backfill-control-embeddings.ts --apply
 - Output Directory: 기본값 (standalone 아님)
 - Function Region: DB 와 가까운 리전 (예: 서울 `icn1`)
 
-Vite SPA 는 같은 배포의 `/spa` 경로로 서빙됩니다 (API 와 동일 도메인 → NextAuth 쿠키 유지).
+Vite SPA 는 같은 배포의 루트(`/`)에서 서빙되고, Next 는 `/api` 백엔드만 담당합니다 (동일 도메인 → NextAuth 쿠키 유지).
 
 ## 6. 파일 업로드 동작
 

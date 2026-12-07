@@ -45,26 +45,26 @@ npm run web:build   # web/dist
 
 ## Vercel 배포
 
-별도 프로젝트가 아니라 **기존 Next 배포에 통합**됩니다 (`/spa` 경로).
+별도 프로젝트가 아니라 **기존 Next 배포에 통합**됩니다.
 
+- 사용자에게 보이는 모든 페이지는 **Vite SPA가 루트(`/`)에서 서빙**됩니다.
+- Next 는 `/api` 백엔드와 정적 자산만 담당합니다.
 - 루트 `vercel.json` 이 설치/빌드 명령을 지정합니다.
   - install: `npm install && npm --prefix web install`
   - build: `npm run web:build:integrated && npm run build`
-- `scripts/build-spa.mjs` 가 `VITE_BASE=/spa/` 로 SPA 를 빌드해 `public/spa` 에 복사합니다.
-- Next rewrites 가 `/spa/*` 딥링크를 `public/spa/index.html` 로 폴백합니다.
+- `scripts/build-spa.mjs` 가 `VITE_BASE=/spa/`(에셋 경로), `VITE_ROUTER_BASE=''`(루트 라우팅)로 빌드해 `public/spa` 에 복사합니다.
+- Next rewrites 가 `/api`, `/_next`, 확장자 있는 정적 파일을 제외한 모든 경로를 `public/spa/index.html` 로 폴백합니다.
 - SPA 와 API 가 같은 도메인이라 NextAuth 쿠키/CSRF 가 그대로 동작합니다.
-- 미들웨어는 `/spa` 를 공개 경로로 허용하고, SPA 내부에서 세션 기반으로 보호합니다.
 
 로컬에서 통합 빌드 확인:
 
 ```bash
 npm run web:build:integrated
-npm run dev   # http://localhost:3001/spa
+npm run dev   # http://localhost:3001  (Vite SPA), /api 는 Next 백엔드
 ```
 
 ## 남은 작업
 
-- 페이지별 런타임 검증 (인증 후 대시보드/관리자 화면)
 - `next/image` 등 미사용 Next API 추가 shim 필요 시 대응
-- 번들 코드 스플리팅 (현재 단일 청크 ~1.86MB)
 - 페이지를 점진적으로 Next 의존성 없는 컴포넌트로 리팩토링
+- Next 페이지 라우트 제거 (SPA 전환이 안정화된 후)

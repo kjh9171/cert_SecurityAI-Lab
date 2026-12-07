@@ -8,7 +8,8 @@ import { cpSync, rmSync } from 'node:fs';
 import path from 'node:path';
 
 const repoRoot = process.cwd();
-const env = { ...process.env, VITE_BASE: '/spa/' };
+// 에셋은 /spa/assets 에 두고, 라우터는 루트(/)에서 서빙한다.
+const env = { ...process.env, VITE_BASE: '/spa/', VITE_ROUTER_BASE: '' };
 
 const result = spawnSync('npm', ['--prefix', 'web', 'run', 'build'], {
   cwd: repoRoot,

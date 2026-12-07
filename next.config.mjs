@@ -43,12 +43,18 @@ const nextConfig = {
     ];
   },
   async rewrites() {
-    return [
-      // Vite SPA (public/spa) — 정적 자산은 파일 시스템이 먼저 처리하고,
-      // 나머지 딥링크는 index.html 로 폴백한다.
-      { source: '/spa', destination: '/spa/index.html' },
-      { source: '/spa/:path*', destination: '/spa/index.html' },
-    ];
+    return {
+      beforeFiles: [
+        // Vite SPA 를 루트에서 서빙한다. Next 는 /api 백엔드와 정적 자산만 담당.
+        // 제외: /api, /_next, /spa(SPA 에셋), 확장자를 가진 정적 파일
+        { source: '/', destination: '/spa/index.html' },
+        { source: '/spa', destination: '/spa/index.html' },
+        {
+          source: '/:path((?!api/|api$|_next/|spa/|.*\\..*).*)',
+          destination: '/spa/index.html',
+        },
+      ],
+    };
   },
   webpack: (config, { nextRuntime }) => {
     // Edge runtime 번들에서는 Node 전용 모듈(ioredis/diagnostics_channel)을 제외한다.

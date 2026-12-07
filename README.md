@@ -115,7 +115,7 @@ npm run build   # prisma generate && next build
 
 ## 7. 주요 경로
 
-- Vite SPA: `/spa` (`web/`, 기존 Next 클라이언트 페이지 재사용 · API는 Next 백엔드)
+- Vite SPA: `/` (`web/`, 기존 Next 클라이언트 페이지 재사용 · API는 Next 백엔드)
 - 랜딩: `/` (mesh gradient + hero auth panel + workflow + features + notices)
 - 앱: `/dashboard`, `/assets`, `/scan`, `/reports`, `/gap`, `/manual`, `/risk-assessment`, `/training`, `/checklist`, `/unified-report`, `/pricing`, `/settings`, `/my-page`, `/onboarding`
 - 인증: `/auth/login`, `/auth/register`, `/auth/verify-email`, `/auth/reset-password`, `/auth/update-password`
