@@ -15,7 +15,12 @@
     },
     "server": {
       "root": "server",
-      "installCommand": "npm install && npm --prefix .. install"
+      "installCommand": "npm install && npm --prefix .. install",
+      "functions": {
+        "api/[...route].ts": {
+          "includeFiles": "scripts/**"
+        }
+      }
     }
   },
   "rewrites": [
@@ -33,6 +38,7 @@
     { "source": "/api/scan/summary", "destination": { "service": "server" } },
     { "source": "/api/scan/from-checklist", "destination": { "service": "server" } },
     { "source": "/api/scan/upload", "destination": { "service": "server" } },
+    { "source": "/api/scan/script", "destination": { "service": "server" } },
     { "source": "/api/scan", "destination": { "service": "server" } },
     { "source": "/api/reports/(.*)", "destination": { "service": "server" } },
     { "source": "/api/reports", "destination": { "service": "server" } },
