@@ -20,6 +20,8 @@
   },
   "rewrites": [
     { "source": "/api/health", "destination": { "service": "server" } },
+    { "source": "/api/users/me", "destination": { "service": "server" } },
+    { "source": "/api/user/profile", "destination": { "service": "server" } },
     { "source": "/api/(.*)", "destination": { "service": "app" } },
     { "source": "/_next/(.*)", "destination": { "service": "app" } },
     { "source": "/(.*)", "destination": { "service": "web" } }

@@ -1,6 +1,8 @@
 import { Hono } from 'hono';
 import health from './routes/health';
 import auth from './routes/auth';
+import users from './routes/users';
+import user from './routes/user';
 
 const app = new Hono();
 
@@ -13,5 +15,7 @@ app.notFound((c) => c.json({ error: '요청한 경로를 찾을 수 없습니다
 
 app.route('/api/health', health);
 app.route('/api/auth', auth);
+app.route('/api/users', users);
+app.route('/api/user', user);
 
 export default app;
