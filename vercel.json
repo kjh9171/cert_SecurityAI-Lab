@@ -1,5 +1,22 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm install && npm --prefix web install",
-  "buildCommand": "npm run web:build:integrated && npm run build"
+  "services": {
+    "app": {
+      "root": ".",
+      "framework": "nextjs"
+    },
+    "web": {
+      "root": "web",
+      "framework": "vite",
+      "installCommand": "npm install && npm --prefix .. install",
+      "rewrites": [
+        { "source": "/(.*)", "destination": "/index.html" }
+      ]
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "app" } },
+    { "source": "/_next/(.*)", "destination": { "service": "app" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
 }

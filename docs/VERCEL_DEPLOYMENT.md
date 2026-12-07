@@ -84,15 +84,18 @@ DATABASE_URL="..." npx tsx scripts/backfill-control-embeddings.ts --apply
 
 ## 5. Vercel 프로젝트 설정
 
-- **Root Directory: 저장소 루트 (`./`)** — `web/` 이 아님. `vercel.json` 과 Next API 가 루트에 있습니다.
-- Framework Preset: **Next.js**
-- Node.js Version: **26.x** (`package.json` engines, Vercel 기본값)
-- Build Command: `vercel.json` 이 자동 지정 (`npm run web:build:integrated && npm run build`)
-- Install Command: `vercel.json` 이 자동 지정 (`npm install && npm --prefix web install`)
-- Output Directory: 기본값 (standalone 아님)
-- Function Region: DB 와 가까운 리전 (예: 서울 `icn1`)
+`vercel.json` 이 **Vercel Services** 로 두 서비스를 정의합니다.
 
-Vite SPA 는 같은 배포의 루트(`/`)에서 서빙되고, Next 는 `/api` 백엔드만 담당합니다 (동일 도메인 → NextAuth 쿠키 유지).
+| 서비스 | root | framework | 공개 경로 |
+|---|---|---|---|
+| `app` | `.` | Next.js | `/api/*`, `/_next/*` |
+| `web` | `web` | Vite | 그 외 모든 경로 (`/`) |
+
+- Vercel 프로젝트 → Settings → Build and Deployment → **Framework: Services**
+- **Root Directory: 저장소 루트 (`./`)** — `vercel.json` 위치
+- Node.js Version: **26.x**
+- 서비스는 각각 독립 빌드됩니다. `web` 서비스는 루트 `src` 컴포넌트를 재사용하므로
+  설치 명령에서 루트 의존성도 설치합니다 (`npm install && npm --prefix .. install`).
 
 ## 6. 파일 업로드 동작
 
