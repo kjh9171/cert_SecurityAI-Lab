@@ -41,6 +41,7 @@ import admin from './routes/admin';
 import notices from './routes/notices';
 import contact from './routes/contact';
 import inquiries from './routes/inquiries';
+import compliance from './routes/compliance';
 
 const app = new Hono();
 
@@ -92,5 +93,6 @@ app.route('/api/admin', admin);
 app.route('/api/notices', notices);
 app.route('/api/contact', contact);
 app.route('/api/inquiries', inquiries);
+app.route('/api/compliance', compliance);
 
 export default app;
