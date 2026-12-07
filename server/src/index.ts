@@ -59,6 +59,10 @@ import changePassword from './routes/change-password';
 import webhooks from './routes/webhooks';
 import scripts from './routes/scripts';
 import unifiedView from './routes/unified-view';
+import adminIsmsManuals from './routes/admin-isms-manuals';
+import ai from './routes/ai';
+import vulnerabilities from './routes/vulnerabilities';
+import metrics from './routes/metrics';
 
 const app = new Hono();
 
@@ -128,5 +132,9 @@ app.route('/api/change-password', changePassword);
 app.route('/api/webhooks', webhooks);
 app.route('/api/scripts', scripts);
 app.route('/api/unified-view', unifiedView);
+app.route('/api/admin/isms-manuals', adminIsmsManuals);
+app.route('/api/ai', ai);
+app.route('/api/vulnerabilities', vulnerabilities);
+app.route('/api/metrics', metrics);
 
 export default app;
