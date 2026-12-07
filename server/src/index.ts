@@ -43,6 +43,8 @@ import contact from './routes/contact';
 import inquiries from './routes/inquiries';
 import compliance from './routes/compliance';
 import checklist from './routes/checklist';
+import isms from './routes/isms';
+import ismsspec from './routes/ismsspec';
 
 const app = new Hono();
 
@@ -96,5 +98,7 @@ app.route('/api/contact', contact);
 app.route('/api/inquiries', inquiries);
 app.route('/api/compliance', compliance);
 app.route('/api/checklist', checklist);
+app.route('/api/isms', isms);
+app.route('/api/ismsspec', ismsspec);
 
 export default app;
