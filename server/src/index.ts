@@ -8,6 +8,8 @@ import notifications from './routes/notifications';
 import assets from './routes/assets';
 import scan from './routes/scan';
 import reports from './routes/reports';
+import gap from './routes/gap';
+import gapAnalysis from './routes/gap-analysis';
 
 const app = new Hono();
 
@@ -27,5 +29,7 @@ app.route('/api/notifications', notifications);
 app.route('/api/assets', assets);
 app.route('/api/scan', scan);
 app.route('/api/reports', reports);
+app.route('/api/gap', gap);
+app.route('/api/gap-analysis', gapAnalysis);
 
 export default app;
