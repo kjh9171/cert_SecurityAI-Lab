@@ -24,6 +24,8 @@
     { "source": "/api/notifications", "destination": { "service": "server" } },
     { "source": "/api/assets/(.*)", "destination": { "service": "server" } },
     { "source": "/api/assets", "destination": { "service": "server" } },
+    { "source": "/api/scan/summary", "destination": { "service": "server" } },
+    { "source": "/api/reports/list", "destination": { "service": "server" } },
     { "source": "/api/users/me", "destination": { "service": "server" } },
     { "source": "/api/user/profile", "destination": { "service": "server" } },
     { "source": "/api/(.*)", "destination": { "service": "app" } },
