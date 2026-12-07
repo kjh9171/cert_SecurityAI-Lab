@@ -39,6 +39,8 @@
     { "source": "/api/grc/(.*)", "destination": { "service": "server" } },
     { "source": "/api/training/(.*)", "destination": { "service": "server" } },
     { "source": "/api/payments/(.*)", "destination": { "service": "server" } },
+    { "source": "/api/admin/isms-specs/(.*)", "destination": { "service": "server" } },
+    { "source": "/api/admin/isms-specs", "destination": { "service": "server" } },
     { "source": "/api/users/me", "destination": { "service": "server" } },
     { "source": "/api/user/profile", "destination": { "service": "server" } },
     { "source": "/api/(.*)", "destination": { "service": "app" } },

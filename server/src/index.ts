@@ -19,6 +19,7 @@ import grcPolicy from './routes/grc-policy';
 import grcEvidence from './routes/grc-evidence';
 import training from './routes/training';
 import payments from './routes/payments';
+import adminIsmsSpecs from './routes/admin-isms-specs';
 
 const app = new Hono();
 
@@ -49,5 +50,6 @@ app.route('/api/grc/policy', grcPolicy);
 app.route('/api/grc/evidence', grcEvidence);
 app.route('/api/training', training);
 app.route('/api/payments', payments);
+app.route('/api/admin/isms-specs', adminIsmsSpecs);
 
 export default app;
