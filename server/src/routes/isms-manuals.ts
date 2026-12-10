@@ -1,7 +1,7 @@
 import { Hono, type Context } from 'hono';
-import type { Role } from '../types/rbac';
-import { prisma } from '../lib/prisma';
-import { requireSession } from '../middleware/auth';
+import type { Role } from '../types/rbac.js';
+import { prisma } from '../lib/prisma.js';
+import { requireSession } from '../middleware/auth.js';
 
 const ismsManuals = new Hono();
 

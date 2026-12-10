@@ -6,15 +6,15 @@
  * 정책 문서의 사실성보다 "구조·일관성"이 목표이며, 근거 코드는 검색된 목록으로만 인용하도록 강제한다.
  */
 
-import { maskPII } from './pii-mask';
-import { retrieveControlsHybrid } from './hybrid-retrieval';
-import { llmChat } from './llm-gateway';
+import { maskPII } from './pii-mask.js';
+import { retrieveControlsHybrid } from './hybrid-retrieval.js';
+import { llmChat } from './llm-gateway.js';
 import {
   POLICY_TYPES,
   renderPolicyTemplate,
   type CompanyProfile,
   type PolicyType,
-} from './policy-templates';
+} from './policy-templates.js';
 
 export interface GroundedRef {
   controlCode: string;

@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { renderMetrics } from '../lib/metrics';
+import { renderMetrics } from '../lib/metrics.js';
 
 const metrics = new Hono();
 

@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
 import type { Prisma } from '@prisma/client';
-import { prisma } from '../lib/prisma';
-import { meetsPlan } from '../lib/plan-guard';
-import { notifyGapDetected } from '../lib/notifications';
-import { requireSession } from '../middleware/auth';
+import { prisma } from '../lib/prisma.js';
+import { meetsPlan } from '../lib/plan-guard.js';
+import { notifyGapDetected } from '../lib/notifications.js';
+import { requireSession } from '../middleware/auth.js';
 
 const gapAnalysis = new Hono();
 

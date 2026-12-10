@@ -1,25 +1,25 @@
 import { Hono } from 'hono';
 import type { Prisma } from '@prisma/client';
 import { createHash } from 'crypto';
-import { prisma } from '../lib/prisma';
-import { resolveWorkspace, WorkspaceError, canWrite } from '../lib/tenancy';
-import { requireSession } from '../middleware/auth';
-import { checkDiagnosticLimit } from '../lib/plan-guard';
-import { basicAnalyze, analyzeChecklistResults, analyzeScanContent } from '../lib/ai';
-import { sanitizeObject, sanitizeText } from '../lib/sanitize';
-import { grcScanUploadSuccessesTotal } from '../lib/metrics';
-import { sendMail } from '../lib/mailer';
-import { logActivity } from '../lib/activity';
-import { sendTelegramAlert } from '../lib/telegram';
-import { notifyDiagnosticComplete } from '../lib/notifications';
+import { prisma } from '../lib/prisma.js';
+import { resolveWorkspace, WorkspaceError, canWrite } from '../lib/tenancy.js';
+import { requireSession } from '../middleware/auth.js';
+import { checkDiagnosticLimit } from '../lib/plan-guard.js';
+import { basicAnalyze, analyzeChecklistResults, analyzeScanContent } from '../lib/ai.js';
+import { sanitizeObject, sanitizeText } from '../lib/sanitize.js';
+import { grcScanUploadSuccessesTotal } from '../lib/metrics.js';
+import { sendMail } from '../lib/mailer.js';
+import { logActivity } from '../lib/activity.js';
+import { sendTelegramAlert } from '../lib/telegram.js';
+import { notifyDiagnosticComplete } from '../lib/notifications.js';
 import {
   extractOSInfo,
   searchRelatedCVEs,
   saveCVEFindings,
   generateCVEFindingSummary,
-} from '../lib/cve-analyzer';
-import { generateUnifiedReport } from '../lib/report-generator';
-import { extractKisaFindingRowsFromJson } from '../lib/kisa-parser';
+} from '../lib/cve-analyzer.js';
+import { generateUnifiedReport } from '../lib/report-generator.js';
+import { extractKisaFindingRowsFromJson } from '../lib/kisa-parser.js';
 import {
   generateScriptForAssetType,
   getAllScriptMeta,
@@ -27,7 +27,7 @@ import {
   type LinuxDistro,
   getKisaScript,
   listKisaScripts,
-} from '../lib/script-generator';
+} from '../lib/script-generator.js';
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ['application/json', 'text/plain', 'application/octet-stream'];

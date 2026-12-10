@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import type { Prisma } from '@prisma/client';
 import { google } from 'googleapis';
-import { prisma } from '../lib/prisma';
-import { requireSession } from '../middleware/auth';
+import { prisma } from '../lib/prisma.js';
+import { requireSession } from '../middleware/auth.js';
 
 const CHANNEL_HANDLE = '@certlab_SecuAI';
 const CHANNEL_URL = 'https://www.youtube.com/@certlab_SecuAI';

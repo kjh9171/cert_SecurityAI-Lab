@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
 import type { Prisma } from '@prisma/client';
-import { logActivity } from '../lib/activity';
-import { prisma } from '../lib/prisma';
-import { meetsPlan } from '../lib/plan-guard';
-import { sanitizeObject, sanitizeText } from '../lib/sanitize';
-import { resolveWorkspace, WorkspaceError, canWrite } from '../lib/tenancy';
-import { requireSession } from '../middleware/auth';
+import { logActivity } from '../lib/activity.js';
+import { prisma } from '../lib/prisma.js';
+import { meetsPlan } from '../lib/plan-guard.js';
+import { sanitizeObject, sanitizeText } from '../lib/sanitize.js';
+import { resolveWorkspace, WorkspaceError, canWrite } from '../lib/tenancy.js';
+import { requireSession } from '../middleware/auth.js';
 
 const gap = new Hono();
 

@@ -47,7 +47,7 @@ Vercel 프로젝트 → Settings → Environment Variables 에 등록합니다.
 
 `SMTP_HOST/PORT/USER/PASS/FROM`, `GOOGLE_GENERATIVE_AI_API_KEY`, `YOUTUBE_API_KEY` 또는 `GOOGLE_API_KEY`,
 `PAYPAL_*` (`NEXT_PUBLIC_PAYPAL_*`, `PAYPAL_WEBHOOK_ID`, `PAYPAL_MODE=live`), `REDIS_URL`,
-`TELEGRAM_BOT_TOKEN/CHAT_ID`, `NVD_API_KEY`, OAuth (`GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET`).
+`TELEGRAM_BOT_TOKEN/CHAT_ID`, `NVD_API_KEY`.
 
 > `UPLOAD_DIR` 는 Vercel 에서 사용하지 않습니다 (Blob 토큰이 우선).
 
@@ -88,15 +88,17 @@ DATABASE_URL="..." npx tsx scripts/backfill-control-embeddings.ts --apply
 
 | 서비스 | root | framework | 공개 경로 |
 |---|---|---|---|
-| `app` | `.` | Next.js | `/api/*` (이관 전), `/_next/*` |
 | `web` | `web` | Vite | 그 외 모든 경로 (`/`) |
-| `server` | `server` | Hono (Node) | `/api/health` (Phase 0 이관 완료) |
+| `server` | `.` | Hono (Node) | `/api/*` |
 
 - Vercel 프로젝트 → Settings → Build and Deployment → **Framework: Services**
 - **Root Directory: 저장소 루트 (`./`)**
 - Node.js Version: **26.x**
 - 서비스는 각각 독립 빌드됩니다. `web`/`server` 서비스는 루트 의존성(Prisma Client 등)도
   설치합니다 (`npm install && npm --prefix .. install`).
+- **서버 상대 import 는 반드시 `.js` 확장자를 붙입니다** (예: `import { prisma } from '../lib/prisma.js'`).
+  Vercel 의 Hono 프리셋은 TypeScript 를 ESM 으로 출력하는데, 확장자가 없으면
+  `ERR_MODULE_NOT_FOUND` 로 함수가 시작 즉시 실패합니다.
 
 ## 6. 파일 업로드 동작
 
@@ -108,7 +110,7 @@ DATABASE_URL="..." npx tsx scripts/backfill-control-embeddings.ts --apply
 ## 7. 배포 후 확인
 
 - `GET /api/health` → `{ status: "ok", db: "up" }`
-- `/spa` → Vite SPA 랜딩/로그인, `/spa/dashboard` 딥링크 새로고침 확인
+- `/` → Vite 포털 홈, `/dashboard` 딥링크 새로고침 확인
 - 로그인 → 증적자료 업로드 → 다운로드 (Blob 토큰 동작 확인)
 - `/admin/notices` 에서 첨부 업로드 (public Blob)
 - PayPal 웹훅을 사용한다면 `https://<domain>/api/webhooks/paypal` 등록
@@ -118,6 +120,7 @@ DATABASE_URL="..." npx tsx scripts/backfill-control-embeddings.ts --apply
 
 | 증상 | 원인/해결 |
 |---|---|
+| `FUNCTION_INVOCATION_FAILED` (모든 `/api/*`) | 서버 상대 import 의 `.js` 확장자 누락 여부 확인 (`ERR_MODULE_NOT_FOUND`). Vercel 함수 로그에서 첫 오류를 확인 |
 | `PrismaClientInitializationError` | `DATABASE_URL` 확인. Vercel 빌드 로그에서 `prisma generate` 실행 여부 확인 |
 | `Prisma engine not found` | `postinstall`/`build` 의 `prisma generate` 확인. `binaryTargets` 에 `rhel-openssl-3.0.x` 포함됨 |
 | 413 Request Entity Too Large | Vercel 4.5MB 본문 제한 → 더 작은 파일 또는 client upload 전환 |

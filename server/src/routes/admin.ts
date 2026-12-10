@@ -2,12 +2,12 @@ import { Hono } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import { Plan } from '@prisma/client';
 import bcrypt from 'bcryptjs';
-import { prisma } from '../lib/prisma';
-import { sendPaymentAlert } from '../lib/telegram';
-import { logActivity } from '../lib/activity';
-import { createNotification } from '../lib/notifications';
-import { PLAN_PRICES_USD } from '../lib/pricing';
-import { requireSession } from '../middleware/auth';
+import { prisma } from '../lib/prisma.js';
+import { sendPaymentAlert } from '../lib/telegram.js';
+import { logActivity } from '../lib/activity.js';
+import { createNotification } from '../lib/notifications.js';
+import { PLAN_PRICES_USD } from '../lib/pricing.js';
+import { requireSession } from '../middleware/auth.js';
 
 const admin = new Hono();
 
@@ -858,7 +858,7 @@ admin.patch('/', requireSession, requireAdmin, async (c) => {
           message: '사용자가 결제 거래ID를 제출하지 않아 자동 검증이 불가능합니다. 사용자에게 거래ID 제출을 요청한 후 승인하세요.',
         }, 422);
       }
-      const { verifyCapture } = await import('../lib/paypal');
+      const { verifyCapture } = await import('../lib/paypal.js');
       const result = await verifyCapture(existingSubscription.paymentId);
       if (!result.verified) {
         console.warn(`[Admin approvePayment] PayPal 검증 실패 (subscriptionId=${subscriptionId}, paymentId=${existingSubscription.paymentId}):`, result.reason);

@@ -2,10 +2,10 @@ import { Hono } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import { getCookie } from 'hono/cookie';
 import type { Prisma } from '@prisma/client';
-import { prisma } from '../lib/prisma';
-import { sendMail } from '../lib/mailer';
-import { readNextAuthSession } from '../lib/nextauth-bridge';
-import { SESSION_COOKIE, toSessionUser, verifySession } from '../lib/session';
+import { prisma } from '../lib/prisma.js';
+import { sendMail } from '../lib/mailer.js';
+import { readNextAuthSession } from '../lib/nextauth-bridge.js';
+import { SESSION_COOKIE, toSessionUser, verifySession } from '../lib/session.js';
 
 const inquiries = new Hono();
 

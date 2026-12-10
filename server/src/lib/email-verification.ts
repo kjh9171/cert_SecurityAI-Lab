@@ -1,6 +1,6 @@
 import crypto from 'crypto';
-import { prisma } from './prisma';
-import { sendMail } from './mailer';
+import { prisma } from './prisma.js';
+import { sendMail } from './mailer.js';
 
 export function smtpConfigured(): boolean {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);

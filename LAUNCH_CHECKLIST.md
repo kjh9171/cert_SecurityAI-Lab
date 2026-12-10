@@ -17,7 +17,6 @@
 - [ ] `OMODEPS_URL` (로컬 모델 fallback, 선택)
 - [ ] `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` (관리자 알림, 선택)
 - [ ] `NVD_API_KEY` (CVE 검색, 선택)
-- [ ] `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` (OAuth, 선택)
 - [ ] `REDIS_URL` (다중 인스턴스 운영 시, 선택)
 
 ### 데이터/계정

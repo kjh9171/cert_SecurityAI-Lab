@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import type { Prisma } from '@prisma/client';
-import { prisma } from '../lib/prisma';
-import { analyzeScanContent } from '../lib/ai';
-import { requireSession } from '../middleware/auth';
+import { prisma } from '../lib/prisma.js';
+import { analyzeScanContent } from '../lib/ai.js';
+import { requireSession } from '../middleware/auth.js';
 
 const diagnose = new Hono();
 

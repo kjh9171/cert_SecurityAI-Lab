@@ -1,13 +1,13 @@
 import { Hono } from 'hono';
 import { put } from '@vercel/blob';
-import { requireSession } from '../middleware/auth';
+import { requireSession } from '../middleware/auth.js';
 import {
   deleteEvidenceFile,
   evidenceStorageMode,
   evidenceUrl,
   parseEvidenceUrl,
   saveEvidenceFile,
-} from '../lib/evidence-storage';
+} from '../lib/evidence-storage.js';
 
 const upload = new Hono();
 

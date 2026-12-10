@@ -1,15 +1,15 @@
 import { Hono, type Context } from 'hono';
-import { logActivity } from '../lib/activity';
+import { logActivity } from '../lib/activity.js';
 import {
   notifySpecApproved,
   notifySpecRejected,
   notifySpecSubmitted,
-} from '../lib/notifications';
-import { meetsPlan, normalizePlan } from '../lib/plan-guard';
-import { prisma } from '../lib/prisma';
-import type { SessionUser } from '../lib/session';
-import { resolveWorkspace, WorkspaceError } from '../lib/tenancy';
-import { requireSession } from '../middleware/auth';
+} from '../lib/notifications.js';
+import { meetsPlan, normalizePlan } from '../lib/plan-guard.js';
+import { prisma } from '../lib/prisma.js';
+import type { SessionUser } from '../lib/session.js';
+import { resolveWorkspace, WorkspaceError } from '../lib/tenancy.js';
+import { requireSession } from '../middleware/auth.js';
 
 const manual = new Hono();
 

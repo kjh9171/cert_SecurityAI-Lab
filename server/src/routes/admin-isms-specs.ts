@@ -1,9 +1,9 @@
 import { Hono, type Context } from 'hono';
 import type { Prisma } from '@prisma/client';
-import { prisma } from '../lib/prisma';
-import { notifySpecApproved, notifySpecRejected } from '../lib/notifications';
-import { requireSession } from '../middleware/auth';
-import type { SessionUser } from '../lib/session';
+import { prisma } from '../lib/prisma.js';
+import { notifySpecApproved, notifySpecRejected } from '../lib/notifications.js';
+import { requireSession } from '../middleware/auth.js';
+import type { SessionUser } from '../lib/session.js';
 
 const adminIsmsSpecs = new Hono();
 

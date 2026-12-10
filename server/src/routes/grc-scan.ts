@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
 import { randomBytes } from 'crypto';
-import { meetsPlan } from '../lib/plan-guard';
-import { sanitizeText } from '../lib/sanitize';
-import { resolveWorkspace, WorkspaceError, canWrite } from '../lib/tenancy';
-import { requireSession } from '../middleware/auth';
+import { meetsPlan } from '../lib/plan-guard.js';
+import { sanitizeText } from '../lib/sanitize.js';
+import { resolveWorkspace, WorkspaceError, canWrite } from '../lib/tenancy.js';
+import { requireSession } from '../middleware/auth.js';
 
 const grcScan = new Hono();
 

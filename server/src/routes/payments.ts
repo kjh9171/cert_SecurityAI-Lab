@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
-import { prisma } from '../lib/prisma';
-import { requireSession } from '../middleware/auth';
-import { createPayPalOrder, capturePayPalOrder, verifyCapture } from '../lib/paypal';
-import { getKrwPerUsd } from '../lib/exchange-rate';
-import { PLAN_PRICES_USD, PAYPAL_LINKS } from '../lib/pricing';
-import { createNotification, notifyAdminUpgradeRequest } from '../lib/notifications';
-import { sendPaymentAlert } from '../lib/telegram';
+import { prisma } from '../lib/prisma.js';
+import { requireSession } from '../middleware/auth.js';
+import { createPayPalOrder, capturePayPalOrder, verifyCapture } from '../lib/paypal.js';
+import { getKrwPerUsd } from '../lib/exchange-rate.js';
+import { PLAN_PRICES_USD, PAYPAL_LINKS } from '../lib/pricing.js';
+import { createNotification, notifyAdminUpgradeRequest } from '../lib/notifications.js';
+import { sendPaymentAlert } from '../lib/telegram.js';
 
 const payments = new Hono();
 

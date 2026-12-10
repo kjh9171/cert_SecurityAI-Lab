@@ -1,17 +1,17 @@
 import { Hono } from 'hono';
 import type { Prisma } from '@prisma/client';
-import { prisma } from '../lib/prisma';
-import { checkDiagnosticLimit } from '../lib/plan-guard';
-import { logActivity } from '../lib/activity';
+import { prisma } from '../lib/prisma.js';
+import { checkDiagnosticLimit } from '../lib/plan-guard.js';
+import { logActivity } from '../lib/activity.js';
 // ============================================================
 // 통합 취약점 진단 결과 보고서 생성 서비스 임포트
 // 진단 데이터를 기반으로 보안 점수, 취약점 분포, ISMS-P 매핑,
 // 우선 조치 권고사항이 포함된 통합 보고서를 생성합니다.
 // ============================================================
-import { generateUnifiedReport } from '../lib/report-generator';
-import { extractOSInfo } from '../lib/cve-analyzer';
-import { analyzeScanContent } from '../lib/ai';
-import { requireSession } from '../middleware/auth';
+import { generateUnifiedReport } from '../lib/report-generator.js';
+import { extractOSInfo } from '../lib/cve-analyzer.js';
+import { analyzeScanContent } from '../lib/ai.js';
+import { requireSession } from '../middleware/auth.js';
 
 const diagnostics = new Hono();
 

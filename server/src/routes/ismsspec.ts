@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
-import { prisma } from '../lib/prisma';
-import { meetsPlan } from '../lib/plan-guard';
-import { createNotification, notifySpecSubmitted } from '../lib/notifications';
-import { generateISMSDraft } from '../lib/ai';
-import { requireSession } from '../middleware/auth';
+import { prisma } from '../lib/prisma.js';
+import { meetsPlan } from '../lib/plan-guard.js';
+import { createNotification, notifySpecSubmitted } from '../lib/notifications.js';
+import { generateISMSDraft } from '../lib/ai.js';
+import { requireSession } from '../middleware/auth.js';
 
 const ismsspec = new Hono();
 

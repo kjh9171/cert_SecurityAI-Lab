@@ -1,10 +1,10 @@
 import { Hono, type Context } from 'hono';
 import { createHash } from 'crypto';
-import { prisma } from '../lib/prisma';
-import { logActivity } from '../lib/activity';
-import { sendTelegramAlert } from '../lib/telegram';
-import { requireSession } from '../middleware/auth';
-import type { SessionUser } from '../lib/session';
+import { prisma } from '../lib/prisma.js';
+import { logActivity } from '../lib/activity.js';
+import { sendTelegramAlert } from '../lib/telegram.js';
+import { requireSession } from '../middleware/auth.js';
+import type { SessionUser } from '../lib/session.js';
 
 function requireAdmin(c: Context): Response | SessionUser {
   const user = c.get('user');

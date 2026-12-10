@@ -8,7 +8,7 @@
  * 순수 함수(tokenize/scoreControl/rankControls)는 DB와 분리되어 단위테스트 가능하다.
  */
 
-import { prisma } from './prisma';
+import { prisma } from './prisma.js';
 
 export interface ControlRecord {
   code: string;

@@ -10,12 +10,12 @@
  *   4) Audit   — AIUsageLog에 테넌트/인용코드 기록 (실패해도 판정은 유지)
  */
 
-import { prisma } from './prisma';
-import { cleanJson } from './ai';
-import { maskPII } from './pii-mask';
-import { buildExcerpt, type ScoredControl } from './retrieval';
-import { retrieveControlsHybrid } from './hybrid-retrieval';
-import { llmChat } from './llm-gateway';
+import { prisma } from './prisma.js';
+import { cleanJson } from './ai.js';
+import { maskPII } from './pii-mask.js';
+import { buildExcerpt, type ScoredControl } from './retrieval.js';
+import { retrieveControlsHybrid } from './hybrid-retrieval.js';
+import { llmChat } from './llm-gateway.js';
 
 export type GapStatus = 'COMPLIANT' | 'PARTIAL' | 'GAP' | 'INSUFFICIENT_GROUNDING';
 export type VerdictSource = 'gemini' | 'local-model' | 'fallback';

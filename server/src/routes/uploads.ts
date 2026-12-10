@@ -1,6 +1,6 @@
 import { Hono, type Context } from 'hono';
-import { requireSession } from '../middleware/auth';
-import { readEvidenceFile } from '../lib/evidence-storage';
+import { requireSession } from '../middleware/auth.js';
+import { readEvidenceFile } from '../lib/evidence-storage.js';
 
 const uploads = new Hono();
 

@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
-import { requireSession } from '../middleware/auth';
-import { ComparisonAnalysisService } from '../services/comparison';
-import { ComparisonReport } from '../types/comparison';
+import { requireSession } from '../middleware/auth.js';
+import { ComparisonAnalysisService } from '../services/comparison.js';
+import { ComparisonReport } from '../types/comparison.js';
 
 interface SourcePayload {
     [key: string]: unknown; // Represents the structure of sourceA and sourceB

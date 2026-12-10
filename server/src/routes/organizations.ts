@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { Hono } from 'hono';
 import type { Plan } from '@prisma/client';
-import { prisma } from '../lib/prisma';
-import { sendMail } from '../lib/mailer';
-import { requireSession } from '../middleware/auth';
+import { prisma } from '../lib/prisma.js';
+import { sendMail } from '../lib/mailer.js';
+import { requireSession } from '../middleware/auth.js';
 
 const organizations = new Hono();
 

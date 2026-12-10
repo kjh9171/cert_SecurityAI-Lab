@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
-import { generateEvaluationDraft } from '../lib/ai';
-import { prisma } from '../lib/prisma';
-import { requireSession } from '../middleware/auth';
+import { generateEvaluationDraft } from '../lib/ai.js';
+import { prisma } from '../lib/prisma.js';
+import { requireSession } from '../middleware/auth.js';
 
 const evaluations = new Hono();
 

@@ -13,7 +13,7 @@
 // - ENDPOINT: Windows PowerShell 스크립트
 // ============================================================
 
-import { prisma } from './prisma';
+import { prisma } from './prisma.js';
 import { createHash } from 'crypto';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';

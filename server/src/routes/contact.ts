@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
-import { prisma } from '../lib/prisma';
-import { requireSession } from '../middleware/auth';
-import { contactRateLimiter } from '../lib/rate-limit';
+import { prisma } from '../lib/prisma.js';
+import { requireSession } from '../middleware/auth.js';
+import { contactRateLimiter } from '../lib/rate-limit.js';
 import {
   CONTACT_LIMITS,
   normalizeContactInput,
   validateContact,
-} from '../lib/contact-schema';
+} from '../lib/contact-schema.js';
 
 const contact = new Hono();
 

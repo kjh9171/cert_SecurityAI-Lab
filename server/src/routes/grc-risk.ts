@@ -1,13 +1,13 @@
 import { Hono } from 'hono';
 import type { Prisma } from '@prisma/client';
-import { prisma } from '../lib/prisma';
-import { meetsPlan } from '../lib/plan-guard';
-import { sanitizeText } from '../lib/sanitize';
-import { logActivity } from '../lib/activity';
-import { resolveWorkspace, WorkspaceError, canWrite, type WorkspaceRole } from '../lib/tenancy';
-import { evaluateRisk, resolveDoA, DEFAULT_DOA } from '../lib/risk-engine';
-import { grcRiskItemsCreatedTotal } from '../lib/metrics';
-import { requireSession } from '../middleware/auth';
+import { prisma } from '../lib/prisma.js';
+import { meetsPlan } from '../lib/plan-guard.js';
+import { sanitizeText } from '../lib/sanitize.js';
+import { logActivity } from '../lib/activity.js';
+import { resolveWorkspace, WorkspaceError, canWrite, type WorkspaceRole } from '../lib/tenancy.js';
+import { evaluateRisk, resolveDoA, DEFAULT_DOA } from '../lib/risk-engine.js';
+import { grcRiskItemsCreatedTotal } from '../lib/metrics.js';
+import { requireSession } from '../middleware/auth.js';
 
 const grcRisk = new Hono();
 

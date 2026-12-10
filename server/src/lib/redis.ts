@@ -16,7 +16,7 @@ async function getNodeHit() {
   // 런타임(Node)에서만 로드. Edge 빌드에서는 이 경로를 타지 않도록 NEXT_RUNTIME 가드.
   if (process.env.NEXT_RUNTIME === 'edge' || !redisConfigured()) return null;
   try {
-    const mod = await import('./redis-node');
+    const mod = await import('./redis-node.js');
     _nodeHit = mod.redisFixedWindowHitNode;
     return _nodeHit;
   } catch {

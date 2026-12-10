@@ -8,9 +8,9 @@
  * 점수 합성: merged = 0.5 * min(kw/20, 1) + 0.5 * ((cos(−1..1) + 1) / 2)
  */
 
-import { prisma } from './prisma';
-import { rankControls, buildExcerpt, type ControlRecord, type ScoredControl } from './retrieval';
-import { embedText } from './embedding';
+import { prisma } from './prisma.js';
+import { rankControls, buildExcerpt, type ControlRecord, type ScoredControl } from './retrieval.js';
+import { embedText } from './embedding.js';
 
 export function cosineSimilarity(a: number[], b: number[]): number {
   if (a.length !== b.length || a.length === 0) return 0;

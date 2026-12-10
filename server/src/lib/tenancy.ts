@@ -12,7 +12,7 @@
  */
 
 import { Prisma } from '@prisma/client';
-import { prisma } from './prisma';
+import { prisma } from './prisma.js';
 
 export const WORKSPACE_ROLES = ['OWNER', 'ADMIN', 'MEMBER', 'VIEWER', 'AUDITOR'] as const;
 export type WorkspaceRole = (typeof WORKSPACE_ROLES)[number] | 'PERSONAL';

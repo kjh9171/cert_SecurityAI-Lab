@@ -1,10 +1,10 @@
 import { Hono, type Context } from 'hono';
 import { Prisma } from '@prisma/client';
 import { google } from 'googleapis';
-import { prisma } from '../lib/prisma';
-import { logActivity } from '../lib/activity';
-import { requireSession } from '../middleware/auth';
-import type { SessionUser } from '../lib/session';
+import { prisma } from '../lib/prisma.js';
+import { logActivity } from '../lib/activity.js';
+import { requireSession } from '../middleware/auth.js';
+import type { SessionUser } from '../lib/session.js';
 
 export const adminFinalize = new Hono();
 export const adminBulkDeleteScans = new Hono();

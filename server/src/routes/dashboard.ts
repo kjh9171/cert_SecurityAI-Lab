@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
-import { prisma } from '../lib/prisma';
-import { requireSession } from '../middleware/auth';
-import type { AssetTimeline, GapAnalysis, VulnerabilityAction } from '../types/dashboard';
+import { prisma } from '../lib/prisma.js';
+import { requireSession } from '../middleware/auth.js';
+import type { AssetTimeline, GapAnalysis, VulnerabilityAction } from '../types/dashboard.js';
 
 const dashboard = new Hono();
 

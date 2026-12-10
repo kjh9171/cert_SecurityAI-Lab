@@ -1,12 +1,12 @@
 import { createMiddleware } from 'hono/factory';
 import { getCookie } from 'hono/cookie';
-import { readNextAuthSession } from '../lib/nextauth-bridge';
+import { readNextAuthSession } from '../lib/nextauth-bridge.js';
 import {
   SESSION_COOKIE,
   toSessionUser,
   verifySession,
   type SessionUser,
-} from '../lib/session';
+} from '../lib/session.js';
 
 declare module 'hono' {
   interface ContextVariableMap {

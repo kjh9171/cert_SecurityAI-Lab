@@ -1,5 +1,5 @@
-import { prisma } from './prisma';
-import { sendAbnormalActivityAlert, sendErrorAlert } from './telegram';
+import { prisma } from './prisma.js';
+import { sendAbnormalActivityAlert, sendErrorAlert } from './telegram.js';
 
 export type LogType = 'LOGIN' | 'LOGOUT' | 'ASSET_CREATE' | 'ASSET_UPDATE' | 'ASSET_DELETE'
   | 'SCAN_UPLOAD' | 'SCAN_ANALYZE' | 'SCAN_UPDATE' | 'SCAN_DELETE'

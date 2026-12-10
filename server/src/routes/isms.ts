@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import { prisma } from '../lib/prisma';
-import { requireSession } from '../middleware/auth';
+import { prisma } from '../lib/prisma.js';
+import { requireSession } from '../middleware/auth.js';
 
 const isms = new Hono();
 

@@ -1,20 +1,20 @@
 import { Hono } from 'hono';
-import { prisma } from '../lib/prisma';
-import { meetsPlan } from '../lib/plan-guard';
-import { sanitizeText } from '../lib/sanitize';
-import { logActivity } from '../lib/activity';
-import { sendTelegramAlert } from '../lib/telegram';
-import { grcAuditPackagesTotal } from '../lib/metrics';
-import { resolveWorkspace, WorkspaceError, canWrite } from '../lib/tenancy';
-import { retrieveControls } from '../lib/retrieval';
+import { prisma } from '../lib/prisma.js';
+import { meetsPlan } from '../lib/plan-guard.js';
+import { sanitizeText } from '../lib/sanitize.js';
+import { logActivity } from '../lib/activity.js';
+import { sendTelegramAlert } from '../lib/telegram.js';
+import { grcAuditPackagesTotal } from '../lib/metrics.js';
+import { resolveWorkspace, WorkspaceError, canWrite } from '../lib/tenancy.js';
+import { retrieveControls } from '../lib/retrieval.js';
 import {
   generateAuditPackage,
   type EvidenceAttachment,
   type AuditControlRow,
-} from '../lib/audit-package';
-import { parseEvidenceUrl, readEvidenceFile } from '../lib/evidence-storage';
-import { reviewEvidenceVision } from '../lib/vision-review';
-import { requireSession } from '../middleware/auth';
+} from '../lib/audit-package.js';
+import { parseEvidenceUrl, readEvidenceFile } from '../lib/evidence-storage.js';
+import { reviewEvidenceVision } from '../lib/vision-review.js';
+import { requireSession } from '../middleware/auth.js';
 
 const grcEvidence = new Hono();
 

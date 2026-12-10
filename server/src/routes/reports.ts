@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
 import type { Prisma } from '@prisma/client';
-import { prisma } from '../lib/prisma';
+import { prisma } from '../lib/prisma.js';
 import { v4 as uuidv4 } from 'uuid';
-import { meetsPlan, normalizePlan } from '../lib/plan-guard';
-import { resolveWorkspace, WorkspaceError } from '../lib/tenancy';
-import { requireSession } from '../middleware/auth';
-import { generateUnifiedReport } from '../lib/report-generator';
+import { meetsPlan, normalizePlan } from '../lib/plan-guard.js';
+import { resolveWorkspace, WorkspaceError } from '../lib/tenancy.js';
+import { requireSession } from '../middleware/auth.js';
+import { generateUnifiedReport } from '../lib/report-generator.js';
 
 type ReportWithAsset = Prisma.ReportGetPayload<{
   include: { asset: { select: { name: true; type: true; address: true } } };

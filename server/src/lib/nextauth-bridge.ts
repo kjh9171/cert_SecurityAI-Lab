@@ -2,7 +2,7 @@ import type { Context } from 'hono';
 import { getCookie } from 'hono/cookie';
 import { jwtDecrypt } from 'jose';
 import { hkdfSync } from 'node:crypto';
-import type { SessionUser } from './session';
+import type { SessionUser } from './session.js';
 
 /**
  * 전환기 세션 브리지.

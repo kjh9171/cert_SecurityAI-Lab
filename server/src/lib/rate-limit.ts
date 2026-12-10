@@ -1,7 +1,7 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
-import { redisFixedWindowHit } from './redis';
+import { redisFixedWindowHit } from './redis.js';
 
 // In-memory store for rate limiting fallback (REDIS_URL 설정 시 Redis 분산 카운터 사용)
 const rateLimitStore = new Map<string, { count: number; resetTime: number }>();

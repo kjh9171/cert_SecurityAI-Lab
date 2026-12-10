@@ -119,7 +119,13 @@ export async function signIn(provider: string, options: SignInOptions = {}): Pro
     });
 
     if (!res.ok) {
-      return { error: 'CredentialsSignin', ok: false, status: res.status, url: null };
+      const payload = (await res.json().catch(() => null)) as { error?: string; message?: string } | null;
+      return {
+        error: payload?.error || payload?.message || 'CredentialsSignin',
+        ok: false,
+        status: res.status,
+        url: null,
+      };
     }
 
     // SPA 컨텍스트의 세션을 먼저 갱신한 뒤 페이지가 라우팅하도록 한다.
@@ -129,11 +135,8 @@ export async function signIn(provider: string, options: SignInOptions = {}): Pro
     return { error: null, ok: true, status: res.status, url: callbackUrl };
   }
 
-  // OAuth: 서버가 state/PKCE 를 처리하고 provider 로 리다이렉트한다.
-  window.location.assign(
-    `/api/auth/oauth/${encodeURIComponent(provider)}?callbackUrl=${encodeURIComponent(callbackUrl)}`,
-  );
-  return { error: null, ok: true, status: 200, url: callbackUrl };
+  // 소셜 로그인은 지원하지 않는다. 이메일/비밀번호 로그인만 사용한다.
+  return { error: 'UnsupportedProvider', ok: false, status: 400, url: null };
 }
 
 export async function signOut(options: { callbackUrl?: string; redirect?: boolean } = {}): Promise<void> {

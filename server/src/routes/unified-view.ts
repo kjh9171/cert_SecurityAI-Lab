@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import type { Prisma } from '@prisma/client';
-import { prisma } from '../lib/prisma';
-import { resolveWorkspace, resolveOrgMemberIds, WorkspaceError } from '../lib/tenancy';
-import { requireSession } from '../middleware/auth';
+import { prisma } from '../lib/prisma.js';
+import { resolveWorkspace, resolveOrgMemberIds, WorkspaceError } from '../lib/tenancy.js';
+import { requireSession } from '../middleware/auth.js';
 
 const unifiedView = new Hono();
 

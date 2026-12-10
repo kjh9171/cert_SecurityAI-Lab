@@ -1,7 +1,7 @@
 // server/src/services/password-reset.ts
 import { PrismaClient } from '@prisma/client';
 import crypto from 'crypto';
-import { sendMail } from '../lib/mailer';
+import { sendMail } from '../lib/mailer.js';
 
 /**
  * @description Custom Error class for token generation and validation failures.

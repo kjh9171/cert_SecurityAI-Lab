@@ -1,70 +1,70 @@
 import { Hono } from 'hono';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { readFile } from 'node:fs/promises';
-import health from './routes/health';
-import auth from './routes/auth';
-import users from './routes/users';
-import user from './routes/user';
-import dashboard from './routes/dashboard';
-import notifications from './routes/notifications';
-import assets from './routes/assets';
-import scan from './routes/scan';
-import reports from './routes/reports';
-import gap from './routes/gap';
-import gapAnalysis from './routes/gap-analysis';
-import manual from './routes/manual';
-import manuals from './routes/manuals';
-import ismsManuals from './routes/isms-manuals';
-import grcRisk from './routes/grc-risk';
-import grcScan from './routes/grc-scan';
-import grcPolicy from './routes/grc-policy';
-import grcEvidence from './routes/grc-evidence';
-import training from './routes/training';
-import payments from './routes/payments';
-import adminIsmsSpecs from './routes/admin-isms-specs';
-import adminScripts from './routes/admin-scripts';
-import adminTrainingVideos from './routes/admin-training-videos';
-import adminTrainingReviews from './routes/admin-training-reviews';
+import health from './routes/health.js';
+import auth from './routes/auth.js';
+import users from './routes/users.js';
+import user from './routes/user.js';
+import dashboard from './routes/dashboard.js';
+import notifications from './routes/notifications.js';
+import assets from './routes/assets.js';
+import scan from './routes/scan.js';
+import reports from './routes/reports.js';
+import gap from './routes/gap.js';
+import gapAnalysis from './routes/gap-analysis.js';
+import manual from './routes/manual.js';
+import manuals from './routes/manuals.js';
+import ismsManuals from './routes/isms-manuals.js';
+import grcRisk from './routes/grc-risk.js';
+import grcScan from './routes/grc-scan.js';
+import grcPolicy from './routes/grc-policy.js';
+import grcEvidence from './routes/grc-evidence.js';
+import training from './routes/training.js';
+import payments from './routes/payments.js';
+import adminIsmsSpecs from './routes/admin-isms-specs.js';
+import adminScripts from './routes/admin-scripts.js';
+import adminTrainingVideos from './routes/admin-training-videos.js';
+import adminTrainingReviews from './routes/admin-training-reviews.js';
 import {
   adminLogs,
   adminHealth,
   adminAnomalies,
   adminAiUsage,
   adminStats,
-} from './routes/admin-monitoring';
+} from './routes/admin-monitoring.js';
 import {
   adminNetworkTopology,
   adminFeatureFlags,
   adminPageAccess,
   adminLawWatch,
-} from './routes/admin-operations';
-import { adminFinalize, adminBulkDeleteScans, adminYoutubeSearch } from './routes/admin-jobs';
-import admin from './routes/admin';
-import notices from './routes/notices';
-import contact from './routes/contact';
-import inquiries from './routes/inquiries';
-import compliance from './routes/compliance';
-import checklist from './routes/checklist';
-import isms from './routes/isms';
-import ismsspec from './routes/ismsspec';
-import evaluations from './routes/evaluations';
-import exchangeRate from './routes/exchange-rate';
-import networkDiagram from './routes/network-diagram';
-import cve from './routes/cve';
-import organizations from './routes/organizations';
-import org from './routes/org';
-import upload from './routes/upload';
-import uploads from './routes/uploads';
-import diagnostics from './routes/diagnostics';
-import diagnose from './routes/diagnose';
-import changePassword from './routes/change-password';
-import webhooks from './routes/webhooks';
-import scripts from './routes/scripts';
-import unifiedView from './routes/unified-view';
-import adminIsmsManuals from './routes/admin-isms-manuals';
-import ai from './routes/ai';
-import vulnerabilities from './routes/vulnerabilities';
-import metrics from './routes/metrics';
+} from './routes/admin-operations.js';
+import { adminFinalize, adminBulkDeleteScans, adminYoutubeSearch } from './routes/admin-jobs.js';
+import admin from './routes/admin.js';
+import notices from './routes/notices.js';
+import contact from './routes/contact.js';
+import inquiries from './routes/inquiries.js';
+import compliance from './routes/compliance.js';
+import checklist from './routes/checklist.js';
+import isms from './routes/isms.js';
+import ismsspec from './routes/ismsspec.js';
+import evaluations from './routes/evaluations.js';
+import exchangeRate from './routes/exchange-rate.js';
+import networkDiagram from './routes/network-diagram.js';
+import cve from './routes/cve.js';
+import organizations from './routes/organizations.js';
+import org from './routes/org.js';
+import upload from './routes/upload.js';
+import uploads from './routes/uploads.js';
+import diagnostics from './routes/diagnostics.js';
+import diagnose from './routes/diagnose.js';
+import changePassword from './routes/change-password.js';
+import webhooks from './routes/webhooks.js';
+import scripts from './routes/scripts.js';
+import unifiedView from './routes/unified-view.js';
+import adminIsmsManuals from './routes/admin-isms-manuals.js';
+import ai from './routes/ai.js';
+import vulnerabilities from './routes/vulnerabilities.js';
+import metrics from './routes/metrics.js';
 
 const app = new Hono();
 

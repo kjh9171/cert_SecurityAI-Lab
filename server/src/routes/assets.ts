@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
 import type { Prisma } from '@prisma/client';
-import { prisma } from '../lib/prisma';
-import { checkAssetLimit } from '../lib/plan-guard';
-import { resolveWorkspace, WorkspaceError, canWrite } from '../lib/tenancy';
-import { requireSession } from '../middleware/auth';
+import { prisma } from '../lib/prisma.js';
+import { checkAssetLimit } from '../lib/plan-guard.js';
+import { resolveWorkspace, WorkspaceError, canWrite } from '../lib/tenancy.js';
+import { requireSession } from '../middleware/auth.js';
 
 const assets = new Hono();
 

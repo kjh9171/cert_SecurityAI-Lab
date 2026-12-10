@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import bcrypt from 'bcryptjs';
-import { prisma } from '../lib/prisma';
-import { requireSession } from '../middleware/auth';
+import { prisma } from '../lib/prisma.js';
+import { requireSession } from '../middleware/auth.js';
 
 const user = new Hono();
 

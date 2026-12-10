@@ -1,4 +1,4 @@
-import { ComparisonReport, Discrepancy, Severity } from '../types/comparison';
+import { ComparisonReport, Discrepancy, Severity } from '../types/comparison.js';
 
 /**
  * Service responsible for performing deep comparison between two object states

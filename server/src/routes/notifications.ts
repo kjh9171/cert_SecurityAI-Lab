@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { requireSession } from '../middleware/auth';
+import { requireSession } from '../middleware/auth.js';
 import {
   createConditionalNotifications,
   createNotification,
@@ -7,7 +7,7 @@ import {
   getUnreadCount,
   markAllAsRead,
   markAsRead,
-} from '../lib/notifications';
+} from '../lib/notifications.js';
 
 type UserPlan = 'FREE' | 'PRO' | 'ENTERPRISE';
 type UserRole = 'USER' | 'ADMIN';

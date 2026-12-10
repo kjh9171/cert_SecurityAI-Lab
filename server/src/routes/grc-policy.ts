@@ -1,14 +1,14 @@
 import { Hono } from 'hono';
-import { prisma } from '../lib/prisma';
-import { meetsPlan } from '../lib/plan-guard';
-import { sanitizeText } from '../lib/sanitize';
-import { logActivity } from '../lib/activity';
-import { grcPolicyGenerationsTotal } from '../lib/metrics';
-import { resolveWorkspace, WorkspaceError } from '../lib/tenancy';
-import { isPolicyType, normalizeCompanyProfile } from '../lib/policy-templates';
-import { generatePolicy } from '../lib/policy-generate';
-import { markdownToDocxBuffer } from '../lib/docx';
-import { requireSession } from '../middleware/auth';
+import { prisma } from '../lib/prisma.js';
+import { meetsPlan } from '../lib/plan-guard.js';
+import { sanitizeText } from '../lib/sanitize.js';
+import { logActivity } from '../lib/activity.js';
+import { grcPolicyGenerationsTotal } from '../lib/metrics.js';
+import { resolveWorkspace, WorkspaceError } from '../lib/tenancy.js';
+import { isPolicyType, normalizeCompanyProfile } from '../lib/policy-templates.js';
+import { generatePolicy } from '../lib/policy-generate.js';
+import { markdownToDocxBuffer } from '../lib/docx.js';
+import { requireSession } from '../middleware/auth.js';
 
 const grcPolicy = new Hono();
 

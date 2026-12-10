@@ -8,9 +8,9 @@
  *  - 모델 실패 시에도 추출 텍스트로 하이브리드 검색하여 제안 코드를 구성한다.
  */
 
-import { cleanJson } from './ai';
-import { prisma } from './prisma';
-import { retrieveControlsHybrid } from './hybrid-retrieval';
+import { cleanJson } from './ai.js';
+import { prisma } from './prisma.js';
+import { retrieveControlsHybrid } from './hybrid-retrieval.js';
 
 export interface VisionReviewResult {
   extractedText: string;

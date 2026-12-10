@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from '@/lib/router-navigation';
-import { signIn } from '@/lib/auth-client';
 import { Button } from '@/components/ui/Button';
 import Link from '@/lib/router-link';
 
@@ -9,9 +8,6 @@ const inputClass =
   'mt-2 w-full border border-white/[0.08] bg-transparent px-3 py-2.5 text-sm text-white placeholder:text-white/20 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-white/50 focus:outline-none';
 
 const fieldLabelClass = 'text-[11px] font-medium tracking-[0.02em] text-[#A1A1AA]';
-
-const googleButtonClass =
-  'flex h-11 w-full items-center justify-center gap-3 border border-white/[0.18] bg-transparent text-[13px] text-[#EDEDEF] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:border-white hover:bg-white/[0.04] focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090B]';
 
 function FormSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -73,17 +69,6 @@ function PasswordStrengthBar({ password }: { password: string }) {
   );
 }
 
-function GoogleMark() {
-  return (
-    <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-      <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-      <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-      <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-    </svg>
-  );
-}
-
 export default function Register() {
   const router = useRouter();
   const [name, setName] = useState('');
@@ -123,15 +108,27 @@ export default function Register() {
         body: JSON.stringify({ name, companyName, email, password }),
       });
 
-      const data: { requiresEmailVerification?: boolean; message?: string } = await res.json().catch(() => ({}));
+      const raw = await res.text();
+      let data: { requiresEmailVerification?: boolean; message?: string } = {};
+      try {
+        data = raw ? JSON.parse(raw) : {};
+      } catch {
+        // 서버가 JSON 이 아닌 오류 페이지를 반환한 경우 아래에서 상태 코드로 안내한다.
+      }
+
       if (res.ok) {
         if (data.requiresEmailVerification) {
           router.push(`/auth/verify-email?email=${encodeURIComponent(email.trim().toLowerCase())}`);
         } else {
           router.push('/auth/login?registered=true');
         }
+      } else if (res.status >= 500) {
+        setError(
+          data.message ||
+            '서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요. 문제가 계속되면 고객센터로 문의해주세요.',
+        );
       } else {
-        setError(data.message || '회원가입에 실패했습니다.');
+        setError(data.message || `회원가입에 실패했습니다. (HTTP ${res.status})`);
       }
     } catch {
       setError('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
@@ -264,24 +261,7 @@ export default function Register() {
         </Button>
       </form>
 
-      {/* Divider */}
-      <div className="my-8 flex items-center gap-4">
-        <div className="h-px flex-1 bg-white/[0.08]" />
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">또는</span>
-        <div className="h-px flex-1 bg-white/[0.08]" />
-      </div>
-
-      {/* Google OAuth Signup */}
-      <button
-        onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
-        className={googleButtonClass}
-        type="button"
-      >
-        <GoogleMark />
-        Google로 가입하기
-      </button>
-
-      <p className="mt-6 text-sm text-[#A1A1AA]">
+      <p className="mt-8 text-sm text-[#A1A1AA]">
         이미 계정이 있으신가요?{' '}
         <Link
           href="/auth/login"

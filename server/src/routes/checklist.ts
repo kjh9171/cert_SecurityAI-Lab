@@ -1,10 +1,10 @@
 import { Hono } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import { getCookie } from 'hono/cookie';
-import { prisma } from '../lib/prisma';
-import { readNextAuthSession } from '../lib/nextauth-bridge';
-import { SESSION_COOKIE, toSessionUser, verifySession } from '../lib/session';
-import { requireSession } from '../middleware/auth';
+import { prisma } from '../lib/prisma.js';
+import { readNextAuthSession } from '../lib/nextauth-bridge.js';
+import { SESSION_COOKIE, toSessionUser, verifySession } from '../lib/session.js';
+import { requireSession } from '../middleware/auth.js';
 
 const checklist = new Hono();
 

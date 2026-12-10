@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { requireSession } from '../middleware/auth';
+import { requireSession } from '../middleware/auth.js';
 
 const NVD_API_BASE = 'https://services.nvd.nist.gov/rest/json/cves/2.0';
 

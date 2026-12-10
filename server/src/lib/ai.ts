@@ -1,5 +1,5 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { maskPII } from './pii-mask';
+import { maskPII } from './pii-mask.js';
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GENERATIVE_AI_API_KEY || '');
 const OMODEPS_URL = process.env.OMODEPS_URL;

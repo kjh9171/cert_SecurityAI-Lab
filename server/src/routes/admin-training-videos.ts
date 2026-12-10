@@ -1,7 +1,7 @@
 import { Hono, type Context } from 'hono';
-import { prisma } from '../lib/prisma';
-import { requireSession } from '../middleware/auth';
-import type { SessionUser } from '../lib/session';
+import { prisma } from '../lib/prisma.js';
+import { requireSession } from '../middleware/auth.js';
+import type { SessionUser } from '../lib/session.js';
 
 const adminTrainingVideos = new Hono();
 

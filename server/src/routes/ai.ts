@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
-import { meetsPlan } from '../lib/plan-guard';
-import { sanitizeText } from '../lib/sanitize';
-import { logActivity } from '../lib/activity';
-import { groundedGapAnalysis } from '../lib/grounded-gap';
-import { grcGroundedGapAnalysesTotal } from '../lib/metrics';
-import { resolveWorkspace, WorkspaceError } from '../lib/tenancy';
-import { llmChat } from '../lib/llm-gateway';
-import { requireSession } from '../middleware/auth';
+import { meetsPlan } from '../lib/plan-guard.js';
+import { sanitizeText } from '../lib/sanitize.js';
+import { logActivity } from '../lib/activity.js';
+import { groundedGapAnalysis } from '../lib/grounded-gap.js';
+import { grcGroundedGapAnalysesTotal } from '../lib/metrics.js';
+import { resolveWorkspace, WorkspaceError } from '../lib/tenancy.js';
+import { llmChat } from '../lib/llm-gateway.js';
+import { requireSession } from '../middleware/auth.js';
 
 const ai = new Hono();
 

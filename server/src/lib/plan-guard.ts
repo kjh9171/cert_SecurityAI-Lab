@@ -1,5 +1,5 @@
-import { prisma } from './prisma';
-import { getPlanLimits, type PlanType } from './pricing';
+import { prisma } from './prisma.js';
+import { getPlanLimits, type PlanType } from './pricing.js';
 
 export const PLAN_ORDER: Record<PlanType, number> = {
   FREE: 0,

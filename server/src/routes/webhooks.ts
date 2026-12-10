@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
-import { prisma } from '../lib/prisma';
-import { createNotification } from '../lib/notifications';
-import { verifyWebhookSignature } from '../lib/paypal';
-import { getKrwPerUsd } from '../lib/exchange-rate';
-import { PLAN_PRICES_USD } from '../lib/pricing';
+import { prisma } from '../lib/prisma.js';
+import { createNotification } from '../lib/notifications.js';
+import { verifyWebhookSignature } from '../lib/paypal.js';
+import { getKrwPerUsd } from '../lib/exchange-rate.js';
+import { PLAN_PRICES_USD } from '../lib/pricing.js';
 
 const webhooks = new Hono();
 

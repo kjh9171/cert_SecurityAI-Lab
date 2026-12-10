@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
-import { prisma } from '../lib/prisma';
-import { meetsPlan } from '../lib/plan-guard';
-import { logActivity } from '../lib/activity';
-import { sanitizeObject, sanitizeText } from '../lib/sanitize';
-import { requireSession } from '../middleware/auth';
+import { prisma } from '../lib/prisma.js';
+import { meetsPlan } from '../lib/plan-guard.js';
+import { logActivity } from '../lib/activity.js';
+import { sanitizeObject, sanitizeText } from '../lib/sanitize.js';
+import { requireSession } from '../middleware/auth.js';
 
 const vulnerabilities = new Hono();
 

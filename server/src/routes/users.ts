@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
-import { prisma } from '../lib/prisma';
-import { getUsageStats } from '../lib/plan-guard';
-import { requireSession } from '../middleware/auth';
+import { prisma } from '../lib/prisma.js';
+import { getUsageStats } from '../lib/plan-guard.js';
+import { requireSession } from '../middleware/auth.js';
 
 const users = new Hono();
 

@@ -12,7 +12,7 @@
  */
 
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { maskPII } from './pii-mask';
+import { maskPII } from './pii-mask.js';
 
 export type LLMSource = 'gemini' | 'local-model' | 'none';
 
