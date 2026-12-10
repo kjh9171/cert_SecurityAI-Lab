@@ -1,140 +1,151 @@
 # CERT SecurityAI Lab
 
-KISA ISMS-P 기반 AI 보안 자동 진단 플랫폼 — 취약점 진단, Gap 분석, 운영명세서, 위험분석, 통합 보고서를 자동화합니다.
+KISA ISMS-P 기반 AI 보안 자동 진단 플랫폼입니다. 자산 관리, 취약점 진단, Gap 분석, 운영명세서, 위험 분석, 통합 보고서를 한 흐름으로 제공합니다.
 
-**스택**: Next.js 14 (App Router) · React 18 · TypeScript · Tailwind · Prisma v5 · PostgreSQL 16 · NextAuth v4 · Gemini · PayPal
+## 아키텍처
 
----
+| 경로 | 역할 |
+|---|---|
+| `web/` | Vite + React 18 SPA (브라우저 진입점) |
+| `server/` | Hono API 서버 (Node.js) |
+| `src/` | SPA 페이지·컴포넌트·공용 타입 |
+| `prisma/` | PostgreSQL 스키마와 마이그레이션 |
+| `scripts/` | 시드·점검·운영 스크립트 |
 
-## 1. 빠른 시작 (Docker — 권장)
+- 인증: 이메일/비밀번호 로그인 + HttpOnly 세션 쿠키
+- 배포: Vercel Services (`/api/*` → `server`, 그 외 → `web`)
+- 홈(`/`)은 검색 중심 포털이며, 업무 화면은 로그인 후 이용합니다.
+
+## 요구 사항
+
+- Node.js 26.x
+- PostgreSQL 16 (로컬 DB 또는 Docker)
+- npm (workspaces 사용)
+
+## 빠른 시작 (로컬)
+
+```bash
+cp .env.example .env
+# .env 편집: DATABASE_URL, NEXTAUTH_SECRET, CLIENT_URL, AI 키 등
+
+npm install
+npm run db:push
+npm run db:generate
+```
+
+API 서버와 웹 개발 서버를 각각 실행합니다.
+
+```bash
+# 터미널 1 — API: http://localhost:3003
+npm run dev
+
+# 터미널 2 — Web: http://localhost:3002
+API_PROXY_TARGET=http://localhost:3003 npm run web:dev
+```
+
+> Vite 개발 서버는 기본적으로 `http://localhost:3001` 로 API를 프록시합니다. 로컬 API 포트가 3003이므로 `API_PROXY_TARGET` 을 지정하세요.
+
+관리자 계정과 기준 데이터 시드:
+
+```bash
+npm run seed:admin
+npm run seed:compliance
+npm run seed:kisa-controls
+npm run seed:vuln-mappings
+npm run seed:scripts
+npm run seed:feature-flags
+```
+
+## Docker
+
+앱·DB·모니터링 스택을 한 번에 실행합니다.
 
 ```bash
 cp .env.docker.example .env
-# .env 편집: NEXTAUTH_SECRET (openssl rand -base64 32), NEXT_PUBLIC_SITE_URL, NEXTAUTH_URL, SMTP_*, PayPal_*, AI 키
 docker compose up -d --build
 
-# 앱: http://localhost:3011  (APP_PORT 변경 가능, 컨테이너 내부 3001)
+# 앱: http://localhost:3011
 # 헬스: http://localhost:3011/api/health
 # 로그: docker compose logs -f app
 ```
 
-### Vercel 배포
+## 주요 명령어
 
-Vercel(서버리스)에서는 로컬 파일 시스템 대신 PostgreSQL + Vercel Blob 을 사용합니다.
+| 명령어 | 설명 |
+|---|---|
+| `npm run dev` | API 개발 서버 (기본 포트 3003) |
+| `npm run web:dev` | Vite 웹 개발 서버 (포트 3002) |
+| `npm run build` | Hono 서버 타입체크 |
+| `npm run web:build` | Vite 프로덕션 빌드 (`web/dist`) |
+| `npm test` | Jest 테스트 |
+| `npm run db:push` | Prisma 스키마를 DB에 반영 |
+| `npm run db:migrate` | Prisma 마이그레이션 생성·적용 |
+| `npm run db:migrate:deploy` | 배포 환경 마이그레이션 적용 |
+| `npm run db:generate` | Prisma Client 생성 |
+| `npm run seed:*` | 관리자·컴플라이언스·KISA 통제 등 시드 |
+| `npm run start` | API 서버 실행 |
+
+## 환경 변수
+
+`.env.example` 을 기준으로 설정합니다. 핵심 항목:
+
+| 변수 | 용도 |
+|---|---|
+| `DATABASE_URL` | PostgreSQL 연결 문자열 |
+| `NEXTAUTH_URL`, `NEXTAUTH_SECRET` | 세션/JWT 기준 URL과 서명 키 |
+| `CLIENT_URL` | 인증 메일 링크 기준 URL |
+| `PORT` | API 서버 포트 (로컬 기본 3003) |
+| `APP_PORT` | Docker 호스트 포트 (기본 3011) |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | AI 진단·보고서 생성 |
+| `SMTP_*` | 이메일 인증·비밀번호 재설정 발송 |
+| `PAYPAL_*` | 결제/구독 |
+| `REDIS_URL` | (선택) 다중 인스턴스 레이트리밋 |
+| `TELEGRAM_*` | (선택) 운영 알림 |
+| `NVD_API_KEY` | (선택) CVE 조회 |
+
+`.env` 는 git에 포함되지 않습니다. 시크릿을 커밋하지 마세요.
+
+## 테스트
 
 ```bash
-# 1) DB 마이그레이션 (direct URL)
-DATABASE_URL="postgresql://...direct..." npx prisma migrate deploy
-
-# 2) Vercel 환경 변수: DATABASE_URL, NEXTAUTH_URL, NEXTAUTH_SECRET,
-#    NEXT_PUBLIC_SITE_URL, CLIENT_URL,
-#    EVIDENCE_BLOB_READ_WRITE_TOKEN(private), BLOB_READ_WRITE_TOKEN(public)
-
-# 3) Vercel 에 Git 연결 후 배포 (Framework: Next.js, Node 20, npm run build)
-```
-
-자세한 내용은 [`docs/VERCEL_DEPLOYMENT.md`](docs/VERCEL_DEPLOYMENT.md) 를 참고하세요.
-
-시드 데이터 (선택):
-```bash
-docker compose exec app npx tsx scripts/seed-admin.ts
-docker compose exec app npx tsx scripts/seed-compliance.ts
-docker compose exec app npx tsx scripts/seed-kisa-controls.ts
-docker compose exec app npx tsx scripts/seed-scripts.ts
-docker compose exec app npx tsx scripts/seed-vuln-mappings.ts
-docker compose exec app npx tsx scripts/seed-feature-flags.ts
-```
-
-## 2. 로컬 개발 (Docker DB 또는 외부 Postgres)
-
-```bash
-cp .env.example .env
-npm install
-npx prisma db push
-npx prisma generate
-npm run dev   # http://localhost:3001
-```
-
-## 3. 빌드·테스트
-
-```bash
-npm run lint
 npm test
-npm run build   # prisma generate && next build
+npm run build
+npm run web:build
 ```
 
-## 4. 필수 환경 변수
+## Vercel 배포
 
-| 변수 | 용도 | 비고 |
-|---|---|---|
-| `DATABASE_URL` | Postgres 연결 | Docker: `postgresql://postgres:postgres@db:5432/certlab?schema=public` |
-| `NEXTAUTH_URL` | 인증 콜백 base | `http://localhost:3001` (dev), 프로덕션 도메인 |
-| `NEXTAUTH_SECRET` | JWT 서명 | `openssl rand -base64 32` |
-| `NEXT_PUBLIC_SITE_URL` | SEO (sitemap/robots/OG) | 프로덕션 도메인 |
-| `UPLOAD_DIR` | 증빙자료 private 저장 경로 | Docker 기본 `/app/uploads/evidence` · Vercel 에서는 Blob 토큰 사용 |
-| `EVIDENCE_BLOB_READ_WRITE_TOKEN` | 증적자료 Vercel Blob (private) | Vercel 배포 시 권장 |
-| `BLOB_READ_WRITE_TOKEN` | 공지 첨부 Vercel Blob (public) | Vercel 배포 시 필요 |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | AI 분석 | 없으면 룰 기반 fallback |
-| `YOUTUBE_API_KEY`/`GOOGLE_API_KEY` | 교육 채널 피드 | 선택 |
-| `PLAN_PRO_PRICE_USD` | Pro 가격 (USD) | 기본 49 |
-| `NEXT_PUBLIC_PAYPAL_PRO_PAYMENT_URL` | Pro 결제 링크 (정적) | PayPal.me / 정적 링크 |
-| `NEXT_PUBLIC_PAYPAL_ENTERPRISE_PAYMENT_URL` | Enterprise 결제 링크 | 보통 `/contact` |
-| `PAYPAL_CLIENT_ID` / `PAYPAL_CLIENT_SECRET` | PayPal Orders API | 설정 시 자동 캡처/검증 활성화 |
-| `PAYPAL_MODE` | `sandbox`/`live` | 프로덕션: `live` |
-| `PAYPAL_WEBHOOK_ID` | 웹훅 서명 검증 | 프로덕션 필수 |
-| `PAYPAL_SKIP_VERIFICATION` | 웹훅 검증 우회 | **프로덕션에서 true 금지** |
-| `SMTP_HOST/PORT/USER/PASS/FROM` | 이메일 인증·비밀번호 재설정 | 미설정 시 가입 즉시 인증 처리 (dev 편의) |
-| `CLIENT_URL` | 인증 메일 링크 base | `http://localhost:3001` |
-| `REDIS_URL` | 분산 레이트리밋 (선택) | 미설정 시 인메모리 fallback |
-| `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` | 관리자 알림 (선택) | |
-| `NVD_API_KEY` | CVE 검색 (선택) | |
-| `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` | OAuth (선택) | |
+`vercel.json` 이 두 서비스를 정의합니다.
 
-## 5. PayPal 결제 흐름 (중요)
+| 서비스 | root | framework | 공개 경로 |
+|---|---|---|---|
+| `web` | `web` | Vite | `/` 및 모든 비 API 경로 |
+| `server` | `.` | Hono (Node) | `/api/*` |
 
-- **정적 링크 모드** (`PAYPAL_CLIENT_ID` 미설정): settings에서 업그레이드 신청 → 정적 PayPal 링크 → 결제 → 사용자가 거래ID 제출 → 관리자 승인 (verifyCapture로 서버 검증).
-- **자동 모드** (`PAYPAL_CLIENT_ID/SECRET` 설정): Orders v2 주문 생성 → `custom_id=userId:plan:subscriptionId` 귀속 → 결제 → 캡처 (POST `/api/payments/paypal/capture`) → 웹훅 (`PAYMENT.CAPTURE.COMPLETED`/`SALE.COMPLETED`) 자동 활성화.
-- **웹훅 등록**: PayPal Developer Dashboard → Webhooks → `https://<domain>/api/webhooks/paypal` 등록, `PAYPAL_WEBHOOK_ID` 설정. 서명 검증은 fail-closed (검증 실패 시 거부).
-- **프로덕션 전환**: `PAYPAL_MODE=live`, 실계정 자격증명, `PAYPAL_SKIP_VERIFICATION=false`.
+- 저장소 루트를 Root Directory로 지정하고 Services 프리셋으로 배포합니다.
+- `DATABASE_URL`, `NEXTAUTH_*`, `CLIENT_URL`, Blob 토큰 등 `docs/VERCEL_DEPLOYMENT.md` 의 환경 변수를 등록합니다.
+- 배포 전/후 `npm run db:migrate:deploy` 로 DB 스키마를 적용합니다.
+- 서버 코드의 상대 import는 반드시 `.js` 확장자를 사용합니다. Vercel의 Hono 프리셋이 TypeScript를 ESM으로 출력하기 때문입니다.
 
-## 6. 런칭 체크리스트
+자세한 내용: [`docs/VERCEL_DEPLOYMENT.md`](docs/VERCEL_DEPLOYMENT.md)
 
-- [ ] `NEXTAUTH_SECRET` 강력한 값으로 교체
-- [ ] `NEXT_PUBLIC_SITE_URL` / `NEXTAUTH_URL`을 실제 도메인으로 설정
-- [ ] `SMTP_*` 설정 (이메일 인증·비밀번호 재설정)
-- [ ] PayPal 실계정 자격증명 + 웹훅 ID + `PAYPAL_MODE=live`
-- [ ] `PAYPAL_SKIP_VERIFICATION=false` 확인
-- [ ] DB 백업/복구 계획 수립
-- [ ] `docker compose down -v` 사용 금지 (볼륨 삭제)
-- [ ] `/api/health` 모니터링 연결
-- [ ] 관리자 계정 생성 (`scripts/seed-admin.ts` 또는 `reset-login-admin-once.ts`)
-- [ ] 시드 데이터 (compliance items, kisa controls, vuln mappings, scripts)
-- [ ] `npm run build` 통과 확인
-- [ ] `npm test` 통과 확인
-- [ ] 레이트리밋/Redis: 다중 인스턴스 운영 시 `REDIS_URL` 설정 (선택)
+## 디렉터리 구조
 
-## 7. 주요 경로
+```text
+.
+├── web/                  # Vite SPA (index.html, vite 설정)
+├── server/src/           # Hono API (routes, lib, middleware, services)
+├── src/                  # 공용 SPA 페이지·컴포넌트·훅
+├── prisma/               # schema.prisma, migrations
+├── scripts/              # 시드 및 운영 스크립트
+├── docs/                 # 배포·운영 문서
+├── docker-compose.yml    # app, db, redis, prometheus, grafana, scanner
+└── vercel.json           # Vercel Services 라우팅
+```
 
-- Vite SPA: `/` (`web/`, 기존 Next 클라이언트 페이지 재사용 · API는 Next 백엔드)
-- 랜딩: `/` (mesh gradient + hero auth panel + workflow + features + notices)
-- 앱: `/dashboard`, `/assets`, `/scan`, `/reports`, `/gap`, `/manual`, `/risk-assessment`, `/training`, `/checklist`, `/unified-report`, `/pricing`, `/settings`, `/my-page`, `/onboarding`
-- 인증: `/auth/login`, `/auth/register`, `/auth/verify-email`, `/auth/reset-password`, `/auth/update-password`
-- 공개: `/pricing-comparison`, `/contact`, `/inquiry`, `/notices`, `/terms`, `/privacy`, `/training`
-- 관리자: `/admin/*` (role=ADMIN)
-- API: `/api/health`, `/api/auth/*`, `/api/scan*`, `/api/payments/*`, `/api/webhooks/paypal`, `/api/uploads/evidence/*`, `/api/robots.ts`, `/api/sitemap.xml`
+## 보안 원칙
 
-## 8. 디자인 시스템
-
-- Tailwind tokens: `bg-base`, `bg-surface`, `bg-elevated`, `accent-cyan`, `text-primary`, `border-line`, `shadow-card`, `shadow-popover` 등
-- CSS variables: `--bg-*`, `--accent-*`, `--text-*`, `--border-*` (globals.css)
-- 폰트: Inter + Noto Sans KR (sans), JetBrains Mono (mono) — `next/font` 적용
-- 랜딩: mesh gradient + glass-premium + Reveal 애니메이션
-- 앱: AppSidebar + TopBar + CommandPalette (⌘K)
-
-## 9. 운영 참고
-
-- 기본 dev 포트: 3001 (`npm run dev`), Docker 기본 호스트 포트: 3011
-- Prisma: 스키마 변경 후 `db push` + `generate` (Docker 앱은 시작 시 `db push` 수행)
-- 증빙자료: `POST /api/upload/evidence` → private 저장, `GET /api/uploads/evidence/[...path]`로 인증된 사용자만 열람
-- 관리자 초기화: `scripts/reset-login-admin-once.ts` (파괴적, `DATABASE_URL` 필요)
-- AGENTS.md: 코드베이스 작업 시 참고 (auth/plan/rate-limit gate 정리)
+- 모든 권한 검사는 서버(`server/src/middleware`, `lib/plan-guard`)에서 수행합니다.
+- 증적자료는 비공개 저장소에 보관하고 권한이 있는 사용자에게만 제공합니다.
+- API 레이트리밋과 테넌트 격리를 기본 적용합니다.
+- 시크릿은 환경 변수로만 관리하고 저장소에 커밋하지 않습니다.
