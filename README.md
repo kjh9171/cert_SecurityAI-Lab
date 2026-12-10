@@ -18,7 +18,7 @@ KISA ISMS-P 기반 AI 보안 자동 진단 플랫폼입니다. 자산 관리, �
 
 ## 요구 사항
 
-- Node.js 26.x
+- Node.js 24.x
 - PostgreSQL 16 (로컬 DB 또는 Docker)
 - npm (workspaces 사용)
 
