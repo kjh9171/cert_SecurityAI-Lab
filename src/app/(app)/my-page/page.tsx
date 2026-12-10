@@ -883,8 +883,8 @@ export default function MyPage() {
               key={tab.id}
               onClick={() => setActiveTab(tab.id as 'assets' | 'scans' | 'reports')}
               className={`-mb-px flex items-center gap-2 border-b px-0.5 py-2.5 text-[13px] transition-colors ${isActive
-                  ? 'border-[#e2e8f0] text-[#1a1a1a]'
-                  : 'border-transparent text-[#737373] hover:text-[#10b981]/70'
+                  ? 'border-[#10b981] font-medium text-[#0f172a]'
+                  : 'border-transparent text-[#737373] hover:border-[#10b981]/30 hover:text-[#059669]'
                 }`}
             >
               <span className={`font-mono text-[10px] uppercase tracking-[0.1em] ${isActive ? 'text-[#555555]' : 'text-[#929292]'}`}>{tab.icon}</span>

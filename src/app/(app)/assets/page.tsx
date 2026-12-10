@@ -279,7 +279,7 @@ export default function Assets() {
                 onClick={() => setFilterTag(tag)}
                 className={`border px-2.5 py-1 font-mono text-[10px] transition-colors duration-300 ${
                   filterTag === tag
-                    ? 'border-[#b0b0b0] text-[#1a1a1a]'
+                    ? 'border-[#10b981] text-[#0f172a]'
                     : 'border-[#e2e8f0] text-[#7d7d7d] hover:border-[#10b981]/40 hover:text-[#10b981]/60'
                 }`}
               >

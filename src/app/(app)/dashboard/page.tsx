@@ -402,7 +402,7 @@ function NotificationWidget() {
               onClick={() => setFilter(f)}
               className={`border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-300 ${
                 filter === f
-                  ? 'border-[#b0b0b0] text-[#1a1a1a]'
+                  ? 'border-[#10b981] text-[#0f172a]'
                   : 'border-transparent text-[#888888] hover:border-[#10b981]/30 hover:text-[#10b981]/60'
               }`}
             >
@@ -591,7 +591,7 @@ function NextStepsCard({ steps, onShowGuide }: { steps: Step[]; onShowGuide: () 
                     step.done
                       ? 'border-emerald-500/30 text-emerald-600/80'
                       : isNext
-                        ? 'border-[#b0b0b0] text-[#1a1a1a]'
+                        ? 'border-[#10b981] text-[#0f172a]'
                         : 'border-[#d9dde3] text-[#888888]'
                   }`}
                 >

@@ -308,7 +308,7 @@ export default function SettingsPage() {
               activeSection === tab.id
                 ? tab.id === 'delete-account'
                   ? 'border-[#dc2626] text-[#dc2626]'
-                  : 'border-[#e2e8f0] text-[#1a1a1a]'
+                  : 'border-[#10b981] text-[#0f172a]'
                 : 'border-transparent text-[#737373] hover:text-[#10b981]/70'
             }`}
           >

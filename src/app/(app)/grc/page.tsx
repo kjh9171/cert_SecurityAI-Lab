@@ -131,7 +131,7 @@ export default function GrcConsolePage() {
             onClick={() => setTab(t.key)}
             className={`-mb-px flex items-center gap-2 border-b px-0.5 py-2.5 text-[13px] transition-colors ${
               tab === t.key
-                ? 'border-[#e2e8f0] text-[#1a1a1a]'
+                ? 'border-[#10b981] text-[#0f172a]'
                 : 'border-transparent text-[#737373] hover:text-[#10b981]/70'
             }`}
           >

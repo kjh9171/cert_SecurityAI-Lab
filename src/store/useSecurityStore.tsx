@@ -245,6 +245,8 @@ function readWorkspace(): StoredWorkspace | null {
 
 function writeWorkspace(state: SecurityState): void {
   if (typeof window === 'undefined') return;
+  // 세션 로딩 전 임시 guest 상태는 저장하지 않는다.
+  if (state.tenant.tenantId === 'tenant_guest') return;
   try {
     const current = readWorkspace();
     const tenants = { ...(current?.tenants ?? {}), [state.tenant.tenantId]: state };

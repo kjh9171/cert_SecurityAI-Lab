@@ -382,7 +382,7 @@ export function DetailTabs({
                       className={[
                         'flex items-center gap-1.5 border-b-2 px-3 pb-2 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-300',
                         activeTab === key
-                          ? 'border-[#e2e8f0] text-[#1a1a1a]'
+                          ? 'border-[#10b981] text-[#0f172a]'
                           : 'border-transparent text-[#888888] hover:text-[#10b981]/60',
                       ].join(' ')}
                       title={description}

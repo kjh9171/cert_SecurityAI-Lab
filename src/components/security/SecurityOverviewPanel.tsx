@@ -21,8 +21,10 @@ import {
   KpiCard,
   Panel,
   PrimaryButton,
+  PrimaryLink,
   ScoreBar,
   SecondaryButton,
+  SecondaryLink,
   SectionHeader,
 } from './ui';
 
@@ -70,18 +72,14 @@ export function SecurityOverviewPanel() {
                   데모 데이터
                 </SecondaryButton>
               )}
-              <Link href="/assets">
-                <PrimaryButton>
-                  <Server className="h-3.5 w-3.5" />
-                  자산 등록
-                </PrimaryButton>
-              </Link>
-              <Link href="/scan">
-                <PrimaryButton className="bg-[#0f172a] hover:bg-[#1e293b]">
-                  <Upload className="h-3.5 w-3.5" />
-                  진단 시작
-                </PrimaryButton>
-              </Link>
+              <PrimaryLink href="/assets">
+                <Server className="h-3.5 w-3.5" />
+                자산 등록
+              </PrimaryLink>
+              <PrimaryLink href="/scan" className="bg-[#0f172a] hover:bg-[#1e293b]">
+                <Upload className="h-3.5 w-3.5" />
+                진단 시작
+              </PrimaryLink>
             </>
           }
         />
@@ -93,21 +91,15 @@ export function SecurityOverviewPanel() {
             description="자산을 등록하고 KISA 진단 스크립트를 실행한 뒤 결과 JSON을 업로드하면 취약점·ISMS-P·위험분석이 한 번에 연결됩니다."
             action={
               <>
-                <Link href="/assets">
-                  <PrimaryButton>
-                    <Server className="h-3.5 w-3.5" />1. 자산 등록
-                  </PrimaryButton>
-                </Link>
-                <Link href="/scan">
-                  <SecondaryButton>
-                    <Activity className="h-3.5 w-3.5" />2. 스크립트 실행
-                  </SecondaryButton>
-                </Link>
-                <Link href="/scan">
-                  <SecondaryButton>
-                    <Upload className="h-3.5 w-3.5" />3. 결과 업로드
-                  </SecondaryButton>
-                </Link>
+                <PrimaryLink href="/assets">
+                  <Server className="h-3.5 w-3.5" />1. 자산 등록
+                </PrimaryLink>
+                <SecondaryLink href="/scan">
+                  <Activity className="h-3.5 w-3.5" />2. 스크립트 실행
+                </SecondaryLink>
+                <SecondaryLink href="/scan">
+                  <Upload className="h-3.5 w-3.5" />3. 결과 업로드
+                </SecondaryLink>
               </>
             }
           />

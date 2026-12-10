@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy, X } from 'lucide-react';
+import Link from '@/lib/router-link';
 import { copyToClipboard } from '@/lib/security-utils';
 import type { IsmsStatus, Severity, VulnerabilityStatus } from '@/types/security';
 
@@ -293,6 +294,11 @@ export function EmptyWorkspace({
   );
 }
 
+const PRIMARY_BUTTON_CLASS =
+  'inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-emerald-600 px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50';
+const SECONDARY_BUTTON_CLASS =
+  'inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-[#e2e8f0] bg-white px-3.5 text-[12px] font-medium text-[#475569] transition-colors hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50';
+
 export function PrimaryButton({
   children,
   onClick,
@@ -307,14 +313,25 @@ export function PrimaryButton({
   className?: string;
 }) {
   return (
-    <button
-      type={type}
-      onClick={onClick}
-      disabled={disabled}
-      className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-emerald-600 px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
-    >
+    <button type={type} onClick={onClick} disabled={disabled} className={`${PRIMARY_BUTTON_CLASS} ${className}`}>
       {children}
     </button>
+  );
+}
+
+export function PrimaryLink({
+  href,
+  children,
+  className = '',
+}: {
+  href: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <Link href={href} className={`${PRIMARY_BUTTON_CLASS} ${className}`}>
+      {children}
+    </Link>
   );
 }
 
@@ -332,14 +349,25 @@ export function SecondaryButton({
   className?: string;
 }) {
   return (
-    <button
-      type={type}
-      onClick={onClick}
-      disabled={disabled}
-      className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-[#e2e8f0] bg-white px-3.5 text-[12px] font-medium text-[#475569] transition-colors hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
-    >
+    <button type={type} onClick={onClick} disabled={disabled} className={`${SECONDARY_BUTTON_CLASS} ${className}`}>
       {children}
     </button>
+  );
+}
+
+export function SecondaryLink({
+  href,
+  children,
+  className = '',
+}: {
+  href: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <Link href={href} className={`${SECONDARY_BUTTON_CLASS} ${className}`}>
+      {children}
+    </Link>
   );
 }
 

@@ -254,7 +254,7 @@ export default function DashboardNotices() {
             onClick={() => setFilter(tab.key)}
             className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-300 ${
               filter === tab.key
-                ? 'border-[#b0b0b0] text-[#1a1a1a]'
+                ? 'border-[#10b981] text-[#0f172a]'
                 : 'border-[#e2e8f0] text-[#888888] hover:border-[#10b981]/40 hover:text-[#10b981]/60'
             }`}
           >

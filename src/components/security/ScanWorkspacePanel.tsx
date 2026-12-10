@@ -358,7 +358,8 @@ export function ScanWorkspacePanel() {
                   ref={fileRef}
                   type="file"
                   accept=".json,application/json"
-                  className="hidden"
+                  aria-label="진단 결과 JSON 파일"
+                  className="sr-only"
                   onChange={(event) => void handleFile(event.target.files?.[0])}
                 />
                 <SecondaryButton className="mt-3" onClick={() => fileRef.current?.click()} disabled={uploading}>
