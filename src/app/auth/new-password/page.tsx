@@ -5,9 +5,9 @@ import Link from '@/lib/router-link';
 import { Button } from '@/components/ui/Button';
 
 const inputClass =
-  'mt-2 w-full border border-white/[0.08] bg-transparent px-3 py-2.5 text-sm text-white placeholder:text-white/20 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-white/50 focus:outline-none';
+  'mt-2 w-full border border-[#e5e7eb] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-[#03c75a] focus:outline-none';
 
-const fieldLabelClass = 'text-[11px] font-medium tracking-[0.02em] text-[#A1A1AA]';
+const fieldLabelClass = 'text-[11px] font-medium tracking-[0.02em] text-[#555555]';
 
 function NewPasswordForm() {
   const searchParams = useSearchParams();
@@ -61,23 +61,23 @@ function NewPasswordForm() {
 
   if (success) {
     return (
-      <div className="flex min-h-screen flex-col bg-[#09090B] text-[#EDEDEF]">
-        <header className="flex items-center justify-between gap-6 border-b border-white/[0.08] px-6 py-5 sm:px-10">
-          <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#EDEDEF]">
+      <div className="flex min-h-screen flex-col bg-[#f5f6f7] text-[#1a1a1a]">
+        <header className="flex items-center justify-between gap-6 border-b border-[#e5e7eb] px-6 py-5 sm:px-10">
+          <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
             CERT SecurityAI Lab
           </Link>
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">(04) New password</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">(04) New password</span>
         </header>
 
         <main className="flex flex-1 items-center justify-center px-6 py-16">
           <div className="w-full max-w-[420px] break-keep">
-            <div className="flex h-12 w-12 items-center justify-center border border-emerald-500/20 bg-emerald-500/[0.06] text-emerald-400">
+            <div className="flex h-12 w-12 items-center justify-center border border-emerald-500/20 bg-emerald-500/[0.06] text-emerald-600">
               <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
               </svg>
             </div>
             <h2 className="mt-8 text-[1.75rem] font-medium leading-tight tracking-[-0.03em]">비밀번호가 변경되었습니다</h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA]">새 비밀번호로 로그인해주세요.</p>
+            <p className="mt-3 text-sm leading-relaxed text-[#555555]">새 비밀번호로 로그인해주세요.</p>
             <Link href="/auth/login" className="mt-8 block">
               <Button variant="primary" className="w-full">
                 로그인하러 가기
@@ -90,23 +90,23 @@ function NewPasswordForm() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#09090B] text-[#EDEDEF]">
-      <header className="flex items-center justify-between gap-6 border-b border-white/[0.08] px-6 py-5 sm:px-10">
-        <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#EDEDEF]">
+    <div className="flex min-h-screen flex-col bg-[#f5f6f7] text-[#1a1a1a]">
+      <header className="flex items-center justify-between gap-6 border-b border-[#e5e7eb] px-6 py-5 sm:px-10">
+        <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
           CERT SecurityAI Lab
         </Link>
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">(04) New password</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">(04) New password</span>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 py-12">
         <div className="w-full max-w-[420px] break-keep">
           <h2 className="mt-4 text-[2rem] font-medium leading-none tracking-[-0.03em]">새 비밀번호 설정</h2>
-          <p className="mt-3 text-sm text-[#A1A1AA]">안전한 새 비밀번호를 입력해주세요.</p>
+          <p className="mt-3 text-sm text-[#555555]">안전한 새 비밀번호를 입력해주세요.</p>
 
           {error && (
             <div
               role="alert"
-              className="mt-6 flex items-start gap-2.5 border border-red-500/20 bg-red-500/[0.06] px-3 py-2.5 text-[13px] leading-relaxed text-red-400"
+              className="mt-6 flex items-start gap-2.5 border border-red-500/20 bg-red-500/[0.06] px-3 py-2.5 text-[13px] leading-relaxed text-red-600"
             >
               <svg className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -147,10 +147,10 @@ function NewPasswordForm() {
             </Button>
           </form>
 
-          <div className="mt-6 border-t border-white/[0.08] pt-4">
+          <div className="mt-6 border-t border-[#e5e7eb] pt-4">
             <Link
               href="/auth/login"
-              className="text-[13px] text-[#A1A1AA] underline underline-offset-4 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-[#EDEDEF]"
+              className="text-[13px] text-[#555555] underline underline-offset-4 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-[#03c75a]"
             >
               ← 로그인으로 돌아가기
             </Link>
@@ -165,8 +165,8 @@ export default function NewPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#09090B]">
-          <div className="h-6 w-6 animate-spin rounded-full border border-white/20 border-t-white" />
+        <div className="flex min-h-screen items-center justify-center bg-[#f5f6f7]">
+          <div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
         </div>
       }
     >

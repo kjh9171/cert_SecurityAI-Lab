@@ -214,31 +214,31 @@ function PricingComparisonInner() {
         : paymentState === 'cancelled'
           ? 'bg-amber-400'
           : paymentState === 'error'
-            ? 'bg-[#e5484d]'
-            : 'bg-white/60';
+            ? 'bg-[#dc2626]'
+            : 'bg-[#9c9c9c]';
     const spinner = paymentState === 'creating' || paymentState === 'capturing';
     return (
-      <div role="status" className="flex items-center gap-3 border border-white/[0.08] px-4 py-3 text-[12px] text-white/55">
+      <div role="status" className="flex items-center gap-3 border border-[#e5e7eb] px-4 py-3 text-[12px] text-[#5f5f5f]">
         <span className={`h-1.5 w-1.5 shrink-0 ${tone}`} />
-        {spinner && <span className="h-3 w-3 shrink-0 animate-spin rounded-full border border-white/25 border-t-white" />}
+        {spinner && <span className="h-3 w-3 shrink-0 animate-spin rounded-full border border-[#c8c8c8] border-t-white" />}
         <span className="break-keep">{paymentMessage}</span>
       </div>
     );
   })();
 
   const renderCell = (value: string, strong = false) => {
-    if (value === '✓') return <span className={strong ? 'text-white' : 'text-white/55'}>+</span>;
-    if (value === '✗') return <span className="text-white/15">−</span>;
-    return <span className={strong ? 'text-white' : 'text-white/45'}>{value}</span>;
+    if (value === '✓') return <span className={strong ? 'text-[#1a1a1a]' : 'text-[#5f5f5f]'}>+</span>;
+    if (value === '✗') return <span className="text-[#a6a6a6]">−</span>;
+    return <span className={strong ? 'text-[#1a1a1a]' : 'text-[#6b6b6b]'}>{value}</span>;
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-[#ededef]">
+    <div className="min-h-screen bg-[#f5f6f7] text-[#1a1a1a]">
       {showNavbar && <Navbar />}
       <main className="mx-auto max-w-[1400px] space-y-20 px-5 py-14 sm:px-8 lg:px-10 lg:py-20">
         {/* Hero */}
         <section>
-          <div className="flex items-center justify-between border-b border-white/[0.08] pb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">
+          <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">
             <span>(01) Pricing</span>
             <span className="hidden sm:inline">Plans / USD · KRW</span>
           </div>
@@ -247,15 +247,15 @@ function PricingComparisonInner() {
             <h1 className="break-keep text-[clamp(2.75rem,6vw,5rem)] font-semibold leading-[1.02] tracking-[-0.04em] md:col-span-7">
               필요한 만큼만,
               <br />
-              <span className="text-white/30">명확하게.</span>
+              <span className="text-[#888888]">명확하게.</span>
             </h1>
             <div className="md:col-span-4 md:col-start-9 md:self-end">
-              <p className="break-keep text-[15px] leading-relaxed text-white/45">
+              <p className="break-keep text-[15px] leading-relaxed text-[#6b6b6b]">
                 서비스 기능과 이용량에 따라 차등화된 플랜으로 필요한 만큼 선택하세요. 무료 체험부터 실무 운영, 조직 확장까지 단계별로 이용할 수 있습니다.
               </p>
               {isAuthenticated && (
-                <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.12em] text-white/30">
-                  Current plan / <span className="text-white">{PRICING[userPlan].name}</span>
+                <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
+                  Current plan / <span className="text-[#1a1a1a]">{PRICING[userPlan].name}</span>
                 </p>
               )}
             </div>
@@ -265,7 +265,7 @@ function PricingComparisonInner() {
         </section>
 
         {/* Tiers */}
-        <section aria-label="요금제 목록" className="grid gap-px border border-white/[0.08] bg-white/[0.08] md:grid-cols-3">
+        <section aria-label="요금제 목록" className="grid gap-px border border-[#e5e7eb] bg-[#ececec] md:grid-cols-3">
           {tiers.map((plan) => {
             const isCurrentPlan = isAuthenticated && userPlan === plan.key;
             const paper = plan.key === 'PRO';
@@ -284,9 +284,9 @@ function PricingComparisonInner() {
             return (
               <div
                 key={plan.key}
-                className={`flex flex-col p-7 md:p-8 ${paper ? 'bg-[#ecece8] text-[#0a0a0b]' : 'bg-[#09090b] text-[#ededef]'}`}
+                className={`flex flex-col p-7 md:p-8 ${paper ? 'bg-[#ecece8] text-[#0a0a0b]' : 'bg-[#f5f6f7] text-[#1a1a1a]'}`}
               >
-                <div className={`flex items-center justify-between gap-3 border-b pb-4 ${paper ? 'border-black/15' : 'border-white/[0.08]'}`}>
+                <div className={`flex items-center justify-between gap-3 border-b pb-4 ${paper ? 'border-black/15' : 'border-[#e5e7eb]'}`}>
                   <span className="font-mono text-[10px] uppercase tracking-[0.14em] opacity-45">
                     {planIndex} / {plan.name}
                   </span>
@@ -297,7 +297,7 @@ function PricingComparisonInner() {
                       </span>
                     )}
                     {isCurrentPlan && (
-                      <span className={`border px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] ${paper ? 'border-black/25 text-black/55' : 'border-white/20 text-white/50'}`}>
+                      <span className={`border px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] ${paper ? 'border-black/25 text-black/55' : 'border-[#d1d5db] text-[#666666]'}`}>
                         현재 플랜
                       </span>
                     )}
@@ -305,7 +305,7 @@ function PricingComparisonInner() {
                 </div>
 
                 <div className="mt-8">
-                  <p className={`min-h-[32px] break-keep text-[11px] leading-relaxed ${paper ? 'text-black/45' : 'text-white/30'}`}>
+                  <p className={`min-h-[32px] break-keep text-[11px] leading-relaxed ${paper ? 'text-black/45' : 'text-[#888888]'}`}>
                     {plan.description}
                   </p>
                   <p className="mt-4 text-[clamp(2.25rem,4vw,3rem)] font-medium leading-none tracking-[-0.045em]">
@@ -328,13 +328,13 @@ function PricingComparisonInner() {
                   )}
                 </div>
 
-                <ul className={`mt-8 flex-1 border-t ${paper ? 'border-black/15' : 'border-white/[0.08]'}`}>
+                <ul className={`mt-8 flex-1 border-t ${paper ? 'border-black/15' : 'border-[#e5e7eb]'}`}>
                   {combinedFeatures.map((f, j) => (
                     <li
                       key={j}
                       className={`flex items-start gap-3 border-b py-2.5 text-[12px] ${
-                        paper ? 'border-black/10' : 'border-white/[0.06]'
-                      } ${f.ok ? (paper ? 'text-black/70' : 'text-white/65') : paper ? 'text-black/25' : 'text-white/20'}`}
+                        paper ? 'border-black/10' : 'border-[#f0f0f0]'
+                      } ${f.ok ? (paper ? 'text-black/70' : 'text-[#505050]') : paper ? 'text-black/25' : 'text-[#9c9c9c]'}`}
                     >
                       <span aria-hidden className="mt-[1px] w-3 shrink-0 font-mono text-[10px]">
                         {f.ok ? '+' : '−'}
@@ -375,17 +375,17 @@ function PricingComparisonInner() {
 
         {/* Receipt submission for pending payments */}
         {isAuthenticated && (
-          <section className="space-y-4 border border-white/[0.08] p-6 md:p-8">
+          <section className="space-y-4 border border-[#e5e7eb] p-6 md:p-8">
             <div className="flex items-baseline justify-between gap-4">
-              <h3 className="text-[13px] text-white/70">결제 완료 후 활성화</h3>
-              <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/25">Manual verify</span>
+              <h3 className="text-[13px] text-[#4a4a4a]">결제 완료 후 활성화</h3>
+              <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#929292]">Manual verify</span>
             </div>
-            <p className="max-w-2xl break-keep text-[11px] leading-relaxed text-white/35">
+            <p className="max-w-2xl break-keep text-[11px] leading-relaxed text-[#7d7d7d]">
               PayPal 결제를 완료했다면 결제 후 자동으로 활성화됩니다 (보통 1분 이내). 자동 활성화가 되지 않으면 PayPal 거래ID를 입력해 즉시 검증·활성화할 수 있습니다.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <div className="flex-1">
-                <label htmlFor="receipt-id" className="mb-1 block font-mono text-[9px] uppercase tracking-[0.12em] text-white/25">
+                <label htmlFor="receipt-id" className="mb-1 block font-mono text-[9px] uppercase tracking-[0.12em] text-[#929292]">
                   Transaction ID
                 </label>
                 <input
@@ -394,7 +394,7 @@ function PricingComparisonInner() {
                   value={receiptId}
                   onChange={(e) => setReceiptId(e.target.value)}
                   placeholder="PayPal 거래ID"
-                  className="w-full border-b border-white/15 bg-transparent py-2 text-[13px] text-white placeholder:text-white/20 transition-colors focus:border-white focus:outline-none"
+                  className="w-full border-b border-[#d9dde3] bg-transparent py-2 text-[13px] text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none"
                 />
               </div>
               <Button
@@ -409,19 +409,19 @@ function PricingComparisonInner() {
           </section>
         )}
 
-        <div className="flex items-start gap-3 border-l border-white/15 pl-4">
-          <span className="mt-0.5 shrink-0 font-mono text-[9px] uppercase tracking-[0.12em] text-white/25">Note</span>
-          <p className="break-keep text-[11px] leading-relaxed text-white/30">
+        <div className="flex items-start gap-3 border-l border-[#d9dde3] pl-4">
+          <span className="mt-0.5 shrink-0 font-mono text-[9px] uppercase tracking-[0.12em] text-[#929292]">Note</span>
+          <p className="break-keep text-[11px] leading-relaxed text-[#888888]">
             결제 수단/링크는 운영 환경 설정에 따라 제공됩니다. 결제 링크가 노출되지 않는 경우 문의를 통해 업그레이드 절차를 안내받을 수 있습니다.
           </p>
         </div>
 
         {/* Comparison table */}
-        <section className="border border-white/[0.08]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-4">
-            <h2 className="text-[13px] text-white/65">상세 기능 / 이용 한도 비교</h2>
+        <section className="border border-[#e5e7eb]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e7eb] px-5 py-4">
+            <h2 className="text-[13px] text-[#505050]">상세 기능 / 이용 한도 비교</h2>
             {isAuthenticated && (
-              <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-white/25">
+              <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#929292]">
                 + 표시는 현재 플랜에서 사용 가능
               </span>
             )}
@@ -429,11 +429,11 @@ function PricingComparisonInner() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-[12px]">
               <thead>
-                <tr className="border-b border-white/[0.08] bg-white/[0.02] font-mono text-[9px] uppercase tracking-[0.1em] text-white/30">
+                <tr className="border-b border-[#e5e7eb] bg-[#fafafa] font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">
                   <th className="px-5 py-3 text-left font-normal">Item</th>
                   <th className="px-5 py-3 text-center font-normal">Free</th>
-                  <th className="px-5 py-3 text-center font-normal text-white/60">Pro</th>
-                  <th className="px-5 py-3 text-center font-normal text-white/60">Enterprise</th>
+                  <th className="px-5 py-3 text-center font-normal text-[#555555]">Pro</th>
+                  <th className="px-5 py-3 text-center font-normal text-[#555555]">Enterprise</th>
                   {isAuthenticated && <th className="px-5 py-3 text-center font-normal">내 플랜</th>}
                 </tr>
               </thead>
@@ -441,14 +441,14 @@ function PricingComparisonInner() {
                 {comparisonRows.map((row, i) => {
                   const available = isFeatureAvailable(row.plan);
                   return (
-                    <tr key={i} className="border-b border-white/[0.05] transition-colors last:border-0 hover:bg-white/[0.02]">
-                      <td className="px-5 py-3 text-white/60">{row.feature}</td>
+                    <tr key={i} className="border-b border-[#f0f0f0] transition-colors last:border-0 hover:bg-[#fafafa]">
+                      <td className="px-5 py-3 text-[#555555]">{row.feature}</td>
                       <td className="px-5 py-3 text-center">{renderCell(row.free)}</td>
                       <td className="px-5 py-3 text-center">{renderCell(row.pro, true)}</td>
                       <td className="px-5 py-3 text-center">{renderCell(row.ent, true)}</td>
                       {isAuthenticated && (
                         <td className="px-5 py-3 text-center">
-                          {available ? <span className="text-white">+</span> : <span className="text-white/15">−</span>}
+                          {available ? <span className="text-[#1a1a1a]">+</span> : <span className="text-[#a6a6a6]">−</span>}
                         </td>
                       )}
                     </tr>
@@ -461,31 +461,31 @@ function PricingComparisonInner() {
 
         {/* Flow */}
         <section>
-          <div className="flex items-baseline justify-between border-b border-white/[0.08] pb-4">
-            <h3 className="text-[13px] text-white/60">CERT SecurityAI Lab 이용 흐름</h3>
-            <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/25">01 → 05</span>
+          <div className="flex items-baseline justify-between border-b border-[#e5e7eb] pb-4">
+            <h3 className="text-[13px] text-[#555555]">CERT SecurityAI Lab 이용 흐름</h3>
+            <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#929292]">01 → 05</span>
           </div>
-          <ol className="mt-0 grid gap-px border-x border-b border-white/[0.08] bg-white/[0.08] sm:grid-cols-5">
+          <ol className="mt-0 grid gap-px border-x border-b border-[#e5e7eb] bg-[#ececec] sm:grid-cols-5">
             {['자산 선택', '스크립트 다운로드', '실행 후 결과 업로드', 'AI 분석', '보고서/분석'].map((step, i) => (
-              <li key={i} className="bg-[#09090b] p-4">
-                <span className="font-mono text-[9px] text-white/25">{String(i + 1).padStart(2, '0')}</span>
-                <p className="mt-3 break-keep text-[12px] text-white/60">{step}</p>
+              <li key={i} className="bg-[#f5f6f7] p-4">
+                <span className="font-mono text-[9px] text-[#929292]">{String(i + 1).padStart(2, '0')}</span>
+                <p className="mt-3 break-keep text-[12px] text-[#555555]">{step}</p>
               </li>
             ))}
           </ol>
-          <p className="mt-5 max-w-2xl break-keep text-[11px] leading-relaxed text-white/30">
+          <p className="mt-5 max-w-2xl break-keep text-[11px] leading-relaxed text-[#888888]">
             대상 시스템 진단 결과를 업로드하면 AI가 취약점과 조치 방안을 분석합니다. 플랜에 따라 자산/진단 한도와 보고서·갭 분석·운영명세서 등 고급 기능 이용 범위가 달라집니다.
           </p>
         </section>
 
         {/* Enterprise */}
-        <section className="grid gap-8 border border-white/[0.08] p-8 md:grid-cols-12 md:items-end md:p-10">
+        <section className="grid gap-8 border border-[#e5e7eb] p-8 md:grid-cols-12 md:items-end md:p-10">
           <div className="md:col-span-7">
-            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/25">(02) Enterprise</p>
+            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#929292]">(02) Enterprise</p>
             <h3 className="mt-4 text-[clamp(1.75rem,3.5vw,2.75rem)] font-medium leading-none tracking-[-0.035em]">
               Custom scope.
             </h3>
-            <p className="mt-4 max-w-lg break-keep text-[13px] leading-relaxed text-white/40">
+            <p className="mt-4 max-w-lg break-keep text-[13px] leading-relaxed text-[#737373]">
               조직 규모, 자산 수, 운영 방식에 맞춘 Enterprise 구성을 문의해주세요.
             </p>
           </div>
@@ -503,7 +503,7 @@ function PricingComparisonInner() {
 
 export default function PricingComparison() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[#09090b]"><div className="h-6 w-6 animate-spin rounded-full border border-white/20 border-t-white" /></div>}>
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[#f5f6f7]"><div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" /></div>}>
       <PricingComparisonInner />
     </Suspense>
   );

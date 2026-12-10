@@ -25,7 +25,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   }, ref) => {
     const baseStyle =
       'inline-flex items-center justify-center gap-2 border font-medium leading-none transition-colors duration-300 ' +
-      'focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]';
+      'focus:outline-none focus-visible:ring-1 focus-visible:ring-[#03c75a]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white';
 
     const sizeStyles = {
       sm: 'h-8 px-3 text-[12px]',
@@ -35,13 +35,13 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       primary:
-        'border-[#ededef] bg-[#ededef] text-[#09090b] hover:bg-transparent hover:text-[#ededef]',
+        'border-[#03c75a] bg-[#03c75a] text-white hover:bg-transparent hover:text-[#03c75a]',
       outline:
-        'border-white/20 bg-transparent text-white/80 hover:border-white hover:text-white',
+        'border-[#d1d5db] bg-transparent text-[#3a3a3a] hover:border-[#03c75a] hover:text-[#03c75a]',
       ghost:
-        'border-transparent bg-transparent text-white/50 hover:bg-white/[0.04] hover:text-white',
+        'border-transparent bg-transparent text-[#666666] hover:bg-[#f5f5f5] hover:text-[#03c75a]',
       danger:
-        'border-[#e5484d]/40 bg-transparent text-[#f87171] hover:border-[#e5484d] hover:bg-[#e5484d]/10',
+        'border-[#dc2626]/40 bg-transparent text-[#dc2626] hover:border-[#dc2626] hover:bg-[#dc2626]/10',
     };
 
     const disabledStyle = disabled || isLoading ? 'opacity-40 cursor-not-allowed pointer-events-none' : '';

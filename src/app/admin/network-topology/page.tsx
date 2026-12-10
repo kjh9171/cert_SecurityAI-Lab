@@ -82,8 +82,8 @@ export default function AdminNetworkTopologyPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">Admin / Network Topology</p>
-          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#ededef]">네트워크 구성도 관리</h1>
+          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / Network Topology</p>
+          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">네트워크 구성도 관리</h1>
         </div>
       </div>
 
@@ -94,7 +94,7 @@ export default function AdminNetworkTopologyPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="구성도명 검색..."
-          className="flex-1 border border-white/[0.08] bg-transparent px-4 py-2 text-[12px] text-white placeholder:text-white/20 focus:border-white/50 focus:outline-none"
+          className="flex-1 border border-[#e5e7eb] bg-transparent px-4 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none"
         />
         <Button type="submit" variant="primary" size="sm" className="h-9">
           검색
@@ -103,9 +103,9 @@ export default function AdminNetworkTopologyPage() {
 
       {/* Error state */}
       {error && (
-        <div className="border border-[#e5484d]/30 bg-[#e5484d]/[0.04] p-8 text-center">
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#f87171]">데이터 로딩 실패</p>
-          <p className="mb-4 break-keep text-[12px] text-white/40">{error}</p>
+        <div className="border border-[#dc2626]/30 bg-[#dc2626]/[0.04] p-8 text-center">
+          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#dc2626]">데이터 로딩 실패</p>
+          <p className="mb-4 break-keep text-[12px] text-[#737373]">{error}</p>
           <Button onClick={loadTopologies} variant="outline" size="sm">
             다시 시도
           </Button>
@@ -116,11 +116,11 @@ export default function AdminNetworkTopologyPage() {
       {loading && !error && (
         <div className="space-y-3">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="animate-pulse border border-white/[0.08] bg-[#111114] p-5">
+            <div key={i} className="animate-pulse border border-[#e5e7eb] bg-white p-5">
               <div className="flex items-center gap-4">
-                <div className="h-4 w-32 bg-white/[0.06]" />
-                <div className="h-4 w-48 bg-white/[0.04]" />
-                <div className="ml-auto h-4 w-24 bg-white/[0.04]" />
+                <div className="h-4 w-32 bg-[#f0f0f0]" />
+                <div className="h-4 w-48 bg-[#f5f5f5]" />
+                <div className="ml-auto h-4 w-24 bg-[#f5f5f5]" />
               </div>
             </div>
           ))}
@@ -129,11 +129,11 @@ export default function AdminNetworkTopologyPage() {
 
       {/* Empty state */}
       {!loading && !error && topologies.length === 0 && (
-        <div className="border border-white/[0.08] bg-[#111114] py-16 text-center">
-          <svg className="mx-auto mb-4 h-12 w-12 text-white/15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="border border-[#e5e7eb] bg-white py-16 text-center">
+          <svg className="mx-auto mb-4 h-12 w-12 text-[#a6a6a6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
           </svg>
-          <p className="text-[12px] text-white/30">등록된 네트워크 구성도가 없습니다.</p>
+          <p className="text-[12px] text-[#888888]">등록된 네트워크 구성도가 없습니다.</p>
         </div>
       )}
 
@@ -143,19 +143,19 @@ export default function AdminNetworkTopologyPage() {
           {topologies.map((topo) => (
             <div
               key={topo.id}
-              className="flex flex-wrap items-center justify-between gap-4 border border-white/[0.08] bg-[#111114] p-5 transition-colors hover:border-white/20"
+              className="flex flex-wrap items-center justify-between gap-4 border border-[#e5e7eb] bg-white p-5 transition-colors hover:border-[#03c75a]/40"
             >
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex items-center gap-2">
-                  <h3 className="truncate text-[13px] font-medium text-[#ededef]">{topo.name}</h3>
+                  <h3 className="truncate text-[13px] font-medium text-[#1a1a1a]">{topo.name}</h3>
                   {topo.generatedByAI && (
                     <Badge variant="neutral" className="text-[10px]">AI</Badge>
                   )}
                 </div>
-                <p className="truncate text-[12px] text-white/30">
+                <p className="truncate text-[12px] text-[#888888]">
                   {topo.description || '(설명 없음)'}
                 </p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-white/30">
+                <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-[#888888]">
                   <span>작성자: {topo.user.name || topo.user.email?.split('@')[0] || '알 수 없음'}</span>
                   <span>생성일: {new Date(topo.createdAt).toLocaleDateString('ko-KR')}</span>
                   {topo.assetIds.length > 0 && (
@@ -195,7 +195,7 @@ export default function AdminNetworkTopologyPage() {
           >
             이전
           </Button>
-          <span className="px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-white/30">
+          <span className="px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
             {page} / {totalPages}
           </span>
           <Button
@@ -212,10 +212,10 @@ export default function AdminNetworkTopologyPage() {
       {/* Detail Modal */}
       {selectedTopology && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setSelectedTopology(null)}>
-          <div className="max-h-[80vh] w-full max-w-2xl overflow-y-auto border border-white/[0.18] bg-[#111114]" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-white/[0.08] p-6">
-              <h2 className="break-keep text-[15px] font-semibold tracking-[-0.02em] text-[#ededef]">{selectedTopology.name}</h2>
-              <button onClick={() => setSelectedTopology(null)} className="text-white/30 transition-colors hover:text-white">
+          <div className="max-h-[80vh] w-full max-w-2xl overflow-y-auto border border-[#d1d5db] bg-white" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b border-[#e5e7eb] p-6">
+              <h2 className="break-keep text-[15px] font-semibold tracking-[-0.02em] text-[#1a1a1a]">{selectedTopology.name}</h2>
+              <button onClick={() => setSelectedTopology(null)} className="text-[#888888] transition-colors hover:text-[#03c75a]">
                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -223,30 +223,30 @@ export default function AdminNetworkTopologyPage() {
             </div>
             <div className="space-y-4 p-6">
               <div>
-                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">작성자</p>
-                <p className="text-[12px] text-white/70">{selectedTopology.user.name || selectedTopology.user.email || '알 수 없음'}</p>
+                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">작성자</p>
+                <p className="text-[12px] text-[#4a4a4a]">{selectedTopology.user.name || selectedTopology.user.email || '알 수 없음'}</p>
               </div>
               <div>
-                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">설명</p>
-                <p className="break-keep text-[12px] text-white/50">{selectedTopology.description || '(없음)'}</p>
+                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">설명</p>
+                <p className="break-keep text-[12px] text-[#666666]">{selectedTopology.description || '(없음)'}</p>
               </div>
               <div>
-                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">생성일</p>
-                <p className="text-[12px] text-white/50">{new Date(selectedTopology.createdAt).toLocaleString('ko-KR')}</p>
+                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">생성일</p>
+                <p className="text-[12px] text-[#666666]">{new Date(selectedTopology.createdAt).toLocaleString('ko-KR')}</p>
               </div>
               {selectedTopology.prompt && (
                 <div>
-                  <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">AI 프롬프트</p>
-                  <pre className="max-h-32 overflow-y-auto whitespace-pre-wrap border border-white/[0.06] bg-white/[0.02] p-3 text-[11px] text-white/40">{selectedTopology.prompt}</pre>
+                  <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">AI 프롬프트</p>
+                  <pre className="max-h-32 overflow-y-auto whitespace-pre-wrap border border-[#f0f0f0] bg-[#fafafa] p-3 text-[11px] text-[#737373]">{selectedTopology.prompt}</pre>
                 </div>
               )}
               <div>
-                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">연결 자산 ID 목록</p>
-                <p className="break-all text-[12px] text-white/50">{selectedTopology.assetIds.length > 0 ? selectedTopology.assetIds.join(', ') : '(없음)'}</p>
+                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">연결 자산 ID 목록</p>
+                <p className="break-all text-[12px] text-[#666666]">{selectedTopology.assetIds.length > 0 ? selectedTopology.assetIds.join(', ') : '(없음)'}</p>
               </div>
               <div>
-                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">구성도 데이터 (diagramData)</p>
-                <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap border border-white/[0.06] bg-white/[0.02] p-3 font-mono text-[11px] text-white/40">
+                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">구성도 데이터 (diagramData)</p>
+                <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap border border-[#f0f0f0] bg-[#fafafa] p-3 font-mono text-[11px] text-[#737373]">
                   {JSON.stringify(selectedTopology.diagramData, null, 2)}
                 </pre>
               </div>
@@ -258,9 +258,9 @@ export default function AdminNetworkTopologyPage() {
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => !deleting && setDeleteConfirm(null)}>
-          <div className="w-full max-w-md border border-white/[0.18] bg-[#111114] p-6" onClick={(e) => e.stopPropagation()}>
-            <h3 className="mb-2 text-[15px] font-semibold tracking-[-0.02em] text-[#ededef]">구성도 삭제</h3>
-            <p className="mb-6 break-keep text-[12px] leading-relaxed text-white/40">
+          <div className="w-full max-w-md border border-[#d1d5db] bg-white p-6" onClick={(e) => e.stopPropagation()}>
+            <h3 className="mb-2 text-[15px] font-semibold tracking-[-0.02em] text-[#1a1a1a]">구성도 삭제</h3>
+            <p className="mb-6 break-keep text-[12px] leading-relaxed text-[#737373]">
               정말 이 네트워크 구성도를 삭제하시겠습니까?<br />
               이 작업은 되돌릴 수 없습니다.
             </p>

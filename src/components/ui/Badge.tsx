@@ -19,11 +19,11 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
     };
 
     const variantStyles = {
-      critical: 'border-[#e5484d]/40 bg-[#e5484d]/10 text-[#f87171]',
-      high: 'border-amber-500/40 bg-amber-500/10 text-amber-400',
-      medium: 'border-yellow-500/30 bg-yellow-500/[0.07] text-yellow-300',
-      low: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400',
-      neutral: 'border-white/15 bg-white/[0.03] text-white/60',
+      critical: 'border-[#dc2626]/40 bg-[#dc2626]/10 text-[#dc2626]',
+      high: 'border-amber-500/40 bg-amber-500/10 text-amber-600',
+      medium: 'border-yellow-500/30 bg-yellow-500/[0.07] text-yellow-700',
+      low: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600',
+      neutral: 'border-[#d9dde3] bg-[#f7f7f7] text-[#555555]',
     };
 
     const baseStyles =

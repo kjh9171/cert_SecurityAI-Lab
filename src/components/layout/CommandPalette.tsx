@@ -180,17 +180,17 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         onClick={() => go(row.entry.href)}
         onMouseMove={() => setActiveIndex(index)}
         className={`flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors duration-300 ${
-          isActive ? 'bg-white/[0.04] text-[#ededef]' : 'text-white/55'
+          isActive ? 'bg-[#f5f5f5] text-[#1a1a1a]' : 'text-[#5f5f5f]'
         }`}
       >
-        <span className={`flex h-5 w-5 shrink-0 items-center justify-center ${isActive ? 'text-[#ededef]' : 'text-white/30'}`}>
+        <span className={`flex h-5 w-5 shrink-0 items-center justify-center ${isActive ? 'text-[#1a1a1a]' : 'text-[#888888]'}`}>
           {row.type === 'recent' ? <Clock className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{row.entry.name}</span>
-          {groupLabel && <span className="block font-mono text-[10px] text-white/25">{groupLabel}</span>}
+          {groupLabel && <span className="block font-mono text-[10px] text-[#929292]">{groupLabel}</span>}
         </span>
-        {isActive && <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-white/30" />}
+        {isActive && <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-[#888888]" />}
       </div>
     );
   };
@@ -202,19 +202,19 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-xl overflow-hidden border border-white/[0.18] bg-[#111114]">
+      <div className="w-full max-w-xl overflow-hidden border border-[#d1d5db] bg-white">
         {/* 입력 */}
-        <div className="flex items-center gap-3 border-b border-white/[0.08] px-4">
-          <Search className="h-4 w-4 shrink-0 text-white/30" />
+        <div className="flex items-center gap-3 border-b border-[#e5e7eb] px-4">
+          <Search className="h-4 w-4 shrink-0 text-[#888888]" />
           <input
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder="메뉴, 기능 검색..."
-            className="w-full bg-transparent py-4 text-sm text-[#ededef] placeholder:text-white/25 focus:outline-none"
+            className="w-full bg-transparent py-4 text-sm text-[#1a1a1a] placeholder:text-[#929292] focus:outline-none"
           />
-          <kbd className="shrink-0 border border-white/[0.08] px-1.5 py-0.5 font-mono text-[10px] text-white/30">
+          <kbd className="shrink-0 border border-[#e5e7eb] px-1.5 py-0.5 font-mono text-[10px] text-[#888888]">
             ESC
           </kbd>
         </div>
@@ -223,7 +223,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         <div ref={listRef} className="max-h-[52vh] overflow-y-auto p-2">
           {recentEntries.length > 0 && (
             <div className="mb-1">
-              <p className="px-3 pb-1.5 pt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-white/25">
+              <p className="px-3 pb-1.5 pt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#929292]">
                 최근 방문
               </p>
               {recentEntries.map((entry) => renderRow({ type: 'recent', entry }))}
@@ -232,33 +232,33 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
 
           {results.length > 0 ? (
             <div>
-              <p className="px-3 pb-1.5 pt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-white/25">
+              <p className="px-3 pb-1.5 pt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#929292]">
                 메뉴
               </p>
               {results.map((entry) => renderRow({ type: 'result', entry }, entry.group))}
             </div>
           ) : (
             <div className="px-3 py-10 text-center break-keep">
-              <p className="text-sm text-white/45">
-                <span className="font-medium text-[#ededef]">&apos;{query}&apos;</span>에 해당하는 메뉴가 없습니다
+              <p className="text-sm text-[#6b6b6b]">
+                <span className="font-medium text-[#1a1a1a]">&apos;{query}&apos;</span>에 해당하는 메뉴가 없습니다
               </p>
-              <p className="mt-1 text-xs text-white/25">다른 키워드로 검색해 보세요.</p>
+              <p className="mt-1 text-xs text-[#929292]">다른 키워드로 검색해 보세요.</p>
             </div>
           )}
         </div>
 
         {/* 푸터 */}
-        <div className="flex items-center gap-4 border-t border-white/[0.08] px-4 py-2.5 font-mono text-[10px] text-white/30">
+        <div className="flex items-center gap-4 border-t border-[#e5e7eb] px-4 py-2.5 font-mono text-[10px] text-[#888888]">
           <span className="flex items-center gap-1">
-            <kbd className="border border-white/[0.08] px-1 py-0.5 font-mono">↑↓</kbd>
+            <kbd className="border border-[#e5e7eb] px-1 py-0.5 font-mono">↑↓</kbd>
             이동
           </span>
           <span className="flex items-center gap-1">
-            <kbd className="border border-white/[0.08] px-1 py-0.5 font-mono">Enter</kbd>
+            <kbd className="border border-[#e5e7eb] px-1 py-0.5 font-mono">Enter</kbd>
             이동
           </span>
           <span className="flex items-center gap-1">
-            <kbd className="border border-white/[0.08] px-1 py-0.5 font-mono">Esc</kbd>
+            <kbd className="border border-[#e5e7eb] px-1 py-0.5 font-mono">Esc</kbd>
             닫기
           </span>
           {recentCount > 0 && (
@@ -268,7 +268,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                 window.localStorage.removeItem(RECENT_KEY);
                 setRecentTick((t) => t + 1);
               }}
-              className="ml-auto transition-colors hover:text-white"
+              className="ml-auto transition-colors hover:text-[#03c75a]"
             >
               최근 기록 지우기
             </button>

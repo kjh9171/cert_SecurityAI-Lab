@@ -57,15 +57,15 @@ export function StatusDot({ status, size = 'sm', className = '' }: StatusDotProp
   const colorClasses: Record<StatusType, string> = {
     Y: 'bg-emerald-400',
     P: 'bg-amber-400',
-    N: 'bg-[#f87171]',
-    NA: 'bg-white/30',
-    '-': 'bg-white/20',
+    N: 'bg-[#dc2626]',
+    NA: 'bg-[#cccccc]',
+    '-': 'bg-[#dcdcdc]',
     completed: 'bg-emerald-400',
     in_progress: 'bg-amber-400',
     approved: 'bg-emerald-400',
-    rejected: 'bg-[#f87171]',
-    submitted: 'bg-white/50',
-    draft: 'bg-white/20',
+    rejected: 'bg-[#dc2626]',
+    submitted: 'bg-[#acacac]',
+    draft: 'bg-[#dcdcdc]',
   };
 
   return (
@@ -88,11 +88,11 @@ export function StatusChip({ status, count, className = '', onClick }: StatusChi
   const variant = config.variant ?? 'neutral';
 
   const variantBorder: Record<string, string> = {
-    low: 'border-emerald-500/30 text-emerald-400',
-    medium: 'border-amber-500/30 text-amber-400',
-    critical: 'border-[#e5484d]/40 text-[#f87171]',
-    neutral: 'border-white/15 text-white/50',
-    high: 'border-amber-500/40 text-amber-400',
+    low: 'border-emerald-500/30 text-emerald-600',
+    medium: 'border-amber-500/30 text-amber-600',
+    critical: 'border-[#dc2626]/40 text-[#dc2626]',
+    neutral: 'border-[#d9dde3] text-[#666666]',
+    high: 'border-amber-500/40 text-amber-600',
   };
 
   const isInteractive = typeof onClick === 'function';
@@ -105,14 +105,14 @@ export function StatusChip({ status, count, className = '', onClick }: StatusChi
       className={`
         inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-300
         ${variantBorder[variant]}
-        ${isInteractive ? 'cursor-pointer hover:border-white/40 hover:text-white' : 'cursor-default'}
+        ${isInteractive ? 'cursor-pointer hover:border-[#03c75a]/70 hover:text-[#03c75a]' : 'cursor-default'}
         ${className}
       `}
       aria-pressed={isInteractive ? undefined : false}
     >
       <span className="font-medium">{config.label}</span>
       {count !== undefined && (
-        <span className="border border-white/15 px-1.5 py-0.5 text-[10px] font-medium text-white/60">
+        <span className="border border-[#d9dde3] px-1.5 py-0.5 text-[10px] font-medium text-[#555555]">
           {count}
         </span>
       )}

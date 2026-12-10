@@ -18,7 +18,7 @@ export function UtilityBar({
   const isLast = currentIndex >= totalItems - 1;
 
   return (
-    <div className="sticky bottom-0 z-30 border-t border-white/[0.08] bg-[#09090b]/95 backdrop-blur-sm">
+    <div className="sticky bottom-0 z-30 border-t border-[#e5e7eb] bg-white/95 backdrop-blur-sm">
       <div className="flex items-center justify-between gap-2 px-4 py-2.5">
         {/* Left: Previous button */}
         <button
@@ -27,8 +27,8 @@ export function UtilityBar({
           className={`
             flex shrink-0 items-center gap-1 border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors duration-300
             ${isFirst
-              ? 'cursor-not-allowed border-transparent text-white/20'
-              : 'border-white/[0.12] text-white/60 hover:border-white/35 hover:text-white'
+              ? 'cursor-not-allowed border-transparent text-[#9c9c9c]'
+              : 'border-[#e5e7eb] text-[#555555] hover:border-[#03c75a]/60 hover:text-[#03c75a]'
             }
           `}
         >
@@ -39,9 +39,9 @@ export function UtilityBar({
         {/* Center: Progress indicator */}
         <div className="flex min-w-0 flex-1 items-center justify-center gap-3">
           <div className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] tabular-nums">
-            <span className="text-white/85">{currentIndex + 1}</span>
-            <span className="text-white/25">/</span>
-            <span className="text-white/35">{totalItems}</span>
+            <span className="text-[#333333]">{currentIndex + 1}</span>
+            <span className="text-[#929292]">/</span>
+            <span className="text-[#7d7d7d]">{totalItems}</span>
           </div>
           <div className="hidden gap-1 overflow-hidden sm:flex">
             {Array.from({ length: Math.min(totalItems, 84) }).map((_, i) => (
@@ -49,7 +49,7 @@ export function UtilityBar({
                 key={i}
                 className={`
                   h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-300
-                  ${i === currentIndex ? 'bg-white' : 'bg-white/15'}
+                  ${i === currentIndex ? 'bg-white' : 'bg-[#e5e5e5]'}
                 `}
               />
             ))}
@@ -64,8 +64,8 @@ export function UtilityBar({
             className={`
               flex items-center gap-1.5 border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors duration-300
               ${(!hasChanges || saving || disabled)
-                ? 'cursor-not-allowed border-transparent text-white/20'
-                : 'border-white/40 text-white hover:border-white hover:bg-white hover:text-[#09090b]'
+                ? 'cursor-not-allowed border-transparent text-[#9c9c9c]'
+                : 'border-[#b0b0b0] text-white hover:border-[#03c75a] hover:bg-[#03c75a] hover:text-[#03c75a]'
               }
             `}
           >
@@ -78,8 +78,8 @@ export function UtilityBar({
             className={`
               flex shrink-0 items-center gap-1 border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors duration-300
               ${isLast
-                ? 'cursor-not-allowed border-transparent text-white/20'
-                : 'border-white/[0.12] text-white/60 hover:border-white/35 hover:text-white'
+                ? 'cursor-not-allowed border-transparent text-[#9c9c9c]'
+                : 'border-[#e5e7eb] text-[#555555] hover:border-[#03c75a]/60 hover:text-[#03c75a]'
               }
             `}
           >

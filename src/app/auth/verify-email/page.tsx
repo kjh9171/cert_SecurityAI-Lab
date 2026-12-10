@@ -33,19 +33,19 @@ function VerifyEmailContent() {
         : '';
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#09090B] text-[#EDEDEF]">
-      <header className="flex items-center justify-between gap-6 border-b border-white/[0.08] px-6 py-5 sm:px-10">
-        <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#EDEDEF]">
+    <div className="flex min-h-screen flex-col bg-[#f5f6f7] text-[#1a1a1a]">
+      <header className="flex items-center justify-between gap-6 border-b border-[#e5e7eb] px-6 py-5 sm:px-10">
+        <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
           CERT SecurityAI Lab
         </Link>
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">(05) Verify email</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">(05) Verify email</span>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 py-16">
         <div className="w-full max-w-[440px] break-keep">
           <div
             className={`flex h-12 w-12 items-center justify-center border ${
-              error ? 'border-red-500/20 bg-red-500/[0.06] text-red-400' : 'border-white/[0.08] text-[#EDEDEF]'
+              error ? 'border-red-500/20 bg-red-500/[0.06] text-red-600' : 'border-[#e5e7eb] text-[#1a1a1a]'
             }`}
           >
             {error ? (
@@ -64,14 +64,14 @@ function VerifyEmailContent() {
           </h1>
 
           {errorMessage ? (
-            <p className="mt-3 text-sm leading-relaxed text-red-300">{errorMessage}</p>
+            <p className="mt-3 text-sm leading-relaxed text-red-600">{errorMessage}</p>
           ) : (
             <>
-              <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA]">회원가입이 완료되었습니다.</p>
-              <p className="mt-2 text-sm leading-relaxed text-[#A1A1AA]">
+              <p className="mt-3 text-sm leading-relaxed text-[#555555]">회원가입이 완료되었습니다.</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#555555]">
                 {email ? (
                   <>
-                    <span className="text-[#EDEDEF] underline underline-offset-4">{email}</span>로 인증 이메일을 발송했습니다.
+                    <span className="text-[#1a1a1a] underline underline-offset-4">{email}</span>로 인증 이메일을 발송했습니다.
                     이메일의 인증 링크를 클릭해 주세요.
                   </>
                 ) : (
@@ -82,20 +82,20 @@ function VerifyEmailContent() {
           )}
 
           {sent ? (
-            <p className="mt-6 border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-2.5 text-[13px] leading-relaxed text-emerald-400">
+            <p className="mt-6 border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-2.5 text-[13px] leading-relaxed text-emerald-600">
               인증 이메일 재발송을 요청했습니다. (해당 이메일이 미인증 상태인 경우 발송됩니다)
             </p>
           ) : email ? (
             <button
               onClick={handleResend}
               disabled={loading}
-              className="mt-6 block text-[13px] font-medium text-[#EDEDEF] underline underline-offset-4 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-[#A1A1AA] disabled:opacity-50"
+              className="mt-6 block text-[13px] font-medium text-[#1a1a1a] underline underline-offset-4 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-[#555555] disabled:opacity-50"
             >
               {loading ? '발송 중...' : '이메일 다시 보내기'}
             </button>
           ) : null}
 
-          <div className="mt-8 border-t border-white/[0.08] pt-6">
+          <div className="mt-8 border-t border-[#e5e7eb] pt-6">
             <Link href="/auth/login">
               <Button variant="primary" className="w-full">
                 로그인하러 가기
@@ -112,7 +112,7 @@ export default function VerifyEmail() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#09090B] text-sm text-[#A1A1AA]">
+        <div className="flex min-h-screen items-center justify-center bg-[#f5f6f7] text-sm text-[#555555]">
           Loading...
         </div>
       }

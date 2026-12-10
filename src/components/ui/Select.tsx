@@ -24,8 +24,8 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         onChange={(e) => onValueChange(e.target.value)}
         disabled={disabled}
         className={`
-          w-full appearance-none border border-white/[0.08] bg-transparent px-3 py-2 text-sm text-[#ededef] break-keep
-          transition-colors duration-300 focus:border-white/50 focus:outline-none
+          w-full appearance-none border border-[#e5e7eb] bg-transparent px-3 py-2 text-sm text-[#1a1a1a] break-keep
+          transition-colors duration-300 focus:border-[#03c75a] focus:outline-none
           disabled:cursor-not-allowed disabled:opacity-40
           ${className}
         `}

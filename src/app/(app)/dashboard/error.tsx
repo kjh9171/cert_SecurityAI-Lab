@@ -9,34 +9,34 @@ export default function DashboardError({
 }) {
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
-      <div className="w-full max-w-md border border-white/[0.08] bg-[#111114] p-8">
-        <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
+      <div className="w-full max-w-md border border-[#e5e7eb] bg-white p-8">
+        <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
           Error · Dashboard
         </p>
-        <div className="mb-5 flex h-10 w-10 items-center justify-center border border-[#e5484d]/40 text-[#f87171]">
+        <div className="mb-5 flex h-10 w-10 items-center justify-center border border-[#dc2626]/40 text-[#dc2626]">
           <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
           </svg>
         </div>
-        <h2 className="break-keep text-[15px] font-medium text-[#ededef]">
+        <h2 className="break-keep text-[15px] font-medium text-[#1a1a1a]">
           대시보드를 불러오는 중 오류가 발생했습니다
         </h2>
-        <p className="mt-2 break-keep text-[12px] leading-relaxed text-white/40">
+        <p className="mt-2 break-keep text-[12px] leading-relaxed text-[#737373]">
           일시적인 네트워크 문제 또는 서버 오류일 수 있습니다.
         </p>
-        <p className="mt-4 break-all border border-white/[0.08] bg-black/30 p-2 font-mono text-[10px] text-white/30">
+        <p className="mt-4 break-all border border-[#e5e7eb] bg-black/30 p-2 font-mono text-[10px] text-[#888888]">
           {error.message || '알 수 없는 오류'}
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
           <button
             onClick={reset}
-            className="inline-flex h-9 items-center justify-center border border-[#ededef] bg-[#ededef] px-4 text-[12px] font-medium text-[#09090b] transition-colors duration-300 hover:bg-transparent hover:text-[#ededef] focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+            className="inline-flex h-9 items-center justify-center border border-[#03c75a] bg-[#03c75a] px-4 text-[12px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#03c75a]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
           >
             다시 시도
           </button>
           <button
             onClick={() => window.location.reload()}
-            className="inline-flex h-9 items-center justify-center border border-white/20 bg-transparent px-4 text-[12px] font-medium text-white/60 transition-colors duration-300 hover:border-white hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#09090b]"
+            className="inline-flex h-9 items-center justify-center border border-[#d1d5db] bg-transparent px-4 text-[12px] font-medium text-[#555555] transition-colors duration-300 hover:border-[#03c75a] hover:text-[#03c75a] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#03c75a]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
           >
             페이지 새로고침
           </button>

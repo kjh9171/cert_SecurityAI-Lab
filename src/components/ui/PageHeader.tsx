@@ -40,19 +40,19 @@ export function PageHeader({
   return (
     <div className={`space-y-4 ${className}`}>
       {items && items.length > 0 && (
-        <nav aria-label="브레드크럼" className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">
-          <Link href="/dashboard" className="transition-colors hover:text-white">
+        <nav aria-label="브레드크럼" className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">
+          <Link href="/dashboard" className="transition-colors hover:text-[#03c75a]">
             Dashboard
           </Link>
           {items.map((item, i) => {
             const isLast = i === items.length - 1;
             return (
               <React.Fragment key={`${item.label}-${i}`}>
-                <span aria-hidden className="text-white/20">/</span>
+                <span aria-hidden className="text-[#9c9c9c]">/</span>
                 {isLast || !item.href ? (
-                  <span className="max-w-[220px] truncate text-white/60">{item.label}</span>
+                  <span className="max-w-[220px] truncate text-[#555555]">{item.label}</span>
                 ) : (
-                  <Link href={item.href} className="max-w-[220px] truncate transition-colors hover:text-white">
+                  <Link href={item.href} className="max-w-[220px] truncate transition-colors hover:text-[#03c75a]">
                     {item.label}
                   </Link>
                 )}
@@ -65,16 +65,16 @@ export function PageHeader({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           {eyebrow && (
-            <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
-              <span aria-hidden className="inline-block h-[3px] w-[3px] bg-white/50" />
+            <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
+              <span aria-hidden className="inline-block h-[3px] w-[3px] bg-[#acacac]" />
               {eyebrow}
             </p>
           )}
-          <h1 className="text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#ededef] lg:text-[1.85rem]">
+          <h1 className="text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a] lg:text-[1.85rem]">
             {title}
           </h1>
           {description && (
-            <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-white/45">
+            <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#6b6b6b]">
               {description}
             </p>
           )}

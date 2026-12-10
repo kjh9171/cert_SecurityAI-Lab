@@ -24,7 +24,7 @@ interface ComplianceStats {
   totalCount: number;
 }
 
-const FIELD_CLASS = 'border border-white/[0.08] bg-transparent px-3 py-2 text-[12px] text-white placeholder:text-white/20 focus:border-white/50 focus:outline-none';
+const FIELD_CLASS = 'border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none';
 
 export default function ComplianceManagementPage() {
   const [items, setItems] = useState<ComplianceItem[]>([]);
@@ -139,8 +139,8 @@ export default function ComplianceManagementPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">Admin / Compliance</p>
-          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#ededef]">ISMS 통제항목 관리</h1>
+          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / Compliance</p>
+          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">ISMS 통제항목 관리</h1>
         </div>
         <Button 
           variant="primary" 
@@ -154,13 +154,13 @@ export default function ComplianceManagementPage() {
       {stats && (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <Card className="p-4">
-            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">전체 항목 수</p>
-            <p className="mt-3 text-[1.75rem] font-medium leading-none tracking-[-0.03em] text-[#ededef]">{stats.totalCount}</p>
+            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">전체 항목 수</p>
+            <p className="mt-3 text-[1.75rem] font-medium leading-none tracking-[-0.03em] text-[#1a1a1a]">{stats.totalCount}</p>
           </Card>
           {stats.domainStats.slice(0, 2).map((stat, index) => (
           <Card key={index} className="p-4">
-            <p className="break-keep font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">{stat.domain}</p>
-            <p className="mt-3 text-[1.75rem] font-medium leading-none tracking-[-0.03em] text-[#ededef]">{stat._count.id}</p>
+            <p className="break-keep font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">{stat.domain}</p>
+            <p className="mt-3 text-[1.75rem] font-medium leading-none tracking-[-0.03em] text-[#1a1a1a]">{stat._count.id}</p>
             </Card>
           ))}
         </div>
@@ -176,7 +176,7 @@ export default function ComplianceManagementPage() {
             className={FIELD_CLASS}
           />
           <select 
-            className={`${FIELD_CLASS} [&>option]:bg-[#111114] [&>option]:text-white`}
+            className={`${FIELD_CLASS} [&>option]:bg-white [&>option]:text-[#1a1a1a]`}
             value={domainFilter}
             onChange={(e) => setDomainFilter(e.target.value)}
           >
@@ -186,7 +186,7 @@ export default function ComplianceManagementPage() {
             ))}
           </select>
           <select 
-            className={`${FIELD_CLASS} [&>option]:bg-[#111114] [&>option]:text-white`}
+            className={`${FIELD_CLASS} [&>option]:bg-white [&>option]:text-[#1a1a1a]`}
             value={areaFilter}
             onChange={(e) => setAreaFilter(e.target.value)}
           >
@@ -207,7 +207,7 @@ export default function ComplianceManagementPage() {
             >
               {selectedItems.length}개 삭제
             </Button>
-            <span className="text-[11px] text-white/30">아이템 선택됨</span>
+            <span className="text-[11px] text-[#888888]">아이템 선택됨</span>
           </div>
         )}
       </Card>
@@ -216,7 +216,7 @@ export default function ComplianceManagementPage() {
       <Card>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
-            <thead className="border-b border-white/[0.08] font-mono text-[9px] uppercase tracking-[0.14em] text-white/35">
+            <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
               <tr>
                 <th className="px-3 py-2.5 font-normal"></th>
                 <th className="px-3 py-2.5 font-normal">코드</th>
@@ -230,14 +230,14 @@ export default function ComplianceManagementPage() {
             </thead>
             <tbody>
               {items.map((item) => (
-                <tr key={item.id} className="border-b border-white/[0.08] transition-colors hover:bg-white/[0.02]">
-                  <td className="px-3 py-2.5"><input type="checkbox" className="h-3.5 w-3.5 cursor-pointer accent-[#ededef]" checked={selectedItems.includes(item.id)} onChange={() => toggleSelect(item.id)} /></td>
-                  <td className="px-3 py-2.5 font-mono text-[11px] text-white/70">{item.code}</td>
-                  <td className="px-3 py-2.5"><span className="border border-white/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/50">{item.domain}</span></td>
-                  <td className="px-3 py-2.5"><span className="border border-white/15 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white/50">{item.area}</span></td>
-                  <td className="break-keep px-3 py-2.5 font-medium text-[#ededef]">{item.title}</td>
-                  <td className="px-3 py-2.5 font-mono text-[11px] text-white/40">{item.order}</td>
-                  <td className="px-3 py-2.5 text-white/40">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
+                <tr key={item.id} className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]">
+                  <td className="px-3 py-2.5"><input type="checkbox" className="h-3.5 w-3.5 cursor-pointer accent-[#03c75a]" checked={selectedItems.includes(item.id)} onChange={() => toggleSelect(item.id)} /></td>
+                  <td className="px-3 py-2.5 font-mono text-[11px] text-[#4a4a4a]">{item.code}</td>
+                  <td className="px-3 py-2.5"><span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#666666]">{item.domain}</span></td>
+                  <td className="px-3 py-2.5"><span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#666666]">{item.area}</span></td>
+                  <td className="break-keep px-3 py-2.5 font-medium text-[#1a1a1a]">{item.title}</td>
+                  <td className="px-3 py-2.5 font-mono text-[11px] text-[#737373]">{item.order}</td>
+                  <td className="px-3 py-2.5 text-[#737373]">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td className="px-3 py-2.5">
                     <div className="flex gap-1">
                       <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]" onClick={() => handleEdit(item)}>수정</Button>
@@ -249,10 +249,10 @@ export default function ComplianceManagementPage() {
             </tbody>
           </table>
           {loading && (
-            <div className="py-8 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">로딩 중...</div>
+            <div className="py-8 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
           )}
           {items.length === 0 && !loading && (
-            <div className="py-8 text-center text-[12px] text-white/30">통제항목이 없습니다.</div>
+            <div className="py-8 text-center text-[12px] text-[#888888]">통제항목이 없습니다.</div>
           )}
         </div>
 
@@ -264,8 +264,8 @@ export default function ComplianceManagementPage() {
                 key={page}
                 className={`border px-3 py-1 font-mono text-[10px] transition-colors ${
                   currentPage === page 
-                    ? 'border-[#ededef] bg-[#ededef] text-[#09090b]'
-                : 'border-white/15 bg-transparent text-white/40 hover:border-white/40 hover:text-white'
+                    ? 'border-[#03c75a] bg-[#03c75a] text-white'
+                : 'border-[#d9dde3] bg-transparent text-[#737373] hover:border-[#03c75a]/70 hover:text-[#03c75a]'
             }`}
                 onClick={() => setCurrentPage(page)}
               >
@@ -280,7 +280,7 @@ export default function ComplianceManagementPage() {
       {(showCreateForm || editingItem) && (
         <Card>
           <div className="space-y-4">
-            <h3 className="text-[15px] font-semibold tracking-[-0.02em] text-[#ededef]">
+            <h3 className="text-[15px] font-semibold tracking-[-0.02em] text-[#1a1a1a]">
               {showCreateForm ? '새 통제항목 생성' : '통제항목 수정'}
             </h3>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

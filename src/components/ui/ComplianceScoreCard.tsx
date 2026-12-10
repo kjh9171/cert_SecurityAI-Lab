@@ -31,15 +31,15 @@ export function ComplianceScoreCard({
   className = '',
 }: ComplianceScoreCardProps) {
   const getScoreColor = (score: number) => {
-    if (score >= 80) return 'text-emerald-400';
-    if (score >= 60) return 'text-amber-400';
-    return 'text-[#f87171]';
+    if (score >= 80) return 'text-emerald-600';
+    if (score >= 60) return 'text-amber-600';
+    return 'text-[#dc2626]';
   };
 
   const getScoreBorder = (score: number) => {
     if (score >= 80) return 'border-emerald-500/30';
     if (score >= 60) return 'border-amber-500/30';
-    return 'border-[#e5484d]/30';
+    return 'border-[#dc2626]/30';
   };
 
   return (
@@ -52,14 +52,14 @@ export function ComplianceScoreCard({
             <span className={`text-3xl font-medium tracking-[-0.03em] ${getScoreColor(score)}`}>
               {score}
             </span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/35">점수</span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">점수</span>
           </div>
           <div className="min-w-0">
-            <h3 className="text-lg font-medium tracking-[-0.02em] text-[#ededef]">{label}</h3>
-            <p className="mt-1 text-xs leading-relaxed text-white/45">
-              평가 완료: <strong className="font-medium text-[#ededef]">{assessed}</strong> / {total}개
+            <h3 className="text-lg font-medium tracking-[-0.02em] text-[#1a1a1a]">{label}</h3>
+            <p className="mt-1 text-xs leading-relaxed text-[#6b6b6b]">
+              평가 완료: <strong className="font-medium text-[#1a1a1a]">{assessed}</strong> / {total}개
               {notAssessed > 0 && (
-                <span className="ml-2 text-white/30">(미평가 {notAssessed}개)</span>
+                <span className="ml-2 text-[#888888]">(미평가 {notAssessed}개)</span>
               )}
             </p>
           </div>
@@ -67,21 +67,21 @@ export function ComplianceScoreCard({
 
         {showBreakdown && (
           <div className="flex flex-wrap items-center gap-2 md:ml-auto">
-            <div className="flex items-center gap-1.5 border border-white/[0.08] px-2.5 py-1">
+            <div className="flex items-center gap-1.5 border border-[#e5e7eb] px-2.5 py-1">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-emerald-400">이행: {compliant}</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-emerald-600">이행: {compliant}</span>
             </div>
-            <div className="flex items-center gap-1.5 border border-white/[0.08] px-2.5 py-1">
+            <div className="flex items-center gap-1.5 border border-[#e5e7eb] px-2.5 py-1">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-amber-400">부분: {partial}</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-amber-600">부분: {partial}</span>
             </div>
-            <div className="flex items-center gap-1.5 border border-white/[0.08] px-2.5 py-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#f87171]" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#f87171]">미이행: {nonCompliant}</span>
+            <div className="flex items-center gap-1.5 border border-[#e5e7eb] px-2.5 py-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#dc2626]" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#dc2626]">미이행: {nonCompliant}</span>
             </div>
-            <div className="flex items-center gap-1.5 border border-white/[0.08] px-2.5 py-1">
-              <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-white/45">해당없음: {na}</span>
+            <div className="flex items-center gap-1.5 border border-[#e5e7eb] px-2.5 py-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#cccccc]" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#6b6b6b]">해당없음: {na}</span>
             </div>
           </div>
         )}
@@ -128,7 +128,7 @@ export function ComplianceScoreRing({
             cy={size / 2}
             r={radius}
             fill="transparent"
-            stroke="rgba(255,255,255,0.08)"
+            stroke="#e5e7eb"
             strokeWidth={strokeWidth}
           />
           <circle
@@ -149,7 +149,7 @@ export function ComplianceScoreRing({
             <span className="text-2xl font-medium tracking-[-0.03em]" style={{ color }}>
               {score}%
             </span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/35">{label}</span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">{label}</span>
           </div>
         )}
       </div>

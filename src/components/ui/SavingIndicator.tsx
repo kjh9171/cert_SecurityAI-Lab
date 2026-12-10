@@ -28,31 +28,31 @@ export function SavingIndicator({ status, lastSaved, showLabel = true, className
   const configs: Record<SaveStatus, { icon: React.ReactNode; color: string; label: string; border: string }> = {
     idle: {
       icon: <Save className="w-3.5 h-3.5" />,
-      color: 'text-white/35',
+      color: 'text-[#7d7d7d]',
       label: '대기 중',
-      border: 'border-white/[0.08]',
+      border: 'border-[#e5e7eb]',
     },
     saving: {
       icon: <Loader2 className="w-3.5 h-3.5 animate-spin" />,
-      color: 'text-white/70',
+      color: 'text-[#4a4a4a]',
       label: '저장 중...',
-      border: 'border-white/25',
+      border: 'border-[#c8c8c8]',
     },
     saved: {
       icon: <Check className="w-3.5 h-3.5" />,
-      color: 'text-emerald-400',
+      color: 'text-emerald-600',
       label: lastSaved ? `저장됨 (${formatTime(lastSaved)})` : '저장 완료',
       border: 'border-emerald-500/30',
     },
     error: {
       icon: <AlertCircle className="w-3.5 h-3.5" />,
-      color: 'text-[#f87171]',
+      color: 'text-[#dc2626]',
       label: '저장 실패',
-      border: 'border-[#e5484d]/30',
+      border: 'border-[#dc2626]/30',
     },
     unsaved: {
       icon: <AlertCircle className="w-3.5 h-3.5" />,
-      color: 'text-amber-400',
+      color: 'text-amber-600',
       label: '미저장 변경사항 있음',
       border: 'border-amber-500/30',
     },
@@ -92,9 +92,9 @@ export function AutoSaveStatus({ status, lastSaved, isEnabled = true, onToggle, 
             type="checkbox"
             checked={isEnabled}
             onChange={(e) => onToggle(e.target.checked)}
-            className="h-3.5 w-3.5 border border-white/20 bg-transparent accent-[#ededef]"
+            className="h-3.5 w-3.5 border border-[#d1d5db] bg-transparent accent-[#03c75a]"
           />
-          <span className="text-xs text-white/45">자동 저장</span>
+          <span className="text-xs text-[#6b6b6b]">자동 저장</span>
         </label>
       )}
     </div>

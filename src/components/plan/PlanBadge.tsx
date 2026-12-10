@@ -8,9 +8,9 @@ interface PlanBadgeProps {
 }
 
 const PLAN_STYLES: Record<PlanType, string> = {
-  FREE: 'border-white/10 text-white/35',
-  PRO: 'border-white/25 text-white/75',
-  ENTERPRISE: 'border-white/40 text-[#ededef]',
+  FREE: 'border-[#e5e7eb] text-[#7d7d7d]',
+  PRO: 'border-[#c8c8c8] text-[#404040]',
+  ENTERPRISE: 'border-[#b0b0b0] text-[#1a1a1a]',
 };
 
 export function PlanBadge({ plan, compact = false }: PlanBadgeProps) {

@@ -138,7 +138,7 @@ function ProfileModal({
   };
 
   const inputClass =
-    'w-full border border-white/[0.08] bg-transparent px-3 py-2.5 text-sm text-white placeholder:text-white/20 transition-colors focus:border-white/50 focus:outline-none';
+    'w-full border border-[#e5e7eb] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none';
 
   return (
     <div
@@ -147,23 +147,23 @@ function ProfileModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden border border-white/10 bg-[#0b0b0e] animate-scale-in">
+      <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden border border-[#e5e7eb] bg-white animate-scale-in">
         {/* 헤더 */}
-        <div className="flex items-center justify-between border-b border-white/[0.08] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#e5e7eb] px-6 py-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center border border-white/20 text-sm font-medium text-white/80">
+            <span className="flex h-9 w-9 items-center justify-center border border-[#d1d5db] text-sm font-medium text-[#3a3a3a]">
               {session?.user?.name?.charAt(0) || 'U'}
             </span>
             <div>
-              <h3 className="text-[13px] font-medium text-white">내 프로필</h3>
-              <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-white/30">{session?.user?.email}</p>
+              <h3 className="text-[13px] font-medium text-[#1a1a1a]">내 프로필</h3>
+              <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">{session?.user?.email}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="p-1.5 text-white/40 transition-colors hover:text-white"
+            className="p-1.5 text-[#737373] transition-colors hover:text-[#03c75a]"
           >
             <X className="h-4 w-4" strokeWidth={1.6} />
           </button>
@@ -172,14 +172,14 @@ function ProfileModal({
         <div className="flex-1 overflow-y-auto p-6">
           {profileLoading ? (
             <div className="flex flex-col items-center justify-center py-12">
-              <div className="h-6 w-6 animate-spin rounded-full border border-white/20 border-t-white" />
-              <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.12em] text-white/30">Loading profile</p>
+              <div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
+              <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">Loading profile</p>
             </div>
           ) : (
             <div className="space-y-7">
               {/* 기본 정보 */}
               <section>
-                <h4 className="mb-3 font-mono text-[9px] uppercase tracking-[0.16em] text-white/30">
+                <h4 className="mb-3 font-mono text-[9px] uppercase tracking-[0.16em] text-[#888888]">
                   기본 정보
                 </h4>
                 <div className="space-y-3">
@@ -197,7 +197,7 @@ function ProfileModal({
                       <input className={inputClass} value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
                     </Field>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 border border-white/[0.08] p-3">
+                  <div className="grid grid-cols-3 gap-3 border border-[#e5e7eb] p-3">
                     <InfoCell label="플랜" value={profileData?.plan || '-'} accent />
                     <InfoCell label="권한" value={profileData?.role || '-'} />
                     <InfoCell
@@ -210,15 +210,15 @@ function ProfileModal({
                     />
                   </div>
                 </div>
-                {profileSuccess && <p className="mt-2 text-xs text-emerald-400">{profileSuccess}</p>}
+                {profileSuccess && <p className="mt-2 text-xs text-emerald-600">{profileSuccess}</p>}
                 <Button variant="primary" className="mt-4 w-full" isLoading={profileSaving} onClick={handleUpdateProfile}>
                   프로필 저장
                 </Button>
               </section>
 
               {/* 비밀번호 변경 */}
-              <section className="border-t border-white/[0.08] pt-6">
-                <h4 className="mb-3 font-mono text-[9px] uppercase tracking-[0.16em] text-white/30">
+              <section className="border-t border-[#e5e7eb] pt-6">
+                <h4 className="mb-3 font-mono text-[9px] uppercase tracking-[0.16em] text-[#888888]">
                   비밀번호 변경
                 </h4>
                 <div className="space-y-3">
@@ -233,8 +233,8 @@ function ProfileModal({
                       <input type="password" className={inputClass} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="비밀번호 재입력" />
                     </Field>
                   </div>
-                  {pwError && <p className="text-xs text-red-400">{pwError}</p>}
-                  {pwSuccess && <p className="text-xs text-emerald-400">{pwSuccess}</p>}
+                  {pwError && <p className="text-xs text-red-600">{pwError}</p>}
+                  {pwSuccess && <p className="text-xs text-emerald-600">{pwSuccess}</p>}
                   <Button variant="outline" className="w-full" isLoading={pwSaving} onClick={handleChangePassword}>
                     비밀번호 변경
                   </Button>
@@ -251,7 +251,7 @@ function ProfileModal({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block font-mono text-[9px] uppercase tracking-[0.12em] text-white/30">{label}</span>
+      <span className="mb-1.5 block font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">{label}</span>
       {children}
     </label>
   );
@@ -260,8 +260,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function InfoCell({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="min-w-0">
-      <p className="font-mono text-[8px] uppercase tracking-[0.12em] text-white/25">{label}</p>
-      <p className={`mt-1 truncate text-[12px] ${accent ? 'text-white' : 'text-white/60'}`}>
+      <p className="font-mono text-[8px] uppercase tracking-[0.12em] text-[#929292]">{label}</p>
+      <p className={`mt-1 truncate text-[12px] ${accent ? 'text-[#1a1a1a]' : 'text-[#555555]'}`}>
         {value}
       </p>
     </div>
@@ -290,7 +290,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (status === 'unauthenticated') {
     return (
-      <div className="min-h-screen bg-[#09090b]">
+      <div className="min-h-screen bg-[#f5f6f7]">
         <main className="mx-auto max-w-4xl px-4 py-10">{children}</main>
       </div>
     );
@@ -298,17 +298,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (status === 'loading') {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#09090b]">
+      <div className="flex h-screen items-center justify-center bg-[#f5f6f7]">
         <div className="flex flex-col items-center gap-4">
-          <div className="h-6 w-6 animate-spin rounded-full border border-white/20 border-t-white" />
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">Loading</p>
+          <div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
+          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Loading</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#09090b] text-[#ededef] antialiased">
+    <div className="flex h-screen overflow-hidden bg-[#f5f6f7] text-[#1a1a1a] antialiased">
       <AppSidebar
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((v) => !v)}

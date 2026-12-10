@@ -264,13 +264,13 @@ export default function ISMSSpecForm() {
   };
 
   if (loading) {
-    return <div className="flex min-h-[400px] items-center justify-center"><p className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">로딩 중...</p></div>;
+    return <div className="flex min-h-[400px] items-center justify-center"><p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p></div>;
   }
 
   if (!control) {
     return (
       <div className="py-12 text-center">
-        <p className="mb-4 break-keep text-[13px] text-white/40">통제항목을 찾을 수 없습니다: {controlId}</p>
+        <p className="mb-4 break-keep text-[13px] text-[#737373]">통제항목을 찾을 수 없습니다: {controlId}</p>
         <Button variant="primary" onClick={() => router.push('/manual')}>운영명세서로 이동</Button>
       </div>
     );
@@ -279,14 +279,14 @@ export default function ISMSSpecForm() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-5 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-[#e5e7eb] pb-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <div className="mb-1 flex flex-wrap items-center gap-2">
             <Badge variant="medium">{control.code}</Badge>
-            <span className="break-keep font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">{control.domain} &gt; {control.area}</span>
+            <span className="break-keep font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">{control.domain} &gt; {control.area}</span>
           </div>
-          <h1 className="break-keep text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#ededef]">{control.title}</h1>
-          <p className="mt-1 break-keep text-[13px] leading-relaxed text-white/45">{control.objective}</p>
+          <h1 className="break-keep text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">{control.title}</h1>
+          <p className="mt-1 break-keep text-[13px] leading-relaxed text-[#6b6b6b]">{control.objective}</p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <Button variant="outline" className="text-xs" onClick={loadVersions}>
@@ -299,7 +299,7 @@ export default function ISMSSpecForm() {
       {/* Key Checks */}
       <div className="flex flex-wrap gap-2">
         {control.keyChecks.map((check, i) => (
-          <span key={i} className="break-keep border border-white/[0.08] px-2.5 py-1 font-mono text-[10px] text-white/40">
+          <span key={i} className="break-keep border border-[#e5e7eb] px-2.5 py-1 font-mono text-[10px] text-[#737373]">
             {check}
           </span>
         ))}
@@ -308,9 +308,9 @@ export default function ISMSSpecForm() {
       {/* Gap Status Alert */}
       {spec?.gapStatus && (
         <div className={`border p-4 font-mono text-[11px] ${
-          spec.gapStatus === 'Y' ? 'border-emerald-500/30 text-emerald-400/80' :
-          spec.gapStatus === 'N' ? 'border-[#e5484d]/30 text-[#f87171]' :
-          'border-amber-500/30 text-amber-400/80'
+          spec.gapStatus === 'Y' ? 'border-emerald-500/30 text-emerald-600/80' :
+          spec.gapStatus === 'N' ? 'border-[#dc2626]/30 text-[#dc2626]' :
+          'border-amber-500/30 text-amber-600/80'
         }`}>
           Gap 분석 상태: {GAP_LABELS[spec.gapStatus]?.label || spec.gapStatus}
           {spec.gapScore !== null && ` (점수: ${spec.gapScore}점)`}
@@ -322,11 +322,11 @@ export default function ISMSSpecForm() {
         {/* Left Column */}
         <div className="space-y-4">
           <Card>
-            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.12em] text-white/45">준수 상태</h3>
+            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">준수 상태</h3>
             <select
               value={form.complianceStatus}
               onChange={e => setForm(prev => ({ ...prev, complianceStatus: e.target.value }))}
-              className="w-full border border-white/[0.08] bg-[#111114] px-3 py-2 text-[12px] text-white/70 focus:border-white focus:outline-none"
+              className="w-full border border-[#e5e7eb] bg-white px-3 py-2 text-[12px] text-[#4a4a4a] focus:border-[#03c75a] focus:outline-none"
             >
               {Object.entries(COMPLIANCE_LABELS).map(([val, label]) => (
                 <option key={val} value={val}>{label}</option>
@@ -335,23 +335,23 @@ export default function ISMSSpecForm() {
           </Card>
 
           <Card>
-            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.12em] text-white/45">운영현황</h3>
+            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">운영현황</h3>
             <textarea
               value={form.situationDesc}
               onChange={e => setForm(prev => ({ ...prev, situationDesc: e.target.value }))}
               rows={5}
-              className="w-full resize-none border border-white/[0.08] bg-transparent px-3 py-2 text-[12px] leading-relaxed text-white/80 placeholder:text-white/25 focus:border-white focus:outline-none"
+              className="w-full resize-none border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] leading-relaxed text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none"
               placeholder="현재 운영 상태 및 적용 현황을 기술하세요."
             />
           </Card>
 
           <Card>
-            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.12em] text-white/45">이행 증거 및 방법</h3>
+            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">이행 증거 및 방법</h3>
             <textarea
               value={form.evidenceDesc}
               onChange={e => setForm(prev => ({ ...prev, evidenceDesc: e.target.value }))}
               rows={4}
-              className="w-full resize-none border border-white/[0.08] bg-transparent px-3 py-2 text-[12px] leading-relaxed text-white/80 placeholder:text-white/25 focus:border-white focus:outline-none"
+              className="w-full resize-none border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] leading-relaxed text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none"
               placeholder="증적 자료와 이행 방법을 기술하세요."
             />
           </Card>
@@ -360,60 +360,60 @@ export default function ISMSSpecForm() {
         {/* Right Column */}
         <div className="space-y-4">
           <Card>
-            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.12em] text-white/45">담당 정보</h3>
+            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">담당 정보</h3>
             <div className="space-y-3">
               <div>
-                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.1em] text-white/30">담당 부서</label>
+                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">담당 부서</label>
                 <input value={form.ownerDept} onChange={e => setForm(prev => ({ ...prev, ownerDept: e.target.value }))}
-                  className="w-full border border-white/[0.08] bg-transparent px-3 py-2 text-[12px] text-white/80 placeholder:text-white/25 focus:border-white focus:outline-none" />
+                  className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none" />
               </div>
               <div>
-                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.1em] text-white/30">담당자</label>
+                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">담당자</label>
                 <input value={form.ownerName} onChange={e => setForm(prev => ({ ...prev, ownerName: e.target.value }))}
-                  className="w-full border border-white/[0.08] bg-transparent px-3 py-2 text-[12px] text-white/80 placeholder:text-white/25 focus:border-white focus:outline-none" />
+                  className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none" />
               </div>
               <div>
-                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.1em] text-white/30">관련 문서</label>
+                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">관련 문서</label>
                 <input value={form.relatedDocs} onChange={e => setForm(prev => ({ ...prev, relatedDocs: e.target.value }))}
-                  className="w-full border border-white/[0.08] bg-transparent px-3 py-2 text-[12px] text-white/80 placeholder:text-white/25 focus:border-white focus:outline-none" placeholder="문서명, URL 등" />
+                  className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none" placeholder="문서명, URL 등" />
               </div>
             </div>
           </Card>
 
           <Card>
-            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.12em] text-white/45">검토 주기</h3>
+            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">검토 주기</h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.1em] text-white/30">검토 주기</label>
+                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">검토 주기</label>
                 <input value={form.reviewCycle} onChange={e => setForm(prev => ({ ...prev, reviewCycle: e.target.value }))}
-                  className="w-full border border-white/[0.08] bg-transparent px-3 py-2 text-[12px] text-white/80 placeholder:text-white/25 focus:border-white focus:outline-none" placeholder="분기/반기/연간" />
+                  className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none" placeholder="분기/반기/연간" />
               </div>
               <div>
-                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.1em] text-white/30">최근 검토일</label>
+                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">최근 검토일</label>
                 <input type="date" value={form.lastReviewDate} onChange={e => setForm(prev => ({ ...prev, lastReviewDate: e.target.value }))}
-                  className="w-full border border-white/[0.08] bg-transparent px-3 py-2 text-[12px] text-white/80 [color-scheme:dark] focus:border-white focus:outline-none" />
+                  className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] [color-scheme:dark] focus:border-[#03c75a] focus:outline-none" />
               </div>
               <div>
-                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.1em] text-white/30">다음 검토일</label>
+                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">다음 검토일</label>
                 <input type="date" value={form.nextReviewDate} onChange={e => setForm(prev => ({ ...prev, nextReviewDate: e.target.value }))}
-                  className="w-full border border-white/[0.08] bg-transparent px-3 py-2 text-[12px] text-white/80 [color-scheme:dark] focus:border-white focus:outline-none" />
+                  className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] [color-scheme:dark] focus:border-[#03c75a] focus:outline-none" />
               </div>
             </div>
           </Card>
 
           <Card>
-            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.12em] text-white/45">개선 계획</h3>
+            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">개선 계획</h3>
             <textarea
               value={form.improvementPlan}
               onChange={e => setForm(prev => ({ ...prev, improvementPlan: e.target.value }))}
               rows={3}
-              className="w-full resize-none border border-white/[0.08] bg-transparent px-3 py-2 text-[12px] leading-relaxed text-white/80 placeholder:text-white/25 focus:border-white focus:outline-none"
+              className="w-full resize-none border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] leading-relaxed text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none"
               placeholder="개선 계획을 기술하세요."
             />
             <div className="mt-3">
-              <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.1em] text-white/30">완료 예정일</label>
+              <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">완료 예정일</label>
               <input type="date" value={form.improvementDueDate} onChange={e => setForm(prev => ({ ...prev, improvementDueDate: e.target.value }))}
-                className="w-full border border-white/[0.08] bg-transparent px-3 py-2 text-[12px] text-white/80 [color-scheme:dark] focus:border-white focus:outline-none" />
+                className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] [color-scheme:dark] focus:border-[#03c75a] focus:outline-none" />
             </div>
           </Card>
         </div>
@@ -421,26 +421,26 @@ export default function ISMSSpecForm() {
 
       {/* Evidence Files */}
       <Card>
-        <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.12em] text-white/45">증적 파일 첨부</h3>
-        <p className="mb-3 break-keep font-mono text-[9px] uppercase tracking-[0.08em] text-white/25">
+        <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">증적 파일 첨부</h3>
+        <p className="mb-3 break-keep font-mono text-[9px] uppercase tracking-[0.08em] text-[#929292]">
           지원 형식: PDF, DOCX, XLSX, PNG, JPG (최대 10MB/파일)
         </p>
 
         {/* Upload area */}
         <label className={`flex h-28 w-full cursor-pointer flex-col items-center justify-center border border-dashed transition-colors duration-300
-          ${evidenceUploading ? 'border-white/40 bg-white/[0.02]' : 'border-white/15 hover:border-white/35 hover:bg-white/[0.02]'}`}>
+          ${evidenceUploading ? 'border-[#b0b0b0] bg-[#fafafa]' : 'border-[#d9dde3] hover:border-[#03c75a]/60 hover:bg-[#fafafa]'}`}>
           <div className="flex flex-col items-center justify-center pb-4 pt-4">
             {evidenceUploading ? (
               <div className="flex items-center gap-2">
-                <div className="h-4 w-4 animate-spin border border-white/20 border-t-white" />
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">업로드 중...</span>
+                <div className="h-4 w-4 animate-spin border border-[#d1d5db] border-t-white" />
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">업로드 중...</span>
               </div>
             ) : (
               <>
-                <svg className="mb-2 h-7 w-7 text-white/25" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg className="mb-2 h-7 w-7 text-[#929292]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                 </svg>
-                <span className="break-keep text-[12px] text-white/35">파일을 드래그하거나 클릭하여 업로드</span>
+                <span className="break-keep text-[12px] text-[#7d7d7d]">파일을 드래그하거나 클릭하여 업로드</span>
               </>
             )}
           </div>
@@ -450,22 +450,22 @@ export default function ISMSSpecForm() {
         {/* File list */}
         {evidenceFiles.length > 0 && (
           <div className="mt-4 space-y-2">
-            <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-white/30">첨부된 파일 ({evidenceFiles.length}개)</p>
+            <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">첨부된 파일 ({evidenceFiles.length}개)</p>
             {evidenceFiles.map((fileUrl, idx) => {
               const fileName = decodeURIComponent(fileUrl.split('/').pop() || fileUrl);
               return (
-                <div key={idx} className="flex flex-wrap items-center justify-between gap-2 border border-white/[0.08] px-3 py-2">
+                <div key={idx} className="flex flex-wrap items-center justify-between gap-2 border border-[#e5e7eb] px-3 py-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <span className="shrink-0 text-base">{getFileIcon(fileName)}</span>
-                    <span className="truncate text-[12px] text-white/60">{fileName.replace(/^\d+-/, '')}</span>
+                    <span className="truncate text-[12px] text-[#555555]">{fileName.replace(/^\d+-/, '')}</span>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <a href={fileUrl} target="_blank" rel="noopener noreferrer"
-                      className="px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-white/35 transition-colors duration-300 hover:text-white">
+                      className="px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#7d7d7d] transition-colors duration-300 hover:text-[#03c75a]">
                       미리보기
                     </a>
                     <button onClick={() => handleEvidenceDelete(fileUrl)}
-                      className="px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#f87171]/80 transition-colors duration-300 hover:text-[#f87171]">
+                      className="px-2 py-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#dc2626]/80 transition-colors duration-300 hover:text-[#dc2626]">
                       삭제
                     </button>
                   </div>
@@ -486,16 +486,16 @@ export default function ISMSSpecForm() {
             {creatingManual ? '생성 중...' : '운영명세서 생성'}
           </Button>
           {saveMessage && (
-            <span className={`font-mono text-[10px] uppercase tracking-[0.08em] ${saveMessage === '저장 완료' ? 'text-emerald-400/90' : 'text-[#f87171]'}`}>{saveMessage}</span>
+            <span className={`font-mono text-[10px] uppercase tracking-[0.08em] ${saveMessage === '저장 완료' ? 'text-emerald-600/90' : 'text-[#dc2626]'}`}>{saveMessage}</span>
           )}
         </div>
-        <span className="font-mono text-[10px] text-white/25">v{spec?.version || 1}</span>
+        <span className="font-mono text-[10px] text-[#929292]">v{spec?.version || 1}</span>
       </div>
 
       {/* Requirement Section */}
       <Card>
-        <h3 className="mb-2 font-mono text-[10px] uppercase tracking-[0.12em] text-white/45">요구사항</h3>
-        <p className="break-keep text-[12px] leading-relaxed text-white/45">{control.requirement}</p>
+        <h3 className="mb-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">요구사항</h3>
+        <p className="break-keep text-[12px] leading-relaxed text-[#6b6b6b]">{control.requirement}</p>
       </Card>
     </div>
   );

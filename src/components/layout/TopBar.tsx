@@ -20,13 +20,13 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
   const currentLabel = crumbs.length > 0 ? crumbs[crumbs.length - 1].label : '대시보드';
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-white/[0.08] bg-[#09090b]/85 px-4 backdrop-blur-md md:px-6">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-[#e5e7eb] bg-white/90 px-4 backdrop-blur-md md:px-6">
       {/* 모바일: 내비게이션 열기 */}
       <button
         type="button"
         onClick={onOpenMobileNav}
         aria-label="메뉴 열기"
-        className="p-2 text-white/40 transition-colors hover:text-white md:hidden"
+        className="p-2 text-[#737373] transition-colors hover:text-[#03c75a] md:hidden"
       >
         <Menu className="h-4 w-4" strokeWidth={1.6} />
       </button>
@@ -34,19 +34,19 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
       {/* 브레드크럼 (데스크톱) */}
       <nav aria-label="브레드크럼" className="hidden min-w-0 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] md:flex">
         {crumbs.length === 0 ? (
-          <span className="text-white/60">Dashboard</span>
+          <span className="text-[#555555]">Dashboard</span>
         ) : (
           crumbs.map((c, i) => {
             const isLast = i === crumbs.length - 1;
             return (
               <React.Fragment key={`${c.label}-${i}`}>
-                {i > 0 && <span aria-hidden className="shrink-0 text-white/20">/</span>}
+                {i > 0 && <span aria-hidden className="shrink-0 text-[#9c9c9c]">/</span>}
                 {isLast || !c.href ? (
-                  <span className="max-w-[220px] truncate text-white/60">{c.label}</span>
+                  <span className="max-w-[220px] truncate text-[#555555]">{c.label}</span>
                 ) : (
                   <Link
                     href={c.href}
-                    className="max-w-[180px] truncate text-white/35 transition-colors hover:text-white"
+                    className="max-w-[180px] truncate text-[#7d7d7d] transition-colors hover:text-[#03c75a]"
                   >
                     {c.label}
                   </Link>
@@ -59,7 +59,7 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
 
       {/* 현재 페이지 제목 (모바일) */}
       <div className="min-w-0 flex-1 md:hidden">
-        <p className="truncate text-[13px] font-medium text-white/80">{currentLabel}</p>
+        <p className="truncate text-[13px] font-medium text-[#3a3a3a]">{currentLabel}</p>
       </div>
 
       <div className="ml-auto flex items-center gap-2">
@@ -67,11 +67,11 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
         <button
           type="button"
           onClick={onOpenSearch}
-          className="hidden items-center gap-2 border border-white/[0.08] bg-transparent px-3 py-1.5 text-white/30 transition-colors hover:border-white/25 hover:text-white/60 sm:flex sm:w-52 lg:w-60"
+          className="hidden items-center gap-2 border border-[#e5e7eb] bg-transparent px-3 py-1.5 text-[#888888] transition-colors hover:border-[#03c75a]/50 hover:text-[#03c75a]/60 sm:flex sm:w-52 lg:w-60"
         >
           <Search className="h-3.5 w-3.5" strokeWidth={1.6} />
           <span className="flex-1 text-left font-mono text-[9px] uppercase tracking-[0.12em]">Search</span>
-          <kbd className="hidden border border-white/10 px-1 py-0.5 font-mono text-[9px] text-white/25 lg:flex">
+          <kbd className="hidden border border-[#e5e7eb] px-1 py-0.5 font-mono text-[9px] text-[#929292] lg:flex">
             ⌘K
           </kbd>
         </button>
@@ -79,7 +79,7 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
           type="button"
           onClick={onOpenSearch}
           aria-label="메뉴 검색"
-          className="p-2 text-white/40 transition-colors hover:text-white sm:hidden"
+          className="p-2 text-[#737373] transition-colors hover:text-[#03c75a] sm:hidden"
         >
           <Search className="h-4 w-4" strokeWidth={1.6} />
         </button>

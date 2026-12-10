@@ -83,12 +83,12 @@ export default function ReportTemplate({ data }: ReportTemplateProps) {
   const company = data.company || '(주)디에이그라운드';
 
   return (
-    <div ref={reportRef} className="mx-auto max-w-6xl space-y-8 overflow-x-auto bg-[#09090b] p-4 md:p-8 print:bg-white">
+    <div ref={reportRef} className="mx-auto max-w-6xl space-y-8 overflow-x-auto bg-[#f5f6f7] p-4 md:p-8 print:bg-white">
       {/* ===== COVER PAGE ===== */}
-      <section className="flex min-h-[800px] flex-col items-center justify-center border border-white/[0.08] bg-white p-8 text-center md:p-16 print:border-none">
+      <section className="flex min-h-[800px] flex-col items-center justify-center border border-[#e5e7eb] bg-white p-8 text-center md:p-16 print:border-none">
         <div className="mb-8">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center border border-gray-900 bg-gray-900">
-            <svg className="h-8 w-8 text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <svg className="h-8 w-8 text-[#1a1a1a]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
             </svg>
           </div>
@@ -128,7 +128,7 @@ export default function ReportTemplate({ data }: ReportTemplateProps) {
       </section>
 
       {/* ===== EXECUTIVE SUMMARY ===== */}
-      <section className="border border-white/[0.08] bg-white p-6 md:p-8">
+      <section className="border border-[#e5e7eb] bg-white p-6 md:p-8">
         <div className="flex items-center gap-3 mb-6 border-b-2 border-gray-900 pb-3">
           <span className="flex h-9 w-9 items-center justify-center bg-gray-900 text-sm font-bold text-white">Ⅰ</span>
           <h2 className="text-xl font-bold text-gray-900">Executive Summary</h2>
@@ -221,7 +221,7 @@ export default function ReportTemplate({ data }: ReportTemplateProps) {
       </section>
 
       {/* ===== DETAILED FINDINGS ===== */}
-      <section className="border border-white/[0.08] bg-white p-6 md:p-8 print:break-before-page">
+      <section className="border border-[#e5e7eb] bg-white p-6 md:p-8 print:break-before-page">
         <div className="flex items-center gap-3 mb-6 border-b-2 border-gray-900 pb-3">
           <span className="flex h-9 w-9 items-center justify-center bg-gray-900 text-sm font-bold text-white">Ⅱ</span>
           <h2 className="text-xl font-bold text-gray-900">상세 점검 결과 및 조치 권고사항</h2>
@@ -290,7 +290,7 @@ export default function ReportTemplate({ data }: ReportTemplateProps) {
 
       {/* ===== APPROVAL RECORD ===== */}
       {data.approvedBy && (
-        <section className="border border-white/[0.08] bg-white p-6 md:p-8">
+        <section className="border border-[#e5e7eb] bg-white p-6 md:p-8">
           <div className="flex items-center gap-3 mb-4 border-b-2 border-gray-900 pb-3">
             <span className="flex h-9 w-9 items-center justify-center bg-gray-900 text-sm font-bold text-white">ⅰ</span>
             <h2 className="text-xl font-bold text-gray-900">승인 정보</h2>
@@ -315,7 +315,7 @@ export default function ReportTemplate({ data }: ReportTemplateProps) {
       )}
 
       {/* ===== APPENDIX ===== */}
-      <section className="border border-white/[0.08] bg-white p-6 md:p-8 print:break-before-page">
+      <section className="border border-[#e5e7eb] bg-white p-6 md:p-8 print:break-before-page">
         <div className="flex items-center gap-3 mb-6 border-b-2 border-gray-900 pb-3">
           <span className="flex h-9 w-9 items-center justify-center bg-gray-900 text-sm font-bold text-white">Ⅲ</span>
           <h2 className="text-xl font-bold text-gray-900">부록</h2>

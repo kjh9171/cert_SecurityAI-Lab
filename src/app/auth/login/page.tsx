@@ -7,9 +7,9 @@ import { Button } from '@/components/ui/Button';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 
 const inputClass =
-  'mt-2 w-full border border-white/[0.08] bg-transparent px-3 py-2.5 text-sm text-white placeholder:text-white/20 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-white/50 focus:outline-none';
+  'mt-2 w-full border border-[#e5e7eb] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-[#03c75a] focus:outline-none';
 
-const fieldLabelClass = 'text-[11px] font-medium tracking-[0.02em] text-[#A1A1AA]';
+const fieldLabelClass = 'text-[11px] font-medium tracking-[0.02em] text-[#555555]';
 
 function LoginFormInner() {
   const router = useRouter();
@@ -62,26 +62,26 @@ function LoginFormInner() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-[#EDEDEF] lg:grid lg:grid-cols-12">
+    <div className="min-h-screen bg-[#f5f6f7] text-[#1a1a1a] lg:grid lg:grid-cols-12">
       {/* Left: Editorial Panel */}
-      <aside className="relative hidden border-r border-white/[0.08] lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12 xl:px-16">
+      <aside className="relative hidden border-r border-[#e5e7eb] lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12 xl:px-16">
         <div className="flex items-center justify-between gap-6">
-          <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#EDEDEF]">
+          <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
             CERT SecurityAI Lab
           </Link>
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">v2.0</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">v2.0</span>
         </div>
 
         <div className="break-keep py-16">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">Security operations</p>
-          <h1 className="mt-6 max-w-[16ch] text-[3.25rem] font-medium leading-[0.95] tracking-[-0.03em] text-[#EDEDEF] xl:text-[4rem]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">Security operations</p>
+          <h1 className="mt-6 max-w-[16ch] text-[3.25rem] font-medium leading-[0.95] tracking-[-0.03em] text-[#1a1a1a] xl:text-[4rem]">
             보안 진단을 위한 단일한 작업 공간.
           </h1>
-          <p className="mt-6 max-w-[34ch] text-sm leading-relaxed text-[#A1A1AA]">
+          <p className="mt-6 max-w-[34ch] text-sm leading-relaxed text-[#555555]">
             KISA 기반 취약점 분석부터 ISMS-P 매핑, AI 보고서까지 한 흐름으로.
           </p>
 
-          <ul className="mt-12 border-t border-white/[0.08]">
+          <ul className="mt-12 border-t border-[#e5e7eb]">
             {[
               'KISA 기반 취약점 분석',
               'ISMS-P 80개 항목 자동 매핑',
@@ -89,10 +89,10 @@ function LoginFormInner() {
             ].map((feature, index) => (
               <li
                 key={feature}
-                className="flex items-baseline justify-between gap-6 border-b border-white/[0.08] py-4 text-sm text-[#A1A1AA]"
+                className="flex items-baseline justify-between gap-6 border-b border-[#e5e7eb] py-4 text-sm text-[#555555]"
               >
                 <span>{feature}</span>
-                <span className="font-mono text-[10px] tracking-[0.14em] text-[#7B7B7D]">
+                <span className="font-mono text-[10px] tracking-[0.14em] text-[#888888]">
                   {String(index + 1).padStart(2, '0')}
                 </span>
               </li>
@@ -100,7 +100,7 @@ function LoginFormInner() {
           </ul>
         </div>
 
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">
+        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">
           © 2026 CERT SecurityAI Lab
         </p>
       </aside>
@@ -110,23 +110,23 @@ function LoginFormInner() {
         <div className="w-full max-w-[400px]">
           <Link
             href="/"
-            className="mb-10 inline-flex items-center gap-2 text-[13px] font-medium tracking-[-0.01em] text-[#EDEDEF] lg:hidden"
+            className="mb-10 inline-flex items-center gap-2 text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a] lg:hidden"
           >
             CERT SecurityAI Lab
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">2.0</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">2.0</span>
           </Link>
 
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">(01) Access</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">(01) Access</p>
           <h2 className="mt-4 text-[2rem] font-medium leading-none tracking-[-0.03em]">로그인</h2>
-          <p className="mt-3 text-sm text-[#A1A1AA] break-keep">계정에 로그인하여 보안 진단을 시작하세요.</p>
+          <p className="mt-3 text-sm text-[#555555] break-keep">계정에 로그인하여 보안 진단을 시작하세요.</p>
 
           {verified && (
-            <div className="mt-6 border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-2.5 text-[13px] leading-relaxed text-emerald-400 break-keep">
+            <div className="mt-6 border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-2.5 text-[13px] leading-relaxed text-emerald-600 break-keep">
               이메일 인증이 완료되었습니다. 로그인해주세요.
             </div>
           )}
           {registered && !verified && (
-            <div className="mt-6 border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-2.5 text-[13px] leading-relaxed text-emerald-400 break-keep">
+            <div className="mt-6 border border-emerald-500/20 bg-emerald-500/[0.06] px-3 py-2.5 text-[13px] leading-relaxed text-emerald-600 break-keep">
               회원가입이 완료되었습니다. 안내에 따라 로그인해주세요.
             </div>
           )}
@@ -155,7 +155,7 @@ function LoginFormInner() {
                 </label>
                 <Link
                   href="/auth/reset-password"
-                  className="text-[11px] text-[#7B7B7D] underline underline-offset-4 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-[#EDEDEF]"
+                  className="text-[11px] text-[#888888] underline underline-offset-4 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-[#03c75a]"
                 >
                   비밀번호 찾기
                 </Link>
@@ -175,7 +175,7 @@ function LoginFormInner() {
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 표시'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7B7B7D] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-[#EDEDEF] focus:outline-none focus-visible:text-[#EDEDEF]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#888888] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-[#03c75a] focus:outline-none focus-visible:text-[#03c75a]"
                 >
                   {showPassword ? (
                     <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
@@ -194,7 +194,7 @@ function LoginFormInner() {
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2.5 border border-red-500/20 bg-red-500/[0.06] px-3 py-2.5 text-[13px] leading-relaxed text-red-400 break-keep"
+                className="flex items-start gap-2.5 border border-red-500/20 bg-red-500/[0.06] px-3 py-2.5 text-[13px] leading-relaxed text-red-600 break-keep"
               >
                 <svg className="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -210,7 +210,7 @@ function LoginFormInner() {
 
           {/* Register CTA */}
           <div className="mt-8 text-center">
-            <p className="mb-3 text-sm text-[#A1A1AA]">아직 계정이 없으신가요?</p>
+            <p className="mb-3 text-sm text-[#555555]">아직 계정이 없으신가요?</p>
             <Link href="/auth/register">
               <Button variant="outline" className="h-11 w-full text-[13px]">
                 무료 회원가입 →
@@ -219,14 +219,14 @@ function LoginFormInner() {
           </div>
 
           {/* Footer links */}
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-white/[0.08] pt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">
-            <Link href="/terms" className="transition-colors duration-300 hover:text-[#EDEDEF]">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-[#e5e7eb] pt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">
+            <Link href="/terms" className="transition-colors duration-300 hover:text-[#03c75a]">
               이용약관
             </Link>
-            <Link href="/privacy" className="transition-colors duration-300 hover:text-[#EDEDEF]">
+            <Link href="/privacy" className="transition-colors duration-300 hover:text-[#03c75a]">
               개인정보처리방침
             </Link>
-            <Link href="/pricing-comparison" className="transition-colors duration-300 hover:text-[#EDEDEF]">
+            <Link href="/pricing-comparison" className="transition-colors duration-300 hover:text-[#03c75a]">
               요금제
             </Link>
           </div>
@@ -238,10 +238,10 @@ function LoginFormInner() {
 
 function LoginPageFallback() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-[#09090B] px-8">
-      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7B7B7D]">CERT SecurityAI Lab</p>
-      <div className="h-6 w-6 animate-spin rounded-full border border-white/20 border-t-white" />
-      <p className="text-sm text-[#A1A1AA]">로딩 중...</p>
+    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-[#f5f6f7] px-8">
+      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">CERT SecurityAI Lab</p>
+      <div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
+      <p className="text-sm text-[#555555]">로딩 중...</p>
     </div>
   );
 }

@@ -121,15 +121,15 @@ export default function GrcConsolePage() {
         }
       />
 
-      <div className="flex flex-wrap gap-x-6 gap-y-1 border-b border-white/[0.08]">
+      <div className="flex flex-wrap gap-x-6 gap-y-1 border-b border-[#e5e7eb]">
         {TABS.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`-mb-px flex items-center gap-2 border-b px-0.5 py-2.5 text-[13px] transition-colors ${
               tab === t.key
-                ? 'border-white text-white'
-                : 'border-transparent text-white/40 hover:text-white/70'
+                ? 'border-[#e5e7eb] text-[#1a1a1a]'
+                : 'border-transparent text-[#737373] hover:text-[#03c75a]/70'
             }`}
           >
             {t.icon}
@@ -265,8 +265,8 @@ function RiskTab() {
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
       {/* 등록 폼 */}
       <Card className="lg:col-span-2 h-fit">
-        <h2 className="text-base font-semibold text-[#ededef] mb-4 flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-white/50" /> 위험 항목 등록
+        <h2 className="text-base font-semibold text-[#1a1a1a] mb-4 flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-[#666666]" /> 위험 항목 등록
         </h2>
         <div className="space-y-3">
           <Input label="위험 시나리오 *" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 사내 웹서버 SQL Injection으로 고객 DB 유출" />
@@ -282,9 +282,9 @@ function RiskTab() {
             <Input inputSize="sm" type="number" aria-label="DoA" value={doa} onChange={(e) => setDoa(e.target.value)} placeholder="DoA (기본 36)" />
           </div>
           <div>
-            <label className="text-sm font-medium text-white/45 mb-1.5 block">메모</label>
+            <label className="text-sm font-medium text-[#6b6b6b] mb-1.5 block">메모</label>
             <textarea
-              className="w-full border border-white/[0.12] bg-transparent px-4 py-2 text-sm text-[#ededef] placeholder:text-white/20 transition-colors focus:border-white focus:outline-none"
+              className="w-full border border-[#e5e7eb] bg-transparent px-4 py-2 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none"
               rows={2}
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -292,7 +292,7 @@ function RiskTab() {
             />
           </div>
           <Button onClick={createItem} isLoading={creating} className="w-full">위험평가 항목 추가</Button>
-          <p className="text-[11px] text-white/30">DoR = (기밀성+무결성+가용성) × 가능성 × 심각도 · DoR &gt; DoA이면 보호대책 선정 대상입니다.</p>
+          <p className="text-[11px] text-[#888888]">DoR = (기밀성+무결성+가용성) × 가능성 × 심각도 · DoR &gt; DoA이면 보호대책 선정 대상입니다.</p>
         </div>
       </Card>
 
@@ -306,18 +306,18 @@ function RiskTab() {
         </div>
 
         {loading ? (
-          <div className="text-white/30 text-sm">불러오는 중…</div>
+          <div className="text-[#888888] text-sm">불러오는 중…</div>
         ) : items.length === 0 ? (
-          <Card className="text-center py-10 text-white/30 text-sm">등록된 위험평가 항목이 없습니다.</Card>
+          <Card className="text-center py-10 text-[#888888] text-sm">등록된 위험평가 항목이 없습니다.</Card>
         ) : (
           items.map((item) => (
             <Card key={item.id} size="sm" className="flex flex-wrap items-center gap-3">
               <div className="flex-1 min-w-[220px]">
                 <div className="flex items-center gap-2 flex-wrap">
                   <Badge variant={riskBadgeVariant(item.dor, item.doa)} size="sm">DoR {item.dor}</Badge>
-                  <span className="text-sm font-medium text-[#ededef]">{item.title}</span>
+                  <span className="text-sm font-medium text-[#1a1a1a]">{item.title}</span>
                 </div>
-                <div className="text-[11px] text-white/30 mt-1">
+                <div className="text-[11px] text-[#888888] mt-1">
                   CIA {item.confidentiality}/{item.integrity}/{item.availability}(={item.assetValue}) · 가능성 {item.threatLikelihood} · 심각도 {item.vulnerabilitySeverity} · DoA {item.doa}
                   {item.category ? ` · ${item.category}` : ''}
                 </div>
@@ -331,7 +331,7 @@ function RiskTab() {
               <button
                 onClick={() => deleteItem(item.id)}
                 aria-label="삭제"
-                className="p-2 rounded-lg text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                className="p-2 rounded-lg text-[#888888] hover:text-red-600 hover:bg-red-500/10 transition-colors"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -462,32 +462,32 @@ function EvidenceTab() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
       <Card className="lg:col-span-2 h-fit">
-        <h2 className="text-base font-semibold text-[#ededef] mb-4 flex items-center gap-2">
-          <FolderCheck className="w-4 h-4 text-white/50" /> 증적 등록
+        <h2 className="text-base font-semibold text-[#1a1a1a] mb-4 flex items-center gap-2">
+          <FolderCheck className="w-4 h-4 text-[#666666]" /> 증적 등록
         </h2>
         <div className="space-y-3">
           <Input label="증적 제목 *" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 2026 상반기 접근권한 전사 점검 결과" />
           <Select value={docType} onValueChange={(v) => setDocType(v as 'EVIDENCE' | 'POLICY')} options={[{ value: 'EVIDENCE', label: '증적 (EVIDENCE)' }, { value: 'POLICY', label: '정책 문서 (POLICY)' }]} />
-          <div className="space-y-2 border border-white/[0.08] bg-white/[0.02] p-3">
-            <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/50">AI 비전 분석 (PNG/JPEG)</label>
+          <div className="space-y-2 border border-[#e5e7eb] bg-[#fafafa] p-3">
+            <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#666666]">AI 비전 분석 (PNG/JPEG)</label>
             <input
               ref={fileRef}
               type="file"
               accept="image/png,image/jpeg"
-              className="block w-full cursor-pointer text-xs text-white/45 file:mr-3 file:cursor-pointer file:border-0 file:bg-white/10 file:px-3 file:py-1.5 file:text-xs file:text-white/70 hover:file:bg-white/15"
+              className="block w-full cursor-pointer text-xs text-[#6b6b6b] file:mr-3 file:cursor-pointer file:border-0 file:bg-[#ececec] file:px-3 file:py-1.5 file:text-xs file:text-[#4a4a4a] hover:file:bg-[#e5e5e5]"
             />
             <Button size="sm" variant="outline" onClick={analyzeWithVision} isLoading={visionLoading} className="w-full">
               이미지로 AI 분석 (텍스트 추출 + 통제항목 제안)
             </Button>
             {aiComment && (
-              <pre className="max-h-32 overflow-auto whitespace-pre-wrap border border-white/[0.08] bg-transparent p-2 text-[11px] leading-5 text-white/60">{aiComment}</pre>
+              <pre className="max-h-32 overflow-auto whitespace-pre-wrap border border-[#e5e7eb] bg-transparent p-2 text-[11px] leading-5 text-[#555555]">{aiComment}</pre>
             )}
           </div>
           <Input label="파일 경로 (선택)" value={filePath} onChange={(e) => setFilePath(e.target.value)} placeholder="/api/uploads/evidence/<userId>/<recordId>/<file>" />
           <div>
-            <label className="text-sm font-medium text-white/45 mb-1.5 block">추출 텍스트 (선택)</label>
+            <label className="text-sm font-medium text-[#6b6b6b] mb-1.5 block">추출 텍스트 (선택)</label>
             <textarea
-              className="w-full border border-white/[0.12] bg-transparent px-4 py-2 text-sm text-[#ededef] placeholder:text-white/20 transition-colors focus:border-white focus:outline-none"
+              className="w-full border border-[#e5e7eb] bg-transparent px-4 py-2 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none"
               rows={4}
               value={extractedText}
               onChange={(e) => setExtractedText(e.target.value)}
@@ -496,34 +496,34 @@ function EvidenceTab() {
           </div>
           <Input label="통제항목 코드 (쉼표 구분, 미입력 시 AI 자동 태깅)" value={codes} onChange={(e) => setCodes(e.target.value)} placeholder="예: 2.5.1, 2.9.2" />
           <Button onClick={submit} isLoading={submitting} className="w-full">증적 등록</Button>
-          <p className="text-[11px] text-white/30">코드를 비우면 제목·본문을 근거로 ISMS-P 통제항목을 자동 태깅합니다 (환각 방지: 마스터에 존재하는 코드만 매핑).</p>
+          <p className="text-[11px] text-[#888888]">코드를 비우면 제목·본문을 근거로 ISMS-P 통제항목을 자동 태깅합니다 (환각 방지: 마스터에 존재하는 코드만 매핑).</p>
         </div>
       </Card>
 
       <div className="lg:col-span-3 space-y-3">
-        <div className="text-sm text-white/45">등록된 증적 {items.length}건</div>
+        <div className="text-sm text-[#6b6b6b]">등록된 증적 {items.length}건</div>
         {loading ? (
-          <div className="text-white/30 text-sm">불러오는 중…</div>
+          <div className="text-[#888888] text-sm">불러오는 중…</div>
         ) : items.length === 0 ? (
-          <Card className="text-center py-10 text-white/30 text-sm">등록된 증적이 없습니다.</Card>
+          <Card className="text-center py-10 text-[#888888] text-sm">등록된 증적이 없습니다.</Card>
         ) : (
           items.map((ev) => (
             <Card key={ev.id} size="sm" className="flex flex-wrap items-start gap-3">
               <div className="flex-1 min-w-[220px]">
                 <div className="flex items-center gap-2 flex-wrap">
                   <Badge variant="neutral" size="sm">{ev.docType}</Badge>
-                  <span className="text-sm font-medium text-[#ededef]">{ev.title}</span>
+                  <span className="text-sm font-medium text-[#1a1a1a]">{ev.title}</span>
                 </div>
                 <div className="flex gap-1.5 flex-wrap mt-2">
                   {ev.mappedControlCodes.length === 0 ? (
-                    <span className="text-[11px] text-white/30">매핑된 통제항목 없음</span>
+                    <span className="text-[11px] text-[#888888]">매핑된 통제항목 없음</span>
                   ) : (
                     ev.mappedControlCodes.map((code) => (
                       <Badge key={code} variant="medium" size="sm">{code}</Badge>
                     ))
                   )}
                 </div>
-                <div className="text-[11px] text-white/20 mt-1.5">v{ev.version} · {new Date(ev.createdAt).toLocaleString('ko-KR')}{ev.filePath ? ' · 파일 연결됨' : ''}</div>
+                <div className="text-[11px] text-[#9c9c9c] mt-1.5">v{ev.version} · {new Date(ev.createdAt).toLocaleString('ko-KR')}{ev.filePath ? ' · 파일 연결됨' : ''}</div>
               </div>
             </Card>
           ))
@@ -585,9 +585,9 @@ function PackageTab({ isEnterprise }: { isEnterprise: boolean }) {
   if (!isEnterprise) {
     return (
       <Card className="text-center py-14">
-        <Archive className="w-10 h-10 text-white/20 mx-auto mb-4" />
-        <h2 className="text-lg font-semibold text-[#ededef]">심사 증적 패키지는 Enterprise 전용입니다</h2>
-        <p className="text-sm text-white/30 mt-2">통제항목별 폴더 + Excel 목차 + 증적 실파일 + SHA-256 무결성 영수증을 원클릭으로 생성합니다.</p>
+        <Archive className="w-10 h-10 text-[#9c9c9c] mx-auto mb-4" />
+        <h2 className="text-lg font-semibold text-[#1a1a1a]">심사 증적 패키지는 Enterprise 전용입니다</h2>
+        <p className="text-sm text-[#888888] mt-2">통제항목별 폴더 + Excel 목차 + 증적 실파일 + SHA-256 무결성 영수증을 원클릭으로 생성합니다.</p>
         <Link href="/pricing" className="inline-block mt-5">
           <Button variant="outline">Enterprise / Audit Pack 보기</Button>
         </Link>
@@ -598,15 +598,15 @@ function PackageTab({ isEnterprise }: { isEnterprise: boolean }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
       <Card className="lg:col-span-2 h-fit">
-        <h2 className="text-base font-semibold text-[#ededef] mb-4 flex items-center gap-2">
-          <Archive className="w-4 h-4 text-white/50" /> 심사 증적 패키지 생성
+        <h2 className="text-base font-semibold text-[#1a1a1a] mb-4 flex items-center gap-2">
+          <Archive className="w-4 h-4 text-[#666666]" /> 심사 증적 패키지 생성
         </h2>
         <div className="space-y-3">
           <Input label="대상 연도" type="number" value={year} onChange={(e) => setYear(e.target.value)} inputSize="md" />
           <Button onClick={download} isLoading={downloading} className="w-full" icon={<Download className="w-4 h-4" />}>
             ZIP 패키지 다운로드
           </Button>
-          <ul className="text-[12px] text-white/30 space-y-1 list-disc list-inside">
+          <ul className="text-[12px] text-[#888888] space-y-1 list-disc list-inside">
             <li>ISMS-P 전 통제항목 폴더 + 이행 상태/점수</li>
             <li>목차 CSV (UTF-8 BOM, Excel 호환)</li>
             <li>증적 실파일 자동 첨부 (Evidence 탭에서 등록한 파일)</li>
@@ -617,19 +617,19 @@ function PackageTab({ isEnterprise }: { isEnterprise: boolean }) {
 
       <div className="lg:col-span-3 space-y-3">
         {receipt && (
-          <Card className="border-white/20">
-            <h3 className="mb-2 text-sm font-semibold text-[#ededef]">패키지 무결성 영수증</h3>
-            <dl className="text-xs text-white/45 space-y-1 break-all">
-              <div className="flex gap-2"><dt className="text-white/30 w-24 shrink-0">SHA-256</dt><dd className="text-white/70 font-mono">{receipt.sha256 || '-'}</dd></div>
-              <div className="flex gap-2"><dt className="text-white/30 w-24 shrink-0">통제항목 수</dt><dd>{receipt.controls ?? '-'}</dd></div>
-              <div className="flex gap-2"><dt className="text-white/30 w-24 shrink-0">첨부 수</dt><dd>{receipt.attachments ?? '-'}</dd></div>
-              <div className="flex gap-2"><dt className="text-white/30 w-24 shrink-0">누락 파일 수</dt><dd className={receipt.missing && receipt.missing !== '0' ? 'text-orange-400' : ''}>{receipt.missing ?? '-'}</dd></div>
+          <Card className="border-[#d1d5db]">
+            <h3 className="mb-2 text-sm font-semibold text-[#1a1a1a]">패키지 무결성 영수증</h3>
+            <dl className="text-xs text-[#6b6b6b] space-y-1 break-all">
+              <div className="flex gap-2"><dt className="text-[#888888] w-24 shrink-0">SHA-256</dt><dd className="text-[#4a4a4a] font-mono">{receipt.sha256 || '-'}</dd></div>
+              <div className="flex gap-2"><dt className="text-[#888888] w-24 shrink-0">통제항목 수</dt><dd>{receipt.controls ?? '-'}</dd></div>
+              <div className="flex gap-2"><dt className="text-[#888888] w-24 shrink-0">첨부 수</dt><dd>{receipt.attachments ?? '-'}</dd></div>
+              <div className="flex gap-2"><dt className="text-[#888888] w-24 shrink-0">누락 파일 수</dt><dd className={receipt.missing && receipt.missing !== '0' ? 'text-orange-600' : ''}>{receipt.missing ?? '-'}</dd></div>
             </dl>
           </Card>
         )}
         <Card>
-          <h3 className="text-sm font-semibold text-[#ededef] mb-2">제출 절차</h3>
-          <ol className="text-[12px] text-white/30 list-decimal list-inside space-y-1">
+          <h3 className="text-sm font-semibold text-[#1a1a1a] mb-2">제출 절차</h3>
+          <ol className="text-[12px] text-[#888888] list-decimal list-inside space-y-1">
             <li>Gap 분석에서 항목별 이행 상태를 갱신하세요 (/gap).</li>
             <li>증적 파일을 이 콘솔의 [증적 관리] 탭에 등록하세요.</li>
             <li>연도를 지정하고 ZIP을 다운로드하세요.</li>
@@ -770,8 +770,8 @@ function PolicyTab() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
       <Card className="lg:col-span-2 h-fit">
-        <h2 className="text-base font-semibold text-[#ededef] mb-4 flex items-center gap-2">
-          <FileText className="w-4 h-4 text-white/50" /> AI 정책 초안 생성
+        <h2 className="text-base font-semibold text-[#1a1a1a] mb-4 flex items-center gap-2">
+          <FileText className="w-4 h-4 text-[#666666]" /> AI 정책 초안 생성
         </h2>
         <div className="space-y-3">
           <Select value={policyType} onValueChange={setPolicyType} options={POLICY_OPTIONS} />
@@ -785,13 +785,13 @@ function PolicyTab() {
           <Input label="취급 정보 (쉼표)" value={dataCategories} onChange={(e) => setDataCategories(e.target.value)} placeholder="예: 회원정보, 결제정보" />
           <Select value={environment} onValueChange={setEnvironment} options={[{ value: 'on-premise', label: '온프레미스' }, { value: 'cloud', label: '클라우드' }, { value: 'hybrid', label: '하이브리드 (기본)' }]} />
           <Button onClick={() => generate(false)} isLoading={generating} className="w-full">초안 생성</Button>
-          <p className="text-[11px] text-white/30">생성물은 초안입니다. /manual의 검토·승인 절차를 거쳐 확정하세요. ISMS-P 근거 통제항목은 자동으로 검색·부록에 포함됩니다.</p>
+          <p className="text-[11px] text-[#888888]">생성물은 초안입니다. /manual의 검토·승인 절차를 거쳐 확정하세요. ISMS-P 근거 통제항목은 자동으로 검색·부록에 포함됩니다.</p>
         </div>
       </Card>
 
       <div className="lg:col-span-3 space-y-3">
         {!result ? (
-          <Card className="text-center py-12 text-white/30 text-sm">좌측에서 프로파일을 입력하고 초안을 생성하세요.</Card>
+          <Card className="text-center py-12 text-[#888888] text-sm">좌측에서 프로파일을 입력하고 초안을 생성하세요.</Card>
         ) : (
           <>
             <div className="flex items-center justify-between flex-wrap gap-2">
@@ -809,21 +809,21 @@ function PolicyTab() {
               </Button>
             </div>
             {result.savedManualId && (
-              <Link href="/manual" className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/50 transition-colors hover:text-white">/manual 에서 검토·승인하기 →</Link>
+              <Link href="/manual" className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#666666] transition-colors hover:text-[#03c75a]">/manual 에서 검토·승인하기 →</Link>
             )}
             <div className="flex items-center gap-2">
               <Button size="sm" variant="ghost" onClick={compareWithPrevious} isLoading={diffLoading}>
                 이전 저장본과 비교 (Diff)
               </Button>
               {diff && (
-                <span className="text-xs text-white/30">기준: {diff.baseTitle} · <span className="text-emerald-400">+{diff.added}</span> / <span className="text-red-400">-{diff.removed}</span></span>
+                <span className="text-xs text-[#888888]">기준: {diff.baseTitle} · <span className="text-emerald-600">+{diff.added}</span> / <span className="text-red-600">-{diff.removed}</span></span>
               )}
             </div>
             {diff && (
               <Card size="sm" className="max-h-80 overflow-auto">
                 <pre className="text-[12px] leading-5 font-mono">
                   {diff.lines.map((line, i) => (
-                    <div key={i} className={line.type === 'added' ? 'text-emerald-300 bg-emerald-500/5' : line.type === 'removed' ? 'text-red-300 bg-red-500/5' : 'text-white/30'}>
+                    <div key={i} className={line.type === 'added' ? 'text-emerald-600 bg-emerald-500/5' : line.type === 'removed' ? 'text-red-600 bg-red-500/5' : 'text-[#888888]'}>
                       {line.type === 'added' ? '+' : line.type === 'removed' ? '-' : ' '} {line.text}
                     </div>
                   ))}
@@ -831,7 +831,7 @@ function PolicyTab() {
               </Card>
             )}
             <Card size="sm" className="max-h-[70vh] overflow-auto">
-              <pre className="whitespace-pre-wrap text-[13px] leading-6 text-white/70 font-sans">{result.markdown}</pre>
+              <pre className="whitespace-pre-wrap text-[13px] leading-6 text-[#4a4a4a] font-sans">{result.markdown}</pre>
             </Card>
           </>
         )}
@@ -900,9 +900,9 @@ function ScanTab({ isEnterprise }: { isEnterprise: boolean }) {
   if (!isEnterprise) {
     return (
       <Card className="text-center py-14">
-        <Radar className="w-10 h-10 text-white/20 mx-auto mb-4" />
-        <h2 className="text-lg font-semibold text-[#ededef]">비파괴 외부 스캔은 Enterprise 전용입니다</h2>
-        <p className="text-sm text-white/30 mt-2">Nuclei(읽기 전용 템플릿) + Nmap(TCP connect)을 격리된 워커에서 실행합니다.</p>
+        <Radar className="w-10 h-10 text-[#9c9c9c] mx-auto mb-4" />
+        <h2 className="text-lg font-semibold text-[#1a1a1a]">비파괴 외부 스캔은 Enterprise 전용입니다</h2>
+        <p className="text-sm text-[#888888] mt-2">Nuclei(읽기 전용 템플릿) + Nmap(TCP connect)을 격리된 워커에서 실행합니다.</p>
         <Link href="/pricing" className="inline-block mt-5">
           <Button variant="outline">Enterprise 요금제 보기</Button>
         </Link>
@@ -913,15 +913,15 @@ function ScanTab({ isEnterprise }: { isEnterprise: boolean }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
       <Card className="lg:col-span-2 h-fit">
-        <h2 className="text-base font-semibold text-[#ededef] mb-4 flex items-center gap-2">
-          <Radar className="w-4 h-4 text-white/50" /> 외부 스캔 등록
+        <h2 className="text-base font-semibold text-[#1a1a1a] mb-4 flex items-center gap-2">
+          <Radar className="w-4 h-4 text-[#666666]" /> 외부 스캔 등록
         </h2>
         <div className="space-y-3">
           <Input label="대상 URL *" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="https://example.com" />
           <Button onClick={submit} isLoading={submitting} className="w-full" icon={<Radar className="w-4 h-4" />}>
             비파괴 스캔 시작
           </Button>
-          <ul className="text-[11px] text-white/30 space-y-1 list-disc list-inside">
+          <ul className="text-[11px] text-[#888888] space-y-1 list-disc list-inside">
             <li>직접 운영하는 시스템만 스캔하세요 (무단 스캔 금지).</li>
             <li>Nuclei: 읽기 전용 템플릿, <code>-no-interactsh</code></li>
             <li>Nmap: <code>-sT</code> TCP connect, 상위 50포트</li>
@@ -932,24 +932,24 @@ function ScanTab({ isEnterprise }: { isEnterprise: boolean }) {
 
       <div className="lg:col-span-3 space-y-3">
         {jobStatus && (
-          <Card className={jobStatus.status === 'done' ? 'border-emerald-500/40' : jobStatus.status === 'failed' ? 'border-red-500/40' : 'border-white/20'}>
-            <h3 className="text-sm font-semibold text-[#ededef] mb-2">작업 상태</h3>
+          <Card className={jobStatus.status === 'done' ? 'border-emerald-500/40' : jobStatus.status === 'failed' ? 'border-red-500/40' : 'border-[#d1d5db]'}>
+            <h3 className="text-sm font-semibold text-[#1a1a1a] mb-2">작업 상태</h3>
             <div className="flex items-center gap-3 flex-wrap">
               <Badge variant={jobStatus.status === 'done' ? 'low' : jobStatus.status === 'failed' ? 'critical' : 'medium'} size="sm">
                 {jobStatus.status}
               </Badge>
               {jobStatus.findings !== undefined && (
-                <span className="text-xs text-white/45">발견된 템플릿 매칭: {jobStatus.findings}건</span>
+                <span className="text-xs text-[#6b6b6b]">발견된 템플릿 매칭: {jobStatus.findings}건</span>
               )}
-              {jobStatus.error && <span className="text-xs text-red-400">{jobStatus.error}</span>}
+              {jobStatus.error && <span className="text-xs text-red-600">{jobStatus.error}</span>}
             </div>
-            <p className="text-[11px] text-white/30 mt-2 font-mono">{jobId}</p>
+            <p className="text-[11px] text-[#888888] mt-2 font-mono">{jobId}</p>
             {jobStatus.status === 'done' && (
-              <p className="text-[11px] text-white/30 mt-1">결과는 서버의 /scan-results 볼륨에 저장되며, 상세 분석은 진단 업로드 플로우를 이용하세요.</p>
+              <p className="text-[11px] text-[#888888] mt-1">결과는 서버의 /scan-results 볼륨에 저장되며, 상세 분석은 진단 업로드 플로우를 이용하세요.</p>
             )}
           </Card>
         )}
-        {!jobStatus && <Card className="text-sm text-white/30 text-center py-10">좌측에서 대상 URL을 입력하고 스캔을 등록하세요.</Card>}
+        {!jobStatus && <Card className="text-sm text-[#888888] text-center py-10">좌측에서 대상 URL을 입력하고 스캔을 등록하세요.</Card>}
       </div>
     </div>
   );

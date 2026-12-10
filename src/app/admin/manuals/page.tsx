@@ -43,36 +43,36 @@ interface FinalizationRecord {
 // Constants
 // ============================================================
 const STATUS_STYLES: Record<string, { label: string; color: string }> = {
-  draft: { label: '작성중', color: 'border-white/15 bg-white/[0.03] text-white/50' },
-  submitted: { label: '검토대기', color: 'border-amber-500/40 bg-amber-500/10 text-amber-400' },
-  published: { label: '승인', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' },
-  archived: { label: '보관', color: 'border-white/15 bg-white/[0.03] text-white/40' },
+  draft: { label: '작성중', color: 'border-[#d9dde3] bg-[#f7f7f7] text-[#666666]' },
+  submitted: { label: '검토대기', color: 'border-amber-500/40 bg-amber-500/10 text-amber-600' },
+  published: { label: '승인', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' },
+  archived: { label: '보관', color: 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]' },
 };
 
 const GAP_STATUS_STYLES: Record<string, { label: string; color: string }> = {
-  Y: { label: '준수', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' },
-  P: { label: '부분준수', color: 'border-amber-500/40 bg-amber-500/10 text-amber-400' },
-  N: { label: '미준수', color: 'border-[#e5484d]/40 bg-[#e5484d]/10 text-[#f87171]' },
-  NA: { label: '해당없음', color: 'border-white/15 bg-white/[0.03] text-white/40' },
+  Y: { label: '준수', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' },
+  P: { label: '부분준수', color: 'border-amber-500/40 bg-amber-500/10 text-amber-600' },
+  N: { label: '미준수', color: 'border-[#dc2626]/40 bg-[#dc2626]/10 text-[#dc2626]' },
+  NA: { label: '해당없음', color: 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]' },
 };
 
 const FINALIZATION_STATUS_STYLES: Record<string, { label: string; color: string }> = {
-  in_progress: { label: '진행중', color: 'border-white/15 bg-white/[0.03] text-white/50' },
-  completed: { label: '완료됨', color: 'border-amber-500/40 bg-amber-500/10 text-amber-400' },
-  approved: { label: '승인됨', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-400' },
+  in_progress: { label: '진행중', color: 'border-[#d9dde3] bg-[#f7f7f7] text-[#666666]' },
+  completed: { label: '완료됨', color: 'border-amber-500/40 bg-amber-500/10 text-amber-600' },
+  approved: { label: '승인됨', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' },
 };
 
-const TABLE_HEAD = 'border-b border-white/[0.08] font-mono text-[9px] uppercase tracking-[0.14em] text-white/35';
+const TABLE_HEAD = 'border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]';
 const TH = 'px-3 py-2.5 font-normal';
-const ROW = 'border-b border-white/[0.08] transition-colors hover:bg-white/[0.02]';
-const SMALL_SELECT = 'border border-white/[0.08] bg-transparent px-1.5 py-1 text-[10px] text-white focus:border-white/50 focus:outline-none [&>option]:bg-[#111114]';
-const SMALL_INPUT = 'border border-white/[0.08] bg-transparent px-1.5 py-1 text-[10px] text-white placeholder:text-white/20 focus:border-white/50 focus:outline-none';
+const ROW = 'border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]';
+const SMALL_SELECT = 'border border-[#e5e7eb] bg-transparent px-1.5 py-1 text-[10px] text-[#1a1a1a] focus:border-[#03c75a] focus:outline-none [&>option]:bg-white';
+const SMALL_INPUT = 'border border-[#e5e7eb] bg-transparent px-1.5 py-1 text-[10px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none';
 
 const filterButtonClass = (active: boolean) =>
   `border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
     active
-      ? 'border-[#ededef] bg-[#ededef] text-[#09090b]'
-      : 'border-white/20 bg-transparent text-white/50 hover:border-white/40 hover:text-white'
+      ? 'border-[#03c75a] bg-[#03c75a] text-white'
+      : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#03c75a]/70 hover:text-[#03c75a]'
   }`;
 
 // ============================================================
@@ -248,8 +248,8 @@ export default function AdminManualsPage() {
     return (
       <div className="flex h-64 items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-6 w-6 animate-spin rounded-full border border-white/20 border-t-white" />
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">로딩 중...</p>
+          <div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p>
         </div>
       </div>
     );
@@ -260,8 +260,8 @@ export default function AdminManualsPage() {
       {/* Header */}
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">Admin / Manuals</p>
-          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#ededef]">운영명세서&갭분석 관리</h1>
+          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / Manuals</p>
+          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">운영명세서&갭분석 관리</h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <input
@@ -269,7 +269,7 @@ export default function AdminManualsPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="검색..."
-            className="h-9 w-48 border border-white/[0.08] bg-transparent px-3 text-[12px] text-white placeholder:text-white/20 focus:border-white/50 focus:outline-none"
+            className="h-9 w-48 border border-[#e5e7eb] bg-transparent px-3 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none"
           />
           <Button variant="outline" size="sm" onClick={loadData}>
             <svg className="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -281,7 +281,7 @@ export default function AdminManualsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-white/[0.08] pb-2">
+      <div className="flex flex-wrap gap-2 border-b border-[#e5e7eb] pb-2">
         <button
           onClick={() => { setActiveTab('manuals'); setStatusFilter(''); setSearchQuery(''); }}
           className={filterButtonClass(activeTab === 'manuals')}
@@ -366,7 +366,7 @@ export default function AdminManualsPage() {
       {/* Content */}
       {activeTab === 'manuals' ? (
         <Card>
-          <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">
+          <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">
             운영명세서 목록 ({filteredManuals.length}건)
           </h3>
           <div className="overflow-x-auto">
@@ -387,12 +387,12 @@ export default function AdminManualsPage() {
                   <tr key={manual.id} className={ROW}>
                     <td className="px-3 py-2.5">
                       <div>
-                        <p className="font-medium text-[#ededef]">{manual.user?.name || manual.user?.company || '-'}</p>
-                        <p className="text-[10px] text-white/30">{manual.user?.email}</p>
+                        <p className="font-medium text-[#1a1a1a]">{manual.user?.name || manual.user?.company || '-'}</p>
+                        <p className="text-[10px] text-[#888888]">{manual.user?.email}</p>
                       </div>
                     </td>
-                    <td className="break-keep px-3 py-2.5 font-medium text-[#ededef]">{manual.title}</td>
-                    <td className="px-3 py-2.5 text-white/40">{manual.domain || '-'}</td>
+                    <td className="break-keep px-3 py-2.5 font-medium text-[#1a1a1a]">{manual.title}</td>
+                    <td className="px-3 py-2.5 text-[#737373]">{manual.domain || '-'}</td>
                     <td className="px-3 py-2.5">
                       {editingManualId === manual.id ? (
                         <select
@@ -406,13 +406,13 @@ export default function AdminManualsPage() {
                           <option value="archived">보관</option>
                         </select>
                       ) : (
-                        <span className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${STATUS_STYLES[manual.status]?.color || 'border-white/15 bg-white/[0.03] text-white/40'}`}>
+                        <span className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${STATUS_STYLES[manual.status]?.color || 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'}`}>
                           {STATUS_STYLES[manual.status]?.label || manual.status}
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[11px] text-white/40">v{manual.version}</td>
-                    <td className="px-3 py-2.5 text-white/40">
+                    <td className="px-3 py-2.5 font-mono text-[11px] text-[#737373]">v{manual.version}</td>
+                    <td className="px-3 py-2.5 text-[#737373]">
                       {new Date(manual.createdAt).toLocaleDateString('ko-KR')}
                     </td>
                     <td className="px-3 py-2.5">
@@ -436,13 +436,13 @@ export default function AdminManualsPage() {
               </tbody>
             </table>
             {filteredManuals.length === 0 && (
-              <div className="py-8 text-center text-[12px] text-white/30">운영명세서가 없습니다.</div>
+              <div className="py-8 text-center text-[12px] text-[#888888]">운영명세서가 없습니다.</div>
             )}
           </div>
         </Card>
       ) : (
         <Card>
-          <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">
+          <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">
             갭분석 내역 ({filteredGapAnalyses.length}건)
           </h3>
           <div className="overflow-x-auto">
@@ -463,14 +463,14 @@ export default function AdminManualsPage() {
                   <tr key={gap.id} className={ROW}>
                     <td className="px-3 py-2.5">
                       <div>
-                        <p className="font-medium text-[#ededef]">{gap.user?.name || '-'}</p>
-                        <p className="text-[10px] text-white/30">{gap.user?.email}</p>
+                        <p className="font-medium text-[#1a1a1a]">{gap.user?.name || '-'}</p>
+                        <p className="text-[10px] text-[#888888]">{gap.user?.email}</p>
                       </div>
                     </td>
                     <td className="px-3 py-2.5">
                       <div>
-                        <p className="break-keep font-medium text-[#ededef]">{gap.complianceItem?.title || '-'}</p>
-                        <p className="font-mono text-[10px] text-white/30">{gap.complianceItem?.code || '-'}</p>
+                        <p className="break-keep font-medium text-[#1a1a1a]">{gap.complianceItem?.title || '-'}</p>
+                        <p className="font-mono text-[10px] text-[#888888]">{gap.complianceItem?.code || '-'}</p>
                       </div>
                     </td>
                     <td className="px-3 py-2.5">
@@ -486,14 +486,14 @@ export default function AdminManualsPage() {
                           <option value="NA">해당없음</option>
                         </select>
                       ) : (
-                        <span className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${GAP_STATUS_STYLES[gap.status]?.color || 'border-white/15 bg-white/[0.03] text-white/40'}`}>
+                        <span className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${GAP_STATUS_STYLES[gap.status]?.color || 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'}`}>
                           {GAP_STATUS_STYLES[gap.status]?.label || gap.status}
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[11px] text-white/40">{gap.score}</td>
-                    <td className="px-3 py-2.5 text-white/40">{gap.year}</td>
-                    <td className="px-3 py-2.5 text-white/40">
+                    <td className="px-3 py-2.5 font-mono text-[11px] text-[#737373]">{gap.score}</td>
+                    <td className="px-3 py-2.5 text-[#737373]">{gap.year}</td>
+                    <td className="px-3 py-2.5 text-[#737373]">
                       {new Date(gap.createdAt).toLocaleDateString('ko-KR')}
                     </td>
                     <td className="px-3 py-2.5">
@@ -517,7 +517,7 @@ export default function AdminManualsPage() {
               </tbody>
             </table>
             {filteredGapAnalyses.length === 0 && (
-              <div className="py-8 text-center text-[12px] text-white/30">갭분석 내역이 없습니다.</div>
+              <div className="py-8 text-center text-[12px] text-[#888888]">갭분석 내역이 없습니다.</div>
             )}
           </div>
         </Card>
@@ -525,7 +525,7 @@ export default function AdminManualsPage() {
 
       {activeTab === 'finalization' && (
         <Card>
-          <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">
+          <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">
             최종결제 내역 ({filteredFinalizations.length}건)
           </h3>
           <div className="overflow-x-auto">
@@ -546,14 +546,14 @@ export default function AdminManualsPage() {
                   <tr key={finalization.id} className={ROW}>
                     <td className="px-3 py-2.5">
                       <div>
-                        <p className="font-medium text-[#ededef]">{finalization.user?.name || '-'}</p>
-                        <p className="text-[10px] text-white/30">{finalization.user?.email}</p>
+                        <p className="font-medium text-[#1a1a1a]">{finalization.user?.name || '-'}</p>
+                        <p className="text-[10px] text-[#888888]">{finalization.user?.email}</p>
                         {finalization.user?.company && (
-                          <p className="text-[10px] text-white/20">{finalization.user.company}</p>
+                          <p className="text-[10px] text-[#9c9c9c]">{finalization.user.company}</p>
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[11px] text-white/40">{finalization.year}</td>
+                    <td className="px-3 py-2.5 font-mono text-[11px] text-[#737373]">{finalization.year}</td>
                     <td className="px-3 py-2.5">
                       {editingFinalizationId === finalization.id ? (
                         <select
@@ -566,7 +566,7 @@ export default function AdminManualsPage() {
                           <option value="approved">승인됨</option>
                         </select>
                       ) : (
-                        <span className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${FINALIZATION_STATUS_STYLES[finalization.status]?.color || 'border-white/15 bg-white/[0.03] text-white/40'}`}>
+                        <span className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${FINALIZATION_STATUS_STYLES[finalization.status]?.color || 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'}`}>
                           {FINALIZATION_STATUS_STYLES[finalization.status]?.label || finalization.status}
                         </span>
                       )}
@@ -581,10 +581,10 @@ export default function AdminManualsPage() {
                           placeholder="승인자"
                         />
                       ) : (
-                        <span className="text-white/40">{finalization.approvedBy || '-'}</span>
+                        <span className="text-[#737373]">{finalization.approvedBy || '-'}</span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 text-white/40">
+                    <td className="px-3 py-2.5 text-[#737373]">
                       {finalization.approvedAt ? new Date(finalization.approvedAt).toLocaleDateString('ko-KR') : '-'}
                     </td>
                     <td className="px-3 py-2.5">
@@ -597,7 +597,7 @@ export default function AdminManualsPage() {
                           placeholder="코멘트"
                         />
                       ) : (
-                        <span className="block max-w-[120px] truncate text-white/40">{finalization.approverComment || '-'}</span>
+                        <span className="block max-w-[120px] truncate text-[#737373]">{finalization.approverComment || '-'}</span>
                       )}
                     </td>
                     <td className="px-3 py-2.5">
@@ -628,7 +628,7 @@ export default function AdminManualsPage() {
               </tbody>
             </table>
             {filteredFinalizations.length === 0 && (
-              <div className="py-8 text-center text-[12px] text-white/30">최종결제 내역이 없습니다.</div>
+              <div className="py-8 text-center text-[12px] text-[#888888]">최종결제 내역이 없습니다.</div>
             )}
           </div>
         </Card>

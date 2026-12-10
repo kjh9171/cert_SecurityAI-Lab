@@ -20,17 +20,17 @@ export function Input({
     lg: "h-14 px-5 text-base"
   };
 
-  const baseStyles = "w-full border bg-transparent text-[#ededef] placeholder:text-white/25 transition-colors duration-300 focus:outline-none";
+  const baseStyles = "w-full border bg-transparent text-[#1a1a1a] placeholder:text-[#929292] transition-colors duration-300 focus:outline-none";
   
-  const inputClasses = `${baseStyles} ${sizeStyles[inputSize]} border-white/[0.08] focus:border-white/50`;
+  const inputClasses = `${baseStyles} ${sizeStyles[inputSize]} border-[#e5e7eb] focus:border-[#03c75a]`;
 
-  const errorBorder = error ? "border-[#e5484d] focus:border-[#e5484d]" : "";
+  const errorBorder = error ? "border-[#dc2626] focus:border-[#dc2626]" : "";
   const disabledBg = disabled ? "cursor-not-allowed opacity-40" : "";
   
   return (
     <div className={`w-full flex flex-col gap-1.5 break-keep ${className}`}>
       {label && (
-        <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/40">
+        <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373]">
           {label}
         </label>
       )}
@@ -39,7 +39,7 @@ export function Input({
         disabled={disabled}
         {...props}
       />
-      {error && <span className="text-xs leading-relaxed text-[#f87171]">{error}</span>}
+      {error && <span className="text-xs leading-relaxed text-[#dc2626]">{error}</span>}
     </div>
   );
 }

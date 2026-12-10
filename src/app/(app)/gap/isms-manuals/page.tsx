@@ -78,7 +78,7 @@ const AREA_PRESETS: Record<string, string[]> = {
 };
 
 const FIELD_CLASS =
-  'w-full border border-white/[0.12] bg-transparent px-3 py-2 text-[11px] text-white/85 outline-none transition-colors placeholder:text-white/20 focus:border-white';
+  'w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[11px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#03c75a]';
 
 // ============================================================
 // 메인 컴포넌트
@@ -284,37 +284,37 @@ export default function GapIsmsManuals() {
   };
 
   const DOMAIN_COLORS: Record<string, string> = {
-    '관리체계 수립': 'border-l-white/40 bg-white/[0.03]',
+    '관리체계 수립': 'border-l-[#b0b0b0] bg-[#f7f7f7]',
     '보호대책': 'border-l-emerald-500/50 bg-emerald-500/[0.04]',
     '개인정보보호': 'border-l-amber-500/50 bg-amber-500/[0.04]',
   };
 
   const DOMAIN_DOTS: Record<string, string> = {
-    '관리체계 수립': 'bg-white/50',
+    '관리체계 수립': 'bg-[#acacac]',
     '보호대책': 'bg-emerald-400/80',
     '개인정보보호': 'bg-amber-400/80',
   };
 
   const getDomainColor = (domain: string) => {
-    return DOMAIN_COLORS[domain] || 'border-l-white/20 bg-white/[0.02]';
+    return DOMAIN_COLORS[domain] || 'border-l-[#d9dde3] bg-[#fafafa]';
   };
 
   const getDomainDot = (domain: string) => {
-    return DOMAIN_DOTS[domain] || 'bg-white/30';
+    return DOMAIN_DOTS[domain] || 'bg-[#cccccc]';
   };
 
   return (
     <div className="space-y-6 break-keep">
       <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-white/40">
-            <span aria-hidden className="inline-block h-[3px] w-[3px] bg-white/50" />
+          <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
+            <span aria-hidden className="inline-block h-[3px] w-[3px] bg-[#acacac]" />
             ISMS-P CONTROLS
           </p>
-          <h1 className="text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-white/85">ISMS 통제항목 관리</h1>
-          <p className="mt-1 text-[11px] text-white/35">
+          <h1 className="text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-[#333333]">ISMS 통제항목 관리</h1>
+          <p className="mt-1 text-[11px] text-[#7d7d7d]">
             ISMS-P 인증 기준 통제항목을 관리합니다. (추가/수정/삭제) 
-            {pageData && <span className="ml-2 font-mono text-white/25">총 {pageData.total}개 항목</span>}
+            {pageData && <span className="ml-2 font-mono text-[#929292]">총 {pageData.total}개 항목</span>}
           </p>
         </div>
         <button
@@ -323,7 +323,7 @@ export default function GapIsmsManuals() {
             setError(null);
             setShowAddModal(true);
           }}
-          className="flex items-center gap-1.5 border border-[#ededef] bg-[#ededef] px-4 py-2 text-[11px] font-medium text-[#09090b] transition-colors duration-300 hover:bg-transparent hover:text-white"
+          className="flex items-center gap-1.5 border border-[#03c75a] bg-[#03c75a] px-4 py-2 text-[11px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a]"
         >
           <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -333,15 +333,15 @@ export default function GapIsmsManuals() {
       </div>
 
       {error && (
-        <div className="flex items-center justify-between border border-red-500/25 bg-red-500/[0.06] p-3 text-[11px] text-red-300">
+        <div className="flex items-center justify-between border border-red-500/25 bg-red-500/[0.06] p-3 text-[11px] text-red-600">
           <span>{error}</span>
-          <button onClick={() => setError(null)} className="ml-2 text-red-400 transition-colors hover:text-red-300">&times;</button>
+          <button onClick={() => setError(null)} className="ml-2 text-red-600 transition-colors hover:text-red-600">&times;</button>
         </div>
       )}
       {success && (
-        <div className="flex items-center justify-between border border-emerald-500/25 bg-emerald-500/[0.06] p-3 text-[11px] text-emerald-300">
+        <div className="flex items-center justify-between border border-emerald-500/25 bg-emerald-500/[0.06] p-3 text-[11px] text-emerald-600">
           <span>{success}</span>
-          <button onClick={() => setSuccess(null)} className="ml-2 text-emerald-400 transition-colors hover:text-emerald-300">&times;</button>
+          <button onClick={() => setSuccess(null)} className="ml-2 text-emerald-600 transition-colors hover:text-emerald-600">&times;</button>
         </div>
       )}
 
@@ -350,24 +350,24 @@ export default function GapIsmsManuals() {
           {pageData.domains.map(d => (
             <div
               key={d.domain}
-              className={`cursor-pointer border border-white/[0.08] border-l-2 p-4 transition-colors duration-300 ${getDomainColor(d.domain)} ${domainFilter === d.domain ? 'border-white/50' : 'hover:border-white/25'}`}
+              className={`cursor-pointer border border-[#e5e7eb] border-l-2 p-4 transition-colors duration-300 ${getDomainColor(d.domain)} ${domainFilter === d.domain ? 'border-[#a3a3a3]' : 'hover:border-[#03c75a]/50'}`}
               onClick={() => setDomainFilter(domainFilter === d.domain ? '' : d.domain)}
             >
-              <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">
+              <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">
                 <span className={`h-1.5 w-1.5 rounded-full ${getDomainDot(d.domain)}`} />
                 {d.domain}
               </div>
-              <div className="mt-1 text-2xl font-semibold tabular-nums text-white/85">{d.count}</div>
-              <div className="font-mono text-[10px] text-white/25">개 통제항목</div>
+              <div className="mt-1 text-2xl font-semibold tabular-nums text-[#333333]">{d.count}</div>
+              <div className="font-mono text-[10px] text-[#929292]">개 통제항목</div>
             </div>
           ))}
         </div>
       )}
 
-      <div className="space-y-3 border border-white/[0.08] bg-[#111114] p-4">
+      <div className="space-y-3 border border-[#e5e7eb] bg-white p-4">
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[200px] flex-1">
-            <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">검색 (코드/제목/설명)</label>
+            <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">검색 (코드/제목/설명)</label>
             <div className="flex gap-1">
               <input
                 type="text"
@@ -377,18 +377,18 @@ export default function GapIsmsManuals() {
                 placeholder="통제항목 코드 또는 제목 입력..."
                 className={`${FIELD_CLASS} flex-1`}
               />
-              <button onClick={handleSearch} className="border border-white/[0.12] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.08em] text-white/60 transition-colors duration-300 hover:border-white/35 hover:text-white">
+              <button onClick={handleSearch} className="border border-[#e5e7eb] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a]">
                 검색
               </button>
             </div>
           </div>
 
           <div className="w-44">
-            <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">도메인</label>
+            <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">도메인</label>
             <select
               value={domainFilter}
               onChange={e => { setDomainFilter(e.target.value); setAreaFilter(''); setPage(1); }}
-              className={`${FIELD_CLASS} [&>option]:bg-[#111114]`}
+              className={`${FIELD_CLASS} [&>option]:bg-white`}
             >
               <option value="">전체 도메인</option>
               {pageData?.domains.map(d => (
@@ -398,11 +398,11 @@ export default function GapIsmsManuals() {
           </div>
 
           <div className="w-44">
-            <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">영역</label>
+            <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">영역</label>
             <select
               value={areaFilter}
               onChange={e => { setAreaFilter(e.target.value); setPage(1); }}
-              className={`${FIELD_CLASS} [&>option]:bg-[#111114]`}
+              className={`${FIELD_CLASS} [&>option]:bg-white`}
             >
               <option value="">전체 영역</option>
               {availableAreas.map(a => (
@@ -413,23 +413,23 @@ export default function GapIsmsManuals() {
         </div>
       </div>
 
-      <div className="overflow-hidden border border-white/[0.08] bg-[#111114]">
+      <div className="overflow-hidden border border-[#e5e7eb] bg-white">
         {loading ? (
-          <div className="py-16 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">로딩 중...</div>
+          <div className="py-16 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
         ) : !pageData || pageData.controls.length === 0 ? (
-          <div className="py-16 text-center text-[11px] text-white/30">
-            <div className="mx-auto mb-3 h-8 w-8 border border-white/15" />
+          <div className="py-16 text-center text-[11px] text-[#888888]">
+            <div className="mx-auto mb-3 h-8 w-8 border border-[#d9dde3]" />
             <p>등록된 통제항목이 없습니다.</p>
             <button
               onClick={() => { setForm({ ...INITIAL_FORM }); setShowAddModal(true); }}
-              className="mt-3 font-mono text-[10px] uppercase tracking-[0.08em] text-white/50 underline underline-offset-4 transition-colors hover:text-white"
+              className="mt-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[#666666] underline underline-offset-4 transition-colors hover:text-[#03c75a]"
             >
               첫 번째 통제항목 추가하기
             </button>
           </div>
         ) : (
           <div>
-            <div className="hidden grid-cols-12 gap-2 border-b border-white/[0.08] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.1em] text-white/35 md:grid">
+            <div className="hidden grid-cols-12 gap-2 border-b border-[#e5e7eb] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d] md:grid">
               <div className="col-span-1">코드</div>
               <div className="col-span-1">도메인</div>
               <div className="col-span-2">영역</div>
@@ -439,7 +439,7 @@ export default function GapIsmsManuals() {
               <div className="col-span-2 text-right">관리</div>
             </div>
 
-            <div className="divide-y divide-white/[0.08]">
+            <div className="divide-y divide-[#e5e7eb]">
               {pageData.controls.map((control) => {
                 const isExpanded = expandedId === control.id;
 
@@ -447,45 +447,45 @@ export default function GapIsmsManuals() {
                   <div key={control.id}>
                     <div
                       onClick={() => setExpandedId(isExpanded ? null : control.id)}
-                      className="grid cursor-pointer grid-cols-1 items-center gap-2 px-5 py-3 text-[11px] transition-colors hover:bg-white/[0.02] md:grid-cols-12"
+                      className="grid cursor-pointer grid-cols-1 items-center gap-2 px-5 py-3 text-[11px] transition-colors hover:bg-[#fafafa] md:grid-cols-12"
                     >
                       <div className="flex items-center gap-2 md:hidden">
                         <span className={`h-2 w-2 shrink-0 rounded-full ${getDomainDot(control.domain)}`} />
-                        <span className="font-mono font-semibold text-white/85">{control.code}</span>
-                        <span className="flex-1 truncate font-medium text-white/60">{control.title}</span>
-                        <span className="font-mono text-[10px] text-white/25">{control.domain.substring(0, 6)}</span>
+                        <span className="font-mono font-semibold text-[#333333]">{control.code}</span>
+                        <span className="flex-1 truncate font-medium text-[#555555]">{control.title}</span>
+                        <span className="font-mono text-[10px] text-[#929292]">{control.domain.substring(0, 6)}</span>
                       </div>
 
                       <div className="hidden items-center md:contents">
                         <div className="col-span-1 flex items-center gap-1.5">
                           <span className={`h-2 w-2 shrink-0 rounded-full ${getDomainDot(control.domain)}`} />
-                          <span className="font-mono font-semibold text-white/85">{control.code}</span>
+                          <span className="font-mono font-semibold text-[#333333]">{control.code}</span>
                         </div>
-                        <div className="col-span-1 text-white/45">{control.domain}</div>
-                        <div className="col-span-2 truncate text-white/35">{control.area}</div>
-                        <div className="col-span-4 truncate font-medium text-white/70">{control.title}</div>
-                        <div className="col-span-1 text-center font-mono text-white/25">{control.order}</div>
+                        <div className="col-span-1 text-[#6b6b6b]">{control.domain}</div>
+                        <div className="col-span-2 truncate text-[#7d7d7d]">{control.area}</div>
+                        <div className="col-span-4 truncate font-medium text-[#4a4a4a]">{control.title}</div>
+                        <div className="col-span-1 text-center font-mono text-[#929292]">{control.order}</div>
                         <div className="col-span-1 text-center">
-                          <span className="font-mono text-[10px] text-white/25">{control._count.gapAnalyses + control._count.ismsspecs + control._count.evaluations}</span>
+                          <span className="font-mono text-[10px] text-[#929292]">{control._count.gapAnalyses + control._count.ismsspecs + control._count.evaluations}</span>
                         </div>
                       </div>
 
                       <div className="col-span-2 flex justify-end gap-1">
                         <button
                           onClick={(e) => { e.stopPropagation(); handleEdit(control); }}
-                          className="border border-white/[0.12] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-white/50 transition-colors duration-300 hover:border-white/35 hover:text-white"
+                          className="border border-[#e5e7eb] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#666666] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a]"
                           title="수정"
                         >
                           수정
                         </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); setDeleteTarget(control); setShowDeleteModal(true); }}
-                          className="border border-red-500/25 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-red-400/80 transition-colors duration-300 hover:border-red-500/50 hover:text-red-300"
+                          className="border border-red-500/25 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-red-600/80 transition-colors duration-300 hover:border-red-500/50 hover:text-red-600"
                           title="삭제"
                         >
                           삭제
                         </button>
-                        <button className="px-2 py-1 text-white/25 transition-colors hover:text-white/60">
+                        <button className="px-2 py-1 text-[#929292] transition-colors hover:text-[#03c75a]/60">
                           <svg className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                           </svg>
@@ -494,33 +494,33 @@ export default function GapIsmsManuals() {
                     </div>
 
                     {isExpanded && (
-                      <div className="space-y-3 border-t border-white/[0.08] bg-white/[0.01] px-5 pb-4 pt-3 text-[11px]">
+                      <div className="space-y-3 border-t border-[#e5e7eb] bg-[#fafafa] px-5 pb-4 pt-3 text-[11px]">
                         {control.description && (
                           <div>
-                            <span className="mb-0.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/25">설명</span>
-                            <div className="whitespace-pre-wrap border border-white/[0.08] bg-white/[0.02] p-2 leading-relaxed text-white/50">{control.description}</div>
+                            <span className="mb-0.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#929292]">설명</span>
+                            <div className="whitespace-pre-wrap border border-[#e5e7eb] bg-[#fafafa] p-2 leading-relaxed text-[#666666]">{control.description}</div>
                           </div>
                         )}
                         {control.requirement && (
                           <div>
-                            <span className="mb-0.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/25">요구사항</span>
-                            <div className="whitespace-pre-wrap border border-white/[0.08] bg-white/[0.02] p-2 leading-relaxed text-white/50">{control.requirement}</div>
+                            <span className="mb-0.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#929292]">요구사항</span>
+                            <div className="whitespace-pre-wrap border border-[#e5e7eb] bg-[#fafafa] p-2 leading-relaxed text-[#666666]">{control.requirement}</div>
                           </div>
                         )}
                         {control.objective && (
                           <div>
-                            <span className="mb-0.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/25">목적</span>
-                            <div className="text-white/45">{control.objective}</div>
+                            <span className="mb-0.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#929292]">목적</span>
+                            <div className="text-[#6b6b6b]">{control.objective}</div>
                           </div>
                         )}
                         {control.keyChecks && (
                           <div>
-                            <span className="mb-0.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/25">주요 확인사항</span>
-                            <div className="whitespace-pre-wrap border border-white/[0.08] bg-white/[0.02] p-2 text-white/50">{control.keyChecks}</div>
+                            <span className="mb-0.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#929292]">주요 확인사항</span>
+                            <div className="whitespace-pre-wrap border border-[#e5e7eb] bg-[#fafafa] p-2 text-[#666666]">{control.keyChecks}</div>
                           </div>
                         )}
                         {!control.description && !control.requirement && !control.objective && !control.keyChecks && (
-                          <p className="py-2 text-center text-white/25">상세 정보가 등록되지 않았습니다. 수정하여 정보를 입력하세요.</p>
+                          <p className="py-2 text-center text-[#929292]">상세 정보가 등록되지 않았습니다. 수정하여 정보를 입력하세요.</p>
                         )}
                       </div>
                     )}
@@ -530,15 +530,15 @@ export default function GapIsmsManuals() {
             </div>
 
             {pageData.totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-white/[0.08] px-5 py-3">
-                <span className="font-mono text-[10px] text-white/25">
+              <div className="flex items-center justify-between border-t border-[#e5e7eb] px-5 py-3">
+                <span className="font-mono text-[10px] text-[#929292]">
                   {pageData.total}개 중 {(page - 1) * pageData.limit + 1}-{Math.min(page * pageData.limit, pageData.total)} 표시
                 </span>
                 <div className="flex gap-1">
                   <button
                     onClick={() => setPage(p => Math.max(1, p - 1))}
                     disabled={page <= 1}
-                    className="border border-white/[0.12] px-2.5 py-1 font-mono text-[10px] text-white/50 transition-colors duration-300 hover:border-white/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+                    className="border border-[#e5e7eb] px-2.5 py-1 font-mono text-[10px] text-[#666666] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a] disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     ◀ 이전
                   </button>
@@ -550,7 +550,7 @@ export default function GapIsmsManuals() {
                       <button
                         key={p}
                         onClick={() => setPage(p)}
-                        className={`px-2.5 py-1 font-mono text-[10px] transition-colors duration-300 ${page === p ? 'bg-[#ededef] text-[#09090b]' : 'border border-white/[0.12] text-white/50 hover:border-white/35 hover:text-white'}`}
+                        className={`px-2.5 py-1 font-mono text-[10px] transition-colors duration-300 ${page === p ? 'bg-[#03c75a] text-white' : 'border border-[#e5e7eb] text-[#666666] hover:border-[#03c75a]/60 hover:text-[#03c75a]'}`}
                       >
                         {p}
                       </button>
@@ -559,7 +559,7 @@ export default function GapIsmsManuals() {
                   <button
                     onClick={() => setPage(p => Math.min(pageData.totalPages, p + 1))}
                     disabled={page >= pageData.totalPages}
-                    className="border border-white/[0.12] px-2.5 py-1 font-mono text-[10px] text-white/50 transition-colors duration-300 hover:border-white/35 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+                    className="border border-[#e5e7eb] px-2.5 py-1 font-mono text-[10px] text-[#666666] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a] disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     다음 ▶
                   </button>
@@ -572,10 +572,10 @@ export default function GapIsmsManuals() {
 
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm" onClick={() => setShowAddModal(false)}>
-          <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-white/[0.08] bg-[#111114] p-6" onClick={e => e.stopPropagation()}>
+          <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#e5e7eb] bg-white p-6" onClick={e => e.stopPropagation()}>
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-[15px] font-semibold tracking-tight text-white/85">새 통제항목 추가</h2>
-              <button onClick={() => setShowAddModal(false)} className="text-xl text-white/35 transition-colors hover:text-white">&times;</button>
+              <h2 className="text-[15px] font-semibold tracking-tight text-[#333333]">새 통제항목 추가</h2>
+              <button onClick={() => setShowAddModal(false)} className="text-xl text-[#7d7d7d] transition-colors hover:text-[#03c75a]">&times;</button>
             </div>
 
             <FormFields
@@ -586,11 +586,11 @@ export default function GapIsmsManuals() {
               isEdit={false}
             />
 
-            <div className="mt-6 flex gap-3 border-t border-white/[0.08] pt-4">
-              <button onClick={() => setShowAddModal(false)} className="flex-1 border border-white/[0.12] px-4 py-2 text-[11px] font-medium text-white/50 transition-colors duration-300 hover:border-white/35 hover:text-white">
+            <div className="mt-6 flex gap-3 border-t border-[#e5e7eb] pt-4">
+              <button onClick={() => setShowAddModal(false)} className="flex-1 border border-[#e5e7eb] px-4 py-2 text-[11px] font-medium text-[#666666] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a]">
                 취소
               </button>
-              <button onClick={handleAdd} disabled={saving} className="flex-1 border border-[#ededef] bg-[#ededef] px-4 py-2 text-[11px] font-medium text-[#09090b] transition-colors duration-300 hover:bg-transparent hover:text-white disabled:cursor-not-allowed disabled:opacity-40">
+              <button onClick={handleAdd} disabled={saving} className="flex-1 border border-[#03c75a] bg-[#03c75a] px-4 py-2 text-[11px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a] disabled:cursor-not-allowed disabled:opacity-40">
                 {saving ? '저장 중...' : '추가하기'}
               </button>
             </div>
@@ -600,13 +600,13 @@ export default function GapIsmsManuals() {
 
       {showEditModal && editTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm" onClick={() => setShowEditModal(false)}>
-          <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-white/[0.08] bg-[#111114] p-6" onClick={e => e.stopPropagation()}>
+          <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#e5e7eb] bg-white p-6" onClick={e => e.stopPropagation()}>
             <div className="mb-5 flex items-center justify-between">
               <div>
-                <h2 className="text-[15px] font-semibold tracking-tight text-white/85">통제항목 수정</h2>
-                <p className="mt-0.5 font-mono text-[10px] text-white/25">{editTarget.code} - {editTarget.title}</p>
+                <h2 className="text-[15px] font-semibold tracking-tight text-[#333333]">통제항목 수정</h2>
+                <p className="mt-0.5 font-mono text-[10px] text-[#929292]">{editTarget.code} - {editTarget.title}</p>
               </div>
-              <button onClick={() => setShowEditModal(false)} className="text-xl text-white/35 transition-colors hover:text-white">&times;</button>
+              <button onClick={() => setShowEditModal(false)} className="text-xl text-[#7d7d7d] transition-colors hover:text-[#03c75a]">&times;</button>
             </div>
 
             <FormFields
@@ -617,11 +617,11 @@ export default function GapIsmsManuals() {
               isEdit={true}
             />
 
-            <div className="mt-6 flex gap-3 border-t border-white/[0.08] pt-4">
-              <button onClick={() => setShowEditModal(false)} className="flex-1 border border-white/[0.12] px-4 py-2 text-[11px] font-medium text-white/50 transition-colors duration-300 hover:border-white/35 hover:text-white">
+            <div className="mt-6 flex gap-3 border-t border-[#e5e7eb] pt-4">
+              <button onClick={() => setShowEditModal(false)} className="flex-1 border border-[#e5e7eb] px-4 py-2 text-[11px] font-medium text-[#666666] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a]">
                 취소
               </button>
-              <button onClick={handleSaveEdit} disabled={saving} className="flex-1 border border-[#ededef] bg-[#ededef] px-4 py-2 text-[11px] font-medium text-[#09090b] transition-colors duration-300 hover:bg-transparent hover:text-white disabled:cursor-not-allowed disabled:opacity-40">
+              <button onClick={handleSaveEdit} disabled={saving} className="flex-1 border border-[#03c75a] bg-[#03c75a] px-4 py-2 text-[11px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a] disabled:cursor-not-allowed disabled:opacity-40">
                 {saving ? '저장 중...' : '수정 완료'}
               </button>
             </div>
@@ -631,24 +631,24 @@ export default function GapIsmsManuals() {
 
       {showDeleteModal && deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm" onClick={() => setShowDeleteModal(false)}>
-          <div className="mx-4 w-full max-w-md border border-white/[0.08] bg-[#111114] p-6" onClick={e => e.stopPropagation()}>
+          <div className="mx-4 w-full max-w-md border border-[#e5e7eb] bg-white p-6" onClick={e => e.stopPropagation()}>
             <div className="mb-6 text-center">
               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-red-500/30">
-                <svg className="h-6 w-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                 </svg>
               </div>
-              <h3 className="mb-2 text-lg font-semibold text-white/85">통제항목 삭제</h3>
-              <p className="text-[11px] text-white/45">
-                <strong className="text-white/70">{deleteTarget.code}</strong> - {deleteTarget.title}
+              <h3 className="mb-2 text-lg font-semibold text-[#333333]">통제항목 삭제</h3>
+              <p className="text-[11px] text-[#6b6b6b]">
+                <strong className="text-[#4a4a4a]">{deleteTarget.code}</strong> - {deleteTarget.title}
               </p>
-              <p className="mt-2 text-[11px] text-red-400">이 작업은 되돌릴 수 없습니다.</p>
+              <p className="mt-2 text-[11px] text-red-600">이 작업은 되돌릴 수 없습니다.</p>
             </div>
             <div className="flex gap-3">
-              <button onClick={() => setShowDeleteModal(false)} className="flex-1 border border-white/[0.12] px-4 py-2 text-[11px] font-medium text-white/50 transition-colors duration-300 hover:border-white/35 hover:text-white">
+              <button onClick={() => setShowDeleteModal(false)} className="flex-1 border border-[#e5e7eb] px-4 py-2 text-[11px] font-medium text-[#666666] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a]">
                 취소
               </button>
-              <button onClick={handleDeleteConfirm} disabled={saving} className="flex-1 border border-red-500/40 bg-red-500/10 px-4 py-2 text-[11px] font-medium text-red-300 transition-colors duration-300 hover:border-red-500 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-40">
+              <button onClick={handleDeleteConfirm} disabled={saving} className="flex-1 border border-red-500/40 bg-red-500/10 px-4 py-2 text-[11px] font-medium text-red-600 transition-colors duration-300 hover:border-red-500 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-40">
                 {saving ? '처리 중...' : '삭제 확인'}
               </button>
             </div>
@@ -680,7 +680,7 @@ function FormFields({
     <div className="space-y-3">
       <div className="grid grid-cols-3 gap-3">
         <div className="col-span-2">
-          <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">통제항목 코드 *</label>
+          <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">통제항목 코드 *</label>
           <input
             type="text"
             value={form.code}
@@ -691,7 +691,7 @@ function FormFields({
           />
         </div>
         <div>
-          <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">정렬 순서</label>
+          <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">정렬 순서</label>
           <input
             type="number"
             value={form.order}
@@ -702,7 +702,7 @@ function FormFields({
       </div>
 
       <div>
-        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">도메인 *</label>
+        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">도메인 *</label>
         <div className="flex flex-wrap gap-1.5">
           {DOMAIN_PRESETS.map(d => (
             <button
@@ -711,8 +711,8 @@ function FormFields({
               onClick={() => onDomainChange(d)}
               className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.06em] transition-colors duration-300 ${
                 form.domain === d
-                  ? 'border-white bg-white text-[#09090b]'
-                  : 'border-white/[0.12] text-white/45 hover:border-white/35 hover:text-white'
+                  ? 'border-[#03c75a] bg-[#03c75a] text-white'
+                  : 'border-[#e5e7eb] text-[#6b6b6b] hover:border-[#03c75a]/60 hover:text-[#03c75a]'
               }`}
             >
               {d}
@@ -729,7 +729,7 @@ function FormFields({
       </div>
 
       <div>
-        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">영역 *</label>
+        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">영역 *</label>
         {form.domain && AREA_PRESETS[form.domain] ? (
           <div className="flex flex-wrap gap-1.5">
             {AREA_PRESETS[form.domain].map(a => (
@@ -739,8 +739,8 @@ function FormFields({
                 onClick={() => updateField('area', a)}
                 className={`border px-3 py-1.5 text-[10px] font-medium transition-colors duration-300 ${
                   form.area === a
-                    ? 'border-white bg-white text-[#09090b]'
-                    : 'border-white/[0.12] text-white/45 hover:border-white/35 hover:text-white'
+                    ? 'border-[#03c75a] bg-[#03c75a] text-white'
+                    : 'border-[#e5e7eb] text-[#6b6b6b] hover:border-[#03c75a]/60 hover:text-[#03c75a]'
                 }`}
               >
                 {a}
@@ -766,7 +766,7 @@ function FormFields({
       </div>
 
       <div>
-        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">통제항목명 *</label>
+        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">통제항목명 *</label>
         <input
           type="text"
           value={form.title}
@@ -778,7 +778,7 @@ function FormFields({
 
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">목적</label>
+          <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">목적</label>
         </div>
         <textarea
           value={form.objective}
@@ -791,11 +791,11 @@ function FormFields({
 
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">설명</label>
+          <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">설명</label>
           <button
             type="button"
             onClick={() => insertTemplate5W1H('description')}
-            className="font-mono text-[10px] uppercase tracking-[0.06em] text-white/40 underline underline-offset-4 transition-colors hover:text-white"
+            className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#737373] underline underline-offset-4 transition-colors hover:text-[#03c75a]"
           >
             5W1H 템플릿 삽입
           </button>
@@ -807,16 +807,16 @@ function FormFields({
           placeholder="통제항목에 대한 상세 설명 (5W1H 템플릿 활용 가능)"
           className={`${FIELD_CLASS} resize-y`}
         />
-        <p className="mt-0.5 text-right font-mono text-[10px] text-white/20">{form.description.length}자</p>
+        <p className="mt-0.5 text-right font-mono text-[10px] text-[#9c9c9c]">{form.description.length}자</p>
       </div>
 
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">인증기준 요구사항</label>
+          <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">인증기준 요구사항</label>
           <button
             type="button"
             onClick={() => insertTemplate5W1H('requirement')}
-            className="font-mono text-[10px] uppercase tracking-[0.06em] text-white/40 underline underline-offset-4 transition-colors hover:text-white"
+            className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#737373] underline underline-offset-4 transition-colors hover:text-[#03c75a]"
           >
             5W1H 템플릿 삽입
           </button>
@@ -831,7 +831,7 @@ function FormFields({
       </div>
 
       <div>
-        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-white/35">주요 확인사항 (keyChecks)</label>
+        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">주요 확인사항 (keyChecks)</label>
         <textarea
           value={form.keyChecks}
           onChange={e => updateField('keyChecks', e.target.value)}

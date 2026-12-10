@@ -36,10 +36,10 @@ interface EditorProps {
 }
 
 const FIELD_CLASS =
-  'w-full border border-white/[0.12] bg-transparent px-3 py-1.5 text-[11px] text-white/85 outline-none transition-colors placeholder:text-white/20 focus:border-white';
+  'w-full border border-[#e5e7eb] bg-transparent px-3 py-1.5 text-[11px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#03c75a]';
 
 const SECTION_TITLE_CLASS =
-  'border-b border-white/[0.08] pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-white/35';
+  'border-b border-[#e5e7eb] pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]';
 
 export default function EditorSidebar({
   editorState,
@@ -59,14 +59,14 @@ export default function EditorSidebar({
   };
 
   return (
-    <aside className="z-10 w-full border-r border-white/[0.08] bg-[#0b0b0e] p-6 text-white/70 break-keep lg:fixed lg:h-screen lg:w-[400px] lg:overflow-y-auto print:hidden">
+    <aside className="z-10 w-full border-r border-[#e5e7eb] bg-white p-6 text-[#4a4a4a] break-keep lg:fixed lg:h-screen lg:w-[400px] lg:overflow-y-auto print:hidden">
       <div className="mb-6 flex items-center gap-3">
-        <svg className="h-7 w-7 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <svg className="h-7 w-7 text-[#737373]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2-2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
         </svg>
         <div>
-          <h2 className="text-[15px] font-semibold leading-tight tracking-tight text-white/85">통합 보고서 에디터</h2>
-          <p className="text-[11px] text-white/30">값을 바꾸면 실시간으로 우측에 반영됩니다.</p>
+          <h2 className="text-[15px] font-semibold leading-tight tracking-tight text-[#333333]">통합 보고서 에디터</h2>
+          <p className="text-[11px] text-[#888888]">값을 바꾸면 실시간으로 우측에 반영됩니다.</p>
         </div>
       </div>
 
@@ -75,7 +75,7 @@ export default function EditorSidebar({
         <div className="space-y-3">
           <h3 className={SECTION_TITLE_CLASS}>1. 기본정보 편집</h3>
           <div>
-            <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">보고서 제목</label>
+            <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">보고서 제목</label>
             <input
               type="text"
               id="title"
@@ -86,7 +86,7 @@ export default function EditorSidebar({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">시작일</label>
+              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">시작일</label>
               <input
                 type="date"
                 id="startDate"
@@ -96,7 +96,7 @@ export default function EditorSidebar({
               />
             </div>
             <div>
-              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">종료일</label>
+              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">종료일</label>
               <input
                 type="date"
                 id="endDate"
@@ -108,7 +108,7 @@ export default function EditorSidebar({
           </div>
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">담당자</label>
+              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">담당자</label>
               <input
                 type="text"
                 id="officer"
@@ -118,7 +118,7 @@ export default function EditorSidebar({
               />
             </div>
             <div>
-              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">관리자</label>
+              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">관리자</label>
               <input
                 type="text"
                 id="manager"
@@ -128,7 +128,7 @@ export default function EditorSidebar({
               />
             </div>
             <div>
-              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">책임자</label>
+              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">책임자</label>
               <input
                 type="text"
                 id="director"
@@ -145,11 +145,11 @@ export default function EditorSidebar({
           <h3 className={SECTION_TITLE_CLASS}>2. 위험도 통계 편집 (요약표용)</h3>
           <div className="grid grid-cols-3 gap-2 text-center font-mono text-[10px] uppercase tracking-[0.08em]">
             <div></div>
-            <div className="text-emerald-400/80">양호</div>
-            <div className="text-red-400/80">취약</div>
+            <div className="text-emerald-600/80">양호</div>
+            <div className="text-red-600/80">취약</div>
           </div>
           <div className="grid grid-cols-3 items-center gap-2">
-            <span className="text-[11px] text-white/30">상 (총 12개)</span>
+            <span className="text-[11px] text-[#888888]">상 (총 12개)</span>
             <input
               type="number"
               id="highOk"
@@ -166,7 +166,7 @@ export default function EditorSidebar({
             />
           </div>
           <div className="grid grid-cols-3 items-center gap-2">
-            <span className="text-[11px] text-white/30">중 (총 11개)</span>
+            <span className="text-[11px] text-[#888888]">중 (총 11개)</span>
             <input
               type="number"
               id="midOk"
@@ -183,7 +183,7 @@ export default function EditorSidebar({
             />
           </div>
           <div className="grid grid-cols-3 items-center gap-2">
-            <span className="text-[11px] text-white/30">하 (총 7개)</span>
+            <span className="text-[11px] text-[#888888]">하 (총 7개)</span>
             <input
               type="number"
               id="lowOk"
@@ -206,7 +206,7 @@ export default function EditorSidebar({
           <h3 className={SECTION_TITLE_CLASS}>3. 디스크 사용률 (%)</h3>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">/ (Root)</label>
+              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">/ (Root)</label>
               <input
                 type="number"
                 id="diskRoot"
@@ -216,7 +216,7 @@ export default function EditorSidebar({
               />
             </div>
             <div>
-              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">/home</label>
+              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">/home</label>
               <input
                 type="number"
                 id="diskHome"
@@ -226,7 +226,7 @@ export default function EditorSidebar({
               />
             </div>
             <div className="col-span-2">
-              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-white/30">/boot</label>
+              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">/boot</label>
               <input
                 type="number"
                 id="diskBoot"
@@ -239,12 +239,12 @@ export default function EditorSidebar({
         </div>
 
         {/* 인쇄 유도 영역 */}
-        <div className="mt-8 border border-white/[0.08] bg-white/[0.02] p-4">
-          <h4 className="mb-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white/35">인쇄 및 PDF 다운로드</h4>
-          <p className="mb-3 text-[11px] leading-relaxed text-white/35">아래 버튼을 누르면 브라우저의 기본 인쇄 창이 열려 완벽한 A4 포맷 PDF로 저장이 가능합니다.</p>
+        <div className="mt-8 border border-[#e5e7eb] bg-[#fafafa] p-4">
+          <h4 className="mb-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">인쇄 및 PDF 다운로드</h4>
+          <p className="mb-3 text-[11px] leading-relaxed text-[#7d7d7d]">아래 버튼을 누르면 브라우저의 기본 인쇄 창이 열려 완벽한 A4 포맷 PDF로 저장이 가능합니다.</p>
           <button
             onClick={() => window.print()}
-            className="flex w-full items-center justify-center gap-2 border border-white/40 px-4 py-2 text-[13px] font-medium text-white transition-colors duration-300 hover:bg-white hover:text-[#09090b]"
+            className="flex w-full items-center justify-center gap-2 border border-[#b0b0b0] px-4 py-2 text-[13px] font-medium text-white transition-colors duration-300 hover:bg-[#03c75a] hover:text-[#03c75a]"
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
@@ -257,7 +257,7 @@ export default function EditorSidebar({
         <div className="mt-6">
           <h3 className={SECTION_TITLE_CLASS}>4. 스캔 선택</h3>
           {scans.length === 0 ? (
-            <p className="py-4 text-center text-[11px] text-white/30">사용 가능한 스캔 결과가 없습니다.</p>
+            <p className="py-4 text-center text-[11px] text-[#888888]">사용 가능한 스캔 결과가 없습니다.</p>
           ) : (
             <div className="space-y-2">
               {scans.map((scan) => (
@@ -266,18 +266,18 @@ export default function EditorSidebar({
                   onClick={() => onScanSelect(scan)}
                   className={`cursor-pointer border p-3 transition-colors duration-300 ${
                     selectedScan && selectedScan.id === scan.id
-                      ? 'border-white/50 bg-white/[0.04]'
-                      : 'border-white/[0.08] hover:border-white/25 hover:bg-white/[0.02]'
+                      ? 'border-[#a3a3a3] bg-[#f5f5f5]'
+                      : 'border-[#e5e7eb] hover:border-[#03c75a]/50 hover:bg-[#fafafa]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[12px] font-medium text-white/70">{scan.originalName}</div>
-                      <p className="mt-1 font-mono text-[10px] text-white/25">
+                      <div className="truncate text-[12px] font-medium text-[#4a4a4a]">{scan.originalName}</div>
+                      <p className="mt-1 font-mono text-[10px] text-[#929292]">
                         {new Date(scan.createdAt).toLocaleDateString('ko-KR')}
                       </p>
                     </div>
-                    <div className="shrink-0 font-mono text-[10px] text-white/45">
+                    <div className="shrink-0 font-mono text-[10px] text-[#6b6b6b]">
                       {scan.score !== null ? `${scan.score}점` : '점수 없음'}
                     </div>
                   </div>
@@ -287,7 +287,7 @@ export default function EditorSidebar({
           )}
         </div>
 
-        <p className="mt-8 text-center font-mono text-[10px] uppercase tracking-[0.08em] text-white/20">Server Auditing Tool v2.5 • Developed for DevOps & InfoSec</p>
+        <p className="mt-8 text-center font-mono text-[10px] uppercase tracking-[0.08em] text-[#9c9c9c]">Server Auditing Tool v2.5 • Developed for DevOps & InfoSec</p>
       </div>
     </aside>
   );

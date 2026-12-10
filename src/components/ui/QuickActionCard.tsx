@@ -7,12 +7,12 @@ import { ArrowRight } from 'lucide-react';
 type Tone = 'cyan' | 'blue' | 'green' | 'amber' | 'purple' | 'rose';
 
 const toneStyles: Record<Tone, string> = {
-  cyan: 'text-white/55 group-hover:text-white',
-  blue: 'text-white/55 group-hover:text-white',
-  green: 'text-emerald-400/80 group-hover:text-emerald-400',
-  amber: 'text-amber-400/80 group-hover:text-amber-400',
-  purple: 'text-white/55 group-hover:text-white',
-  rose: 'text-rose-400/80 group-hover:text-rose-400',
+  cyan: 'text-[#5f5f5f] group-hover:text-[#03c75a]',
+  blue: 'text-[#5f5f5f] group-hover:text-[#03c75a]',
+  green: 'text-emerald-600/80 group-hover:text-emerald-600',
+  amber: 'text-amber-600/80 group-hover:text-amber-600',
+  purple: 'text-[#5f5f5f] group-hover:text-[#03c75a]',
+  rose: 'text-rose-600/80 group-hover:text-rose-600',
 };
 
 interface QuickActionCardProps {
@@ -45,7 +45,7 @@ export function QuickActionCard({
       <div className="flex items-start justify-between gap-3">
         <span className={`shrink-0 transition-colors duration-300 ${toneStyles[tone]}`}>{icon}</span>
         {badge && (
-          <span className="border border-white/15 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-white/50">
+          <span className="border border-[#d9dde3] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#666666]">
             {badge}
           </span>
         )}
@@ -53,20 +53,20 @@ export function QuickActionCard({
 
       <div className="mt-5">
         <div className="flex items-center gap-1.5">
-          <p className="text-[13px] font-medium text-white/80 transition-colors group-hover:text-white">
+          <p className="text-[13px] font-medium text-[#3a3a3a] transition-colors group-hover:text-[#03c75a]">
             {title}
           </p>
-          <ArrowRight className="h-3 w-3 text-white/25 transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-white/70" />
+          <ArrowRight className="h-3 w-3 text-[#929292] transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-[#03c75a]/70" />
         </div>
         {description && (
-          <p className="mt-1.5 text-[11px] leading-relaxed text-white/30">{description}</p>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-[#888888]">{description}</p>
         )}
       </div>
     </>
   );
 
   const base =
-    'group relative w-full border border-white/[0.08] bg-[#111114] p-4 text-left transition-colors duration-300 hover:border-white/25';
+    'group relative w-full border border-[#e5e7eb] bg-white p-4 text-left transition-colors duration-300 hover:border-[#03c75a]/50';
 
   if (href) {
     return (

@@ -44,8 +44,8 @@ function ScoreRing({ score, size = 120 }: { score: number; size?: number }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: c }}>등급</span>
-        <span className="text-2xl font-semibold text-white">{grade}</span>
-        <span className="text-xs text-white/40">{Math.round(pct)}점</span>
+        <span className="text-2xl font-semibold text-[#1a1a1a]">{grade}</span>
+        <span className="text-xs text-[#737373]">{Math.round(pct)}점</span>
       </div>
     </div>
   );
@@ -59,7 +59,7 @@ function HorizontalBarChart({ categories }: { categories: GapScoreChartProps['ca
       {categories.map((cat, idx) => (
         <div key={idx} className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-white">{cat.name}</span>
+            <span className="text-sm font-semibold text-[#1a1a1a]">{cat.name}</span>
             <div className="flex items-center gap-2">
               <span className="text-xs text-slate-400">{cat.compliantControls}/{cat.totalControls}</span>
               <span className="text-sm font-bold" style={{ color: getColor(cat.score) }}>
@@ -67,7 +67,7 @@ function HorizontalBarChart({ categories }: { categories: GapScoreChartProps['ca
               </span>
             </div>
           </div>
-          <div className="h-2 w-full overflow-hidden bg-white/[0.06]">
+          <div className="h-2 w-full overflow-hidden bg-[#f0f0f0]">
             <div
               className="h-full transition-all duration-700"
               style={{
@@ -101,7 +101,7 @@ function DonutChart({ score }: { score: number }) {
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-black text-white">{Math.round(pct)}</span>
+        <span className="text-3xl font-black text-[#1a1a1a]">{Math.round(pct)}</span>
         <span className="text-xs text-slate-500">/ 100</span>
       </div>
     </div>
@@ -110,11 +110,11 @@ function DonutChart({ score }: { score: number }) {
 
 export default function GapScoreChart({ overallScore, categories, showLegend = true }: GapScoreChartProps) {
   return (
-    <div className="border border-white/[0.08] bg-[#111114] p-6">
+    <div className="border border-[#e5e7eb] bg-white p-6">
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-medium text-white">ISMS-P 인증 규격 비교 분석</h3>
-          <p className="mt-1 text-xs text-white/40">정보보호 관리체계 및 보호대책 기준 100점 만점 평가</p>
+          <h3 className="text-sm font-medium text-[#1a1a1a]">ISMS-P 인증 규격 비교 분석</h3>
+          <p className="mt-1 text-xs text-[#737373]">정보보호 관리체계 및 보호대책 기준 100점 만점 평가</p>
         </div>
       </div>
 
@@ -125,19 +125,19 @@ export default function GapScoreChart({ overallScore, categories, showLegend = t
 
           <div className="grid grid-cols-3 gap-4 w-full max-w-xs">
             <div className="text-center p-3 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
-              <div className="text-lg font-black text-emerald-400">
+              <div className="text-lg font-black text-emerald-600">
                 {categories?.filter(c => c.score >= 80).length || 0}
               </div>
               <div className="text-[10px] text-emerald-500 font-semibold">우수</div>
             </div>
             <div className="text-center p-3 bg-amber-500/10 rounded-lg border border-amber-500/20">
-              <div className="text-lg font-black text-amber-400">
+              <div className="text-lg font-black text-amber-600">
                 {categories?.filter(c => c.score >= 50 && c.score < 80).length || 0}
               </div>
               <div className="text-[10px] text-amber-500 font-semibold">보통</div>
             </div>
             <div className="text-center p-3 bg-red-500/10 rounded-lg border border-red-500/20">
-              <div className="text-lg font-black text-red-400">
+              <div className="text-lg font-black text-red-600">
                 {categories?.filter(c => c.score < 50).length || 0}
               </div>
               <div className="text-[10px] text-red-500 font-semibold">미흡</div>
@@ -147,7 +147,7 @@ export default function GapScoreChart({ overallScore, categories, showLegend = t
 
         {/* Right: Category Breakdown */}
         <div className="space-y-4">
-          <h4 className="text-sm font-bold text-white mb-4">카테고리별 점수</h4>
+          <h4 className="text-sm font-bold text-[#1a1a1a] mb-4">카테고리별 점수</h4>
           {categories && categories.length > 0 ? (
             <HorizontalBarChart categories={categories} />
           ) : (

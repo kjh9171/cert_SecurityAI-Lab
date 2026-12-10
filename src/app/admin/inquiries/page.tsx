@@ -49,16 +49,16 @@ export default function AdminInquiriesPage() {
     return (
       <div className="space-y-6">
         <div>
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">Admin / Inquiries</p>
-          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#ededef]">문의사항 관리</h1>
+          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / Inquiries</p>
+          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">문의사항 관리</h1>
         </div>
-        <div className="border border-[#e5484d]/30 bg-[#e5484d]/[0.04] p-8 text-center">
-          <svg className="mx-auto mb-4 h-6 w-6 text-[#f87171]/80" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+        <div className="border border-[#dc2626]/30 bg-[#dc2626]/[0.04] p-8 text-center">
+          <svg className="mx-auto mb-4 h-6 w-6 text-[#dc2626]/80" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
           </svg>
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#f87171]">데이터 로딩 실패</p>
-          <p className="mb-4 break-keep text-[12px] text-white/40">{loadError}</p>
-          <button onClick={() => { setLoadError(null); loadInquiries(); }} className="border border-white/20 bg-transparent px-4 py-2 text-[12px] font-medium text-white/80 transition-colors hover:border-white hover:text-white">다시 시도</button>
+          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#dc2626]">데이터 로딩 실패</p>
+          <p className="mb-4 break-keep text-[12px] text-[#737373]">{loadError}</p>
+          <button onClick={() => { setLoadError(null); loadInquiries(); }} className="border border-[#d1d5db] bg-transparent px-4 py-2 text-[12px] font-medium text-[#3a3a3a] transition-colors hover:border-[#03c75a] hover:text-[#03c75a]">다시 시도</button>
         </div>
       </div>
     );
@@ -78,19 +78,19 @@ export default function AdminInquiriesPage() {
     try { const res = await fetch(`/api/admin?inquiryId=${inquiryId}`, { method: 'DELETE' }); if (res.ok) loadInquiries(); } catch (error) { console.error("[SilentError]", error); }
   };
 
-  if (loading) return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">로딩 중...</p></div>;
+  if (loading) return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p></div>;
 
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/30">Admin / Inquiries</p>
-        <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#ededef]">문의사항 관리</h1>
+        <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / Inquiries</p>
+        <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">문의사항 관리</h1>
       </div>
       <Card>
-        <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">전체 문의사항 ({inquiries.length}건)</h3>
+        <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">전체 문의사항 ({inquiries.length}건)</h3>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
-            <thead className="border-b border-white/[0.08] font-mono text-[9px] uppercase tracking-[0.14em] text-white/35">
+            <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
               <tr>
                 <th className="px-3 py-2.5 font-normal">제목</th><th className="px-3 py-2.5 font-normal">작성자</th><th className="px-3 py-2.5 font-normal">상태</th>
                 <th className="px-3 py-2.5 font-normal">답변</th><th className="px-3 py-2.5 font-normal">생성일</th><th className="px-3 py-2.5 font-normal">관리</th>
@@ -98,16 +98,16 @@ export default function AdminInquiriesPage() {
             </thead>
             <tbody>
               {inquiries.map((inquiry) => (
-                <tr key={inquiry.id} className="border-b border-white/[0.08] transition-colors hover:bg-white/[0.02]">
-                  <td className="max-w-[200px] truncate px-3 py-2.5 font-medium text-[#ededef]">{inquiry.title}</td>
-                  <td className="px-3 py-2.5 text-white/40">{inquiry.user?.name || inquiry.user?.email || '-'}</td>
+                <tr key={inquiry.id} className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]">
+                  <td className="max-w-[200px] truncate px-3 py-2.5 font-medium text-[#1a1a1a]">{inquiry.title}</td>
+                  <td className="px-3 py-2.5 text-[#737373]">{inquiry.user?.name || inquiry.user?.email || '-'}</td>
                   <td className="px-3 py-2.5">
                     <Badge variant={inquiry.status === 'ANSWERED' ? 'low' : inquiry.status === 'PENDING' ? 'medium' : 'neutral'}>
                       {inquiry.status === 'ANSWERED' ? '답변완료' : inquiry.status === 'PENDING' ? '대기' : '종료'}
                     </Badge>
                   </td>
-                  <td className="max-w-[200px] truncate px-3 py-2.5 text-white/40">{inquiry.answer || '-'}</td>
-                  <td className="px-3 py-2.5 text-white/40">{new Date(inquiry.createdAt).toLocaleDateString('ko-KR')}</td>
+                  <td className="max-w-[200px] truncate px-3 py-2.5 text-[#737373]">{inquiry.answer || '-'}</td>
+                  <td className="px-3 py-2.5 text-[#737373]">{new Date(inquiry.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td className="px-3 py-2.5">
                     <div className="flex gap-1">
                       {editingInquiry === inquiry.id ? (
@@ -128,14 +128,14 @@ export default function AdminInquiriesPage() {
               ))}
             </tbody>
           </table>
-          {inquiries.length === 0 && <div className="py-8 text-center text-[12px] text-white/30">문의사항이 없습니다.</div>}
+          {inquiries.length === 0 && <div className="py-8 text-center text-[12px] text-[#888888]">문의사항이 없습니다.</div>}
         </div>
       </Card>
       {editingInquiry && (
         <Card>
-          <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-white/40">답변 작성</h3>
+          <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">답변 작성</h3>
           <textarea value={inquiryAnswer} onChange={(e) => setInquiryAnswer(e.target.value)}
-            className="w-full border border-white/[0.08] bg-transparent px-3 py-2 text-[12px] text-white placeholder:text-white/20 focus:border-white/50 focus:outline-none" rows={4} placeholder="답변을 입력하세요" />
+            className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none" rows={4} placeholder="답변을 입력하세요" />
         </Card>
       )}
     </div>

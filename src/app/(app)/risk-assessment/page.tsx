@@ -84,9 +84,9 @@ interface Section1Data {
 
 // ── Helpers ────────────────────────────────────────────────────
 function getAssetGrade(score: number): { label: string; style: string } {
-  if (score >= 7) return { label: '1등급 (최우수)', style: 'bg-red-600 text-white' };
-  if (score >= 5) return { label: '2등급 (중요)', style: 'bg-slate-700 text-white' };
-  return { label: '3등급 (일반)', style: 'bg-slate-500 text-white' };
+  if (score >= 7) return { label: '1등급 (최우수)', style: 'bg-red-600 text-[#1a1a1a]' };
+  if (score >= 5) return { label: '2등급 (중요)', style: 'bg-slate-700 text-[#1a1a1a]' };
+  return { label: '3등급 (일반)', style: 'bg-slate-500 text-[#1a1a1a]' };
 }
 
 function calculateERV(t: number, control: number): number {
@@ -653,34 +653,34 @@ export default function RiskAssessmentPage() {
   return (
     <div className="min-h-screen">
       {/* ── Sticky Header ── */}
-      <div className="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#09090b] px-4 py-3 no-print">
+      <div className="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e7eb] bg-[#f5f6f7] px-4 py-3 no-print">
         <div className="flex items-center gap-2">
-          <div className="border border-white/20 p-1.5 text-white/50">
+          <div className="border border-[#d1d5db] p-1.5 text-[#666666]">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
           </div>
           <div>
-            <h1 className="text-[13px] font-medium leading-tight text-white/80">위험분석 및 평가 보고서</h1>
-            <p className="font-mono text-[10px] text-white/25">ISMS 인증 대비 위험 평가 도구</p>
+            <h1 className="text-[13px] font-medium leading-tight text-[#3a3a3a]">위험분석 및 평가 보고서</h1>
+            <p className="font-mono text-[10px] text-[#929292]">ISMS 인증 대비 위험 평가 도구</p>
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <button onClick={() => setEditMode(!editMode)}
-            className={`flex items-center gap-1.5 border px-3 py-1.5 text-[11px] font-medium transition-colors duration-300 ${editMode ? 'border-white/40 text-white' : 'border-white/15 text-white/50'}`}>
+            className={`flex items-center gap-1.5 border px-3 py-1.5 text-[11px] font-medium transition-colors duration-300 ${editMode ? 'border-[#b0b0b0] text-[#1a1a1a]' : 'border-[#d9dde3] text-[#666666]'}`}>
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={editMode ? "M15 12a3 3 0 11-6 0 3 3 0 016 0z" : "M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"} /></svg>
             {editMode ? '최종 보고서 보기' : '내용 수정하기'}
           </button>
           {lastSavedAt && (
-            <span className="flex items-center gap-1 font-mono text-[10px] text-white/30">
+            <span className="flex items-center gap-1 font-mono text-[10px] text-[#888888]">
               <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
               자동 저장됨 · {lastSavedAt.toLocaleTimeString('ko-KR')}
             </span>
           )}
           <button onClick={handlePrint}
-            className="flex items-center gap-1.5 border border-[#ededef] bg-[#ededef] px-3 py-1.5 text-[11px] font-medium text-[#09090b] transition-colors duration-300 hover:bg-transparent hover:text-[#ededef]">
+            className="flex items-center gap-1.5 border border-[#03c75a] bg-[#03c75a] px-3 py-1.5 text-[11px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a]">
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
             인쇄 / PDF 저장
           </button>
-          <button onClick={handleReset} className="border border-[#e5484d]/30 px-2 py-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-[#f87171]/80 transition-colors duration-300 hover:border-[#e5484d] hover:text-[#f87171]" title="초기화">
+          <button onClick={handleReset} className="border border-[#dc2626]/30 px-2 py-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-[#dc2626]/80 transition-colors duration-300 hover:border-[#dc2626] hover:text-[#dc2626]" title="초기화">
             <svg className="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
             초기화
           </button>
@@ -691,29 +691,29 @@ export default function RiskAssessmentPage() {
         {/* ── Sidebar (no-print) ── */}
         <aside className="w-full md:w-72 flex-shrink-0 flex flex-col gap-4 no-print">
           {/* Global Controls */}
-          <div className="border border-white/[0.08] bg-[#111114] p-4">
-            <h3 className="mb-3 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-white/30">
-              <svg className="h-3.5 w-3.5 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
+          <div className="border border-[#e5e7eb] bg-white p-4">
+            <h3 className="mb-3 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">
+              <svg className="h-3.5 w-3.5 text-[#888888]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
               글로벌 평가 변수
             </h3>
               <div className="mb-4">
                 <div className="flex justify-between items-center mb-1.5">
-                  <label className="font-mono text-[9px] uppercase tracking-[0.06em] text-white/30">위험허용 한계치 (DoA)</label>
-                  <span className="border border-emerald-500/30 px-2 py-0.5 font-mono text-[10px] text-emerald-400/80">≤ {globalData.doa} 점</span>
+                  <label className="font-mono text-[9px] uppercase tracking-[0.06em] text-[#888888]">위험허용 한계치 (DoA)</label>
+                  <span className="border border-emerald-500/30 px-2 py-0.5 font-mono text-[10px] text-emerald-600/80">≤ {globalData.doa} 점</span>
                 </div>
                 <div className="flex items-center gap-1.5 mb-1">
-                  <button type="button" onClick={() => setGlobalData(prev => ({ ...prev, doa: Math.max(15, prev.doa - 1) }))} className="border-white/15 text-white/50 w-6 h-6  text-xs font-bold">−</button>
+                  <button type="button" onClick={() => setGlobalData(prev => ({ ...prev, doa: Math.max(15, prev.doa - 1) }))} className="border-[#d9dde3] text-[#666666] w-6 h-6  text-xs font-bold">−</button>
                   <input type="number" min={15} max={30} step={1} value={globalData.doa}
                     onChange={e => setGlobalData(prev => ({ ...prev, doa: Math.min(30, Math.max(15, Number(e.target.value) || 22)) }))}
-                    className="flex-1 border border-white/[0.08] bg-transparent px-1 py-1 text-center text-[12px] text-white/80 focus:border-white focus:outline-none" />
-                  <button type="button" onClick={() => setGlobalData(prev => ({ ...prev, doa: Math.min(30, prev.doa + 1) }))} className="border-white/15 text-white/50 w-6 h-6  text-xs font-bold">+</button>
+                    className="flex-1 border border-[#e5e7eb] bg-transparent px-1 py-1 text-center text-[12px] text-[#3a3a3a] focus:border-[#03c75a] focus:outline-none" />
+                  <button type="button" onClick={() => setGlobalData(prev => ({ ...prev, doa: Math.min(30, prev.doa + 1) }))} className="border-[#d9dde3] text-[#666666] w-6 h-6  text-xs font-bold">+</button>
                 </div>
                 <div className="flex items-center justify-between mb-1">
-                  <p className="font-mono text-[10px] text-white/25">15~30점 범위 · DoA 초과 위험도는 위험 조치 대상</p>
+                  <p className="font-mono text-[10px] text-[#929292]">15~30점 범위 · DoA 초과 위험도는 위험 조치 대상</p>
                   {suggestedDoa !== null && suggestedDoa !== globalData.doa && (
                     <button
                       onClick={() => setGlobalData(prev => ({ ...prev, doa: suggestedDoa! }))}
-                      className="border border-white/15 px-1.5 py-0.5 font-mono text-[9px] text-white/35 transition-colors hover:border-white/30 hover:text-white"
+                      className="border border-[#d9dde3] px-1.5 py-0.5 font-mono text-[9px] text-[#7d7d7d] transition-colors hover:border-[#03c75a]/60 hover:text-[#03c75a]"
                       title="갭분석 준수율 기반 자동 산정"
                     >
                       자동 산정: {suggestedDoa}점
@@ -722,54 +722,54 @@ export default function RiskAssessmentPage() {
                 </div>
 
               <details className="text-[10px]">
-                <summary className="cursor-pointer font-mono text-[9px] uppercase tracking-[0.06em] text-white/35 hover:text-white">DoA 산출 기준 (ISMS-RI-01 §2.4)</summary>
-                <table className="mt-1.5 w-full border border-white/[0.08] text-[9px] text-white/35">
-                  <thead className="bg-white/[0.03] text-white/50">
+                <summary className="cursor-pointer font-mono text-[9px] uppercase tracking-[0.06em] text-[#7d7d7d] hover:text-[#03c75a]">DoA 산출 기준 (ISMS-RI-01 §2.4)</summary>
+                <table className="mt-1.5 w-full border border-[#e5e7eb] text-[9px] text-[#7d7d7d]">
+                  <thead className="bg-[#f7f7f7] text-[#666666]">
                     <tr><th className="p-1 text-left">자산유형</th><th className="p-1 text-left">고려요소</th><th className="p-1">예상 DoA</th></tr>
                   </thead>
                   <tbody>
-                    <tr className="border-t border-white/[0.08]"><td className="p-1">공통자산</td><td className="p-1">법적 요구사항 미준수 시 벌금·과태료</td><td className="p-1 text-center font-bold">26</td></tr>
-                    <tr className="border-t border-white/[0.08]"><td className="p-1">공통자산</td><td className="p-1">관리과정 통제영역, 기존 보호대책 ≥0.8</td><td className="p-1 text-center font-bold">26</td></tr>
-                    <tr className="border-t border-white/[0.08]"><td className="p-1">정보자산</td><td className="p-1">자산등급 2등급 이상 (자산평가 합계 5점+)</td><td className="p-1 text-center font-bold">22</td></tr>
+                    <tr className="border-t border-[#e5e7eb]"><td className="p-1">공통자산</td><td className="p-1">법적 요구사항 미준수 시 벌금·과태료</td><td className="p-1 text-center font-bold">26</td></tr>
+                    <tr className="border-t border-[#e5e7eb]"><td className="p-1">공통자산</td><td className="p-1">관리과정 통제영역, 기존 보호대책 ≥0.8</td><td className="p-1 text-center font-bold">26</td></tr>
+                    <tr className="border-t border-[#e5e7eb]"><td className="p-1">정보자산</td><td className="p-1">자산등급 2등급 이상 (자산평가 합계 5점+)</td><td className="p-1 text-center font-bold">22</td></tr>
                   </tbody>
                 </table>
-                <p className="mt-1.5 leading-tight text-white/25">※ 공통자산 = ISMS 인증 통제항목 80개 / 정보자산 = 서버·DBMS·웹 등</p>
-                <p className="leading-tight text-white/25">※ DoA 초과건은 이행계획 수립, 수용건도 필요 시 포함 가능</p>
+                <p className="mt-1.5 leading-tight text-[#929292]">※ 공통자산 = ISMS 인증 통제항목 80개 / 정보자산 = 서버·DBMS·웹 등</p>
+                <p className="leading-tight text-[#929292]">※ DoA 초과건은 이행계획 수립, 수용건도 필요 시 포함 가능</p>
               </details>
 
               <div className="mt-2">
-                <label className="font-mono text-[9px] uppercase tracking-[0.06em] text-white/30">DoA 산출 근거 (선택)</label>
-                <textarea value={globalData.doaBasis || ''} onChange={e => setGlobalData(prev => ({ ...prev, doaBasis: e.target.value }))} rows={2} placeholder="예: 정보자산 2등급 이상 다수, 법적 요구사항 준수 필요" className="mt-0.5 w-full border border-white/[0.08] bg-transparent px-1.5 py-1 text-[10px] text-white/70 focus:border-white focus:outline-none" />
+                <label className="font-mono text-[9px] uppercase tracking-[0.06em] text-[#888888]">DoA 산출 근거 (선택)</label>
+                <textarea value={globalData.doaBasis || ''} onChange={e => setGlobalData(prev => ({ ...prev, doaBasis: e.target.value }))} rows={2} placeholder="예: 정보자산 2등급 이상 다수, 법적 요구사항 준수 필요" className="mt-0.5 w-full border border-[#e5e7eb] bg-transparent px-1.5 py-1 text-[10px] text-[#4a4a4a] focus:border-[#03c75a] focus:outline-none" />
               </div>
             </div>
-            <hr className="my-3 border-white/[0.08]" />
+            <hr className="my-3 border-[#e5e7eb]" />
             <div className="space-y-2">
               <div>
-                <label className="font-mono text-[10px] text-white/25 block mb-0.5">발행 기관</label>
+                <label className="font-mono text-[10px] text-[#929292] block mb-0.5">발행 기관</label>
                 <input type="text" value={globalData.company} onChange={e => setGlobalData(prev => ({ ...prev, company: e.target.value }))}
-                  className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none" />
+                  className="w-full border border-[#e5e7eb] bg-transparent px-2 py-1 text-[11px] text-[#3a3a3a] focus:border-[#03c75a] focus:outline-none" />
               </div>
               <div>
-                <label className="font-mono text-[10px] text-white/25 block mb-0.5">발행 일자</label>
+                <label className="font-mono text-[10px] text-[#929292] block mb-0.5">발행 일자</label>
                 <input type="text" value={globalData.date} onChange={e => setGlobalData(prev => ({ ...prev, date: e.target.value }))}
-                  className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none" />
+                  className="w-full border border-[#e5e7eb] bg-transparent px-2 py-1 text-[11px] text-[#3a3a3a] focus:border-[#03c75a] focus:outline-none" />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="font-mono text-[10px] text-white/25 block mb-0.5">담당자</label>
+                  <label className="font-mono text-[10px] text-[#929292] block mb-0.5">담당자</label>
                   <input type="text" value={globalData.manager} onChange={e => setGlobalData(prev => ({ ...prev, manager: e.target.value }))}
-                    className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none" />
+                    className="w-full border border-[#e5e7eb] bg-transparent px-2 py-1 text-[11px] text-[#3a3a3a] focus:border-[#03c75a] focus:outline-none" />
                 </div>
                 <div>
-                  <label className="font-mono text-[10px] text-white/25 block mb-0.5">책임자</label>
+                  <label className="font-mono text-[10px] text-[#929292] block mb-0.5">책임자</label>
                   <input type="text" value={globalData.director} onChange={e => setGlobalData(prev => ({ ...prev, director: e.target.value }))}
-                    className="w-full border border-white/[0.08] bg-transparent px-2 py-1 text-[11px] text-white/80 focus:border-white focus:outline-none" />
+                    className="w-full border border-[#e5e7eb] bg-transparent px-2 py-1 text-[11px] text-[#3a3a3a] focus:border-[#03c75a] focus:outline-none" />
                 </div>
               </div>
             </div>
             {editMode && (
               <button onClick={saveAssetsToServer} disabled={savingAssets}
-                className="mt-3 flex w-full items-center justify-center gap-1 border border-white/20 py-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-white/50 transition-colors hover:border-white hover:text-white disabled:opacity-40">
+                className="mt-3 flex w-full items-center justify-center gap-1 border border-[#d1d5db] py-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-[#666666] transition-colors hover:border-[#03c75a] hover:text-[#03c75a] disabled:opacity-40">
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
                 {savingAssets ? '저장 중...' : '자산 서버 저장'}
               </button>
@@ -777,23 +777,23 @@ export default function RiskAssessmentPage() {
           </div>
 
           {/* Navigation */}
-          <div className="border border-white/[0.08] bg-[#111114] p-4 md:sticky md:top-24">
-            <h3 className="mb-3 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-white/30">
-              <svg className="h-3.5 w-3.5 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>
+          <div className="border border-[#e5e7eb] bg-white p-4 md:sticky md:top-24">
+            <h3 className="mb-3 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">
+              <svg className="h-3.5 w-3.5 text-[#888888]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg>
               보고서 목차
             </h3>
             <nav className="space-y-0.5 text-xs">
               {tocSections.filter(s => s.visible).map((section, i) => (
                 <div key={section.id}>
                   <div className="flex items-center gap-1 group">
-                    <a href={section.href} className="block flex-1 px-2 py-1.5 text-[11px] font-medium text-white/40 transition-colors hover:bg-white/[0.03] hover:text-white">
+                    <a href={section.href} className="block flex-1 px-2 py-1.5 text-[11px] font-medium text-[#737373] transition-colors hover:bg-[#f7f7f7] hover:text-[#03c75a]">
                       {editMode && editingTocIndex === i ? (
                         <input
                           type="text" value={section.label}
                           onChange={e => updateTocLabel(i, e.target.value)}
                           onBlur={() => setEditingTocIndex(null)}
                           onKeyDown={e => e.key === 'Enter' && setEditingTocIndex(null)}
-                          className="w-full border border-white/30 bg-transparent px-1 py-0.5 text-[11px] text-white/80 focus:border-white focus:outline-none"
+                          className="w-full border border-[#c0c0c0] bg-transparent px-1 py-0.5 text-[11px] text-[#3a3a3a] focus:border-[#03c75a] focus:outline-none"
                           autoFocus
                         />
                       ) : (
@@ -802,16 +802,16 @@ export default function RiskAssessmentPage() {
                     </a>
                     {editMode && (
                       <div className="flex gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button onClick={() => { setEditingTocIndex(i); setEditingSubIndex(null); }} className="p-0.5 text-white/25 hover:text-white" title="이름 수정">
+                        <button onClick={() => { setEditingTocIndex(i); setEditingSubIndex(null); }} className="p-0.5 text-[#929292] hover:text-[#03c75a]" title="이름 수정">
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                         </button>
-                        <button onClick={() => addSubSection(i)} className="p-0.5 text-white/25 hover:text-emerald-400/80" title="하위 항목 추가">
+                        <button onClick={() => addSubSection(i)} className="p-0.5 text-[#929292] hover:text-emerald-600/80" title="하위 항목 추가">
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
                         </button>
-                        <button onClick={() => toggleTocVisibility(i)} className="p-0.5 text-white/25 hover:text-amber-400/80" title="표시/숨김">
+                        <button onClick={() => toggleTocVisibility(i)} className="p-0.5 text-[#929292] hover:text-amber-600/80" title="표시/숨김">
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
                         </button>
-                        <button onClick={() => removeTocSection(i)} className="p-0.5 text-white/25 hover:text-[#f87171]" title="삭제">
+                        <button onClick={() => removeTocSection(i)} className="p-0.5 text-[#929292] hover:text-[#dc2626]" title="삭제">
                           <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                         </button>
                       </div>
@@ -819,14 +819,14 @@ export default function RiskAssessmentPage() {
                   </div>
                   {section.subs?.map((sub, j) => (
                     <div key={sub.id} className="flex items-center gap-1 group ml-2">
-                      <a href={sub.href} className="block flex-1 border-l border-white/[0.08] py-1 pl-4 pr-2 text-[10px] text-white/30 transition-colors hover:text-white">
+                      <a href={sub.href} className="block flex-1 border-l border-[#e5e7eb] py-1 pl-4 pr-2 text-[10px] text-[#888888] transition-colors hover:text-[#03c75a]">
                         {editMode && editingSubIndex?.parent === i && editingSubIndex?.child === j ? (
                           <input
                             type="text" value={sub.label}
                             onChange={e => updateSubLabel(i, j, e.target.value)}
                             onBlur={() => setEditingSubIndex(null)}
                             onKeyDown={e => e.key === 'Enter' && setEditingSubIndex(null)}
-                            className="w-full border border-white/30 bg-transparent px-1 py-0.5 text-[11px] text-white/80 focus:border-white focus:outline-none"
+                            className="w-full border border-[#c0c0c0] bg-transparent px-1 py-0.5 text-[11px] text-[#3a3a3a] focus:border-[#03c75a] focus:outline-none"
                             autoFocus
                           />
                         ) : (
@@ -835,10 +835,10 @@ export default function RiskAssessmentPage() {
                       </a>
                       {editMode && (
                         <div className="flex gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <button onClick={() => { setEditingSubIndex({ parent: i, child: j }); setEditingTocIndex(null); }} className="p-0.5 text-white/25 hover:text-white" title="이름 수정">
+                          <button onClick={() => { setEditingSubIndex({ parent: i, child: j }); setEditingTocIndex(null); }} className="p-0.5 text-[#929292] hover:text-[#03c75a]" title="이름 수정">
                             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                           </button>
-                          <button onClick={() => removeSubSection(i, j)} className="p-0.5 text-white/25 hover:text-[#f87171]" title="삭제">
+                          <button onClick={() => removeSubSection(i, j)} className="p-0.5 text-[#929292] hover:text-[#dc2626]" title="삭제">
                             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                           </button>
                         </div>
@@ -849,40 +849,40 @@ export default function RiskAssessmentPage() {
               ))}
             </nav>
             {editMode && (
-              <button onClick={addTocSection} className="mt-2 flex w-full items-center justify-center gap-1 border border-dashed border-white/15 py-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-white/30 transition-colors hover:border-white/30 hover:text-white">
+              <button onClick={addTocSection} className="mt-2 flex w-full items-center justify-center gap-1 border border-dashed border-[#d9dde3] py-1.5 font-mono text-[9px] uppercase tracking-[0.06em] text-[#888888] transition-colors hover:border-[#03c75a]/60 hover:text-[#03c75a]">
                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
                 목차 항목 추가
               </button>
             )}
-            <div className="mt-4 space-y-1 border border-white/[0.08] p-2.5 text-[10px] text-white/30">
-              <p className="font-mono uppercase tracking-[0.08em] text-white/40">팁</p>
-              <p className="text-white/25">연한 테두리 상자는 <strong className="text-white/50">직접 클릭하여 수정</strong>할 수 있습니다.</p>
-              <p className="text-white/25">표 하단의 ⊕ 단추로 새 자산과 위협을 등록하세요.</p>
-              {editMode && <p className="text-white/25">목차 항목에 마우스를 올리면 <strong className="text-white/50">편집/추가/삭제</strong> 버튼이 나타납니다.</p>}
+            <div className="mt-4 space-y-1 border border-[#e5e7eb] p-2.5 text-[10px] text-[#888888]">
+              <p className="font-mono uppercase tracking-[0.08em] text-[#737373]">팁</p>
+              <p className="text-[#929292]">연한 테두리 상자는 <strong className="text-[#666666]">직접 클릭하여 수정</strong>할 수 있습니다.</p>
+              <p className="text-[#929292]">표 하단의 ⊕ 단추로 새 자산과 위협을 등록하세요.</p>
+              {editMode && <p className="text-[#929292]">목차 항목에 마우스를 올리면 <strong className="text-[#666666]">편집/추가/삭제</strong> 버튼이 나타납니다.</p>}
             </div>
 
             {gapSummary !== null && gapSummary.total > 0 && (
-              <div className="border border-white/[0.08] bg-[#111114] p-4">
-                <h4 className="mb-2 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-white/35">
+              <div className="border border-[#e5e7eb] bg-white p-4">
+                <h4 className="mb-2 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[#7d7d7d]">
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /></svg>
                   Gap 분석 현황 (자동 연동)
                 </h4>
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="border border-white/[0.08] p-2 text-center">
-                    <div className="text-[13px] font-medium text-amber-400/80">{gapSummary.complianceRate}%</div>
-                    <div className="font-mono text-[9px] uppercase text-white/25">준수율</div>
+                  <div className="border border-[#e5e7eb] p-2 text-center">
+                    <div className="text-[13px] font-medium text-amber-600/80">{gapSummary.complianceRate}%</div>
+                    <div className="font-mono text-[9px] uppercase text-[#929292]">준수율</div>
                   </div>
-                  <div className="border border-white/[0.08] p-2 text-center">
-                    <div className="text-[13px] font-medium text-white/70">{gapSummary.total}</div>
-                    <div className="font-mono text-[9px] uppercase text-white/25">전체 항목</div>
+                  <div className="border border-[#e5e7eb] p-2 text-center">
+                    <div className="text-[13px] font-medium text-[#4a4a4a]">{gapSummary.total}</div>
+                    <div className="font-mono text-[9px] uppercase text-[#929292]">전체 항목</div>
                   </div>
-                  <div className="border border-white/[0.08] p-2 text-center">
-                    <div className="text-[13px] font-medium text-emerald-400/80">{gapSummary.compliant}</div>
-                    <div className="font-mono text-[9px] uppercase text-white/25">적합</div>
+                  <div className="border border-[#e5e7eb] p-2 text-center">
+                    <div className="text-[13px] font-medium text-emerald-600/80">{gapSummary.compliant}</div>
+                    <div className="font-mono text-[9px] uppercase text-[#929292]">적합</div>
                   </div>
-                  <div className="border border-white/[0.08] p-2 text-center">
-                    <div className="text-[13px] font-medium text-[#f87171]">{gapSummary.nonCompliant}</div>
-                    <div className="font-mono text-[9px] uppercase text-white/25">부적합</div>
+                  <div className="border border-[#e5e7eb] p-2 text-center">
+                    <div className="text-[13px] font-medium text-[#dc2626]">{gapSummary.nonCompliant}</div>
+                    <div className="font-mono text-[9px] uppercase text-[#929292]">부적합</div>
                   </div>
                 </div>
               </div>
@@ -1035,7 +1035,7 @@ export default function RiskAssessmentPage() {
               <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 mb-4">
                 {sec1.steps.map((step, i) => (
                   <div key={i} className="bg-slate-50 border border-slate-200 p-3  relative ">
-                    <div className="absolute top-1.5 right-2 text-2xl font-semibold text-slate-100">{i + 1}</div>
+                    <div className="absolute top-1.5 right-2 text-2xl font-semibold text-slate-400">{i + 1}</div>
                     <div className="relative z-10">
                       <span className="border border-slate-300 px-1.5 py-0.5 font-mono text-[9px] uppercase text-slate-600">{step.phase}</span>
                       {editMode ? (
@@ -1096,14 +1096,14 @@ export default function RiskAssessmentPage() {
                   { title: '가용성 (Availability)', icon: 'A', color: 'bg-emerald-500', items: ['3점 (H): 사고 시 즉각 핵심 서비스 중단', '2점 (M): 장애 시 서비스 마비 방어되나 능률 감소', '1점 (L): 장애 시 우회 처리 가능 또는 지장 없음'] },
                 ].map((cia, i) => (
                   <div key={i} className="bg-white border border-slate-200  overflow-hidden ">
-                    <div className={`${cia.color} text-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider flex justify-between items-center`}>
+                    <div className={`${cia.color} text-[#1a1a1a] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider flex justify-between items-center`}>
                       <span>{cia.title}</span>
                       <span>{cia.icon}</span>
                     </div>
                     <div className="p-2.5 text-[10px] space-y-1.5">
                       {cia.items.map((item, j) => (
                         <div key={j} className="flex items-start gap-1.5 text-slate-600">
-                          <span className={`font-bold px-1  shrink-0 ${j === 0 ? `${cia.color} text-white` : 'bg-slate-100 text-slate-700'}`}>
+                          <span className={`font-bold px-1  shrink-0 ${j === 0 ? `${cia.color} text-[#1a1a1a]` : 'bg-slate-100 text-slate-700'}`}>
                             {item.split(':')[0]}
                           </span>
                           <span>{item.split(':')[1] || item}</span>
@@ -1131,9 +1131,9 @@ export default function RiskAssessmentPage() {
                         <th className="p-2 font-semibold w-10">번호</th>
                         <th className="p-2 font-semibold text-left">자산명</th>
                         <th className="p-2 font-semibold w-20">자산 유형</th>
-                        <th className="p-2 font-semibold w-14 text-red-400">C</th>
+                        <th className="p-2 font-semibold w-14 text-red-600">C</th>
                         <th className="p-2 font-semibold w-14 text-slate-500">I</th>
-                        <th className="p-2 font-semibold w-14 text-emerald-400">A</th>
+                        <th className="p-2 font-semibold w-14 text-emerald-600">A</th>
                         <th className="p-2 font-semibold w-12">합계</th>
                         <th className="p-2 font-semibold w-20 text-center">보안 등급</th>
                       </tr>
@@ -1382,8 +1382,8 @@ export default function RiskAssessmentPage() {
               </p>
               <div className="bg-slate-50 border border-slate-200 p-3  text-[10px] space-y-1.5 max-w-lg">
                 <div className="flex items-center gap-2"><span className="bg-emerald-500 text-white w-12 font-bold text-center py-0.5  text-[9px]">Y (1.0)</span><span className="text-slate-600">취약점을 완전히 보완하는 기존 보안 대책이 올바르게 설계 및 실시간 운용 중임</span></div>
-                <div className="flex items-center gap-2"><span className="bg-amber-500 text-white w-12 font-bold text-center py-0.5  text-[9px]">P (0.5)</span><span className="text-slate-600">보안 기능이 기획 또는 구축 중이나, 완벽히 보편화되지 않아 잠재 우려가 남아있음</span></div>
-                <div className="flex items-center gap-2"><span className="bg-red-500 text-white w-12 font-bold text-center py-0.5  text-[9px]">N (0.0)</span><span className="text-slate-600">보안 대책이 전무하거나, 설계와 다른 치명적 예외 운영 등으로 통제할 수 없음</span></div>
+                <div className="flex items-center gap-2"><span className="bg-amber-500 text-[#1a1a1a] w-12 font-bold text-center py-0.5  text-[9px]">P (0.5)</span><span className="text-slate-600">보안 기능이 기획 또는 구축 중이나, 완벽히 보편화되지 않아 잠재 우려가 남아있음</span></div>
+                <div className="flex items-center gap-2"><span className="bg-red-500 text-[#1a1a1a] w-12 font-bold text-center py-0.5  text-[9px]">N (0.0)</span><span className="text-slate-600">보안 대책이 전무하거나, 설계와 다른 치명적 예외 운영 등으로 통제할 수 없음</span></div>
               </div>
 
               <div className="mt-4 border-l-2 border-slate-900 bg-slate-50 p-3">
@@ -1557,7 +1557,7 @@ export default function RiskAssessmentPage() {
                 </div>
                 {editMode && (
                   <div className="mt-2 text-right no-print">
-                    <button onClick={addRiskRow} className="bg-amber-600 hover:bg-amber-700 text-white text-[10px] px-3 py-1.5  font-bold  transition">
+                    <button onClick={addRiskRow} className="bg-amber-600 hover:bg-amber-700 text-[#1a1a1a] text-[10px] px-3 py-1.5  font-bold  transition">
                       <svg className="w-3 h-3 inline mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg> 새 위험 시나리오 추가
                     </button>
                   </div>
@@ -1577,11 +1577,11 @@ export default function RiskAssessmentPage() {
                       <p className="text-base font-semibold text-slate-700">{riskList.length}</p>
                     </div>
                     <div className="bg-white p-2  border border-slate-100">
-                      <p className="text-[9px] text-red-400">감소 조치 대상</p>
+                      <p className="text-[9px] text-red-600">감소 조치 대상</p>
                       <p className="text-base font-semibold text-red-600">{getReductionCount()}</p>
                     </div>
                     <div className="bg-white p-2  border border-slate-100">
-                      <p className="text-[9px] text-emerald-400">수용 가능</p>
+                      <p className="text-[9px] text-emerald-600">수용 가능</p>
                       <p className="text-base font-semibold text-emerald-600">{riskList.length - getReductionCount()}</p>
                     </div>
                   </div>

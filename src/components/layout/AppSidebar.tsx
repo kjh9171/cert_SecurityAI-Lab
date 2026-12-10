@@ -44,23 +44,23 @@ function NavRow({
         onClick={onNavigate}
         title={collapsed ? item.name : undefined}
         className={[
-          'group relative flex w-full items-center gap-3 py-2 text-[13px] transition-colors duration-200',
+          'group relative flex w-full items-center gap-3 rounded-md py-2 text-[13px] transition-colors duration-200',
           collapsed ? 'justify-center px-0' : 'px-3',
           isActive
-            ? 'bg-white/[0.05] text-white'
+            ? 'bg-[#03c75a]/10 font-medium text-[#03c75a]'
             : isChildActive
-              ? 'text-white/75'
-              : 'text-white/45 hover:bg-white/[0.03] hover:text-white',
+              ? 'text-[#02b351]'
+              : 'text-[#666666] hover:bg-[#f5f6f7] hover:text-[#1a1a1a]',
         ].join(' ')}
       >
         <span
           aria-hidden
-          className={`absolute left-0 top-1/2 h-4 w-px -translate-y-1/2 bg-white transition-opacity duration-300 ${
+          className={`absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-[#03c75a] transition-opacity duration-300 ${
             isActive ? 'opacity-100' : 'opacity-0'
           }`}
         />
         <Icon
-          className={`h-4 w-4 shrink-0 transition-colors ${isActive ? 'text-white' : 'text-white/35 group-hover:text-white/70'}`}
+          className={`h-4 w-4 shrink-0 transition-colors ${isActive ? 'text-[#03c75a]' : 'text-[#8a8a8a] group-hover:text-[#03c75a]'}`}
           strokeWidth={1.6}
         />
         {!collapsed && (
@@ -75,7 +75,7 @@ function NavRow({
                   e.stopPropagation();
                   setExpanded((v) => !v);
                 }}
-                className="p-0.5 text-white/25 transition-colors hover:text-white"
+                className="p-0.5 text-[#929292] transition-colors hover:text-[#03c75a]"
               >
                 <ChevronDown
                   className={`h-3 w-3 transition-transform duration-200 ${showChildren ? 'rotate-180' : ''}`}
@@ -87,7 +87,7 @@ function NavRow({
       </Link>
 
       {!collapsed && showChildren && (
-        <div className="ml-5 border-l border-white/[0.08] py-1 pl-3">
+        <div className="ml-5 border-l border-[#e5e7eb] py-1 pl-3">
           {item.children!.map((child) => {
             const childActive = pathname === child.href || pathname.startsWith(child.href + '/');
             const ChildIcon = child.icon;
@@ -97,12 +97,12 @@ function NavRow({
                 href={child.href}
                 onClick={onNavigate}
                 className={[
-                  'flex items-center gap-2.5 py-1.5 pl-2 text-[12px] transition-colors duration-200',
-                  childActive ? 'text-white' : 'text-white/35 hover:text-white/80',
+                  'flex items-center gap-2.5 rounded-md py-1.5 pl-2 text-[12px] transition-colors duration-200',
+                  childActive ? 'font-medium text-[#03c75a]' : 'text-[#7d7d7d] hover:text-[#1a1a1a]',
                 ].join(' ')}
               >
                 {ChildIcon ? (
-                  <ChildIcon className={`h-3.5 w-3.5 ${childActive ? 'text-white' : 'text-white/25'}`} strokeWidth={1.6} />
+                  <ChildIcon className={`h-3.5 w-3.5 ${childActive ? 'text-[#03c75a]' : 'text-[#9a9a9a]'}`} strokeWidth={1.6} />
                 ) : (
                   <span className="h-1 w-1 rounded-full bg-current opacity-50" />
                 )}
@@ -122,23 +122,23 @@ export function AppSidebar({ collapsed, onToggleCollapse, onOpenProfile }: AppSi
 
   return (
     <aside
-      className={`hidden h-full flex-col border-r border-white/[0.08] bg-[#0b0b0e] transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] md:flex ${
+      className={`hidden h-full flex-col border-r border-[#e5e7eb] bg-white transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] md:flex ${
         collapsed ? 'w-[72px]' : 'w-[264px]'
       }`}
     >
-      <div className={`flex h-16 items-center border-b border-white/[0.08] ${collapsed ? 'justify-center px-0' : 'justify-between px-4'}`}>
+      <div className={`flex h-16 items-center border-b border-[#e5e7eb] ${collapsed ? 'justify-center px-0' : 'justify-between px-4'}`}>
         {!collapsed && (
           <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5">
-            <span className="text-[15px] font-semibold tracking-[-0.045em] text-white">CERT</span>
-            <span aria-hidden className="h-3 w-px bg-white/25" />
-            <span className="truncate font-mono text-[8px] uppercase tracking-[0.14em] text-white/45">Security AI Lab</span>
+            <span className="text-[15px] font-semibold tracking-[-0.045em] text-[#1a1a1a]">CERT</span>
+            <span aria-hidden className="h-3 w-px bg-[#d4d4d4]" />
+            <span className="truncate font-mono text-[8px] uppercase tracking-[0.14em] text-[#6b6b6b]">Security AI Lab</span>
           </Link>
         )}
         <button
           type="button"
           onClick={onToggleCollapse}
           aria-label={collapsed ? '사이드바 펼치기' : '사이드바 접기'}
-          className="p-1.5 text-white/35 transition-colors hover:text-white"
+          className="p-1.5 text-[#7d7d7d] transition-colors hover:text-[#03c75a]"
         >
           {collapsed ? <PanelLeftOpen className="h-4 w-4" strokeWidth={1.6} /> : <PanelLeftClose className="h-4 w-4" strokeWidth={1.6} />}
         </button>
@@ -148,12 +148,12 @@ export function AppSidebar({ collapsed, onToggleCollapse, onOpenProfile }: AppSi
         {NAV_GROUPS.map((group, groupIndex) => (
           <div key={group.label} className="mb-6">
             {!collapsed ? (
-              <p className="mb-2 flex items-baseline gap-2 px-3 font-mono text-[9px] uppercase tracking-[0.16em] text-white/25">
+              <p className="mb-2 flex items-baseline gap-2 px-3 font-mono text-[9px] uppercase tracking-[0.16em] text-[#929292]">
                 <span>{String(groupIndex + 1).padStart(2, '0')}</span>
                 <span>{group.label}</span>
               </p>
             ) : (
-              <div className="mx-2 mb-2 h-px bg-white/[0.08]" />
+              <div className="mx-2 mb-2 h-px bg-[#ececec]" />
             )}
             <div className="space-y-0.5">
               {group.items.map((item) => (
@@ -164,22 +164,22 @@ export function AppSidebar({ collapsed, onToggleCollapse, onOpenProfile }: AppSi
         ))}
       </nav>
 
-      <div className={`space-y-1 border-t border-white/[0.08] p-3 ${collapsed ? 'px-2' : ''}`}>
+      <div className={`space-y-1 border-t border-[#e5e7eb] p-3 ${collapsed ? 'px-2' : ''}`}>
         <button
           type="button"
           onClick={onOpenProfile}
           title={collapsed ? `${session?.user?.name ?? '사용자'} 프로필` : undefined}
-          className={`flex w-full items-center gap-3 py-2 text-left transition-colors hover:bg-white/[0.03] ${
+          className={`flex w-full items-center gap-3 py-2 text-left transition-colors hover:bg-[#f7f7f7] ${
             collapsed ? 'justify-center px-0' : 'px-2'
           }`}
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-white/20 text-[12px] font-medium text-white/80">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#03c75a]/30 bg-[#03c75a]/10 text-[12px] font-semibold text-[#02b351]">
             {session?.user?.name?.charAt(0) || 'U'}
           </span>
           {!collapsed && (
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[12px] text-white/80">{session?.user?.name}</span>
-              <span className="block font-mono text-[8px] uppercase tracking-[0.12em] text-white/30">{session?.user?.plan} PLAN</span>
+              <span className="block truncate text-[12px] font-medium text-[#1a1a1a]">{session?.user?.name}</span>
+              <span className="block font-mono text-[8px] uppercase tracking-[0.12em] text-[#888888]">{session?.user?.plan} PLAN</span>
             </span>
           )}
         </button>
@@ -189,7 +189,7 @@ export function AppSidebar({ collapsed, onToggleCollapse, onOpenProfile }: AppSi
             href="/admin"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 px-2 py-2 text-[11px] text-white/35 transition-colors hover:text-white"
+            className="flex items-center gap-3 px-2 py-2 text-[11px] text-[#7d7d7d] transition-colors hover:text-[#03c75a]"
           >
             <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.6} />
             관리자 페이지
@@ -198,7 +198,7 @@ export function AppSidebar({ collapsed, onToggleCollapse, onOpenProfile }: AppSi
 
         <Button
           variant="ghost"
-          className={`w-full text-white/35 hover:text-white ${collapsed ? 'justify-center px-0' : 'justify-start'}`}
+          className={`w-full text-[#7d7d7d] hover:text-[#03c75a] ${collapsed ? 'justify-center px-0' : 'justify-start'}`}
           onClick={() => signOut({ callbackUrl: '/' })}
         >
           <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} />

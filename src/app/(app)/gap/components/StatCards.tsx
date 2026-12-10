@@ -14,9 +14,9 @@ const STATUS_DOTS: Record<FilterStatus, string> = {
   Y: 'bg-emerald-400',
   P: 'bg-amber-400',
   N: 'bg-red-400',
-  NA: 'bg-white/30',
-  unassessed: 'bg-white/20',
-  all: 'bg-white/40',
+  NA: 'bg-[#cccccc]',
+  unassessed: 'bg-[#dcdcdc]',
+  all: 'bg-[#bcbcbc]',
 };
 
 const STATUS_LABELS: Record<FilterStatus, string> = {
@@ -60,41 +60,41 @@ export function StatCards({ items, activeFilter, onFilterChange }: StatCardsProp
             className={`
               border p-4 text-left transition-colors duration-300
               ${isActive
-                ? 'border-white/60 bg-white/[0.03]'
-                : 'border-white/[0.08] bg-[#111114] hover:border-white/25'
+                ? 'border-[#9ca3af] bg-[#f7f7f7]'
+                : 'border-[#e5e7eb] bg-white hover:border-[#03c75a]/50'
               }
             `}
             aria-pressed={isActive}
             aria-label={`${STATUS_LABELS[key]} ${count}건 필터링`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="flex min-w-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">
+              <span className="flex min-w-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">
                 <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOTS[key]}`} aria-hidden />
                 <span className="truncate">{STATUS_LABELS[key]}</span>
               </span>
-              <Icon className="h-3.5 w-3.5 shrink-0 text-white/25" />
+              <Icon className="h-3.5 w-3.5 shrink-0 text-[#929292]" />
             </div>
             <div className="mt-3 flex items-baseline gap-1">
-              <span className="text-2xl font-semibold tabular-nums text-white/85">{count}</span>
-              <span className="text-[10px] text-white/30">건</span>
+              <span className="text-2xl font-semibold tabular-nums text-[#333333]">{count}</span>
+              <span className="text-[10px] text-[#888888]">건</span>
             </div>
           </button>
         );
       })}
 
       {/* 종합 점수 카드 */}
-      <div className="border border-white/[0.08] bg-[#111114] p-4">
+      <div className="border border-[#e5e7eb] bg-white p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/35">
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">
             종합 완수율
           </span>
-          <Award className="h-3.5 w-3.5 shrink-0 text-white/25" />
+          <Award className="h-3.5 w-3.5 shrink-0 text-[#929292]" />
         </div>
         <div className="mt-3 flex items-baseline gap-1">
-          <span className="text-2xl font-semibold tabular-nums text-white/85">{score}</span>
-          <span className="text-[10px] text-white/30">%</span>
+          <span className="text-2xl font-semibold tabular-nums text-[#333333]">{score}</span>
+          <span className="text-[10px] text-[#888888]">%</span>
         </div>
-        <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.1em] text-white/25">
+        <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.1em] text-[#929292]">
           {assessed}/{items.length}개 평가완료
         </div>
       </div>

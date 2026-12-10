@@ -38,16 +38,16 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
 
     const themeStyles = {
       light: 'bg-[#ecece8] text-[#0a0a0b]',
-      dark: 'bg-[#111114] text-[#ededef]',
+      dark: 'bg-white text-[#1a1a1a]',
     };
 
     const variantStyles = {
-      default: 'border border-white/[0.08]',
-      elevated: 'border border-white/[0.08] bg-[#17171a]',
-      outlined: 'border border-white/20 bg-transparent hover:border-white/35',
+      default: 'border border-[#e5e7eb]',
+      elevated: 'border border-[#e5e7eb] bg-[#f3f4f6]',
+      outlined: 'border border-[#d1d5db] bg-transparent hover:border-[#03c75a]/60',
     };
 
-    const selectedBorder = selected ? 'border-white/60' : '';
+    const selectedBorder = selected ? 'border-[#9ca3af]' : '';
 
     return (
       <div

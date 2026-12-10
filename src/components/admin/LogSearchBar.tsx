@@ -32,7 +32,7 @@ const LOG_TYPE_LABELS: Record<string, string> = {
 };
 
 const FIELD_CLASS =
-  'h-10 border border-white/15 bg-transparent px-3 text-xs text-white/80 placeholder:text-white/25 outline-none transition-colors duration-300 focus:border-white/60 [color-scheme:dark]';
+  'h-10 border border-[#d9dde3] bg-transparent px-3 text-xs text-[#3a3a3a] placeholder:text-[#929292] outline-none transition-colors duration-300 focus:border-[#03c75a] [color-scheme:dark]';
 
 export function LogSearchBar({
   searchValue,
@@ -70,7 +70,7 @@ export function LogSearchBar({
         onChange={(e) => onChange('dateFrom', e.target.value)}
         className={FIELD_CLASS}
       />
-      <span className="font-mono text-[10px] text-white/25">~</span>
+      <span className="font-mono text-[10px] text-[#929292]">~</span>
       <input
         type="date"
         value={dateTo}
@@ -79,13 +79,13 @@ export function LogSearchBar({
       />
       <button
         onClick={onSearch}
-        className="h-10 border border-[#ededef] bg-[#ededef] px-4 text-xs font-medium text-[#09090b] transition-colors duration-300 hover:bg-transparent hover:text-[#ededef]"
+        className="h-10 border border-[#03c75a] bg-[#03c75a] px-4 text-xs font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a]"
       >
         검색
       </button>
       <button
         onClick={onReset}
-        className="h-10 border border-white/20 px-4 text-xs font-medium text-white/60 transition-colors duration-300 hover:border-white hover:text-white"
+        className="h-10 border border-[#d1d5db] px-4 text-xs font-medium text-[#555555] transition-colors duration-300 hover:border-[#03c75a] hover:text-[#03c75a]"
       >
         초기화
       </button>

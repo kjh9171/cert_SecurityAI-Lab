@@ -90,23 +90,23 @@ export default function ReportPreview({ editorState, selectedScan }: ReportPrevi
   };
 
   if (loading) {
-    return <div className="flex h-[400px] items-center justify-center text-[11px] text-white/30">
+    return <div className="flex h-[400px] items-center justify-center text-[11px] text-[#888888]">
       보고서 미리보기를 생성하는 중...
     </div>;
   }
 
   if (!selectedScan) {
-    return <div className="flex h-[400px] items-center justify-center text-[11px] text-white/25">
+    return <div className="flex h-[400px] items-center justify-center text-[11px] text-[#929292]">
       스캔을 선택하면 보고서 미리보기가 여기에 표시됩니다.
     </div>;
   }
 
   return (
-    <div className="relative h-[800px] min-h-[600px] w-full overflow-hidden border border-white/[0.08] bg-white">
+    <div className="relative h-[800px] min-h-[600px] w-full overflow-hidden border border-[#e5e7eb] bg-white">
       {/* Loading overlay */}
       {loading && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/50">
-          <div className="text-[11px] text-white/30">보고서 생성 중...</div>
+        <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#acacac]">
+          <div className="text-[11px] text-[#888888]">보고서 생성 중...</div>
         </div>
       )}
       

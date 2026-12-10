@@ -61,22 +61,22 @@ export function EmptyState({ onAction }: EmptyStateProps) {
   const message = getEmptyMessage();
 
   return (
-    <div className="break-keep border border-white/[0.08] bg-[#111114] p-12 text-center">
+    <div className="break-keep border border-[#e5e7eb] bg-white p-12 text-center">
       {/* 큰 아이콘 */}
       <div className="mb-6 text-4xl opacity-50 grayscale" title={message.icon}>
         {message.icon}
       </div>
 
       {/* 제목 */}
-      <h2 className="mb-3 text-xl font-medium tracking-[-0.02em] text-[#ededef]">{message.title}</h2>
+      <h2 className="mb-3 text-xl font-medium tracking-[-0.02em] text-[#1a1a1a]">{message.title}</h2>
 
       {/* 서브제목 */}
-      <p className="mx-auto mb-8 max-w-md text-sm leading-relaxed text-white/40">{message.subtitle}</p>
+      <p className="mx-auto mb-8 max-w-md text-sm leading-relaxed text-[#737373]">{message.subtitle}</p>
 
       {/* CTA 버튼 */}
       <Link 
         href={onAction === 'scan' ? '/assets/new' : onAction === 'asset' ? '/assets/new' : '/manual'}
-        className="inline-flex items-center border border-[#ededef] bg-[#ededef] px-8 py-3 text-sm font-medium text-[#09090b] transition-colors duration-300 hover:bg-transparent hover:text-[#ededef]"
+        className="inline-flex items-center border border-[#03c75a] bg-[#03c75a] px-8 py-3 text-sm font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a]"
       >
         {message.ctaText}
       </Link>
@@ -84,15 +84,15 @@ export function EmptyState({ onAction }: EmptyStateProps) {
       {/* 단계 가이드 */}
       <div className="mx-auto mt-12 max-w-lg space-y-4 text-left">
         <div className="flex items-start space-x-3">
-          <span className="pt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-white/30">STEP</span>
-          <div className="flex-1 space-y-2 border border-white/[0.08] p-4">
+          <span className="pt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">STEP</span>
+          <div className="flex-1 space-y-2 border border-[#e5e7eb] p-4">
             {message.steps.map((step, index) => (
               <Link
                 key={index}
                 href={step.link}
-                className="flex items-center space-x-2 text-sm text-white/50 transition-colors duration-300 hover:text-white"
+                className="flex items-center space-x-2 text-sm text-[#666666] transition-colors duration-300 hover:text-[#03c75a]"
               >
-                <span className="font-mono text-xs text-white/25">→</span>
+                <span className="font-mono text-xs text-[#929292]">→</span>
                 <span>{step.text}</span>
               </Link>
             ))}
