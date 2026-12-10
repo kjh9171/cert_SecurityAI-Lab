@@ -14,7 +14,11 @@
       "entrypoint": "server/src/index.ts",
       "functions": {
         "**/*.ts": {
-          "includeFiles": "scripts/**"
+          "includeFiles": [
+            "scripts/**",
+            "node_modules/.prisma/client/**",
+            "node_modules/@prisma/client/**"
+          ]
         }
       }
     }
