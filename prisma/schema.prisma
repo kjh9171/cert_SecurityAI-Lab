@@ -1256,6 +1256,21 @@ model UserTrainingProgress {
   @@map("user_training_progress")
 }
 
+model SecurityWorkspace {
+  id             String   @id @default(cuid())
+  tenantId       String
+  organizationId String
+  payload        Json
+  schemaVersion  Int      @default(1)
+  updatedBy      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, organizationId])
+  @@index([organizationId])
+  @@map("security_workspaces")
+}
+
 enum KisaDomain {
   SERVER_LINUX
   SERVER_WINDOWS

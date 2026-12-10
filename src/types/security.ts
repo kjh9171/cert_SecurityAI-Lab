@@ -21,6 +21,57 @@ export type IsmsStatus = 'Y' | 'P' | 'N' | 'NA';
 
 export type RiskTreatmentStatus = 'IDENTIFIED' | 'PLANNED' | 'IN_PROGRESS' | 'ACCEPTED' | 'MITIGATED';
 
+export type ApprovalKind = 'INITIAL_DIAGNOSIS' | 'REPORT_PUBLISH' | 'RE_DIAGNOSIS' | 'RISK_TREATMENT';
+
+export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export interface ApprovalRequest {
+  id: string;
+  tenantId: string;
+  organizationId: string;
+  kind: ApprovalKind;
+  title: string;
+  description: string;
+  assetId: string | null;
+  scanId: string | null;
+  status: ApprovalStatus;
+  requestedBy: string;
+  requestedAt: string;
+  decidedBy: string | null;
+  decidedAt: string | null;
+  decisionNote: string;
+}
+
+export type AutomationEventType =
+  | 'ASSET_REGISTERED'
+  | 'INITIAL_DIAGNOSIS_REQUESTED'
+  | 'SCAN_INGESTED'
+  | 'RISK_AUTO_CREATED'
+  | 'REPORT_APPROVAL_REQUESTED'
+  | 'REMEDIATION_COMPLETED'
+  | 'RE_DIAGNOSIS_REQUESTED'
+  | 'APPROVAL_REQUESTED'
+  | 'APPROVAL_APPROVED'
+  | 'APPROVAL_REJECTED'
+  | 'RULES_UPDATED';
+
+export interface AutomationEvent {
+  id: string;
+  tenantId: string;
+  organizationId: string;
+  type: AutomationEventType;
+  message: string;
+  assetId: string | null;
+  createdAt: string;
+}
+
+export interface AutomationRules {
+  autoCreateRisks: boolean;
+  requireInitialDiagnosisApproval: boolean;
+  requireReDiagnosisApproval: boolean;
+  autoQueueReDiagnosis: boolean;
+}
+
 export interface TenantIdentity {
   tenantId: string;
   organizationId: string;
@@ -78,6 +129,7 @@ export interface IsmsChecklistItem {
   riskScore: number;
   actionPlan: string;
   soaJustification: string;
+  assetIds: string[];
   updatedAt: string;
 }
 
@@ -137,6 +189,7 @@ export interface ScanParseResult {
 export interface SecuritySettings {
   doaThreshold: number;
   riskAppetite: string;
+  automationRules: AutomationRules;
 }
 
 export interface SecurityState {
@@ -147,6 +200,8 @@ export interface SecurityState {
   checklist: IsmsChecklistItem[];
   risks: RiskItem[];
   apiKeys: ApiKeyRecord[];
+  approvals: ApprovalRequest[];
+  automationEvents: AutomationEvent[];
   settings: SecuritySettings;
   lastUpdated: string;
 }
@@ -167,6 +222,7 @@ export interface ChecklistPatch {
   riskScore?: number;
   actionPlan?: string;
   soaJustification?: string;
+  assetIds?: string[];
 }
 
 export interface IngestScanInput {

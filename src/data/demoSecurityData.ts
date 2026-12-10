@@ -286,6 +286,12 @@ export function buildDemoChecklist(tenant: TenantIdentity): IsmsChecklistItem[] 
     actionPlan: '',
     soaJustification:
       demoStatus[control.controlNo] === 'NA' ? '서비스 특성상 개인정보 국외이전 미해당' : '',
+    assetIds:
+      control.domain === '2.보호대책'
+        ? ['asset_demo_web', 'asset_demo_db']
+        : control.domain === '1.관리체계'
+          ? ['asset_demo_web']
+          : [],
     updatedAt: now,
   }));
 }

@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { useRouter, usePathname } from '@/lib/router-navigation';
 import { SecurityOverviewPanel } from '@/components/security/SecurityOverviewPanel';
+import { ApprovalAutomationPanel } from '@/components/security/ApprovalAutomationPanel';
 import { useSecurityStore } from '@/store/useSecurityStore';
 import {
   Activity,
@@ -1366,8 +1367,9 @@ export default function DashboardPage() {
         />
 
         {securityState.assets.length > 0 ? (
-          <div className="mt-6">
+          <div className="mt-6 space-y-6">
             <SecurityOverviewPanel />
+            <ApprovalAutomationPanel />
           </div>
         ) : (
           <>
@@ -1449,8 +1451,9 @@ export default function DashboardPage() {
       />
 
       {securityState.assets.length > 0 && (
-        <div className="mt-6">
+        <div className="mt-6 space-y-6">
           <SecurityOverviewPanel />
+          <ApprovalAutomationPanel />
         </div>
       )}
 

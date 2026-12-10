@@ -47,6 +47,9 @@ export function IntegratedReportPanel() {
         return `| ${mdCell(risk.title)} | ${mdCell(asset?.hostname ?? '-')} | ${risk.assetValue} | ${risk.threatLikelihood} | ${risk.dor} | ${riskLevelLabel(riskLevel(risk.dor))} | ${mdCell(risk.treatmentPlan || '-')} |`;
       })
       .join('\n');
+    const assetReadinessRows = metrics.assetReadiness
+      .map((row) => `| ${mdCell(row.asset.hostname)} | ${row.readiness}% | ${row.gaps} | ${row.linkedControls} |`)
+      .join('\n');
 
     return `# ${state.tenant.organizationName} 보안 진단 통합 보고서
 
@@ -67,6 +70,7 @@ export function IntegratedReportPanel() {
 
 - 치명 ${severity.CRITICAL}건 · 높음 ${severity.HIGH}건 · 보통 ${severity.MEDIUM}건 · 낮음 ${severity.LOW}건
 - 미이행·부분이행 통제항목 ${metrics.checklistGaps.length}건
+- 승인 대기 ${metrics.pendingApprovals}건
 
 ## 2. 자산 현황
 
@@ -83,6 +87,10 @@ ${vulnRows || '| - | - | - | - | - |'}
 ## 4. ISMS-P 이행률 및 Gap
 
 준비율: **${readiness}%**
+
+| 자산 | 준비율 | Gap | 연결 통제 |
+|---|---|---|---|
+${assetReadinessRows || '| - | - | - | - |'}
 
 | 통제번호 | 통제항목 | 상태 | 위험도 | 보완 대책 |
 |---|---|---|---|---|
@@ -245,6 +253,18 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
               <strong className="text-[#0f172a]">{metrics.checklistGaps.length}건</strong>
             </p>
           </div>
+          {metrics.assetReadiness.length > 0 && (
+            <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+              {metrics.assetReadiness.map((row) => (
+                <div key={row.asset.id} className="rounded-md border border-[#e2e8f0] px-2.5 py-2">
+                  <p className="truncate text-[10px] font-semibold text-[#0f172a]">{row.asset.hostname}</p>
+                  <p className="mt-0.5 text-[9px] text-[#64748b]">
+                    준비율 {row.readiness}% · Gap {row.gaps} · 연결 {row.linkedControls}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
           <table className="mt-2 w-full border-collapse text-left text-[10px]">
             <thead>
               <tr className="bg-[#f1f5f9] text-[#334155]">

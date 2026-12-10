@@ -10,21 +10,40 @@ type View = 'soa' | 'gap';
 export function SoaWorkspacePanel() {
   const { state, metrics, actions } = useSecurityStore();
   const [view, setView] = useState<View>('soa');
+  const [assetFilter, setAssetFilter] = useState('ALL');
 
-  const rows = useMemo(() => {
-    const base = state.checklist.filter((item) => item.tenantId === state.tenant.tenantId);
-    return view === 'gap' ? base.filter((item) => item.status === 'N' || item.status === 'P') : base;
-  }, [state.checklist, state.tenant.tenantId, view]);
+  const assetMap = useMemo(() => new Map(state.assets.map((asset) => [asset.id, asset])), [state.assets]);
 
-  const counts = useMemo(() => {
-    const base = state.checklist;
-    return {
-      applicable: base.filter((item) => item.status !== 'NA').length,
-      notApplicable: base.filter((item) => item.status === 'NA').length,
-      gaps: base.filter((item) => item.status === 'N' || item.status === 'P').length,
-      planned: base.filter((item) => item.actionPlan.trim().length > 0).length,
-    };
-  }, [state.checklist]);
+  const scopedItems = useMemo(
+    () =>
+      state.checklist
+        .filter((item) => item.tenantId === state.tenant.tenantId)
+        .filter(
+          (item) =>
+            assetFilter === 'ALL' || item.assetIds.length === 0 || item.assetIds.includes(assetFilter),
+        ),
+    [assetFilter, state.checklist, state.tenant.tenantId],
+  );
+
+  const rows = useMemo(
+    () => (view === 'gap' ? scopedItems.filter((item) => item.status === 'N' || item.status === 'P') : scopedItems),
+    [scopedItems, view],
+  );
+
+  const counts = useMemo(
+    () => ({
+      applicable: scopedItems.filter((item) => item.status !== 'NA').length,
+      notApplicable: scopedItems.filter((item) => item.status === 'NA').length,
+      gaps: scopedItems.filter((item) => item.status === 'N' || item.status === 'P').length,
+      planned: scopedItems.filter((item) => item.actionPlan.trim().length > 0).length,
+    }),
+    [scopedItems],
+  );
+
+  const scopedReadiness =
+    assetFilter === 'ALL'
+      ? metrics.ismsReadiness
+      : metrics.assetReadiness.find((row) => row.asset.id === assetFilter)?.readiness ?? 0;
 
   return (
     <Panel>
@@ -33,25 +52,39 @@ export function SoaWorkspacePanel() {
         title="갭분석 · 운영명세서(SoA)"
         description="체크리스트 결과와 자동 연동되는 적용성 선언서입니다. 미이행·부분이행 항목에 보완 대책을 수립하세요."
         actions={
-          <div className="flex rounded-md border border-[#e2e8f0] p-0.5">
-            <button
-              type="button"
-              onClick={() => setView('soa')}
-              className={`rounded px-2.5 py-1.5 text-[11px] font-medium ${
-                view === 'soa' ? 'bg-emerald-600 text-white' : 'text-[#475569] hover:bg-[#f1f5f9]'
-              }`}
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={assetFilter}
+              onChange={(event) => setAssetFilter(event.target.value)}
+              className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2 text-[11px] text-[#334155] outline-none focus:border-emerald-500"
             >
-              SoA
-            </button>
-            <button
-              type="button"
-              onClick={() => setView('gap')}
-              className={`rounded px-2.5 py-1.5 text-[11px] font-medium ${
-                view === 'gap' ? 'bg-emerald-600 text-white' : 'text-[#475569] hover:bg-[#f1f5f9]'
-              }`}
-            >
-              Gap 분석 {counts.gaps > 0 ? `(${counts.gaps})` : ''}
-            </button>
+              <option value="ALL">전체 자산</option>
+              {state.assets.map((asset) => (
+                <option key={asset.id} value={asset.id}>
+                  {asset.hostname}
+                </option>
+              ))}
+            </select>
+            <div className="flex rounded-md border border-[#e2e8f0] p-0.5">
+              <button
+                type="button"
+                onClick={() => setView('soa')}
+                className={`rounded px-2.5 py-1.5 text-[11px] font-medium ${
+                  view === 'soa' ? 'bg-emerald-600 text-white' : 'text-[#475569] hover:bg-[#f1f5f9]'
+                }`}
+              >
+                SoA
+              </button>
+              <button
+                type="button"
+                onClick={() => setView('gap')}
+                className={`rounded px-2.5 py-1.5 text-[11px] font-medium ${
+                  view === 'gap' ? 'bg-emerald-600 text-white' : 'text-[#475569] hover:bg-[#f1f5f9]'
+                }`}
+              >
+                Gap 분석 {counts.gaps > 0 ? `(${counts.gaps})` : ''}
+              </button>
+            </div>
           </div>
         }
       />
@@ -76,7 +109,14 @@ export function SoaWorkspacePanel() {
       </div>
 
       <div className="px-4 py-3">
-        <ScoreBar score={metrics.ismsReadiness} label="ISMS-P 준비율 (N/A 제외)" />
+        <ScoreBar
+          score={scopedReadiness}
+          label={
+            assetFilter === 'ALL'
+              ? 'ISMS-P 준비율 (N/A 제외)'
+              : `${assetMap.get(assetFilter)?.hostname ?? '자산'} 기준 ISMS-P 준비율`
+          }
+        />
       </div>
 
       <div className="overflow-x-auto">
@@ -98,6 +138,11 @@ export function SoaWorkspacePanel() {
                 <td className="max-w-[220px] px-3 py-3">
                   <p className="font-medium text-[#0f172a]">{item.title}</p>
                   <p className="mt-0.5 text-[10px] leading-4 text-[#94a3b8]">{item.domain}</p>
+                  {item.assetIds.length > 0 && (
+                    <p className="mt-0.5 text-[9px] leading-4 text-sky-700">
+                      {item.assetIds.map((assetId) => assetMap.get(assetId)?.hostname ?? assetId).join(' · ')}
+                    </p>
+                  )}
                 </td>
                 <td className="px-3 py-3"><IsmsPill status={item.status} /></td>
                 <td className="px-3 py-3">

@@ -22,24 +22,40 @@ export function IsmsChecklistPanel() {
   const { state, metrics, actions } = useSecurityStore();
   const [domainFilter, setDomainFilter] = useState<'ALL' | IsmsDomain>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | IsmsStatus>('ALL');
+  const [assetFilter, setAssetFilter] = useState('ALL');
   const [query, setQuery] = useState('');
+
+  const assetMap = useMemo(() => new Map(state.assets.map((asset) => [asset.id, asset])), [state.assets]);
+
+  const scopedItems = useMemo(
+    () =>
+      state.checklist
+        .filter((item) => item.tenantId === state.tenant.tenantId)
+        .filter(
+          (item) =>
+            assetFilter === 'ALL' || item.assetIds.length === 0 || item.assetIds.includes(assetFilter),
+        ),
+    [assetFilter, state.checklist, state.tenant.tenantId],
+  );
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return state.checklist
-      .filter((item) => item.tenantId === state.tenant.tenantId)
+    return scopedItems
       .filter((item) => domainFilter === 'ALL' || item.domain === domainFilter)
       .filter((item) => statusFilter === 'ALL' || item.status === statusFilter)
       .filter((item) =>
         !normalized ? true : `${item.controlNo} ${item.title} ${item.question}`.toLowerCase().includes(normalized),
       );
-  }, [domainFilter, query, state.checklist, state.tenant.tenantId, statusFilter]);
+  }, [domainFilter, query, scopedItems, statusFilter]);
 
   const counts = useMemo(() => {
     const base: Record<IsmsStatus, number> = { Y: 0, P: 0, N: 0, NA: 0 };
-    for (const item of state.checklist) base[item.status] += 1;
+    for (const item of scopedItems) base[item.status] += 1;
     return base;
-  }, [state.checklist]);
+  }, [scopedItems]);
+
+  const scopedGaps = scopedItems.filter((item) => item.status === 'N' || item.status === 'P');
+  const selectedAssetReadiness = metrics.assetReadiness.find((row) => row.asset.id === assetFilter);
 
   return (
     <Panel>
@@ -59,12 +75,28 @@ export function IsmsChecklistPanel() {
 
       <div className="grid grid-cols-1 gap-3 border-b border-[#eef2f6] px-4 py-3 sm:grid-cols-[220px_1fr]">
         <div className="rounded-md border border-[#e2e8f0] bg-[#f8fafc] p-2.5">
-          <ScoreBar score={metrics.ismsReadiness} label="인증 준비율" />
+          <ScoreBar
+            score={selectedAssetReadiness?.readiness ?? metrics.ismsReadiness}
+            label={selectedAssetReadiness ? `${selectedAssetReadiness.asset.hostname} 준비율` : '인증 준비율'}
+          />
           <p className="mt-2 text-[10px] leading-4 text-[#64748b]">
-            미이행·부분이행 <span className="font-semibold text-[#0f172a]">{metrics.checklistGaps.length}건</span>
+            미이행·부분이행 <span className="font-semibold text-[#0f172a]">{scopedGaps.length}건</span>
+            {selectedAssetReadiness ? ` · 연결 통제 ${selectedAssetReadiness.linkedControls}건` : ''}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={assetFilter}
+            onChange={(event) => setAssetFilter(event.target.value)}
+            className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2 text-[11px] text-[#334155] outline-none focus:border-emerald-500"
+          >
+            <option value="ALL">전체 자산</option>
+            {state.assets.map((asset) => (
+              <option key={asset.id} value={asset.id}>
+                {asset.hostname}
+              </option>
+            ))}
+          </select>
           <select
             value={domainFilter}
             onChange={(event) => setDomainFilter(event.target.value as 'ALL' | IsmsDomain)}
@@ -115,6 +147,40 @@ export function IsmsChecklistPanel() {
                   <IsmsPill status={item.status} />
                 </div>
                 <p className="mt-1 break-keep text-[11px] leading-5 text-[#64748b]">{item.question}</p>
+
+                <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                  {item.assetIds.map((assetId) => (
+                    <span
+                      key={assetId}
+                      className="rounded border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[9px] text-sky-700"
+                    >
+                      {assetMap.get(assetId)?.hostname ?? assetId}
+                    </span>
+                  ))}
+                  {assetFilter !== 'ALL' ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const linked = item.assetIds.includes(assetFilter);
+                        actions.setChecklistAssets(
+                          item.id,
+                          linked
+                            ? item.assetIds.filter((assetId) => assetId !== assetFilter)
+                            : [...item.assetIds, assetFilter],
+                        );
+                      }}
+                      className={`rounded border px-1.5 py-0.5 text-[9px] font-medium ${
+                        item.assetIds.includes(assetFilter)
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                          : 'border-[#e2e8f0] text-[#64748b] hover:border-emerald-300 hover:text-emerald-700'
+                      }`}
+                    >
+                      {item.assetIds.includes(assetFilter) ? '이 자산 연결됨' : '이 자산에 연결'}
+                    </button>
+                  ) : (
+                    <span className="text-[9px] text-[#94a3b8]">자산을 선택하면 통제항목을 연결할 수 있습니다.</span>
+                  )}
+                </div>
 
                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
                   <label className="block">

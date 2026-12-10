@@ -16,7 +16,7 @@ import {
 
 export function TenantProfilePanel() {
   const { data: session } = useSession();
-  const { state, actions } = useSecurityStore();
+  const { state, actions, syncStatus } = useSecurityStore();
   const [regenerateOpen, setRegenerateOpen] = useState(false);
   const user = session?.user;
   const activeKey = state.apiKeys[0];
@@ -58,7 +58,23 @@ export function TenantProfilePanel() {
               </div>
               <div>
                 <dt className="text-[#64748b]">데이터 저장소</dt>
-                <dd className="mt-0.5 text-[#334155]">브라우저 localStorage (테넌트별 분리)</dd>
+                <dd className="mt-0.5 text-[#334155]">localStorage + 서버 워크스페이스 동기화</dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-[#64748b]">서버 동기화</dt>
+                <dd>
+                  <span
+                    className={`rounded border px-1.5 py-0.5 font-mono text-[9px] uppercase ${
+                      syncStatus === 'synced'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        : syncStatus === 'error'
+                          ? 'border-red-200 bg-red-50 text-red-700'
+                          : 'border-slate-200 bg-slate-50 text-slate-600'
+                    }`}
+                  >
+                    {syncStatus}
+                  </span>
+                </dd>
               </div>
             </dl>
           </div>

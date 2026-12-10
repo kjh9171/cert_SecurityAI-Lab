@@ -25,6 +25,7 @@ function checklist(status: IsmsChecklistItem['status']): IsmsChecklistItem {
     riskScore: 3,
     actionPlan: '',
     soaJustification: '',
+    assetIds: [],
     updatedAt: new Date(0).toISOString(),
   };
 }

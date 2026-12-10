@@ -20,7 +20,10 @@ KISA ISMS-P 기반 AI 보안 자동 진단 플랫폼입니다. 자산 관리, �
 
 대시보드·자산·진단·보고서·체크리스트·SoA·위험분석·AI 콘솔·통합보고서는 하나의 테넌트 스코프 저장소를 공유합니다.
 
-- 저장소: `src/store/useSecurityStore.tsx` (React Context + localStorage, 탭 간 동기화)
+- 저장소: `src/store/useSecurityStore.tsx` (React Context + localStorage, 탭 간 동기화, 서버 워크스페이스 동기화)
+- 서버 영속화: `GET/PUT /api/security-workspace` (Prisma `SecurityWorkspace`, 테넌트 격리)
+- 승인·자동화: 초기 진단/보고서 발행/이행 진단 승인 워크플로우, 취약점 기반 위험 자동 생성, 자동화 규칙 설정
+- 자산 연계 ISMS-P: 통제항목별 연결 자산(`assetIds`)과 자산별 준비율·Gap 집계
 - 도메인 타입: `src/types/security.ts`
 - 진단 스크립트(읽기 전용): `web/public/audit/`
   - `cert_kisa_linux_audit_2026.sh`

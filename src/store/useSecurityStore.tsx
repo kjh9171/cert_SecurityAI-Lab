@@ -7,6 +7,7 @@ import React, {
   useEffect,
   useMemo,
   useReducer,
+  useRef,
   useState,
 } from 'react';
 import { useSession } from '@/lib/auth-client';
@@ -23,8 +24,14 @@ import {
 } from '@/lib/security-utils';
 import type {
   ApiKeyRecord,
+  ApprovalKind,
+  ApprovalRequest,
+  ApprovalStatus,
   Asset,
   AssetInput,
+  AutomationEvent,
+  AutomationEventType,
+  AutomationRules,
   ChecklistPatch,
   IngestScanInput,
   IsmsChecklistItem,
@@ -32,12 +39,22 @@ import type {
   RiskItem,
   SecuritySettings,
   SecurityState,
+  Severity,
   TenantIdentity,
   VulnerabilityItem,
   VulnerabilityStatus,
 } from '@/types/security';
 
 const STORAGE_KEY = 'cert.security.workspace.v1';
+
+export const DEFAULT_AUTOMATION_RULES: AutomationRules = {
+  autoCreateRisks: true,
+  requireInitialDiagnosisApproval: true,
+  requireReDiagnosisApproval: true,
+  autoQueueReDiagnosis: true,
+};
+
+export type WorkspaceSyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
 
 interface StoredWorkspace {
   activeTenantId: string;
@@ -61,6 +78,13 @@ export interface SecurityMetrics {
   checklistGaps: IsmsChecklistItem[];
   risksAboveDoa: RiskItem[];
   soaRows: IsmsChecklistItem[];
+  pendingApprovals: number;
+  assetReadiness: Array<{
+    asset: Asset;
+    readiness: number;
+    gaps: number;
+    linkedControls: number;
+  }>;
 }
 
 type SecurityAction =
@@ -69,9 +93,15 @@ type SecurityAction =
   | { type: 'ADD_ASSET'; tenantId: string; asset: Asset }
   | { type: 'ADD_ASSETS'; tenantId: string; assets: Asset[] }
   | { type: 'REMOVE_ASSET'; tenantId: string; assetId: string }
-  | { type: 'INGEST_SCAN'; tenantId: string; organizationId: string; payload: IngestScanInput; scanId: string; detectedAt: string }
-  | { type: 'UPDATE_VULNERABILITY'; tenantId: string; vulnerabilityId: string; status: VulnerabilityStatus; resolvedAt: string | null }
+  | { type: 'INGEST_SCAN'; tenantId: string; organizationId: string; payload: IngestScanInput; scanId: string; detectedAt: string; requestedBy: string }
+  | { type: 'UPDATE_VULNERABILITY'; tenantId: string; vulnerabilityId: string; status: VulnerabilityStatus; resolvedAt: string | null; requestedBy: string }
   | { type: 'UPDATE_CHECKLIST'; tenantId: string; itemId: string; patch: ChecklistPatch; updatedAt: string }
+  | { type: 'SET_CHECKLIST_ASSETS'; tenantId: string; itemId: string; assetIds: string[]; updatedAt: string }
+  | { type: 'APPEND_EVENT'; tenantId: string; event: AutomationEvent }
+  | { type: 'ADD_APPROVAL'; tenantId: string; approval: ApprovalRequest; event: AutomationEvent | null }
+  | { type: 'DECIDE_APPROVAL'; tenantId: string; approvalId: string; status: Extract<ApprovalStatus, 'APPROVED' | 'REJECTED'>; decidedBy: string; decidedAt: string; note: string }
+  | { type: 'SET_AUTOMATION_RULES'; tenantId: string; rules: AutomationRules }
+  | { type: 'SYNC_SERVER'; state: SecurityState }
   | { type: 'ADD_RISK'; tenantId: string; risk: RiskItem }
   | { type: 'UPDATE_RISK'; tenantId: string; riskId: string; patch: Partial<RiskItem>; updatedAt: string }
   | { type: 'REMOVE_RISK'; tenantId: string; riskId: string }
@@ -127,6 +157,7 @@ function createChecklist(tenant: TenantIdentity): IsmsChecklistItem[] {
     riskScore: control.defaultRiskScore,
     actionPlan: '',
     soaJustification: '',
+    assetIds: [],
     updatedAt: timestamp,
   }));
 }
@@ -140,7 +171,13 @@ export function createInitialState(tenant: TenantIdentity): SecurityState {
     checklist: createChecklist(tenant),
     risks: [],
     apiKeys: [createApiKey(tenant)],
-    settings: { doaThreshold: 60, riskAppetite: '중위험 이하 수용 (DoR 60 이하)' },
+    approvals: [],
+    automationEvents: [],
+    settings: {
+      doaThreshold: 60,
+      riskAppetite: '중위험 이하 수용 (DoR 60 이하)',
+      automationRules: DEFAULT_AUTOMATION_RULES,
+    },
     lastUpdated: nowIso(),
   };
 }
@@ -198,24 +235,52 @@ function sanitizeStoredState(value: unknown): SecurityState | null {
   ]);
   const risks = filterTenantRecords<RiskItem>(value.risks, tenant, ['id', 'assetId', 'dor']);
   const apiKeys = filterTenantRecords<ApiKeyRecord>(value.apiKeys, tenant, ['id', 'value']);
+  const approvals = filterTenantRecords<ApprovalRequest>(value.approvals, tenant, ['id', 'kind', 'status']);
+  const automationEvents = filterTenantRecords<AutomationEvent>(value.automationEvents, tenant, [
+    'id',
+    'type',
+    'message',
+  ]);
 
   const settingsValue = isRecord(value.settings) ? value.settings : {};
+  const rulesValue = isRecord(settingsValue.automationRules) ? settingsValue.automationRules : {};
+  const automationRules: AutomationRules = {
+    autoCreateRisks: rulesValue.autoCreateRisks !== false,
+    requireInitialDiagnosisApproval: rulesValue.requireInitialDiagnosisApproval !== false,
+    requireReDiagnosisApproval: rulesValue.requireReDiagnosisApproval !== false,
+    autoQueueReDiagnosis: rulesValue.autoQueueReDiagnosis !== false,
+  };
   const settings: SecuritySettings = {
     doaThreshold: asNumber(settingsValue.doaThreshold, 60),
     riskAppetite: asString(settingsValue.riskAppetite, '중위험 이하 수용 (DoR 60 이하)'),
+    automationRules,
   };
+
+  const normalizedChecklist = (checklist.length > 0 ? checklist : createChecklist(tenant)).map((item) => ({
+    ...item,
+    assetIds: Array.isArray(item.assetIds)
+      ? item.assetIds.filter((assetId): assetId is string => typeof assetId === 'string')
+      : [],
+  }));
 
   return {
     version: 1,
     tenant,
     assets,
     vulnerabilities,
-    checklist: checklist.length > 0 ? checklist : createChecklist(tenant),
+    checklist: normalizedChecklist,
     risks,
     apiKeys: apiKeys.length > 0 ? apiKeys : [createApiKey(tenant)],
+    approvals,
+    automationEvents,
     settings,
     lastUpdated: asString(value.lastUpdated, nowIso()),
   };
+}
+
+/** 서버에 저장된 워크스페이스 페이로드를 검증·정규화한다. */
+export function parseSecurityStatePayload(value: unknown): SecurityState | null {
+  return sanitizeStoredState(value);
 }
 
 function parseWorkspace(raw: string | null): StoredWorkspace | null {
@@ -271,7 +336,32 @@ function updateAssetScore(state: SecurityState, assetId: string): SecurityState 
   };
 }
 
+function severityToVulnerabilityLevel(severity: Severity): number {
+  return severity === 'CRITICAL' ? 5 : severity === 'HIGH' ? 4 : severity === 'MEDIUM' ? 3 : 2;
+}
+
+function makeAutomationEvent(
+  state: SecurityState,
+  type: AutomationEventType,
+  message: string,
+  assetId: string | null,
+  createdAt: string,
+): AutomationEvent {
+  return {
+    id: `evt_${type}_${createdAt}_${state.automationEvents.length}`,
+    tenantId: state.tenant.tenantId,
+    organizationId: state.tenant.organizationId,
+    type,
+    message,
+    assetId,
+    createdAt,
+  };
+}
+
 function reducer(state: SecurityState, action: SecurityAction): SecurityState {
+  if (action.type === 'SYNC_SERVER') {
+    return action.state;
+  }
   if (action.type === 'LOAD' || action.type === 'LOAD_DEMO' || action.type === 'RESET') {
     return action.state;
   }
@@ -363,7 +453,90 @@ function reducer(state: SecurityState, action: SecurityAction): SecurityState {
         vulnerabilities: [...ingested, ...untouched],
         lastUpdated: nowIso(),
       };
-      return updateAssetScore(nextState, asset.id);
+
+      const scored = updateAssetScore(nextState, asset.id);
+      const events: AutomationEvent[] = [];
+      let risks = scored.risks;
+      let approvals = scored.approvals;
+
+      if (scored.settings.automationRules.autoCreateRisks) {
+        const autoRisks: RiskItem[] = [];
+        for (const vuln of ingested) {
+          if (vuln.status !== 'VULNERABLE') continue;
+          if (vuln.severity !== 'CRITICAL' && vuln.severity !== 'HIGH') continue;
+          const riskId = `risk_auto_${asset.id}_${vuln.code}`;
+          if (risks.some((risk) => risk.id === riskId)) continue;
+          const vulnerabilityLevel = severityToVulnerabilityLevel(vuln.severity);
+          const dor = calculateDor(4, 4, vulnerabilityLevel);
+          autoRisks.push({
+            id: riskId,
+            tenantId: scored.tenant.tenantId,
+            organizationId: scored.tenant.organizationId,
+            assetId: asset.id,
+            title: `[자동] ${vuln.code} ${vuln.title}`,
+            assetValue: 4,
+            threatLikelihood: 4,
+            vulnerabilityLevel,
+            dor,
+            doaExceeded: dor > scored.settings.doaThreshold,
+            treatmentPlan: '진단 결과 기반 자동 생성 · 조치 계획 수립 필요',
+            owner: '',
+            status: 'IDENTIFIED',
+            createdAt: action.detectedAt,
+            updatedAt: action.detectedAt,
+          });
+        }
+        if (autoRisks.length > 0) {
+          risks = [...autoRisks, ...risks];
+          events.push(
+            makeAutomationEvent(
+              scored,
+              'RISK_AUTO_CREATED',
+              `${asset.hostname}: 취약점 ${autoRisks.length}건에서 위험 항목을 자동 생성했습니다.`,
+              asset.id,
+              action.detectedAt,
+            ),
+          );
+        }
+      }
+
+      const reportApprovalId = `approval_report_${action.scanId}`;
+      if (!approvals.some((approval) => approval.id === reportApprovalId)) {
+        const approval: ApprovalRequest = {
+          id: reportApprovalId,
+          tenantId: scored.tenant.tenantId,
+          organizationId: scored.tenant.organizationId,
+          kind: 'REPORT_PUBLISH',
+          title: `${asset.hostname} 진단 결과 보고서 발행 승인`,
+          description: `진단 결과 ${ingested.length}건(취약 ${ingested.filter((item) => item.status === 'VULNERABLE').length}건)에 대한 보고서 발행 승인 요청입니다.`,
+          assetId: asset.id,
+          scanId: action.scanId,
+          status: 'PENDING',
+          requestedBy: action.requestedBy,
+          requestedAt: action.detectedAt,
+          decidedBy: null,
+          decidedAt: null,
+          decisionNote: '',
+        };
+        approvals = [approval, ...approvals];
+        events.push(
+          makeAutomationEvent(
+            scored,
+            'REPORT_APPROVAL_REQUESTED',
+            `${asset.hostname} 보고서 발행 승인을 요청했습니다.`,
+            asset.id,
+            action.detectedAt,
+          ),
+        );
+      }
+
+      return {
+        ...scored,
+        risks,
+        approvals,
+        automationEvents: [...events, ...scored.automationEvents].slice(0, 200),
+        lastUpdated: nowIso(),
+      };
     }
     case 'UPDATE_VULNERABILITY': {
       const target = state.vulnerabilities.find((item) => item.id === action.vulnerabilityId);
@@ -377,7 +550,62 @@ function reducer(state: SecurityState, action: SecurityAction): SecurityState {
         ),
         lastUpdated: nowIso(),
       };
-      return updateAssetScore(nextState, target.assetId);
+      const scored = updateAssetScore(nextState, target.assetId);
+      if (action.status !== 'SAFE') return scored;
+
+      const decidedAt = action.resolvedAt ?? nowIso();
+      const asset = scored.assets.find((item) => item.id === target.assetId);
+      const events: AutomationEvent[] = [
+        makeAutomationEvent(
+          scored,
+          'REMEDIATION_COMPLETED',
+          `${asset?.hostname ?? '자산'} · ${target.code} 조치 완료 처리`,
+          target.assetId,
+          decidedAt,
+        ),
+      ];
+      let approvals = scored.approvals;
+      if (
+        scored.settings.automationRules.requireReDiagnosisApproval &&
+        !approvals.some(
+          (approval) =>
+            approval.kind === 'RE_DIAGNOSIS' &&
+            approval.assetId === target.assetId &&
+            approval.status === 'PENDING',
+        )
+      ) {
+        const approval: ApprovalRequest = {
+          id: `approval_rediag_${target.assetId}_${target.id}`,
+          tenantId: scored.tenant.tenantId,
+          organizationId: scored.tenant.organizationId,
+          kind: 'RE_DIAGNOSIS',
+          title: `${asset?.hostname ?? '자산'} 이행 진단(재진단) 승인`,
+          description: `${target.code} ${target.title} 조치 완료에 따른 재진단 승인 요청입니다.`,
+          assetId: target.assetId,
+          scanId: target.scanId,
+          status: 'PENDING',
+          requestedBy: action.requestedBy,
+          requestedAt: decidedAt,
+          decidedBy: null,
+          decidedAt: null,
+          decisionNote: '',
+        };
+        approvals = [approval, ...approvals];
+        events.push(
+          makeAutomationEvent(
+            scored,
+            'RE_DIAGNOSIS_REQUESTED',
+            `${asset?.hostname ?? '자산'} 재진단 승인을 요청했습니다.`,
+            target.assetId,
+            decidedAt,
+          ),
+        );
+      }
+      return {
+        ...scored,
+        approvals,
+        automationEvents: [...events, ...scored.automationEvents].slice(0, 200),
+      };
     }
     case 'UPDATE_CHECKLIST':
       return {
@@ -387,6 +615,76 @@ function reducer(state: SecurityState, action: SecurityAction): SecurityState {
         ),
         lastUpdated: nowIso(),
       };
+    case 'SET_CHECKLIST_ASSETS':
+      return {
+        ...state,
+        checklist: state.checklist.map((item) =>
+          item.id === action.itemId ? { ...item, assetIds: action.assetIds, updatedAt: action.updatedAt } : item,
+        ),
+        lastUpdated: nowIso(),
+      };
+    case 'APPEND_EVENT':
+      return {
+        ...state,
+        automationEvents: [action.event, ...state.automationEvents].slice(0, 200),
+        lastUpdated: nowIso(),
+      };
+    case 'ADD_APPROVAL':
+      if (state.approvals.some((approval) => approval.id === action.approval.id)) return state;
+      return {
+        ...state,
+        approvals: [action.approval, ...state.approvals],
+        automationEvents: action.event
+          ? [action.event, ...state.automationEvents].slice(0, 200)
+          : state.automationEvents,
+        lastUpdated: nowIso(),
+      };
+    case 'DECIDE_APPROVAL': {
+      const target = state.approvals.find((approval) => approval.id === action.approvalId);
+      if (!target) return state;
+      const queued =
+        action.status === 'APPROVED' &&
+        target.kind === 'RE_DIAGNOSIS' &&
+        state.settings.automationRules.autoQueueReDiagnosis;
+      const event = makeAutomationEvent(
+        state,
+        action.status === 'APPROVED' ? 'APPROVAL_APPROVED' : 'APPROVAL_REJECTED',
+        `${target.title} ${action.status === 'APPROVED' ? '승인' : '반려'}${queued ? ' · 재진단 대기열 등록' : ''}`,
+        target.assetId,
+        action.decidedAt,
+      );
+      return {
+        ...state,
+        approvals: state.approvals.map((approval) =>
+          approval.id === action.approvalId
+            ? {
+                ...approval,
+                status: action.status,
+                decidedBy: action.decidedBy,
+                decidedAt: action.decidedAt,
+                decisionNote: action.note,
+              }
+            : approval,
+        ),
+        automationEvents: [event, ...state.automationEvents].slice(0, 200),
+        lastUpdated: nowIso(),
+      };
+    }
+    case 'SET_AUTOMATION_RULES': {
+      const event = makeAutomationEvent(
+        state,
+        'RULES_UPDATED',
+        `자동화 규칙 변경 · 위험 자동생성 ${action.rules.autoCreateRisks ? 'ON' : 'OFF'} · 재진단 승인 ${action.rules.requireReDiagnosisApproval ? 'ON' : 'OFF'}`,
+        null,
+        nowIso(),
+      );
+      return {
+        ...state,
+        settings: { ...state.settings, automationRules: action.rules },
+        automationEvents: [event, ...state.automationEvents].slice(0, 200),
+        lastUpdated: nowIso(),
+      };
+    }
     case 'ADD_RISK':
       if (state.risks.some((item) => item.id === action.risk.id)) return state;
       return { ...state, risks: [action.risk, ...state.risks], lastUpdated: nowIso() };
@@ -452,12 +750,25 @@ export function selectMetrics(state: SecurityState): SecurityMetrics {
     checklistGaps,
     risksAboveDoa: state.risks.filter((risk) => risk.dor > state.settings.doaThreshold),
     soaRows,
+    pendingApprovals: state.approvals.filter((approval) => approval.status === 'PENDING').length,
+    assetReadiness: state.assets.map((asset) => {
+      const scoped = state.checklist.filter(
+        (item) => item.assetIds.length === 0 || item.assetIds.includes(asset.id),
+      );
+      return {
+        asset,
+        readiness: calculateIsmsReadiness(scoped),
+        gaps: scoped.filter((item) => item.status === 'N' || item.status === 'P').length,
+        linkedControls: scoped.filter((item) => item.assetIds.includes(asset.id)).length,
+      };
+    }),
   };
 }
 
 export interface SecurityStoreValue {
   state: SecurityState;
   metrics: SecurityMetrics;
+  syncStatus: WorkspaceSyncStatus;
   actions: {
     addAsset: (input: AssetInput) => Asset;
     addAssets: (inputs: AssetInput[]) => Asset[];
@@ -465,6 +776,16 @@ export interface SecurityStoreValue {
     ingestScan: (assetId: string, payload: Omit<IngestScanInput, 'assetId'>) => void;
     setVulnerabilityStatus: (vulnerabilityId: string, status: VulnerabilityStatus) => void;
     updateChecklist: (itemId: string, patch: ChecklistPatch) => void;
+    setChecklistAssets: (itemId: string, assetIds: string[]) => void;
+    requestApproval: (input: {
+      kind: ApprovalKind;
+      title: string;
+      description: string;
+      assetId?: string | null;
+      scanId?: string | null;
+    }) => void;
+    decideApproval: (approvalId: string, status: Extract<ApprovalStatus, 'APPROVED' | 'REJECTED'>, note: string) => void;
+    setAutomationRules: (patch: Partial<AutomationRules>) => void;
     addRisk: (input: {
       assetId: string;
       title: string;
@@ -502,6 +823,14 @@ export function SecurityProvider({ children }: ProviderProps) {
 
   const [state, dispatch] = useReducer(reducer, tenant, createInitialState);
   const [hydratedTenantId, setHydratedTenantId] = useState<string | null>(null);
+  const [syncStatus, setSyncStatus] = useState<WorkspaceSyncStatus>('idle');
+  const [serverPulled, setServerPulled] = useState(false);
+  const stateRef = useRef(state);
+  const lastPushedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   useEffect(() => {
     const stored = readWorkspace();
@@ -528,6 +857,82 @@ export function SecurityProvider({ children }: ProviderProps) {
     return () => window.removeEventListener('storage', onStorage);
   }, [tenant.tenantId]);
 
+  // 서버 워크스페이스 최초 동기화: 서버가 더 최신이면 로드한다.
+  useEffect(() => {
+    if (hydratedTenantId !== tenant.tenantId || tenant.tenantId === 'tenant_guest') return;
+    let cancelled = false;
+    setServerPulled(false);
+
+    const pull = async () => {
+      setSyncStatus('syncing');
+      try {
+        const response = await fetch('/api/security-workspace', { credentials: 'include' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data: unknown = await response.json();
+        const payload = isRecord(data) ? data.payload : null;
+        const serverState = payload ? parseSecurityStatePayload(payload) : null;
+        if (cancelled) return;
+        if (
+          serverState &&
+          serverState.tenant.tenantId === tenant.tenantId &&
+          serverState.lastUpdated > stateRef.current.lastUpdated
+        ) {
+          lastPushedRef.current = serverState.lastUpdated;
+          dispatch({ type: 'LOAD', state: serverState });
+        }
+        if (!cancelled) {
+          setServerPulled(true);
+          setSyncStatus('synced');
+        }
+      } catch {
+        if (!cancelled) setSyncStatus('error');
+      }
+    };
+
+    void pull();
+    return () => {
+      cancelled = true;
+    };
+  }, [hydratedTenantId, tenant.tenantId]);
+
+  // 로컬 변경을 서버에 디바운스 저장한다.
+  useEffect(() => {
+    if (!serverPulled) return;
+    if (hydratedTenantId !== state.tenant.tenantId || state.tenant.tenantId === 'tenant_guest') return;
+    if (lastPushedRef.current === state.lastUpdated) return;
+    const snapshot = state;
+
+    const timer = window.setTimeout(async () => {
+      setSyncStatus('syncing');
+      try {
+        const response = await fetch('/api/security-workspace', {
+          method: 'PUT',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ payload: snapshot, clientUpdatedAt: snapshot.lastUpdated }),
+        });
+        const data: unknown = await response.json().catch(() => null);
+        if (response.status === 409) {
+          const payload = isRecord(data) ? data.payload : null;
+          const serverState = payload ? parseSecurityStatePayload(payload) : null;
+          if (serverState) {
+            lastPushedRef.current = serverState.lastUpdated;
+            dispatch({ type: 'LOAD', state: serverState });
+            setSyncStatus('synced');
+            return;
+          }
+        }
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        lastPushedRef.current = snapshot.lastUpdated;
+        setSyncStatus('synced');
+      } catch {
+        setSyncStatus('error');
+      }
+    }, 1200);
+
+    return () => window.clearTimeout(timer);
+  }, [hydratedTenantId, serverPulled, state]);
+
   const makeAsset = useCallback(
     (input: AssetInput): Asset => {
       const timestamp = nowIso();
@@ -551,16 +956,74 @@ export function SecurityProvider({ children }: ProviderProps) {
     [tenant.organizationId, tenant.tenantId],
   );
 
+  const actor = user?.email || user?.name || 'system';
+
   const actions = useMemo<SecurityStoreValue['actions']>(
     () => ({
       addAsset: (input) => {
         const asset = makeAsset(input);
         dispatch({ type: 'ADD_ASSET', tenantId: tenant.tenantId, asset });
+        if (state.settings.automationRules.requireInitialDiagnosisApproval) {
+          const at = nowIso();
+          dispatch({
+            type: 'ADD_APPROVAL',
+            tenantId: tenant.tenantId,
+            approval: {
+              id: `approval_initial_${asset.id}`,
+              tenantId: tenant.tenantId,
+              organizationId: tenant.organizationId,
+              kind: 'INITIAL_DIAGNOSIS',
+              title: `${asset.hostname} 초기 진단 실행 승인`,
+              description: '자산 등록 후 진단 스크립트 실행 전 승인이 필요합니다.',
+              assetId: asset.id,
+              scanId: null,
+              status: 'PENDING',
+              requestedBy: actor,
+              requestedAt: at,
+              decidedBy: null,
+              decidedAt: null,
+              decisionNote: '',
+            },
+            event: makeAutomationEvent(
+              state,
+              'INITIAL_DIAGNOSIS_REQUESTED',
+              `${asset.hostname} 초기 진단 승인을 요청했습니다.`,
+              asset.id,
+              at,
+            ),
+          });
+        }
         return asset;
       },
       addAssets: (inputs) => {
         const assets = inputs.map(makeAsset);
         dispatch({ type: 'ADD_ASSETS', tenantId: tenant.tenantId, assets });
+        if (state.settings.automationRules.requireInitialDiagnosisApproval) {
+          for (const asset of assets) {
+            const at = nowIso();
+            dispatch({
+              type: 'ADD_APPROVAL',
+              tenantId: tenant.tenantId,
+              approval: {
+                id: `approval_initial_${asset.id}`,
+                tenantId: tenant.tenantId,
+                organizationId: tenant.organizationId,
+                kind: 'INITIAL_DIAGNOSIS',
+                title: `${asset.hostname} 초기 진단 실행 승인`,
+                description: '자산 등록 후 진단 스크립트 실행 전 승인이 필요합니다.',
+                assetId: asset.id,
+                scanId: null,
+                status: 'PENDING',
+                requestedBy: actor,
+                requestedAt: at,
+                decidedBy: null,
+                decidedAt: null,
+                decisionNote: '',
+              },
+              event: null,
+            });
+          }
+        }
         return assets;
       },
       removeAsset: (assetId) => dispatch({ type: 'REMOVE_ASSET', tenantId: tenant.tenantId, assetId }),
@@ -572,6 +1035,7 @@ export function SecurityProvider({ children }: ProviderProps) {
           payload: { ...payload, assetId },
           scanId: createId('scan'),
           detectedAt: nowIso(),
+          requestedBy: actor,
         }),
       setVulnerabilityStatus: (vulnerabilityId, status) =>
         dispatch({
@@ -580,6 +1044,7 @@ export function SecurityProvider({ children }: ProviderProps) {
           vulnerabilityId,
           status,
           resolvedAt: status === 'SAFE' ? nowIso() : null,
+          requestedBy: actor,
         }),
       updateChecklist: (itemId, patch) =>
         dispatch({
@@ -588,6 +1053,60 @@ export function SecurityProvider({ children }: ProviderProps) {
           itemId,
           patch,
           updatedAt: nowIso(),
+        }),
+      setChecklistAssets: (itemId, assetIds) =>
+        dispatch({
+          type: 'SET_CHECKLIST_ASSETS',
+          tenantId: tenant.tenantId,
+          itemId,
+          assetIds,
+          updatedAt: nowIso(),
+        }),
+      requestApproval: (input) => {
+        const at = nowIso();
+        dispatch({
+          type: 'ADD_APPROVAL',
+          tenantId: tenant.tenantId,
+          approval: {
+            id: createId('approval'),
+            tenantId: tenant.tenantId,
+            organizationId: tenant.organizationId,
+            kind: input.kind,
+            title: input.title,
+            description: input.description,
+            assetId: input.assetId ?? null,
+            scanId: input.scanId ?? null,
+            status: 'PENDING',
+            requestedBy: actor,
+            requestedAt: at,
+            decidedBy: null,
+            decidedAt: null,
+            decisionNote: '',
+          },
+          event: makeAutomationEvent(
+            state,
+            'APPROVAL_REQUESTED',
+            `${input.title} 승인을 요청했습니다.`,
+            input.assetId ?? null,
+            at,
+          ),
+        });
+      },
+      decideApproval: (approvalId, status, note) =>
+        dispatch({
+          type: 'DECIDE_APPROVAL',
+          tenantId: tenant.tenantId,
+          approvalId,
+          status,
+          decidedBy: actor,
+          decidedAt: nowIso(),
+          note,
+        }),
+      setAutomationRules: (patch) =>
+        dispatch({
+          type: 'SET_AUTOMATION_RULES',
+          tenantId: tenant.tenantId,
+          rules: { ...state.settings.automationRules, ...patch },
         }),
       addRisk: (input) => {
         const dor = calculateDor(input.assetValue, input.threatLikelihood, input.vulnerabilityLevel);
@@ -642,14 +1161,14 @@ export function SecurityProvider({ children }: ProviderProps) {
         });
       },
     }),
-    [makeAsset, state.apiKeys, state.settings, tenant],
+    [actor, makeAsset, state, tenant],
   );
 
   const metrics = useMemo(() => selectMetrics(state), [state]);
 
   const value = useMemo<SecurityStoreValue>(
-    () => ({ state, metrics, actions }),
-    [state, metrics, actions],
+    () => ({ state, metrics, actions, syncStatus }),
+    [state, metrics, actions, syncStatus],
   );
 
   return <SecurityContext.Provider value={value}>{children}</SecurityContext.Provider>;
