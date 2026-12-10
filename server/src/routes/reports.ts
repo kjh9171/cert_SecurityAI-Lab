@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import { meetsPlan, normalizePlan } from '../lib/plan-guard.js';
 import { resolveWorkspace, WorkspaceError } from '../lib/tenancy.js';
 import { requireSession } from '../middleware/auth.js';
@@ -494,7 +494,7 @@ reports.post('/share', async (c) => {
     }
 
     // Create share token
-    const token = uuidv4();
+    const token = randomUUID();
     const expiresAt = new Date(Date.now() + expiresInHours * 60 * 60 * 1000);
 
     // Store share info in report content (content is a String column)
