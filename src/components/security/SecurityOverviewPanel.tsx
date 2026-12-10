@@ -213,7 +213,7 @@ export function SecurityOverviewPanel() {
                 <div className="border-t border-[#eef2f6] px-4 py-3 text-[11px] text-[#64748b]">
                   수용 기준 초과 위험 <span className="font-semibold text-red-600">{metrics.risksAboveDoa.length}건</span>
                   <span className="mx-1.5 text-[#cbd5e1]">·</span>
-                  DoA {state.settings.doaThreshold}점
+                  위험 수용 기준 {state.settings.doaThreshold}점
                 </div>
               </div>
             </div>

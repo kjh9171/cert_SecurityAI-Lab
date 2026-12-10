@@ -49,11 +49,11 @@ export function TenantProfilePanel() {
                 </dd>
               </div>
               <div>
-                <dt className="text-[#64748b]">테넌트 ID</dt>
+                <dt className="text-[#64748b]">워크스페이스 테넌트 ID</dt>
                 <dd className="mt-0.5 break-all font-mono text-[10px] text-[#334155]">{state.tenant.tenantId}</dd>
               </div>
               <div>
-                <dt className="text-[#64748b]">조직 ID</dt>
+                <dt className="text-[#64748b]">고객사 조직 ID</dt>
                 <dd className="mt-0.5 break-all font-mono text-[10px] text-[#334155]">{state.tenant.organizationId}</dd>
               </div>
               <div>
@@ -115,7 +115,7 @@ export function TenantProfilePanel() {
           <div className="rounded-lg border border-[#e2e8f0] p-4">
             <div className="flex items-center gap-2 text-[#059669]">
               <KeyRound className="h-4 w-4" />
-              <h3 className="text-[13px] font-semibold text-[#0f172a]">API Key</h3>
+              <h3 className="text-[13px] font-semibold text-[#0f172a]">API 키</h3>
             </div>
             <p className="mt-2 break-keep text-[11px] leading-5 text-[#64748b]">
               외부 스캐너·CI 파이프라인에서 진단 결과를 전송할 때 사용합니다. 키는 마스킹되어 표시됩니다.
@@ -142,13 +142,13 @@ export function TenantProfilePanel() {
 
       <ConfirmDialog
         open={regenerateOpen}
-        title="API Key를 재발급할까요?"
+        title="API 키를 재발급할까요?"
         description="기존 키는 즉시 무효화됩니다. 외부 스캐너에서 사용 중이라면 새 키로 교체해야 합니다."
         confirmLabel="재발급"
         tone="primary"
         onConfirm={() => {
           actions.regenerateApiKey();
-          toast.success('API Key를 재발급했습니다.');
+          toast.success('API 키를 재발급했습니다.');
         }}
         onClose={() => setRegenerateOpen(false)}
       />

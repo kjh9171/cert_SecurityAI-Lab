@@ -466,7 +466,7 @@ function GapAnalysis() {
         <PageHeader
           eyebrow="ISMS-P"
           title="갭분석 & 운영명세서"
-          description="ISMS-P Gap 분석, 운영 현황, 운영명세서를 통합 관리하세요."
+          description="ISMS-P 갭 분석, 운영 현황, 운영명세서를 통합 관리하세요."
           actions={
             <div className="flex flex-wrap items-center gap-2">
               {/* 연도 선택 */}

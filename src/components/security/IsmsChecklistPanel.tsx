@@ -62,7 +62,7 @@ export function IsmsChecklistPanel() {
       <SectionHeader
         eyebrow="ISMS-P SELF ASSESSMENT"
         title="ISMS-P 자가진단 체크리스트"
-        description="인증기준별 이행 상태와 증적, 담당자를 기록합니다. N/A는 준비율 분모에서 제외됩니다."
+        description="인증기준별 이행 상태와 증적, 담당자를 기록합니다. N/A는 이행률 분모에서 제외됩니다."
         actions={
           <div className="flex items-center gap-2 text-[11px]">
             <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-emerald-700">Y {counts.Y}</span>
@@ -77,7 +77,7 @@ export function IsmsChecklistPanel() {
         <div className="rounded-md border border-[#e2e8f0] bg-[#f8fafc] p-2.5">
           <ScoreBar
             score={selectedAssetReadiness?.readiness ?? metrics.ismsReadiness}
-            label={selectedAssetReadiness ? `${selectedAssetReadiness.asset.hostname} 준비율` : '인증 준비율'}
+            label={selectedAssetReadiness ? `${selectedAssetReadiness.asset.hostname} 이행률` : 'ISMS-P 이행률'}
           />
           <p className="mt-2 text-[10px] leading-4 text-[#64748b]">
             미이행·부분이행 <span className="font-semibold text-[#0f172a]">{scopedGaps.length}건</span>
@@ -202,7 +202,7 @@ export function IsmsChecklistPanel() {
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-0.5 block text-[9px] uppercase tracking-[0.08em] text-[#94a3b8]">위험도 (1~5)</span>
+                    <span className="mb-0.5 block text-[9px] uppercase tracking-[0.08em] text-[#94a3b8]">위험 점수 (1~5)</span>
                     <select
                       value={item.riskScore}
                       onChange={(event) => actions.updateChecklist(item.id, { riskScore: Number(event.target.value) })}

@@ -92,7 +92,7 @@ export function RiskWorkspacePanel() {
         <SectionHeader
           eyebrow="RISK ASSESSMENT"
           title="위험분석 · 5×5 매트릭스 · 처리계획"
-          description="자산 가치 × 위협 발생가능성 × 취약점 수준으로 DoR을 산출하고, 수용 기준(DoA) 초과 항목의 처리계획을 관리합니다."
+          description="자산 가치 × 위협 발생 가능성 × 취약점 수준으로 위험도(DoR)를 산출하고, 위험 수용 기준(DoA) 초과 항목의 처리계획을 관리합니다."
           actions={
             <PrimaryButton onClick={openAdd} disabled={assets.length === 0}>
               <Plus className="h-3.5 w-3.5" />
@@ -148,7 +148,7 @@ export function RiskWorkspacePanel() {
             </div>
             <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-2.5 py-2">
               <label className="flex items-center gap-1.5 text-[10px] text-[#64748b]">
-                DoA
+                수용기준
                 <input
                   type="number"
                   min={1}
@@ -186,7 +186,7 @@ export function RiskWorkspacePanel() {
               <EmptyWorkspace
                 icon={<AlertTriangle className="h-6 w-6" />}
                 title="등록된 위험이 없습니다"
-                description="자산 가치, 위협 가능성, 취약점 수준을 입력하면 DoR과 위험 등급이 자동 산출됩니다."
+                description="자산 가치, 위협 발생 가능성, 취약점 수준을 입력하면 위험도(DoR)와 위험 등급이 자동 산출됩니다."
                 action={<PrimaryButton onClick={openAdd} disabled={assets.length === 0}>첫 위험 등록</PrimaryButton>}
               />
             ) : (
@@ -199,7 +199,7 @@ export function RiskWorkspacePanel() {
                       <th className="px-2 py-2 font-medium">가치</th>
                       <th className="px-2 py-2 font-medium">가능성</th>
                       <th className="px-2 py-2 font-medium">취약</th>
-                      <th className="px-2 py-2 font-medium">DoR</th>
+                      <th className="px-2 py-2 font-medium">위험도(DoR)</th>
                       <th className="px-2 py-2 font-medium">등급</th>
                       <th className="px-3 py-2 font-medium">처리계획</th>
                       <th className="px-2 py-2 font-medium">상태</th>
@@ -271,7 +271,7 @@ export function RiskWorkspacePanel() {
       <Modal
         open={addOpen}
         title="위험 등록"
-        description="자산 가치·위협 가능성·취약점 수준을 1~5로 평가하면 DoR이 자동 계산됩니다."
+        description="자산 가치·위협 발생 가능성·취약점 수준을 1~5로 평가하면 위험도(DoR)가 자동 계산됩니다."
         onClose={() => setAddOpen(false)}
         footer={
           <>
@@ -314,7 +314,7 @@ export function RiskWorkspacePanel() {
             />
           </div>
           <div className="flex items-center justify-between rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2 text-[11px]">
-            <span className="text-[#64748b]">예상 DoR</span>
+            <span className="text-[#64748b]">예상 위험도(DoR)</span>
             <span className="font-mono font-bold text-[#0f172a]">{dorPreview}</span>
             <span className={`rounded border px-1.5 py-0.5 font-mono text-[9px] ${RISK_TONE[previewLevel]}`}>
               {riskLevelLabel(previewLevel)}

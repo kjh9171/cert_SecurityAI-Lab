@@ -49,7 +49,7 @@ export function SoaWorkspacePanel() {
     <Panel>
       <SectionHeader
         eyebrow="GAP ANALYSIS & SOA"
-        title="갭분석 · 운영명세서(SoA)"
+        title="갭 분석 · 운영명세서"
         description="체크리스트 결과와 자동 연동되는 적용성 선언서입니다. 미이행·부분이행 항목에 보완 대책을 수립하세요."
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -82,7 +82,7 @@ export function SoaWorkspacePanel() {
                   view === 'gap' ? 'bg-emerald-600 text-white' : 'text-[#475569] hover:bg-[#f1f5f9]'
                 }`}
               >
-                Gap 분석 {counts.gaps > 0 ? `(${counts.gaps})` : ''}
+                갭 분석 {counts.gaps > 0 ? `(${counts.gaps})` : ''}
               </button>
             </div>
           </div>
@@ -99,7 +99,7 @@ export function SoaWorkspacePanel() {
           <p className="mt-0.5 text-[16px] font-semibold text-[#0f172a]">{counts.notApplicable}</p>
         </div>
         <div className="rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2">
-          <p className="text-[9px] uppercase tracking-[0.08em] text-[#94a3b8]">Gap</p>
+          <p className="text-[9px] uppercase tracking-[0.08em] text-[#94a3b8]">갭</p>
           <p className="mt-0.5 text-[16px] font-semibold text-red-600">{counts.gaps}</p>
         </div>
         <div className="rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2">
@@ -113,8 +113,8 @@ export function SoaWorkspacePanel() {
           score={scopedReadiness}
           label={
             assetFilter === 'ALL'
-              ? 'ISMS-P 준비율 (N/A 제외)'
-              : `${assetMap.get(assetFilter)?.hostname ?? '자산'} 기준 ISMS-P 준비율`
+              ? 'ISMS-P 이행률 (N/A 제외)'
+              : `${assetMap.get(assetFilter)?.hostname ?? '자산'} 기준 ISMS-P 이행률`
           }
         />
       </div>

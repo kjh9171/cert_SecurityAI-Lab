@@ -119,7 +119,7 @@ export function SeverityPill({ severity }: { severity: Severity }) {
 export function VulnerabilityPill({ status }: { status: VulnerabilityStatus }) {
   return (
     <span className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] ${VULN_TONE[status]}`}>
-      {status === 'VULNERABLE' ? '취약' : status === 'SAFE' ? '양호' : '수동확인'}
+      {status === 'VULNERABLE' ? '취약' : status === 'SAFE' ? '양호' : '수동 점검'}
     </span>
   );
 }

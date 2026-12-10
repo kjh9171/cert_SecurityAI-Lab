@@ -1423,7 +1423,7 @@ export default function DashboardPage() {
       <PageHeader
         eyebrow="DASHBOARD"
         title={`${session.user.name || '사용자'}님의 보안 현황`}
-        description="인프라 취약점 진단과 ISMS-P 준수 상태를 한눈에 확인하세요."
+        description="인프라 취약점 진단과 ISMS-P 이행 상태를 한눈에 확인하세요."
         actions={
           <>
             <span className="hidden items-center gap-1.5 border border-[#e2e8f0] px-2.5 py-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#7d7d7d] sm:inline-flex">

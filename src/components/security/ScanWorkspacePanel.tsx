@@ -247,7 +247,7 @@ export function ScanWorkspacePanel() {
           actions={
             <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] font-medium text-emerald-700">
               <ShieldCheck className="h-3 w-3" />
-              READ-ONLY
+              읽기 전용
             </span>
           }
         />

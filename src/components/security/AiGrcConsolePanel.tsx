@@ -76,7 +76,7 @@ function buildFallback(
     }));
 
   return {
-    summary: `질의: ${query}\n현재 ${context.assets.length}개 자산, 미조치 취약점 ${context.vulnerabilities.filter((v) => v.status === 'VULNERABLE').length}건, ISMS-P 준비율 ${context.readiness}%입니다.`,
+    summary: `질의: ${query}\n현재 ${context.assets.length}개 자산, 미조치 취약점 ${context.vulnerabilities.filter((v) => v.status === 'VULNERABLE').length}건, ISMS-P 이행률 ${context.readiness}%입니다.`,
     priorities,
     recommendations,
     narrative:
@@ -333,7 +333,7 @@ export function AiGrcConsolePanel() {
             <p className="font-semibold text-[#0f172a]">현재 컨텍스트</p>
             <p className="mt-1">자산 {context.assets.length}대 · 취약점 {context.vulnerabilities.length}건</p>
             <p>ISMS-P 미이행·부분이행 {context.checklistGaps.length}건</p>
-            <p>준비율 {context.readiness}%</p>
+            <p>ISMS-P 이행률 {context.readiness}%</p>
           </div>
         </div>
       </div>

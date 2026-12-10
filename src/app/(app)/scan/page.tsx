@@ -366,7 +366,7 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
       <PageHeader
         eyebrow="SERVER DIAGNOSIS"
         title="취약점 진단"
-        description="자산을 선택하고 진단 스크립트를 실행해 결과를 업로드하면, AI가 취약점을 분석하고 등급을 산정합니다."
+        description="자산을 선택하고 진단 스크립트를 실행해 결과를 업로드하면, AI가 취약점을 분석하고 심각도를 산정합니다."
         actions={
           step > 0 ? (
             <Button variant="outline" size="sm" onClick={resetScan}>

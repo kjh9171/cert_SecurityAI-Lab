@@ -75,7 +75,7 @@ function buildSummary(input: {
   openHigh: number;
   readiness: number;
 }): string {
-  return `자산 ${input.assets}대 · 긴급 취약점 ${input.openCritical + input.openHigh}건(치명 ${input.openCritical}/높음 ${input.openHigh}) · ISMS-P 준비율 ${input.readiness}% 를 기준으로 분석했습니다.`;
+  return `자산 ${input.assets}대 · 긴급 취약점 ${input.openCritical + input.openHigh}건(치명 ${input.openCritical}/높음 ${input.openHigh}) · ISMS-P 이행률 ${input.readiness}% 를 기준으로 분석했습니다.`;
 }
 
 grcCopilot.post('/', async (c) => {

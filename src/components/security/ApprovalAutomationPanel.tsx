@@ -19,7 +19,7 @@ import {
 const KIND_LABEL: Record<ApprovalKind, string> = {
   INITIAL_DIAGNOSIS: '초기 진단',
   REPORT_PUBLISH: '보고서 발행',
-  RE_DIAGNOSIS: '이행 진단',
+  RE_DIAGNOSIS: '이행 점검',
   RISK_TREATMENT: '위험 처리',
 };
 
@@ -52,7 +52,7 @@ const EVENT_TONE: Record<AutomationEventType, string> = {
 const RULE_FIELDS = [
   { key: 'autoCreateRisks', label: '취약점에서 위험 자동 생성', hint: 'Critical/High 취약점 수집 시 위험 항목 생성' },
   { key: 'requireInitialDiagnosisApproval', label: '초기 진단 승인 필수', hint: '자산 등록 후 진단 실행 전 승인' },
-  { key: 'requireReDiagnosisApproval', label: '이행 진단 승인 필수', hint: '조치 완료 후 재진단 전 승인' },
+  { key: 'requireReDiagnosisApproval', label: '이행 점검 승인 필수', hint: '조치 완료 후 재진단 전 승인' },
   { key: 'autoQueueReDiagnosis', label: '승인 시 재진단 대기열 등록', hint: '승인된 재진단을 자동 대기열에 추가' },
 ] as const;
 
@@ -90,7 +90,7 @@ export function ApprovalAutomationPanel() {
         <SectionHeader
           eyebrow="APPROVAL & AUTOMATION"
           title="승인 · 자동화 워크플로우"
-          description="자산 등록, 보고서 발행, 이행 진단은 승인 절차를 거쳐 관리됩니다. 자동 생성 위험과 이벤트 이력을 함께 추적합니다."
+          description="자산 등록, 보고서 발행, 이행 점검은 승인 절차를 거쳐 관리됩니다. 자동 생성 위험과 이벤트 이력을 함께 추적합니다."
           actions={
             <div className="flex items-center gap-2 text-[11px]">
               <span className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-amber-700">대기 {pending}</span>

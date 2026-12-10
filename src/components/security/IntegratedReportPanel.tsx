@@ -84,11 +84,11 @@ ${assetRows || '| - | - | - | - | - | - |'}
 |---|---|---|---|---|
 ${vulnRows || '| - | - | - | - | - |'}
 
-## 4. ISMS-P 이행률 및 Gap
+## 4. ISMS-P 이행률 및 갭 분석
 
 준비율: **${readiness}%**
 
-| 자산 | 준비율 | Gap | 연결 통제 |
+| 자산 | 이행률 | 갭 | 연결 통제 |
 |---|---|---|---|
 ${assetReadinessRows || '| - | - | - | - |'}
 
@@ -163,7 +163,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
             {[
               { label: '평균 보안점수', value: `${average}점` },
               { label: '긴급 미조치', value: `${metrics.openCriticalHigh}건` },
-              { label: 'ISMS-P 준비율', value: `${readiness}%` },
+              { label: 'ISMS-P 이행률', value: `${readiness}%` },
               { label: '관리 자산', value: `${state.assets.length}대` },
             ].map((kpi) => (
               <div key={kpi.label} className="rounded-md border border-[#e2e8f0] bg-[#f8fafc] p-2.5 print:bg-white">
@@ -175,7 +175,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
           <p className="mt-3 break-keep text-[11px] leading-5 text-[#334155]">
             본 보고서는 <strong>{state.tenant.organizationName}</strong> 의 보안 워크스페이스 데이터를 기준으로 생성되었습니다.
             평균 보안점수 <strong>{average}점</strong>, 긴급 미조치 취약점 <strong>{metrics.openCriticalHigh}건</strong>,
-            ISMS-P 인증 준비율 <strong>{readiness}%</strong>, 수용 기준(DoA {state.settings.doaThreshold}점) 초과 위험{' '}
+            ISMS-P 이행률 <strong>{readiness}%</strong>, 위험 수용 기준(DoA {state.settings.doaThreshold}점) 초과 위험{' '}
             <strong>{metrics.risksAboveDoa.length}건</strong>입니다.
           </p>
         </section>
@@ -246,10 +246,10 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
         </section>
 
         <section className="mt-5">
-          <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-[#0f172a]">4. ISMS-P 이행률 및 Gap</h2>
+          <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-[#0f172a]">4. ISMS-P 이행률 및 갭 분석</h2>
           <div className="mt-2 rounded-md border border-[#e2e8f0] bg-[#f8fafc] p-2.5 print:bg-white">
             <p className="text-[10px] text-[#475569]">
-              인증 준비율 <strong className="text-[#0f172a]">{readiness}%</strong> · 미이행·부분이행{' '}
+              ISMS-P 이행률 <strong className="text-[#0f172a]">{readiness}%</strong> · 미이행·부분이행{' '}
               <strong className="text-[#0f172a]">{metrics.checklistGaps.length}건</strong>
             </p>
           </div>
@@ -259,7 +259,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
                 <div key={row.asset.id} className="rounded-md border border-[#e2e8f0] px-2.5 py-2">
                   <p className="truncate text-[10px] font-semibold text-[#0f172a]">{row.asset.hostname}</p>
                   <p className="mt-0.5 text-[9px] text-[#64748b]">
-                    준비율 {row.readiness}% · Gap {row.gaps} · 연결 {row.linkedControls}
+                    이행률 {row.readiness}% · 갭 {row.gaps} · 연결 {row.linkedControls}
                   </p>
                 </div>
               ))}
@@ -299,7 +299,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
               <tr className="bg-[#f1f5f9] text-[#334155]">
                 <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">위험 시나리오</th>
                 <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">자산</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">DoR</th>
+                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">위험도(DoR)</th>
                 <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">등급</th>
                 <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">처리계획</th>
               </tr>

@@ -1,7 +1,7 @@
-# Data Model Architecture
+# CERT SecurityAI Lab — Data Model
 
-> **CER-4 Deliverable** — Core data model design, principles, and entity relationships.
-> Last updated: 2026-06-15
+> Core data model design, principles, and entity relationships.
+> Last updated: 2026-12-10
 
 ## Overview
 
