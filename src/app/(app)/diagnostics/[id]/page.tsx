@@ -144,7 +144,7 @@ export default function DiagnosticDetailPage() {
   if (selectedRemediation) {
     return (
       <div className="mx-auto max-w-5xl space-y-6 p-6 break-keep">
-        <button onClick={() => setSelectedRemediation(null)} className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d] transition-colors hover:text-[#03c75a]">
+        <button onClick={() => setSelectedRemediation(null)} className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d] transition-colors hover:text-[#10b981]">
           ← 조치 권고사항으로 돌아가기
         </button>
         <Card>
@@ -330,23 +330,23 @@ export default function DiagnosticDetailPage() {
         <>
           {/* Quick Stats Row */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            <div className="border border-[#e5e7eb] bg-white p-4 text-center">
+            <div className="border border-[#e2e8f0] bg-white p-4 text-center">
               <p className="text-xl font-semibold tabular-nums text-[#333333]">{summary.totalItems}</p>
               <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">전체 항목</p>
             </div>
-            <div className="border border-[#e5e7eb] bg-white p-4 text-center">
+            <div className="border border-[#e2e8f0] bg-white p-4 text-center">
               <p className="text-xl font-semibold tabular-nums text-emerald-600">{summary.passedItems}</p>
               <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">양호</p>
             </div>
-            <div className="border border-[#e5e7eb] bg-white p-4 text-center">
+            <div className="border border-[#e2e8f0] bg-white p-4 text-center">
               <p className="text-xl font-semibold tabular-nums text-red-600">{summary.failedItems}</p>
               <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">취약</p>
             </div>
-            <div className="border border-[#e5e7eb] bg-white p-4 text-center">
+            <div className="border border-[#e2e8f0] bg-white p-4 text-center">
               <p className="text-xl font-semibold tabular-nums text-amber-600">{summary.naItems}</p>
               <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">N/A</p>
             </div>
-            <div className="border border-[#e5e7eb] bg-white p-4 text-center">
+            <div className="border border-[#e2e8f0] bg-white p-4 text-center">
               <p className="text-xl font-semibold tabular-nums text-[#333333]">{summary.complianceRate}%</p>
               <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">준수율</p>
             </div>
@@ -376,7 +376,7 @@ export default function DiagnosticDetailPage() {
               {vulnCount > 0 ? (
                 <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
                   {severityData.map((d) => (
-                    <div key={d.name} className="border border-[#e5e7eb] p-3 text-center" style={{ backgroundColor: `${d.color}08` }}>
+                    <div key={d.name} className="border border-[#e2e8f0] p-3 text-center" style={{ backgroundColor: `${d.color}08` }}>
                       <div className="text-xl font-semibold tabular-nums" style={{ color: d.color }}>{d.value}</div>
                       <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">{d.name}</span>
                     </div>
@@ -387,7 +387,7 @@ export default function DiagnosticDetailPage() {
                   모든 항목이 양호합니다.
                 </div>
               )}
-              <div className="mt-2 border-t border-[#e5e7eb] pt-3">
+              <div className="mt-2 border-t border-[#e2e8f0] pt-3">
                 <div className="flex items-center justify-between font-mono text-[10px] text-[#888888]">
                   <span>점검 항목: {summary.totalItems}개</span>
                   <span>획득 점수: {summary.passedItems}/{summary.totalItems}</span>
@@ -397,8 +397,8 @@ export default function DiagnosticDetailPage() {
           </div>
 
           {/* Check Results Table - 진단 결과 항목 표시 */}
-          <div className="border border-[#e5e7eb] bg-white">
-            <div className="border-b border-[#e5e7eb] p-5">
+          <div className="border border-[#e2e8f0] bg-white">
+            <div className="border-b border-[#e2e8f0] p-5">
               <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">점검 항목별 진단 결과</h3>
               <p className="mt-2 text-[11px] leading-relaxed text-[#7d7d7d]">
                 진단 결과 항목별 상세 내역입니다. 양호/취약 상태와 심각도를 한눈에 확인할 수 있습니다.
@@ -439,7 +439,7 @@ export default function DiagnosticDetailPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-[11px]">
                 <thead>
-                  <tr className="border-b border-[#e5e7eb]">
+                  <tr className="border-b border-[#e2e8f0]">
                     <th className="w-16 px-3 py-2.5 text-left font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">코드</th>
                     <th className="px-3 py-2.5 text-left font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">점검 항목</th>
                     <th className="w-14 px-3 py-2.5 text-center font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">중요도</th>
@@ -449,7 +449,7 @@ export default function DiagnosticDetailPage() {
                     <th className="w-16 px-3 py-2.5 text-center font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">조치</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#e5e7eb]">
+                <tbody className="divide-y divide-[#e2e8f0]">
                   {(() => {
                     const kisaItems = getKisaItems();
                     const kisaMap = new Map<string, SecurityCheckItem>();
@@ -480,7 +480,7 @@ export default function DiagnosticDetailPage() {
                             {cr.category && <span className="ml-1.5 font-mono text-[10px] text-[#929292]">[{cr.category}]</span>}
                           </td>
                           <td className="px-3 py-2 text-center">
-                            <span className={`border border-[#e5e7eb] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] ${severityBg}`}>
+                            <span className={`border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] ${severityBg}`}>
                               {severityLabel}
                             </span>
                           </td>
@@ -494,14 +494,14 @@ export default function DiagnosticDetailPage() {
                             </p>
                             {cr.remediation && (
                               <details className="mt-1">
-                                <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.06em] text-[#737373] hover:text-[#03c75a]">조치 방법</summary>
-                                <p className="mt-1 whitespace-pre-wrap border border-[#e5e7eb] bg-[#fafafa] p-2 font-mono text-[10px] text-[#737373]">{cr.remediation}</p>
+                                <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.06em] text-[#737373] hover:text-[#10b981]">조치 방법</summary>
+                                <p className="mt-1 whitespace-pre-wrap border border-[#e2e8f0] bg-[#fafafa] p-2 font-mono text-[10px] text-[#737373]">{cr.remediation}</p>
                               </details>
                             )}
                             {!cr.remediation && matchedKisa?.checkMethod && (
                               <details className="mt-1">
-                                <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.06em] text-[#737373] hover:text-[#03c75a]">점검 방법</summary>
-                                <p className="mt-1 whitespace-pre-wrap border border-[#e5e7eb] bg-[#fafafa] p-2 font-mono text-[10px] text-[#737373]">{matchedKisa.checkMethod}</p>
+                                <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.06em] text-[#737373] hover:text-[#10b981]">점검 방법</summary>
+                                <p className="mt-1 whitespace-pre-wrap border border-[#e2e8f0] bg-[#fafafa] p-2 font-mono text-[10px] text-[#737373]">{matchedKisa.checkMethod}</p>
                               </details>
                             )}
                           </td>
@@ -520,7 +520,7 @@ export default function DiagnosticDetailPage() {
               </table>
             </div>
             {report.checkResults && report.checkResults.length > 0 && (
-              <div className="flex justify-between border-t border-[#e5e7eb] px-5 py-3 font-mono text-[10px] text-[#888888]">
+              <div className="flex justify-between border-t border-[#e2e8f0] px-5 py-3 font-mono text-[10px] text-[#888888]">
                 <span>준수율: {report.complianceRate}%</span>
                 <span>보안 점수: {report.score}점 / 100점</span>
               </div>
@@ -538,7 +538,7 @@ export default function DiagnosticDetailPage() {
                 {report.remediationList.map((item: RemediationItem) => (
                   <div
                     key={`${item.checkItemCode}-${item.priority}`}
-                    className="flex cursor-pointer items-start gap-3 border border-[#e5e7eb] p-3 transition-colors hover:bg-[#fafafa]"
+                    className="flex cursor-pointer items-start gap-3 border border-[#e2e8f0] p-3 transition-colors hover:bg-[#fafafa]"
                     onClick={() => setSelectedRemediation(item)}
                   >
                     <Badge variant={item.severity.toLowerCase() as 'critical' | 'high' | 'medium' | 'low'}>

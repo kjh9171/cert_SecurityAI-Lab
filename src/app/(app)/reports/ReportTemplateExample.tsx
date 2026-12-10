@@ -118,26 +118,26 @@ export default function ReportTemplateExample() {
       <div className="flex flex-wrap gap-2">
         <button
           onClick={() => setShowPreview(!showPreview)}
-          className="border border-[#03c75a] bg-[#03c75a] px-4 py-2 text-[12px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a]"
+          className="border border-[#10b981] bg-[#10b981] px-4 py-2 text-[12px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#10b981]"
         >
           {showPreview ? '미리보기 숨기기' : '템플릿 미리보기'}
         </button>
         <button
           onClick={handleDownloadHtml}
-          className="border border-[#d1d5db] px-4 py-2 text-[12px] font-medium text-[#555555] transition-colors duration-300 hover:border-[#03c75a] hover:text-[#03c75a]"
+          className="border border-[#d1d5db] px-4 py-2 text-[12px] font-medium text-[#555555] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981]"
         >
           HTML 다운로드
         </button>
         <button
           onClick={handlePrint}
-          className="border border-[#d1d5db] px-4 py-2 text-[12px] font-medium text-[#555555] transition-colors duration-300 hover:border-[#03c75a] hover:text-[#03c75a]"
+          className="border border-[#d1d5db] px-4 py-2 text-[12px] font-medium text-[#555555] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981]"
         >
           인쇄 / PDF 저장
         </button>
       </div>
 
       {showPreview && (
-        <div className="overflow-hidden border border-[#e5e7eb]">
+        <div className="overflow-hidden border border-[#e2e8f0]">
           <ReportTemplate data={sampleReportData} />
         </div>
       )}

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, Fragment, useMemo, useCallback } from 'react';
 import { useSession } from '@/lib/auth-client';
+import { TenantProfilePanel } from '@/components/security/TenantProfilePanel';
 import Link from '@/lib/router-link';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
@@ -301,7 +302,7 @@ function AssetRow({ item: asset }: { item: Asset; index: number }) {
 
   return (
     <Link href={`/assets?id=${asset.id}`} className="block group">
-      <Card className="cursor-pointer transition-colors hover:border-[#03c75a]/40 hover:bg-[#f7f7f7]">
+      <Card className="cursor-pointer transition-colors hover:border-[#10b981]/40 hover:bg-[#f7f7f7]">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div className="flex items-center gap-4">
             <div className={`border p-2.5 ${tc.bg} ${tc.text} ${tc.border}`}>
@@ -309,7 +310,7 @@ function AssetRow({ item: asset }: { item: Asset; index: number }) {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-medium text-[#1a1a1a] transition-colors group-hover:text-[#03c75a]">{asset.name}</h3>
+                <h3 className="font-medium text-[#1a1a1a] transition-colors group-hover:text-[#10b981]">{asset.name}</h3>
                 <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Minus ? 'border-[#d9dde3] bg-[#f7f7f7]' : 'border-[#dc2626]/30 bg-[#dc2626]/[0.06]'}`}>
                   <StatusIcon className="w-3 h-3" />
                   {asset.status === 'active' ? '활성' : asset.status === 'inactive' ? '비활성' : '폐기'}
@@ -346,11 +347,11 @@ function ScanRow({ item: scan }: { item: ScanResult; index: number }) {
 
   return (
     <Link href={`/scan/results?scanId=${scan.id}`} className="block group">
-      <Card className="cursor-pointer transition-colors hover:border-[#03c75a]/40 hover:bg-[#f7f7f7]">
+      <Card className="cursor-pointer transition-colors hover:border-[#10b981]/40 hover:bg-[#f7f7f7]">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
             <div className="mb-1 flex items-center gap-2">
-              <h3 className="truncate font-medium text-[#1a1a1a] transition-colors group-hover:text-[#03c75a]">
+              <h3 className="truncate font-medium text-[#1a1a1a] transition-colors group-hover:text-[#10b981]">
                 {scan.originalName || scan.fileName}
               </h3>
               <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Clock ? 'border-amber-500/30 bg-amber-500/[0.06]' : 'border-[#dc2626]/30 bg-[#dc2626]/[0.06]'}`}>
@@ -423,7 +424,7 @@ function ReportRow({ item: report }: { item: Report; index: number }) {
 
   return (
     <Link href={`/reports?id=${report.id}`} className="block group">
-      <Card className="cursor-pointer transition-colors hover:border-[#03c75a]/40 hover:bg-[#f7f7f7]">
+      <Card className="cursor-pointer transition-colors hover:border-[#10b981]/40 hover:bg-[#f7f7f7]">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1 space-y-2">
             {/* Title + Type badge + Status */}
@@ -433,7 +434,7 @@ function ReportRow({ item: report }: { item: Report; index: number }) {
                   {reportTypeConfig.label}
                 </span>
               )}
-              <h3 className="truncate text-sm font-medium text-[#1a1a1a] transition-colors group-hover:text-[#03c75a]">
+              <h3 className="truncate text-sm font-medium text-[#1a1a1a] transition-colors group-hover:text-[#10b981]">
                 {report.title}
               </h3>
               <span className={`inline-flex items-center gap-1 border border-[#d9dde3] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${report.status === 'published' ? 'bg-[#f5f5f5] text-[#555555]' : 'bg-[#fafafa] text-[#6b6b6b]'}`}>
@@ -454,7 +455,7 @@ function ReportRow({ item: report }: { item: Report; index: number }) {
             </div>
 
             {report.approvalComment && (
-              <div className="mt-2 text-xs text-[#888888] bg-[#fafafa] rounded-lg p-2 border border-[#e5e7eb]">
+              <div className="mt-2 text-xs text-[#888888] bg-[#fafafa] rounded-lg p-2 border border-[#e2e8f0]">
                 <span className="text-[#6b6b6b] font-medium">승인 코멘트:</span> {report.approvalComment}
               </div>
             )}
@@ -498,7 +499,7 @@ function ReportRow({ item: report }: { item: Report; index: number }) {
                 {score}
               </div>
             ) : (
-              <div className="flex h-12 w-12 items-center justify-center border border-[#e5e7eb] bg-[#f7f7f7]">
+              <div className="flex h-12 w-12 items-center justify-center border border-[#e2e8f0] bg-[#f7f7f7]">
                 <FileText className="h-5 w-5 text-[#888888]" />
               </div>
             )}
@@ -756,6 +757,8 @@ export default function MyPage() {
         }
       />
 
+      <TenantProfilePanel />
+
       {/* Dashboard Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <KPICard
@@ -872,7 +875,7 @@ export default function MyPage() {
       />
 
       {/* Tab Navigation */}
-      <div className="flex flex-wrap gap-x-6 gap-y-1 border-b border-[#e5e7eb]">
+      <div className="flex flex-wrap gap-x-6 gap-y-1 border-b border-[#e2e8f0]">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
@@ -880,8 +883,8 @@ export default function MyPage() {
               key={tab.id}
               onClick={() => setActiveTab(tab.id as 'assets' | 'scans' | 'reports')}
               className={`-mb-px flex items-center gap-2 border-b px-0.5 py-2.5 text-[13px] transition-colors ${isActive
-                  ? 'border-[#e5e7eb] text-[#1a1a1a]'
-                  : 'border-transparent text-[#737373] hover:text-[#03c75a]/70'
+                  ? 'border-[#e2e8f0] text-[#1a1a1a]'
+                  : 'border-transparent text-[#737373] hover:text-[#10b981]/70'
                 }`}
             >
               <span className={`font-mono text-[10px] uppercase tracking-[0.1em] ${isActive ? 'text-[#555555]' : 'text-[#929292]'}`}>{tab.icon}</span>
@@ -955,7 +958,7 @@ export default function MyPage() {
         {activeTab === 'reports' && (
           <>
             {session?.user?.plan === 'FREE' ? (
-              <div className="border border-[#e5e7eb] bg-white py-16 text-center">
+              <div className="border border-[#e2e8f0] bg-white py-16 text-center">
                 <Lock className="mx-auto mb-4 h-10 w-10 text-[#9c9c9c]" strokeWidth={1.4} />
                 <h3 className="mb-2 text-xl font-semibold tracking-tight text-[#1a1a1a]">PRO 플랜 필요</h3>
                 <p className="mx-auto mb-6 max-w-md text-sm leading-relaxed text-[#6b6b6b]">
@@ -964,7 +967,7 @@ export default function MyPage() {
                 </p>
                 <Link
                   href="/pricing"
-                  className="inline-flex items-center gap-2 border border-[#03c75a] bg-[#03c75a] px-6 py-3 text-[13px] font-medium text-white transition-colors hover:bg-transparent hover:text-[#03c75a]"
+                  className="inline-flex items-center gap-2 border border-[#10b981] bg-[#10b981] px-6 py-3 text-[13px] font-medium text-white transition-colors hover:bg-transparent hover:text-[#10b981]"
                 >
                   <Crown className="h-4 w-4" />
                   플랜 업그레이드
@@ -977,13 +980,13 @@ export default function MyPage() {
                   <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">보고서 ({filteredReports.length}/{reports.length})</h2>
                   <div className="flex flex-wrap items-center gap-3">
                     {/* Group toggle */}
-                    <div className="flex items-center border border-[#e5e7eb]">
+                    <div className="flex items-center border border-[#e2e8f0]">
                       <button
                         onClick={() => setGroupBy('none')}
                         className={`px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors ${
                           groupBy === 'none'
-                            ? 'bg-[#03c75a] text-white'
-                            : 'text-[#6b6b6b] hover:text-[#03c75a]'
+                            ? 'bg-[#10b981] text-white'
+                            : 'text-[#6b6b6b] hover:text-[#10b981]'
                         }`}
                       >
                         리스트
@@ -992,8 +995,8 @@ export default function MyPage() {
                         onClick={() => setGroupBy('type')}
                         className={`px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors ${
                           groupBy === 'type'
-                            ? 'bg-[#03c75a] text-white'
-                            : 'text-[#6b6b6b] hover:text-[#03c75a]'
+                            ? 'bg-[#10b981] text-white'
+                            : 'text-[#6b6b6b] hover:text-[#10b981]'
                         }`}
                       >
                         유형별
@@ -1002,8 +1005,8 @@ export default function MyPage() {
                         onClick={() => setGroupBy('asset')}
                         className={`px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors ${
                           groupBy === 'asset'
-                            ? 'bg-[#03c75a] text-white'
-                            : 'text-[#6b6b6b] hover:text-[#03c75a]'
+                            ? 'bg-[#10b981] text-white'
+                            : 'text-[#6b6b6b] hover:text-[#10b981]'
                         }`}
                       >
                         자산별
@@ -1012,7 +1015,7 @@ export default function MyPage() {
                     {/* Create report button */}
                     <Link
                       href="/reports?new=true"
-                      className="inline-flex items-center gap-1.5 border border-[#d1d5db] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#3a3a3a] transition-colors hover:border-[#03c75a] hover:text-[#03c75a]"
+                      className="inline-flex items-center gap-1.5 border border-[#d1d5db] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#3a3a3a] transition-colors hover:border-[#10b981] hover:text-[#10b981]"
                     >
                       <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -1041,9 +1044,9 @@ export default function MyPage() {
                   ) : groupBy === 'type' ? (
                     <ReportsByTypeView reports={filteredReports} />
                   ) : (
-                    <div className="overflow-x-auto border border-[#e5e7eb]">
+                    <div className="overflow-x-auto border border-[#e2e8f0]">
                       <table className="w-full text-sm">
-                        <thead className="border-b border-[#e5e7eb] font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">
+                        <thead className="border-b border-[#e2e8f0] font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">
                           <tr>
                             <th className="w-6 px-3 py-2"></th>
                             <th className="px-3 py-2 text-left font-normal">보고서</th>
@@ -1070,7 +1073,7 @@ export default function MyPage() {
 
                             return (
                               <Fragment key={group.title}>
-                                <tr className="cursor-pointer border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]"
+                                <tr className="cursor-pointer border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]"
                                   onClick={() => toggleReportGroup(group.title)}>
                                   <td className="px-3 py-3">
                                     <svg className={`w-3.5 h-3.5 text-[#888888] transition-transform ${isExpanded ? 'rotate-90' : ''}`}
@@ -1107,7 +1110,7 @@ export default function MyPage() {
                                 {isExpanded && group.items
                                   .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
                                   .map((report, idx) => (
-                                  <tr key={report.id} className="border-b border-[#e5e7eb] bg-[#fafafa]">
+                                  <tr key={report.id} className="border-b border-[#e2e8f0] bg-[#fafafa]">
                                     <td className="px-3 py-2"></td>
                                     <td className="px-3 py-2 pl-6" colSpan={7}>
                                       <div className="flex items-center gap-3 py-1">
@@ -1176,14 +1179,14 @@ export default function MyPage() {
                 ) : reports.length > 0 ? (
                   <EmptyState message="검색 조건에 맞는 보고서가 없습니다." type="reports" />
                 ) : (
-                  <div className="border border-[#e5e7eb] bg-white py-12 text-center">
+                  <div className="border border-[#e2e8f0] bg-white py-12 text-center">
                     <svg className="mx-auto mb-3 h-12 w-12 text-[#9c9c9c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                     <p className="mb-4 text-sm text-[#6b6b6b]">아직 생성된 보고서가 없습니다.<br />진단을 완료하고 첫 보고서를 만들어보세요.</p>
                     <Link
                       href="/reports?new=true"
-                      className="inline-flex items-center gap-1.5 border border-[#03c75a] bg-[#03c75a] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-transparent hover:text-[#03c75a]"
+                      className="inline-flex items-center gap-1.5 border border-[#10b981] bg-[#10b981] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-transparent hover:text-[#10b981]"
                     >
                       <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -1215,7 +1218,7 @@ interface TabContentViewProps<T> {
 function TabContentView<T>({ data, viewMode, renderCard: Card, renderTable: Table }: TabContentViewProps<T>) {
   if (viewMode === 'table' && Table) {
     return (
-      <div className="overflow-x-auto border border-[#e5e7eb]">
+      <div className="overflow-x-auto border border-[#e2e8f0]">
         <table className="w-full text-sm">
           <tbody>
             {data.map((item, index) => (
@@ -1260,7 +1263,7 @@ function KPICard({ title, value, subtitle, icon, border, trend }: KPICardProps) 
           {icon}
         </div>
       </div>
-      <div className="mt-3 flex items-center gap-1 border-t border-[#e5e7eb] pt-3">
+      <div className="mt-3 flex items-center gap-1 border-t border-[#e2e8f0] pt-3">
         <TrendIcon className={`h-4 w-4 ${trend.color}`} />
         <span className={`text-xs font-medium ${trend.color}`}>{trend.label}</span>
         <span className="text-xs text-[#888888]">전월 대비</span>
@@ -1301,7 +1304,7 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
   ];
 
   return (
-    <Card className="p-4 border-[#e5e7eb]">
+    <Card className="p-4 border-[#e2e8f0]">
       <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         {/* Search */}
         <div className="relative w-full sm:w-64">
@@ -1311,7 +1314,7 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="검색..."
-            className="w-full border border-[#e5e7eb] bg-transparent py-2 pl-10 pr-4 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none"
+            className="w-full border border-[#e2e8f0] bg-transparent py-2 pl-10 pr-4 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none"
           />
         </div>
 
@@ -1321,7 +1324,7 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
           <select
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value as 'all' | 'today' | 'week' | 'month' | 'quarter' | 'year')}
-            className="border border-[#e5e7eb] bg-transparent px-3 py-2 text-sm text-[#1a1a1a] transition-colors focus:border-[#03c75a] focus:outline-none"
+            className="border border-[#e2e8f0] bg-transparent px-3 py-2 text-sm text-[#1a1a1a] transition-colors focus:border-[#10b981] focus:outline-none"
           >
             {dateOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -1332,7 +1335,7 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="border border-[#e5e7eb] bg-transparent px-3 py-2 text-sm text-[#1a1a1a] transition-colors focus:border-[#03c75a] focus:outline-none"
+            className="border border-[#e2e8f0] bg-transparent px-3 py-2 text-sm text-[#1a1a1a] transition-colors focus:border-[#10b981] focus:outline-none"
           >
             {sortOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -1340,10 +1343,10 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
           </select>
 
           {/* View Mode */}
-          <div className="flex items-center border border-[#e5e7eb]">
+          <div className="flex items-center border border-[#e2e8f0]">
             <button
               onClick={() => setViewMode('card')}
-              className={`px-3 py-1.5 text-sm transition-colors ${viewMode === 'card' ? 'bg-[#03c75a] text-white' : 'text-[#6b6b6b] hover:text-[#03c75a]'}`}
+              className={`px-3 py-1.5 text-sm transition-colors ${viewMode === 'card' ? 'bg-[#10b981] text-white' : 'text-[#6b6b6b] hover:text-[#10b981]'}`}
               aria-label="카드 뷰"
             >
               <div className="grid h-5 w-5 grid-cols-2 gap-1">
@@ -1355,7 +1358,7 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
             </button>
             <button
               onClick={() => setViewMode('table')}
-              className={`px-3 py-1.5 text-sm transition-colors ${viewMode === 'table' ? 'bg-[#03c75a] text-white' : 'text-[#6b6b6b] hover:text-[#03c75a]'}`}
+              className={`px-3 py-1.5 text-sm transition-colors ${viewMode === 'table' ? 'bg-[#10b981] text-white' : 'text-[#6b6b6b] hover:text-[#10b981]'}`}
               aria-label="테이블 뷰"
             >
               <div className="grid h-5 w-5 grid-rows-2 gap-1">
@@ -1383,7 +1386,7 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
 
 function AssetTableRow({ item }: { item: Asset; index: number }) {
   return (
-    <tr className="border-b border-[#e5e7eb] transition-colors last:border-0 hover:bg-[#fafafa]">
+    <tr className="border-b border-[#e2e8f0] transition-colors last:border-0 hover:bg-[#fafafa]">
       <td className="px-4 py-3 text-sm text-[#1a1a1a]">{item.name}</td>
       <td className="px-4 py-3 text-sm text-[#6b6b6b]">{item.type}</td>
       <td className="px-4 py-3 text-sm text-[#6b6b6b]">{item.address}</td>
@@ -1399,7 +1402,7 @@ function AssetTableRow({ item }: { item: Asset; index: number }) {
 function ScanTableRow({ item }: { item: ScanResult; index: number }) {
   const score = item.score ?? 0;
   return (
-    <tr className="border-b border-[#e5e7eb] transition-colors last:border-0 hover:bg-[#fafafa]">
+    <tr className="border-b border-[#e2e8f0] transition-colors last:border-0 hover:bg-[#fafafa]">
       <td className="px-4 py-3 text-sm text-[#1a1a1a]">{item.originalName || item.fileName}</td>
       <td className="px-4 py-3 text-sm text-[#6b6b6b]">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
       <td className="px-4 py-3 font-mono text-sm">{score}</td>
@@ -1458,7 +1461,7 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
         return (
           <Card key={assetId} className="p-5">
             {/* Asset Header */}
-            <div className="flex items-center gap-3 mb-4 pb-4 border-b border-[#e5e7eb]">
+            <div className="flex items-center gap-3 mb-4 pb-4 border-b border-[#e2e8f0]">
               <div className={`border p-2.5 ${typeColors.bg} ${typeColors.text} ${typeColors.border}`}>
                 <span className="font-mono text-[11px] uppercase tracking-[0.08em]">{typeLabel}</span>
               </div>
@@ -1539,7 +1542,7 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                       <Link
                         href={`/reports?id=${report.id}`}
                         onClick={(e) => { e.preventDefault(); onViewReport(report.id); }}
-                        className="group block border border-[#e5e7eb] p-4 transition-colors hover:border-[#03c75a]/40 hover:bg-[#fafafa]"
+                        className="group block border border-[#e2e8f0] p-4 transition-colors hover:border-[#10b981]/40 hover:bg-[#fafafa]"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0 flex-1">
@@ -1550,7 +1553,7 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                                   {REPORT_TYPE_CONFIG[report.type].label}
                                 </span>
                               )}
-                              <h4 className="truncate text-sm font-medium text-[#1a1a1a] transition-colors group-hover:text-[#03c75a]">
+                              <h4 className="truncate text-sm font-medium text-[#1a1a1a] transition-colors group-hover:text-[#10b981]">
                                 {report.title}
                               </h4>
                               <span className={`inline-flex shrink-0 items-center gap-1 border border-[#d9dde3] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${status.bg} ${status.color}`}>
@@ -1606,7 +1609,7 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                                 {score}
                               </div>
                             ) : (
-                              <div className={`flex h-10 w-10 items-center justify-center border border-[#e5e7eb] ${status.bg}`}>
+                              <div className={`flex h-10 w-10 items-center justify-center border border-[#e2e8f0] ${status.bg}`}>
                                 <StatusIcon className={`w-4 h-4 ${status.color}`} />
                               </div>
                             )}

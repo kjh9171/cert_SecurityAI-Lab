@@ -22,7 +22,7 @@ export function Input({
 
   const baseStyles = "w-full border bg-transparent text-[#1a1a1a] placeholder:text-[#929292] transition-colors duration-300 focus:outline-none";
   
-  const inputClasses = `${baseStyles} ${sizeStyles[inputSize]} border-[#e5e7eb] focus:border-[#03c75a]`;
+  const inputClasses = `${baseStyles} ${sizeStyles[inputSize]} border-[#e2e8f0] focus:border-[#10b981]`;
 
   const errorBorder = error ? "border-[#dc2626] focus:border-[#dc2626]" : "";
   const disabledBg = disabled ? "cursor-not-allowed opacity-40" : "";

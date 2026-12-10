@@ -21,7 +21,7 @@ interface YearAreaScore {
   score: number;
 }
 
-const YEAR_COLORS = ['#03C75A', '#2563EB', '#D97706', '#DC2626', '#7C3AED', '#0891B2'];
+const YEAR_COLORS = ['#10B981', '#2563EB', '#D97706', '#DC2626', '#7C3AED', '#0891B2'];
 
 export function SummaryTab({ summary, items, year, availableYears = [] }: SummaryTabProps) {
   const [multiYearData, setMultiYearData] = useState<Record<number, YearAreaScore[]>>({});
@@ -202,12 +202,12 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={domainScores}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eef0f2" />
-              <XAxis dataKey="domain" fontSize={10} tick={{ fill: '#737373' }} axisLine={{ stroke: '#e5e7eb' }} tickLine={false} />
-              <YAxis domain={[0, 100]} tick={{ fill: '#737373' }} fontSize={10} axisLine={{ stroke: '#e5e7eb' }} tickLine={false} />
+              <XAxis dataKey="domain" fontSize={10} tick={{ fill: '#737373' }} axisLine={{ stroke: '#e2e8f0' }} tickLine={false} />
+              <YAxis domain={[0, 100]} tick={{ fill: '#737373' }} fontSize={10} axisLine={{ stroke: '#e2e8f0' }} tickLine={false} />
               <Tooltip
                 contentStyle={{
                   backgroundColor: '#ffffff',
-                  border: '1px solid #e5e7eb',
+                  border: '1px solid #e2e8f0',
                   borderRadius: '2px',
                   color: '#1a1a1a',
                   fontSize: '11px',
@@ -231,10 +231,10 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
           <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">도메인별 레이더 분석</h3>
           <ResponsiveContainer width="100%" height={300}>
             <RadarChart data={domainScores}>
-              <PolarGrid stroke="#e5e7eb" />
+              <PolarGrid stroke="#e2e8f0" />
               <PolarAngleAxis dataKey="domain" fontSize={10} tick={{ fill: '#737373' }} />
               <PolarRadiusAxis domain={[0, 100]} tick={{ fill: '#9ca3af' }} axisLine={false} />
-              <Radar name="준수율" dataKey="score" stroke="#03C75A" fill="#03C75A" fillOpacity={0.15} />
+              <Radar name="준수율" dataKey="score" stroke="#10B981" fill="#10B981" fillOpacity={0.15} />
               <Legend wrapperStyle={{ fontSize: '11px', color: '#737373' }} />
             </RadarChart>
           </ResponsiveContainer>
@@ -253,7 +253,7 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
         {radarData.length > 0 ? (
           <ResponsiveContainer width="100%" height={Math.max(450, radarData.length * 30)}>
             <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="70%">
-              <PolarGrid stroke="#e5e7eb" />
+              <PolarGrid stroke="#e2e8f0" />
               <PolarAngleAxis dataKey="area" fontSize={9} tick={{ fill: '#737373' }} />
               <PolarRadiusAxis domain={[0, 100]} fontSize={9} tickCount={5} tick={{ fill: '#9ca3af' }} axisLine={false} />
               {radarKeys.map((key, i) => (
@@ -272,7 +272,7 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
                 content={({ active, payload }) => {
                   if (!active || !payload?.length) return null;
                   return (
-                    <div className="border border-[#e5e7eb] bg-white p-3 text-[11px]">
+                    <div className="border border-[#e2e8f0] bg-white p-3 text-[11px]">
                       <p className="mb-1 font-semibold text-[#333333]">{payload[0]?.payload?.area}</p>
                       {payload.map((p, i) => (
                         <p key={i} style={{ color: p.color }}>{p.name}: {p.value}점</p>
@@ -295,7 +295,7 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-[11px]">
             <thead>
-              <tr className="border-b border-[#e5e7eb]">
+              <tr className="border-b border-[#e2e8f0]">
                 <th className="p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">통제 도메인</th>
                 <th className="p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">영역</th>
                 <th className="p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">총 항목 수</th>
@@ -306,7 +306,7 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
                 <th className="p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">종합 점수</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#e5e7eb]">
+            <tbody className="divide-y divide-[#e2e8f0]">
               {Object.entries(groupedByDomain).map(([domain, areas]) =>
                 Object.entries(areas).map(([area, areaItems]) => {
                   const y = areaItems.filter(i => i.gap?.status === 'Y').length;

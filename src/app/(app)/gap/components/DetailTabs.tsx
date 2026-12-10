@@ -67,10 +67,10 @@ const TABS: Array<{ key: ActiveTab; label: string; icon: React.ReactNode; descri
 ];
 
 const FIELD_CLASS =
-  'w-full border border-[#e5e7eb] bg-transparent p-2.5 text-[11px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#03c75a]';
+  'w-full border border-[#e2e8f0] bg-transparent p-2.5 text-[11px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#10b981]';
 
 const SELECT_CLASS =
-  'border border-[#e5e7eb] bg-transparent px-2 py-1.5 text-[11px] text-[#555555] outline-none transition-colors focus:border-[#03c75a] [&>option]:bg-white';
+  'border border-[#e2e8f0] bg-transparent px-2 py-1.5 text-[11px] text-[#555555] outline-none transition-colors focus:border-[#10b981] [&>option]:bg-white';
 
 export function DetailTabs({
   items, selectedId, onSelect, onSave, showToast, initialFilter = 'all'
@@ -264,8 +264,8 @@ export function DetailTabs({
   return (
     <div className="space-y-4 break-keep">
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-        <div className="flex flex-col border border-[#e5e7eb] bg-white lg:col-span-5" style={{ height: 'calc(100vh - 280px)', minHeight: '500px' }}>
-          <div className="space-y-2 border-b border-[#e5e7eb] p-3">
+        <div className="flex flex-col border border-[#e2e8f0] bg-white lg:col-span-5" style={{ height: 'calc(100vh - 280px)', minHeight: '500px' }}>
+          <div className="space-y-2 border-b border-[#e2e8f0] p-3">
             <div className="relative">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#929292]" />
               <input
@@ -302,7 +302,7 @@ export function DetailTabs({
             </div>
           </div>
 
-          <div className="flex-grow divide-y divide-[#e5e7eb] overflow-y-auto">
+          <div className="flex-grow divide-y divide-[#e2e8f0] overflow-y-auto">
             {filteredItems.length === 0 ? (
               <div className="space-y-2 p-8 text-center text-[11px] text-[#888888]">
                 <AlertCircle className="mx-auto h-8 w-8 text-[#a6a6a6]" />
@@ -320,7 +320,7 @@ export function DetailTabs({
                     className={[
                       'flex cursor-pointer items-center justify-between px-3 py-2.5 text-[11px] transition-colors duration-300',
                       isActive
-                        ? 'border-l-2 border-[#e5e7eb] bg-[#f7f7f7]'
+                        ? 'border-l-2 border-[#e2e8f0] bg-[#f7f7f7]'
                         : 'border-l-2 border-transparent hover:bg-[#fafafa]',
                     ].join(' ')}
                   >
@@ -331,7 +331,7 @@ export function DetailTabs({
                       </div>
                       <h4 className="mt-0.5 ml-3.5 truncate font-medium text-[#6b6b6b]">{item.title}</h4>
                     </div>
-                    <span className={['ml-2 shrink-0 border border-[#e5e7eb] px-1.5 py-0.5 font-mono text-[10px] font-semibold', st.bg, st.color].join(' ')}>
+                    <span className={['ml-2 shrink-0 border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[10px] font-semibold', st.bg, st.color].join(' ')}>
                       {item.gap?.status || '-'}
                     </span>
                   </div>
@@ -340,12 +340,12 @@ export function DetailTabs({
             )}
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#e5e7eb] p-2 font-mono text-[10px] text-[#929292]">
+          <div className="flex items-center justify-between border-t border-[#e2e8f0] p-2 font-mono text-[10px] text-[#929292]">
             <span>총 {items.length}개 중 {filteredItems.length}개 표시</span>
             <button
               onClick={() => void handleSaveAll()}
               disabled={savingAll}
-              className="flex items-center gap-1 border border-[#e5e7eb] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a] disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex items-center gap-1 border border-[#e2e8f0] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981] disabled:cursor-not-allowed disabled:opacity-30"
             >
               <SaveAll className="h-3 w-3" />
               {savingAll ? '저장 중...' : '전체 저장'}
@@ -353,11 +353,11 @@ export function DetailTabs({
           </div>
         </div>
 
-        <div className="flex flex-col border border-[#e5e7eb] bg-white lg:col-span-7" style={{ height: 'calc(100vh - 280px)', minHeight: '500px' }}>
+        <div className="flex flex-col border border-[#e2e8f0] bg-white lg:col-span-7" style={{ height: 'calc(100vh - 280px)', minHeight: '500px' }}>
           {selectedItem ? (
             <>
               <div className="flex min-h-0 flex-1 flex-col">
-                <div className="space-y-2 border-b border-[#e5e7eb] p-4">
+                <div className="space-y-2 border-b border-[#e2e8f0] p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#555555]">{selectedItem.code}</span>
                     <span className="font-mono text-[10px] text-[#929292]">{selectedItem.domain} → {selectedItem.area}</span>
@@ -368,13 +368,13 @@ export function DetailTabs({
                     )}
                   </div>
                   <h3 className="text-[13px] font-semibold text-[#333333]">{selectedItem.title}</h3>
-                  <div className="border border-[#e5e7eb] bg-[#fafafa] p-2.5 text-[11px] leading-relaxed text-[#6b6b6b]">
+                  <div className="border border-[#e2e8f0] bg-[#fafafa] p-2.5 text-[11px] leading-relaxed text-[#6b6b6b]">
                     <p className="mb-0.5 font-semibold text-[#4a4a4a]">인증기준 통제 상세요구사항:</p>
                     <p className="whitespace-pre-wrap text-[11px]">{selectedItem.description || selectedItem.requirement || '상세 설명 없음'}</p>
                   </div>
                 </div>
 
-                <div className="flex gap-1 border-b border-[#e5e7eb] px-4 pt-2">
+                <div className="flex gap-1 border-b border-[#e2e8f0] px-4 pt-2">
                   {TABS.map(({ key, label, icon, description }) => (
                     <button
                       key={key}
@@ -382,8 +382,8 @@ export function DetailTabs({
                       className={[
                         'flex items-center gap-1.5 border-b-2 px-3 pb-2 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-300',
                         activeTab === key
-                          ? 'border-[#e5e7eb] text-[#1a1a1a]'
-                          : 'border-transparent text-[#888888] hover:text-[#03c75a]/60',
+                          ? 'border-[#e2e8f0] text-[#1a1a1a]'
+                          : 'border-transparent text-[#888888] hover:text-[#10b981]/60',
                       ].join(' ')}
                       title={description}
                     >
@@ -409,7 +409,7 @@ export function DetailTabs({
                                     : s === 'P' ? 'border-amber-500/50 bg-amber-500/10 text-amber-600'
                                     : s === 'N' ? 'border-red-500/50 bg-red-500/10 text-red-600'
                                     : 'border-[#d1d5db] bg-[#f0f0f0] text-[#555555]'
-                                  : 'border-[#e5e7eb] text-[#888888] hover:border-[#03c75a]/40 hover:text-[#03c75a]/60'
+                                  : 'border-[#e2e8f0] text-[#888888] hover:border-[#10b981]/40 hover:text-[#10b981]/60'
                               )}
                             >
                               {s}
@@ -424,14 +424,14 @@ export function DetailTabs({
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleFormChange('operationDetail', TEMPLATE_5W1H)}
-                              className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#6b6b6b] transition-colors hover:text-[#03c75a]"
+                              className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#6b6b6b] transition-colors hover:text-[#10b981]"
                             >
                               <FileTextIcon className="h-3 w-3" />
                               템플릿 삽입
                             </button>
                             <button
                               onClick={() => setActiveTab('guide')}
-                              className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#6b6b6b] transition-colors hover:text-[#03c75a]"
+                              className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#6b6b6b] transition-colors hover:text-[#10b981]"
                             >
                               <Sparkles className="h-3 w-3" />
                               AI 생성
@@ -498,7 +498,7 @@ export function DetailTabs({
                         />
                         <button
                           onClick={handleEvidenceClick}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 text-[#7d7d7d] transition-colors hover:text-[#03c75a]"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-[#7d7d7d] transition-colors hover:text-[#10b981]"
                         >
                           <FolderOpen className="h-4 w-4" />
                         </button>
@@ -508,14 +508,14 @@ export function DetailTabs({
                         className={`border border-dashed p-6 text-center transition-colors duration-300 ${
                           isEditingEvidence 
                             ? 'border-[#a3a3a3] bg-[#f7f7f7]'
-                            : 'border-[#d1d5db] hover:border-[#03c75a]/70 hover:bg-[#fafafa]'
+                            : 'border-[#d1d5db] hover:border-[#10b981]/70 hover:bg-[#fafafa]'
                         }`}
                         onClick={handleEvidenceClick}
                       >
                         <Paperclip className="mx-auto mb-2 h-8 w-8 text-[#9c9c9c]" />
                         <p className="text-[11px] text-[#6b6b6b]">이곳을 클릭하거나 파일을 끌어다 놓아 증적 서류를 임시 연결할 수 있습니다.</p>
                         <p className="mt-1 font-mono text-[10px] text-[#9c9c9c]">PDF, DOCX, XLSX, PNG 형태 지원 (최대 50MB)</p>
-                        <button className="mt-3 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#6b6b6b] transition-colors hover:text-[#03c75a]">
+                        <button className="mt-3 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#6b6b6b] transition-colors hover:text-[#10b981]">
                           <RotateCw className="mr-1 inline h-3 w-3" />
                           파일 찾기
                         </button>
@@ -526,7 +526,7 @@ export function DetailTabs({
                           <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7d7d7d]">등록된 매핑 문서:</div>
                           <div className="flex flex-wrap gap-2">
                             {editForm.evidence.split(';').filter(Boolean).map((file, i) => (
-                              <div key={i} className="group flex items-center gap-1.5 border border-[#e5e7eb] px-2.5 py-1 text-[11px] text-[#6b6b6b]">
+                              <div key={i} className="group flex items-center gap-1.5 border border-[#e2e8f0] px-2.5 py-1 text-[11px] text-[#6b6b6b]">
                                 <FileTextIcon className="h-3.5 w-3.5 text-emerald-600" />
                                 <span>{file.trim()}</span>
                                 <button 

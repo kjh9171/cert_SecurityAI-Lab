@@ -67,7 +67,7 @@ export function LogTable({ logs, isLoading }: LogTableProps) {
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full text-left text-xs">
-        <thead className="border-b border-[#e5e7eb] font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">
+        <thead className="border-b border-[#e2e8f0] font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">
           <tr>
             <th className="px-3 py-2 font-normal">일시</th>
             <th className="px-3 py-2 font-normal">사용자</th>

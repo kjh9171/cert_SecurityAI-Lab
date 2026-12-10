@@ -218,7 +218,7 @@ function PricingComparisonInner() {
             : 'bg-[#9c9c9c]';
     const spinner = paymentState === 'creating' || paymentState === 'capturing';
     return (
-      <div role="status" className="flex items-center gap-3 border border-[#e5e7eb] px-4 py-3 text-[12px] text-[#5f5f5f]">
+      <div role="status" className="flex items-center gap-3 border border-[#e2e8f0] px-4 py-3 text-[12px] text-[#5f5f5f]">
         <span className={`h-1.5 w-1.5 shrink-0 ${tone}`} />
         {spinner && <span className="h-3 w-3 shrink-0 animate-spin rounded-full border border-[#c8c8c8] border-t-white" />}
         <span className="break-keep">{paymentMessage}</span>
@@ -233,12 +233,12 @@ function PricingComparisonInner() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f6f7] text-[#1a1a1a]">
+    <div className="min-h-screen bg-[#f8fafc] text-[#1a1a1a]">
       {showNavbar && <Navbar />}
       <main className="mx-auto max-w-[1400px] space-y-20 px-5 py-14 sm:px-8 lg:px-10 lg:py-20">
         {/* Hero */}
         <section>
-          <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">
+          <div className="flex items-center justify-between border-b border-[#e2e8f0] pb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">
             <span>(01) Pricing</span>
             <span className="hidden sm:inline">Plans / USD · KRW</span>
           </div>
@@ -265,7 +265,7 @@ function PricingComparisonInner() {
         </section>
 
         {/* Tiers */}
-        <section aria-label="요금제 목록" className="grid gap-px border border-[#e5e7eb] bg-[#ececec] md:grid-cols-3">
+        <section aria-label="요금제 목록" className="grid gap-px border border-[#e2e8f0] bg-[#ececec] md:grid-cols-3">
           {tiers.map((plan) => {
             const isCurrentPlan = isAuthenticated && userPlan === plan.key;
             const paper = plan.key === 'PRO';
@@ -284,9 +284,9 @@ function PricingComparisonInner() {
             return (
               <div
                 key={plan.key}
-                className={`flex flex-col p-7 md:p-8 ${paper ? 'bg-[#ecece8] text-[#0a0a0b]' : 'bg-[#f5f6f7] text-[#1a1a1a]'}`}
+                className={`flex flex-col p-7 md:p-8 ${paper ? 'bg-[#ecece8] text-[#0a0a0b]' : 'bg-[#f8fafc] text-[#1a1a1a]'}`}
               >
-                <div className={`flex items-center justify-between gap-3 border-b pb-4 ${paper ? 'border-black/15' : 'border-[#e5e7eb]'}`}>
+                <div className={`flex items-center justify-between gap-3 border-b pb-4 ${paper ? 'border-black/15' : 'border-[#e2e8f0]'}`}>
                   <span className="font-mono text-[10px] uppercase tracking-[0.14em] opacity-45">
                     {planIndex} / {plan.name}
                   </span>
@@ -328,7 +328,7 @@ function PricingComparisonInner() {
                   )}
                 </div>
 
-                <ul className={`mt-8 flex-1 border-t ${paper ? 'border-black/15' : 'border-[#e5e7eb]'}`}>
+                <ul className={`mt-8 flex-1 border-t ${paper ? 'border-black/15' : 'border-[#e2e8f0]'}`}>
                   {combinedFeatures.map((f, j) => (
                     <li
                       key={j}
@@ -375,7 +375,7 @@ function PricingComparisonInner() {
 
         {/* Receipt submission for pending payments */}
         {isAuthenticated && (
-          <section className="space-y-4 border border-[#e5e7eb] p-6 md:p-8">
+          <section className="space-y-4 border border-[#e2e8f0] p-6 md:p-8">
             <div className="flex items-baseline justify-between gap-4">
               <h3 className="text-[13px] text-[#4a4a4a]">결제 완료 후 활성화</h3>
               <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#929292]">Manual verify</span>
@@ -394,7 +394,7 @@ function PricingComparisonInner() {
                   value={receiptId}
                   onChange={(e) => setReceiptId(e.target.value)}
                   placeholder="PayPal 거래ID"
-                  className="w-full border-b border-[#d9dde3] bg-transparent py-2 text-[13px] text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none"
+                  className="w-full border-b border-[#d9dde3] bg-transparent py-2 text-[13px] text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none"
                 />
               </div>
               <Button
@@ -417,8 +417,8 @@ function PricingComparisonInner() {
         </div>
 
         {/* Comparison table */}
-        <section className="border border-[#e5e7eb]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e5e7eb] px-5 py-4">
+        <section className="border border-[#e2e8f0]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e8f0] px-5 py-4">
             <h2 className="text-[13px] text-[#505050]">상세 기능 / 이용 한도 비교</h2>
             {isAuthenticated && (
               <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#929292]">
@@ -429,7 +429,7 @@ function PricingComparisonInner() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-[12px]">
               <thead>
-                <tr className="border-b border-[#e5e7eb] bg-[#fafafa] font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">
+                <tr className="border-b border-[#e2e8f0] bg-[#fafafa] font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">
                   <th className="px-5 py-3 text-left font-normal">Item</th>
                   <th className="px-5 py-3 text-center font-normal">Free</th>
                   <th className="px-5 py-3 text-center font-normal text-[#555555]">Pro</th>
@@ -461,13 +461,13 @@ function PricingComparisonInner() {
 
         {/* Flow */}
         <section>
-          <div className="flex items-baseline justify-between border-b border-[#e5e7eb] pb-4">
+          <div className="flex items-baseline justify-between border-b border-[#e2e8f0] pb-4">
             <h3 className="text-[13px] text-[#555555]">CERT SecurityAI Lab 이용 흐름</h3>
             <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#929292]">01 → 05</span>
           </div>
-          <ol className="mt-0 grid gap-px border-x border-b border-[#e5e7eb] bg-[#ececec] sm:grid-cols-5">
+          <ol className="mt-0 grid gap-px border-x border-b border-[#e2e8f0] bg-[#ececec] sm:grid-cols-5">
             {['자산 선택', '스크립트 다운로드', '실행 후 결과 업로드', 'AI 분석', '보고서/분석'].map((step, i) => (
-              <li key={i} className="bg-[#f5f6f7] p-4">
+              <li key={i} className="bg-[#f8fafc] p-4">
                 <span className="font-mono text-[9px] text-[#929292]">{String(i + 1).padStart(2, '0')}</span>
                 <p className="mt-3 break-keep text-[12px] text-[#555555]">{step}</p>
               </li>
@@ -479,7 +479,7 @@ function PricingComparisonInner() {
         </section>
 
         {/* Enterprise */}
-        <section className="grid gap-8 border border-[#e5e7eb] p-8 md:grid-cols-12 md:items-end md:p-10">
+        <section className="grid gap-8 border border-[#e2e8f0] p-8 md:grid-cols-12 md:items-end md:p-10">
           <div className="md:col-span-7">
             <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#929292]">(02) Enterprise</p>
             <h3 className="mt-4 text-[clamp(1.75rem,3.5vw,2.75rem)] font-medium leading-none tracking-[-0.035em]">
@@ -503,7 +503,7 @@ function PricingComparisonInner() {
 
 export default function PricingComparison() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[#f5f6f7]"><div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" /></div>}>
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-[#f8fafc]"><div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" /></div>}>
       <PricingComparisonInner />
     </Suspense>
   );

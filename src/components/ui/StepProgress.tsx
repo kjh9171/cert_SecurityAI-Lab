@@ -46,10 +46,10 @@ export function StepProgress({
                 isDone
                   ? 'border-[#c0c0c0] text-[#555555]'
                   : isCurrent
-                    ? 'border-[#03c75a] bg-[#03c75a] text-white'
-                    : 'border-[#e5e7eb] text-[#929292]',
+                    ? 'border-[#10b981] bg-[#10b981] text-white'
+                    : 'border-[#e2e8f0] text-[#929292]',
                 clickable ? 'cursor-pointer' : 'cursor-default',
-                clickable && !isCurrent ? 'group-hover:border-[#03c75a]/70 group-hover:text-[#03c75a]' : '',
+                clickable && !isCurrent ? 'group-hover:border-[#10b981]/70 group-hover:text-[#10b981]' : '',
               ].join(' ')}
             >
               {isDone ? <Check className="h-4 w-4" strokeWidth={2.5} /> : i + 1}

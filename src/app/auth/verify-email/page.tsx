@@ -33,8 +33,8 @@ function VerifyEmailContent() {
         : '';
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f5f6f7] text-[#1a1a1a]">
-      <header className="flex items-center justify-between gap-6 border-b border-[#e5e7eb] px-6 py-5 sm:px-10">
+    <div className="flex min-h-screen flex-col bg-[#f8fafc] text-[#1a1a1a]">
+      <header className="flex items-center justify-between gap-6 border-b border-[#e2e8f0] px-6 py-5 sm:px-10">
         <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
           CERT SecurityAI Lab
         </Link>
@@ -45,7 +45,7 @@ function VerifyEmailContent() {
         <div className="w-full max-w-[440px] break-keep">
           <div
             className={`flex h-12 w-12 items-center justify-center border ${
-              error ? 'border-red-500/20 bg-red-500/[0.06] text-red-600' : 'border-[#e5e7eb] text-[#1a1a1a]'
+              error ? 'border-red-500/20 bg-red-500/[0.06] text-red-600' : 'border-[#e2e8f0] text-[#1a1a1a]'
             }`}
           >
             {error ? (
@@ -95,7 +95,7 @@ function VerifyEmailContent() {
             </button>
           ) : null}
 
-          <div className="mt-8 border-t border-[#e5e7eb] pt-6">
+          <div className="mt-8 border-t border-[#e2e8f0] pt-6">
             <Link href="/auth/login">
               <Button variant="primary" className="w-full">
                 로그인하러 가기
@@ -112,7 +112,7 @@ export default function VerifyEmail() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#f5f6f7] text-sm text-[#555555]">
+        <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-[#555555]">
           Loading...
         </div>
       }

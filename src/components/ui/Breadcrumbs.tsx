@@ -37,7 +37,7 @@ export function Breadcrumbs({ items, className = '', separator = <ChevronRight c
             ) : item.href ? (
               <Link
                 href={item.href}
-                className="max-w-[140px] truncate text-[#6b6b6b] transition-colors duration-300 hover:text-[#03c75a] sm:max-w-[200px]"
+                className="max-w-[140px] truncate text-[#6b6b6b] transition-colors duration-300 hover:text-[#10b981] sm:max-w-[200px]"
               >
                 {item.label}
               </Link>

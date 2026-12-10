@@ -78,8 +78,8 @@ export default function AdminIsmsSpecs() {
             onClick={() => setStatusFilter(s)}
             className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
               statusFilter === s
-                ? 'border-[#03c75a] bg-[#03c75a] text-white'
-                : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#03c75a]/70 hover:text-[#03c75a]'
+                ? 'border-[#10b981] bg-[#10b981] text-white'
+                : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'
             }`}
           >
             {s === '' ? '전체' : statusLabel(s)}
@@ -95,7 +95,7 @@ export default function AdminIsmsSpecs() {
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-[12px]">
-              <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+              <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                 <tr>
                   <th className="px-3 py-2.5 font-normal">이용자</th>
                   <th className="px-3 py-2.5 font-normal">제목</th>
@@ -108,7 +108,7 @@ export default function AdminIsmsSpecs() {
               </thead>
               <tbody>
                 {manuals.map((m) => (
-                  <tr key={m.id} className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]">
+                  <tr key={m.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
                     <td className="px-3 py-2.5">
                       <div>
                         <p className="font-medium text-[#1a1a1a]">{m.user.name || m.user.company || '-'}</p>

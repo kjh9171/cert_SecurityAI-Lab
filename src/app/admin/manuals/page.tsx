@@ -62,17 +62,17 @@ const FINALIZATION_STATUS_STYLES: Record<string, { label: string; color: string 
   approved: { label: '승인됨', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' },
 };
 
-const TABLE_HEAD = 'border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]';
+const TABLE_HEAD = 'border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]';
 const TH = 'px-3 py-2.5 font-normal';
-const ROW = 'border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]';
-const SMALL_SELECT = 'border border-[#e5e7eb] bg-transparent px-1.5 py-1 text-[10px] text-[#1a1a1a] focus:border-[#03c75a] focus:outline-none [&>option]:bg-white';
-const SMALL_INPUT = 'border border-[#e5e7eb] bg-transparent px-1.5 py-1 text-[10px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none';
+const ROW = 'border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]';
+const SMALL_SELECT = 'border border-[#e2e8f0] bg-transparent px-1.5 py-1 text-[10px] text-[#1a1a1a] focus:border-[#10b981] focus:outline-none [&>option]:bg-white';
+const SMALL_INPUT = 'border border-[#e2e8f0] bg-transparent px-1.5 py-1 text-[10px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none';
 
 const filterButtonClass = (active: boolean) =>
   `border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
     active
-      ? 'border-[#03c75a] bg-[#03c75a] text-white'
-      : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#03c75a]/70 hover:text-[#03c75a]'
+      ? 'border-[#10b981] bg-[#10b981] text-white'
+      : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'
   }`;
 
 // ============================================================
@@ -269,7 +269,7 @@ export default function AdminManualsPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="검색..."
-            className="h-9 w-48 border border-[#e5e7eb] bg-transparent px-3 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none"
+            className="h-9 w-48 border border-[#e2e8f0] bg-transparent px-3 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none"
           />
           <Button variant="outline" size="sm" onClick={loadData}>
             <svg className="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -281,7 +281,7 @@ export default function AdminManualsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-[#e5e7eb] pb-2">
+      <div className="flex flex-wrap gap-2 border-b border-[#e2e8f0] pb-2">
         <button
           onClick={() => { setActiveTab('manuals'); setStatusFilter(''); setSearchQuery(''); }}
           className={filterButtonClass(activeTab === 'manuals')}

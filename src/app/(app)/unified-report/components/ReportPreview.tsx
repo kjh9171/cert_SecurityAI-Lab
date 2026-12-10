@@ -102,7 +102,7 @@ export default function ReportPreview({ editorState, selectedScan }: ReportPrevi
   }
 
   return (
-    <div className="relative h-[800px] min-h-[600px] w-full overflow-hidden border border-[#e5e7eb] bg-white">
+    <div className="relative h-[800px] min-h-[600px] w-full overflow-hidden border border-[#e2e8f0] bg-white">
       {/* Loading overlay */}
       {loading && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#acacac]">

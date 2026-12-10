@@ -15,7 +15,7 @@ export function ComparisonFlowCard({ report }: ComparisonFlowCardProps) {
       case 'BALANCED':
         return 'border-emerald-500/30 text-emerald-600';
       default:
-        return 'border-[#e5e7eb] text-[#7d7d7d]';
+        return 'border-[#e2e8f0] text-[#7d7d7d]';
     }
   };
 
@@ -28,12 +28,12 @@ export function ComparisonFlowCard({ report }: ComparisonFlowCardProps) {
   };
 
   return (
-    <div className="overflow-hidden border border-[#e5e7eb] bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e5e7eb] bg-[#f3f4f6] px-6 py-4">
+    <div className="overflow-hidden border border-[#e2e8f0] bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e2e8f0] bg-[#f3f4f6] px-6 py-4">
         <div className="flex items-center space-x-3">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           <h2 className="text-base font-medium text-[#1a1a1a]">{report.asset_name}</h2>
-          <span className="border border-[#e5e7eb] px-2 py-0.5 font-mono text-[10px] text-[#7d7d7d]">{report.asset_id}</span>
+          <span className="border border-[#e2e8f0] px-2 py-0.5 font-mono text-[10px] text-[#7d7d7d]">{report.asset_id}</span>
         </div>
         <div className="font-mono text-xs text-[#737373]">
           보안 서브넷 IP: <span className="text-[#4a4a4a]">{report.masked_ip}</span>
@@ -41,19 +41,19 @@ export function ComparisonFlowCard({ report }: ComparisonFlowCardProps) {
       </div>
 
       <div className="grid grid-cols-1 items-center gap-6 p-6 md:grid-cols-11">
-        <div className="space-y-4 border border-[#e5e7eb] bg-[#fafafa] p-5 md:col-span-4">
-          <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-2">
+        <div className="space-y-4 border border-[#e2e8f0] bg-[#fafafa] p-5 md:col-span-4">
+          <div className="flex items-center justify-between border-b border-[#e2e8f0] pb-2">
             <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#737373]">1. 최초 진단 (Baseline)</span>
             <span className="font-mono text-[10px] text-[#929292]">
               {formatDate(report.flow.initial_baseline.timestamp)}
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2 text-center">
-            <div className="border border-[#e5e7eb] bg-[#fafafa] p-2.5">
+            <div className="border border-[#e2e8f0] bg-[#fafafa] p-2.5">
               <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-[#888888]">자가진단</div>
               <div className="text-lg font-medium text-[#1a1a1a]">{report.flow.initial_baseline.self_score}점</div>
             </div>
-            <div className="border border-[#e5e7eb] bg-[#fafafa] p-2.5">
+            <div className="border border-[#e2e8f0] bg-[#fafafa] p-2.5">
               <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-[#888888]">서버진단</div>
               <div className="text-lg font-medium text-[#dc2626]">{report.flow.initial_baseline.server_score}점</div>
             </div>
@@ -75,7 +75,7 @@ export function ComparisonFlowCard({ report }: ComparisonFlowCardProps) {
             <div className="absolute inset-0 flex items-center" aria-hidden="true">
               <div className="w-full border-t border-dashed border-[#d9dde3]"></div>
             </div>
-            <span className="relative z-10 bg-[#03c75a] px-3 py-1 font-mono text-[10px] font-medium text-white">
+            <span className="relative z-10 bg-[#10b981] px-3 py-1 font-mono text-[10px] font-medium text-white">
               Δ 점수 +{report.improvement_summary?.score_improved}P 상승
             </span>
           </div>
@@ -84,19 +84,19 @@ export function ComparisonFlowCard({ report }: ComparisonFlowCardProps) {
           </div>
         </div>
 
-        <div className="space-y-4 border border-[#e5e7eb] bg-[#fafafa] p-5 md:col-span-4">
-          <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-2">
+        <div className="space-y-4 border border-[#e2e8f0] bg-[#fafafa] p-5 md:col-span-4">
+          <div className="flex items-center justify-between border-b border-[#e2e8f0] pb-2">
             <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-emerald-600">2. 최신 결과 (Current)</span>
             <span className="font-mono text-[10px] text-[#929292]">
               {report.flow.latest_re_audit ? formatDate(report.flow.latest_re_audit.timestamp) : '-'}
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2 text-center">
-            <div className="border border-[#e5e7eb] bg-[#fafafa] p-2.5">
+            <div className="border border-[#e2e8f0] bg-[#fafafa] p-2.5">
               <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-[#888888]">자가진단</div>
               <div className="text-lg font-medium text-[#1a1a1a]">{report.flow.latest_re_audit?.self_score}점</div>
             </div>
-            <div className="border border-[#e5e7eb] bg-[#fafafa] p-2.5">
+            <div className="border border-[#e2e8f0] bg-[#fafafa] p-2.5">
               <div className="font-mono text-[9px] uppercase tracking-[0.08em] text-[#888888]">서버진단</div>
               <div className="text-lg font-medium text-emerald-600">{report.flow.latest_re_audit?.server_score}점</div>
             </div>
@@ -113,11 +113,11 @@ export function ComparisonFlowCard({ report }: ComparisonFlowCardProps) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-t border-[#e5e7eb] bg-[#fafafa] px-6 py-4">
+      <div className="flex items-center justify-between border-t border-[#e2e8f0] bg-[#fafafa] px-6 py-4">
         <span className="text-xs leading-relaxed text-[#888888]">
           * 원본 취약점 내역 (CVE 정보 포함) 조작 및 다운로드는 서명 이력이 강제 기록됩니다.
         </span>
-        <button className="border border-[#d1d5db] px-4 py-1.5 text-xs font-medium text-[#555555] transition-colors duration-300 hover:border-[#03c75a] hover:text-[#03c75a]">
+        <button className="border border-[#d1d5db] px-4 py-1.5 text-xs font-medium text-[#555555] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981]">
           상세 보안 리포트 다운로드
         </button>
       </div>

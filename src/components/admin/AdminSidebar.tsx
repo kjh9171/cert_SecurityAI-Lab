@@ -178,11 +178,11 @@ function AccordionGroup({
         onClick={onToggle}
         className={`flex w-full items-center gap-3 px-4 py-2.5 text-[12px] transition-colors duration-200
           ${isGroupActive
-            ? 'bg-[#03c75a]/10 text-[#03c75a]'
-            : 'text-[#666666] hover:bg-[#f5f6f7] hover:text-[#1a1a1a]'
+            ? 'bg-[#10b981]/10 text-[#10b981]'
+            : 'text-[#666666] hover:bg-[#f8fafc] hover:text-[#1a1a1a]'
           }`}
       >
-        <span className={`shrink-0 ${isGroupActive ? 'text-[#03c75a]' : 'text-[#929292]'}`}>
+        <span className={`shrink-0 ${isGroupActive ? 'text-[#10b981]' : 'text-[#929292]'}`}>
           {group.icon}
         </span>
         <span className="flex-1 truncate text-left">{group.label}</span>
@@ -197,7 +197,7 @@ function AccordionGroup({
           isOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'
         }`}
       >
-        <div className="ml-4 mt-1 space-y-0.5 border-l border-[#e5e7eb] pl-3">
+        <div className="ml-4 mt-1 space-y-0.5 border-l border-[#e2e8f0] pl-3">
           {group.subGroups ? (
             // Sub-grouped items (보안 기능 관리)
             group.subGroups.map((subGroup) => (
@@ -233,11 +233,11 @@ function SidebarItem({ item, pathname }: { item: MenuItem; pathname: string }) {
       href={item.href}
       className={`flex items-center gap-2.5 rounded-r-md border-l-2 px-3 py-2 text-[11px] transition-colors duration-150
         ${isActive
-          ? 'border-[#03c75a] bg-[#03c75a]/10 font-medium text-[#03c75a]'
-          : 'border-transparent text-[#666666] hover:bg-[#f5f6f7] hover:text-[#1a1a1a]'
+          ? 'border-[#10b981] bg-[#10b981]/10 font-medium text-[#10b981]'
+          : 'border-transparent text-[#666666] hover:bg-[#f8fafc] hover:text-[#1a1a1a]'
         }`}
     >
-      <span className={`shrink-0 ${isActive ? 'text-[#03c75a]' : 'text-[#929292]'}`}>
+      <span className={`shrink-0 ${isActive ? 'text-[#10b981]' : 'text-[#929292]'}`}>
         {item.icon}
       </span>
       <span className="truncate">{item.label}</span>
@@ -269,9 +269,9 @@ export default function AdminSidebar({ isMobileOpen, onCloseMobile }: AdminSideb
   const sidebarContent = (
     <div className="flex flex-col h-full">
       {/* Logo */}
-      <div className="border-b border-[#e5e7eb] px-5 py-5">
+      <div className="border-b border-[#e2e8f0] px-5 py-5">
         <Link href="/admin" className="flex items-center gap-2.5">
-          <span className="text-[14px] font-bold tracking-[-0.045em] text-[#03c75a]">CERT</span>
+          <span className="text-[14px] font-bold tracking-[-0.045em] text-[#10b981]">CERT</span>
           <span aria-hidden className="h-3 w-px bg-[#dcdcdc]" />
           <div>
             <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-[#7d7d7d]">Admin Console</p>
@@ -293,7 +293,7 @@ export default function AdminSidebar({ isMobileOpen, onCloseMobile }: AdminSideb
       </nav>
 
       {/* User Info */}
-      <div className="border-t border-[#e5e7eb] px-4 py-4">
+      <div className="border-t border-[#e2e8f0] px-4 py-4">
         <div className="flex items-center gap-3">
           <div className="flex h-8 w-8 items-center justify-center border border-[#d1d5db] text-[11px] text-[#4a4a4a]">
             A
@@ -310,7 +310,7 @@ export default function AdminSidebar({ isMobileOpen, onCloseMobile }: AdminSideb
   return (
     <>
       {/* Desktop Sidebar */}
-      <aside className="z-40 hidden border-r border-[#e5e7eb] bg-white lg:fixed lg:inset-y-0 lg:flex lg:w-[280px] lg:flex-col">
+      <aside className="z-40 hidden border-r border-[#e2e8f0] bg-white lg:fixed lg:inset-y-0 lg:flex lg:w-[280px] lg:flex-col">
         {sidebarContent}
       </aside>
 
@@ -323,11 +323,11 @@ export default function AdminSidebar({ isMobileOpen, onCloseMobile }: AdminSideb
             onClick={onCloseMobile}
           />
           {/* Sidebar */}
-          <aside className="absolute inset-y-0 left-0 w-[280px] transform border-r border-[#e5e7eb] bg-white transition-transform duration-300 ease-in-out">
+          <aside className="absolute inset-y-0 left-0 w-[280px] transform border-r border-[#e2e8f0] bg-white transition-transform duration-300 ease-in-out">
             {/* Close Button */}
             <button
               onClick={onCloseMobile}
-              className="absolute right-4 top-4 p-2 text-[#737373] transition-colors hover:text-[#03c75a]"
+              className="absolute right-4 top-4 p-2 text-[#737373] transition-colors hover:text-[#10b981]"
               aria-label="메뉴 닫기"
             >
               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

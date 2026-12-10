@@ -18,7 +18,7 @@ interface ControlManagementModalProps {
 }
 
 const FIELD_CLASS =
-  'w-full border border-[#e5e7eb] bg-transparent px-2 py-2 text-[11px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#03c75a]';
+  'w-full border border-[#e2e8f0] bg-transparent px-2 py-2 text-[11px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#10b981]';
 
 export function ControlManagementModal({
   isOpen, onClose, items, onAdd, onDelete, showToast
@@ -141,9 +141,9 @@ export function ControlManagementModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col border border-[#e5e7eb] bg-white">
+      <div className="flex max-h-[90vh] w-full max-w-4xl flex-col border border-[#e2e8f0] bg-white">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#e5e7eb] p-4">
+        <div className="flex items-center justify-between border-b border-[#e2e8f0] p-4">
           <div>
             <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-tight text-[#333333]">
               <Plus className="h-4 w-4 text-[#737373]" />
@@ -155,7 +155,7 @@ export function ControlManagementModal({
           </div>
           <button 
             onClick={onClose} 
-            className="p-2 text-[#7d7d7d] transition-colors hover:bg-[#f5f5f5] hover:text-[#03c75a]"
+            className="p-2 text-[#7d7d7d] transition-colors hover:bg-[#f5f5f5] hover:text-[#10b981]"
             aria-label="모달 닫기"
           >
             <X className="h-4 w-4" />
@@ -164,7 +164,7 @@ export function ControlManagementModal({
 
         {/* Add Form */}
         {showAddForm && (
-          <div className="border-b border-[#e5e7eb] bg-[#fafafa] p-4">
+          <div className="border-b border-[#e2e8f0] bg-[#fafafa] p-4">
             <h3 className="mb-3 flex items-center gap-2 text-[13px] font-semibold text-[#333333]">
               <Plus className="h-4 w-4 text-[#737373]" />
               새 통제항목 추가
@@ -287,7 +287,7 @@ export function ControlManagementModal({
               </div>
 
               {/* Action Buttons */}
-              <div className="mt-2 flex justify-end gap-2 border-t border-[#e5e7eb] pt-2 md:col-span-2">
+              <div className="mt-2 flex justify-end gap-2 border-t border-[#e2e8f0] pt-2 md:col-span-2">
                 <Button
                   variant="ghost"
                   onClick={() => setShowAddForm(false)}
@@ -309,7 +309,7 @@ export function ControlManagementModal({
         )}
 
         {/* Filters */}
-        <div className="flex flex-col gap-3 border-b border-[#e5e7eb] p-4 md:flex-row">
+        <div className="flex flex-col gap-3 border-b border-[#e2e8f0] p-4 md:flex-row">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#929292]" />
             <input
@@ -348,13 +348,13 @@ export function ControlManagementModal({
             filteredItems.map((item) => (
               <div
                 key={item.id}
-                className="group border border-[#e5e7eb] p-3 transition-colors hover:bg-[#fafafa]"
+                className="group border border-[#e2e8f0] p-3 transition-colors hover:bg-[#fafafa]"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-[11px] font-semibold text-[#333333]">{item.code}</span>
-                      <span className="border border-[#e5e7eb] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#888888]">{item.domain}</span>
+                      <span className="border border-[#e2e8f0] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#888888]">{item.domain}</span>
                       <span className="font-mono text-[10px] text-[#929292]">{item.area}</span>
                       {item.isCustom && <Badge variant="medium" size="sm">커스텀</Badge>}
                     </div>
@@ -386,7 +386,7 @@ export function ControlManagementModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-[#e5e7eb] p-4">
+        <div className="flex items-center justify-between border-t border-[#e2e8f0] p-4">
           <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#929292]">
             총 {items.length}개 항목 
             (기본:{items.filter(i => !i.isCustom).length}, 커스텀:{items.filter(i => i.isCustom).length})
@@ -396,7 +396,7 @@ export function ControlManagementModal({
             {!showAddForm && (
               <button
                 onClick={() => setShowAddForm(true)}
-                className="flex items-center gap-1 border border-[#e5e7eb] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a]"
+                className="flex items-center gap-1 border border-[#e2e8f0] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]"
               >
                 <Plus className="h-3 w-3" />
                 새 항목 추가

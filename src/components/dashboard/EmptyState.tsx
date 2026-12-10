@@ -61,7 +61,7 @@ export function EmptyState({ onAction }: EmptyStateProps) {
   const message = getEmptyMessage();
 
   return (
-    <div className="break-keep border border-[#e5e7eb] bg-white p-12 text-center">
+    <div className="break-keep border border-[#e2e8f0] bg-white p-12 text-center">
       {/* 큰 아이콘 */}
       <div className="mb-6 text-4xl opacity-50 grayscale" title={message.icon}>
         {message.icon}
@@ -76,7 +76,7 @@ export function EmptyState({ onAction }: EmptyStateProps) {
       {/* CTA 버튼 */}
       <Link 
         href={onAction === 'scan' ? '/assets/new' : onAction === 'asset' ? '/assets/new' : '/manual'}
-        className="inline-flex items-center border border-[#03c75a] bg-[#03c75a] px-8 py-3 text-sm font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a]"
+        className="inline-flex items-center border border-[#10b981] bg-[#10b981] px-8 py-3 text-sm font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#10b981]"
       >
         {message.ctaText}
       </Link>
@@ -85,12 +85,12 @@ export function EmptyState({ onAction }: EmptyStateProps) {
       <div className="mx-auto mt-12 max-w-lg space-y-4 text-left">
         <div className="flex items-start space-x-3">
           <span className="pt-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">STEP</span>
-          <div className="flex-1 space-y-2 border border-[#e5e7eb] p-4">
+          <div className="flex-1 space-y-2 border border-[#e2e8f0] p-4">
             {message.steps.map((step, index) => (
               <Link
                 key={index}
                 href={step.link}
-                className="flex items-center space-x-2 text-sm text-[#666666] transition-colors duration-300 hover:text-[#03c75a]"
+                className="flex items-center space-x-2 text-sm text-[#666666] transition-colors duration-300 hover:text-[#10b981]"
               >
                 <span className="font-mono text-xs text-[#929292]">→</span>
                 <span>{step.text}</span>

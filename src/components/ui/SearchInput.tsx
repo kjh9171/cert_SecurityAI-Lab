@@ -24,10 +24,10 @@ export function SearchInput({
       <input
         type="search"
         {...props}
-        className="w-full border border-[#e5e7eb] bg-transparent py-2 pl-9 pr-3 text-sm text-[#1a1a1a] placeholder:text-[#929292] transition-colors duration-300 focus:border-[#03c75a] focus:outline-none"
+        className="w-full border border-[#e2e8f0] bg-transparent py-2 pl-9 pr-3 text-sm text-[#1a1a1a] placeholder:text-[#929292] transition-colors duration-300 focus:border-[#10b981] focus:outline-none"
       />
       {shortcutHint && (
-        <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 border border-[#e5e7eb] px-1.5 py-0.5 font-mono text-[10px] text-[#888888]">
+        <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[10px] text-[#888888]">
           {shortcutHint}
         </kbd>
       )}

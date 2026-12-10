@@ -9,7 +9,7 @@ interface AssetRecord {
   user: { name: string | null; email: string | null };
 }
 
-const FIELD_CLASS = 'w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none';
+const FIELD_CLASS = 'w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none';
 const LABEL_CLASS = 'mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]';
 
 export default function AdminAssetsPage() {
@@ -60,7 +60,7 @@ export default function AdminAssetsPage() {
           </svg>
           <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#dc2626]">데이터 로딩 실패</p>
           <p className="mb-4 break-keep text-[12px] text-[#737373]">{loadError}</p>
-          <button onClick={() => { setLoadError(null); loadAssets(); }} className="border border-[#d1d5db] bg-transparent px-4 py-2 text-[12px] font-medium text-[#3a3a3a] transition-colors hover:border-[#03c75a] hover:text-[#03c75a]">다시 시도</button>
+          <button onClick={() => { setLoadError(null); loadAssets(); }} className="border border-[#d1d5db] bg-transparent px-4 py-2 text-[12px] font-medium text-[#3a3a3a] transition-colors hover:border-[#10b981] hover:text-[#10b981]">다시 시도</button>
         </div>
       </div>
     );
@@ -113,7 +113,7 @@ export default function AdminAssetsPage() {
         <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">전체 자산 ({assets.length}건)</h3>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
-            <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+            <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
               <tr>
                 <th className="px-3 py-2.5 font-normal">이름</th><th className="px-3 py-2.5 font-normal">유형</th><th className="px-3 py-2.5 font-normal">주소</th>
                 <th className="px-3 py-2.5 font-normal">상태</th><th className="px-3 py-2.5 font-normal">사용자</th><th className="px-3 py-2.5 font-normal">생성일</th><th className="px-3 py-2.5 font-normal">관리</th>
@@ -121,7 +121,7 @@ export default function AdminAssetsPage() {
             </thead>
             <tbody>
               {assets.map((asset) => (
-                <tr key={asset.id} className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]">
+                <tr key={asset.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
                   <td className="px-3 py-2.5 font-medium text-[#1a1a1a]">{asset.name}</td>
                   <td className="px-3 py-2.5"><Badge variant="neutral">{asset.type}</Badge></td>
                   <td className="px-3 py-2.5 font-mono text-[10px] text-[#737373]">{asset.address}</td>

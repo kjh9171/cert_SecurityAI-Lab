@@ -110,7 +110,7 @@ function DonutChart({ score }: { score: number }) {
 
 export default function GapScoreChart({ overallScore, categories, showLegend = true }: GapScoreChartProps) {
   return (
-    <div className="border border-[#e5e7eb] bg-white p-6">
+    <div className="border border-[#e2e8f0] bg-white p-6">
       <div className="mb-6 flex items-center justify-between">
         <div>
           <h3 className="text-sm font-medium text-[#1a1a1a]">ISMS-P 인증 규격 비교 분석</h3>

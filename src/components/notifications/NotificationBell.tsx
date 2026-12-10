@@ -90,14 +90,14 @@ export function NotificationBell() {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 text-[#6b6b6b] transition-colors duration-300 hover:bg-[#f5f5f5] hover:text-[#03c75a]"
+        className="relative p-2 text-[#6b6b6b] transition-colors duration-300 hover:bg-[#f5f5f5] hover:text-[#10b981]"
         aria-label="알림"
       >
         <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
         </svg>
         {unreadCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center border border-[#e5e7eb] bg-[#03c75a] font-mono text-[9px] font-medium text-white">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center border border-[#e2e8f0] bg-[#10b981] font-mono text-[9px] font-medium text-white">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -105,13 +105,13 @@ export function NotificationBell() {
 
       {isOpen && (
         /* 알림 팝업 위치: absolute→fixed로 변경, 사이드바 밖으로 나가는 문제 해결 */
-        <div className="fixed right-4 top-16 z-50 w-80 max-w-[calc(100vw-2rem)] overflow-hidden border border-[#e5e7eb] bg-white">
-          <div className="flex items-center justify-between border-b border-[#e5e7eb] px-4 py-3">
+        <div className="fixed right-4 top-16 z-50 w-80 max-w-[calc(100vw-2rem)] overflow-hidden border border-[#e2e8f0] bg-white">
+          <div className="flex items-center justify-between border-b border-[#e2e8f0] px-4 py-3">
             <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6b6b6b]">알림</h3>
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllRead}
-                className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#6b6b6b] transition-colors duration-300 hover:text-[#03c75a]"
+                className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#6b6b6b] transition-colors duration-300 hover:text-[#10b981]"
               >
                 모두 읽음
               </button>
@@ -130,7 +130,7 @@ export function NotificationBell() {
               notifications.slice(0, 10).map((notif) => (
                 <div
                   key={notif.id}
-                  className={`cursor-pointer border-b border-[#e5e7eb] px-4 py-3 transition-colors duration-300 hover:bg-[#fafafa] ${
+                  className={`cursor-pointer border-b border-[#e2e8f0] px-4 py-3 transition-colors duration-300 hover:bg-[#fafafa] ${
                     !notif.isRead ? 'bg-[#f7f7f7]' : ''
                   }`}
                   onClick={() => {
@@ -142,7 +142,7 @@ export function NotificationBell() {
                 >
                   <div className="flex items-start gap-2">
                     {!notif.isRead && (
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#03c75a]" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#10b981]" />
                     )}
                     <div className="min-w-0 flex-1 break-keep">
                       <p className={`text-xs ${!notif.isRead ? 'font-medium text-[#1a1a1a]' : 'text-[#5f5f5f]'}`}>
@@ -160,7 +160,7 @@ export function NotificationBell() {
           {notifications.length > 5 && (
             <a
               href="/dashboard"
-              className="block border-t border-[#e5e7eb] py-2.5 text-center font-mono text-[10px] uppercase tracking-[0.08em] text-[#6b6b6b] transition-colors duration-300 hover:bg-[#fafafa] hover:text-[#03c75a]"
+              className="block border-t border-[#e2e8f0] py-2.5 text-center font-mono text-[10px] uppercase tracking-[0.08em] text-[#6b6b6b] transition-colors duration-300 hover:bg-[#fafafa] hover:text-[#10b981]"
             >
               모든 알림 보기
             </a>

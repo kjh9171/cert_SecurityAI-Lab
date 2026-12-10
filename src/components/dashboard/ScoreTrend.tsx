@@ -25,14 +25,14 @@ export function ScoreTrend({ data }: ScoreTrendProps) {
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={chartData}>
           <CartesianGrid strokeDasharray="3 3" stroke="#eef0f2" />
-          <XAxis dataKey="name" tick={{ fill: '#71717a', fontSize: 11 }} axisLine={{ stroke: '#e5e7eb' }} tickLine={false} />
-          <YAxis domain={[0, 100]} tick={{ fill: '#71717a', fontSize: 11 }} axisLine={{ stroke: '#e5e7eb' }} tickLine={false} />
+          <XAxis dataKey="name" tick={{ fill: '#71717a', fontSize: 11 }} axisLine={{ stroke: '#e2e8f0' }} tickLine={false} />
+          <YAxis domain={[0, 100]} tick={{ fill: '#71717a', fontSize: 11 }} axisLine={{ stroke: '#e2e8f0' }} tickLine={false} />
           <Tooltip 
-            contentStyle={{ fontSize: '12px', backgroundColor: '#ffffff', borderColor: '#e5e7eb', color: '#1a1a1a' }}
+            contentStyle={{ fontSize: '12px', backgroundColor: '#ffffff', borderColor: '#e2e8f0', color: '#1a1a1a' }}
             itemStyle={{ fontSize: '12px', color: '#1a1a1a' }}
             labelStyle={{ color: '#737373' }}
           />
-          <Line type="monotone" dataKey="score" stroke="#03C75A" strokeWidth={2} dot={{ r: 2, fill: '#03C75A' }} name="평균 점수" />
+          <Line type="monotone" dataKey="score" stroke="#10B981" strokeWidth={2} dot={{ r: 2, fill: '#10B981' }} name="평균 점수" />
         </LineChart>
       </ResponsiveContainer>
     </div>

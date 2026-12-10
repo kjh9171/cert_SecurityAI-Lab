@@ -113,7 +113,7 @@ export default function AdminCVEPage() {
       )}
 
       {syncResult && (
-        <div className="border border-[#e5e7eb] bg-white px-4 py-2 text-[12px] text-[#555555]">
+        <div className="border border-[#e2e8f0] bg-white px-4 py-2 text-[12px] text-[#555555]">
           {syncResult}
         </div>
       )}
@@ -125,12 +125,12 @@ export default function AdminCVEPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="CVE ID, CWE ID, 설명으로 검색..."
-          className="h-10 max-w-sm flex-1 border border-[#e5e7eb] bg-transparent px-3 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none"
+          className="h-10 max-w-sm flex-1 border border-[#e2e8f0] bg-transparent px-3 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none"
         />
         <select
           value={severityFilter}
           onChange={(e) => setSeverityFilter(e.target.value)}
-          className="h-10 border border-[#e5e7eb] bg-transparent px-3 text-[12px] text-[#1a1a1a] focus:border-[#03c75a] focus:outline-none [&>option]:bg-white [&>option]:text-[#1a1a1a]"
+          className="h-10 border border-[#e2e8f0] bg-transparent px-3 text-[12px] text-[#1a1a1a] focus:border-[#10b981] focus:outline-none [&>option]:bg-white [&>option]:text-[#1a1a1a]"
         >
           <option value="">전체 심각도</option>
           <option value="CRITICAL">Critical</option>
@@ -153,7 +153,7 @@ export default function AdminCVEPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-[12px]">
-              <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+              <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                 <tr>
                   <th className="px-3 py-2.5 font-normal">CVE ID</th>
                   <th className="px-3 py-2.5 font-normal">CWE ID</th>
@@ -168,7 +168,7 @@ export default function AdminCVEPage() {
                 {filtered.slice(0, 50).map((cve, idx) => {
                   const sevInfo = SEVERITY_CONFIG[cve.severity.toUpperCase()] || SEVERITY_CONFIG.MEDIUM;
                   return (
-                    <tr key={idx} className="border-b border-[#e5e7eb] text-[#1a1a1a] transition-colors hover:bg-[#fafafa]">
+                    <tr key={idx} className="border-b border-[#e2e8f0] text-[#1a1a1a] transition-colors hover:bg-[#fafafa]">
                       <td className="px-3 py-2.5 font-mono text-[11px] text-[#1a1a1a]">{cve.cveId}</td>
                       <td className="px-3 py-2.5 font-mono text-[11px] text-[#737373]">{cve.cweId || '-'}</td>
                       <td className="px-3 py-2.5">

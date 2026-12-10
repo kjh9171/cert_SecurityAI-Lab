@@ -204,7 +204,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
     >
       <div className="w-full max-w-xl overflow-hidden border border-[#d1d5db] bg-white">
         {/* 입력 */}
-        <div className="flex items-center gap-3 border-b border-[#e5e7eb] px-4">
+        <div className="flex items-center gap-3 border-b border-[#e2e8f0] px-4">
           <Search className="h-4 w-4 shrink-0 text-[#888888]" />
           <input
             ref={inputRef}
@@ -214,7 +214,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
             placeholder="메뉴, 기능 검색..."
             className="w-full bg-transparent py-4 text-sm text-[#1a1a1a] placeholder:text-[#929292] focus:outline-none"
           />
-          <kbd className="shrink-0 border border-[#e5e7eb] px-1.5 py-0.5 font-mono text-[10px] text-[#888888]">
+          <kbd className="shrink-0 border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[10px] text-[#888888]">
             ESC
           </kbd>
         </div>
@@ -248,17 +248,17 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         </div>
 
         {/* 푸터 */}
-        <div className="flex items-center gap-4 border-t border-[#e5e7eb] px-4 py-2.5 font-mono text-[10px] text-[#888888]">
+        <div className="flex items-center gap-4 border-t border-[#e2e8f0] px-4 py-2.5 font-mono text-[10px] text-[#888888]">
           <span className="flex items-center gap-1">
-            <kbd className="border border-[#e5e7eb] px-1 py-0.5 font-mono">↑↓</kbd>
+            <kbd className="border border-[#e2e8f0] px-1 py-0.5 font-mono">↑↓</kbd>
             이동
           </span>
           <span className="flex items-center gap-1">
-            <kbd className="border border-[#e5e7eb] px-1 py-0.5 font-mono">Enter</kbd>
+            <kbd className="border border-[#e2e8f0] px-1 py-0.5 font-mono">Enter</kbd>
             이동
           </span>
           <span className="flex items-center gap-1">
-            <kbd className="border border-[#e5e7eb] px-1 py-0.5 font-mono">Esc</kbd>
+            <kbd className="border border-[#e2e8f0] px-1 py-0.5 font-mono">Esc</kbd>
             닫기
           </span>
           {recentCount > 0 && (
@@ -268,7 +268,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
                 window.localStorage.removeItem(RECENT_KEY);
                 setRecentTick((t) => t + 1);
               }}
-              className="ml-auto transition-colors hover:text-[#03c75a]"
+              className="ml-auto transition-colors hover:text-[#10b981]"
             >
               최근 기록 지우기
             </button>

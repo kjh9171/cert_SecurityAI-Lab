@@ -32,7 +32,7 @@ export function RingChart({ complianceRate, size = 120, strokeWidth = 12, showLa
             cy={size / 2}
             r={radius}
             fill="transparent"
-            stroke="#e5e7eb"
+            stroke="#e2e8f0"
             strokeWidth={strokeWidth}
           />
           <circle
@@ -155,7 +155,7 @@ export function AreaRadarChart({
   }, [data, multiYearData]);
 
   const years = useMemo(() => [currentYear, ...Object.keys(multiYearData).map(Number).filter(y => y !== currentYear)], [multiYearData, currentYear]);
-  const YEAR_COLORS = ['#03C75A', '#2563EB', '#D97706', '#DC2626', '#7C3AED', '#0891B2'];
+  const YEAR_COLORS = ['#10B981', '#2563EB', '#D97706', '#DC2626', '#7C3AED', '#0891B2'];
 
   const centerX = 200;
   const centerY = height / 2;
@@ -220,7 +220,7 @@ export function AreaRadarChart({
                   y1={centerY}
                   x2={centerX + Math.cos(angle) * maxRadius}
                   y2={centerY + Math.sin(angle) * maxRadius}
-                  stroke="#e5e7eb"
+                  stroke="#e2e8f0"
                   strokeWidth={1}
                 />
                 <text

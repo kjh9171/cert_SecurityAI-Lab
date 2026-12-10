@@ -20,13 +20,13 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
   const currentLabel = crumbs.length > 0 ? crumbs[crumbs.length - 1].label : '대시보드';
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-[#e5e7eb] bg-white/90 px-4 backdrop-blur-md md:px-6">
+    <header className="no-print sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-[#e2e8f0] bg-white/90 px-4 backdrop-blur-md md:px-6">
       {/* 모바일: 내비게이션 열기 */}
       <button
         type="button"
         onClick={onOpenMobileNav}
         aria-label="메뉴 열기"
-        className="p-2 text-[#737373] transition-colors hover:text-[#03c75a] md:hidden"
+        className="p-2 text-[#737373] transition-colors hover:text-[#10b981] md:hidden"
       >
         <Menu className="h-4 w-4" strokeWidth={1.6} />
       </button>
@@ -46,7 +46,7 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
                 ) : (
                   <Link
                     href={c.href}
-                    className="max-w-[180px] truncate text-[#7d7d7d] transition-colors hover:text-[#03c75a]"
+                    className="max-w-[180px] truncate text-[#7d7d7d] transition-colors hover:text-[#10b981]"
                   >
                     {c.label}
                   </Link>
@@ -67,11 +67,11 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
         <button
           type="button"
           onClick={onOpenSearch}
-          className="hidden items-center gap-2 border border-[#e5e7eb] bg-transparent px-3 py-1.5 text-[#888888] transition-colors hover:border-[#03c75a]/50 hover:text-[#03c75a]/60 sm:flex sm:w-52 lg:w-60"
+          className="hidden items-center gap-2 border border-[#e2e8f0] bg-transparent px-3 py-1.5 text-[#888888] transition-colors hover:border-[#10b981]/50 hover:text-[#10b981]/60 sm:flex sm:w-52 lg:w-60"
         >
           <Search className="h-3.5 w-3.5" strokeWidth={1.6} />
           <span className="flex-1 text-left font-mono text-[9px] uppercase tracking-[0.12em]">Search</span>
-          <kbd className="hidden border border-[#e5e7eb] px-1 py-0.5 font-mono text-[9px] text-[#929292] lg:flex">
+          <kbd className="hidden border border-[#e2e8f0] px-1 py-0.5 font-mono text-[9px] text-[#929292] lg:flex">
             ⌘K
           </kbd>
         </button>
@@ -79,7 +79,7 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
           type="button"
           onClick={onOpenSearch}
           aria-label="메뉴 검색"
-          className="p-2 text-[#737373] transition-colors hover:text-[#03c75a] sm:hidden"
+          className="p-2 text-[#737373] transition-colors hover:text-[#10b981] sm:hidden"
         >
           <Search className="h-4 w-4" strokeWidth={1.6} />
         </button>

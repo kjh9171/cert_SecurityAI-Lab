@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import Link from '@/lib/router-link';
 
 const inputClass =
-  'mt-2 w-full border border-[#e5e7eb] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-[#03c75a] focus:outline-none';
+  'mt-2 w-full border border-[#e2e8f0] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-[#10b981] focus:outline-none';
 
 const fieldLabelClass = 'text-[11px] font-medium tracking-[0.02em] text-[#555555]';
 
@@ -208,7 +208,7 @@ export default function Register() {
             />
           </Field>
 
-          <div className="border border-[#e5e7eb] px-3 py-2.5">
+          <div className="border border-[#e2e8f0] px-3 py-2.5">
             <p className="text-[11px] leading-relaxed text-[#888888] break-keep">
               가입 후 이메일 인증이 필요한 경우, 인증 메일의 링크를 클릭해 계정을 활성화하세요.
             </p>
@@ -216,7 +216,7 @@ export default function Register() {
         </FormSection>
 
         {/* Free benefits box */}
-        <div className="border border-[#e5e7eb] p-4">
+        <div className="border border-[#e2e8f0] p-4">
           <p className="space-y-1.5 text-xs text-[#555555]">
             <span className="flex items-center gap-1.5">✓ 자산 무제한 등록</span>
             <span className="flex items-center gap-1.5">✓ AI 보안 진단 무제한</span>
@@ -242,7 +242,7 @@ export default function Register() {
             type="checkbox"
             checked={agreeTerms}
             onChange={(e) => setAgreeTerms(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-[#03c75a]"
+            className="mt-0.5 h-4 w-4 shrink-0 accent-[#10b981]"
           />
           <span className="text-xs leading-relaxed text-[#555555] break-keep">
             이용약관 및 개인정보처리방침에 동의합니다.{' '}
@@ -274,9 +274,9 @@ export default function Register() {
   );
 
   return (
-    <div className="min-h-screen bg-[#f5f6f7] text-[#1a1a1a] lg:grid lg:grid-cols-12">
+    <div className="min-h-screen bg-[#f8fafc] text-[#1a1a1a] lg:grid lg:grid-cols-12">
       {/* Left: Editorial Panel */}
-      <aside className="relative hidden border-r border-[#e5e7eb] lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12 xl:px-16">
+      <aside className="relative hidden border-r border-[#e2e8f0] lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12 xl:px-16">
         <div className="flex items-center justify-between gap-6">
           <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
             CERT SecurityAI Lab
@@ -293,7 +293,7 @@ export default function Register() {
             자산을 등록하고 KISA 기반 진단과 ISMS-P 매핑을 한 곳에서 시작하세요.
           </p>
 
-          <ul className="mt-12 border-t border-[#e5e7eb]">
+          <ul className="mt-12 border-t border-[#e2e8f0]">
             {[
               'KISA 기반 취약점 분석',
               'ISMS-P 80개 항목 자동 매핑',
@@ -301,7 +301,7 @@ export default function Register() {
             ].map((feature, index) => (
               <li
                 key={feature}
-                className="flex items-baseline justify-between gap-6 border-b border-[#e5e7eb] py-4 text-sm text-[#555555]"
+                className="flex items-baseline justify-between gap-6 border-b border-[#e2e8f0] py-4 text-sm text-[#555555]"
               >
                 <span>{feature}</span>
                 <span className="font-mono text-[10px] tracking-[0.14em] text-[#888888]">
@@ -323,7 +323,7 @@ export default function Register() {
       </main>
 
       {/* Mobile: full screen form */}
-      <div className="fixed inset-0 overflow-y-auto bg-[#f5f6f7] lg:hidden">
+      <div className="fixed inset-0 overflow-y-auto bg-[#f8fafc] lg:hidden">
         <div className="flex min-h-screen items-center justify-center px-6 py-10">
           <div className="w-full max-w-[440px]">{renderForm(false)}</div>
         </div>

@@ -105,7 +105,7 @@ export function StatusChip({ status, count, className = '', onClick }: StatusChi
       className={`
         inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-300
         ${variantBorder[variant]}
-        ${isInteractive ? 'cursor-pointer hover:border-[#03c75a]/70 hover:text-[#03c75a]' : 'cursor-default'}
+        ${isInteractive ? 'cursor-pointer hover:border-[#10b981]/70 hover:text-[#10b981]' : 'cursor-default'}
         ${className}
       `}
       aria-pressed={isInteractive ? undefined : false}

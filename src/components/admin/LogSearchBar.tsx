@@ -32,7 +32,7 @@ const LOG_TYPE_LABELS: Record<string, string> = {
 };
 
 const FIELD_CLASS =
-  'h-10 border border-[#d9dde3] bg-transparent px-3 text-xs text-[#3a3a3a] placeholder:text-[#929292] outline-none transition-colors duration-300 focus:border-[#03c75a] [color-scheme:dark]';
+  'h-10 border border-[#d9dde3] bg-transparent px-3 text-xs text-[#3a3a3a] placeholder:text-[#929292] outline-none transition-colors duration-300 focus:border-[#10b981] [color-scheme:dark]';
 
 export function LogSearchBar({
   searchValue,
@@ -79,13 +79,13 @@ export function LogSearchBar({
       />
       <button
         onClick={onSearch}
-        className="h-10 border border-[#03c75a] bg-[#03c75a] px-4 text-xs font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a]"
+        className="h-10 border border-[#10b981] bg-[#10b981] px-4 text-xs font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#10b981]"
       >
         검색
       </button>
       <button
         onClick={onReset}
-        className="h-10 border border-[#d1d5db] px-4 text-xs font-medium text-[#555555] transition-colors duration-300 hover:border-[#03c75a] hover:text-[#03c75a]"
+        className="h-10 border border-[#d1d5db] px-4 text-xs font-medium text-[#555555] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981]"
       >
         초기화
       </button>

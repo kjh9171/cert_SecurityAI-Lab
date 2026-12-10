@@ -5,7 +5,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import Link from '@/lib/router-link';
 
 const fieldClass =
-  'w-full border border-[#e5e7eb] bg-transparent text-sm text-[#1a1a1a] placeholder:text-[#929292] transition-colors duration-300 focus:border-[#03c75a] focus:outline-none';
+  'w-full border border-[#e2e8f0] bg-transparent text-sm text-[#1a1a1a] placeholder:text-[#929292] transition-colors duration-300 focus:border-[#10b981] focus:outline-none';
 
 export default function ContactPage() {
   useEffect(() => {
@@ -50,10 +50,10 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f6f7] text-[#1a1a1a]">
+    <div className="min-h-screen bg-[#f8fafc] text-[#1a1a1a]">
       <Navbar />
       <main className="mx-auto w-full max-w-xl px-4 py-16 sm:px-6 break-keep">
-        <div className="mb-8 border-b border-[#e5e7eb] pb-8">
+        <div className="mb-8 border-b border-[#e2e8f0] pb-8">
           <svg className="mb-4 h-6 w-6 text-[#888888]" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 9.75a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
           </svg>
@@ -64,9 +64,9 @@ export default function ContactPage() {
         </div>
 
         {/* Contact Info Strip */}
-        <div className="mb-6 border border-[#e5e7eb] bg-white p-5">
+        <div className="mb-6 border border-[#e2e8f0] bg-white p-5">
           <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373]">📧 대표 이메일</p>
-          <a href="mailto:gimjonghwan319@gmail.com" className="text-sm font-medium text-[#1a1a1a] underline underline-offset-4 transition-colors duration-300 hover:text-[#03c75a]">
+          <a href="mailto:gimjonghwan319@gmail.com" className="text-sm font-medium text-[#1a1a1a] underline underline-offset-4 transition-colors duration-300 hover:text-[#10b981]">
             gimjonghwan319@gmail.com
           </a>
           <p className="mt-2 text-xs text-[#7d7d7d]">🕐 평일 09:00–18:00 (KST)</p>
@@ -74,7 +74,7 @@ export default function ContactPage() {
         </div>
 
         {successMessage ? (
-          <div className="border border-[#e5e7eb] bg-white p-8 text-center">
+          <div className="border border-[#e2e8f0] bg-white p-8 text-center">
             <svg className="mx-auto mb-4 h-6 w-6 text-[#737373]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
             </svg>
@@ -93,9 +93,9 @@ export default function ContactPage() {
         {showForm && (
           <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4">
             <div className="my-8 w-full max-w-[420px] border border-[#d1d5db] bg-white p-6">
-              <div className="mb-5 flex items-center justify-between border-b border-[#e5e7eb] pb-4">
+              <div className="mb-5 flex items-center justify-between border-b border-[#e2e8f0] pb-4">
                 <h3 className="text-base font-medium tracking-[-0.02em]">문의 작성</h3>
-                <button onClick={() => setShowForm(false)} className="flex h-7 w-7 items-center justify-center border border-transparent text-[#888888] transition-colors duration-300 hover:border-[#03c75a]/40 hover:text-[#03c75a]">
+                <button onClick={() => setShowForm(false)} className="flex h-7 w-7 items-center justify-center border border-transparent text-[#888888] transition-colors duration-300 hover:border-[#10b981]/40 hover:text-[#10b981]">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
@@ -194,9 +194,9 @@ export default function ContactPage() {
           </div>
         )}
 
-        <div className="mt-12 border-t border-[#e5e7eb] pt-8 text-center">
+        <div className="mt-12 border-t border-[#e2e8f0] pt-8 text-center">
           <p className="mb-2 text-sm text-[#7d7d7d]">이미 계정이 있으신가요?</p>
-          <Link href="/auth/login" className="text-sm font-medium text-[#1a1a1a] underline underline-offset-4 transition-colors duration-300 hover:text-[#03c75a]">
+          <Link href="/auth/login" className="text-sm font-medium text-[#1a1a1a] underline underline-offset-4 transition-colors duration-300 hover:text-[#10b981]">
             로그인하여 문의 내역 확인하기 →
           </Link>
         </div>

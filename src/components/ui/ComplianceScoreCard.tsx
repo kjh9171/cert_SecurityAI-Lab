@@ -67,19 +67,19 @@ export function ComplianceScoreCard({
 
         {showBreakdown && (
           <div className="flex flex-wrap items-center gap-2 md:ml-auto">
-            <div className="flex items-center gap-1.5 border border-[#e5e7eb] px-2.5 py-1">
+            <div className="flex items-center gap-1.5 border border-[#e2e8f0] px-2.5 py-1">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-emerald-600">이행: {compliant}</span>
             </div>
-            <div className="flex items-center gap-1.5 border border-[#e5e7eb] px-2.5 py-1">
+            <div className="flex items-center gap-1.5 border border-[#e2e8f0] px-2.5 py-1">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
               <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-amber-600">부분: {partial}</span>
             </div>
-            <div className="flex items-center gap-1.5 border border-[#e5e7eb] px-2.5 py-1">
+            <div className="flex items-center gap-1.5 border border-[#e2e8f0] px-2.5 py-1">
               <span className="h-1.5 w-1.5 rounded-full bg-[#dc2626]" />
               <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#dc2626]">미이행: {nonCompliant}</span>
             </div>
-            <div className="flex items-center gap-1.5 border border-[#e5e7eb] px-2.5 py-1">
+            <div className="flex items-center gap-1.5 border border-[#e2e8f0] px-2.5 py-1">
               <span className="h-1.5 w-1.5 rounded-full bg-[#cccccc]" />
               <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#6b6b6b]">해당없음: {na}</span>
             </div>
@@ -128,7 +128,7 @@ export function ComplianceScoreRing({
             cy={size / 2}
             r={radius}
             fill="transparent"
-            stroke="#e5e7eb"
+            stroke="#e2e8f0"
             strokeWidth={strokeWidth}
           />
           <circle

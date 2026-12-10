@@ -17,7 +17,7 @@ export function QuickActionCards({ actions }: { actions: ActionCard[] }) {
   if (!actions || actions.length === 0) return null;
 
   return (
-    <div className="h-full border border-[#e5e7eb] bg-white p-5">
+    <div className="h-full border border-[#e2e8f0] bg-white p-5">
       <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">빠른 액션</h3>
       <div className="space-y-2.5">
         {actions.map((action) => (
@@ -27,7 +27,7 @@ export function QuickActionCards({ actions }: { actions: ActionCard[] }) {
             className={`block border p-3 transition-colors duration-300 ${
               action.disabled
                 ? 'cursor-not-allowed border-[#f0f0f0] opacity-40'
-                : 'border-[#e5e7eb] hover:border-[#03c75a]/50'
+                : 'border-[#e2e8f0] hover:border-[#10b981]/50'
             }`}
             onClick={(e) => action.disabled && e.preventDefault()}
           >
@@ -37,7 +37,7 @@ export function QuickActionCards({ actions }: { actions: ActionCard[] }) {
                 <div className="flex items-center gap-1.5">
                   <span className="text-sm font-medium text-[#1a1a1a]">{action.title}</span>
                   {action.disabled && (
-                    <span className="border border-[#e5e7eb] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#888888]">
+                    <span className="border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#888888]">
                       잠김
                     </span>
                   )}

@@ -30,7 +30,7 @@ export function SavingIndicator({ status, lastSaved, showLabel = true, className
       icon: <Save className="w-3.5 h-3.5" />,
       color: 'text-[#7d7d7d]',
       label: '대기 중',
-      border: 'border-[#e5e7eb]',
+      border: 'border-[#e2e8f0]',
     },
     saving: {
       icon: <Loader2 className="w-3.5 h-3.5 animate-spin" />,
@@ -92,7 +92,7 @@ export function AutoSaveStatus({ status, lastSaved, isEnabled = true, onToggle, 
             type="checkbox"
             checked={isEnabled}
             onChange={(e) => onToggle(e.target.checked)}
-            className="h-3.5 w-3.5 border border-[#d1d5db] bg-transparent accent-[#03c75a]"
+            className="h-3.5 w-3.5 border border-[#d1d5db] bg-transparent accent-[#10b981]"
           />
           <span className="text-xs text-[#6b6b6b]">자동 저장</span>
         </label>

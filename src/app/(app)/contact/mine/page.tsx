@@ -40,7 +40,7 @@ export default function ContactMinePage() {
       <div className="max-w-3xl space-y-6 break-keep">
         <button
           onClick={() => setSelected(null)}
-          className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373] transition-colors hover:text-[#03c75a]"
+          className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373] transition-colors hover:text-[#10b981]"
         >
           ← 목록으로
         </button>
@@ -52,11 +52,11 @@ export default function ContactMinePage() {
           <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
             {new Date(selected.createdAt).toLocaleString('ko-KR')}
           </p>
-          <div className="border border-[#e5e7eb] bg-[#fafafa] p-4">
+          <div className="border border-[#e2e8f0] bg-[#fafafa] p-4">
             <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#555555]">{selected.content}</p>
           </div>
           {selected.answer && (
-            <div className="border-t border-[#e5e7eb] pt-5">
+            <div className="border-t border-[#e2e8f0] pt-5">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <Badge variant="medium">관리자 답변</Badge>
                 {selected.answeredAt && (
@@ -85,7 +85,7 @@ export default function ContactMinePage() {
         actions={
           <Link
             href="/contact"
-            className="inline-flex items-center gap-1 border border-[#d1d5db] px-4 py-2 text-[13px] text-[#3a3a3a] transition-colors hover:border-[#03c75a] hover:text-[#03c75a]"
+            className="inline-flex items-center gap-1 border border-[#d1d5db] px-4 py-2 text-[13px] text-[#3a3a3a] transition-colors hover:border-[#10b981] hover:text-[#10b981]"
           >
             새 문의하기 →
           </Link>
@@ -102,13 +102,13 @@ export default function ContactMinePage() {
           <p className="mb-5 text-[13px] text-[#7d7d7d]">문의사항이 있으시면 언제든 남겨주세요.</p>
           <Link
             href="/contact"
-            className="inline-block border border-[#03c75a] bg-[#03c75a] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-transparent hover:text-[#03c75a]"
+            className="inline-block border border-[#10b981] bg-[#10b981] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-transparent hover:text-[#10b981]"
           >
             문의하기
           </Link>
         </Card>
       ) : (
-        <div className="divide-y divide-[#e5e7eb] border border-[#e5e7eb]">
+        <div className="divide-y divide-[#e2e8f0] border border-[#e2e8f0]">
           {inquiries.map((inquiry) => {
             const statusInfo = STATUS_CONFIG[inquiry.status] || STATUS_CONFIG.PENDING;
             return (

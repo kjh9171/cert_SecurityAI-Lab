@@ -44,6 +44,8 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: 'dist',
       sourcemap: true,
+      // PDF/rich-text/차트 청크는 지연 로딩되므로 경고 임계값을 700KB로 둔다.
+      chunkSizeWarningLimit: 700,
     },
   };
 });

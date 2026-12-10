@@ -46,7 +46,7 @@ function ScoreRing({ score }: { score: number }) {
   return (
     <div className="relative flex h-32 w-32 shrink-0 items-center justify-center">
       <svg className="h-full w-full -rotate-90" viewBox="0 0 110 110">
-        <circle cx="55" cy="55" r={r} fill="none" stroke="#e5e7eb" strokeWidth="8" />
+        <circle cx="55" cy="55" r={r} fill="none" stroke="#e2e8f0" strokeWidth="8" />
         <circle cx="55" cy="55" r={r} fill="none" stroke={c} strokeWidth="8.5"
           strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={offset}
           className="transition-all duration-1000 ease-out"
@@ -139,7 +139,7 @@ export default function ControlItemEvaluationTab() {
       </div>
 
       {/* Overall Score Section */}
-      <div className="border border-[#e5e7eb] bg-white p-6">
+      <div className="border border-[#e2e8f0] bg-white p-6">
         <div className="flex items-center justify-between">
           <div className="space-y-4">
             <div>
@@ -173,7 +173,7 @@ export default function ControlItemEvaluationTab() {
       </div>
 
       {/* Category Breakdown */}
-      <div className="border border-[#e5e7eb] bg-white p-6">
+      <div className="border border-[#e2e8f0] bg-white p-6">
         <div className="mb-6 flex items-center justify-between">
           <h3 className="text-sm font-medium text-[#1a1a1a]">카테고리별 평가 현황</h3>
           <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">총 {data.totalControls}개 항목</span>
@@ -192,7 +192,7 @@ export default function ControlItemEvaluationTab() {
         ) : (
           <div className="space-y-4">
             {data.categories.map((cat, idx) => (
-              <div key={idx} className="border border-[#e5e7eb] bg-[#fafafa] p-4">
+              <div key={idx} className="border border-[#e2e8f0] bg-[#fafafa] p-4">
                 <div className="mb-3 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#666666]">
@@ -218,7 +218,7 @@ export default function ControlItemEvaluationTab() {
       </div>
 
       {/* Info Box */}
-      <div className="border border-[#e5e7eb] bg-[#fafafa] p-4 text-xs leading-relaxed text-[#737373]">
+      <div className="border border-[#e2e8f0] bg-[#fafafa] p-4 text-xs leading-relaxed text-[#737373]">
         <strong className="mb-1 block font-medium text-[#4a4a4a]">평가 기준 안내</strong>
         <p>통제항목 평가는 ISMS-P 인증 기준에 따라 자동으로 계산됩니다. Gap 분석을 진행하면 실시간으로 점수가 업데이트됩니다. 80점 이상이면 인증 기준을 충족합니다.</p>
       </div>

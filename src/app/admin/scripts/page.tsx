@@ -40,7 +40,7 @@ const SEVERITY_STYLES: Record<string, { label: string; color: string }> = {
   low: { label: 'Low', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' },
 };
 
-const FIELD_CLASS = 'border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none';
+const FIELD_CLASS = 'border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none';
 const LABEL_CLASS = 'mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]';
 
 // ============================================================
@@ -276,7 +276,7 @@ export default function AdminScriptsPage() {
                     handleLoadCheckItems(script.id);
                   }
                 }}
-                className="shrink-0 text-[#888888] transition-colors hover:text-[#03c75a]"
+                className="shrink-0 text-[#888888] transition-colors hover:text-[#10b981]"
               >
                 <svg className={`h-4 w-4 transition-transform ${expandedScript === script.id ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -327,7 +327,7 @@ export default function AdminScriptsPage() {
 
           {/* Expanded Check Items */}
           {expandedScript === script.id && (
-            <div className="mt-3 border-t border-[#e5e7eb] pt-3">
+            <div className="mt-3 border-t border-[#e2e8f0] pt-3">
               <div className="mb-2 flex items-center justify-between">
                 <h4 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">점검 항목 ({scriptCheckItems[script.id]?.length || 0}개)</h4>
                 {!showItemForm && (
@@ -337,7 +337,7 @@ export default function AdminScriptsPage() {
 
               {/* Check Item Form */}
               {showItemForm === script.id && (
-                <div className="mb-3 space-y-2 border border-[#e5e7eb] bg-[#fafafa] p-3">
+                <div className="mb-3 space-y-2 border border-[#e2e8f0] bg-[#fafafa] p-3">
                   <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
                     <select value={itemForm.category} onChange={(e) => setItemForm({...itemForm, category: e.target.value})} className={`${FIELD_CLASS} px-2 py-1 text-[10px] [&>option]:bg-white [&>option]:text-[#1a1a1a]`}>
                       <option value="">카테고리</option>
@@ -370,7 +370,7 @@ export default function AdminScriptsPage() {
               ) : scriptCheckItems[script.id] && scriptCheckItems[script.id].length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="min-w-full text-left text-[10px]">
-                    <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+                    <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                       <tr>
                         <th className="px-2 py-1.5 font-normal">카테고리</th>
                         <th className="px-2 py-1.5 font-normal">점검 항목</th>
@@ -381,7 +381,7 @@ export default function AdminScriptsPage() {
                     </thead>
                     <tbody>
                       {(scriptCheckItems[script.id] || []).map((item) => (
-                        <tr key={item.id} className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]">
+                        <tr key={item.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
                           <td className="px-2 py-1.5">
                             <span className="border border-[#d9dde3] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#666666]">{item.category}</span>
                           </td>

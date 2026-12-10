@@ -3,7 +3,7 @@
 export function AuthBackground() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="absolute inset-0 bg-[#f5f6f7]" />
+      <div className="absolute inset-0 bg-[#f8fafc]" />
       <div
         className="absolute inset-0 opacity-[0.05]"
         style={{

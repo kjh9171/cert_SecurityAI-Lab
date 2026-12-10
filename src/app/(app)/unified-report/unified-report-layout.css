@@ -5,7 +5,7 @@ html, body {
   padding: 0;
 }
 body {
-  background-color: #f5f6f7;
+  background-color: #f8fafc;
   color: #1a1a1a;
   font-family: var(--font-inter), var(--font-noto-sans-kr), system-ui, sans-serif;
 }

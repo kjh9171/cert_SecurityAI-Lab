@@ -19,7 +19,7 @@ interface SkeletonCardProps {
 /** 카드 형태의 스켈레톤 플레이스홀더. */
 export function SkeletonCard({ lines = 3, className = '' }: SkeletonCardProps) {
   return (
-    <div className={`border border-[#e5e7eb] bg-white p-5 ${className}`} aria-hidden="true">
+    <div className={`border border-[#e2e8f0] bg-white p-5 ${className}`} aria-hidden="true">
       <Skeleton className="mb-4 h-2.5 w-24" />
       <Skeleton className="mb-4 h-7 w-32" />
       <div className="space-y-2">

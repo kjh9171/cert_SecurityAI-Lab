@@ -38,7 +38,7 @@ export function SeverityStatCards({ stats }: { stats: SeverityStat[] }) {
         return (
           <div
             key={stat.label}
-            className={`h-28 border border-[#e5e7eb] border-l-2 bg-white p-4 transition-colors duration-300 hover:border-[#03c75a]/40 ${config.border}`}
+            className={`h-28 border border-[#e2e8f0] border-l-2 bg-white p-4 transition-colors duration-300 hover:border-[#10b981]/40 ${config.border}`}
           >
             <div className="mb-2 flex items-center justify-between">
               <div className="flex items-center gap-1.5">

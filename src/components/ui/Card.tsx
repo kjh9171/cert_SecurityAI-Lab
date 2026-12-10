@@ -42,9 +42,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
     };
 
     const variantStyles = {
-      default: 'border border-[#e5e7eb]',
-      elevated: 'border border-[#e5e7eb] bg-[#f3f4f6]',
-      outlined: 'border border-[#d1d5db] bg-transparent hover:border-[#03c75a]/60',
+      default: 'border border-[#e2e8f0]',
+      elevated: 'border border-[#e2e8f0] bg-[#f3f4f6]',
+      outlined: 'border border-[#d1d5db] bg-transparent hover:border-[#10b981]/60',
     };
 
     const selectedBorder = selected ? 'border-[#9ca3af]' : '';

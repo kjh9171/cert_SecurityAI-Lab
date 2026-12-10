@@ -74,11 +74,11 @@ function VulnerabilityFindingsList({
                 {finding.evidence && (
                   <details className="mt-2">
                     <summary className="cursor-pointer font-mono text-[9px] uppercase tracking-[0.08em] text-[#7d7d7d]">근거 보기</summary>
-                    <pre className="mt-1 whitespace-pre-wrap border border-[#e5e7eb] bg-black/30 p-2 font-mono text-[10px] leading-relaxed text-[#7d7d7d]">{finding.evidence}</pre>
+                    <pre className="mt-1 whitespace-pre-wrap border border-[#e2e8f0] bg-black/30 p-2 font-mono text-[10px] leading-relaxed text-[#7d7d7d]">{finding.evidence}</pre>
                   </details>
                 )}
                 {/* Remediation Status Selector */}
-                <div className="mt-3 border-t border-[#e5e7eb] pt-3">
+                <div className="mt-3 border-t border-[#e2e8f0] pt-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <label className="font-mono text-[9px] uppercase tracking-[0.08em] text-[#888888]">조치 상태:</label>
                     <Select
@@ -232,7 +232,7 @@ function ScanResultsContent() {
   };
 
   const scoreBg = (score: number | null) => {
-    if (score == null) return 'border-[#e5e7eb]';
+    if (score == null) return 'border-[#e2e8f0]';
     if (score >= 80) return 'border-emerald-500/30';
     if (score >= 60) return 'border-amber-500/30';
     return 'border-[#dc2626]/30';
@@ -253,7 +253,7 @@ function ScanResultsContent() {
       <div className="space-y-6">
         <button
           onClick={() => setSelectedScan(null)}
-          className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#737373] transition-colors duration-300 hover:text-[#03c75a]"
+          className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#737373] transition-colors duration-300 hover:text-[#10b981]"
         >
           ← 결과 내역으로 돌아가기
         </button>
@@ -334,7 +334,7 @@ function ScanResultsContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 border-b border-[#e5e7eb] pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-[#e2e8f0] pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
             <span aria-hidden className="inline-block h-[3px] w-[3px] bg-[#acacac]" />
@@ -358,15 +358,15 @@ function ScanResultsContent() {
 
       {/* 대시보드 통계 카드 */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="border border-[#e5e7eb] p-4 text-center">
+        <div className="border border-[#e2e8f0] p-4 text-center">
           <p className="text-[1.5rem] font-medium leading-none text-[#3a3a3a]">{assetGroups.length}</p>
           <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-[#888888]">등록 자산</p>
         </div>
-        <div className="border border-[#e5e7eb] p-4 text-center">
+        <div className="border border-[#e2e8f0] p-4 text-center">
           <p className="text-[1.5rem] font-medium leading-none text-[#555555]">{scans.length}</p>
           <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-[#888888]">총 진단</p>
         </div>
-        <div className="border border-[#e5e7eb] p-4 text-center">
+        <div className="border border-[#e2e8f0] p-4 text-center">
           <p className="text-[1.5rem] font-medium leading-none text-amber-600/80">
             {assetGroups.filter(g => g.totalScans > 1).length}
           </p>
@@ -384,7 +384,7 @@ function ScanResultsContent() {
             return (
               <div
                 key={group.assetId || group.assetName}
-                className="cursor-pointer border border-[#e5e7eb] bg-white p-4 transition-colors duration-300 hover:border-[#03c75a]/50"
+                className="cursor-pointer border border-[#e2e8f0] bg-white p-4 transition-colors duration-300 hover:border-[#10b981]/50"
                 onClick={() => latest && setSelectedScan(latest)}
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

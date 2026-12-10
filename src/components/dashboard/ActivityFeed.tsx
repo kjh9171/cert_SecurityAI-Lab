@@ -43,7 +43,7 @@ function getRelativeTime(isoString: string): string {
 export function ActivityFeed({ events }: { events: ActivityEvent[] }) {
   if (!events || events.length === 0) {
     return (
-      <div className="border border-[#e5e7eb] bg-white p-5">
+      <div className="border border-[#e2e8f0] bg-white p-5">
         <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">최근 활동</h3>
         <p className="py-6 text-center text-xs text-[#888888]">아직 활동 기록이 없습니다.</p>
       </div>
@@ -51,10 +51,10 @@ export function ActivityFeed({ events }: { events: ActivityEvent[] }) {
   }
 
   return (
-    <div className="border border-[#e5e7eb] bg-white p-5">
+    <div className="border border-[#e2e8f0] bg-white p-5">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">최근 활동</h3>
-        <Link href="/admin/logs" className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7d7d7d] transition-colors duration-300 hover:text-[#03c75a]">
+        <Link href="/admin/logs" className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7d7d7d] transition-colors duration-300 hover:text-[#10b981]">
           전체 보기 →
         </Link>
       </div>

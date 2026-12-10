@@ -24,7 +24,7 @@ interface ComplianceStats {
   totalCount: number;
 }
 
-const FIELD_CLASS = 'border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none';
+const FIELD_CLASS = 'border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none';
 
 export default function ComplianceManagementPage() {
   const [items, setItems] = useState<ComplianceItem[]>([]);
@@ -216,7 +216,7 @@ export default function ComplianceManagementPage() {
       <Card>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
-            <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+            <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
               <tr>
                 <th className="px-3 py-2.5 font-normal"></th>
                 <th className="px-3 py-2.5 font-normal">코드</th>
@@ -230,8 +230,8 @@ export default function ComplianceManagementPage() {
             </thead>
             <tbody>
               {items.map((item) => (
-                <tr key={item.id} className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]">
-                  <td className="px-3 py-2.5"><input type="checkbox" className="h-3.5 w-3.5 cursor-pointer accent-[#03c75a]" checked={selectedItems.includes(item.id)} onChange={() => toggleSelect(item.id)} /></td>
+                <tr key={item.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
+                  <td className="px-3 py-2.5"><input type="checkbox" className="h-3.5 w-3.5 cursor-pointer accent-[#10b981]" checked={selectedItems.includes(item.id)} onChange={() => toggleSelect(item.id)} /></td>
                   <td className="px-3 py-2.5 font-mono text-[11px] text-[#4a4a4a]">{item.code}</td>
                   <td className="px-3 py-2.5"><span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#666666]">{item.domain}</span></td>
                   <td className="px-3 py-2.5"><span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#666666]">{item.area}</span></td>
@@ -264,8 +264,8 @@ export default function ComplianceManagementPage() {
                 key={page}
                 className={`border px-3 py-1 font-mono text-[10px] transition-colors ${
                   currentPage === page 
-                    ? 'border-[#03c75a] bg-[#03c75a] text-white'
-                : 'border-[#d9dde3] bg-transparent text-[#737373] hover:border-[#03c75a]/70 hover:text-[#03c75a]'
+                    ? 'border-[#10b981] bg-[#10b981] text-white'
+                : 'border-[#d9dde3] bg-transparent text-[#737373] hover:border-[#10b981]/70 hover:text-[#10b981]'
             }`}
                 onClick={() => setCurrentPage(page)}
               >

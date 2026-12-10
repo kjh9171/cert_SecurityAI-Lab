@@ -14,8 +14,8 @@ export function GapAnalysisGadget({ gaps, dangerousOverconfidence }: GapAnalysis
   };
 
   return (
-    <div className="overflow-hidden border border-[#e5e7eb] bg-white">
-      <div className="border-b border-[#e5e7eb] px-6 py-4">
+    <div className="overflow-hidden border border-[#e2e8f0] bg-white">
+      <div className="border-b border-[#e2e8f0] px-6 py-4">
         <h2 className="text-sm font-medium tracking-[-0.01em] text-[#1a1a1a]">갭분석 모니터링</h2>
       </div>
 
@@ -39,7 +39,7 @@ export function GapAnalysisGadget({ gaps, dangerousOverconfidence }: GapAnalysis
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {gaps.slice(0, 6).map((gap) => (
-            <div key={gap.id} className="border border-[#e5e7eb] bg-[#fafafa] p-4">
+            <div key={gap.id} className="border border-[#e2e8f0] bg-[#fafafa] p-4">
               <div className="mb-2 flex items-center justify-between">
                 <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">{gap.code}</span>
                 <span className={`font-mono text-xs ${getRingChartColor(gap.gap_value)}`}>

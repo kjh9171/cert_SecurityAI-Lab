@@ -29,8 +29,8 @@ interface PageAccessOverride {
   user?: { id: string; name: string | null; email: string | null; plan: string };
 }
 
-const FIELD_CLASS = 'w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none';
-const SMALL_FIELD_CLASS = 'border border-[#e5e7eb] bg-transparent px-1.5 py-1 text-[10px] text-[#1a1a1a] focus:border-[#03c75a] focus:outline-none [&>option]:bg-white';
+const FIELD_CLASS = 'w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none';
+const SMALL_FIELD_CLASS = 'border border-[#e2e8f0] bg-transparent px-1.5 py-1 text-[10px] text-[#1a1a1a] focus:border-[#10b981] focus:outline-none [&>option]:bg-white';
 const LABEL_CLASS = 'mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]';
 
 export default function AdminUsersPage() {
@@ -104,7 +104,7 @@ export default function AdminUsersPage() {
         <div className="border border-[#dc2626]/30 bg-[#dc2626]/[0.04] p-8 text-center">
           <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#dc2626]">데이터 로딩 실패</p>
           <p className="mb-4 break-keep text-[12px] text-[#737373]">{loadError}</p>
-          <button onClick={() => { setLoadError(null); loadUsers(); }} className="border border-[#d1d5db] bg-transparent px-4 py-2 text-[12px] font-medium text-[#3a3a3a] transition-colors hover:border-[#03c75a] hover:text-[#03c75a]">다시 시도</button>
+          <button onClick={() => { setLoadError(null); loadUsers(); }} className="border border-[#d1d5db] bg-transparent px-4 py-2 text-[12px] font-medium text-[#3a3a3a] transition-colors hover:border-[#10b981] hover:text-[#10b981]">다시 시도</button>
         </div>
       </div>
     );
@@ -252,7 +252,7 @@ export default function AdminUsersPage() {
         <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">전체 회원 목록 ({users.length}명)</h3>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
-            <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+            <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
               <tr>
                 <th className="px-3 py-2.5 font-normal">이름</th><th className="px-3 py-2.5 font-normal">이메일</th><th className="px-3 py-2.5 font-normal">가입 방식</th><th className="px-3 py-2.5 font-normal">권한</th>
                 <th className="px-3 py-2.5 font-normal">플랜</th><th className="px-3 py-2.5 font-normal">상태</th><th className="px-3 py-2.5 font-normal">자산</th><th className="px-3 py-2.5 font-normal">진단</th>
@@ -261,7 +261,7 @@ export default function AdminUsersPage() {
             </thead>
             <tbody>
               {users.map((user) => (
-                <tr key={user.id} className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]">
+                <tr key={user.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
                   <td className="whitespace-nowrap px-3 py-2.5 font-medium text-[#1a1a1a]">{user.name || '-'}</td>
                   <td className="px-3 py-2.5 text-[#737373]">{user.email}</td>
                   <td className="px-3 py-2.5">
@@ -388,7 +388,7 @@ export default function AdminUsersPage() {
           <div className="mx-4 max-h-[80vh] w-full max-w-2xl overflow-y-auto border border-[#d1d5db] bg-white p-6">
             <div className="mb-4 flex items-center justify-between gap-3">
               <h3 className="break-keep text-[15px] font-semibold tracking-[-0.02em] text-[#1a1a1a]">서비스 접근 권한 관리 - {pageAccessUserName}</h3>
-              <button onClick={() => setShowPageAccessModal(false)} className="shrink-0 text-[#888888] transition-colors hover:text-[#03c75a]">
+              <button onClick={() => setShowPageAccessModal(false)} className="shrink-0 text-[#888888] transition-colors hover:text-[#10b981]">
                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -396,7 +396,7 @@ export default function AdminUsersPage() {
             </div>
 
             {/* Add New Override */}
-            <div className="mb-4 border border-[#e5e7eb] bg-[#fafafa] p-4">
+            <div className="mb-4 border border-[#e2e8f0] bg-[#fafafa] p-4">
               <h4 className="mb-3 text-[12px] font-medium text-[#4a4a4a]">새 접근 권한 추가</h4>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
@@ -446,7 +446,7 @@ export default function AdminUsersPage() {
               ) : (
                 <div className="space-y-2">
                   {userOverrides.map((override) => (
-                    <div key={override.id} className="flex items-center justify-between gap-3 border border-[#e5e7eb] bg-[#fafafa] p-3">
+                    <div key={override.id} className="flex items-center justify-between gap-3 border border-[#e2e8f0] bg-[#fafafa] p-3">
                       <div className="flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <Badge variant={override.access === 'ALLOW' ? 'low' : 'high'}>
@@ -472,7 +472,7 @@ export default function AdminUsersPage() {
               )}
             </div>
 
-            <div className="mt-4 border-t border-[#e5e7eb] pt-4">
+            <div className="mt-4 border-t border-[#e2e8f0] pt-4">
               <Button variant="outline" size="sm" onClick={() => setShowPageAccessModal(false)}>닫기</Button>
             </div>
           </div>

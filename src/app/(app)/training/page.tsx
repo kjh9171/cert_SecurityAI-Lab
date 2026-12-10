@@ -129,7 +129,7 @@ function ReviewForm({ onSubmitted }: { onSubmitted: () => void }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 border border-[#e5e7eb] bg-white p-6">
+    <form onSubmit={handleSubmit} className="space-y-4 border border-[#e2e8f0] bg-white p-6">
       <h3 className="text-lg font-semibold tracking-tight text-[#1a1a1a]">교육 후기 남기기</h3>
 
       <div>
@@ -139,7 +139,7 @@ function ReviewForm({ onSubmitted }: { onSubmitted: () => void }) {
           value={authorName}
           onChange={(e) => setAuthorName(e.target.value)}
           placeholder="이름을 입력해주세요"
-          className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none"
+          className="w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none"
         />
       </div>
 
@@ -155,7 +155,7 @@ function ReviewForm({ onSubmitted }: { onSubmitted: () => void }) {
           onChange={(e) => setContent(e.target.value)}
           placeholder="교육에 대한 소중한 의견을 남겨주세요"
           rows={4}
-          className="w-full resize-none border border-[#e5e7eb] bg-transparent px-3 py-2 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none"
+          className="w-full resize-none border border-[#e2e8f0] bg-transparent px-3 py-2 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none"
         />
       </div>
 
@@ -164,7 +164,7 @@ function ReviewForm({ onSubmitted }: { onSubmitted: () => void }) {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full border border-[#03c75a] bg-[#03c75a] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-transparent hover:text-[#03c75a] disabled:opacity-40"
+        className="w-full border border-[#10b981] bg-[#10b981] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-transparent hover:text-[#10b981] disabled:opacity-40"
       >
         {submitting ? '등록 중...' : '등록하기'}
       </button>
@@ -203,16 +203,16 @@ function VideoModal({
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto border border-[#e5e7eb] bg-white"
+        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto border border-[#e2e8f0] bg-white"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-0 flex items-center justify-between border-b border-[#e5e7eb] bg-white px-6 py-4">
+        <div className="sticky top-0 flex items-center justify-between border-b border-[#e2e8f0] bg-white px-6 py-4">
           <h3 className="text-lg font-semibold text-[#1a1a1a]">{video.title}</h3>
           <button
             onClick={onClose}
             aria-label="닫기"
-            className="p-2 text-[#737373] transition-colors hover:text-[#03c75a]"
+            className="p-2 text-[#737373] transition-colors hover:text-[#10b981]"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -223,7 +223,7 @@ function VideoModal({
         {/* Content */}
         <div className="space-y-4 p-6">
           {/* Video Player */}
-          <div className="aspect-video overflow-hidden border border-[#e5e7eb] bg-black">
+          <div className="aspect-video overflow-hidden border border-[#e2e8f0] bg-black">
             <iframe
               src={embedUrl}
               title={video.title}
@@ -235,14 +235,14 @@ function VideoModal({
 
           {/* Description */}
           {video.description && (
-            <div className="border border-[#e5e7eb] bg-[#fafafa] p-4">
+            <div className="border border-[#e2e8f0] bg-[#fafafa] p-4">
               <h4 className="mb-2 text-sm font-medium text-[#1a1a1a]">설명</h4>
               <p className="text-sm leading-relaxed text-[#6b6b6b]">{video.description}</p>
             </div>
           )}
 
           {/* Progress & Complete Button */}
-          <div className="flex items-center justify-between border-t border-[#e5e7eb] pt-4">
+          <div className="flex items-center justify-between border-t border-[#e2e8f0] pt-4">
             <div className="flex items-center gap-3">
               <div className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] ${
                 progress?.completed
@@ -263,8 +263,8 @@ function VideoModal({
               disabled={progress?.completed || isSubmitting}
               className={`border px-4 py-2 text-sm font-medium transition-colors ${
                 progress?.completed
-                  ? 'cursor-default border-[#e5e7eb] text-[#929292]'
-                  : 'border-[#03c75a] bg-[#03c75a] text-white hover:bg-transparent hover:text-[#03c75a]'
+                  ? 'cursor-default border-[#e2e8f0] text-[#929292]'
+                  : 'border-[#10b981] bg-[#10b981] text-white hover:bg-transparent hover:text-[#10b981]'
               }`}
             >
               {isSubmitting ? '처리 중...' : progress?.completed ? '수강 완료됨' : '수강 완료'}
@@ -426,7 +426,7 @@ export default function TrainingPage() {
             href={YOUTUBE_CHANNEL_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 whitespace-nowrap border border-[#d1d5db] px-5 py-2.5 text-[13px] text-[#3a3a3a] transition-colors hover:border-[#03c75a] hover:text-[#03c75a]"
+            className="inline-flex items-center gap-2 whitespace-nowrap border border-[#d1d5db] px-5 py-2.5 text-[13px] text-[#3a3a3a] transition-colors hover:border-[#10b981] hover:text-[#10b981]"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
               <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
@@ -448,12 +448,12 @@ export default function TrainingPage() {
               </h2>
               <p className="text-xs text-[#6b6b6b] mt-1">YouTube 채널의 최신 교육 영상을 조회하고 바로 시청할 수 있습니다.</p>
             </div>
-            <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373] transition-colors hover:text-[#03c75a]">
+            <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373] transition-colors hover:text-[#10b981]">
               채널 열기 →
             </a>
           </div>
           {channelLoading ? (
-            <div className="flex items-center justify-center border border-[#e5e7eb] bg-white py-10">
+            <div className="flex items-center justify-center border border-[#e2e8f0] bg-white py-10">
               <div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
             </div>
           ) : channelVideos.length > 0 ? (
@@ -462,7 +462,7 @@ export default function TrainingPage() {
                 <button
                   key={video.videoId}
                   onClick={() => setActiveChannelVideo(video)}
-                  className="group overflow-hidden border border-[#e5e7eb] bg-white text-left transition-colors hover:border-[#03c75a]/40"
+                  className="group overflow-hidden border border-[#e2e8f0] bg-white text-left transition-colors hover:border-[#10b981]/40"
                 >
                   <div className="relative aspect-video bg-black overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element -- dynamic remote YouTube thumbnail; next/image would need remotePatterns config */}
@@ -474,7 +474,7 @@ export default function TrainingPage() {
                     </div>
                   </div>
                   <div className="p-4">
-                    <h3 className="line-clamp-2 text-sm font-medium text-[#3a3a3a] transition-colors group-hover:text-[#03c75a]">{video.title}</h3>
+                    <h3 className="line-clamp-2 text-sm font-medium text-[#3a3a3a] transition-colors group-hover:text-[#10b981]">{video.title}</h3>
                     {video.publishedAt && (
                       <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">{new Date(video.publishedAt).toLocaleDateString('ko-KR')}</p>
                     )}
@@ -486,17 +486,32 @@ export default function TrainingPage() {
               ))}
             </div>
           ) : (
-            <div className="border border-[#e5e7eb] bg-white py-10 text-center">
+            <div className="border border-[#e2e8f0] bg-white py-10 text-center">
               <p className="mb-3 text-sm text-[#6b6b6b]">{channelMessage || '채널 영상 목록을 표시할 수 없습니다.'}</p>
-              <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 border border-[#d1d5db] px-4 py-2 text-[13px] text-[#3a3a3a] transition-colors hover:border-[#03c75a] hover:text-[#03c75a]">
+              <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 border border-[#d1d5db] px-4 py-2 text-[13px] text-[#3a3a3a] transition-colors hover:border-[#10b981] hover:text-[#10b981]">
                 YouTube 채널에서 보기
               </a>
             </div>
           )}
         </section>
 
+        {/* 법정 의무교육 커리큘럼 */}
+        <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {[
+            { title: '정보보호 교육', target: '전 임직원', cycle: '연 1회', detail: '보안 정책·침해사고 예방·비밀번호 관리' },
+            { title: '개인정보보호 교육', target: '개인정보 취급자', cycle: '연 1회', detail: '수집·이용·파기·유출 대응 절차' },
+            { title: '침해사고 대응 훈련', target: '보안 담당자', cycle: '연 1회', detail: '모의훈련·신고 체계·복구 절차' },
+          ].map((course) => (
+            <div key={course.title} className="rounded-lg border border-[#e2e8f0] bg-white p-3.5">
+              <p className="text-[12px] font-semibold text-[#0f172a]">{course.title}</p>
+              <p className="mt-1 text-[10px] text-[#64748b]">{course.target} · {course.cycle}</p>
+              <p className="mt-1.5 break-keep text-[10px] leading-4 text-[#94a3b8]">{course.detail}</p>
+            </div>
+          ))}
+        </div>
+
         {/* Progress Stats */}
-        <div className="mb-8 border border-[#e5e7eb] bg-white p-4">
+        <div className="mb-8 rounded-lg border border-[#e2e8f0] bg-white p-4">
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="border border-[#d9dde3] p-2 text-[#555555]">
@@ -514,7 +529,7 @@ export default function TrainingPage() {
           </div>
           <div className="h-1.5 w-full bg-[#ececec]">
             <div
-              className="h-full bg-white transition-[width] duration-500"
+              className="h-full bg-emerald-500 transition-[width] duration-500"
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
@@ -525,7 +540,7 @@ export default function TrainingPage() {
             <div className="h-7 w-7 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
           </div>
         ) : videos.length === 0 ? (
-          <div className="border border-[#e5e7eb] bg-white py-16 text-center">
+          <div className="border border-[#e2e8f0] bg-white py-16 text-center">
             <svg className="w-16 h-16 mx-auto text-[#9c9c9c] mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
             </svg>
@@ -542,7 +557,7 @@ export default function TrainingPage() {
                   </span>
                   <h2 className="text-lg font-semibold tracking-tight text-[#1a1a1a]">{featuredVideo.title}</h2>
                 </div>
-                <div className="aspect-video overflow-hidden border border-[#e5e7eb] bg-white">
+                <div className="aspect-video overflow-hidden border border-[#e2e8f0] bg-white">
                   <iframe
                     src={getYouTubeEmbedUrl(featuredVideo.youtubeUrl)}
                     title={featuredVideo.title}
@@ -567,7 +582,7 @@ export default function TrainingPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="영상 제목이나 설명으로 검색..."
-                  className="w-full border border-[#e5e7eb] bg-transparent py-3 pl-10 pr-4 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none"
+                  className="w-full border border-[#e2e8f0] bg-transparent py-3 pl-10 pr-4 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none"
                 />
               </div>
 
@@ -579,8 +594,8 @@ export default function TrainingPage() {
                     onClick={() => setActiveCategory('전체')}
                     className={`whitespace-nowrap border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
                       activeCategory === '전체'
-                        ? 'border-[#03c75a] bg-[#03c75a] text-white'
-                        : 'border-[#d9dde3] text-[#737373] hover:border-[#03c75a]/60 hover:text-[#03c75a]/70'
+                        ? 'border-[#10b981] bg-[#10b981] text-white'
+                        : 'border-[#d9dde3] text-[#737373] hover:border-[#10b981]/60 hover:text-[#10b981]/70'
                     }`}
                   >
                     전체
@@ -591,8 +606,8 @@ export default function TrainingPage() {
                       onClick={() => setActiveCategory(cat.name)}
                       className={`whitespace-nowrap border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
                         activeCategory === cat.name
-                          ? 'border-[#03c75a] bg-[#03c75a] text-white'
-                          : 'border-[#d9dde3] text-[#737373] hover:border-[#03c75a]/60 hover:text-[#03c75a]/70'
+                          ? 'border-[#10b981] bg-[#10b981] text-white'
+                          : 'border-[#d9dde3] text-[#737373] hover:border-[#10b981]/60 hover:text-[#10b981]/70'
                       }`}
                     >
                       {cat.name} ({cat.count})
@@ -616,7 +631,7 @@ export default function TrainingPage() {
                   return (
                     <div
                       key={video.id}
-                      className="group cursor-pointer overflow-hidden border border-[#e5e7eb] bg-white transition-colors hover:border-[#03c75a]/40"
+                      className="group cursor-pointer overflow-hidden border border-[#e2e8f0] bg-white transition-colors hover:border-[#10b981]/40"
                       onClick={() => setSelectedVideo(video)}
                     >
                       {/* Thumbnail Card */}
@@ -646,7 +661,7 @@ export default function TrainingPage() {
                         )}
                       </div>
                       <div className="p-4">
-                        <h3 className="line-clamp-2 text-sm font-medium text-[#3a3a3a] transition-colors group-hover:text-[#03c75a]">
+                        <h3 className="line-clamp-2 text-sm font-medium text-[#3a3a3a] transition-colors group-hover:text-[#10b981]">
                           {video.title}
                         </h3>
                         {video.description && (
@@ -692,7 +707,7 @@ export default function TrainingPage() {
             {reviewsLoading ? (
               <div className="space-y-3">
                 {Array.from({ length: 2 }).map((_, i) => (
-                  <div key={i} className="animate-pulse overflow-hidden border border-[#e5e7eb] bg-white">
+                  <div key={i} className="animate-pulse overflow-hidden border border-[#e2e8f0] bg-white">
                     <div className="p-5">
                       <div className="mb-3 flex items-center gap-3">
                         <div className="h-4 w-16 bg-[#f5f5f5]" />
@@ -704,7 +719,7 @@ export default function TrainingPage() {
                 ))}
               </div>
             ) : reviews.length === 0 ? (
-              <div className="border border-[#e5e7eb] bg-white py-12 text-center">
+              <div className="border border-[#e2e8f0] bg-white py-12 text-center">
                 <svg className="mx-auto mb-3 h-12 w-12 text-[#9c9c9c]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                 </svg>
@@ -717,7 +732,7 @@ export default function TrainingPage() {
                                      review.rating >= 3 ? 'border-amber-500/20 bg-amber-500/[0.04] text-amber-600/80' :
                                      'border-[#d9dde3] bg-[#f7f7f7] text-[#6b6b6b]';
                   return (
-                    <div key={review.id} className="overflow-hidden border border-[#e5e7eb] bg-white transition-colors duration-200 hover:border-[#03c75a]/30">
+                    <div key={review.id} className="overflow-hidden border border-[#e2e8f0] bg-white transition-colors duration-200 hover:border-[#10b981]/30">
                       <div className="p-5">
                         <div className="mb-2 flex items-center justify-between">
                           <div className="flex items-center gap-3">
@@ -744,7 +759,7 @@ export default function TrainingPage() {
       </div>
 
       {/* Footer */}
-      <footer className="border-t border-[#e5e7eb] py-8">
+      <footer className="border-t border-[#e2e8f0] py-8">
         <div className="max-w-6xl mx-auto px-4 text-center">
           <p className="text-sm text-[#888888]">CERT SecurityAI Lab 온라인 보안 교육</p>
         </div>
@@ -763,23 +778,23 @@ export default function TrainingPage() {
       {/* Channel Video Modal */}
       {activeChannelVideo && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm" onClick={() => setActiveChannelVideo(null)}>
-          <div className="mx-4 max-h-[90vh] w-full max-w-4xl overflow-y-auto border border-[#e5e7eb] bg-white" onClick={(e) => e.stopPropagation()}>
-            <div className="sticky top-0 flex items-center justify-between border-b border-[#e5e7eb] bg-white px-6 py-4">
+          <div className="mx-4 max-h-[90vh] w-full max-w-4xl overflow-y-auto border border-[#e2e8f0] bg-white" onClick={(e) => e.stopPropagation()}>
+            <div className="sticky top-0 flex items-center justify-between border-b border-[#e2e8f0] bg-white px-6 py-4">
               <h3 className="pr-4 text-lg font-semibold text-[#1a1a1a]">{activeChannelVideo.title}</h3>
-              <button onClick={() => setActiveChannelVideo(null)} aria-label="닫기" className="p-2 text-[#737373] transition-colors hover:text-[#03c75a]">✕</button>
+              <button onClick={() => setActiveChannelVideo(null)} aria-label="닫기" className="p-2 text-[#737373] transition-colors hover:text-[#10b981]">✕</button>
             </div>
             <div className="space-y-4 p-6">
-              <div className="aspect-video overflow-hidden border border-[#e5e7eb] bg-black">
+              <div className="aspect-video overflow-hidden border border-[#e2e8f0] bg-black">
                 <iframe src={activeChannelVideo.embedUrl} title={activeChannelVideo.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="h-full w-full" />
               </div>
               {activeChannelVideo.description && (
-                <div className="border border-[#e5e7eb] bg-[#fafafa] p-4">
+                <div className="border border-[#e2e8f0] bg-[#fafafa] p-4">
                   <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#6b6b6b]">{activeChannelVideo.description}</p>
                 </div>
               )}
               <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">
                 <span>{activeChannelVideo.publishedAt ? new Date(activeChannelVideo.publishedAt).toLocaleString('ko-KR') : ''}</span>
-                <a href={activeChannelVideo.url} target="_blank" rel="noopener noreferrer" className="text-[#666666] transition-colors hover:text-[#03c75a]">YouTube에서 열기 →</a>
+                <a href={activeChannelVideo.url} target="_blank" rel="noopener noreferrer" className="text-[#666666] transition-colors hover:text-[#10b981]">YouTube에서 열기 →</a>
               </div>
             </div>
           </div>

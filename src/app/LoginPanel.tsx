@@ -76,7 +76,7 @@ function LoginFormInner() {
         <div className="space-y-1">
           <div className="flex items-center justify-between">
             <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">비밀번호</label>
-            <Link href="/auth/reset-password" className="font-mono text-[10px] text-[#7d7d7d] underline transition-colors duration-300 hover:text-[#03c75a]">
+            <Link href="/auth/reset-password" className="font-mono text-[10px] text-[#7d7d7d] underline transition-colors duration-300 hover:text-[#10b981]">
               비밀번호 찾기
             </Link>
           </div>
@@ -92,7 +92,7 @@ function LoginFormInner() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#888888] transition-colors duration-300 hover:text-[#03c75a]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#888888] transition-colors duration-300 hover:text-[#10b981]"
               aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 표시'}
             >
               {showPassword ? (
@@ -135,9 +135,9 @@ function LoginFormInner() {
 
       {/* Footer links */}
       <div className="mt-8 flex gap-6 font-mono text-[9px] uppercase tracking-[0.08em] text-[#929292]">
-        <Link href="/terms" className="transition-colors duration-300 hover:text-[#03c75a]/60">이용약관</Link>
-        <Link href="/privacy" className="transition-colors duration-300 hover:text-[#03c75a]/60">개인정보처리방침</Link>
-        <Link href="/pricing-comparison" className="transition-colors duration-300 hover:text-[#03c75a]/60">요금제</Link>
+        <Link href="/terms" className="transition-colors duration-300 hover:text-[#10b981]/60">이용약관</Link>
+        <Link href="/privacy" className="transition-colors duration-300 hover:text-[#10b981]/60">개인정보처리방침</Link>
+        <Link href="/pricing-comparison" className="transition-colors duration-300 hover:text-[#10b981]/60">요금제</Link>
       </div>
     </div>
   );

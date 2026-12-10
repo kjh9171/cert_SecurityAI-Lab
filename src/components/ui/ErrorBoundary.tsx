@@ -31,8 +31,8 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
         return this.props.fallback;
       }
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#f5f6f7] p-8 text-[#1a1a1a]">
-          <div className="w-full max-w-md border border-[#e5e7eb] bg-white p-8 text-center break-keep">
+        <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] p-8 text-[#1a1a1a]">
+          <div className="w-full max-w-md border border-[#e2e8f0] bg-white p-8 text-center break-keep">
             <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center border border-[#dc2626]/30 text-[#dc2626]">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
@@ -42,7 +42,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             <p className="mt-2 text-sm leading-relaxed text-[#6b6b6b]">페이지를 새로고침하거나 다시 시도해주세요.</p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-6 border border-[#d1d5db] px-5 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#4a4a4a] transition-colors duration-300 hover:border-[#03c75a] hover:text-[#03c75a]"
+              className="mt-6 border border-[#d1d5db] px-5 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#4a4a4a] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981]"
             >
               새로고침
             </button>

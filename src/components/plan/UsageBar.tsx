@@ -13,7 +13,7 @@ export function UsageBar({ used, max, label }: UsageBarProps) {
   const isAtLimit = used >= max;
 
   return (
-    <div className="border border-[#e5e7eb] bg-white p-4">
+    <div className="border border-[#e2e8f0] bg-white p-4">
       <div className="mb-2 flex items-center justify-between">
         <h3 className="text-sm font-medium text-[#1a1a1a]">{label}</h3>
         <span className="font-mono text-[10px] text-[#7d7d7d]">
@@ -36,7 +36,7 @@ export function UsageBar({ used, max, label }: UsageBarProps) {
         <div className="mt-3 border border-[#dc2626]/30 p-2">
           <p className="text-center text-[10px] text-[#dc2626]">
             더 많은 기능을 사용하려면{' '}
-             <a href="/pricing" className="font-medium text-[#1a1a1a] underline transition-colors duration-300 hover:text-[#03c75a]/70">플랜 업그레이드</a>
+             <a href="/pricing" className="font-medium text-[#1a1a1a] underline transition-colors duration-300 hover:text-[#10b981]/70">플랜 업그레이드</a>
           </p>
         </div>
       )}

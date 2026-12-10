@@ -157,7 +157,7 @@ export default function ISMSSpecTree() {
   return (
     <div>
       {/* Header */}
-      <div className="border-b border-[#e5e7eb] pb-5">
+      <div className="border-b border-[#e2e8f0] pb-5">
         <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
           <span aria-hidden className="inline-block h-[3px] w-[3px] bg-[#acacac]" />
           ISMS-P
@@ -194,12 +194,12 @@ export default function ISMSSpecTree() {
             placeholder="항목 코드 또는 제목 검색..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="flex-1 border border-[#e5e7eb] bg-transparent px-4 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none"
+            className="flex-1 border border-[#e2e8f0] bg-transparent px-4 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#10b981] focus:outline-none"
           />
           <select
             value={filterStatus}
             onChange={e => setFilterStatus(e.target.value)}
-            className="border border-[#e5e7eb] bg-white px-3 py-2 text-[12px] text-[#555555] focus:border-[#03c75a] focus:outline-none"
+            className="border border-[#e2e8f0] bg-white px-3 py-2 text-[12px] text-[#555555] focus:border-[#10b981] focus:outline-none"
           >
             <option value="all">전체 상태</option>
             <option value="draft">임시저장</option>
@@ -224,7 +224,7 @@ export default function ISMSSpecTree() {
             {/* Domain header */}
             <button
               onClick={() => toggleDomain(domain.domain)}
-              className="flex w-full items-center justify-between border-b border-[#e5e7eb] px-5 py-4 text-left transition-colors duration-300 hover:bg-[#fafafa]"
+              className="flex w-full items-center justify-between border-b border-[#e2e8f0] px-5 py-4 text-left transition-colors duration-300 hover:bg-[#fafafa]"
             >
               <div className="flex min-w-0 items-center gap-3">
                 <span className={`shrink-0 text-[#888888] transition-transform duration-300 ${expandedDomains.has(domain.domain) ? 'rotate-90' : ''}`}>
@@ -260,7 +260,7 @@ export default function ISMSSpecTree() {
                           >
                             <div className="flex min-w-0 items-center gap-3">
                               <span className="w-16 shrink-0 font-mono text-[10px] text-[#929292]">{item.code}</span>
-                              <span className="break-keep text-[12px] text-[#555555] transition-colors duration-300 group-hover:text-[#03c75a]/80">{item.title}</span>
+                              <span className="break-keep text-[12px] text-[#555555] transition-colors duration-300 group-hover:text-[#10b981]/80">{item.title}</span>
                             </div>
                             <div className="flex shrink-0 flex-wrap items-center gap-2">
                               <Badge variant={statusInfo.color as 'low' | 'medium' | 'critical' | 'neutral'}>

@@ -120,7 +120,7 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
   return (
     <div
       className={`
-        pointer-events-auto flex items-start gap-3 border border-[#e5e7eb] border-l-2 bg-white px-4 py-3
+        pointer-events-auto flex items-start gap-3 border border-[#e2e8f0] border-l-2 bg-white px-4 py-3
         transition-opacity duration-300
         ${isExiting ? 'opacity-0' : 'opacity-100'}
         ${typeStyles[toast.type]}
@@ -137,7 +137,7 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
         {toast.action && (
           <button
             onClick={toast.action.onClick}
-            className="mt-2 border-b border-[#c0c0c0] pb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#03c75a] hover:text-[#03c75a]"
+            className="mt-2 border-b border-[#c0c0c0] pb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981]"
           >
             {toast.action.label}
           </button>
@@ -145,7 +145,7 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
       </div>
       <button
         onClick={() => onRemove(toast.id)}
-        className="flex-shrink-0 text-[#888888] transition-colors duration-300 hover:text-[#03c75a]"
+        className="flex-shrink-0 text-[#888888] transition-colors duration-300 hover:text-[#10b981]"
         aria-label="닫기"
       >
         <X className="w-4 h-4" />

@@ -4,7 +4,7 @@ import { Lock, ArrowUpRight, Sparkles } from 'lucide-react';
 
 export function PlanUpgradePrompt({ feature, planNeeded = 'PRO' }: { feature: string; planNeeded?: string }) {
   return (
-    <div className="break-keep overflow-hidden border border-[#e5e7eb] bg-white p-8 md:p-12">
+    <div className="break-keep overflow-hidden border border-[#e2e8f0] bg-white p-8 md:p-12">
       <div className="max-w-2xl">
         <div className="mb-6 inline-flex items-center gap-2 border border-[#d9dde3] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#666666]">
           <Lock className="h-3.5 w-3.5" />
@@ -19,7 +19,7 @@ export function PlanUpgradePrompt({ feature, planNeeded = 'PRO' }: { feature: st
         <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
           <Link
             href="/pricing-comparison"
-            className="inline-flex items-center gap-2 border border-[#03c75a] bg-[#03c75a] px-7 py-3.5 text-sm font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a]"
+            className="inline-flex items-center gap-2 border border-[#10b981] bg-[#10b981] px-7 py-3.5 text-sm font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#10b981]"
           >
             <Sparkles className="h-4 w-4" />
             {planNeeded} 업그레이드
@@ -27,7 +27,7 @@ export function PlanUpgradePrompt({ feature, planNeeded = 'PRO' }: { feature: st
           </Link>
           <Link
             href="/contact"
-            className="inline-flex items-center gap-2 border border-[#d1d5db] px-7 py-3.5 text-sm font-medium text-[#555555] transition-colors duration-300 hover:border-[#03c75a] hover:text-[#03c75a]"
+            className="inline-flex items-center gap-2 border border-[#d1d5db] px-7 py-3.5 text-sm font-medium text-[#555555] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981]"
           >
             영업팀 문의
           </Link>

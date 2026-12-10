@@ -213,39 +213,39 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f6f7] text-[#1a1a1a]">
+    <div className="min-h-screen bg-[#f8fafc] text-[#1a1a1a]">
       {/* Utility bar */}
       <div className="border-b border-[#e8e8e8] bg-white">
         <div className="mx-auto flex h-9 max-w-[1200px] items-center justify-between gap-4 px-4 text-[11px] text-[#666]">
           <div className="flex items-center gap-4">
-            <Link href="/notices" className="transition-colors hover:text-[#03c75a]">
+            <Link href="/notices" className="transition-colors hover:text-[#10b981]">
               공지사항
             </Link>
-            <Link href="/pricing-comparison" className="transition-colors hover:text-[#03c75a]">
+            <Link href="/pricing-comparison" className="transition-colors hover:text-[#10b981]">
               요금제
             </Link>
-            <Link href="/contact" className="transition-colors hover:text-[#03c75a]">
+            <Link href="/contact" className="transition-colors hover:text-[#10b981]">
               고객센터
             </Link>
           </div>
           <div className="flex items-center gap-4">
-            <Link href="/notices" className="flex items-center gap-1 transition-colors hover:text-[#03c75a]">
+            <Link href="/notices" className="flex items-center gap-1 transition-colors hover:text-[#10b981]">
               <Bell className="h-3.5 w-3.5" aria-hidden />
               알림
             </Link>
             {user ? (
               <>
                 <span className="max-w-[140px] truncate text-[#333]">{user.name || user.email}</span>
-                <button type="button" onClick={handleLogout} className="transition-colors hover:text-[#03c75a]">
+                <button type="button" onClick={handleLogout} className="transition-colors hover:text-[#10b981]">
                   로그아웃
                 </button>
               </>
             ) : (
               <>
-                <Link href="/auth/login" className="transition-colors hover:text-[#03c75a]">
+                <Link href="/auth/login" className="transition-colors hover:text-[#10b981]">
                   로그인
                 </Link>
-                <Link href="/auth/register" className="transition-colors hover:text-[#03c75a]">
+                <Link href="/auth/register" className="transition-colors hover:text-[#10b981]">
                   회원가입
                 </Link>
               </>
@@ -258,7 +258,7 @@ export default function Home() {
       <header className="border-b border-[#e8e8e8] bg-white">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-4 px-4 py-4 sm:flex-nowrap sm:gap-6">
           <Link href="/" className="flex shrink-0 items-baseline gap-1.5" aria-label="CERT SecurityAI Lab 홈">
-            <span className="text-[26px] font-black leading-none tracking-[-0.06em] text-[#03c75a]">CERT</span>
+            <span className="text-[26px] font-black leading-none tracking-[-0.06em] text-[#10b981]">CERT</span>
             <span className="hidden text-[11px] font-semibold tracking-[-0.01em] text-[#333] sm:inline">
               SecurityAI Lab
             </span>
@@ -278,12 +278,12 @@ export default function Home() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="어떤 보안 업무를 찾으시나요? 예: 취약점 진단, ISMS-P"
-              className="h-12 w-full rounded-lg border-2 border-[#03c75a] bg-white pl-4 pr-14 text-[14px] text-[#1a1a1a] outline-none placeholder:text-[#a6a6a6]"
+              className="h-12 w-full rounded-lg border-2 border-[#10b981] bg-white pl-4 pr-14 text-[14px] text-[#1a1a1a] outline-none placeholder:text-[#a6a6a6]"
             />
             <button
               type="submit"
               aria-label="검색"
-              className="absolute right-0 top-0 flex h-12 w-14 items-center justify-center rounded-r-md text-[#03c75a] transition-colors hover:bg-[#03c75a]/5"
+              className="absolute right-0 top-0 flex h-12 w-14 items-center justify-center rounded-r-md text-[#10b981] transition-colors hover:bg-[#10b981]/5"
             >
               <Search className="h-5 w-5" aria-hidden />
             </button>
@@ -293,7 +293,7 @@ export default function Home() {
             {user ? (
               <Link
                 href="/dashboard"
-                className="hidden h-10 items-center gap-2 rounded-md bg-[#03c75a] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#02b351] sm:flex"
+                className="hidden h-10 items-center gap-2 rounded-md bg-[#10b981] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#059669] sm:flex"
               >
                 <LayoutDashboard className="h-4 w-4" aria-hidden />
                 대시보드
@@ -302,14 +302,14 @@ export default function Home() {
               <>
                 <Link
                   href="/auth/login"
-                  className="hidden h-10 items-center gap-2 rounded-md border border-[#dcdcdc] px-4 text-[13px] font-semibold text-[#333] transition-colors hover:border-[#03c75a] hover:text-[#03c75a] sm:flex"
+                  className="hidden h-10 items-center gap-2 rounded-md border border-[#dcdcdc] px-4 text-[13px] font-semibold text-[#333] transition-colors hover:border-[#10b981] hover:text-[#10b981] sm:flex"
                 >
                   <LogIn className="h-4 w-4" aria-hidden />
                   로그인
                 </Link>
                 <Link
                   href="/auth/register"
-                  className="hidden h-10 items-center rounded-md bg-[#03c75a] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#02b351] sm:flex"
+                  className="hidden h-10 items-center rounded-md bg-[#10b981] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#059669] sm:flex"
                 >
                   무료 가입
                 </Link>
@@ -331,7 +331,7 @@ export default function Home() {
             ['보안 교육', '/training'],
             ['공지사항', '/notices'],
           ].map(([label, href]) => (
-            <Link key={href} href={href} className="whitespace-nowrap transition-colors hover:text-[#03c75a]">
+            <Link key={href} href={href} className="whitespace-nowrap transition-colors hover:text-[#10b981]">
               {label}
             </Link>
           ))}
@@ -347,7 +347,7 @@ export default function Home() {
               <div>
                 <h1 className="text-[17px] font-bold tracking-[-0.02em]">
                   주요 서비스
-                  <span className="ml-1.5 text-[13px] font-semibold text-[#03c75a]">CERT</span>
+                  <span className="ml-1.5 text-[13px] font-semibold text-[#10b981]">CERT</span>
                 </h1>
                 <p className="mt-1 text-[12px] text-[#888]">
                   자산 등록부터 인증 대응까지, 필요한 업무를 바로 시작하세요.
@@ -366,12 +366,12 @@ export default function Home() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="group flex flex-col gap-2 rounded-lg border border-[#f0f0f0] p-3 transition-all hover:border-[#03c75a]/40 hover:bg-[#03c75a]/[0.03]"
+                    className="group flex flex-col gap-2 rounded-lg border border-[#f0f0f0] p-3 transition-all hover:border-[#10b981]/40 hover:bg-[#10b981]/[0.03]"
                   >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#03c75a]/10 text-[#03c75a]">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#10b981]/10 text-[#10b981]">
                       <Icon className="h-[18px] w-[18px]" aria-hidden />
                     </span>
-                    <span className="text-[13px] font-semibold text-[#222] group-hover:text-[#02b351]">
+                    <span className="text-[13px] font-semibold text-[#222] group-hover:text-[#059669]">
                       {item.title}
                     </span>
                     <span className="text-[11px] leading-4 text-[#999]">{item.description}</span>
@@ -393,7 +393,7 @@ export default function Home() {
               <h2 className="text-[15px] font-bold tracking-[-0.02em]">공지사항</h2>
               <Link
                 href="/notices"
-                className="flex items-center gap-0.5 text-[11px] text-[#888] transition-colors hover:text-[#03c75a]"
+                className="flex items-center gap-0.5 text-[11px] text-[#888] transition-colors hover:text-[#10b981]"
               >
                 전체보기 <ChevronRight className="h-3 w-3" aria-hidden />
               </Link>
@@ -426,7 +426,7 @@ export default function Home() {
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         {notice.pinned && (
-                          <span className="shrink-0 rounded bg-[#03c75a]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#02b351]">
+                          <span className="shrink-0 rounded bg-[#10b981]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#059669]">
                             고정
                           </span>
                         )}
@@ -454,14 +454,14 @@ export default function Home() {
                   className="group flex items-start justify-between gap-3 border-b border-[#f4f4f4] py-3 last:border-0 sm:[&:nth-last-child(-n+2)]:border-0"
                 >
                   <span className="min-w-0">
-                    <span className="text-[11px] font-semibold text-[#03c75a]">{guide.category}</span>
+                    <span className="text-[11px] font-semibold text-[#10b981]">{guide.category}</span>
                     <span className="mt-0.5 block truncate text-[13px] font-medium text-[#333] group-hover:underline">
                       {guide.title}
                     </span>
                     <span className="mt-0.5 block truncate text-[11px] text-[#999]">{guide.description}</span>
                   </span>
                   <ArrowRight
-                    className="mt-2 h-3.5 w-3.5 shrink-0 text-[#ccc] transition-transform group-hover:translate-x-0.5 group-hover:text-[#03c75a]"
+                    className="mt-2 h-3.5 w-3.5 shrink-0 text-[#ccc] transition-transform group-hover:translate-x-0.5 group-hover:text-[#10b981]"
                     aria-hidden
                   />
                 </Link>
@@ -476,7 +476,7 @@ export default function Home() {
           <section className="rounded-xl border border-[#e8e8e8] bg-white p-5">
             {user ? (
               <div className="text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#03c75a]/10 text-[#03c75a]">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#10b981]/10 text-[#10b981]">
                   <User className="h-6 w-6" aria-hidden />
                 </span>
                 <p className="mt-3 text-[14px] font-bold">{user.name || '회원'}님</p>
@@ -486,7 +486,7 @@ export default function Home() {
                 </span>
                 <Link
                   href="/dashboard"
-                  className="mt-4 flex h-10 items-center justify-center gap-2 rounded-md bg-[#03c75a] text-[13px] font-semibold text-white transition-colors hover:bg-[#02b351]"
+                  className="mt-4 flex h-10 items-center justify-center gap-2 rounded-md bg-[#10b981] text-[13px] font-semibold text-white transition-colors hover:bg-[#059669]"
                 >
                   <LayoutDashboard className="h-4 w-4" aria-hidden />
                   대시보드로 이동
@@ -518,7 +518,7 @@ export default function Home() {
                     placeholder="이메일"
                     autoComplete="email"
                     required
-                    className="h-10 w-full rounded-md border border-[#ddd] px-3 text-[13px] outline-none transition-colors placeholder:text-[#aaa] focus:border-[#03c75a]"
+                    className="h-10 w-full rounded-md border border-[#ddd] px-3 text-[13px] outline-none transition-colors placeholder:text-[#aaa] focus:border-[#10b981]"
                   />
                   <label htmlFor="portal-password" className="sr-only">
                     비밀번호
@@ -531,7 +531,7 @@ export default function Home() {
                     placeholder="비밀번호"
                     autoComplete="current-password"
                     required
-                    className="h-10 w-full rounded-md border border-[#ddd] px-3 text-[13px] outline-none transition-colors placeholder:text-[#aaa] focus:border-[#03c75a]"
+                    className="h-10 w-full rounded-md border border-[#ddd] px-3 text-[13px] outline-none transition-colors placeholder:text-[#aaa] focus:border-[#10b981]"
                   />
                   {loginError && (
                     <p role="alert" className="break-keep text-[11px] leading-4 text-[#e5484d]">
@@ -541,16 +541,16 @@ export default function Home() {
                   <button
                     type="submit"
                     disabled={loggingIn}
-                    className="flex h-10 w-full items-center justify-center rounded-md bg-[#03c75a] text-[13px] font-semibold text-white transition-colors hover:bg-[#02b351] disabled:opacity-60"
+                    className="flex h-10 w-full items-center justify-center rounded-md bg-[#10b981] text-[13px] font-semibold text-white transition-colors hover:bg-[#059669] disabled:opacity-60"
                   >
                     {loggingIn ? '로그인 중…' : '로그인'}
                   </button>
                 </form>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-[#888]">
-                  <Link href="/auth/register" className="transition-colors hover:text-[#03c75a]">
+                  <Link href="/auth/register" className="transition-colors hover:text-[#10b981]">
                     회원가입
                   </Link>
-                  <Link href="/auth/reset-password" className="transition-colors hover:text-[#03c75a]">
+                  <Link href="/auth/reset-password" className="transition-colors hover:text-[#10b981]">
                     비밀번호 찾기
                   </Link>
                 </div>
@@ -566,10 +566,10 @@ export default function Home() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="group flex items-center justify-between py-2.5 text-[12px] text-[#555] transition-colors hover:text-[#03c75a]"
+                    className="group flex items-center justify-between py-2.5 text-[12px] text-[#555] transition-colors hover:text-[#10b981]"
                   >
                     {link.label}
-                    <ChevronRight className="h-3.5 w-3.5 text-[#ccc] group-hover:text-[#03c75a]" aria-hidden />
+                    <ChevronRight className="h-3.5 w-3.5 text-[#ccc] group-hover:text-[#10b981]" aria-hidden />
                   </Link>
                 </li>
               ))}
@@ -578,7 +578,7 @@ export default function Home() {
 
           {/* Support card */}
           <section className="rounded-xl border border-[#dff3e6] bg-[#f3fbf6] p-5">
-            <div className="flex items-center gap-2 text-[#02b351]">
+            <div className="flex items-center gap-2 text-[#059669]">
               <Shield className="h-4 w-4" aria-hidden />
               <h2 className="text-[14px] font-bold">도입이 필요하신가요?</h2>
             </div>
@@ -587,7 +587,7 @@ export default function Home() {
             </p>
             <Link
               href="/contact"
-              className="mt-3 flex h-9 items-center justify-center gap-1.5 rounded-md border border-[#03c75a]/30 bg-white text-[12px] font-semibold text-[#02b351] transition-colors hover:bg-[#03c75a] hover:text-white"
+              className="mt-3 flex h-9 items-center justify-center gap-1.5 rounded-md border border-[#10b981]/30 bg-white text-[12px] font-semibold text-[#059669] transition-colors hover:bg-[#10b981] hover:text-white"
             >
               <Mail className="h-3.5 w-3.5" aria-hidden />
               도입 문의하기

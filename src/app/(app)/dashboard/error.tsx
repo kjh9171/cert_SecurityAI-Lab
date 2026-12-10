@@ -9,7 +9,7 @@ export default function DashboardError({
 }) {
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
-      <div className="w-full max-w-md border border-[#e5e7eb] bg-white p-8">
+      <div className="w-full max-w-md border border-[#e2e8f0] bg-white p-8">
         <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
           Error · Dashboard
         </p>
@@ -24,19 +24,19 @@ export default function DashboardError({
         <p className="mt-2 break-keep text-[12px] leading-relaxed text-[#737373]">
           일시적인 네트워크 문제 또는 서버 오류일 수 있습니다.
         </p>
-        <p className="mt-4 break-all border border-[#e5e7eb] bg-black/30 p-2 font-mono text-[10px] text-[#888888]">
+        <p className="mt-4 break-all border border-[#e2e8f0] bg-black/30 p-2 font-mono text-[10px] text-[#888888]">
           {error.message || '알 수 없는 오류'}
         </p>
         <div className="mt-6 flex flex-wrap gap-2">
           <button
             onClick={reset}
-            className="inline-flex h-9 items-center justify-center border border-[#03c75a] bg-[#03c75a] px-4 text-[12px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#03c75a]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+            className="inline-flex h-9 items-center justify-center border border-[#10b981] bg-[#10b981] px-4 text-[12px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#10b981] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#10b981]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
           >
             다시 시도
           </button>
           <button
             onClick={() => window.location.reload()}
-            className="inline-flex h-9 items-center justify-center border border-[#d1d5db] bg-transparent px-4 text-[12px] font-medium text-[#555555] transition-colors duration-300 hover:border-[#03c75a] hover:text-[#03c75a] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#03c75a]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+            className="inline-flex h-9 items-center justify-center border border-[#d1d5db] bg-transparent px-4 text-[12px] font-medium text-[#555555] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#10b981]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
           >
             페이지 새로고침
           </button>

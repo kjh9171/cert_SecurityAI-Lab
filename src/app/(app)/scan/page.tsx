@@ -8,6 +8,7 @@ import PaywallModal from '@/components/plan/PaywallModal';
 import toast from 'react-hot-toast';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { StepProgress } from '@/components/ui/StepProgress';
+import { ScanWorkspacePanel } from '@/components/security/ScanWorkspacePanel';
 
 interface Asset {
   id: string;
@@ -375,8 +376,10 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
         }
       />
 
+      <ScanWorkspacePanel />
+
       {/* Step indicator */}
-      <div className="border border-[#e5e7eb] bg-white px-4 py-4 sm:px-6">
+      <div className="border border-[#e2e8f0] bg-white px-4 py-4 sm:px-6">
         <StepProgress steps={STEPS} current={step} />
       </div>
 
@@ -391,7 +394,7 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
                 <button
                   key={a.id}
                   onClick={() => startDiagnosis(a)}
-                  className="flex w-full items-center justify-between gap-3 border border-[#e5e7eb] p-4 text-left transition-colors duration-300 hover:border-[#03c75a]/50 hover:bg-[#fafafa]"
+                  className="flex w-full items-center justify-between gap-3 border border-[#e2e8f0] p-4 text-left transition-colors duration-300 hover:border-[#10b981]/50 hover:bg-[#fafafa]"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="text-xl">{ASSET_TYPE_ICONS[a.type] || '🖥️'}</span>
@@ -431,7 +434,7 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
             자산 <strong className="font-medium text-[#4a4a4a]">{selectedAsset.name}</strong> ({selectedAsset.address})용 진단 스크립트를 다운로드하여 서버에서 실행하세요.
           </p>
           {/* 동적 스크립트 정보 표시 */}
-          <div className="mb-4 space-y-3 border border-[#e5e7eb] p-4">
+          <div className="mb-4 space-y-3 border border-[#e2e8f0] p-4">
             <div className="flex justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.06em]">
               <span className="text-[#888888]">자산 유형:</span>
               <span className="text-[#555555]">{ASSET_TYPE_LABELS[selectedAsset.type] || selectedAsset.type}</span>
@@ -470,10 +473,10 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
               스크립트 다운로드
             </Button>
             {showDlOptions && (
-              <div className="mt-2 w-full space-y-3 border border-[#e5e7eb] bg-white p-4">
+              <div className="mt-2 w-full space-y-3 border border-[#e2e8f0] bg-white p-4">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">다운로드 옵션</span>
-                  <button onClick={() => setShowDlOptions(false)} aria-label="닫기" className="text-[#888888] transition-colors hover:text-[#03c75a]">✕</button>
+                  <button onClick={() => setShowDlOptions(false)} aria-label="닫기" className="text-[#888888] transition-colors hover:text-[#10b981]">✕</button>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
@@ -481,7 +484,7 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
                     <select
                       value={dlDistro}
                       onChange={(e) => setDlDistro(e.target.value as 'ubuntu' | 'centos' | 'rocky' | 'debian' | 'rhel' | 'generic')}
-                      className="w-full border border-[#e5e7eb] bg-white px-3 py-2 text-[11px] text-[#4a4a4a] focus:border-[#03c75a] focus:outline-none"
+                      className="w-full border border-[#e2e8f0] bg-white px-3 py-2 text-[11px] text-[#4a4a4a] focus:border-[#10b981] focus:outline-none"
                     >
                       <option value="ubuntu">Ubuntu (18.04/20.04/22.04/24.04)</option>
                       <option value="centos">CentOS (7/8/Stream)</option>
@@ -493,17 +496,17 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
                   </div>
                   <div>
                     <label className="mb-1.5 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">스크립트 형식</label>
-                    <div className="w-full border border-[#e5e7eb] px-3 py-2 text-[11px] text-[#666666]">
+                    <div className="w-full border border-[#e2e8f0] px-3 py-2 text-[11px] text-[#666666]">
                       전체 진단 스크립트 (JSON + TXT)
                     </div>
                   </div>
                 </div>
-                <div className="border border-[#e5e7eb] p-3 font-mono text-[10px] text-[#888888]">
+                <div className="border border-[#e2e8f0] p-3 font-mono text-[10px] text-[#888888]">
                   <p className="mb-1 uppercase tracking-[0.08em] text-[#6b6b6b]">출력 파일</p>
                   <p>· <span className="text-[#555555]">secuaudit_result.txt:</span> 진단 결과 보고서 (양호/취약 구분)</p>
                   <p className="mt-1">서버에서 실행 후 결과 파일을 대시보드에 업로드하세요.</p>
                 </div>
-                <div className="flex justify-end gap-2 border-t border-[#e5e7eb] pt-2">
+                <div className="flex justify-end gap-2 border-t border-[#e2e8f0] pt-2">
                   <Button variant="outline" size="sm" onClick={() => setShowDlOptions(false)}>취소</Button>
                   <Button variant="primary" size="sm" onClick={() => handleDownloadScript(selectedAsset.type, { distro: dlDistro })}>
                     다운로드
@@ -528,7 +531,7 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
 
           {/* Upload progress bar */}
           {uploading && uploadProgress > 0 && (
-            <div className="mb-4 border border-[#e5e7eb] p-4">
+            <div className="mb-4 border border-[#e2e8f0] p-4">
               <div className="mb-1.5 flex justify-between font-mono text-[10px] text-[#7d7d7d]">
                 <span className="flex items-center gap-1.5">
                   {uploadProgress < 100 ? (
@@ -558,7 +561,7 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
 
           <div
             className={`cursor-pointer border border-dashed p-8 text-center transition-colors duration-300 ${
-              uploading ? 'pointer-events-none border-[#d9dde3] opacity-60' : 'border-[#d9dde3] hover:border-[#03c75a]/60'
+              uploading ? 'pointer-events-none border-[#d9dde3] opacity-60' : 'border-[#d9dde3] hover:border-[#10b981]/60'
             }`}
             onClick={() => !uploading && fileInputRef.current?.click()}
             onDragOver={(e) => { if (!uploading) { e.preventDefault(); e.stopPropagation(); } }}
@@ -654,13 +657,13 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
                     {selectedScan.score}
                   </span>
                   <span className="ml-1 font-mono text-[11px] text-[#888888]">/ 100</span>
-                  <span className="ml-2 cursor-pointer font-mono text-[9px] uppercase tracking-[0.08em] text-[#7d7d7d] hover:text-[#03c75a]/60">산출근거</span>
+                  <span className="ml-2 cursor-pointer font-mono text-[9px] uppercase tracking-[0.08em] text-[#7d7d7d] hover:text-[#10b981]/60">산출근거</span>
                 </div>
-                <div id="score-popover" className="absolute left-1/2 z-50 mt-2 hidden w-72 -translate-x-1/2 border border-[#e5e7eb] bg-white p-4 text-left">
+                <div id="score-popover" className="absolute left-1/2 z-50 mt-2 hidden w-72 -translate-x-1/2 border border-[#e2e8f0] bg-white p-4 text-left">
                   <div className="mb-2 font-mono text-[9px] uppercase tracking-[0.12em] text-[#737373]">보안 점수 산출식</div>
                   <div className="space-y-1 text-[11px] text-[#7d7d7d]">
                     <p>점수 = (취득점수 합계 ÷ N/A 제외 총 가중점수) × 100</p>
-                    <div className="my-2 border-t border-[#e5e7eb]" />
+                    <div className="my-2 border-t border-[#e2e8f0]" />
                     <p>항목별 점수 = 중요도 가중치 × 진단 결과</p>
                     <ul className="list-inside list-disc text-[10px]">
                       <li>중요도 상(3): 치명/높음 취약점</li>
@@ -668,7 +671,7 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
                       <li>중요도 하(1): 낮음 취약점</li>
                       <li>N/A 항목: 분모/분자 모두 제외</li>
                     </ul>
-                    <div className="my-2 border-t border-[#e5e7eb]" />
+                    <div className="my-2 border-t border-[#e2e8f0]" />
                     <p className="text-[10px] text-[#929292]">
                       양호: 가중치만큼 점수 취득<br />
                       취약: 0점<br />
@@ -678,7 +681,7 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
                 </div>
               </div>
             )}
-            <div className="mx-auto mb-4 grid max-w-md grid-cols-4 gap-4 border border-[#e5e7eb] p-4">
+            <div className="mx-auto mb-4 grid max-w-md grid-cols-4 gap-4 border border-[#e2e8f0] p-4">
               <div className="text-center">
                 <div className="text-[1.1rem] font-medium text-[#dc2626]">{selectedScan.critical}</div>
                 <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-[#888888]">치명</span>
@@ -702,12 +705,12 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
             {checkItemResults && checkItemResults.length > 0 && (
               <div className="mt-3 border border-emerald-500/25 p-3 text-[11px] text-emerald-600/80">
                 {checkItemResults.filter(r => r.result === '양호').length}개 항목 양호, {checkItemResults.filter(r => r.result === '취약').length}개 항목 취약 —
-                <Link href="/reports" className="ml-1 text-[#666666] underline-offset-2 hover:text-[#03c75a] hover:underline">통합 보고서 확인</Link>
+                <Link href="/reports" className="ml-1 text-[#666666] underline-offset-2 hover:text-[#10b981] hover:underline">통합 보고서 확인</Link>
               </div>
             )}
             {reportGenerated && (
               <div className="mt-3 border border-emerald-500/25 p-3 text-[11px] text-emerald-600/80">
-                보고서가 생성되었습니다. <Link href="/reports" className="text-[#666666] underline-offset-2 hover:text-[#03c75a] hover:underline">보고서 페이지에서 확인하세요.</Link>
+                보고서가 생성되었습니다. <Link href="/reports" className="text-[#666666] underline-offset-2 hover:text-[#10b981] hover:underline">보고서 페이지에서 확인하세요.</Link>
               </div>
             )}
           </Card>
@@ -726,7 +729,7 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
               <div className="overflow-x-auto">
                 <table className="w-full text-[11px]">
                   <thead>
-                    <tr className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.08em] text-[#7d7d7d]">
+                    <tr className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.08em] text-[#7d7d7d]">
                       <th className="px-3 py-2 text-left font-normal">카테고리</th>
                       <th className="px-3 py-2 text-left font-normal">점검 항목</th>
                       <th className="px-3 py-2 text-center font-normal">중요도</th>
@@ -810,12 +813,12 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
                             const el = document.getElementById(evidenceId);
                             if (el) el.classList.toggle('hidden');
                           }}
-                          className="shrink-0 font-mono text-[9px] uppercase tracking-[0.08em] text-[#7d7d7d] transition-colors hover:text-[#03c75a]"
+                          className="shrink-0 font-mono text-[9px] uppercase tracking-[0.08em] text-[#7d7d7d] transition-colors hover:text-[#10b981]"
                         >
                           근거 보기
                         </button>
                       </div>
-                      <div id={evidenceId} className="mt-3 hidden border border-[#e5e7eb] bg-black/30 p-3">
+                      <div id={evidenceId} className="mt-3 hidden border border-[#e2e8f0] bg-black/30 p-3">
                         <div className="whitespace-pre-wrap font-mono text-[10px] leading-relaxed text-[#7d7d7d]">
                           {finding.evidence || finding.recommendation || '점검 결과 정보가 없습니다.'}
                         </div>
@@ -850,12 +853,12 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
                       <span className="break-keep">{assetName}</span>
                       <span className="ml-2 text-[#929292]">({scans.length}건)</span>
                     </div>
-                    <div className="ml-2 space-y-2 border-l border-[#e5e7eb] pl-3">
+                    <div className="ml-2 space-y-2 border-l border-[#e2e8f0] pl-3">
                       {scans.map((scan) => (
                         <Link
                           key={scan.id}
                           href={`/scan/results?scanId=${scan.id}`}
-                          className="flex items-center gap-3 border border-[#e5e7eb] p-3 transition-colors duration-300 hover:border-[#03c75a]/50 hover:bg-[#fafafa]"
+                          className="flex items-center gap-3 border border-[#e2e8f0] p-3 transition-colors duration-300 hover:border-[#10b981]/50 hover:bg-[#fafafa]"
                         >
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-[12px] font-medium text-[#4a4a4a]">{scan.fileName || scan.originalName || '파일명 없음'}</p>

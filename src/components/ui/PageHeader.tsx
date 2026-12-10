@@ -41,7 +41,7 @@ export function PageHeader({
     <div className={`space-y-4 ${className}`}>
       {items && items.length > 0 && (
         <nav aria-label="브레드크럼" className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">
-          <Link href="/dashboard" className="transition-colors hover:text-[#03c75a]">
+          <Link href="/dashboard" className="transition-colors hover:text-[#10b981]">
             Dashboard
           </Link>
           {items.map((item, i) => {
@@ -52,7 +52,7 @@ export function PageHeader({
                 {isLast || !item.href ? (
                   <span className="max-w-[220px] truncate text-[#555555]">{item.label}</span>
                 ) : (
-                  <Link href={item.href} className="max-w-[220px] truncate transition-colors hover:text-[#03c75a]">
+                  <Link href={item.href} className="max-w-[220px] truncate transition-colors hover:text-[#10b981]">
                     {item.label}
                   </Link>
                 )}

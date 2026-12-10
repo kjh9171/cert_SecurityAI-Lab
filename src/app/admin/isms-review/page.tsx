@@ -52,7 +52,7 @@ export default function AdminIsmsReviewPage() {
       <div className="mb-4 flex flex-wrap gap-2">
         {['', 'submitted', 'published', 'draft'].map((s) => (
           <button key={s} onClick={() => setStatusFilter(s)}
-            className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${statusFilter === s ? 'border-[#03c75a] bg-[#03c75a] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#03c75a]/70 hover:text-[#03c75a]'}`}>
+            className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${statusFilter === s ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>
             {s === '' ? '전체' : STATUS_STYLES[s]?.label || s}
           </button>
         ))}
@@ -61,7 +61,7 @@ export default function AdminIsmsReviewPage() {
         <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">검토 대기 목록 ({manuals.length}건)</h3>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
-            <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+            <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
               <tr>
                 <th className="px-3 py-2.5 font-normal">이용자</th><th className="px-3 py-2.5 font-normal">제목</th><th className="px-3 py-2.5 font-normal">도메인</th>
                 <th className="px-3 py-2.5 font-normal">상태</th><th className="px-3 py-2.5 font-normal">버전</th><th className="px-3 py-2.5 font-normal">생성일</th><th className="px-3 py-2.5 font-normal">관리</th>
@@ -69,7 +69,7 @@ export default function AdminIsmsReviewPage() {
             </thead>
             <tbody>
               {manuals.map((manual) => (
-                <tr key={manual.id} className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]">
+                <tr key={manual.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
                   <td className="px-3 py-2.5 text-[#666666]">{manual.user?.name || manual.user?.email || '-'}</td>
                   <td className="px-3 py-2.5 font-medium text-[#1a1a1a]">{manual.title}</td>
                   <td className="px-3 py-2.5 text-[#737373]">{manual.domain || '-'}</td>

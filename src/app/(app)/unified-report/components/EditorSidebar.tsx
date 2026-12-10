@@ -36,10 +36,10 @@ interface EditorProps {
 }
 
 const FIELD_CLASS =
-  'w-full border border-[#e5e7eb] bg-transparent px-3 py-1.5 text-[11px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#03c75a]';
+  'w-full border border-[#e2e8f0] bg-transparent px-3 py-1.5 text-[11px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#10b981]';
 
 const SECTION_TITLE_CLASS =
-  'border-b border-[#e5e7eb] pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]';
+  'border-b border-[#e2e8f0] pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]';
 
 export default function EditorSidebar({
   editorState,
@@ -59,7 +59,7 @@ export default function EditorSidebar({
   };
 
   return (
-    <aside className="z-10 w-full border-r border-[#e5e7eb] bg-white p-6 text-[#4a4a4a] break-keep lg:fixed lg:h-screen lg:w-[400px] lg:overflow-y-auto print:hidden">
+    <aside className="z-10 w-full border-r border-[#e2e8f0] bg-white p-6 text-[#4a4a4a] break-keep lg:fixed lg:h-screen lg:w-[400px] lg:overflow-y-auto print:hidden">
       <div className="mb-6 flex items-center gap-3">
         <svg className="h-7 w-7 text-[#737373]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2-2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
@@ -239,12 +239,12 @@ export default function EditorSidebar({
         </div>
 
         {/* 인쇄 유도 영역 */}
-        <div className="mt-8 border border-[#e5e7eb] bg-[#fafafa] p-4">
+        <div className="mt-8 border border-[#e2e8f0] bg-[#fafafa] p-4">
           <h4 className="mb-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">인쇄 및 PDF 다운로드</h4>
           <p className="mb-3 text-[11px] leading-relaxed text-[#7d7d7d]">아래 버튼을 누르면 브라우저의 기본 인쇄 창이 열려 완벽한 A4 포맷 PDF로 저장이 가능합니다.</p>
           <button
             onClick={() => window.print()}
-            className="flex w-full items-center justify-center gap-2 border border-[#b0b0b0] px-4 py-2 text-[13px] font-medium text-white transition-colors duration-300 hover:bg-[#03c75a] hover:text-[#03c75a]"
+            className="flex w-full items-center justify-center gap-2 border border-[#b0b0b0] px-4 py-2 text-[13px] font-medium text-white transition-colors duration-300 hover:bg-[#10b981] hover:text-[#10b981]"
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
@@ -267,7 +267,7 @@ export default function EditorSidebar({
                   className={`cursor-pointer border p-3 transition-colors duration-300 ${
                     selectedScan && selectedScan.id === scan.id
                       ? 'border-[#a3a3a3] bg-[#f5f5f5]'
-                      : 'border-[#e5e7eb] hover:border-[#03c75a]/50 hover:bg-[#fafafa]'
+                      : 'border-[#e2e8f0] hover:border-[#10b981]/50 hover:bg-[#fafafa]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">

@@ -16,6 +16,21 @@ KISA ISMS-P 기반 AI 보안 자동 진단 플랫폼입니다. 자산 관리, �
 - 배포: Vercel Services (`/api/*` → `server`, 그 외 → `web`)
 - 홈(`/`)은 검색 중심 포털이며, 업무 화면은 로그인 후 이용합니다.
 
+## 보안 워크스페이스
+
+대시보드·자산·진단·보고서·체크리스트·SoA·위험분석·AI 콘솔·통합보고서는 하나의 테넌트 스코프 저장소를 공유합니다.
+
+- 저장소: `src/store/useSecurityStore.tsx` (React Context + localStorage, 탭 간 동기화)
+- 도메인 타입: `src/types/security.ts`
+- 진단 스크립트(읽기 전용): `web/public/audit/`
+  - `cert_kisa_linux_audit_2026.sh`
+  - `cert_kisa_win_audit_2026.ps1`
+  - `cert_cis_k8s_audit_2026.sh`
+- API:
+  - `POST /api/scan/parse` — JSON 확장자/MIME/5MB 검증 + Zod 스키마 검증
+  - `POST /api/grc-copilot` — 최대 1,000자 질의, 시스템/사용자 프롬프트 분리
+- 데모 데이터 및 초기화: 대시보드 우측 상단 또는 보안 워크스페이스 패널
+
 ## 요구 사항
 
 - Node.js 24.x

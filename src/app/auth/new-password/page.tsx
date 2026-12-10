@@ -5,7 +5,7 @@ import Link from '@/lib/router-link';
 import { Button } from '@/components/ui/Button';
 
 const inputClass =
-  'mt-2 w-full border border-[#e5e7eb] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-[#03c75a] focus:outline-none';
+  'mt-2 w-full border border-[#e2e8f0] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-[#10b981] focus:outline-none';
 
 const fieldLabelClass = 'text-[11px] font-medium tracking-[0.02em] text-[#555555]';
 
@@ -61,8 +61,8 @@ function NewPasswordForm() {
 
   if (success) {
     return (
-      <div className="flex min-h-screen flex-col bg-[#f5f6f7] text-[#1a1a1a]">
-        <header className="flex items-center justify-between gap-6 border-b border-[#e5e7eb] px-6 py-5 sm:px-10">
+      <div className="flex min-h-screen flex-col bg-[#f8fafc] text-[#1a1a1a]">
+        <header className="flex items-center justify-between gap-6 border-b border-[#e2e8f0] px-6 py-5 sm:px-10">
           <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
             CERT SecurityAI Lab
           </Link>
@@ -90,8 +90,8 @@ function NewPasswordForm() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f5f6f7] text-[#1a1a1a]">
-      <header className="flex items-center justify-between gap-6 border-b border-[#e5e7eb] px-6 py-5 sm:px-10">
+    <div className="flex min-h-screen flex-col bg-[#f8fafc] text-[#1a1a1a]">
+      <header className="flex items-center justify-between gap-6 border-b border-[#e2e8f0] px-6 py-5 sm:px-10">
         <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
           CERT SecurityAI Lab
         </Link>
@@ -147,10 +147,10 @@ function NewPasswordForm() {
             </Button>
           </form>
 
-          <div className="mt-6 border-t border-[#e5e7eb] pt-4">
+          <div className="mt-6 border-t border-[#e2e8f0] pt-4">
             <Link
               href="/auth/login"
-              className="text-[13px] text-[#555555] underline underline-offset-4 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-[#03c75a]"
+              className="text-[13px] text-[#555555] underline underline-offset-4 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-[#10b981]"
             >
               ← 로그인으로 돌아가기
             </Link>
@@ -165,7 +165,7 @@ export default function NewPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#f5f6f7]">
+        <div className="flex min-h-screen items-center justify-center bg-[#f8fafc]">
           <div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
         </div>
       }

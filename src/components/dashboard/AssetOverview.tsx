@@ -19,7 +19,7 @@ const assetTypeIcons: Record<string, string> = {
 
 function getStatusBadge(asset: AssetTimeline) {
   if (!asset.latestScan) {
-    return { label: '미스캔', color: 'text-[#7d7d7d]', bg: 'border border-[#e5e7eb]' };
+    return { label: '미스캔', color: 'text-[#7d7d7d]', bg: 'border border-[#e2e8f0]' };
   }
   const score = asset.latestScan.score;
   if (score >= 80) return { label: '양호', color: 'text-emerald-600', bg: 'border border-emerald-500/30' };
@@ -30,13 +30,13 @@ function getStatusBadge(asset: AssetTimeline) {
 export function AssetOverview({ assets }: AssetOverviewProps) {
   if (!assets || assets.length === 0) {
     return (
-      <div className="border border-[#e5e7eb] bg-white p-6">
+      <div className="border border-[#e2e8f0] bg-white p-6">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-medium tracking-[-0.01em] text-[#1a1a1a]">
             자산 현황
             <span className="ml-2 font-mono text-[10px] font-normal uppercase tracking-[0.08em] text-[#888888]">({assets.length}개)</span>
           </h3>
-          <Link href="/assets/new" className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7d7d7d] transition-colors duration-300 hover:text-[#03c75a]">
+          <Link href="/assets/new" className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7d7d7d] transition-colors duration-300 hover:text-[#10b981]">
             + 자산 등록
           </Link>
         </div>
@@ -46,13 +46,13 @@ export function AssetOverview({ assets }: AssetOverviewProps) {
   }
 
   return (
-    <div className="border border-[#e5e7eb] bg-white p-6">
+    <div className="border border-[#e2e8f0] bg-white p-6">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-lg font-medium tracking-[-0.01em] text-[#1a1a1a]">
           자산 현황
           <span className="ml-2 font-mono text-[10px] font-normal uppercase tracking-[0.08em] text-[#888888]">({assets.length}개)</span>
         </h3>
-        <Link href="/assets" className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7d7d7d] transition-colors duration-300 hover:text-[#03c75a]">
+        <Link href="/assets" className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7d7d7d] transition-colors duration-300 hover:text-[#10b981]">
           전체 보기 →
         </Link>
       </div>
@@ -63,7 +63,7 @@ export function AssetOverview({ assets }: AssetOverviewProps) {
           return (
             <div
               key={asset.id}
-              className="border border-[#e5e7eb] p-4 transition-colors duration-300 hover:border-[#03c75a]/50"
+              className="border border-[#e2e8f0] p-4 transition-colors duration-300 hover:border-[#10b981]/50"
             >
               <div className="mb-2 flex items-center justify-between">
                 <div className="flex items-center gap-2">

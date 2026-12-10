@@ -17,7 +17,7 @@ export function DashboardHeader({
   actions 
 }: DashboardHeaderProps) {
   return (
-    <header className="h-14 border-b border-[#e5e7eb] bg-white/80 backdrop-blur-sm">
+    <header className="h-14 border-b border-[#e2e8f0] bg-white/80 backdrop-blur-sm">
       <div className="flex h-full items-center justify-between px-6">
         {/* Left: Title and Breadcrumb */}
         <div className="flex flex-col">
@@ -26,7 +26,7 @@ export function DashboardHeader({
             <div className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#7d7d7d]">
               {breadcrumbItems.map((item, index) => (
                 <React.Fragment key={item.name}>
-                  <Link href={item.href} className="transition-colors duration-300 hover:text-[#03c75a]">
+                  <Link href={item.href} className="transition-colors duration-300 hover:text-[#10b981]">
                     {item.name}
                   </Link>
                   {index < breadcrumbItems.length - 1 && <span className="mx-1 text-[#9c9c9c]">/</span>}

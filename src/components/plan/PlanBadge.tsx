@@ -8,7 +8,7 @@ interface PlanBadgeProps {
 }
 
 const PLAN_STYLES: Record<PlanType, string> = {
-  FREE: 'border-[#e5e7eb] text-[#7d7d7d]',
+  FREE: 'border-[#e2e8f0] text-[#7d7d7d]',
   PRO: 'border-[#c8c8c8] text-[#404040]',
   ENTERPRISE: 'border-[#b0b0b0] text-[#1a1a1a]',
 };

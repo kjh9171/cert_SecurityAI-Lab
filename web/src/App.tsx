@@ -144,6 +144,16 @@ export default function App() {
           <Route path="/dashboard/notices" element={<DashboardNoticesPage />} />
           <Route path="/dashboard/ismsspec" element={<IsmsSpecPage />} />
           <Route path="/dashboard/ismsspec/:controlId" element={<IsmsSpecDetailPage />} />
+          {/* 기존 메뉴 경로를 유지하면서 문서에 정의된 대시보드 하위 URL도 수용한다. */}
+          <Route path="/dashboard/profile" element={<Navigate to="/my-page" replace />} />
+          <Route path="/dashboard/assets" element={<Navigate to="/assets" replace />} />
+          <Route path="/dashboard/scan" element={<Navigate to="/scan" replace />} />
+          <Route path="/dashboard/reports" element={<Navigate to="/reports" replace />} />
+          <Route path="/dashboard/ai-console" element={<Navigate to="/grc" replace />} />
+          <Route path="/dashboard/soa" element={<Navigate to="/gap" replace />} />
+          <Route path="/dashboard/risk" element={<Navigate to="/risk-assessment" replace />} />
+          <Route path="/dashboard/integrated-report" element={<Navigate to="/unified-report" replace />} />
+          <Route path="/dashboard/checklist" element={<Navigate to="/checklist" replace />} />
           <Route path="/assets" element={<AssetsPage />} />
           <Route path="/assets/network-diagram" element={<NetworkDiagramPage />} />
           <Route path="/scan" element={<ScanPage />} />

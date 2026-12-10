@@ -294,7 +294,7 @@ export default function SettingsPage() {
         items={[{ label: '설정' }]}
       />
 
-      <div className="flex flex-wrap gap-x-6 gap-y-1 border-b border-[#e5e7eb]">
+      <div className="flex flex-wrap gap-x-6 gap-y-1 border-b border-[#e2e8f0]">
         {[
           { id: 'profile' as const, label: '개인정보' },
           { id: 'password' as const, label: '비밀번호 변경' },
@@ -308,8 +308,8 @@ export default function SettingsPage() {
               activeSection === tab.id
                 ? tab.id === 'delete-account'
                   ? 'border-[#dc2626] text-[#dc2626]'
-                  : 'border-[#e5e7eb] text-[#1a1a1a]'
-                : 'border-transparent text-[#737373] hover:text-[#03c75a]/70'
+                  : 'border-[#e2e8f0] text-[#1a1a1a]'
+                : 'border-transparent text-[#737373] hover:text-[#10b981]/70'
             }`}
           >
             {tab.label}
@@ -322,20 +322,20 @@ export default function SettingsPage() {
           <h3 className="text-sm font-semibold text-[#1a1a1a]">개인정보 수정</h3>
           <div>
             <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">이름</label>
-            <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="h-10 w-full border border-[#e5e7eb] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none" placeholder="이름을 입력하세요" />
+            <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="h-10 w-full border border-[#e2e8f0] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none" placeholder="이름을 입력하세요" />
           </div>
           <div>
             <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">이메일</label>
-            <input type="email" value={user?.email || ''} disabled className="h-10 w-full cursor-not-allowed border border-[#e5e7eb] bg-[#fafafa] px-3 text-sm text-[#888888]" />
+            <input type="email" value={user?.email || ''} disabled className="h-10 w-full cursor-not-allowed border border-[#e2e8f0] bg-[#fafafa] px-3 text-sm text-[#888888]" />
               <p className="mt-1 text-[10px] text-[#929292]">이메일은 변경할 수 없습니다.</p>
           </div>
           <div>
             <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">회사명</label>
-            <input type="text" value={company} onChange={(e) => setCompany(e.target.value)} className="h-10 w-full border border-[#e5e7eb] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none" placeholder="회사명을 입력하세요" />
+            <input type="text" value={company} onChange={(e) => setCompany(e.target.value)} className="h-10 w-full border border-[#e2e8f0] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none" placeholder="회사명을 입력하세요" />
           </div>
           <div>
             <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">연락처</label>
-            <input type="text" value={phone} onChange={(e) => setPhone(e.target.value)} className="h-10 w-full border border-[#e5e7eb] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none" placeholder="연락처를 입력하세요" />
+            <input type="text" value={phone} onChange={(e) => setPhone(e.target.value)} className="h-10 w-full border border-[#e2e8f0] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none" placeholder="연락처를 입력하세요" />
           </div>
           <div className="flex items-center gap-3 pt-2 flex-wrap">
             <span className="text-xs text-[#888888]">권한:</span>
@@ -356,15 +356,15 @@ export default function SettingsPage() {
           {passwordSuccess && <div className="border border-emerald-500/25 bg-emerald-500/[0.06] px-4 py-2 text-sm text-emerald-600">{passwordSuccess}</div>}
           <div>
             <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">현재 비밀번호</label>
-            <input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className="h-10 w-full border border-[#e5e7eb] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none" />
+            <input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} className="h-10 w-full border border-[#e2e8f0] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none" />
           </div>
           <div>
             <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">새 비밀번호 (최소 8자)</label>
-            <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="h-10 w-full border border-[#e5e7eb] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none" />
+            <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="h-10 w-full border border-[#e2e8f0] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none" />
           </div>
           <div>
             <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">새 비밀번호 확인</label>
-            <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="h-10 w-full border border-[#e5e7eb] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none" />
+            <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="h-10 w-full border border-[#e2e8f0] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none" />
           </div>
           <div className="pt-2">
             <Button variant="primary" onClick={handleChangePassword} isLoading={saving}>비밀번호 변경</Button>
@@ -376,7 +376,7 @@ export default function SettingsPage() {
         <Card className="space-y-4">
           <h3 className="text-sm font-semibold text-[#1a1a1a]">구독 관리</h3>
 
-          <div className="border border-[#e5e7eb] bg-[#fafafa] p-4">
+          <div className="border border-[#e2e8f0] bg-[#fafafa] p-4">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm text-[#6b6b6b]">현재 플랜</span>
               <Badge variant={PLAN_BADGE_LEVEL[normalizedPlan] || 'low'}>{planTier.name}</Badge>
@@ -420,7 +420,7 @@ export default function SettingsPage() {
                   {upgradeTargets.map((plan) => {
                     const tier = PRICING[plan];
                     return (
-                      <div key={plan} className="border border-[#e5e7eb] bg-[#fafafa] p-4 transition-colors hover:border-[#03c75a]/60">
+                      <div key={plan} className="border border-[#e2e8f0] bg-[#fafafa] p-4 transition-colors hover:border-[#10b981]/60">
                         <div className="flex items-start justify-between mb-3">
                           <div>
                             <h5 className="text-base font-semibold text-[#1a1a1a]">{tier.name}</h5>
@@ -459,7 +459,7 @@ export default function SettingsPage() {
             )}
 
             {latestSub && latestSub.paymentStatus === 'pending' && (
-              <div className="space-y-3 border border-[#e5e7eb] bg-[#fafafa] p-4">
+              <div className="space-y-3 border border-[#e2e8f0] bg-[#fafafa] p-4">
                 <h4 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#555555]">결제 완료 처리</h4>
                 <p className="text-xs text-[#6b6b6b]">
                   PayPal 결제를 완료했다면 자동으로 활성화됩니다 (보통 1분 이내).
@@ -471,7 +471,7 @@ export default function SettingsPage() {
                     value={receiptId}
                     onChange={(e) => setReceiptId(e.target.value)}
                     placeholder="PayPal 거래ID (Transaction ID)"
-                    className="h-10 flex-1 border border-[#e5e7eb] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none"
+                    className="h-10 flex-1 border border-[#e2e8f0] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none"
                   />
                   <Button variant="primary" onClick={handleConfirmPayment} isLoading={confirming} disabled={!receiptId.trim()}>
                     거래ID로 활성화
@@ -485,7 +485,7 @@ export default function SettingsPage() {
                 <h4 className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">결제/구독 이력</h4>
                 <div className="space-y-2">
                   {subscriptions.map((sub) => (
-                    <div key={sub.id} className="flex items-center justify-between border border-[#e5e7eb] px-3 py-2">
+                    <div key={sub.id} className="flex items-center justify-between border border-[#e2e8f0] px-3 py-2">
                       <div className="flex items-center gap-2">
                         <Badge variant={sub.plan === 'ENTERPRISE' ? 'high' : sub.plan === 'PRO' ? 'medium' : 'low'}>{sub.plan}</Badge>
                         <span className="text-xs text-[#888888]">{new Date(sub.createdAt).toLocaleDateString('ko-KR')}</span>
@@ -520,7 +520,7 @@ export default function SettingsPage() {
             {deleteError && <div className="border border-[#dc2626]/30 bg-[#dc2626]/[0.06] px-4 py-2 text-sm text-[#dc2626]">{deleteError}</div>}
             <div>
               <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">비밀번호 확인</label>
-              <input type="password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} className="h-10 w-full border border-[#e5e7eb] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none" placeholder="현재 비밀번호를 입력하세요" disabled={deleting} />
+              <input type="password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} className="h-10 w-full border border-[#e2e8f0] bg-transparent px-3 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none" placeholder="현재 비밀번호를 입력하세요" disabled={deleting} />
             </div>
             <label className="flex items-start gap-2 cursor-pointer">
               <input type="checkbox" checked={confirmDeletion} onChange={(e) => setConfirmDeletion(e.target.checked)} className="mt-1 h-4 w-4 accent-[#dc2626]" disabled={deleting} />

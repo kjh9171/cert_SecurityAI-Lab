@@ -32,7 +32,7 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
   archived: { label: '보관', color: 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]' },
 };
 
-const FIELD_CLASS = 'w-full border border-[#e5e7eb] bg-transparent p-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none';
+const FIELD_CLASS = 'w-full border border-[#e2e8f0] bg-transparent p-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none';
 
 export default function ReviewIsmsSpec() {
   const router = useRouter();
@@ -123,7 +123,7 @@ export default function ReviewIsmsSpec() {
         <div>
           <button
             onClick={() => router.push('/admin/isms-specs')}
-            className="mb-2 flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888] transition-colors hover:text-[#03c75a]"
+            className="mb-2 flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888] transition-colors hover:text-[#10b981]"
           >
             <svg className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -149,7 +149,7 @@ export default function ReviewIsmsSpec() {
                 <Badge variant="neutral">v{manual.version}</Badge>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#e5e7eb] pt-3 text-[11px] text-[#888888]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#e2e8f0] pt-3 text-[11px] text-[#888888]">
                 <span>작성자: {manual.user.name || manual.user.email}</span>
                 <span>작성일: {new Date(manual.createdAt).toLocaleDateString('ko-KR')}</span>
                 {manual.submittedAt && (
@@ -163,7 +163,7 @@ export default function ReviewIsmsSpec() {
                 </div>
               )}
 
-              <div className="border-t border-[#e5e7eb] pt-4">
+              <div className="border-t border-[#e2e8f0] pt-4">
                 <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">명세서 내용</h3>
                 <div className="space-y-3">
                   {Object.entries(content).map(([key, value]) => (
@@ -251,7 +251,7 @@ export default function ReviewIsmsSpec() {
                 <div className="border border-emerald-500/30 bg-emerald-500/[0.06] p-3 text-center">
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-600">✅ 승인 완료</p>
                 </div>
-                <div className="space-y-2 border border-[#e5e7eb] bg-[#fafafa] p-3 text-[12px]">
+                <div className="space-y-2 border border-[#e2e8f0] bg-[#fafafa] p-3 text-[12px]">
                   <p className="text-[#888888]">
                     <span className="text-[#9c9c9c]">승인자:</span>{' '}
                     <span className="text-[#4a4a4a]">{manual.approvedBy || manual.approver?.name || '-'}</span>
@@ -273,7 +273,7 @@ export default function ReviewIsmsSpec() {
             )}
 
             {manual.status === 'draft' && (
-              <div className="border border-[#e5e7eb] bg-[#fafafa] p-3 text-center">
+              <div className="border border-[#e2e8f0] bg-[#fafafa] p-3 text-center">
                 <p className="text-[12px] text-[#888888]">아직 검토 요청되지 않음</p>
               </div>
             )}

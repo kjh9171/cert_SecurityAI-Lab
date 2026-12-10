@@ -58,7 +58,7 @@ export default function AdminInquiriesPage() {
           </svg>
           <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#dc2626]">데이터 로딩 실패</p>
           <p className="mb-4 break-keep text-[12px] text-[#737373]">{loadError}</p>
-          <button onClick={() => { setLoadError(null); loadInquiries(); }} className="border border-[#d1d5db] bg-transparent px-4 py-2 text-[12px] font-medium text-[#3a3a3a] transition-colors hover:border-[#03c75a] hover:text-[#03c75a]">다시 시도</button>
+          <button onClick={() => { setLoadError(null); loadInquiries(); }} className="border border-[#d1d5db] bg-transparent px-4 py-2 text-[12px] font-medium text-[#3a3a3a] transition-colors hover:border-[#10b981] hover:text-[#10b981]">다시 시도</button>
         </div>
       </div>
     );
@@ -90,7 +90,7 @@ export default function AdminInquiriesPage() {
         <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">전체 문의사항 ({inquiries.length}건)</h3>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
-            <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+            <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
               <tr>
                 <th className="px-3 py-2.5 font-normal">제목</th><th className="px-3 py-2.5 font-normal">작성자</th><th className="px-3 py-2.5 font-normal">상태</th>
                 <th className="px-3 py-2.5 font-normal">답변</th><th className="px-3 py-2.5 font-normal">생성일</th><th className="px-3 py-2.5 font-normal">관리</th>
@@ -98,7 +98,7 @@ export default function AdminInquiriesPage() {
             </thead>
             <tbody>
               {inquiries.map((inquiry) => (
-                <tr key={inquiry.id} className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]">
+                <tr key={inquiry.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
                   <td className="max-w-[200px] truncate px-3 py-2.5 font-medium text-[#1a1a1a]">{inquiry.title}</td>
                   <td className="px-3 py-2.5 text-[#737373]">{inquiry.user?.name || inquiry.user?.email || '-'}</td>
                   <td className="px-3 py-2.5">
@@ -135,7 +135,7 @@ export default function AdminInquiriesPage() {
         <Card>
           <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">답변 작성</h3>
           <textarea value={inquiryAnswer} onChange={(e) => setInquiryAnswer(e.target.value)}
-            className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none" rows={4} placeholder="답변을 입력하세요" />
+            className="w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none" rows={4} placeholder="답변을 입력하세요" />
         </Card>
       )}
     </div>

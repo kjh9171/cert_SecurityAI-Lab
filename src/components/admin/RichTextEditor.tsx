@@ -23,7 +23,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
       Link.configure({
         openOnClick: false,
         HTMLAttributes: {
-          class: 'text-[#1a1a1a] underline hover:text-[#03c75a]/70',
+          class: 'text-[#1a1a1a] underline hover:text-[#10b981]/70',
         },
       }),
       YouTube.configure({
@@ -59,7 +59,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
   });
 
   if (!editor) {
-    return <div className="flex min-h-[200px] items-center justify-center border border-[#e5e7eb] bg-white text-[#737373]">에디터 로딩 중...</div>;
+    return <div className="flex min-h-[200px] items-center justify-center border border-[#e2e8f0] bg-white text-[#737373]">에디터 로딩 중...</div>;
   }
 
   const addYouTubeVideo = () => {
@@ -88,14 +88,14 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
   };
 
   return (
-    <div className="overflow-hidden border border-[#e5e7eb] bg-white">
+    <div className="overflow-hidden border border-[#e2e8f0] bg-white">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-1 border-b border-[#e5e7eb] bg-[#f3f4f6] px-3 py-2">
+      <div className="flex flex-wrap items-center gap-1 border-b border-[#e2e8f0] bg-[#f3f4f6] px-3 py-2">
         <button
           type="button"
           onClick={() => editor.chain().focus().toggleBold().run()}
           className={`p-1.5 text-xs font-bold transition ${
-            editor.isActive('bold') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a]'
+            editor.isActive('bold') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981]'
           }`}
           title="굵게"
         >
@@ -105,7 +105,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
           type="button"
           onClick={() => editor.chain().focus().toggleItalic().run()}
           className={`p-1.5 text-xs font-bold transition ${
-            editor.isActive('italic') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a]'
+            editor.isActive('italic') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981]'
           }`}
           title="기울임꼴"
         >
@@ -115,7 +115,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
           type="button"
           onClick={() => editor.chain().focus().toggleStrike().run()}
           className={`p-1.5 text-xs font-bold transition ${
-            editor.isActive('strike') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a]'
+            editor.isActive('strike') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981]'
           }`}
           title="취소선"
         >
@@ -126,7 +126,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
           className={`p-1.5 text-xs font-bold transition ${
-            editor.isActive('heading', { level: 2 }) ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a]'
+            editor.isActive('heading', { level: 2 }) ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981]'
           }`}
           title="제목"
         >
@@ -136,7 +136,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
           type="button"
           onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
           className={`p-1.5 text-xs font-bold transition ${
-            editor.isActive('heading', { level: 3 }) ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a]'
+            editor.isActive('heading', { level: 3 }) ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981]'
           }`}
           title="소제목"
         >
@@ -147,7 +147,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
           type="button"
           onClick={() => editor.chain().focus().toggleBulletList().run()}
           className={`p-1.5 text-xs transition ${
-            editor.isActive('bulletList') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a]'
+            editor.isActive('bulletList') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981]'
           }`}
           title="글머리 기호 목록"
         >
@@ -159,7 +159,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
           type="button"
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
           className={`p-1.5 text-xs transition ${
-            editor.isActive('orderedList') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a]'
+            editor.isActive('orderedList') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981]'
           }`}
           title="번호 매기기 목록"
         >
@@ -172,7 +172,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
           type="button"
           onClick={setLink}
           className={`p-1.5 text-xs transition ${
-            editor.isActive('link') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a]'
+            editor.isActive('link') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981]'
           }`}
           title="링크 삽입"
         >
@@ -183,7 +183,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
         <button
           type="button"
           onClick={addYouTubeVideo}
-          className="p-1.5 text-xs text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a] transition"
+          className="p-1.5 text-xs text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981] transition"
           title="YouTube 동영상 삽입"
         >
           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -193,7 +193,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
         <button
           type="button"
           onClick={addImage}
-          className="p-1.5 text-xs text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a] transition"
+          className="p-1.5 text-xs text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981] transition"
           title="이미지 삽입 (URL)"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -205,7 +205,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
           type="button"
           onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
           className={`p-1.5 text-xs transition ${
-            editor.isActive('table') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a]'
+            editor.isActive('table') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981]'
           }`}
           title="표 삽입 (3x3)"
         >
@@ -217,7 +217,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
         <button
           type="button"
           onClick={() => editor.chain().focus().addColumnBefore().run()}
-          className="p-1.5 text-xs text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a] transition disabled:opacity-30"
+          className="p-1.5 text-xs text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981] transition disabled:opacity-30"
           title="왼쪽에 열 추가"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -227,7 +227,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
         <button
           type="button"
           onClick={() => editor.chain().focus().addRowAfter().run()}
-          className="p-1.5 text-xs text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a] transition disabled:opacity-30"
+          className="p-1.5 text-xs text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981] transition disabled:opacity-30"
           title="아래에 행 추가"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -237,7 +237,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
         <button
           type="button"
           onClick={() => editor.chain().focus().deleteTable().run()}
-          className="p-1.5 text-xs text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a] transition disabled:opacity-30"
+          className="p-1.5 text-xs text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981] transition disabled:opacity-30"
           title="표 삭제"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -249,7 +249,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
           type="button"
           onClick={() => editor.chain().focus().setParagraph().run()}
           className={`p-1.5 text-xs transition ${
-            editor.isActive('paragraph') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a]'
+            editor.isActive('paragraph') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981]'
           }`}
           title="단락"
         >
@@ -261,7 +261,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
           type="button"
           onClick={() => editor.chain().focus().setBlockquote().run()}
           className={`p-1.5 text-xs transition ${
-            editor.isActive('blockquote') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a]'
+            editor.isActive('blockquote') ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981]'
           }`}
           title="인용문"
         >
@@ -272,7 +272,7 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
         <button
           type="button"
           onClick={() => editor.chain().focus().setHorizontalRule().run()}
-          className="p-1.5 text-xs text-[#737373] hover:bg-[#f5f5f5] hover:text-[#03c75a] transition"
+          className="p-1.5 text-xs text-[#737373] hover:bg-[#f5f5f5] hover:text-[#10b981] transition"
           title="가로선"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

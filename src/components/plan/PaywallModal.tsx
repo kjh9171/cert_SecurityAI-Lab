@@ -21,7 +21,7 @@ export default function PaywallModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div className="w-full max-w-md break-keep border border-[#e5e7eb] bg-white p-6">
+      <div className="w-full max-w-md break-keep border border-[#e2e8f0] bg-white p-6">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center text-[#888888]">
             <svg className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
@@ -34,7 +34,7 @@ export default function PaywallModal({
           </p>
         </div>
 
-        <div className="mb-6 space-y-3 border border-[#e5e7eb] p-4">
+        <div className="mb-6 space-y-3 border border-[#e2e8f0] p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs text-[#737373]">자산 등록</span>
             <span className="font-mono text-[10px]"><span className="text-[#929292]">1개</span> → <span className="text-[#4a4a4a]">무제한</span></span>

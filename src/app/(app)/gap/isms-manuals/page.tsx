@@ -78,7 +78,7 @@ const AREA_PRESETS: Record<string, string[]> = {
 };
 
 const FIELD_CLASS =
-  'w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[11px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#03c75a]';
+  'w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[11px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#10b981]';
 
 // ============================================================
 // 메인 컴포넌트
@@ -323,7 +323,7 @@ export default function GapIsmsManuals() {
             setError(null);
             setShowAddModal(true);
           }}
-          className="flex items-center gap-1.5 border border-[#03c75a] bg-[#03c75a] px-4 py-2 text-[11px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a]"
+          className="flex items-center gap-1.5 border border-[#10b981] bg-[#10b981] px-4 py-2 text-[11px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#10b981]"
         >
           <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -350,7 +350,7 @@ export default function GapIsmsManuals() {
           {pageData.domains.map(d => (
             <div
               key={d.domain}
-              className={`cursor-pointer border border-[#e5e7eb] border-l-2 p-4 transition-colors duration-300 ${getDomainColor(d.domain)} ${domainFilter === d.domain ? 'border-[#a3a3a3]' : 'hover:border-[#03c75a]/50'}`}
+              className={`cursor-pointer border border-[#e2e8f0] border-l-2 p-4 transition-colors duration-300 ${getDomainColor(d.domain)} ${domainFilter === d.domain ? 'border-[#a3a3a3]' : 'hover:border-[#10b981]/50'}`}
               onClick={() => setDomainFilter(domainFilter === d.domain ? '' : d.domain)}
             >
               <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">
@@ -364,7 +364,7 @@ export default function GapIsmsManuals() {
         </div>
       )}
 
-      <div className="space-y-3 border border-[#e5e7eb] bg-white p-4">
+      <div className="space-y-3 border border-[#e2e8f0] bg-white p-4">
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[200px] flex-1">
             <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">검색 (코드/제목/설명)</label>
@@ -377,7 +377,7 @@ export default function GapIsmsManuals() {
                 placeholder="통제항목 코드 또는 제목 입력..."
                 className={`${FIELD_CLASS} flex-1`}
               />
-              <button onClick={handleSearch} className="border border-[#e5e7eb] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a]">
+              <button onClick={handleSearch} className="border border-[#e2e8f0] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]">
                 검색
               </button>
             </div>
@@ -413,7 +413,7 @@ export default function GapIsmsManuals() {
         </div>
       </div>
 
-      <div className="overflow-hidden border border-[#e5e7eb] bg-white">
+      <div className="overflow-hidden border border-[#e2e8f0] bg-white">
         {loading ? (
           <div className="py-16 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
         ) : !pageData || pageData.controls.length === 0 ? (
@@ -422,14 +422,14 @@ export default function GapIsmsManuals() {
             <p>등록된 통제항목이 없습니다.</p>
             <button
               onClick={() => { setForm({ ...INITIAL_FORM }); setShowAddModal(true); }}
-              className="mt-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[#666666] underline underline-offset-4 transition-colors hover:text-[#03c75a]"
+              className="mt-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[#666666] underline underline-offset-4 transition-colors hover:text-[#10b981]"
             >
               첫 번째 통제항목 추가하기
             </button>
           </div>
         ) : (
           <div>
-            <div className="hidden grid-cols-12 gap-2 border-b border-[#e5e7eb] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d] md:grid">
+            <div className="hidden grid-cols-12 gap-2 border-b border-[#e2e8f0] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d] md:grid">
               <div className="col-span-1">코드</div>
               <div className="col-span-1">도메인</div>
               <div className="col-span-2">영역</div>
@@ -439,7 +439,7 @@ export default function GapIsmsManuals() {
               <div className="col-span-2 text-right">관리</div>
             </div>
 
-            <div className="divide-y divide-[#e5e7eb]">
+            <div className="divide-y divide-[#e2e8f0]">
               {pageData.controls.map((control) => {
                 const isExpanded = expandedId === control.id;
 
@@ -473,7 +473,7 @@ export default function GapIsmsManuals() {
                       <div className="col-span-2 flex justify-end gap-1">
                         <button
                           onClick={(e) => { e.stopPropagation(); handleEdit(control); }}
-                          className="border border-[#e5e7eb] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#666666] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a]"
+                          className="border border-[#e2e8f0] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.06em] text-[#666666] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]"
                           title="수정"
                         >
                           수정
@@ -485,7 +485,7 @@ export default function GapIsmsManuals() {
                         >
                           삭제
                         </button>
-                        <button className="px-2 py-1 text-[#929292] transition-colors hover:text-[#03c75a]/60">
+                        <button className="px-2 py-1 text-[#929292] transition-colors hover:text-[#10b981]/60">
                           <svg className={`h-3.5 w-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                           </svg>
@@ -494,17 +494,17 @@ export default function GapIsmsManuals() {
                     </div>
 
                     {isExpanded && (
-                      <div className="space-y-3 border-t border-[#e5e7eb] bg-[#fafafa] px-5 pb-4 pt-3 text-[11px]">
+                      <div className="space-y-3 border-t border-[#e2e8f0] bg-[#fafafa] px-5 pb-4 pt-3 text-[11px]">
                         {control.description && (
                           <div>
                             <span className="mb-0.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#929292]">설명</span>
-                            <div className="whitespace-pre-wrap border border-[#e5e7eb] bg-[#fafafa] p-2 leading-relaxed text-[#666666]">{control.description}</div>
+                            <div className="whitespace-pre-wrap border border-[#e2e8f0] bg-[#fafafa] p-2 leading-relaxed text-[#666666]">{control.description}</div>
                           </div>
                         )}
                         {control.requirement && (
                           <div>
                             <span className="mb-0.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#929292]">요구사항</span>
-                            <div className="whitespace-pre-wrap border border-[#e5e7eb] bg-[#fafafa] p-2 leading-relaxed text-[#666666]">{control.requirement}</div>
+                            <div className="whitespace-pre-wrap border border-[#e2e8f0] bg-[#fafafa] p-2 leading-relaxed text-[#666666]">{control.requirement}</div>
                           </div>
                         )}
                         {control.objective && (
@@ -516,7 +516,7 @@ export default function GapIsmsManuals() {
                         {control.keyChecks && (
                           <div>
                             <span className="mb-0.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#929292]">주요 확인사항</span>
-                            <div className="whitespace-pre-wrap border border-[#e5e7eb] bg-[#fafafa] p-2 text-[#666666]">{control.keyChecks}</div>
+                            <div className="whitespace-pre-wrap border border-[#e2e8f0] bg-[#fafafa] p-2 text-[#666666]">{control.keyChecks}</div>
                           </div>
                         )}
                         {!control.description && !control.requirement && !control.objective && !control.keyChecks && (
@@ -530,7 +530,7 @@ export default function GapIsmsManuals() {
             </div>
 
             {pageData.totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-[#e5e7eb] px-5 py-3">
+              <div className="flex items-center justify-between border-t border-[#e2e8f0] px-5 py-3">
                 <span className="font-mono text-[10px] text-[#929292]">
                   {pageData.total}개 중 {(page - 1) * pageData.limit + 1}-{Math.min(page * pageData.limit, pageData.total)} 표시
                 </span>
@@ -538,7 +538,7 @@ export default function GapIsmsManuals() {
                   <button
                     onClick={() => setPage(p => Math.max(1, p - 1))}
                     disabled={page <= 1}
-                    className="border border-[#e5e7eb] px-2.5 py-1 font-mono text-[10px] text-[#666666] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a] disabled:cursor-not-allowed disabled:opacity-30"
+                    className="border border-[#e2e8f0] px-2.5 py-1 font-mono text-[10px] text-[#666666] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981] disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     ◀ 이전
                   </button>
@@ -550,7 +550,7 @@ export default function GapIsmsManuals() {
                       <button
                         key={p}
                         onClick={() => setPage(p)}
-                        className={`px-2.5 py-1 font-mono text-[10px] transition-colors duration-300 ${page === p ? 'bg-[#03c75a] text-white' : 'border border-[#e5e7eb] text-[#666666] hover:border-[#03c75a]/60 hover:text-[#03c75a]'}`}
+                        className={`px-2.5 py-1 font-mono text-[10px] transition-colors duration-300 ${page === p ? 'bg-[#10b981] text-white' : 'border border-[#e2e8f0] text-[#666666] hover:border-[#10b981]/60 hover:text-[#10b981]'}`}
                       >
                         {p}
                       </button>
@@ -559,7 +559,7 @@ export default function GapIsmsManuals() {
                   <button
                     onClick={() => setPage(p => Math.min(pageData.totalPages, p + 1))}
                     disabled={page >= pageData.totalPages}
-                    className="border border-[#e5e7eb] px-2.5 py-1 font-mono text-[10px] text-[#666666] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a] disabled:cursor-not-allowed disabled:opacity-30"
+                    className="border border-[#e2e8f0] px-2.5 py-1 font-mono text-[10px] text-[#666666] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981] disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     다음 ▶
                   </button>
@@ -572,10 +572,10 @@ export default function GapIsmsManuals() {
 
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm" onClick={() => setShowAddModal(false)}>
-          <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#e5e7eb] bg-white p-6" onClick={e => e.stopPropagation()}>
+          <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#e2e8f0] bg-white p-6" onClick={e => e.stopPropagation()}>
             <div className="mb-5 flex items-center justify-between">
               <h2 className="text-[15px] font-semibold tracking-tight text-[#333333]">새 통제항목 추가</h2>
-              <button onClick={() => setShowAddModal(false)} className="text-xl text-[#7d7d7d] transition-colors hover:text-[#03c75a]">&times;</button>
+              <button onClick={() => setShowAddModal(false)} className="text-xl text-[#7d7d7d] transition-colors hover:text-[#10b981]">&times;</button>
             </div>
 
             <FormFields
@@ -586,11 +586,11 @@ export default function GapIsmsManuals() {
               isEdit={false}
             />
 
-            <div className="mt-6 flex gap-3 border-t border-[#e5e7eb] pt-4">
-              <button onClick={() => setShowAddModal(false)} className="flex-1 border border-[#e5e7eb] px-4 py-2 text-[11px] font-medium text-[#666666] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a]">
+            <div className="mt-6 flex gap-3 border-t border-[#e2e8f0] pt-4">
+              <button onClick={() => setShowAddModal(false)} className="flex-1 border border-[#e2e8f0] px-4 py-2 text-[11px] font-medium text-[#666666] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]">
                 취소
               </button>
-              <button onClick={handleAdd} disabled={saving} className="flex-1 border border-[#03c75a] bg-[#03c75a] px-4 py-2 text-[11px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a] disabled:cursor-not-allowed disabled:opacity-40">
+              <button onClick={handleAdd} disabled={saving} className="flex-1 border border-[#10b981] bg-[#10b981] px-4 py-2 text-[11px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#10b981] disabled:cursor-not-allowed disabled:opacity-40">
                 {saving ? '저장 중...' : '추가하기'}
               </button>
             </div>
@@ -600,13 +600,13 @@ export default function GapIsmsManuals() {
 
       {showEditModal && editTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm" onClick={() => setShowEditModal(false)}>
-          <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#e5e7eb] bg-white p-6" onClick={e => e.stopPropagation()}>
+          <div className="mx-4 max-h-[90vh] w-full max-w-2xl overflow-y-auto border border-[#e2e8f0] bg-white p-6" onClick={e => e.stopPropagation()}>
             <div className="mb-5 flex items-center justify-between">
               <div>
                 <h2 className="text-[15px] font-semibold tracking-tight text-[#333333]">통제항목 수정</h2>
                 <p className="mt-0.5 font-mono text-[10px] text-[#929292]">{editTarget.code} - {editTarget.title}</p>
               </div>
-              <button onClick={() => setShowEditModal(false)} className="text-xl text-[#7d7d7d] transition-colors hover:text-[#03c75a]">&times;</button>
+              <button onClick={() => setShowEditModal(false)} className="text-xl text-[#7d7d7d] transition-colors hover:text-[#10b981]">&times;</button>
             </div>
 
             <FormFields
@@ -617,11 +617,11 @@ export default function GapIsmsManuals() {
               isEdit={true}
             />
 
-            <div className="mt-6 flex gap-3 border-t border-[#e5e7eb] pt-4">
-              <button onClick={() => setShowEditModal(false)} className="flex-1 border border-[#e5e7eb] px-4 py-2 text-[11px] font-medium text-[#666666] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a]">
+            <div className="mt-6 flex gap-3 border-t border-[#e2e8f0] pt-4">
+              <button onClick={() => setShowEditModal(false)} className="flex-1 border border-[#e2e8f0] px-4 py-2 text-[11px] font-medium text-[#666666] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]">
                 취소
               </button>
-              <button onClick={handleSaveEdit} disabled={saving} className="flex-1 border border-[#03c75a] bg-[#03c75a] px-4 py-2 text-[11px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a] disabled:cursor-not-allowed disabled:opacity-40">
+              <button onClick={handleSaveEdit} disabled={saving} className="flex-1 border border-[#10b981] bg-[#10b981] px-4 py-2 text-[11px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#10b981] disabled:cursor-not-allowed disabled:opacity-40">
                 {saving ? '저장 중...' : '수정 완료'}
               </button>
             </div>
@@ -631,7 +631,7 @@ export default function GapIsmsManuals() {
 
       {showDeleteModal && deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm" onClick={() => setShowDeleteModal(false)}>
-          <div className="mx-4 w-full max-w-md border border-[#e5e7eb] bg-white p-6" onClick={e => e.stopPropagation()}>
+          <div className="mx-4 w-full max-w-md border border-[#e2e8f0] bg-white p-6" onClick={e => e.stopPropagation()}>
             <div className="mb-6 text-center">
               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-red-500/30">
                 <svg className="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -645,7 +645,7 @@ export default function GapIsmsManuals() {
               <p className="mt-2 text-[11px] text-red-600">이 작업은 되돌릴 수 없습니다.</p>
             </div>
             <div className="flex gap-3">
-              <button onClick={() => setShowDeleteModal(false)} className="flex-1 border border-[#e5e7eb] px-4 py-2 text-[11px] font-medium text-[#666666] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a]">
+              <button onClick={() => setShowDeleteModal(false)} className="flex-1 border border-[#e2e8f0] px-4 py-2 text-[11px] font-medium text-[#666666] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]">
                 취소
               </button>
               <button onClick={handleDeleteConfirm} disabled={saving} className="flex-1 border border-red-500/40 bg-red-500/10 px-4 py-2 text-[11px] font-medium text-red-600 transition-colors duration-300 hover:border-red-500 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-40">
@@ -711,8 +711,8 @@ function FormFields({
               onClick={() => onDomainChange(d)}
               className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.06em] transition-colors duration-300 ${
                 form.domain === d
-                  ? 'border-[#03c75a] bg-[#03c75a] text-white'
-                  : 'border-[#e5e7eb] text-[#6b6b6b] hover:border-[#03c75a]/60 hover:text-[#03c75a]'
+                  ? 'border-[#10b981] bg-[#10b981] text-white'
+                  : 'border-[#e2e8f0] text-[#6b6b6b] hover:border-[#10b981]/60 hover:text-[#10b981]'
               }`}
             >
               {d}
@@ -739,8 +739,8 @@ function FormFields({
                 onClick={() => updateField('area', a)}
                 className={`border px-3 py-1.5 text-[10px] font-medium transition-colors duration-300 ${
                   form.area === a
-                    ? 'border-[#03c75a] bg-[#03c75a] text-white'
-                    : 'border-[#e5e7eb] text-[#6b6b6b] hover:border-[#03c75a]/60 hover:text-[#03c75a]'
+                    ? 'border-[#10b981] bg-[#10b981] text-white'
+                    : 'border-[#e2e8f0] text-[#6b6b6b] hover:border-[#10b981]/60 hover:text-[#10b981]'
                 }`}
               >
                 {a}
@@ -795,7 +795,7 @@ function FormFields({
           <button
             type="button"
             onClick={() => insertTemplate5W1H('description')}
-            className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#737373] underline underline-offset-4 transition-colors hover:text-[#03c75a]"
+            className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#737373] underline underline-offset-4 transition-colors hover:text-[#10b981]"
           >
             5W1H 템플릿 삽입
           </button>
@@ -816,7 +816,7 @@ function FormFields({
           <button
             type="button"
             onClick={() => insertTemplate5W1H('requirement')}
-            className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#737373] underline underline-offset-4 transition-colors hover:text-[#03c75a]"
+            className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#737373] underline underline-offset-4 transition-colors hover:text-[#10b981]"
           >
             5W1H 템플릿 삽입
           </button>

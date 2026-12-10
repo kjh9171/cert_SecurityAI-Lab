@@ -53,7 +53,7 @@ export function SecurityScoreHero({
   const changeIcon = weekChange >= 0 ? '↑' : '↓';
 
   return (
-    <div className="relative h-full overflow-hidden border border-[#e5e7eb] bg-white p-6">
+    <div className="relative h-full overflow-hidden border border-[#e2e8f0] bg-white p-6">
       {/* Real-time indicator */}
       <div className="absolute right-4 top-4 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">
         <span className="h-1.5 w-1.5 rounded-full bg-[#bcbcbc]" />
@@ -98,7 +98,7 @@ export function SecurityScoreHero({
           </div>
 
           {/* KISA ISMS-P compliance button */}
-          <button className="absolute bottom-4 left-4 right-auto flex items-center gap-2 border border-[#d9dde3] bg-[#f5f6f7] px-3 py-1.5 text-xs text-[#666666] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a]">
+          <button className="absolute bottom-4 left-4 right-auto flex items-center gap-2 border border-[#d9dde3] bg-[#f8fafc] px-3 py-1.5 text-xs text-[#666666] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]">
             <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -118,7 +118,7 @@ export function SecurityScoreHero({
           </div>
         </div>
 
-        <div className="flex-1 space-y-1.5 border border-[#e5e7eb] p-3">
+        <div className="flex-1 space-y-1.5 border border-[#e2e8f0] p-3">
           {[
             { label: 'Critical', count: issues.critical, color: 'text-[#dc2626]', dot: 'bg-[#dc2626]' },
             { label: 'High', count: issues.high, color: 'text-amber-600', dot: 'bg-amber-500' },
@@ -134,7 +134,7 @@ export function SecurityScoreHero({
         </div>
       </div>
 
-      <div className="mt-4 flex justify-between border-t border-[#e5e7eb] pt-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">
+      <div className="mt-4 flex justify-between border-t border-[#e2e8f0] pt-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">
         <span>자산 {totalAssets}개</span>
         <span>스캔 {scanCount}회</span>
       </div>

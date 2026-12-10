@@ -15,7 +15,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#f5f6f7] text-[#1a1a1a]">
+    <div className="min-h-screen bg-[#f8fafc] text-[#1a1a1a]">
       {/* Sidebar */}
       <AdminSidebar
         isMobileOpen={isMobileMenuOpen}
@@ -25,10 +25,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* Main Content Area */}
       <div className="lg:pl-[280px]">
         {/* Mobile Header */}
-        <div className="sticky top-0 z-30 flex items-center gap-4 border-b border-[#e5e7eb] bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden">
+        <div className="sticky top-0 z-30 flex items-center gap-4 border-b border-[#e2e8f0] bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden">
           <button
             onClick={() => setIsMobileMenuOpen(true)}
-            className="p-2 text-[#737373] transition-colors hover:text-[#03c75a]"
+            className="p-2 text-[#737373] transition-colors hover:text-[#10b981]"
             aria-label="메뉴 열기"
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

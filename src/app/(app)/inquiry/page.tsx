@@ -26,7 +26,7 @@ const STATUS_CONFIG: Record<string, { label: string; level: 'critical' | 'high' 
 };
 
 const inputClass =
-  'w-full border border-[#e5e7eb] bg-transparent px-4 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none';
+  'w-full border border-[#e2e8f0] bg-transparent px-4 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none';
 
 export default function InquiryPage() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
@@ -84,14 +84,14 @@ export default function InquiryPage() {
       <div className="mx-auto max-w-4xl space-y-6 break-keep">
         <button
           onClick={() => setSelected(null)}
-          className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373] transition-colors hover:text-[#03c75a]"
+          className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373] transition-colors hover:text-[#10b981]"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
           </svg>
           목록으로
         </button>
-        <div className="border border-[#e5e7eb] bg-white p-6 lg:p-8">
+        <div className="border border-[#e2e8f0] bg-white p-6 lg:p-8">
           <div className="mb-2 flex items-start justify-between gap-4">
             <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[#1a1a1a]">{selected.title}</h1>
             <Badge variant={statusInfo.level}>{statusInfo.label}</Badge>
@@ -101,11 +101,11 @@ export default function InquiryPage() {
               year: 'numeric', month: 'long', day: 'numeric',
             })}
           </p>
-          <div className="mb-6 border border-[#e5e7eb] bg-[#fafafa] p-4">
+          <div className="mb-6 border border-[#e2e8f0] bg-[#fafafa] p-4">
             <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#555555]">{selected.content}</p>
           </div>
           {selected.answer && (
-            <div className="border-t border-[#e5e7eb] pt-6">
+            <div className="border-t border-[#e2e8f0] pt-6">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <Badge variant="medium">관리자 답변</Badge>
                 <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
@@ -141,7 +141,7 @@ export default function InquiryPage() {
       {loading ? (
         <div className="py-16 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
       ) : inquiries.length > 0 ? (
-        <div className="divide-y divide-[#e5e7eb] border border-[#e5e7eb]">
+        <div className="divide-y divide-[#e2e8f0] border border-[#e2e8f0]">
           {inquiries.map((inq) => {
             const statusInfo = STATUS_CONFIG[inq.status] || STATUS_CONFIG.PENDING;
             return (
@@ -168,7 +168,7 @@ export default function InquiryPage() {
           })}
         </div>
       ) : (
-        <div className="border border-[#e5e7eb] bg-white py-16 text-center">
+        <div className="border border-[#e2e8f0] bg-white py-16 text-center">
           <MessageSquare className="mx-auto mb-4 h-8 w-8 text-[#9c9c9c]" strokeWidth={1.4} />
           <h3 className="mb-2 text-lg font-semibold tracking-tight text-[#1a1a1a]">문의 내역이 없습니다</h3>
           <p className="mb-6 text-sm text-[#7d7d7d]">궁금한 점을 물어보세요.</p>
@@ -178,13 +178,13 @@ export default function InquiryPage() {
 
       {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md border border-[#e5e7eb] bg-white p-6">
+          <div className="w-full max-w-md border border-[#e2e8f0] bg-white p-6">
             <div className="mb-5 flex items-center justify-between">
               <h3 className="text-base font-semibold text-[#1a1a1a]">문의 작성</h3>
               <button
                 onClick={() => setShowForm(false)}
                 aria-label="닫기"
-                className="flex h-7 w-7 items-center justify-center text-[#737373] transition-colors hover:text-[#03c75a]"
+                className="flex h-7 w-7 items-center justify-center text-[#737373] transition-colors hover:text-[#10b981]"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

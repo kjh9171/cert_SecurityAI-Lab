@@ -313,7 +313,7 @@ export default function AdminScansPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="검색..."
-            className="h-9 w-48 border border-[#e5e7eb] bg-transparent px-3 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none"
+            className="h-9 w-48 border border-[#e2e8f0] bg-transparent px-3 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none"
           />
           <Button variant="outline" size="sm" onClick={refreshCurrentTab}>
             <svg className="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -325,13 +325,13 @@ export default function AdminScansPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-[#e5e7eb] pb-2">
+      <div className="flex gap-2 border-b border-[#e2e8f0] pb-2">
         <button
           onClick={() => { setActiveTab('assets'); setSearchQuery(''); }}
           className={`border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
             activeTab === 'assets'
-              ? 'border-[#03c75a] bg-[#03c75a] text-white'
-              : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#03c75a]/70 hover:text-[#03c75a]'
+              ? 'border-[#10b981] bg-[#10b981] text-white'
+              : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'
           }`}
         >
           자산 관리 ({assets.length})
@@ -340,8 +340,8 @@ export default function AdminScansPage() {
           onClick={() => { setActiveTab('scans'); setSearchQuery(''); }}
           className={`border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
             activeTab === 'scans'
-              ? 'border-[#03c75a] bg-[#03c75a] text-white'
-              : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#03c75a]/70 hover:text-[#03c75a]'
+              ? 'border-[#10b981] bg-[#10b981] text-white'
+              : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'
           }`}
         >
           진단 결과 ({scans.length})
@@ -350,8 +350,8 @@ export default function AdminScansPage() {
           onClick={() => { setActiveTab('reports'); setSearchQuery(''); }}
           className={`border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
             activeTab === 'reports'
-              ? 'border-[#03c75a] bg-[#03c75a] text-white'
-              : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#03c75a]/70 hover:text-[#03c75a]'
+              ? 'border-[#10b981] bg-[#10b981] text-white'
+              : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'
           }`}
         >
           보고서 ({reports.length})
@@ -369,17 +369,17 @@ export default function AdminScansPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">자산명 *</label>
-                    <input type="text" value={assetForm.name} onChange={(e) => setAssetForm({...assetForm, name: e.target.value})} className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-xs text-[#1a1a1a]" />
+                    <input type="text" value={assetForm.name} onChange={(e) => setAssetForm({...assetForm, name: e.target.value})} className="w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-xs text-[#1a1a1a]" />
                   </div>
                   <div>
                     <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">유형</label>
-                    <select value={assetForm.type} onChange={(e) => setAssetForm({...assetForm, type: e.target.value})} className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-xs text-[#1a1a1a]">
+                    <select value={assetForm.type} onChange={(e) => setAssetForm({...assetForm, type: e.target.value})} className="w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-xs text-[#1a1a1a]">
                       {ASSET_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                     </select>
                   </div>
                   <div className="md:col-span-2">
                     <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">주소 *</label>
-                    <input type="text" value={assetForm.address} onChange={(e) => setAssetForm({...assetForm, address: e.target.value})} className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-xs text-[#1a1a1a]" placeholder="IP 또는 도메인" />
+                    <input type="text" value={assetForm.address} onChange={(e) => setAssetForm({...assetForm, address: e.target.value})} className="w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-xs text-[#1a1a1a]" placeholder="IP 또는 도메인" />
                   </div>
                 </div>
                 <div className="flex gap-2">
@@ -398,7 +398,7 @@ export default function AdminScansPage() {
             </div>
             <div className="overflow-x-auto">
               <table className="min-w-full text-xs text-left">
-                <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+                <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                   <tr>
                     <th className="px-3 py-2">이름</th>
                     <th className="px-3 py-2">유형</th>
@@ -411,22 +411,22 @@ export default function AdminScansPage() {
                 </thead>
                 <tbody>
                   {filteredAssets.map((asset) => (
-                    <tr key={asset.id} className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]">
+                    <tr key={asset.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
                       {editingAsset === asset.id ? (
                         <>
                           <td className="px-3 py-2">
-                            <input type="text" value={editAssetForm.name} onChange={(e) => setEditAssetForm({...editAssetForm, name: e.target.value})} className="w-full border border-[#e5e7eb] bg-transparent px-2 py-1 text-[10px] text-[#1a1a1a]" />
+                            <input type="text" value={editAssetForm.name} onChange={(e) => setEditAssetForm({...editAssetForm, name: e.target.value})} className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1 text-[10px] text-[#1a1a1a]" />
                           </td>
                           <td className="px-3 py-2">
-                            <select value={editAssetForm.type} onChange={(e) => setEditAssetForm({...editAssetForm, type: e.target.value})} className="border border-[#e5e7eb] bg-transparent px-1 py-0.5 text-[10px] text-[#1a1a1a]">
+                            <select value={editAssetForm.type} onChange={(e) => setEditAssetForm({...editAssetForm, type: e.target.value})} className="border border-[#e2e8f0] bg-transparent px-1 py-0.5 text-[10px] text-[#1a1a1a]">
                               {ASSET_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                             </select>
                           </td>
                           <td className="px-3 py-2">
-                            <input type="text" value={editAssetForm.address} onChange={(e) => setEditAssetForm({...editAssetForm, address: e.target.value})} className="w-full border border-[#e5e7eb] bg-transparent px-2 py-1 text-[10px] text-[#1a1a1a] font-mono" />
+                            <input type="text" value={editAssetForm.address} onChange={(e) => setEditAssetForm({...editAssetForm, address: e.target.value})} className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1 text-[10px] text-[#1a1a1a] font-mono" />
                           </td>
                           <td className="px-3 py-2">
-                            <select value={editAssetForm.status} onChange={(e) => setEditAssetForm({...editAssetForm, status: e.target.value})} className="border border-[#e5e7eb] bg-transparent px-1 py-0.5 text-[10px] text-[#1a1a1a]">
+                            <select value={editAssetForm.status} onChange={(e) => setEditAssetForm({...editAssetForm, status: e.target.value})} className="border border-[#e2e8f0] bg-transparent px-1 py-0.5 text-[10px] text-[#1a1a1a]">
                               <option value="active">활성</option>
                               <option value="inactive">비활성</option>
                             </select>
@@ -474,7 +474,7 @@ export default function AdminScansPage() {
             {assetLogs.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="min-w-full text-xs text-left">
-                  <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+                  <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                     <tr>
                       <th className="px-3 py-2">일시</th>
                       <th className="px-3 py-2">사용자</th>
@@ -484,7 +484,7 @@ export default function AdminScansPage() {
                   </thead>
                   <tbody>
                     {assetLogs.map((log) => (
-                      <tr key={log.id} className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]">
+                      <tr key={log.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
                         <td className="px-3 py-2 text-[#888888] whitespace-nowrap">
                           {new Date(log.createdAt).toLocaleString('ko-KR')}
                         </td>
@@ -506,23 +506,23 @@ export default function AdminScansPage() {
           {/* Scans Tab - Scan Stats */}
           {scanStats && (
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-              <div className="border border-[#e5e7eb] bg-white p-3 text-center">
+              <div className="border border-[#e2e8f0] bg-white p-3 text-center">
                 <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">평균 점수</p>
                 <p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#4a4a4a]">{scanStats.avgScore}점</p>
               </div>
-              <div className="border border-[#e5e7eb] bg-white p-3 text-center">
+              <div className="border border-[#e2e8f0] bg-white p-3 text-center">
                 <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">치명적</p>
                 <p className="font-mono text-[1.1rem] font-medium leading-none tracking-[-0.02em] text-[#dc2626]">{scanStats.totalCritical}</p>
               </div>
-              <div className="border border-[#e5e7eb] bg-white p-3 text-center">
+              <div className="border border-[#e2e8f0] bg-white p-3 text-center">
                 <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">높음</p>
                 <p className="font-mono text-[1.1rem] font-medium leading-none tracking-[-0.02em] text-amber-600">{scanStats.totalHigh}</p>
               </div>
-              <div className="border border-[#e5e7eb] bg-white p-3 text-center">
+              <div className="border border-[#e2e8f0] bg-white p-3 text-center">
                 <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">중간</p>
                 <p className="font-mono text-[1.1rem] font-medium leading-none tracking-[-0.02em] text-yellow-700">{scanStats.totalMedium}</p>
               </div>
-              <div className="border border-[#e5e7eb] bg-white p-3 text-center">
+              <div className="border border-[#e2e8f0] bg-white p-3 text-center">
                 <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">낮음</p>
                 <p className="font-mono text-[1.1rem] font-medium leading-none tracking-[-0.02em] text-emerald-600">{scanStats.totalLow}</p>
               </div>
@@ -531,16 +531,16 @@ export default function AdminScansPage() {
 
           {/* Scan Filters */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-            <select className="border border-[#e5e7eb] bg-transparent px-3 py-2 text-xs text-[#1a1a1a]"
+            <select className="border border-[#e2e8f0] bg-transparent px-3 py-2 text-xs text-[#1a1a1a]"
               value={scanFilters.status} onChange={(e) => setScanFilters({...scanFilters, status: e.target.value})}>
               <option value="">모든 상태</option>
               <option value="raw">RAW</option>
               <option value="analyzed">분석 완료</option>
               <option value="failed">실패</option>
             </select>
-            <input type="date" className="border border-[#e5e7eb] bg-transparent px-3 py-2 text-xs text-[#1a1a1a]"
+            <input type="date" className="border border-[#e2e8f0] bg-transparent px-3 py-2 text-xs text-[#1a1a1a]"
               value={scanFilters.startDate} onChange={(e) => setScanFilters({...scanFilters, startDate: e.target.value})} />
-            <input type="date" className="border border-[#e5e7eb] bg-transparent px-3 py-2 text-xs text-[#1a1a1a]"
+            <input type="date" className="border border-[#e2e8f0] bg-transparent px-3 py-2 text-xs text-[#1a1a1a]"
               value={scanFilters.endDate} onChange={(e) => setScanFilters({...scanFilters, endDate: e.target.value})} />
             <Button variant="outline" onClick={loadData}>필터 적용</Button>
           </div>
@@ -558,7 +558,7 @@ export default function AdminScansPage() {
             <h3 className="text-sm font-bold mb-4 text-[#555555]">진단 이력 ({filteredScans.length}건)</h3>
             <div className="overflow-x-auto">
               <table className="min-w-full text-xs text-left">
-                <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+                <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                   <tr>
                     <th className="px-3 py-2">
                       <input type="checkbox" checked={selectedScans.length === filteredScans.length && filteredScans.length > 0}
@@ -576,7 +576,7 @@ export default function AdminScansPage() {
                 </thead>
                 <tbody>
                   {filteredScans.map((scan) => (
-                    <tr key={scan.id} className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]">
+                    <tr key={scan.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
                       {editingScan === scan.id ? (
                         <>
                           <td className="px-3 py-2"><input type="checkbox" disabled /></td>
@@ -584,7 +584,7 @@ export default function AdminScansPage() {
                           <td className="px-3 py-2.5 text-[#555555]">{scan.user.name || scan.user.email}</td>
                           <td className="px-3 py-2.5 text-[#737373]">{scan.asset?.name || '-'}</td>
                           <td className="px-3 py-2">
-                            <input type="number" value={editScanScore} onChange={(e) => setEditScanScore(parseInt(e.target.value) || 0)} className="w-16 border border-[#e5e7eb] bg-transparent px-1 py-0.5 text-[10px] text-[#1a1a1a] text-center" min={0} max={100} />
+                            <input type="number" value={editScanScore} onChange={(e) => setEditScanScore(parseInt(e.target.value) || 0)} className="w-16 border border-[#e2e8f0] bg-transparent px-1 py-0.5 text-[10px] text-[#1a1a1a] text-center" min={0} max={100} />
                           </td>
                           <td className="px-3 py-2 text-xs">
                             <div className="flex gap-1">
@@ -595,7 +595,7 @@ export default function AdminScansPage() {
                             </div>
                           </td>
                           <td className="px-3 py-2">
-                            <select value={editScanStatus} onChange={(e) => setEditScanStatus(e.target.value)} className="border border-[#e5e7eb] bg-transparent px-1 py-0.5 text-[10px] text-[#1a1a1a]">
+                            <select value={editScanStatus} onChange={(e) => setEditScanStatus(e.target.value)} className="border border-[#e2e8f0] bg-transparent px-1 py-0.5 text-[10px] text-[#1a1a1a]">
                               <option value="raw">RAW</option>
                               <option value="analyzed">analyzed</option>
                               <option value="failed">failed</option>
@@ -659,7 +659,7 @@ export default function AdminScansPage() {
             {scanLogs.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="min-w-full text-xs text-left">
-                  <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+                  <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                     <tr>
                       <th className="px-3 py-2">일시</th>
                       <th className="px-3 py-2">사용자</th>
@@ -669,7 +669,7 @@ export default function AdminScansPage() {
                   </thead>
                   <tbody>
                     {scanLogs.map((log) => (
-                      <tr key={log.id} className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]">
+                      <tr key={log.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
                         <td className="px-3 py-2 text-[#888888] whitespace-nowrap">
                           {new Date(log.createdAt).toLocaleString('ko-KR')}
                         </td>
@@ -698,7 +698,7 @@ export default function AdminScansPage() {
             </div>
             <div className="overflow-x-auto">
               <table className="min-w-full text-xs text-left">
-                <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+                <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                   <tr>
                     <th className="px-3 py-2 w-6"></th>
                     <th className="px-3 py-2">보고서</th>
@@ -726,7 +726,7 @@ export default function AdminScansPage() {
                     return (
                       <Fragment key={group.title}>
                         {/* Group header row */}
-                        <tr className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa] cursor-pointer"
+                        <tr className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa] cursor-pointer"
                           onClick={() => toggleGroup(group.title)}>
                           <td className="px-3 py-3">
                             <svg className={`w-3.5 h-3.5 text-[#888888] transition-transform ${isExpanded ? 'rotate-90' : ''}`}
@@ -771,7 +771,7 @@ export default function AdminScansPage() {
                         {isExpanded && group.items
                           .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
                           .map((report, idx) => (
-                          <tr key={report.id} className="border-b border-[#e5e7eb] bg-[#fafafa]">
+                          <tr key={report.id} className="border-b border-[#e2e8f0] bg-[#fafafa]">
                             <td className="px-3 py-2"></td>
                             <td className="px-3 py-2 pl-6" colSpan={7}>
                               <div className="flex items-center gap-3 py-1">
@@ -842,7 +842,7 @@ export default function AdminScansPage() {
             {reportLogs.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="min-w-full text-xs text-left">
-                  <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+                  <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                     <tr>
                       <th className="px-3 py-2">일시</th>
                       <th className="px-3 py-2">사용자</th>
@@ -852,7 +852,7 @@ export default function AdminScansPage() {
                   </thead>
                   <tbody>
                     {reportLogs.map((log) => (
-                      <tr key={log.id} className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]">
+                      <tr key={log.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
                         <td className="px-3 py-2 text-[#888888] whitespace-nowrap">
                           {new Date(log.createdAt).toLocaleString('ko-KR')}
                         </td>

@@ -30,14 +30,14 @@ export default function MfaModal() {
     <>
       <button 
         onClick={handleDownloadReport}
-        className="border border-[#d1d5db] px-4 py-1.5 text-xs font-medium text-[#555555] transition-colors duration-300 hover:border-[#03c75a] hover:text-[#03c75a]"
+        className="border border-[#d1d5db] px-4 py-1.5 text-xs font-medium text-[#555555] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981]"
       >
         보안 리포트 다운로드 (MFA 필요)
       </button>
 
       {isVisible && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md space-y-4 border border-[#e5e7eb] bg-white p-6">
+          <div className="w-full max-w-md space-y-4 border border-[#e2e8f0] bg-white p-6">
             <div className="flex items-center space-x-3 text-[#666666]">
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -56,12 +56,12 @@ export default function MfaModal() {
                 value={token}
                 onChange={(e) => setToken(e.target.value.replace(/[^0-9]/g, ''))}
                 placeholder="000000"
-                className="w-full border border-[#d9dde3] bg-transparent px-3 py-2 text-center font-mono text-xl tracking-widest text-[#1a1a1a] outline-none transition-colors duration-300 placeholder:text-[#9c9c9c] focus:border-[#03c75a]"
+                className="w-full border border-[#d9dde3] bg-transparent px-3 py-2 text-center font-mono text-xl tracking-widest text-[#1a1a1a] outline-none transition-colors duration-300 placeholder:text-[#9c9c9c] focus:border-[#10b981]"
                 autoFocus
               />
               
               {status && (
-                <div className={`border border-[#e5e7eb] bg-[#fafafa] p-2 text-center text-xs font-medium ${status.includes('성공') ? 'text-emerald-600' : 'text-[#dc2626]'}`}>
+                <div className={`border border-[#e2e8f0] bg-[#fafafa] p-2 text-center text-xs font-medium ${status.includes('성공') ? 'text-emerald-600' : 'text-[#dc2626]'}`}>
                   {status}
                 </div>
               )}
@@ -74,13 +74,13 @@ export default function MfaModal() {
                     setToken('');
                     setStatus(null);
                   }}
-                  className="flex-1 border border-[#d9dde3] px-4 py-2 text-xs font-medium text-[#666666] transition-colors duration-300 hover:border-[#03c75a]/70 hover:text-[#03c75a]"
+                  className="flex-1 border border-[#d9dde3] px-4 py-2 text-xs font-medium text-[#666666] transition-colors duration-300 hover:border-[#10b981]/70 hover:text-[#10b981]"
                 >
                   취소
                 </button>
                 <button 
                   type="submit"
-                  className="flex-1 border border-[#03c75a] bg-[#03c75a] px-4 py-2 text-xs font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a]"
+                  className="flex-1 border border-[#10b981] bg-[#10b981] px-4 py-2 text-xs font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#10b981]"
                 >
                   인증 및 실행
                 </button>

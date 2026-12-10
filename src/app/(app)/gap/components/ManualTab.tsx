@@ -64,7 +64,7 @@ export function ManualTab({
     return (
       <div className="relative flex h-40 w-40 items-center justify-center">
         <svg className="h-full w-full -rotate-90">
-          <circle cx="50%" cy="50%" r="42%" fill="transparent" stroke="#e5e7eb" strokeWidth="8" />
+          <circle cx="50%" cy="50%" r="42%" fill="transparent" stroke="#e2e8f0" strokeWidth="8" />
           <circle
             cx="50%" cy="50%" r="42%"
             fill="transparent"
@@ -225,9 +225,9 @@ export function ManualTab({
       </div>
 
       {/* Gap 항목 테이블 */}
-      <div className="border border-[#e5e7eb] bg-white">
+      <div className="border border-[#e2e8f0] bg-white">
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-3 border-b border-[#e5e7eb] px-5 py-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-3 border-b border-[#e2e8f0] px-5 py-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-2">
               <h3 className="text-[13px] font-semibold text-[#333333]">Gap 항목 검토 목록</h3>
               <span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#6b6b6b]">
@@ -235,7 +235,7 @@ export function ManualTab({
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex flex-wrap items-center gap-2 border-[#e5e7eb] pr-3 font-mono text-[10px] uppercase tracking-[0.06em] text-[#7d7d7d] lg:mr-2 lg:border-r">
+              <div className="flex flex-wrap items-center gap-2 border-[#e2e8f0] pr-3 font-mono text-[10px] uppercase tracking-[0.06em] text-[#7d7d7d] lg:mr-2 lg:border-r">
                 <span className="font-semibold text-emerald-600">{yCount}개</span> 이행 |
                 <span className="ml-2 font-semibold text-amber-600">{pCount}개</span> 부분 |
                 <span className="ml-2 font-semibold text-red-600">{nCount}개</span> 미이행 |
@@ -250,14 +250,14 @@ export function ManualTab({
                   </span>
                   <button
                     onClick={() => handleOpenModal('add', true)}
-                    className="flex items-center gap-1.5 border border-[#e5e7eb] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a]"
+                    className="flex items-center gap-1.5 border border-[#e2e8f0] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     1차검토자
                   </button>
                   <button
                     onClick={() => handleOpenModal('final', false)}
-                    className="flex items-center gap-1.5 border border-[#b0b0b0] bg-[#f5f5f5] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white transition-colors duration-300 hover:bg-[#03c75a] hover:text-[#03c75a]"
+                    className="flex items-center gap-1.5 border border-[#b0b0b0] bg-[#f5f5f5] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white transition-colors duration-300 hover:bg-[#10b981] hover:text-[#10b981]"
                   >
                     <CheckSquare className="h-3.5 w-3.5" />
                     최종 승인자
@@ -289,7 +289,7 @@ export function ManualTab({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-[#e5e7eb]">
+                <tr className="border-b border-[#e2e8f0]">
                   <th className="min-w-[100px] p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">통제코드</th>
                   <th className="min-w-[120px] p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">도메인</th>
                   <th className="min-w-[250px] p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">제목</th>
@@ -298,7 +298,7 @@ export function ManualTab({
                   <th className="min-w-[120px] p-3 text-center font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">증적 상태</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#e5e7eb]">
+              <tbody className="divide-y divide-[#e2e8f0]">
                 {items.map((item) => {
                   const gap = item.gap || { status: 'NA', operationDetail: '', relatedDocs: '' };
                   return (
@@ -324,7 +324,7 @@ export function ManualTab({
                           </div>
                         ) : (
                           <div className="space-y-1">
-                            <span className="inline-flex items-center gap-1 border border-[#e5e7eb] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#888888]">
+                            <span className="inline-flex items-center gap-1 border border-[#e2e8f0] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#888888]">
                               <FileCheck className="h-2.5 w-2.5" /> 미작성
                             </span>
                             <p className="text-[10px] italic text-[#9c9c9c]">
@@ -347,7 +347,7 @@ export function ManualTab({
             </table>
           </div>
 
-          <div className="flex flex-wrap justify-between gap-2 border-t border-[#e5e7eb] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.06em] text-[#888888]">
+          <div className="flex flex-wrap justify-between gap-2 border-t border-[#e2e8f0] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.06em] text-[#888888]">
             <span>총 {items.length}개 항목 중 {yCount + pCount + nCount}개 평가 완료</span>
             <div className="flex items-center gap-4">
               <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" />이행: {yCount}</span>
@@ -360,8 +360,8 @@ export function ManualTab({
 
       {/* 승인 이력 영역 */}
       {approvals.length > 0 && (
-        <div className="border border-[#e5e7eb] bg-white">
-          <div className="border-b border-[#e5e7eb] p-4">
+        <div className="border border-[#e2e8f0] bg-white">
+          <div className="border-b border-[#e2e8f0] p-4">
             <h4 className="flex items-center gap-2 text-[13px] font-semibold text-[#333333]">
               <UserCheck className="h-4 w-4 text-[#737373]" /> 승인 이력
             </h4>
@@ -370,9 +370,9 @@ export function ManualTab({
             {approvals.map((approval, index) => (
               <div
                 key={approval.id || index}
-                className="flex items-start gap-3 border border-[#e5e7eb] p-3"
+                className="flex items-start gap-3 border border-[#e2e8f0] p-3"
               >
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#e5e7eb]">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#e2e8f0]">
                   <UserCheck className="h-4 w-4 text-[#737373]" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -391,10 +391,10 @@ export function ManualTab({
       {/* 승인 추가 모달 */}
       {showApprovalModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md border border-[#e5e7eb] bg-white">
-            <div className="flex items-center justify-between border-b border-[#e5e7eb] p-4">
+          <div className="w-full max-w-md border border-[#e2e8f0] bg-white">
+            <div className="flex items-center justify-between border-b border-[#e2e8f0] p-4">
               <h3 className="text-[13px] font-semibold text-[#333333]">{isAddingApproval ? '1차 검토' : '최종 승인'}</h3>
-              <button onClick={handleCloseModal} className="text-[#7d7d7d] transition-colors hover:text-[#03c75a]" aria-label="닫기">
+              <button onClick={handleCloseModal} className="text-[#7d7d7d] transition-colors hover:text-[#10b981]" aria-label="닫기">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -407,7 +407,7 @@ export function ManualTab({
                   value={approverName}
                   onChange={(e) => setApproverName(e.target.value)}
                   placeholder="홍길동"
-                  className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[13px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#03c75a]"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[13px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#10b981]"
                 />
               </div>
 
@@ -418,7 +418,7 @@ export function ManualTab({
                   onChange={(e) => setApproverComment(e.target.value)}
                   rows={3}
                   placeholder="승인 코멘트를 입력하세요 (예: 모든 항목 검토 완료, 추가 보완 필요 등)"
-                  className="w-full resize-none border border-[#e5e7eb] bg-transparent px-3 py-2 text-[13px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#03c75a]"
+                  className="w-full resize-none border border-[#e2e8f0] bg-transparent px-3 py-2 text-[13px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#10b981]"
                 />
               </div>
 
@@ -430,7 +430,7 @@ export function ManualTab({
               </Card>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-[#e5e7eb] p-4">
+            <div className="flex justify-end gap-2 border-t border-[#e2e8f0] p-4">
               <Button variant="ghost" onClick={handleCloseModal} disabled={saveState}>취소</Button>
               <Button
                 variant="primary"

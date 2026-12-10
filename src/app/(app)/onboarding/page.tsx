@@ -56,7 +56,7 @@ export default function Onboarding() {
           <Loader2 className="h-6 w-6 animate-spin text-[#737373]" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-px border border-[#e5e7eb] bg-[#ececec] sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-px border border-[#e2e8f0] bg-[#ececec] sm:grid-cols-3">
           {steps.map((s) => (
             <Link key={s.num} href={s.href} className="group block bg-white p-6 transition-colors hover:bg-[#fafafa]">
               <div className="mb-3 flex items-center gap-3">
@@ -71,7 +71,7 @@ export default function Onboarding() {
                   <CheckCircle className="h-3 w-3" /> 완료
                 </span>
               ) : (
-                <span className="mt-3 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373] transition-colors group-hover:text-[#03c75a]">
+                <span className="mt-3 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373] transition-colors group-hover:text-[#10b981]">
                   시작하기 <ArrowRight className="h-3 w-3" />
                 </span>
               )}
@@ -80,16 +80,16 @@ export default function Onboarding() {
         </div>
       )}
 
-      <div className="border border-[#e5e7eb] bg-white p-8">
+      <div className="border border-[#e2e8f0] bg-white p-8">
         <h3 className="text-lg font-semibold tracking-tight text-[#1a1a1a]">다음 단계로 이어가기</h3>
         <p className="mt-2 text-[13px] leading-relaxed text-[#6b6b6b]">
           자산 등록 후 진단을 실행하면 AI가 취약점을 분석합니다. <span className="text-[#1a1a1a]">Pro 플랜</span>으로 PDF 보고서와 Gap 분석 기능을 활성화하세요.
         </p>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-          <Link href="/assets" className="inline-flex items-center justify-center gap-2 border border-[#03c75a] bg-[#03c75a] px-6 py-3 text-[13px] font-medium text-white transition-colors hover:bg-transparent hover:text-[#03c75a]">
+          <Link href="/assets" className="inline-flex items-center justify-center gap-2 border border-[#10b981] bg-[#10b981] px-6 py-3 text-[13px] font-medium text-white transition-colors hover:bg-transparent hover:text-[#10b981]">
             자산 등록하기 <ArrowRight className="h-4 w-4" />
           </Link>
-          <Link href="/pricing-comparison" className="inline-flex items-center justify-center gap-2 border border-[#d1d5db] px-6 py-3 text-[13px] font-medium text-[#3a3a3a] transition-colors hover:border-[#03c75a] hover:text-[#03c75a]">
+          <Link href="/pricing-comparison" className="inline-flex items-center justify-center gap-2 border border-[#d1d5db] px-6 py-3 text-[13px] font-medium text-[#3a3a3a] transition-colors hover:border-[#10b981] hover:text-[#10b981]">
             Pro 업그레이드
           </Link>
         </div>

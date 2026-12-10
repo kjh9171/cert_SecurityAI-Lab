@@ -94,7 +94,7 @@ export default function AdminNetworkTopologyPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="구성도명 검색..."
-          className="flex-1 border border-[#e5e7eb] bg-transparent px-4 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none"
+          className="flex-1 border border-[#e2e8f0] bg-transparent px-4 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none"
         />
         <Button type="submit" variant="primary" size="sm" className="h-9">
           검색
@@ -116,7 +116,7 @@ export default function AdminNetworkTopologyPage() {
       {loading && !error && (
         <div className="space-y-3">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="animate-pulse border border-[#e5e7eb] bg-white p-5">
+            <div key={i} className="animate-pulse border border-[#e2e8f0] bg-white p-5">
               <div className="flex items-center gap-4">
                 <div className="h-4 w-32 bg-[#f0f0f0]" />
                 <div className="h-4 w-48 bg-[#f5f5f5]" />
@@ -129,7 +129,7 @@ export default function AdminNetworkTopologyPage() {
 
       {/* Empty state */}
       {!loading && !error && topologies.length === 0 && (
-        <div className="border border-[#e5e7eb] bg-white py-16 text-center">
+        <div className="border border-[#e2e8f0] bg-white py-16 text-center">
           <svg className="mx-auto mb-4 h-12 w-12 text-[#a6a6a6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25" />
           </svg>
@@ -143,7 +143,7 @@ export default function AdminNetworkTopologyPage() {
           {topologies.map((topo) => (
             <div
               key={topo.id}
-              className="flex flex-wrap items-center justify-between gap-4 border border-[#e5e7eb] bg-white p-5 transition-colors hover:border-[#03c75a]/40"
+              className="flex flex-wrap items-center justify-between gap-4 border border-[#e2e8f0] bg-white p-5 transition-colors hover:border-[#10b981]/40"
             >
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex items-center gap-2">
@@ -213,9 +213,9 @@ export default function AdminNetworkTopologyPage() {
       {selectedTopology && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setSelectedTopology(null)}>
           <div className="max-h-[80vh] w-full max-w-2xl overflow-y-auto border border-[#d1d5db] bg-white" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-[#e5e7eb] p-6">
+            <div className="flex items-center justify-between border-b border-[#e2e8f0] p-6">
               <h2 className="break-keep text-[15px] font-semibold tracking-[-0.02em] text-[#1a1a1a]">{selectedTopology.name}</h2>
-              <button onClick={() => setSelectedTopology(null)} className="text-[#888888] transition-colors hover:text-[#03c75a]">
+              <button onClick={() => setSelectedTopology(null)} className="text-[#888888] transition-colors hover:text-[#10b981]">
                 <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>

@@ -1,0 +1,188 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { toast } from 'react-hot-toast';
+import { ClipboardCheck, Search } from 'lucide-react';
+import { useSecurityStore } from '@/store/useSecurityStore';
+import { ISMS_DOMAINS } from '@/data/ismsControls';
+import { ISMS_STATUS_LABEL } from '@/lib/security-utils';
+import type { IsmsDomain, IsmsStatus } from '@/types/security';
+import { IsmsPill, Panel, ScoreBar, SectionHeader } from './ui';
+
+const STATUS_BUTTONS: IsmsStatus[] = ['Y', 'P', 'N', 'NA'];
+
+const STATUS_ACTIVE: Record<IsmsStatus, string> = {
+  Y: 'border-emerald-300 bg-emerald-50 text-emerald-700',
+  P: 'border-amber-300 bg-amber-50 text-amber-700',
+  N: 'border-red-300 bg-red-50 text-red-700',
+  NA: 'border-slate-300 bg-slate-100 text-slate-600',
+};
+
+export function IsmsChecklistPanel() {
+  const { state, metrics, actions } = useSecurityStore();
+  const [domainFilter, setDomainFilter] = useState<'ALL' | IsmsDomain>('ALL');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | IsmsStatus>('ALL');
+  const [query, setQuery] = useState('');
+
+  const filtered = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    return state.checklist
+      .filter((item) => item.tenantId === state.tenant.tenantId)
+      .filter((item) => domainFilter === 'ALL' || item.domain === domainFilter)
+      .filter((item) => statusFilter === 'ALL' || item.status === statusFilter)
+      .filter((item) =>
+        !normalized ? true : `${item.controlNo} ${item.title} ${item.question}`.toLowerCase().includes(normalized),
+      );
+  }, [domainFilter, query, state.checklist, state.tenant.tenantId, statusFilter]);
+
+  const counts = useMemo(() => {
+    const base: Record<IsmsStatus, number> = { Y: 0, P: 0, N: 0, NA: 0 };
+    for (const item of state.checklist) base[item.status] += 1;
+    return base;
+  }, [state.checklist]);
+
+  return (
+    <Panel>
+      <SectionHeader
+        eyebrow="ISMS-P SELF ASSESSMENT"
+        title="ISMS-P 자가진단 체크리스트"
+        description="인증기준별 이행 상태와 증적, 담당자를 기록합니다. N/A는 준비율 분모에서 제외됩니다."
+        actions={
+          <div className="flex items-center gap-2 text-[11px]">
+            <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-emerald-700">Y {counts.Y}</span>
+            <span className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-amber-700">P {counts.P}</span>
+            <span className="rounded border border-red-200 bg-red-50 px-2 py-1 text-red-700">N {counts.N}</span>
+            <span className="rounded border border-slate-200 bg-slate-50 px-2 py-1 text-slate-600">N/A {counts.NA}</span>
+          </div>
+        }
+      />
+
+      <div className="grid grid-cols-1 gap-3 border-b border-[#eef2f6] px-4 py-3 sm:grid-cols-[220px_1fr]">
+        <div className="rounded-md border border-[#e2e8f0] bg-[#f8fafc] p-2.5">
+          <ScoreBar score={metrics.ismsReadiness} label="인증 준비율" />
+          <p className="mt-2 text-[10px] leading-4 text-[#64748b]">
+            미이행·부분이행 <span className="font-semibold text-[#0f172a]">{metrics.checklistGaps.length}건</span>
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={domainFilter}
+            onChange={(event) => setDomainFilter(event.target.value as 'ALL' | IsmsDomain)}
+            className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2 text-[11px] text-[#334155] outline-none focus:border-emerald-500"
+          >
+            <option value="ALL">전체 영역</option>
+            {ISMS_DOMAINS.map((domain) => (
+              <option key={domain} value={domain}>
+                {domain}
+              </option>
+            ))}
+          </select>
+          <select
+            value={statusFilter}
+            onChange={(event) => setStatusFilter(event.target.value as 'ALL' | IsmsStatus)}
+            className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2 text-[11px] text-[#334155] outline-none focus:border-emerald-500"
+          >
+            <option value="ALL">전체 상태</option>
+            {STATUS_BUTTONS.map((status) => (
+              <option key={status} value={status}>
+                {ISMS_STATUS_LABEL[status]}
+              </option>
+            ))}
+          </select>
+          <div className="relative ml-auto w-full sm:w-60">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#94a3b8]" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="통제번호·항목 검색"
+              className="h-8 w-full rounded-md border border-[#e2e8f0] bg-white pl-8 pr-2 text-[11px] text-[#0f172a] outline-none placeholder:text-[#b6c2d2] focus:border-emerald-500"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="divide-y divide-[#f1f5f9]">
+        {filtered.map((item) => (
+          <div key={item.id} className="px-4 py-3 hover:bg-[#f8fafc]">
+            <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded border border-[#e2e8f0] bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#334155]">
+                    {item.controlNo}
+                  </span>
+                  <span className="text-[12px] font-semibold text-[#0f172a]">{item.title}</span>
+                  <span className="rounded bg-[#f1f5f9] px-1.5 py-0.5 text-[10px] text-[#64748b]">{item.domain}</span>
+                  <IsmsPill status={item.status} />
+                </div>
+                <p className="mt-1 break-keep text-[11px] leading-5 text-[#64748b]">{item.question}</p>
+
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
+                  <label className="block">
+                    <span className="mb-0.5 block text-[9px] uppercase tracking-[0.08em] text-[#94a3b8]">증적 메모 / URL</span>
+                    <input
+                      value={item.evidenceMemo}
+                      onChange={(event) => actions.updateChecklist(item.id, { evidenceMemo: event.target.value })}
+                      placeholder="정책서 URL, 파일명, 확인일"
+                      className="h-8 w-full rounded-md border border-[#e2e8f0] bg-white px-2 text-[11px] text-[#0f172a] outline-none placeholder:text-[#b6c2d2] focus:border-emerald-500"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-0.5 block text-[9px] uppercase tracking-[0.08em] text-[#94a3b8]">담당자</span>
+                    <input
+                      value={item.owner}
+                      onChange={(event) => actions.updateChecklist(item.id, { owner: event.target.value })}
+                      placeholder="CISO, 인프라팀..."
+                      className="h-8 w-full rounded-md border border-[#e2e8f0] bg-white px-2 text-[11px] text-[#0f172a] outline-none placeholder:text-[#b6c2d2] focus:border-emerald-500"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-0.5 block text-[9px] uppercase tracking-[0.08em] text-[#94a3b8]">위험도 (1~5)</span>
+                    <select
+                      value={item.riskScore}
+                      onChange={(event) => actions.updateChecklist(item.id, { riskScore: Number(event.target.value) })}
+                      className="h-8 w-full rounded-md border border-[#e2e8f0] bg-white px-1.5 text-[11px] text-[#0f172a] outline-none focus:border-emerald-500"
+                    >
+                      {[1, 2, 3, 4, 5].map((score) => (
+                        <option key={score} value={score}>
+                          {score}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <div>
+                    <span className="mb-0.5 block text-[9px] uppercase tracking-[0.08em] text-[#94a3b8]">이행 상태</span>
+                    <div className="flex gap-1">
+                      {STATUS_BUTTONS.map((status) => (
+                        <button
+                          key={status}
+                          type="button"
+                          onClick={() => {
+                            actions.updateChecklist(item.id, { status });
+                            toast(`${item.controlNo} → ${ISMS_STATUS_LABEL[status]}`, { icon: '✓' });
+                          }}
+                          className={`h-8 min-w-[38px] rounded-md border px-1.5 font-mono text-[10px] font-medium transition-colors ${
+                            item.status === status
+                              ? STATUS_ACTIVE[status]
+                              : 'border-[#e2e8f0] bg-white text-[#94a3b8] hover:border-[#cbd5e1] hover:text-[#475569]'
+                          }`}
+                        >
+                          {status === 'NA' ? 'N/A' : status}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+        {filtered.length === 0 && (
+          <div className="flex flex-col items-center py-12 text-center">
+            <ClipboardCheck className="h-8 w-8 text-[#cbd5e1]" />
+            <p className="mt-2 text-[12px] text-[#94a3b8]">조건에 맞는 통제항목이 없습니다.</p>
+          </div>
+        )}
+      </div>
+    </Panel>
+  );
+}

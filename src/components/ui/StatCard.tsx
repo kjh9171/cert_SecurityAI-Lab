@@ -62,8 +62,8 @@ export function StatCard({
           : undefined
       }
       className={[
-        'border border-[#e5e7eb] bg-white p-4 transition-colors duration-300',
-        interactive ? 'cursor-pointer hover:border-[#03c75a]/50' : '',
+        'border border-[#e2e8f0] bg-white p-4 transition-colors duration-300',
+        interactive ? 'cursor-pointer hover:border-[#10b981]/50' : '',
         className,
       ].join(' ')}
     >

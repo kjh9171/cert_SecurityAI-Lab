@@ -61,7 +61,7 @@ export function StatCards({ items, activeFilter, onFilterChange }: StatCardsProp
               border p-4 text-left transition-colors duration-300
               ${isActive
                 ? 'border-[#9ca3af] bg-[#f7f7f7]'
-                : 'border-[#e5e7eb] bg-white hover:border-[#03c75a]/50'
+                : 'border-[#e2e8f0] bg-white hover:border-[#10b981]/50'
               }
             `}
             aria-pressed={isActive}
@@ -83,7 +83,7 @@ export function StatCards({ items, activeFilter, onFilterChange }: StatCardsProp
       })}
 
       {/* 종합 점수 카드 */}
-      <div className="border border-[#e5e7eb] bg-white p-4">
+      <div className="border border-[#e2e8f0] bg-white p-4">
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">
             종합 완수율

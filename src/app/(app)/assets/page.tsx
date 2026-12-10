@@ -7,6 +7,7 @@ import PaywallModal from '@/components/plan/PaywallModal';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { AssetRegistryPanel } from '@/components/security/AssetRegistryPanel';
 import toast from 'react-hot-toast';
 
 interface Asset {
@@ -249,6 +250,8 @@ export default function Assets() {
         }
       />
 
+      <AssetRegistryPanel />
+
       {loading ? (
         <div className="space-y-3">
           {[...Array(3)].map((_, i) => (
@@ -277,7 +280,7 @@ export default function Assets() {
                 className={`border px-2.5 py-1 font-mono text-[10px] transition-colors duration-300 ${
                   filterTag === tag
                     ? 'border-[#b0b0b0] text-[#1a1a1a]'
-                    : 'border-[#e5e7eb] text-[#7d7d7d] hover:border-[#03c75a]/40 hover:text-[#03c75a]/60'
+                    : 'border-[#e2e8f0] text-[#7d7d7d] hover:border-[#10b981]/40 hover:text-[#10b981]/60'
                 }`}
               >
                 #{tag}
@@ -285,7 +288,7 @@ export default function Assets() {
             ))}
             <button
               onClick={() => setFilterTag('')}
-              className="border border-[#e5e7eb] px-2.5 py-1 font-mono text-[10px] text-[#7d7d7d] transition-colors duration-300 hover:border-[#03c75a]/40 hover:text-[#03c75a]/60"
+              className="border border-[#e2e8f0] px-2.5 py-1 font-mono text-[10px] text-[#7d7d7d] transition-colors duration-300 hover:border-[#10b981]/40 hover:text-[#10b981]/60"
             >
               전체 보기
             </button>
@@ -381,15 +384,15 @@ export default function Assets() {
 
       {showAdd && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto border border-[#e5e7eb] bg-white p-6">
-            <div className="mb-5 flex items-center justify-between border-b border-[#e5e7eb] pb-4">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto border border-[#e2e8f0] bg-white p-6">
+            <div className="mb-5 flex items-center justify-between border-b border-[#e2e8f0] pb-4">
               <h2 className="text-[14px] font-medium text-[#1a1a1a]">
                 {editingAsset ? '자산 수정' : '새 자산 등록'}
               </h2>
               <button
                 onClick={() => { setShowAdd(false); setEditingAsset(null); setAddressError(''); }}
                 aria-label="닫기"
-                className="flex h-7 w-7 items-center justify-center border border-[#e5e7eb] text-[#737373] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a]"
+                className="flex h-7 w-7 items-center justify-center border border-[#e2e8f0] text-[#737373] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]"
               >
                 ✕
               </button>
@@ -402,7 +405,7 @@ export default function Assets() {
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#10b981] focus:outline-none"
                   placeholder="예：WebServer-01"
                 />
               </div>
@@ -412,7 +415,7 @@ export default function Assets() {
                 <select
                   value={form.type}
                   onChange={(e) => setForm({ ...form, type: e.target.value })}
-                  className="w-full border border-[#e5e7eb] bg-white px-3 py-2 text-[12px] text-[#3a3a3a] focus:border-[#03c75a] focus:outline-none"
+                  className="w-full border border-[#e2e8f0] bg-white px-3 py-2 text-[12px] text-[#3a3a3a] focus:border-[#10b981] focus:outline-none"
                 >
                   {Object.entries(TYPE_LABELS).map(([value, label]) => (
                     <option key={value} value={value}>{label}</option>
@@ -429,8 +432,8 @@ export default function Assets() {
                     setForm({ ...form, address: e.target.value });
                     setAddressError('');
                   }}
-                  className={`w-full border bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none ${
-                    addressError ? 'border-[#dc2626]' : 'border-[#e5e7eb]'
+                  className={`w-full border bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#10b981] focus:outline-none ${
+                    addressError ? 'border-[#dc2626]' : 'border-[#e2e8f0]'
                   }`}
                   placeholder="예：192.168.1.100"
                 />
@@ -446,7 +449,7 @@ export default function Assets() {
                     type="text"
                     value={form.os}
                     onChange={(e) => setForm({ ...form, os: e.target.value })}
-                    className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none"
+                    className="w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#10b981] focus:outline-none"
                     placeholder="예：Ubuntu 22.04"
                   />
                 </div>
@@ -456,7 +459,7 @@ export default function Assets() {
                     type="text"
                     value={form.location}
                     onChange={(e) => setForm({ ...form, location: e.target.value })}
-                    className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none"
+                    className="w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#10b981] focus:outline-none"
                     placeholder="예：AWS Seoul"
                   />
                 </div>
@@ -469,7 +472,7 @@ export default function Assets() {
                     type="text"
                     value={form.managerName}
                     onChange={(e) => setForm({ ...form, managerName: e.target.value })}
-                    className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none"
+                    className="w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#10b981] focus:outline-none"
                     placeholder="예：김관리"
                   />
                 </div>
@@ -479,7 +482,7 @@ export default function Assets() {
                     type="text"
                     value={form.responsiblePerson}
                     onChange={(e) => setForm({ ...form, responsiblePerson: e.target.value })}
-                    className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none"
+                    className="w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#10b981] focus:outline-none"
                     placeholder="예：최책임"
                   />
                 </div>
@@ -490,7 +493,7 @@ export default function Assets() {
                 <textarea
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none resize-none"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#10b981] focus:outline-none resize-none"
                   rows={2}
                   placeholder="자산에 대한 설명을 입력하세요."
                 />
@@ -502,23 +505,23 @@ export default function Assets() {
                   type="text"
                   value={form.tags}
                   onChange={(e) => setForm({ ...form, tags: e.target.value })}
-                  className="w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#03c75a] focus:outline-none"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#10b981] focus:outline-none"
                   placeholder="예：운영，웹서버，프로덕션"
                 />
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-3 border-t border-[#e5e7eb] pt-4">
+            <div className="mt-6 flex justify-end gap-3 border-t border-[#e2e8f0] pt-4">
               <button
                 onClick={() => { setShowAdd(false); setEditingAsset(null); setAddressError(''); }}
-                className="border border-[#d1d5db] px-4 py-2 text-[12px] font-medium text-[#555555] transition-colors duration-300 hover:border-[#03c75a] hover:text-[#03c75a]"
+                className="border border-[#d1d5db] px-4 py-2 text-[12px] font-medium text-[#555555] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981]"
               >
                 취소
               </button>
               <button
                 onClick={handleSave}
                 disabled={saving}
-                className="border border-[#03c75a] bg-[#03c75a] px-5 py-2 text-[12px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#03c75a] disabled:cursor-not-allowed disabled:opacity-40"
+                className="border border-[#10b981] bg-[#10b981] px-5 py-2 text-[12px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#10b981] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {saving ? '저장 중...' : editingAsset ? '수정 완료' : '등록하기'}
               </button>
@@ -530,15 +533,15 @@ export default function Assets() {
       {/* Deletion Cascade Confirmation Modal */}
       {deletingAsset && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => !deleting && setDeletingAsset(null)}>
-          <div className="w-full max-w-md border border-[#e5e7eb] bg-white p-6" onClick={e => e.stopPropagation()}>
-            <div className="mb-4 flex items-center justify-between border-b border-[#e5e7eb] pb-4">
+          <div className="w-full max-w-md border border-[#e2e8f0] bg-white p-6" onClick={e => e.stopPropagation()}>
+            <div className="mb-4 flex items-center justify-between border-b border-[#e2e8f0] pb-4">
               <h2 className="flex items-center gap-2 text-[14px] font-medium text-[#dc2626]">
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                 </svg>
                 자산 삭제
               </h2>
-              <button onClick={() => !deleting && setDeletingAsset(null)} aria-label="닫기" className="flex h-7 w-7 items-center justify-center border border-[#e5e7eb] text-[#737373] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a]">&times;</button>
+              <button onClick={() => !deleting && setDeletingAsset(null)} aria-label="닫기" className="flex h-7 w-7 items-center justify-center border border-[#e2e8f0] text-[#737373] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]">&times;</button>
             </div>
             <p className="mb-2 break-keep text-[12px] text-[#666666]">
               <strong className="font-medium text-[#3a3a3a]">{deletingAsset.name}</strong> ({deletingAsset.address}) 자산을 삭제하시겠습니까?
@@ -547,7 +550,7 @@ export default function Assets() {
 
             {/* Linked Items Warning */}
             {deletingAssetCounts ? (
-              <div className="mb-4 space-y-2 border border-[#e5e7eb] p-3">
+              <div className="mb-4 space-y-2 border border-[#e2e8f0] p-3">
                 <p className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-amber-600/80">
                   <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -569,7 +572,7 @@ export default function Assets() {
                 )}
               </div>
             ) : (
-              <div className="mb-4 flex items-center justify-center border border-[#e5e7eb] p-4">
+              <div className="mb-4 flex items-center justify-center border border-[#e2e8f0] p-4">
                 <div className="h-3.5 w-3.5 animate-spin border border-[#d1d5db] border-t-white" />
                 <span className="ml-2 font-mono text-[9px] uppercase tracking-[0.08em] text-[#888888]">연결된 데이터 확인 중...</span>
               </div>
@@ -579,7 +582,7 @@ export default function Assets() {
               <button
                 onClick={() => { setDeletingAsset(null); setDeletingAssetCounts(null); }}
                 disabled={deleting}
-                className="border border-[#d1d5db] px-4 py-2 text-[12px] font-medium text-[#555555] transition-colors duration-300 hover:border-[#03c75a] hover:text-[#03c75a] disabled:opacity-40"
+                className="border border-[#d1d5db] px-4 py-2 text-[12px] font-medium text-[#555555] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981] disabled:opacity-40"
               >
                 취소
               </button>

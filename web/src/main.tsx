@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import App from './App';
 import { SessionProvider } from '@/lib/auth-client';
+import { SecurityProvider } from '@/store/useSecurityStore';
 import '../../src/app/globals.css';
 import './index.css';
 
@@ -12,8 +13,10 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
       <SessionProvider>
-        <App />
-        <Toaster position="top-right" />
+        <SecurityProvider>
+          <App />
+          <Toaster position="top-right" />
+        </SecurityProvider>
       </SessionProvider>
     </BrowserRouter>
   </React.StrictMode>,

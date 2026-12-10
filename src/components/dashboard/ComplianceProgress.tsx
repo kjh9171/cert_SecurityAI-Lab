@@ -11,14 +11,14 @@ interface ComplianceItem {
 }
 
 const standardColors: Record<string, string> = {
-  'ISMS-P': 'bg-[#03c75a]',
+  'ISMS-P': 'bg-[#10b981]',
   'ISO 27001': 'bg-[#2563eb]',
 };
 
 export function ComplianceProgress({ items }: { items: ComplianceItem[] }) {
   if (!items || items.length === 0) {
     return (
-      <div className="border border-[#e5e7eb] bg-white p-6">
+      <div className="border border-[#e2e8f0] bg-white p-6">
         <h3 className="mb-4 text-lg font-medium tracking-[-0.01em] text-[#1a1a1a]">컴플라이언스 준수 현황</h3>
         <p className="text-sm text-[#7d7d7d]">컴플라이언스 데이터가 없습니다.</p>
       </div>
@@ -26,7 +26,7 @@ export function ComplianceProgress({ items }: { items: ComplianceItem[] }) {
   }
 
   return (
-    <div className="border border-[#e5e7eb] bg-white p-6">
+    <div className="border border-[#e2e8f0] bg-white p-6">
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-lg font-medium tracking-[-0.01em] text-[#1a1a1a]">컴플라이언스 준수 현황</h3>
         <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">ISMS-P · ISO 27001</span>
@@ -40,7 +40,7 @@ export function ComplianceProgress({ items }: { items: ComplianceItem[] }) {
               <div className="mb-2 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium text-[#1a1a1a]">{item.standard}</span>
-                  <span className="border border-[#e5e7eb] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#737373]">
+                  <span className="border border-[#e2e8f0] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#737373]">
                     {item.category}
                   </span>
                 </div>

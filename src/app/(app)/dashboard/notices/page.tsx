@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { NoticeHtmlContent } from '@/components/NoticeHtmlContent';
+import { SecurityAdvisoriesPanel } from '@/components/security/SecurityAdvisoriesPanel';
 
 interface Notice {
   id: string;
@@ -56,8 +57,8 @@ function YouTubeEmbed({ url }: { url: string }) {
   if (!videoId) return null;
 
   return (
-    <div className="my-6 overflow-hidden border border-[#e5e7eb]">
-      <div className="flex items-center gap-2 border-b border-[#e5e7eb] px-4 py-2">
+    <div className="my-6 overflow-hidden border border-[#e2e8f0]">
+      <div className="flex items-center gap-2 border-b border-[#e2e8f0] px-4 py-2">
         <svg className="h-3.5 w-3.5 text-[#7d7d7d]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M23.5 6.19a3.02 3.02 0 00-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 00.5 6.19 31.6 31.6 0 000 12a31.6 31.6 0 00.5 5.81 3.02 3.02 0 002.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 002.12-2.14A31.6 31.6 0 0024 12a31.6 31.6 0 00-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z" />
         </svg>
@@ -154,7 +155,7 @@ export default function DashboardNotices() {
       <div className="mx-auto max-w-4xl">
         <button
           onClick={() => setSelected(null)}
-          className="mb-6 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#737373] transition-colors duration-300 hover:text-[#03c75a]"
+          className="mb-6 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#737373] transition-colors duration-300 hover:text-[#10b981]"
         >
           <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -162,7 +163,7 @@ export default function DashboardNotices() {
           목록으로
         </button>
 
-        <div className="border border-[#e5e7eb] bg-white p-6 lg:p-8">
+        <div className="border border-[#e2e8f0] bg-white p-6 lg:p-8">
           <div className="mb-4 flex flex-wrap items-center gap-2">
             <span className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${TYPE_COLORS[selected.type] || TYPE_COLORS.GENERAL}`}>
               {TYPE_LABELS[selected.type] || '일반'}
@@ -189,12 +190,12 @@ export default function DashboardNotices() {
           {/* YouTube embed: videoUrl 필드 또는 content 내 URL */}
           {hasVideoUrl && <YouTubeEmbed url={selected.videoUrl!} />}
 
-          <div className="border-t border-[#e5e7eb] pt-6">
+          <div className="border-t border-[#e2e8f0] pt-6">
             <ContentWithYouTube text={selected.content} />
           </div>
 
           {selected.attachments && selected.attachments.length > 0 && (
-            <div className="mt-6 border-t border-[#e5e7eb] pt-6">
+            <div className="mt-6 border-t border-[#e2e8f0] pt-6">
               <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373]">첨부파일</h3>
               <div className="space-y-2">
                 {selected.attachments.map((file) => (
@@ -203,16 +204,16 @@ export default function DashboardNotices() {
                     href={file.fileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center gap-3 border border-[#e5e7eb] px-4 py-2.5 transition-colors duration-300 hover:border-[#03c75a]/50"
+                    className="group flex items-center gap-3 border border-[#e2e8f0] px-4 py-2.5 transition-colors duration-300 hover:border-[#10b981]/50"
                   >
                     <svg className="h-4 w-4 shrink-0 text-[#7d7d7d]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[12px] text-[#555555] transition-colors duration-300 group-hover:text-[#03c75a]">{file.fileName}</p>
+                      <p className="truncate text-[12px] text-[#555555] transition-colors duration-300 group-hover:text-[#10b981]">{file.fileName}</p>
                       <p className="font-mono text-[10px] text-[#929292]">{formatFileSize(file.fileSize)}</p>
                     </div>
-                    <svg className="h-4 w-4 shrink-0 text-[#929292] transition-colors duration-300 group-hover:text-[#03c75a]/60" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg className="h-4 w-4 shrink-0 text-[#929292] transition-colors duration-300 group-hover:text-[#10b981]/60" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
                   </a>
@@ -254,7 +255,7 @@ export default function DashboardNotices() {
             className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-300 ${
               filter === tab.key
                 ? 'border-[#b0b0b0] text-[#1a1a1a]'
-                : 'border-[#e5e7eb] text-[#888888] hover:border-[#03c75a]/40 hover:text-[#03c75a]/60'
+                : 'border-[#e2e8f0] text-[#888888] hover:border-[#10b981]/40 hover:text-[#10b981]/60'
             }`}
           >
             {tab.label}
@@ -262,10 +263,12 @@ export default function DashboardNotices() {
         ))}
       </div>
 
+      <SecurityAdvisoriesPanel />
+
       {loading ? (
         <div className="space-y-4">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="border border-[#e5e7eb] bg-white p-5">
+            <div key={i} className="border border-[#e2e8f0] bg-white p-5">
               <div className="mb-3 flex items-center gap-2">
                 <div className="h-3 w-12 skeleton" />
                 <div className="ml-auto h-3 w-16 skeleton" />
@@ -325,7 +328,7 @@ export default function DashboardNotices() {
             <div
               key={n.id}
               onClick={() => setSelected(n)}
-              className="cursor-pointer border border-[#e5e7eb] bg-white p-5 transition-colors duration-300 hover:border-[#03c75a]/50"
+              className="cursor-pointer border border-[#e2e8f0] bg-white p-5 transition-colors duration-300 hover:border-[#10b981]/50"
             >
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <span className={`border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${TYPE_COLORS[n.type] || TYPE_COLORS.GENERAL}`}>

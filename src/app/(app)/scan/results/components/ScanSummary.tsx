@@ -64,7 +64,7 @@ export function ScanSummary() {
 
   if (loading) {
     return (
-      <div className="border border-[#e5e7eb] bg-white p-6">
+      <div className="border border-[#e2e8f0] bg-white p-6">
         <div className="mb-4 h-3 w-32 skeleton" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[0, 1, 2, 3].map(i => (
@@ -92,8 +92,8 @@ export function ScanSummary() {
   ];
 
   return (
-    <section className="space-y-5 border border-[#e5e7eb] bg-white p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5e7eb] pb-3">
+    <section className="space-y-5 border border-[#e2e8f0] bg-white p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2e8f0] pb-3">
         <h2 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">전체 진단 요약</h2>
         {data.totals.latestScanAt && (
           <span className="font-mono text-[10px] text-[#929292]">
@@ -107,7 +107,7 @@ export function ScanSummary() {
         {statCards.map(card => (
           <div
             key={card.label}
-            className="border border-[#e5e7eb] p-3 text-center"
+            className="border border-[#e2e8f0] p-3 text-center"
           >
             <p className={`text-[1.1rem] font-medium leading-none ${card.tone}`}>{card.value ?? '-'}</p>
             <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-[#888888]">{card.label}</p>
@@ -119,7 +119,7 @@ export function ScanSummary() {
         {severityRows.map(row => (
           <div
             key={row.label}
-            className="flex items-center justify-between border border-[#e5e7eb] p-3"
+            className="flex items-center justify-between border border-[#e2e8f0] p-3"
           >
             <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-[#888888]">{row.label}</span>
             <span className={`text-[13px] font-medium ${row.className}`}>{row.value}</span>
@@ -136,7 +136,7 @@ export function ScanSummary() {
               <XAxis
                 dataKey="month"
                 tick={{ fill: '#7B7B7D', fontSize: 10 }}
-                axisLine={{ stroke: '#e5e7eb' }}
+                axisLine={{ stroke: '#e2e8f0' }}
                 tickLine={false}
               />
               <YAxis
@@ -148,14 +148,14 @@ export function ScanSummary() {
               <Tooltip
                 contentStyle={{
                   backgroundColor: '#ffffff',
-                  border: '1px solid #e5e7eb',
+                  border: '1px solid #e2e8f0',
                   borderRadius: 2,
                   fontSize: 11,
                   color: '#1a1a1a',
                 }}
                 formatter={(value: unknown) => [`${String(value)}점`, '평균 점수']}
               />
-              <Bar dataKey="avgScore" fill="#03C75A" radius={0} maxBarSize={36} />
+              <Bar dataKey="avgScore" fill="#10B981" radius={0} maxBarSize={36} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -168,7 +168,7 @@ export function ScanSummary() {
             {data.worstAssets.map(asset => (
               <div
                 key={asset.assetId}
-                className="flex items-center justify-between gap-3 border border-[#e5e7eb] px-3 py-2"
+                className="flex items-center justify-between gap-3 border border-[#e2e8f0] px-3 py-2"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <span className={`w-9 font-mono text-[12px] ${scoreTone(asset.score)}`}>

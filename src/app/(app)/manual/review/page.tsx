@@ -72,7 +72,7 @@ export default function ReviewListPage() {
         </div>
       </div>
 
-      <div className="border border-[#e5e7eb] bg-white">
+      <div className="border border-[#e2e8f0] bg-white">
         {loading ? (
           <div className="py-8 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
         ) : manuals.length === 0 ? (
@@ -85,7 +85,7 @@ export default function ReviewListPage() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-[11px]">
               <thead>
-                <tr className="border-b border-[#e5e7eb]">
+                <tr className="border-b border-[#e2e8f0]">
                   <th className="px-3 py-2.5 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">작성자</th>
                   <th className="px-3 py-2.5 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">회사</th>
                   <th className="px-3 py-2.5 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">제목</th>
@@ -96,7 +96,7 @@ export default function ReviewListPage() {
                   <th className="px-3 py-2.5 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">액션</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#e5e7eb]">
+              <tbody className="divide-y divide-[#e2e8f0]">
                 {manuals.map((m) => (
                   <tr key={m.id} className="transition-colors hover:bg-[#fafafa]">
                     <td className="px-3 py-2.5">

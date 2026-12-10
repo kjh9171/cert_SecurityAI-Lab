@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { Button } from '@/app/(app)/ui/Button';
 import { generateReportHtml } from '@/app/(app)/reports/reportHtmlTemplate';
+import { IntegratedReportPanel } from '@/components/security/IntegratedReportPanel';
 
 interface ScanFinding {
   severity?: string;
@@ -254,9 +255,13 @@ export default function UnifiedReportPage() {
 
 
       return (
-        <div className="flex min-h-screen flex-col bg-[#f5f6f7] break-keep lg:flex-row">
+        <div className="min-h-screen bg-[#f8fafc]">
+          <div className="p-4">
+            <IntegratedReportPanel />
+          </div>
+        <div className="flex min-h-screen flex-col bg-[#f8fafc] break-keep lg:flex-row print:hidden">
           {/* [좌측] 실시간 데이터 에디터 */}
-          <aside className="z-10 w-full border-r border-[#e5e7eb] bg-white p-6 text-[#4a4a4a] lg:fixed lg:h-screen lg:w-[400px] lg:overflow-y-auto print:hidden">
+          <aside className="z-10 w-full border-r border-[#e2e8f0] bg-white p-6 text-[#4a4a4a] lg:fixed lg:h-screen lg:w-[400px] lg:overflow-y-auto print:hidden">
            <div className="flex items-center gap-3 mb-6">
              <svg className="h-7 w-7 text-[#737373]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2-2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
@@ -270,7 +275,7 @@ export default function UnifiedReportPage() {
         <div className="space-y-6">
           {/* 기본 정보 변경 */}
           <div className="space-y-3">
-            <h3 className="border-b border-[#e5e7eb] pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">1. 기본정보 편집</h3>
+            <h3 className="border-b border-[#e2e8f0] pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">1. 기본정보 편집</h3>
             <div>
               <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">보고서 제목</label>
               <input
@@ -278,7 +283,7 @@ export default function UnifiedReportPage() {
                 id="title"
                 value={editorState.title}
                 onChange={handleEditorChange}
-                className="w-full border border-[#e5e7eb] bg-transparent px-3 py-1.5 text-[12px] text-[#333333] outline-none transition-colors focus:border-[#03c75a]"
+                className="w-full border border-[#e2e8f0] bg-transparent px-3 py-1.5 text-[12px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -289,7 +294,7 @@ export default function UnifiedReportPage() {
                   id="startDate"
                   value={editorState.startDate}
                   onChange={handleEditorChange}
-                  className="w-full border border-[#e5e7eb] bg-transparent px-3 py-1.5 text-[12px] text-[#333333] outline-none transition-colors focus:border-[#03c75a]"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-3 py-1.5 text-[12px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
                 />
               </div>
               <div>
@@ -299,7 +304,7 @@ export default function UnifiedReportPage() {
                   id="endDate"
                   value={editorState.endDate}
                   onChange={handleEditorChange}
-                  className="w-full border border-[#e5e7eb] bg-transparent px-3 py-1.5 text-[12px] text-[#333333] outline-none transition-colors focus:border-[#03c75a]"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-3 py-1.5 text-[12px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
                 />
               </div>
             </div>
@@ -311,7 +316,7 @@ export default function UnifiedReportPage() {
                   id="officer"
                   value={editorState.officer}
                   onChange={handleEditorChange}
-                  className="w-full border border-[#e5e7eb] bg-transparent px-2 py-1.5 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#03c75a]"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1.5 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
                 />
               </div>
               <div>
@@ -321,7 +326,7 @@ export default function UnifiedReportPage() {
                   id="manager"
                   value={editorState.manager}
                   onChange={handleEditorChange}
-                  className="w-full border border-[#e5e7eb] bg-transparent px-2 py-1.5 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#03c75a]"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1.5 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
                 />
               </div>
               <div>
@@ -331,7 +336,7 @@ export default function UnifiedReportPage() {
                   id="director"
                   value={editorState.director}
                   onChange={handleEditorChange}
-                  className="w-full border border-[#e5e7eb] bg-transparent px-2 py-1.5 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#03c75a]"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1.5 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
                 />
               </div>
             </div>
@@ -339,7 +344,7 @@ export default function UnifiedReportPage() {
 
           {/* 통계 수치 변경 */}
           <div className="space-y-3">
-            <h3 className="border-b border-[#e5e7eb] pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">2. 위험도 통계 편집 (요약표용)</h3>
+            <h3 className="border-b border-[#e2e8f0] pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">2. 위험도 통계 편집 (요약표용)</h3>
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
               <div></div>
               <div className="text-emerald-600/80">양호</div>
@@ -352,14 +357,14 @@ export default function UnifiedReportPage() {
                 id="highOk"
                 value={editorState.highOk}
                 onChange={handleEditorChange}
-                className="border border-[#e5e7eb] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#03c75a]"
+                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
               />
               <input
                 type="number"
                 id="highNok"
                 value={editorState.highNok}
                 onChange={handleEditorChange}
-                className="border border-[#e5e7eb] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#03c75a]"
+                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
               />
             </div>
             <div className="grid grid-cols-3 gap-2 items-center">
@@ -369,14 +374,14 @@ export default function UnifiedReportPage() {
                 id="midOk"
                 value={editorState.midOk}
                 onChange={handleEditorChange}
-                className="border border-[#e5e7eb] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#03c75a]"
+                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
               />
               <input
                 type="number"
                 id="midNok"
                 value={editorState.midNok}
                 onChange={handleEditorChange}
-                className="border border-[#e5e7eb] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#03c75a]"
+                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
               />
             </div>
             <div className="grid grid-cols-3 gap-2 items-center">
@@ -386,21 +391,21 @@ export default function UnifiedReportPage() {
                 id="lowOk"
                 value={editorState.lowOk}
                 onChange={handleEditorChange}
-                className="border border-[#e5e7eb] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#03c75a]"
+                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
               />
               <input
                 type="number"
                 id="lowNok"
                 value={editorState.lowNok}
                 onChange={handleEditorChange}
-                className="border border-[#e5e7eb] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#03c75a]"
+                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
               />
             </div>
           </div>
 
           {/* 서버 자원 지표 변경 */}
           <div className="space-y-3">
-            <h3 className="border-b border-[#e5e7eb] pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">3. 디스크 사용률 (%)</h3>
+            <h3 className="border-b border-[#e2e8f0] pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">3. 디스크 사용률 (%)</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">/ (Root)</label>
@@ -409,7 +414,7 @@ export default function UnifiedReportPage() {
                   id="diskRoot"
                   value={editorState.diskRoot}
                   onChange={handleEditorChange}
-                  className="w-full border border-[#e5e7eb] bg-transparent px-2 py-1 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#03c75a]"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
                 />
               </div>
               <div>
@@ -419,7 +424,7 @@ export default function UnifiedReportPage() {
                   id="diskHome"
                   value={editorState.diskHome}
                   onChange={handleEditorChange}
-                  className="w-full border border-[#e5e7eb] bg-transparent px-2 py-1 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#03c75a]"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
                 />
               </div>
               <div className="col-span-2">
@@ -429,14 +434,14 @@ export default function UnifiedReportPage() {
                   id="diskBoot"
                   value={editorState.diskBoot}
                   onChange={handleEditorChange}
-                  className="w-full border border-[#e5e7eb] bg-transparent px-2 py-1 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#03c75a]"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
                 />
               </div>
             </div>
           </div>
 
           {/* 인쇄 유도 영역 */}
-          <div className="mt-8 border border-[#e5e7eb] bg-[#fafafa] p-4">
+          <div className="mt-8 border border-[#e2e8f0] bg-[#fafafa] p-4">
             <h4 className="mb-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">인쇄 및 PDF 다운로드</h4>
             <p className="mb-3 text-[11px] leading-relaxed text-[#7d7d7d]">인쇄는 브라우저 인쇄 창을, PDF 다운로드는 A4 다중 페이지 PDF 파일을 생성합니다.</p>
             <Button
@@ -452,7 +457,7 @@ export default function UnifiedReportPage() {
             <button
               onClick={handlePdfDownload}
               disabled={pdfExporting || !reportRef.current}
-              className="mt-2 flex w-full items-center justify-center gap-2 border border-[#e5e7eb] px-4 py-2 text-[13px] font-medium text-[#555555] transition-colors duration-300 hover:border-[#03c75a]/60 hover:text-[#03c75a] disabled:cursor-not-allowed disabled:opacity-40"
+              className="mt-2 flex w-full items-center justify-center gap-2 border border-[#e2e8f0] px-4 py-2 text-[13px] font-medium text-[#555555] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {pdfExporting ? (
                 <><span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border border-[#c0c0c0] border-t-white" /> PDF 생성 중…</>
@@ -481,9 +486,9 @@ export default function UnifiedReportPage() {
         </aside>
 
         {/* [우측] 리얼타임 보고서 출력 영역 (A4 타겟팅) */}
-        <main className="flex flex-1 justify-center bg-[#f5f6f7] p-4 print:m-0 print:ml-0 print:p-0 md:p-8 lg:ml-[400px] lg:p-12 xl:p-16">
+        <main className="flex flex-1 justify-center bg-[#f8fafc] p-4 print:m-0 print:ml-0 print:p-0 md:p-8 lg:ml-[400px] lg:p-12 xl:p-16">
           {/* A4 용지 규격을 시뮬레이션하는 문서 래퍼 */}
-          <div id="report-document" ref={reportRef} className="print-page w-full max-w-4xl border border-[#e5e7eb] bg-white p-6 text-[13px] leading-relaxed text-[#555555] transition-all duration-300 md:p-12">
+          <div id="report-document" ref={reportRef} className="print-page w-full max-w-4xl border border-[#e2e8f0] bg-white p-6 text-[13px] leading-relaxed text-[#555555] transition-all duration-300 md:p-12">
             {/* Preview content will be injected here */}
             <div
               className="min-h-[1000px]"
@@ -492,5 +497,6 @@ export default function UnifiedReportPage() {
           </div>
         </main>
       </div>
+        </div>
   );
 }

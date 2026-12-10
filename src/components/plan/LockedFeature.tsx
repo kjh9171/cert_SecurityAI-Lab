@@ -27,7 +27,7 @@ export function LockedFeature({ featureName, description, requiredPlan, compact 
             <p className="font-mono text-[9px] uppercase tracking-[0.06em] text-[#929292]">{planLabel} 플랜 이용 시 사용 가능</p>
           </div>
         </div>
-        <a href="/pricing" className="shrink-0 font-mono text-[9px] uppercase tracking-[0.08em] text-[#737373] underline transition-colors duration-300 hover:text-[#03c75a]">
+        <a href="/pricing" className="shrink-0 font-mono text-[9px] uppercase tracking-[0.08em] text-[#737373] underline transition-colors duration-300 hover:text-[#10b981]">
           업그레이드 →
         </a>
       </div>
@@ -35,7 +35,7 @@ export function LockedFeature({ featureName, description, requiredPlan, compact 
   }
 
   return (
-    <div className="flex flex-col border border-[#e5e7eb] bg-white p-6 transition-colors duration-300 hover:border-[#03c75a]/50">
+    <div className="flex flex-col border border-[#e2e8f0] bg-white p-6 transition-colors duration-300 hover:border-[#10b981]/50">
       <div className="mb-3 flex items-start justify-between">
         <h3 className="text-lg font-medium tracking-[-0.01em] text-[#1a1a1a]">{featureName}</h3>
         <svg className="h-6 w-6 flex-shrink-0 text-[#929292]" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
@@ -45,7 +45,7 @@ export function LockedFeature({ featureName, description, requiredPlan, compact 
 
       <p className="mb-6 flex-grow text-sm leading-relaxed text-[#7d7d7d]">{description}</p>
 
-      <div className="flex items-center justify-between border-t border-[#e5e7eb] pt-4">
+      <div className="flex items-center justify-between border-t border-[#e2e8f0] pt-4">
         <span className={`inline-flex items-center border px-3 py-1 font-mono text-[9px] uppercase tracking-[0.1em] ${
           requiredPlan === 'PRO' 
             ? 'border-[#c8c8c8] text-[#4a4a4a]'

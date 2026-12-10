@@ -138,7 +138,7 @@ function ProfileModal({
   };
 
   const inputClass =
-    'w-full border border-[#e5e7eb] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none';
+    'w-full border border-[#e2e8f0] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none';
 
   return (
     <div
@@ -147,9 +147,9 @@ function ProfileModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden border border-[#e5e7eb] bg-white animate-scale-in">
+      <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden border border-[#e2e8f0] bg-white animate-scale-in">
         {/* 헤더 */}
-        <div className="flex items-center justify-between border-b border-[#e5e7eb] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#e2e8f0] px-6 py-4">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center border border-[#d1d5db] text-sm font-medium text-[#3a3a3a]">
               {session?.user?.name?.charAt(0) || 'U'}
@@ -163,7 +163,7 @@ function ProfileModal({
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="p-1.5 text-[#737373] transition-colors hover:text-[#03c75a]"
+            className="p-1.5 text-[#737373] transition-colors hover:text-[#10b981]"
           >
             <X className="h-4 w-4" strokeWidth={1.6} />
           </button>
@@ -197,7 +197,7 @@ function ProfileModal({
                       <input className={inputClass} value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
                     </Field>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 border border-[#e5e7eb] p-3">
+                  <div className="grid grid-cols-3 gap-3 border border-[#e2e8f0] p-3">
                     <InfoCell label="플랜" value={profileData?.plan || '-'} accent />
                     <InfoCell label="권한" value={profileData?.role || '-'} />
                     <InfoCell
@@ -217,7 +217,7 @@ function ProfileModal({
               </section>
 
               {/* 비밀번호 변경 */}
-              <section className="border-t border-[#e5e7eb] pt-6">
+              <section className="border-t border-[#e2e8f0] pt-6">
                 <h4 className="mb-3 font-mono text-[9px] uppercase tracking-[0.16em] text-[#888888]">
                   비밀번호 변경
                 </h4>
@@ -290,7 +290,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (status === 'unauthenticated') {
     return (
-      <div className="min-h-screen bg-[#f5f6f7]">
+      <div className="min-h-screen bg-[#f8fafc]">
         <main className="mx-auto max-w-4xl px-4 py-10">{children}</main>
       </div>
     );
@@ -298,7 +298,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (status === 'loading') {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#f5f6f7]">
+      <div className="flex h-screen items-center justify-center bg-[#f8fafc]">
         <div className="flex flex-col items-center gap-4">
           <div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
           <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Loading</p>
@@ -308,23 +308,23 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#f5f6f7] text-[#1a1a1a] antialiased">
+    <div className="app-shell flex h-screen overflow-hidden bg-[#f8fafc] text-[#1a1a1a] antialiased print:block print:h-auto print:overflow-visible print:bg-white">
       <AppSidebar
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((v) => !v)}
         onOpenProfile={() => setShowProfileModal(true)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col print:block">
         <TopBar
           onOpenMobileNav={() => setMobileSheetOpen(true)}
           onOpenSearch={() => setSearchOpen(true)}
         />
 
-        <main className="flex-1 overflow-y-auto pb-24 md:pb-0">
-          <div className="mx-auto max-w-[1500px] px-4 py-6 md:px-8 md:py-8">
+        <main className="flex-1 overflow-y-auto pb-24 md:pb-0 print:overflow-visible">
+          <div className="mx-auto max-w-[1500px] px-4 py-6 md:px-8 md:py-8 print:max-w-none print:p-0">
             {session?.user?.plan === 'FREE' && (
-              <div className="mb-6">
+              <div className="mb-6 print:hidden">
                 <UpgradeBanner plan="FREE" />
               </div>
             )}

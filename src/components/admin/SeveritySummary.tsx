@@ -14,7 +14,7 @@ export function SeveritySummary({ total, critical, high, medium, low, isLoading 
     return (
       <div className="grid animate-pulse grid-cols-5 gap-3">
         {[1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="h-20 border border-[#e5e7eb] bg-white" />
+          <div key={i} className="h-20 border border-[#e2e8f0] bg-white" />
         ))}
       </div>
     );
@@ -31,7 +31,7 @@ export function SeveritySummary({ total, critical, high, medium, low, isLoading 
   return (
     <div className="grid grid-cols-5 gap-3">
       {items.map((item) => (
-        <div key={item.label} className="border border-[#e5e7eb] bg-white p-3 text-center">
+        <div key={item.label} className="border border-[#e2e8f0] bg-white p-3 text-center">
           <p className={`font-mono text-2xl font-medium tracking-[-0.02em] ${item.color}`}>{item.value}</p>
           <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">{item.label}</p>
         </div>

@@ -18,6 +18,7 @@ import {
 import { Card } from '@/app/(app)/ui/Card';
 import { Button } from '@/app/(app)/ui/Button';
 import { Badge } from '@/app/(app)/ui/Badge';
+import { AiGrcConsolePanel } from '@/components/security/AiGrcConsolePanel';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { lineDiff, diffStats } from '@/lib/diff';
 import { Input } from '@/components/ui/Input';
@@ -121,15 +122,17 @@ export default function GrcConsolePage() {
         }
       />
 
-      <div className="flex flex-wrap gap-x-6 gap-y-1 border-b border-[#e5e7eb]">
+      <AiGrcConsolePanel />
+
+      <div className="flex flex-wrap gap-x-6 gap-y-1 border-b border-[#e2e8f0]">
         {TABS.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`-mb-px flex items-center gap-2 border-b px-0.5 py-2.5 text-[13px] transition-colors ${
               tab === t.key
-                ? 'border-[#e5e7eb] text-[#1a1a1a]'
-                : 'border-transparent text-[#737373] hover:text-[#03c75a]/70'
+                ? 'border-[#e2e8f0] text-[#1a1a1a]'
+                : 'border-transparent text-[#737373] hover:text-[#10b981]/70'
             }`}
           >
             {t.icon}
@@ -284,7 +287,7 @@ function RiskTab() {
           <div>
             <label className="text-sm font-medium text-[#6b6b6b] mb-1.5 block">메모</label>
             <textarea
-              className="w-full border border-[#e5e7eb] bg-transparent px-4 py-2 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none"
+              className="w-full border border-[#e2e8f0] bg-transparent px-4 py-2 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none"
               rows={2}
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -468,7 +471,7 @@ function EvidenceTab() {
         <div className="space-y-3">
           <Input label="증적 제목 *" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 2026 상반기 접근권한 전사 점검 결과" />
           <Select value={docType} onValueChange={(v) => setDocType(v as 'EVIDENCE' | 'POLICY')} options={[{ value: 'EVIDENCE', label: '증적 (EVIDENCE)' }, { value: 'POLICY', label: '정책 문서 (POLICY)' }]} />
-          <div className="space-y-2 border border-[#e5e7eb] bg-[#fafafa] p-3">
+          <div className="space-y-2 border border-[#e2e8f0] bg-[#fafafa] p-3">
             <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#666666]">AI 비전 분석 (PNG/JPEG)</label>
             <input
               ref={fileRef}
@@ -480,14 +483,14 @@ function EvidenceTab() {
               이미지로 AI 분석 (텍스트 추출 + 통제항목 제안)
             </Button>
             {aiComment && (
-              <pre className="max-h-32 overflow-auto whitespace-pre-wrap border border-[#e5e7eb] bg-transparent p-2 text-[11px] leading-5 text-[#555555]">{aiComment}</pre>
+              <pre className="max-h-32 overflow-auto whitespace-pre-wrap border border-[#e2e8f0] bg-transparent p-2 text-[11px] leading-5 text-[#555555]">{aiComment}</pre>
             )}
           </div>
           <Input label="파일 경로 (선택)" value={filePath} onChange={(e) => setFilePath(e.target.value)} placeholder="/api/uploads/evidence/<userId>/<recordId>/<file>" />
           <div>
             <label className="text-sm font-medium text-[#6b6b6b] mb-1.5 block">추출 텍스트 (선택)</label>
             <textarea
-              className="w-full border border-[#e5e7eb] bg-transparent px-4 py-2 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#03c75a] focus:outline-none"
+              className="w-full border border-[#e2e8f0] bg-transparent px-4 py-2 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none"
               rows={4}
               value={extractedText}
               onChange={(e) => setExtractedText(e.target.value)}
@@ -809,7 +812,7 @@ function PolicyTab() {
               </Button>
             </div>
             {result.savedManualId && (
-              <Link href="/manual" className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#666666] transition-colors hover:text-[#03c75a]">/manual 에서 검토·승인하기 →</Link>
+              <Link href="/manual" className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#666666] transition-colors hover:text-[#10b981]">/manual 에서 검토·승인하기 →</Link>
             )}
             <div className="flex items-center gap-2">
               <Button size="sm" variant="ghost" onClick={compareWithPrevious} isLoading={diffLoading}>

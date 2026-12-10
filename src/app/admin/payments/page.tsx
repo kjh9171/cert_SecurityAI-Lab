@@ -23,7 +23,7 @@ interface SubscriptionRecord {
   user: { id: string; name: string | null; email: string | null; company: string | null };
 }
 
-const FIELD_CLASS = 'w-full border border-[#e5e7eb] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#03c75a] focus:outline-none';
+const FIELD_CLASS = 'w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none';
 
 export default function AdminPaymentsPage() {
   const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
@@ -85,7 +85,7 @@ export default function AdminPaymentsPage() {
           </svg>
           <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#dc2626]">데이터 로딩 실패</p>
           <p className="mb-4 break-keep text-[12px] text-[#737373]">{loadError}</p>
-          <button onClick={() => { setLoadError(null); loadSubscriptions(); }} className="border border-[#d1d5db] bg-transparent px-4 py-2 text-[12px] font-medium text-[#3a3a3a] transition-colors hover:border-[#03c75a] hover:text-[#03c75a]">다시 시도</button>
+          <button onClick={() => { setLoadError(null); loadSubscriptions(); }} className="border border-[#d1d5db] bg-transparent px-4 py-2 text-[12px] font-medium text-[#3a3a3a] transition-colors hover:border-[#10b981] hover:text-[#10b981]">다시 시도</button>
         </div>
       </div>
     );
@@ -159,7 +159,7 @@ export default function AdminPaymentsPage() {
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
-            <thead className="border-b border-[#e5e7eb] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+            <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
               <tr>
                 <th className="px-3 py-2.5 font-normal">사용자</th><th className="px-3 py-2.5 font-normal">회사</th><th className="px-3 py-2.5 font-normal">플랜</th>
                 <th className="px-3 py-2.5 font-normal">금액</th><th className="px-3 py-2.5 font-normal">결제ID</th><th className="px-3 py-2.5 font-normal">상태</th>
@@ -168,7 +168,7 @@ export default function AdminPaymentsPage() {
             </thead>
             <tbody>
               {subscriptions.filter(s => !paymentFilter || s.paymentStatus === paymentFilter).map((sub) => (
-                <tr key={sub.id} className="border-b border-[#e5e7eb] transition-colors hover:bg-[#fafafa]">
+                <tr key={sub.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
                   <td className="px-3 py-2.5 font-medium text-[#1a1a1a]">{sub.user.name || sub.user.email}</td>
                   <td className="px-3 py-2.5 text-[#737373]">{sub.user.company || '-'}</td>
                   <td className="px-3 py-2.5"><Badge variant={sub.plan === 'ENTERPRISE' ? 'high' : sub.plan === 'PRO' ? 'medium' : 'low'}>{sub.plan}</Badge></td>

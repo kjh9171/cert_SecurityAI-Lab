@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import type { Prisma } from '@prisma/client';
 import { createHash } from 'crypto';
 import { prisma } from '../lib/prisma.js';
-import { resolveWorkspace, WorkspaceError, canWrite } from '../lib/tenancy.js';
+import { resolveWorkspace, WorkspaceError, canWrite, type WorkspaceContext } from '../lib/tenancy.js';
 import { requireSession } from '../middleware/auth.js';
 import { checkDiagnosticLimit } from '../lib/plan-guard.js';
 import { basicAnalyze, analyzeChecklistResults, analyzeScanContent } from '../lib/ai.js';
@@ -20,6 +20,7 @@ import {
 } from '../lib/cve-analyzer.js';
 import { generateUnifiedReport } from '../lib/report-generator.js';
 import { extractKisaFindingRowsFromJson } from '../lib/kisa-parser.js';
+import { scanResultSchema, stripControlChars } from '../lib/scan-result-schema.js';
 import {
   generateScriptForAssetType,
   getAllScriptMeta,
@@ -36,6 +37,92 @@ const ALLOWED_EXTENSIONS = ['.json', '.txt'];
 const scan = new Hono();
 
 scan.use('*', requireSession);
+
+const PARSE_MAX_FILE_SIZE = 5 * 1024 * 1024;
+const PARSE_ALLOWED_MIME = ['application/json', 'text/json', 'text/plain', 'application/octet-stream'];
+
+/**
+ * POST /api/scan/parse
+ * 진단 결과 JSON 파일을 엄격한 스키마로 검증하고 정규화된 결과를 반환한다.
+ * (multipart/form-data, field: file)
+ */
+scan.post('/parse', async (c) => {
+  const user = c.get('user');
+  let workspace: WorkspaceContext;
+  try {
+    workspace = await resolveWorkspace(user.id);
+  } catch (error) {
+    if (error instanceof WorkspaceError) {
+      return c.json({ message: error.message }, 403);
+    }
+    throw error;
+  }
+
+  const contentType = c.req.header('content-type') ?? '';
+  if (!contentType.toLowerCase().includes('multipart/form-data')) {
+    return c.json({ message: 'multipart/form-data 형식으로 업로드해주세요.' }, 415);
+  }
+
+  const body = await c.req.parseBody();
+  const file = body['file'];
+  if (!(file instanceof File)) {
+    return c.json({ message: 'file 필드에 JSON 파일을 첨부해주세요.' }, 400);
+  }
+  if (!file.name.toLowerCase().endsWith('.json')) {
+    return c.json({ message: '.json 확장자만 업로드할 수 있습니다.' }, 415);
+  }
+  if (file.size > PARSE_MAX_FILE_SIZE) {
+    return c.json({ message: '진단 결과 파일은 최대 5MB까지 지원합니다.' }, 413);
+  }
+  if (file.type && !PARSE_ALLOWED_MIME.includes(file.type)) {
+    return c.json({ message: `지원하지 않는 MIME 타입입니다: ${file.type}` }, 415);
+  }
+
+  const text = await file.text();
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    return c.json({ message: 'JSON 파싱에 실패했습니다. 파일 형식을 확인하세요.' }, 400);
+  }
+
+  const parsed = scanResultSchema.safeParse(json);
+  if (!parsed.success) {
+    return c.json(
+      {
+        message: '진단 결과 스키마 검증에 실패했습니다.',
+        issues: parsed.error.issues.map((issue) => ({
+          path: issue.path.join('.') || 'root',
+          message: issue.message,
+        })),
+      },
+      422,
+    );
+  }
+
+  const tenantKey = workspace.organizationId ?? workspace.userId;
+  return c.json({
+    meta: {
+      hostname: parsed.data.meta.hostname,
+      ip: parsed.data.meta.ip,
+      os: parsed.data.meta.os,
+      scannedAt: parsed.data.meta.scanned_at ?? new Date().toISOString(),
+      scriptVersion: parsed.data.meta.script_version ?? 'unknown',
+    },
+    results: parsed.data.results.map((item) => ({
+      code: item.code,
+      category: item.category,
+      title: item.title,
+      severity: item.severity,
+      status: item.status,
+      // 원문은 텍스트로만 보관한다. 클라이언트는 dangerouslySetInnerHTML 없이 렌더링한다.
+      evidence: stripControlChars(item.evidence),
+      remediation: stripControlChars(item.remediation),
+    })),
+    tenantId: `tenant_${tenantKey}`,
+    organizationId: `org_${tenantKey}`,
+  });
+});
 
 /**
  * GET /api/scan/summary

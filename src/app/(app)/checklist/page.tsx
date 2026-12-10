@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import Link from '@/lib/router-link';
+import { IsmsChecklistPanel } from '@/components/security/IsmsChecklistPanel';
 
 interface ChecklistStep {
   id: string;
@@ -96,6 +97,8 @@ export default function ChecklistPage() {
         }
       />
 
+      <IsmsChecklistPanel />
+
       {checklists.length === 0 ? (
         <Card>
           <EmptyState
@@ -136,7 +139,7 @@ export default function ChecklistPage() {
                 </Button>
               </div>
 
-              <div className="divide-y divide-[#e5e7eb] border-t border-[#e5e7eb]">
+              <div className="divide-y divide-[#e2e8f0] border-t border-[#e2e8f0]">
                 {checklist.steps.map((step) => (
                   <label
                     key={step.id}
@@ -146,7 +149,7 @@ export default function ChecklistPage() {
                       type="checkbox"
                       checked={step.completed}
                       onChange={() => toggleStep(checklist.vulnerabilityId, step.stepIndex)}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#03c75a]/40"
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#10b981]/40"
                     />
                     <span className={`flex-1 text-[13px] leading-relaxed ${step.completed ? 'text-[#888888] line-through' : 'text-[#4a4a4a]'}`}>
                       {step.description}

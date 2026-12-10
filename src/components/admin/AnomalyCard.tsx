@@ -33,9 +33,9 @@ const SEVERITY_STYLES: Record<string, { border: string; bg: string; badge: strin
     label: '보통',
   },
   low: {
-    border: 'border-[#e5e7eb]',
+    border: 'border-[#e2e8f0]',
     bg: 'bg-transparent',
-    badge: 'border-[#e5e7eb] text-[#737373]',
+    badge: 'border-[#e2e8f0] text-[#737373]',
     label: '낮음',
   },
 };
@@ -61,7 +61,7 @@ export function AnomalyCard({ type, title, description, severity, count, samples
           {samples && samples.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
               {samples.map((sample, si) => (
-                <span key={si} className="border border-[#e5e7eb] px-1.5 py-0.5 font-mono text-[9px] text-[#737373]">
+                <span key={si} className="border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[9px] text-[#737373]">
                   {sample}
                 </span>
               ))}
