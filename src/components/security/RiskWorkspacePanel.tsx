@@ -1,12 +1,14 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from '@/lib/router-link';
 import { toast } from 'react-hot-toast';
 import { AlertTriangle, Plus, Trash2 } from 'lucide-react';
 import { useSecurityStore } from '@/store/useSecurityStore';
 import { calculateDor, riskLevel, riskLevelLabel } from '@/lib/security-utils';
-import type { RiskTreatmentStatus } from '@/types/security';
+import { toClientId, toServerId } from '@/lib/security-converters';
+import { createServerRisk, deleteServerRisk, fetchServerAssets, fetchServerRisks, updateServerRisk } from '@/lib/security-server';
+import type { Asset, RiskItem, RiskTreatmentStatus } from '@/types/security';
 import {
   Alert,
   ConfirmDialog,
@@ -50,23 +52,72 @@ export function RiskWorkspacePanel() {
   const [addOpen, setAddOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_RISK);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  // 서버 정규화 모델(RiskAssessmentItem)이 1차 소스. 조회 실패(플랜 제한 등) 시 스토어로 폴백한다.
+  const [serverRisks, setServerRisks] = useState<RiskItem[] | null>(null);
+  const [serverAssets, setServerAssets] = useState<Array<{ id: string; name: string; address: string }> | null>(null);
+  const tenantId = state.tenant.tenantId;
+  const organizationId = state.tenant.organizationId;
 
-  const assetMap = useMemo(() => new Map(state.assets.map((asset) => [asset.id, asset])), [state.assets]);
+  useEffect(() => {
+    if (tenantId === 'tenant_guest') return;
+    let cancelled = false;
+    const ctx = { tenantId, organizationId };
+    fetchServerRisks(ctx)
+      .then((rows) => { if (!cancelled) setServerRisks(rows); })
+      .catch(() => { if (!cancelled) setServerRisks(null); });
+    fetchServerAssets()
+      .then((rows) => { if (!cancelled) setServerAssets(rows); })
+      .catch(() => { /* 자산 이름 표시는 스토어 맵으로 폴백 */ });
+    return () => { cancelled = true; };
+  }, [tenantId, organizationId]);
+
+  const serverMode = serverRisks !== null;
+  const risks = serverRisks ?? state.risks;
+
+  const assetMap = useMemo(() => {
+    const map = new Map(state.assets.map((asset) => [asset.id, asset]));
+    for (const asset of serverAssets ?? []) {
+      map.set(toClientId(asset.id, 'asset'), { hostname: asset.name } as Asset);
+    }
+    return map;
+  }, [serverAssets, state.assets]);
   const assets = state.assets;
+  const formAssetOptions = serverMode && serverAssets
+    ? serverAssets.map((asset) => ({ value: asset.id, label: `${asset.name} (${asset.address})` }))
+    : assets.map((asset) => ({ value: asset.id, label: `${asset.hostname} (${asset.ip})` }));
+  const canAdd = formAssetOptions.length > 0;
 
   const matrix = useMemo(() => {
     const cells = new Map<string, { count: number; maxDor: number }>();
-    for (const risk of state.risks) {
+    for (const risk of risks) {
       const key = `${risk.threatLikelihood}:${risk.assetValue}`;
       const current = cells.get(key) ?? { count: 0, maxDor: 0 };
       cells.set(key, { count: current.count + 1, maxDor: Math.max(current.maxDor, risk.dor) });
     }
     return cells;
-  }, [state.risks]);
+  }, [risks]);
 
   const openAdd = () => {
-    setForm({ ...EMPTY_RISK, assetId: assets[0]?.id ?? '' });
+    setForm({ ...EMPTY_RISK, assetId: formAssetOptions[0]?.value ?? '' });
     setAddOpen(true);
+  };
+
+  const reloadServerRisks = () => {
+    fetchServerRisks({ tenantId, organizationId })
+      .then(setServerRisks)
+      .catch(() => setServerRisks(null));
+  };
+
+  const handleUpdateRisk = (id: string, patch: Partial<RiskItem>) => {
+    if (!serverMode) {
+      actions.updateRisk(id, patch);
+      return;
+    }
+    setServerRisks((prev) => prev?.map((risk) => (risk.id === id ? { ...risk, ...patch } : risk)) ?? prev);
+    updateServerRisk(toServerId(id, 'risk'), patch).catch(() => {
+      toast.error('서버 저장에 실패했습니다. 다시 불러옵니다.');
+      reloadServerRisks();
+    });
   };
 
   const submitRisk = () => {
@@ -76,6 +127,34 @@ export function RiskWorkspacePanel() {
     }
     if (!form.title.trim()) {
       toast.error('위험 시나리오 제목을 입력하세요.');
+      return;
+    }
+    if (serverMode) {
+      const now = new Date().toISOString();
+      const item: RiskItem = {
+        id: 'risk_new',
+        tenantId,
+        organizationId,
+        assetId: form.assetId,
+        title: form.title.trim(),
+        assetValue: form.assetValue,
+        threatLikelihood: form.threatLikelihood,
+        vulnerabilityLevel: form.vulnerabilityLevel,
+        dor: calculateDor(form.assetValue, form.threatLikelihood, form.vulnerabilityLevel),
+        doaExceeded: false,
+        treatmentPlan: form.treatmentPlan,
+        owner: form.owner,
+        status: 'IDENTIFIED',
+        createdAt: now,
+        updatedAt: now,
+      };
+      createServerRisk(item)
+        .then(() => {
+          reloadServerRisks();
+          toast.success('위험 항목을 등록했습니다.');
+        })
+        .catch(() => toast.error('서버 등록에 실패했습니다.'));
+      setAddOpen(false);
       return;
     }
     actions.addRisk(form);
@@ -94,7 +173,7 @@ export function RiskWorkspacePanel() {
           title="위험분석 · 5×5 매트릭스 · 처리계획"
           description="자산 가치 × 위협 발생 가능성 × 취약점 수준으로 위험도(DoR)를 산출하고, 위험 수용 기준(DoA) 초과 항목의 처리계획을 관리합니다."
           actions={
-            <PrimaryButton onClick={openAdd} disabled={assets.length === 0}>
+            <PrimaryButton onClick={openAdd} disabled={!canAdd}>
               <Plus className="h-3.5 w-3.5" />
               위험 등록
             </PrimaryButton>
@@ -160,7 +239,7 @@ export function RiskWorkspacePanel() {
                 점
               </label>
               <span className="text-[12px] text-red-600">
-                초과 {state.risks.filter((risk) => risk.dor > state.settings.doaThreshold).length}건
+                초과 {risks.filter((risk) => risk.dor > state.settings.doaThreshold).length}건
               </span>
             </div>
             <label className="mt-2 block">
@@ -174,7 +253,7 @@ export function RiskWorkspacePanel() {
           </div>
 
           <div className="space-y-3">
-            {assets.length === 0 && (
+            {!canAdd && (
               <Alert tone="warning">
                 위험을 평가하려면 자산이 필요합니다.{' '}
                 <Link href="/assets" className="font-semibold underline">
@@ -182,12 +261,12 @@ export function RiskWorkspacePanel() {
                 </Link>
               </Alert>
             )}
-            {state.risks.length === 0 ? (
+            {risks.length === 0 ? (
               <EmptyWorkspace
                 icon={<AlertTriangle className="h-6 w-6" />}
                 title="등록된 위험이 없습니다"
                 description="자산 가치, 위협 발생 가능성, 취약점 수준을 입력하면 위험도(DoR)와 위험 등급이 자동 산출됩니다."
-                action={<PrimaryButton onClick={openAdd} disabled={assets.length === 0}>첫 위험 등록</PrimaryButton>}
+                action={<PrimaryButton onClick={openAdd} disabled={!canAdd}>첫 위험 등록</PrimaryButton>}
               />
             ) : (
               <div className="overflow-x-auto rounded-lg border border-default">
@@ -207,7 +286,7 @@ export function RiskWorkspacePanel() {
                     </tr>
                   </thead>
                   <tbody className="divide-y bg-elevated">
-                    {state.risks.map((risk) => {
+                    {risks.map((risk) => {
                       const level = riskLevel(risk.dor);
                       const exceeded = risk.dor > state.settings.doaThreshold;
                       return (
@@ -229,7 +308,7 @@ export function RiskWorkspacePanel() {
                           <td className="px-3 py-2.5">
                             <input
                               value={risk.treatmentPlan}
-                              onChange={(event) => actions.updateRisk(risk.id, { treatmentPlan: event.target.value })}
+                              onChange={(event) => handleUpdateRisk(risk.id, { treatmentPlan: event.target.value })}
                               placeholder="처리 계획"
                               className="h-7 w-full min-w-[180px] rounded border border-default bg-white px-1.5 text-[12px] text-primary outline-none placeholder:border-hover focus:border-emerald-500"
                             />
@@ -237,7 +316,7 @@ export function RiskWorkspacePanel() {
                           <td className="px-2 py-2.5">
                             <select
                               value={risk.status}
-                              onChange={(event) => actions.updateRisk(risk.id, { status: event.target.value as RiskTreatmentStatus })}
+                              onChange={(event) => handleUpdateRisk(risk.id, { status: event.target.value as RiskTreatmentStatus })}
                               className="h-7 rounded border border-default bg-white px-1 text-[12px] text-secondary outline-none focus:border-emerald-500"
                             >
                               {TREATMENT_OPTIONS.map((option) => (
@@ -285,7 +364,7 @@ export function RiskWorkspacePanel() {
             label="대상 자산"
             value={form.assetId}
             onChange={(value) => setForm((prev) => ({ ...prev, assetId: value }))}
-            options={assets.map((asset) => ({ value: asset.id, label: `${asset.hostname} (${asset.ip})` }))}
+            options={formAssetOptions}
           />
           <TextField
             label="위험 시나리오"
@@ -341,8 +420,18 @@ export function RiskWorkspacePanel() {
         description="처리 계획과 상태 이력이 함께 삭제됩니다."
         confirmLabel="삭제"
         onConfirm={() => {
-          if (deleteTarget) actions.removeRisk(deleteTarget);
-          toast.success('위험 항목을 삭제했습니다.');
+          if (!deleteTarget) return;
+          if (serverMode) {
+            deleteServerRisk(toServerId(deleteTarget, 'risk'))
+              .then(() => {
+                setServerRisks((prev) => prev?.filter((risk) => risk.id !== deleteTarget) ?? prev);
+                toast.success('위험 항목을 삭제했습니다.');
+              })
+              .catch(() => toast.error('서버 삭제에 실패했습니다.'));
+          } else {
+            actions.removeRisk(deleteTarget);
+            toast.success('위험 항목을 삭제했습니다.');
+          }
         }}
         onClose={() => setDeleteTarget(null)}
       />

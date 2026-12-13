@@ -94,8 +94,8 @@ const SEV_CONFIG: Record<string, { label: string; hint: string }> = {
 };
 
 function scoreColor(s: number | null | undefined): string {
-  if (s == null) return '#9CA3AF';
-  return s < 60 ? '#E5484D' : s < 80 ? '#F59E0B' : 'var(--accent-cyan)';
+  if (s == null) return 'var(--text-muted)';
+  return s < 60 ? 'var(--accent-red)' : s < 80 ? 'var(--accent-yellow)' : 'var(--accent-cyan)';
 }
 
 // ─── Shared bits ──────────────────────────────────────────────────────────────
@@ -867,10 +867,10 @@ function MainDashboardSection({
                         <circle cx="18" cy="18" r="15.915" fill="none" stroke="var(--accent-cyan)" strokeWidth="2"
                           strokeDasharray={`${(gapAnalysis.compliant / gapAnalysis.totalItems) * 100} 100`}
                           strokeDashoffset="25" />
-                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#F59E0B" strokeWidth="2"
+                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="var(--accent-yellow)" strokeWidth="2"
                           strokeDasharray={`${(gapAnalysis.partial / gapAnalysis.totalItems) * 100} 100`}
                           strokeDashoffset={`${25 - (gapAnalysis.compliant / gapAnalysis.totalItems) * 100}`} />
-                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="#E5484D" strokeWidth="2"
+                        <circle cx="18" cy="18" r="15.915" fill="none" stroke="var(--accent-red)" strokeWidth="2"
                           strokeDasharray={`${(gapAnalysis.nonCompliant / gapAnalysis.totalItems) * 100} 100`}
                           strokeDashoffset={`${25 - ((gapAnalysis.compliant + gapAnalysis.partial) / gapAnalysis.totalItems) * 100}`} />
                       </>
@@ -916,7 +916,7 @@ function MainDashboardSection({
                             className="h-full transition-all duration-500"
                             style={{
                               width: `${rate}%`,
-                              background: rate >= 80 ? 'var(--accent-cyan)' : rate >= 60 ? '#F59E0B' : '#E5484D',
+                              background: rate >= 80 ? 'var(--accent-cyan)' : rate >= 60 ? 'var(--accent-yellow)' : 'var(--accent-red)',
                             }}
                           />
                         </div>
@@ -1061,8 +1061,8 @@ function MainDashboardSection({
                           c.progress >= 80
                             ? 'var(--accent-cyan)'
                             : c.progress >= 50
-                              ? '#F59E0B'
-                              : '#E5484D',
+                              ? 'var(--accent-yellow)'
+                              : 'var(--accent-red)',
                       }}
                     />
                   </div>

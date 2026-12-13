@@ -17,8 +17,8 @@ export function RingChart({ complianceRate, size = 120, strokeWidth = 12, showLa
 
   const getColor = (rate: number) => {
     if (rate >= 80) return 'var(--accent-cyan)';
-    if (rate >= 60) return '#F59E0B';
-    return '#EF4444';
+    if (rate >= 60) return 'var(--accent-yellow)';
+    return 'var(--accent-red)';
   };
 
   const color = getColor(complianceRate);
@@ -155,7 +155,7 @@ export function AreaRadarChart({
   }, [data, multiYearData]);
 
   const years = useMemo(() => [currentYear, ...Object.keys(multiYearData).map(Number).filter(y => y !== currentYear)], [multiYearData, currentYear]);
-  const YEAR_COLORS = ['var(--accent-cyan)', '#2563EB', '#D97706', 'var(--accent-red)', '#7C3AED', '#0891B2'];
+  const YEAR_COLORS = ['var(--accent-cyan)', 'var(--accent-blue)', 'var(--accent-yellow)', 'var(--accent-red)', 'var(--accent-purple)', 'var(--accent-cyan)'];
 
   const centerX = 200;
   const centerY = height / 2;

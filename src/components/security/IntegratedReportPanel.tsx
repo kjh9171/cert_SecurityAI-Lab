@@ -1,9 +1,12 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Download, FileBarChart, Printer } from 'lucide-react';
 import { useSecurityStore } from '@/store/useSecurityStore';
+import { useServerChecklist } from './useServerChecklist';
+import { fetchServerRisks, fetchServerVulnerabilities } from '@/lib/security-server';
+import type { RiskItem, VulnerabilityItem } from '@/types/security';
 import {
   averageAssetScore,
   calculateIsmsReadiness,
@@ -21,33 +24,61 @@ function mdCell(value: string): string {
 
 export function IntegratedReportPanel() {
   const { state, metrics } = useSecurityStore();
+  const { items: checklist, serverMode: checklistServerMode } = useServerChecklist();
+  const [serverVulns, setServerVulns] = useState<VulnerabilityItem[] | null>(null);
+  const [serverRisks, setServerRisks] = useState<RiskItem[] | null>(null);
+  const tenantId = state.tenant.tenantId;
+  const organizationId = state.tenant.organizationId;
+
+  useEffect(() => {
+    if (tenantId === 'tenant_guest') return;
+    let cancelled = false;
+    const ctx = { tenantId, organizationId };
+    fetchServerVulnerabilities(ctx)
+      .then((rows) => { if (!cancelled) setServerVulns(rows); })
+      .catch(() => { if (!cancelled) setServerVulns(null); });
+    fetchServerRisks(ctx)
+      .then((rows) => { if (!cancelled) setServerRisks(rows); })
+      .catch(() => { if (!cancelled) setServerRisks(null); });
+    return () => { cancelled = true; };
+  }, [tenantId, organizationId]);
+
+  // 서버 정규화 모델이 소스별로 1차 우선, 실패한 소스만 스토어로 폴백한다.
+  const vulnerabilities = serverVulns ?? state.vulnerabilities;
+  const risks = serverRisks ?? state.risks;
+  const checklistGaps = checklist.filter((item) => item.status === 'N' || item.status === 'P');
+  const openCriticalHigh = vulnerabilities.filter(
+    (item) => item.status === 'VULNERABLE' && (item.severity === 'CRITICAL' || item.severity === 'HIGH'),
+  ).length;
+  const risksAboveDoa = risks.filter((risk) => risk.dor > state.settings.doaThreshold).length;
+
   const generatedAt = useMemo(() => new Date(), []);
-  const severity = countOpenBySeverity(state.vulnerabilities);
-  const readiness = calculateIsmsReadiness(state.checklist);
+  const severity = countOpenBySeverity(vulnerabilities);
+  const readiness = calculateIsmsReadiness(checklist);
   const average = averageAssetScore(state.assets);
 
   const buildMarkdown = (): string => {
     const assetRows = state.assets
       .map((asset) => `| ${mdCell(asset.hostname)} | ${mdCell(asset.ip)} | ${asset.osType} | ${mdCell(asset.environment)} | ${asset.securityScore} | ${formatDateTime(asset.lastScanAt)} |`)
       .join('\n');
-    const vulnRows = state.vulnerabilities
+    const vulnRows = vulnerabilities
       .slice()
       .sort((a, b) => b.detectedAt.localeCompare(a.detectedAt))
       .map((vuln) => {
         const asset = state.assets.find((item) => item.id === vuln.assetId);
-        return `| ${vuln.code} | ${mdCell(vuln.title)} | ${mdCell(asset?.hostname ?? '-')} | ${vuln.severity} | ${vuln.status} |`;
+        return `| ${vuln.code} | ${mdCell(vuln.title)} | ${mdCell(asset?.hostname ?? vuln.category ?? '-')} | ${vuln.severity} | ${vuln.status} |`;
       })
       .join('\n');
-    const gapRows = metrics.checklistGaps
+    const gapRows = checklistGaps
       .map((item) => `| ${item.controlNo} | ${mdCell(item.title)} | ${item.status} | ${item.riskScore} | ${mdCell(item.actionPlan || '-')} |`)
       .join('\n');
-    const riskRows = state.risks
+    const riskRows = risks
       .map((risk) => {
         const asset = state.assets.find((item) => item.id === risk.assetId);
         return `| ${mdCell(risk.title)} | ${mdCell(asset?.hostname ?? '-')} | ${risk.assetValue} | ${risk.threatLikelihood} | ${risk.dor} | ${riskLevelLabel(riskLevel(risk.dor))} | ${mdCell(risk.treatmentPlan || '-')} |`;
       })
       .join('\n');
-    const assetReadinessRows = metrics.assetReadiness
+    const assetReadinessRows = checklistServerMode ? [] : metrics.assetReadiness
       .map((row) => `| ${mdCell(row.asset.hostname)} | ${row.readiness}% | ${row.gaps} | ${row.linkedControls} |`)
       .join('\n');
 
@@ -64,12 +95,12 @@ export function IntegratedReportPanel() {
 |---|---|
 | 전체 인프라 평균 보안점수 | ${average}점 |
 | 관리 대상 자산 | ${state.assets.length}대 |
-| 긴급 미조치 취약점 (Critical/High) | ${metrics.openCriticalHigh}건 |
+| 긴급 미조치 취약점 (Critical/High) | ${openCriticalHigh}건 |
 | ISMS-P 인증 준비율 | ${readiness}% |
-| DoA 초과 위험 | ${metrics.risksAboveDoa.length}건 |
+| DoA 초과 위험 | ${risksAboveDoa}건 |
 
 - 치명 ${severity.CRITICAL}건 · 높음 ${severity.HIGH}건 · 보통 ${severity.MEDIUM}건 · 낮음 ${severity.LOW}건
-- 미이행·부분이행 통제항목 ${metrics.checklistGaps.length}건
+- 미이행·부분이행 통제항목 ${checklistGaps.length}건
 - 승인 대기 ${metrics.pendingApprovals}건
 
 ## 2. 자산 현황
@@ -162,7 +193,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
           <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
             {[
               { label: '평균 보안점수', value: `${average}점` },
-              { label: '긴급 미조치', value: `${metrics.openCriticalHigh}건` },
+              { label: '긴급 미조치', value: `${openCriticalHigh}건` },
               { label: 'ISMS-P 이행률', value: `${readiness}%` },
               { label: '관리 자산', value: `${state.assets.length}대` },
             ].map((kpi) => (
@@ -174,9 +205,9 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
           </div>
           <p className="mt-3 break-keep text-[12px] leading-5 text-secondary">
             본 보고서는 <strong>{state.tenant.organizationName}</strong> 의 보안 워크스페이스 데이터를 기준으로 생성되었습니다.
-            평균 보안점수 <strong>{average}점</strong>, 긴급 미조치 취약점 <strong>{metrics.openCriticalHigh}건</strong>,
+            평균 보안점수 <strong>{average}점</strong>, 긴급 미조치 취약점 <strong>{openCriticalHigh}건</strong>,
             ISMS-P 이행률 <strong>{readiness}%</strong>, 위험 수용 기준(DoA {state.settings.doaThreshold}점) 초과 위험{' '}
-            <strong>{metrics.risksAboveDoa.length}건</strong>입니다.
+            <strong>{risksAboveDoa}건</strong>입니다.
           </p>
         </section>
 
@@ -227,16 +258,16 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
               </tr>
             </thead>
             <tbody>
-              {state.vulnerabilities.slice(0, 20).map((vuln) => (
+              {vulnerabilities.slice(0, 20).map((vuln) => (
                 <tr key={vuln.id}>
                   <td className="border border-default px-2 py-1.5 font-mono">{vuln.code}</td>
                   <td className="border border-default px-2 py-1.5">{vuln.title}</td>
-                  <td className="border border-default px-2 py-1.5">{state.assets.find((asset) => asset.id === vuln.assetId)?.hostname ?? '-'}</td>
+                  <td className="border border-default px-2 py-1.5">{state.assets.find((asset) => asset.id === vuln.assetId)?.hostname ?? vuln.category ?? '-'}</td>
                   <td className="border border-default px-2 py-1.5">{vuln.severity}</td>
                   <td className="border border-default px-2 py-1.5">{vuln.status}</td>
                 </tr>
               ))}
-              {state.vulnerabilities.length === 0 && (
+              {vulnerabilities.length === 0 && (
                 <tr>
                   <td colSpan={5} className="border border-default px-2 py-3 text-center text-accent">진단 결과가 없습니다.</td>
                 </tr>
@@ -250,10 +281,10 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
           <div className="mt-2 rounded-md border border-default bg-base p-2.5 print:bg-white">
             <p className="text-[12px] text-secondary">
               ISMS-P 이행률 <strong className="text-primary">{readiness}%</strong> · 미이행·부분이행{' '}
-              <strong className="text-primary">{metrics.checklistGaps.length}건</strong>
+              <strong className="text-primary">{checklistGaps.length}건</strong>
             </p>
           </div>
-          {metrics.assetReadiness.length > 0 && (
+          {!checklistServerMode && metrics.assetReadiness.length > 0 && (
             <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-3">
               {metrics.assetReadiness.map((row) => (
                 <div key={row.asset.id} className="rounded-md border border-default px-2.5 py-2">
@@ -275,7 +306,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
               </tr>
             </thead>
             <tbody>
-              {metrics.checklistGaps.slice(0, 20).map((item) => (
+              {checklistGaps.slice(0, 20).map((item) => (
                 <tr key={item.id}>
                   <td className="border border-default px-2 py-1.5 font-mono">{item.controlNo}</td>
                   <td className="border border-default px-2 py-1.5">{item.title}</td>
@@ -283,7 +314,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
                   <td className="border border-default px-2 py-1.5">{item.actionPlan || '-'}</td>
                 </tr>
               ))}
-              {metrics.checklistGaps.length === 0 && (
+              {checklistGaps.length === 0 && (
                 <tr>
                   <td colSpan={4} className="border border-default px-2 py-3 text-center text-accent">미이행·부분이행 항목이 없습니다.</td>
                 </tr>
@@ -305,7 +336,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
               </tr>
             </thead>
             <tbody>
-              {state.risks.map((risk) => (
+              {risks.map((risk) => (
                 <tr key={risk.id}>
                   <td className="border border-default px-2 py-1.5">{risk.title}</td>
                   <td className="border border-default px-2 py-1.5">{state.assets.find((asset) => asset.id === risk.assetId)?.hostname ?? '-'}</td>
@@ -314,7 +345,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
                   <td className="border border-default px-2 py-1.5">{risk.treatmentPlan || '-'}</td>
                 </tr>
               ))}
-              {state.risks.length === 0 && (
+              {risks.length === 0 && (
                 <tr>
                   <td colSpan={5} className="border border-default px-2 py-3 text-center text-accent">등록된 위험이 없습니다.</td>
                 </tr>

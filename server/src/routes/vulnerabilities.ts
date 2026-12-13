@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { prisma } from '../lib/prisma.js';
 import { meetsPlan } from '../lib/plan-guard.js';
+import { resolveUserOrgIds } from '../lib/tenancy.js';
 import { logActivity } from '../lib/activity.js';
 import { sanitizeObject, sanitizeText } from '../lib/sanitize.js';
 import { requireSession } from '../middleware/auth.js';
@@ -8,6 +9,40 @@ import { requireSession } from '../middleware/auth.js';
 const vulnerabilities = new Hono();
 
 vulnerabilities.use('*', requireSession);
+
+// GET /api/vulnerabilities — 본인 + 소속 조직 스캔의 취약점 목록 (패널 서버 소스용)
+vulnerabilities.get('/', async (c) => {
+  try {
+    const user = c.get('user');
+
+    if (!meetsPlan(user.plan, 'PRO')) {
+      return c.json({ message: 'Pro 플랜 이상에서만 이용 가능한 기능입니다.' }, 403);
+    }
+
+    const orgIds = await resolveUserOrgIds(user.id);
+    const scanUploads = await prisma.scanUpload.findMany({
+      where: orgIds.length
+        ? { OR: [{ userId: user.id }, { organizationId: { in: orgIds } }] }
+        : { userId: user.id },
+      select: { id: true },
+    });
+    const scanUploadIds = scanUploads.map((s) => s.id);
+    if (scanUploadIds.length === 0) {
+      return c.json({ vulnerabilities: [] });
+    }
+
+    const rows = await prisma.vulnerability.findMany({
+      where: { scanUploadId: { in: scanUploadIds } },
+      orderBy: { createdAt: 'desc' },
+      take: 500,
+    });
+
+    return c.json({ vulnerabilities: rows });
+  } catch (error) {
+    console.error('[Vulnerability List Error]', error);
+    return c.json({ message: '취약점 목록 조회 중 오류가 발생했습니다.' }, 500);
+  }
+});
 
 // PATCH /api/vulnerabilities/remediation
 vulnerabilities.patch('/remediation', async (c) => {

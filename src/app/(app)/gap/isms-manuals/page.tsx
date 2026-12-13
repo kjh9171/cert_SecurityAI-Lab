@@ -284,7 +284,7 @@ export default function GapIsmsManuals() {
   };
 
   const DOMAIN_COLORS: Record<string, string> = {
-    '관리체계 수립': 'border-l-[#b0b0b0] bg-base',
+    '관리체계 수립': 'border-l-border-hover bg-base',
     '보호대책': 'border-l-emerald-500/50 bg-emerald-500/[0.04]',
     '개인정보보호': 'border-l-amber-500/50 bg-amber-500/[0.04]',
   };
@@ -296,7 +296,7 @@ export default function GapIsmsManuals() {
   };
 
   const getDomainColor = (domain: string) => {
-    return DOMAIN_COLORS[domain] || 'border-l-[#d9dde3] bg-base';
+    return DOMAIN_COLORS[domain] || 'border-l-border-default bg-base';
   };
 
   const getDomainDot = (domain: string) => {

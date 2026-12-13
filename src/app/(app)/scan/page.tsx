@@ -648,7 +648,7 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
             {selectedScan.score !== null && (
               <div className="group relative mb-3 text-center">
                 <div className="inline-flex cursor-help items-baseline">
-                  <span className="text-[2.5rem] font-medium leading-none tracking-[-0.04em]" style={{ color: selectedScan.score >= 80 ? 'var(--accent-cyan)' : selectedScan.score >= 60 ? '#F59E0B' : '#E5484D' }}
+                  <span className="text-[2.5rem] font-medium leading-none tracking-[-0.04em]" style={{ color: selectedScan.score >= 80 ? 'var(--accent-cyan)' : selectedScan.score >= 60 ? 'var(--accent-yellow)' : 'var(--accent-red)' }}
                     onClick={() => {
                       const el = document.getElementById('score-popover');
                       if (el) el.classList.toggle('hidden');

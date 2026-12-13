@@ -82,9 +82,9 @@ const ASSET_TYPE_LABELS: Record<string, string> = {
 
 const SEVERITY_CONFIG: Record<string, { label: string; color: string; bg: string }> = {
   CRITICAL: { label: '치명', color: 'var(--accent-red)', bg: 'bg-red-900/20 text-red-600' },
-  HIGH: { label: '높음', color: '#F97316', bg: 'bg-orange-900/20 text-orange-600' },
-  MEDIUM: { label: '보통', color: '#EAB308', bg: 'bg-yellow-900/20 text-yellow-700' },
-  LOW: { label: '낮음', color: '#22C55E', bg: 'bg-green-900/20 text-green-300' },
+  HIGH: { label: '높음', color: 'var(--accent-yellow)', bg: 'bg-orange-900/20 text-orange-600' },
+  MEDIUM: { label: '보통', color: 'var(--accent-yellow)', bg: 'bg-yellow-900/20 text-yellow-700' },
+  LOW: { label: '낮음', color: 'var(--accent-green)', bg: 'bg-green-900/20 text-green-300' },
 };
 
 export default function DiagnosticDetailPage() {
@@ -124,9 +124,9 @@ export default function DiagnosticDetailPage() {
   };
 
   const getScoreColor = (score: number) => {
-    if (score >= 80) return '#22C55E';
-    if (score >= 60) return '#F59E0B';
-    return '#EF4444';
+    if (score >= 80) return 'var(--accent-green)';
+    if (score >= 60) return 'var(--accent-yellow)';
+    return 'var(--accent-red)';
   };
 
   const getResultBadge = (result: string) => {
@@ -239,9 +239,9 @@ export default function DiagnosticDetailPage() {
 
   const severityData = [
     { name: '치명', value: summary?.critical || 0, color: 'var(--accent-red)' },
-    { name: '높음', value: summary?.high || 0, color: '#F97316' },
-    { name: '보통', value: summary?.medium || 0, color: '#EAB308' },
-    { name: '낮음', value: summary?.low || 0, color: '#22C55E' },
+    { name: '높음', value: summary?.high || 0, color: 'var(--accent-yellow)' },
+    { name: '보통', value: summary?.medium || 0, color: 'var(--accent-yellow)' },
+    { name: '낮음', value: summary?.low || 0, color: 'var(--accent-green)' },
   ];
 
   const osInfoText = (() => {

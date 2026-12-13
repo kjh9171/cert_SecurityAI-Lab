@@ -43,12 +43,13 @@
 - `.env`는 gitignored. 시크릿 커밋 금지.
 - `eslint` 미설정 → 린트 단계 없음. `npm audit` 잔여 high 2건은 `exceljs`/`unzipper`(코드는 xlsx 쓰기 전용이라 읽기 경로 미사용; 해결책이 3.4.0 다운그레이드뿐이라 보류).
 
-## Known Remaining Work (기획서 기준)
-- 이원화: 보고서·Gap·위험·체크리스트 패널이 아직 `useSecurityStore`(localStorage) 읽음. 서버 모델은 이미 존재하며, 산식 3종·ID 체계 불일치 변환 레이어가 필요.
-- 조직 공유 자산: `Asset.organizationId`·tenancy 헬퍼·`scripts/backfill-organizations.ts` 준비됨. DELETE/counts/diagnosis/scan 일부가 userId 전용.
-- 미구현: 기준 버전 관리(F-502), 상시 점검(F-506), 심사 패키지(F-507), 위험·체크리스트·승인 이관, 통제항목 자동 매핑.
-- P2 잔여: 9~11px 글자 1,744건, 색상 직접 입력 6,214건, 1,500줄 초과 화면 3개(보고서/마이페이지/위험분석) 분리.
-- 결제 값 설정·배포·실제 PG 검증은 운영자 보류 상태.
+## Known Remaining Work (기획서 기준) — 2026-12-13 완료
+- 이원화 해소: 변환 레이어 `src/lib/security-converters.ts`(ID 가역 변환 + 산식 3종 스케일 변환) + 서버 클라이언트 `src/lib/security-server.ts`를 만들고, 위험·체크리스트·SoA(Gap)·취약점 보고서·통합 보고서 패널을 서버 정규화 모델 우선(실패 시 스토어 폴백)으로 전환. 자산 등록·스캔 인제스트·승인 자동화·AI 콘솔 패널은 스토어 기반(서버 워크스페이스 동기화 유지).
+- 조직 공유 자산: `resolveUserOrgIds`/`assertAssetAccess`로 assets DELETE/counts/PATCH·diagnosis·scan·network-diagram까지 소속 조직 범위 판정 완료.
+- 기준 버전 관리(F-502): `standardVersion`/`effectiveFrom` + `/versions`·`/diff`·`?version=`. 상시 점검(F-506): `ISMSControl.isAlwaysOn` + `?alwaysOn=true`·`GET /always-on`·생성/수정 필드. 심사 패키지(F-507): `server/src/lib/audit-package.ts` + `/api/grc/evidence` 다운로드. 통제항목 자동 매핑: `server/src/lib/control-mapping.ts` + `POST /api/compliance/auto-map`(VulnISMSMapping 정확 일치→키워드 폴백, 읽기 전용).
+- 이관 확장: `planRiskMigration`·`planChecklistMigration`(GapAnalysis upsert)·`planApprovalMigration`(신규 `ApprovalRequest` 모델+마이그레이션 5) 추가, `scripts/migrate-workspace.ts`가 위험·체크리스트·승인까지 적용(모의 실행 기본).
+- P2 해소: 8~11px 잔존 0건(최소 12px), UI hex 직접 입력 0건(토큰 `var(--*)`·심각도 팔레트 변수로 교체; 이메일 HTML·보고서 템플릿 `:root` 정의부는 독립 문서라 리터럴 유지), 1,500줄 초과 화면 분리 완료(보고서 1494·위험분석 1455·마이페이지 712행 + 추출 파일들).
+- 운영자 보류(코드 완료와 별개): 결제 값(`PLAN_PRO_PRICE_KRW`/`BANK_TRANSFER_*`) 설정, 배포, 실제 PG 마이그레이션 적용(`prisma migrate deploy`로 4·5 포함), 시드·백필 실행.
 
 ## Response Style
 - 결론 우선, 불릿/표 활용, 인사말·맺음말 생략. 파괴적 명령·DB 변경·외부 전송 전 승인 요청.

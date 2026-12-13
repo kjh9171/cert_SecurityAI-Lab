@@ -268,10 +268,10 @@ export default function OperationManual() {
   }, [controlStatus]);
 
   const chartData = [
-    { name: '이행', value: stats.compliant, color: '#22C55E' },
-    { name: '부분이행', value: stats.partial, color: '#EAB308' },
+    { name: '이행', value: stats.compliant, color: 'var(--accent-green)' },
+    { name: '부분이행', value: stats.partial, color: 'var(--accent-yellow)' },
     { name: '미이행', value: stats.nonCompliant, color: 'var(--accent-red)' },
-    { name: '미평가', value: stats.notAssessed, color: '#9CA3AF' },
+    { name: '미평가', value: stats.notAssessed, color: 'var(--text-muted)' },
   ].filter(d => d.value > 0);
 
   const trendData = [
@@ -503,12 +503,12 @@ export default function OperationManual() {
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={domainStats}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--bg-hover)" />
-                  <XAxis dataKey="name" fontSize={10} tick={{ fill: 'var(--text-muted)' }} axisLine={{ stroke: 'var(--border-default)' }} tickLine={false} />
+                  <XAxis dataKey="name" fontSize={12} tick={{ fill: 'var(--text-muted)' }} axisLine={{ stroke: 'var(--border-default)' }} tickLine={false} />
                   <YAxis tick={{ fill: 'var(--text-muted)' }} axisLine={{ stroke: 'var(--border-default)' }} tickLine={false} />
                   <Tooltip contentStyle={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-default)', borderRadius: '2px', color: 'var(--text-primary)', fontSize: '11px' }} />
                   <Bar dataKey="compliant" stackId="a" fill="var(--accent-cyan)" name="이행" />
-                  <Bar dataKey="partial" stackId="a" fill="#F59E0B" name="부분이행" />
-                  <Bar dataKey="nonCompliant" stackId="a" fill="#EF4444" name="미이행" />
+                  <Bar dataKey="partial" stackId="a" fill="var(--accent-yellow)" name="부분이행" />
+                  <Bar dataKey="nonCompliant" stackId="a" fill="var(--accent-red)" name="미이행" />
                 </BarChart>
               </ResponsiveContainer>
             </Card>
@@ -517,7 +517,7 @@ export default function OperationManual() {
               <ResponsiveContainer width="100%" height={250}>
                 <LineChart data={trendData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--bg-hover)" />
-                  <XAxis dataKey="month" fontSize={10} tick={{ fill: 'var(--text-muted)' }} axisLine={{ stroke: 'var(--border-default)' }} tickLine={false} />
+                  <XAxis dataKey="month" fontSize={12} tick={{ fill: 'var(--text-muted)' }} axisLine={{ stroke: 'var(--border-default)' }} tickLine={false} />
                   <YAxis domain={[0, 100]} tick={{ fill: 'var(--text-muted)' }} axisLine={{ stroke: 'var(--border-default)' }} tickLine={false} />
                   <Tooltip contentStyle={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-default)', borderRadius: '2px', color: 'var(--text-primary)', fontSize: '11px' }} />
                   <Line type="monotone" dataKey="score" stroke="var(--accent-cyan)" strokeWidth={1.5} dot={{ fill: 'var(--accent-cyan)', r: 2 }} name="준수율" />
@@ -531,8 +531,8 @@ export default function OperationManual() {
             <ResponsiveContainer width="100%" height={300}>
               <RadarChart data={radarData}>
                 <PolarGrid stroke="var(--border-default)" />
-                <PolarAngleAxis dataKey="domain" fontSize={10} tick={{ fill: 'var(--text-muted)' }} />
-                <PolarRadiusAxis domain={[0, 100]} tick={{ fill: '#9ca3af' }} axisLine={false} />
+                <PolarAngleAxis dataKey="domain" fontSize={12} tick={{ fill: 'var(--text-muted)' }} />
+                <PolarRadiusAxis domain={[0, 100]} tick={{ fill: 'var(--text-muted)' }} axisLine={false} />
                 <Radar name="준수율" dataKey="score" stroke="var(--accent-cyan)" fill="var(--accent-cyan)" fillOpacity={0.15} />
                 <Legend wrapperStyle={{ fontSize: '11px', color: 'var(--text-muted)' }} />
               </RadarChart>

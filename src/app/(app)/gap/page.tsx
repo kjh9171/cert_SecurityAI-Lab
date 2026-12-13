@@ -90,7 +90,7 @@ function GapAnalysis() {
         if (item.gap?.status === 'Y') domain.completed++;
       });
 
-      const CHART_COLORS = ['#06B6D4', 'var(--accent-cyan)', '#F59E0B', '#8B5CF6', '#EC4899', '#3B82F6'];
+      const CHART_COLORS = ['var(--accent-cyan)', 'var(--accent-cyan)', 'var(--accent-yellow)', 'var(--accent-purple)', 'var(--accent-rose)', 'var(--accent-blue)'];
 
       const domainData = Array.from(domainMap.entries()).map(([domain, stats], idx) => ({
         name: domain,
@@ -103,9 +103,9 @@ function GapAnalysis() {
 
       const currentYear = new Date().getFullYear();
       const yearComparison = [
-        { name: `${currentYear - 2}년`, domain: '전체', value: availableYears.includes(currentYear - 2) ? complianceRate : 0, color: '#F59E0B' },
+        { name: `${currentYear - 2}년`, domain: '전체', value: availableYears.includes(currentYear - 2) ? complianceRate : 0, color: 'var(--accent-yellow)' },
         { name: `${currentYear - 1}년`, domain: '전체', value: availableYears.includes(currentYear - 1) ? complianceRate : 0, color: 'var(--accent-cyan)' },
-        { name: `${currentYear}년`, domain: '전체', value: complianceRate, color: '#06B6D4' },
+        { name: `${currentYear}년`, domain: '전체', value: complianceRate, color: 'var(--accent-cyan)' },
       ];
 
       // Load real multi-year data from API (no simulated data)

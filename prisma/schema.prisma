@@ -64,6 +64,7 @@ model User {
   trainingReviews           TrainingReview[]
   trainingProgress          UserTrainingProgress[]
   agentApiKeys              AgentApiKey[]
+  approvalRequests          ApprovalRequest[]
 
   @@index([role])
   @@index([plan])
@@ -261,6 +262,7 @@ model ISMSControl {
   order            Int               @default(0)
   standardVersion  String            @default("2026") // 기준 버전(예: 2026, 2027-open) — 코드에 고정하지 않고 데이터로 관리
   effectiveFrom    DateTime?         // 해당 버전의 시행일(미확정이면 null)
+  isAlwaysOn       Boolean           @default(false) // 상시 점검(F-506): 기준 버전·시행일과 무관하게 항상 점검 대상
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
   keyChecks        String?
@@ -279,6 +281,7 @@ model ISMSControl {
   @@index([area])
   @@index([ismsDomain])
   @@index([standardVersion])
+  @@index([isAlwaysOn])
 }
 
 model ControlEmbedding {
@@ -1275,6 +1278,31 @@ model AgentApiKey {
 
   @@index([userId])
   @@index([prefix])
+}
+
+model ApprovalRequest {
+  id             String   @id @default(cuid())
+  userId         String
+  organizationId String?
+  kind           String // INITIAL_DIAGNOSIS | REPORT_PUBLISH | RE_DIAGNOSIS | RISK_TREATMENT
+  title          String
+  description    String   @default("")
+  assetId        String?
+  scanId         String?
+  status         String   @default("PENDING") // PENDING | APPROVED | REJECTED
+  requestedBy    String
+  requestedAt    DateTime
+  decidedBy      String?
+  decidedAt      DateTime?
+  decisionNote   String   @default("")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([organizationId])
+  @@index([status])
+  @@map("approval_requests")
 }
 
 model SecurityWorkspace {

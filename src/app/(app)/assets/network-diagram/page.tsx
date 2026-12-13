@@ -99,10 +99,10 @@ const TYPE_COLORS: Record<NodeType, { bg: string; text: string; border: string; 
 };
 
 const EDGE_COLORS: Record<EdgeType, string> = {
-  wan: '#EDEDEF',
-  vpn: '#6B7280',
-  db: '#7B7B7D',
-  lan: '#52525B',
+  wan: 'var(--bg-elevated)',
+  vpn: 'var(--text-secondary)',
+  db: 'var(--text-muted)',
+  lan: 'var(--text-secondary)',
 };
 
 const EDGE_DASH: Record<EdgeType, string> = {
@@ -915,8 +915,8 @@ export default function NetworkDiagramPage() {
             <svg className="w-full h-full block" style={{ background: 'var(--bg-base)' }}>
               <defs>
                 <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1f2937" strokeWidth="0.5" opacity="0.3" />
-                  <circle cx="0" cy="0" r="1.2" fill="#374151" opacity="0.4" />
+                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--text-primary)" strokeWidth="0.5" opacity="0.3" />
+                  <circle cx="0" cy="0" r="1.2" fill="var(--text-secondary)" opacity="0.4" />
                 </pattern>
               </defs>
               <rect width="100%" height="100%" fill="url(#grid)" id="canvas-grid" />
@@ -948,7 +948,7 @@ export default function NetworkDiagramPage() {
                       <path
                         d={pathD}
                         fill="none"
-                        stroke={isSel ? '#EDEDEF' : color}
+                        stroke={isSel ? 'var(--bg-elevated)' : color}
                         strokeWidth={isSel ? 3.5 : 2}
                         strokeDasharray={dash}
                         className="transition-all duration-200"
@@ -966,15 +966,15 @@ export default function NetworkDiagramPage() {
                             width={edge.label.length * 7 + 12}
                             height={16}
                             rx={4}
-                            fill="#111114"
+                            fill="var(--text-primary)"
                             stroke={color}
                             strokeWidth={1}
                             opacity={0.92}
                           />
                           <text
                             textAnchor="middle"
-                            fill="#6B7280"
-                            fontSize={9}
+                            fill="var(--text-secondary)"
+                            fontSize={12}
                             fontWeight="bold"
                             fontFamily="monospace"
                           >
@@ -1029,8 +1029,8 @@ export default function NetworkDiagramPage() {
                         cx="46"
                         cy="-26"
                         r="4"
-                        fill={node.status === 'online' ? 'var(--accent-cyan)' : '#E5484D'}
-                        stroke="#94a3b8"
+                        fill={node.status === 'online' ? 'var(--accent-cyan)' : 'var(--accent-red)'}
+                        stroke="var(--text-muted)"
                         strokeWidth="1.5"
                       />
                     </g>

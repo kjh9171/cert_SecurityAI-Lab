@@ -135,13 +135,13 @@ export function ScanSummary() {
               <CartesianGrid strokeDasharray="3 3" stroke="var(--bg-hover)" vertical={false} />
               <XAxis
                 dataKey="month"
-                tick={{ fill: '#7B7B7D', fontSize: 10 }}
+                tick={{ fill: 'var(--text-muted)', fontSize: 10 }}
                 axisLine={{ stroke: 'var(--border-default)' }}
                 tickLine={false}
               />
               <YAxis
                 domain={[0, 100]}
-                tick={{ fill: '#7B7B7D', fontSize: 10 }}
+                tick={{ fill: 'var(--text-muted)', fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
               />

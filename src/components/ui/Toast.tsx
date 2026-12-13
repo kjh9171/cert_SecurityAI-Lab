@@ -82,8 +82,8 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
 
   const typeStyles = {
     success: 'border-l-emerald-500/70',
-    error: 'border-l-[#e5484d]/70',
-    info: 'border-l-[#b0b0b0]',
+    error: 'border-l-accent-red/70',
+    info: 'border-l-border-hover',
     warning: 'border-l-amber-500/70',
   };
 

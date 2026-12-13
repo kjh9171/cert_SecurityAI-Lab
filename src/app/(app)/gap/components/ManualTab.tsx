@@ -70,8 +70,8 @@ export function ManualTab({
             fill="transparent"
             stroke={
               complianceScore >= 80 ? 'var(--accent-cyan)' :
-              complianceScore >= 60 ? '#F59E0B' :
-              complianceScore >= 40 ? '#D97706' : 'var(--accent-red)'
+              complianceScore >= 60 ? 'var(--accent-yellow)' :
+              complianceScore >= 40 ? 'var(--accent-yellow)' : 'var(--accent-red)'
             }
             strokeWidth="8"
             strokeDasharray={circumference * 100}

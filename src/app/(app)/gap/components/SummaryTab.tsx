@@ -21,7 +21,7 @@ interface YearAreaScore {
   score: number;
 }
 
-const YEAR_COLORS = ['var(--accent-cyan)', '#2563EB', '#D97706', 'var(--accent-red)', '#7C3AED', '#0891B2'];
+const YEAR_COLORS = ['var(--accent-cyan)', 'var(--accent-blue)', 'var(--accent-yellow)', 'var(--accent-red)', 'var(--accent-purple)', 'var(--accent-cyan)'];
 
 export function SummaryTab({ summary, items, year, availableYears = [] }: SummaryTabProps) {
   const [multiYearData, setMultiYearData] = useState<Record<number, YearAreaScore[]>>({});
@@ -110,10 +110,10 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
 
   const pieData = useMemo(() => [
     { name: '이행(Y)', value: summary.compliant, color: 'var(--accent-cyan)' },
-    { name: '부분이행(P)', value: summary.partial, color: '#F59E0B' },
-    { name: '미이행(N)', value: summary.nonCompliant, color: '#EF4444' },
-    { name: '해당없음(NA)', value: summary.na, color: '#71717A' },
-    { name: '미평가', value: summary.notAssessed, color: '#3F3F46' },
+    { name: '부분이행(P)', value: summary.partial, color: 'var(--accent-yellow)' },
+    { name: '미이행(N)', value: summary.nonCompliant, color: 'var(--accent-red)' },
+    { name: '해당없음(NA)', value: summary.na, color: 'var(--text-muted)' },
+    { name: '미평가', value: summary.notAssessed, color: 'var(--text-secondary)' },
   ].filter(d => d.value > 0), [summary]);
 
   const groupedByDomain = useMemo(() => {
@@ -202,8 +202,8 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={domainScores}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--bg-hover)" />
-              <XAxis dataKey="domain" fontSize={10} tick={{ fill: 'var(--text-muted)' }} axisLine={{ stroke: 'var(--border-default)' }} tickLine={false} />
-              <YAxis domain={[0, 100]} tick={{ fill: 'var(--text-muted)' }} fontSize={10} axisLine={{ stroke: 'var(--border-default)' }} tickLine={false} />
+              <XAxis dataKey="domain" fontSize={12} tick={{ fill: 'var(--text-muted)' }} axisLine={{ stroke: 'var(--border-default)' }} tickLine={false} />
+              <YAxis domain={[0, 100]} tick={{ fill: 'var(--text-muted)' }} fontSize={12} axisLine={{ stroke: 'var(--border-default)' }} tickLine={false} />
               <Tooltip
                 contentStyle={{
                   backgroundColor: 'var(--bg-surface)',
@@ -232,8 +232,8 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
           <ResponsiveContainer width="100%" height={300}>
             <RadarChart data={domainScores}>
               <PolarGrid stroke="var(--border-default)" />
-              <PolarAngleAxis dataKey="domain" fontSize={10} tick={{ fill: 'var(--text-muted)' }} />
-              <PolarRadiusAxis domain={[0, 100]} tick={{ fill: '#9ca3af' }} axisLine={false} />
+              <PolarAngleAxis dataKey="domain" fontSize={12} tick={{ fill: 'var(--text-muted)' }} />
+              <PolarRadiusAxis domain={[0, 100]} tick={{ fill: 'var(--text-muted)' }} axisLine={false} />
               <Radar name="준수율" dataKey="score" stroke="var(--accent-cyan)" fill="var(--accent-cyan)" fillOpacity={0.15} />
               <Legend wrapperStyle={{ fontSize: '11px', color: 'var(--text-muted)' }} />
             </RadarChart>
@@ -254,8 +254,8 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
           <ResponsiveContainer width="100%" height={Math.max(450, radarData.length * 30)}>
             <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="70%">
               <PolarGrid stroke="var(--border-default)" />
-              <PolarAngleAxis dataKey="area" fontSize={9} tick={{ fill: 'var(--text-muted)' }} />
-              <PolarRadiusAxis domain={[0, 100]} fontSize={9} tickCount={5} tick={{ fill: '#9ca3af' }} axisLine={false} />
+              <PolarAngleAxis dataKey="area" fontSize={12} tick={{ fill: 'var(--text-muted)' }} />
+              <PolarRadiusAxis domain={[0, 100]} fontSize={12} tickCount={5} tick={{ fill: 'var(--text-muted)' }} axisLine={false} />
               {radarKeys.map((key, i) => (
                 <Radar
                   key={key}
@@ -329,7 +329,7 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
                         <span
                           className="border px-2 py-0.5 font-mono text-[12px] tabular-nums"
                           style={{
-                            color: score >= 80 ? 'var(--accent-cyan)' : score >= 60 ? '#F59E0B' : '#EF4444',
+                            color: score >= 80 ? 'var(--accent-cyan)' : score >= 60 ? 'var(--accent-yellow)' : 'var(--accent-red)',
                             borderColor: score >= 80 ? 'rgba(16,185,129,0.3)' : score >= 60 ? 'rgba(245,158,11,0.3)' : 'rgba(239,68,68,0.3)',
                           }}
                         >

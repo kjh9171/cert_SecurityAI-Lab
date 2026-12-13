@@ -3,9 +3,10 @@
 import { useMemo, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { ClipboardCheck, Search } from 'lucide-react';
-import { useSecurityStore } from '@/store/useSecurityStore';
+import { useServerChecklist } from './useServerChecklist';
 import { ISMS_DOMAINS } from '@/data/ismsControls';
 import { ISMS_STATUS_LABEL } from '@/lib/security-utils';
+import { readinessOf } from '@/lib/security-converters';
 import type { IsmsDomain, IsmsStatus } from '@/types/security';
 import { IsmsPill, Panel, ScoreBar, SectionHeader } from './ui';
 
@@ -19,7 +20,7 @@ const STATUS_ACTIVE: Record<IsmsStatus, string> = {
 };
 
 export function IsmsChecklistPanel() {
-  const { state, metrics, actions } = useSecurityStore();
+  const { state, metrics, actions, items: checklist, serverMode, updateChecklist } = useServerChecklist();
   const [domainFilter, setDomainFilter] = useState<'ALL' | IsmsDomain>('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | IsmsStatus>('ALL');
   const [assetFilter, setAssetFilter] = useState('ALL');
@@ -29,13 +30,13 @@ export function IsmsChecklistPanel() {
 
   const scopedItems = useMemo(
     () =>
-      state.checklist
+      checklist
         .filter((item) => item.tenantId === state.tenant.tenantId)
         .filter(
           (item) =>
             assetFilter === 'ALL' || item.assetIds.length === 0 || item.assetIds.includes(assetFilter),
         ),
-    [assetFilter, state.checklist, state.tenant.tenantId],
+    [assetFilter, checklist, state.tenant.tenantId],
   );
 
   const filtered = useMemo(() => {
@@ -55,7 +56,8 @@ export function IsmsChecklistPanel() {
   }, [scopedItems]);
 
   const scopedGaps = scopedItems.filter((item) => item.status === 'N' || item.status === 'P');
-  const selectedAssetReadiness = metrics.assetReadiness.find((row) => row.asset.id === assetFilter);
+  const selectedAssetReadiness = serverMode ? undefined : metrics.assetReadiness.find((row) => row.asset.id === assetFilter);
+  const panelReadiness = serverMode ? readinessOf(scopedItems) : (selectedAssetReadiness?.readiness ?? metrics.ismsReadiness);
 
   return (
     <Panel>
@@ -76,7 +78,7 @@ export function IsmsChecklistPanel() {
       <div className="grid grid-cols-1 gap-3 border-b bg-hover px-4 py-3 sm:grid-cols-[220px_1fr]">
         <div className="rounded-md border border-default bg-base p-2.5">
           <ScoreBar
-            score={selectedAssetReadiness?.readiness ?? metrics.ismsReadiness}
+            score={panelReadiness}
             label={selectedAssetReadiness ? `${selectedAssetReadiness.asset.hostname} 이행률` : 'ISMS-P 이행률'}
           />
           <p className="mt-2 text-[12px] leading-4 text-crit">
@@ -157,7 +159,7 @@ export function IsmsChecklistPanel() {
                       {assetMap.get(assetId)?.hostname ?? assetId}
                     </span>
                   ))}
-                  {assetFilter !== 'ALL' ? (
+                  {assetFilter !== 'ALL' && !serverMode ? (
                     <button
                       type="button"
                       onClick={() => {
@@ -187,7 +189,7 @@ export function IsmsChecklistPanel() {
                     <span className="mb-0.5 block text-[12px] uppercase tracking-[0.08em] text-accent">증적 메모 / URL</span>
                     <input
                       value={item.evidenceMemo}
-                      onChange={(event) => actions.updateChecklist(item.id, { evidenceMemo: event.target.value })}
+                      onChange={(event) => updateChecklist(item.id, { evidenceMemo: event.target.value })}
                       placeholder="정책서 URL, 파일명, 확인일"
                       className="h-8 w-full rounded-md border border-default bg-white px-2 text-[12px] text-primary outline-none placeholder:border-hover focus:border-emerald-500"
                     />
@@ -196,7 +198,7 @@ export function IsmsChecklistPanel() {
                     <span className="mb-0.5 block text-[12px] uppercase tracking-[0.08em] text-accent">담당자</span>
                     <input
                       value={item.owner}
-                      onChange={(event) => actions.updateChecklist(item.id, { owner: event.target.value })}
+                      onChange={(event) => updateChecklist(item.id, { owner: event.target.value })}
                       placeholder="CISO, 인프라팀..."
                       className="h-8 w-full rounded-md border border-default bg-white px-2 text-[12px] text-primary outline-none placeholder:border-hover focus:border-emerald-500"
                     />
@@ -205,7 +207,9 @@ export function IsmsChecklistPanel() {
                     <span className="mb-0.5 block text-[12px] uppercase tracking-[0.08em] text-accent">위험 점수 (1~5)</span>
                     <select
                       value={item.riskScore}
-                      onChange={(event) => actions.updateChecklist(item.id, { riskScore: Number(event.target.value) })}
+                      disabled={serverMode}
+                      title={serverMode ? '서버 모드에서는 위험 점수가 상태로부터 산정됩니다.' : undefined}
+                      onChange={(event) => updateChecklist(item.id, { riskScore: Number(event.target.value) })}
                       className="h-8 w-full rounded-md border border-default bg-white px-1.5 text-[12px] text-primary outline-none focus:border-emerald-500"
                     >
                       {[1, 2, 3, 4, 5].map((score) => (
@@ -223,7 +227,7 @@ export function IsmsChecklistPanel() {
                           key={status}
                           type="button"
                           onClick={() => {
-                            actions.updateChecklist(item.id, { status });
+                            updateChecklist(item.id, { status });
                             toast(`${item.controlNo} → ${ISMS_STATUS_LABEL[status]}`, { icon: '✓' });
                           }}
                           className={`h-8 min-w-[38px] rounded-md border px-1.5 font-mono text-[12px] font-medium transition-colors ${

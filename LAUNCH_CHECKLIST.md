@@ -5,9 +5,10 @@
 ### 환경/보안
 - [ ] `NEXTAUTH_SECRET` 강력한 값으로 교체 (openssl rand -base64 32)
 - [ ] `NEXT_PUBLIC_SITE_URL` / `NEXTAUTH_URL`을 실제 도메인으로 설정 (https://)
-- [ ] `PAYPAL_SKIP_VERIFICATION=false` 확인
-- [ ] `PAYPAL_MODE=live` + 실계정 자격증명 (`PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`)
-- [ ] `PAYPAL_WEBHOOK_ID` 설정 + PayPal Developer Dashboard에 웹훅 등록 (`/api/webhooks/paypal`)
+- [ ] (PayPal 사용 시에만, `PAYMENT_METHODS=bank,paypal`) `PAYPAL_SKIP_VERIFICATION=false` 확인
+- [ ] (PayPal 사용 시에만) `PAYPAL_MODE=live` + 실계정 자격증명 (`PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`)
+- [ ] (PayPal 사용 시에만) `PAYPAL_WEBHOOK_ID` 설정 + PayPal Developer Dashboard에 웹훅 등록 (`/api/webhooks/paypal`)
+- [ ] (기본값 계좌이체) `PAYMENT_METHODS=bank` + `PLAN_PRO_PRICE_KRW`/`BANK_TRANSFER_*` 실값 설정 (미설정 시 계좌이체 신청 거부됨)
 - [ ] `SMTP_*` 설정 (이메일 인증·비밀번호 재설정)
 - [ ] `CLIENT_URL`을 프로덕션 도메인으로 설정
 - [ ] `UPLOAD_DIR` 설정 (Docker: `/app/uploads/evidence`)
@@ -58,10 +59,10 @@
 - [ ] `eslint.ignoreDuringBuilds: true` 정책 재검토 (CI에서 lint 실행)
 
 ### 품질 게이트
-- [ ] `npm run build` 통과
+- [ ] `npm run build`(서버 타입검사) + `npm run web:build` 통과
 - [ ] `npm test` 통과
-- [ ] `npm run lint` 통과 (또는 CI에서 비차단 모드로 실행)
-- [ ] `tsc --noEmit` 통과
+- [ ] lint 스크립트 없음(eslint 미설정) — 품질 관문은 타입검사+테스트
+- [ ] `tsc --noEmit`(서버·웹) 통과
 
 ## Post-Launch (권장)
 - [ ] Sentry (또는 동등) 에러 트래킹 도입

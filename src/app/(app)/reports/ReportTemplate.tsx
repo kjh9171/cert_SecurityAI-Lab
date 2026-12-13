@@ -55,10 +55,10 @@ const severityLabels: Record<string, string> = {
 };
 
 const severityColors: Record<string, { bg: string; text: string; border: string; lightBg: string }> = {
-  critical: { bg: '#E5484D', text: '#B91C1C', border: '#FCA5A5', lightBg: '#FEF2F2' },
-  high: { bg: '#F59E0B', text: '#B45309', border: '#FCD34D', lightBg: '#FFFBEB' },
-  medium: { bg: '#7B7B7D', text: '#52525B', border: '#D4D4D8', lightBg: '#FAFAFA' },
-  low: { bg: 'var(--accent-cyan)', text: '#047857', border: '#6EE7B7', lightBg: '#ECFDF5' },
+  critical: { bg: 'var(--accent-red)', text: 'var(--sev-critical-text)', border: 'var(--sev-critical-border)', lightBg: 'var(--sev-critical-bg)' },
+  high: { bg: 'var(--accent-yellow)', text: 'var(--sev-high-text)', border: 'var(--sev-high-border)', lightBg: 'var(--sev-high-bg)' },
+  medium: { bg: 'var(--text-muted)', text: 'var(--text-secondary)', border: 'var(--border-default)', lightBg: 'var(--bg-surface)' },
+  low: { bg: 'var(--accent-cyan)', text: 'var(--sev-low-text)', border: 'var(--sev-low-border)', lightBg: 'var(--sev-low-bg)' },
 };
 
 export default function ReportTemplate({ data }: ReportTemplateProps) {
@@ -72,8 +72,8 @@ export default function ReportTemplate({ data }: ReportTemplateProps) {
 
   const getScoreColor = (score: number) => {
     if (score >= 80) return 'var(--accent-cyan)';
-    if (score >= 60) return '#F59E0B';
-    return '#E5484D';
+    if (score >= 60) return 'var(--accent-yellow)';
+    return 'var(--accent-red)';
   };
 
   const totalVulns = data.severityCounts.critical + data.severityCounts.high + data.severityCounts.medium + data.severityCounts.low;

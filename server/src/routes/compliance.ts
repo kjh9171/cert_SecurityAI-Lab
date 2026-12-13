@@ -3,6 +3,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { requireSession } from '../middleware/auth.js';
 import type { SessionUser } from '../lib/session.js';
+import { resolveMappedControls, type FindingLike } from '../lib/control-mapping.js';
 
 const compliance = new Hono();
 
@@ -127,6 +128,71 @@ compliance.get('/diff', async (c) => {
   });
 });
 
+// GET /api/compliance/always-on — 상시 점검(F-506) 대상 통제항목 목록
+compliance.get('/always-on', async (c) => {
+  const guard = requireAdmin(c);
+  if (guard instanceof Response) return guard;
+
+  const items = await prisma.iSMSControl.findMany({
+    where: { isAlwaysOn: true },
+    orderBy: [{ domain: 'asc' }, { order: 'asc' }],
+    select: {
+      id: true,
+      code: true,
+      domain: true,
+      area: true,
+      title: true,
+      standardVersion: true,
+      effectiveFrom: true,
+      isAlwaysOn: true,
+    },
+  });
+  return c.json({ items, count: items.length });
+});
+
+// POST /api/compliance/auto-map — 발견 항목들을 통제항목 코드로 자동 매핑 (쓰기 없음)
+compliance.post('/auto-map', async (c) => {
+  const user = c.get('user');
+  if (!user?.id) {
+    return c.json({ message: '인증이 필요합니다.' }, 401);
+  }
+
+  let body: unknown;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ message: '잘못된 JSON 요청입니다.' }, 400);
+  }
+  const rawFindings = (body as { findings?: unknown })?.findings;
+  if (!Array.isArray(rawFindings) || rawFindings.length === 0) {
+    return c.json({ message: 'findings 배열이 필요합니다.' }, 400);
+  }
+  if (rawFindings.length > 200) {
+    return c.json({ message: '한 번에 최대 200건까지 매핑할 수 있습니다.' }, 400);
+  }
+
+  const findings: FindingLike[] = rawFindings.map((row) => {
+    const record = (row ?? {}) as Record<string, unknown>;
+    const str = (value: unknown) => (typeof value === 'string' ? value : '');
+    return {
+      code: str(record.code),
+      title: str(record.title),
+      description: str(record.description),
+      category: str(record.category),
+    };
+  });
+
+  const mappings = await prisma.vulnISMSMapping.findMany({
+    select: { vulnType: true, checkId: true, controlId: true, impactLevel: true },
+  });
+  const results = resolveMappedControls(findings, mappings);
+  return c.json({
+    results,
+    matched: results.filter((r) => r.controlCodes.length > 0).length,
+    total: results.length,
+  });
+});
+
 // GET /api/compliance
 compliance.get('/', async (c) => {
   const guard = requireAdmin(c);
@@ -136,6 +202,7 @@ compliance.get('/', async (c) => {
   const area = c.req.query('area');
   const search = c.req.query('search');
   const version = c.req.query('version');
+  const alwaysOn = c.req.query('alwaysOn');
   const page = parseInt(c.req.query('page') || '1');
   const limit = parseInt(c.req.query('limit') || '50');
   const offset = (page - 1) * limit;
@@ -144,6 +211,10 @@ compliance.get('/', async (c) => {
 
   if (version) {
     where.standardVersion = version; // 기준 버전별 조회
+  }
+
+  if (alwaysOn === 'true') {
+    where.isAlwaysOn = true; // 상시 점검(F-506) 대상만 조회
   }
 
   if (domain) {
@@ -184,6 +255,7 @@ compliance.get('/', async (c) => {
         order: true,
         standardVersion: true,
         effectiveFrom: true,
+        isAlwaysOn: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -208,7 +280,7 @@ compliance.post('/', async (c) => {
   if (guard instanceof Response) return guard;
 
   const body = await c.req.json();
-  const { code, domain, area, title, objective, description, requirement, keyChecks, order, standardVersion, effectiveFrom } = body;
+  const { code, domain, area, title, objective, description, requirement, keyChecks, order, standardVersion, effectiveFrom, isAlwaysOn } = body;
 
   if (!code || !domain || !area || !title) {
     return c.json({
@@ -237,6 +309,7 @@ compliance.post('/', async (c) => {
       order: order || 0,
       standardVersion: standardVersion || '2026',
       effectiveFrom: effectiveFrom ? new Date(effectiveFrom) : null,
+      isAlwaysOn: isAlwaysOn === true,
     },
   });
 
@@ -249,7 +322,7 @@ compliance.patch('/', async (c) => {
   if (guard instanceof Response) return guard;
 
   const body = await c.req.json();
-  const { id, code, domain, area, title, objective, description, requirement, keyChecks, order, standardVersion, effectiveFrom } = body;
+  const { id, code, domain, area, title, objective, description, requirement, keyChecks, order, standardVersion, effectiveFrom, isAlwaysOn } = body;
 
   if (!id) {
     return c.json({ message: 'ID가 필요합니다.' }, 400);
@@ -279,6 +352,7 @@ compliance.patch('/', async (c) => {
   if (order !== undefined) updateData.order = order;
   if (standardVersion !== undefined) updateData.standardVersion = standardVersion;
   if (effectiveFrom !== undefined) updateData.effectiveFrom = effectiveFrom ? new Date(effectiveFrom) : null;
+  if (isAlwaysOn !== undefined) updateData.isAlwaysOn = isAlwaysOn === true;
 
   if (Object.keys(updateData).length === 0) {
     return c.json({ message: '변경할 내용이 없습니다.' }, 400);

@@ -33,6 +33,17 @@
   --border-focus: rgba(3, 199, 90, 0.55);
   --border-hover: #D1D5DB;
 
+  /* ── 심각도 팔레트 (보고서 템플릿 공용) ── */
+  --sev-critical-text: #B91C1C;
+  --sev-critical-border: #FCA5A5;
+  --sev-critical-bg: #FEF2F2;
+  --sev-high-text: #B45309;
+  --sev-high-border: #FCD34D;
+  --sev-high-bg: #FFFBEB;
+  --sev-low-text: #047857;
+  --sev-low-border: #6EE7B7;
+  --sev-low-bg: #ECFDF5;
+
   /* ── 그라디언트 ── */
   --grad-hero: #F8FAFC;
   --grad-card: #FFFFFF;

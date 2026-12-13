@@ -2,13 +2,14 @@
 
 import { useMemo, useState } from 'react';
 import { ClipboardList, Filter } from 'lucide-react';
-import { useSecurityStore } from '@/store/useSecurityStore';
+import { useServerChecklist } from './useServerChecklist';
+import { readinessOf } from '@/lib/security-converters';
 import { IsmsPill, Panel, ScoreBar, SectionHeader } from './ui';
 
 type View = 'soa' | 'gap';
 
 export function SoaWorkspacePanel() {
-  const { state, metrics, actions } = useSecurityStore();
+  const { state, metrics, items: checklist, serverMode, updateChecklist } = useServerChecklist();
   const [view, setView] = useState<View>('soa');
   const [assetFilter, setAssetFilter] = useState('ALL');
 
@@ -16,13 +17,13 @@ export function SoaWorkspacePanel() {
 
   const scopedItems = useMemo(
     () =>
-      state.checklist
+      checklist
         .filter((item) => item.tenantId === state.tenant.tenantId)
         .filter(
           (item) =>
             assetFilter === 'ALL' || item.assetIds.length === 0 || item.assetIds.includes(assetFilter),
         ),
-    [assetFilter, state.checklist, state.tenant.tenantId],
+    [assetFilter, checklist, state.tenant.tenantId],
   );
 
   const rows = useMemo(
@@ -40,8 +41,9 @@ export function SoaWorkspacePanel() {
     [scopedItems],
   );
 
-  const scopedReadiness =
-    assetFilter === 'ALL'
+  const scopedReadiness = serverMode
+    ? readinessOf(scopedItems)
+    : assetFilter === 'ALL'
       ? metrics.ismsReadiness
       : metrics.assetReadiness.find((row) => row.asset.id === assetFilter)?.readiness ?? 0;
 
@@ -112,7 +114,7 @@ export function SoaWorkspacePanel() {
         <ScoreBar
           score={scopedReadiness}
           label={
-            assetFilter === 'ALL'
+            serverMode || assetFilter === 'ALL'
               ? 'ISMS-P 이행률 (N/A 제외)'
               : `${assetMap.get(assetFilter)?.hostname ?? '자산'} 기준 ISMS-P 이행률`
           }
@@ -155,7 +157,7 @@ export function SoaWorkspacePanel() {
                   </span>
                   <input
                     value={item.soaJustification}
-                    onChange={(event) => actions.updateChecklist(item.id, { soaJustification: event.target.value })}
+                    onChange={(event) => updateChecklist(item.id, { soaJustification: event.target.value })}
                     placeholder="적용/미적용 사유"
                     className="mt-1 h-7 w-full min-w-[150px] rounded border border-default bg-white px-1.5 text-[12px] text-primary outline-none placeholder:border-hover focus:border-emerald-500"
                   />
@@ -163,7 +165,7 @@ export function SoaWorkspacePanel() {
                 <td className="px-3 py-3">
                   <textarea
                     value={item.actionPlan}
-                    onChange={(event) => actions.updateChecklist(item.id, { actionPlan: event.target.value })}
+                    onChange={(event) => updateChecklist(item.id, { actionPlan: event.target.value })}
                     rows={2}
                     placeholder="보완 대책, 일정, 목표 수준"
                     className="w-full min-w-[240px] rounded border border-default bg-white px-1.5 py-1 text-[12px] leading-4 text-primary outline-none placeholder:border-hover focus:border-emerald-500"
@@ -172,7 +174,7 @@ export function SoaWorkspacePanel() {
                 <td className="px-3 py-3">
                   <input
                     value={item.owner}
-                    onChange={(event) => actions.updateChecklist(item.id, { owner: event.target.value })}
+                    onChange={(event) => updateChecklist(item.id, { owner: event.target.value })}
                     placeholder="담당자"
                     className="h-7 w-full min-w-[80px] rounded border border-default bg-white px-1.5 text-[12px] text-primary outline-none placeholder:border-hover focus:border-emerald-500"
                   />
