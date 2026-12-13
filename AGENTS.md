@@ -51,5 +51,9 @@
 - P2 해소: 8~11px 잔존 0건(최소 12px), UI hex 직접 입력 0건(토큰 `var(--*)`·심각도 팔레트 변수로 교체; 이메일 HTML·보고서 템플릿 `:root` 정의부는 독립 문서라 리터럴 유지), 1,500줄 초과 화면 분리 완료(보고서 1494·위험분석 1455·마이페이지 712행 + 추출 파일들).
 - 운영자 보류(코드 완료와 별개): 결제 값(`PLAN_PRO_PRICE_KRW`/`BANK_TRANSFER_*`) 설정, 배포, 실제 PG 마이그레이션 적용(`prisma migrate deploy`로 4·5 포함), 시드·백필 실행.
 
+## Deployment
+- 정식 배포: GitHub `main` 푸시 → Vercel 자동 배포. 배포 상태 확인은 `npx vercel inspect https://certsecurityai-lab.vercel.app`.
+- 로컬 Docker 컨테이너 기동·재빌드 금지 (사용자 지시). 부득이 `docker compose down` 할 때도 볼륨 삭제(`-v`) 금지.
+
 ## Response Style
 - 결론 우선, 불릿/표 활용, 인사말·맺음말 생략. 파괴적 명령·DB 변경·외부 전송 전 승인 요청.
