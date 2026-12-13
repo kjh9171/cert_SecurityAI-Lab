@@ -1128,7 +1128,7 @@ export default function NetworkDiagramPage() {
                           setSelectedNodeId(null);
                           toast.success('노드가 제거되었습니다.');
                         }}
-                        className="w-full border text-secondary/30 py-1.5 text-[12px] font-medium text-secondary transition-colors duration-300 hover:text-crit hover:text-crit/10"
+                        className="w-full border text-secondary/30 py-1.5 text-[12px] font-medium text-secondary transition-colors duration-300 hover:border-crit hover:bg-crit/10"
                       >
                         노드 제거
                       </button>
@@ -1173,7 +1173,7 @@ export default function NetworkDiagramPage() {
                       </Field>
                       <button
                         onClick={() => removeEdge(selectedEdge.id)}
-                        className="w-full border text-secondary/30 py-1.5 text-[12px] font-medium text-secondary transition-colors duration-300 hover:text-crit hover:text-crit/10"
+                        className="w-full border text-secondary/30 py-1.5 text-[12px] font-medium text-secondary transition-colors duration-300 hover:border-crit hover:bg-crit/10"
                       >
                         연결 삭제
                       </button>

@@ -234,7 +234,7 @@ function SidebarItem({ item, pathname }: { item: MenuItem; pathname: string }) {
       href={item.href}
       className={`flex items-center gap-2.5 rounded-r-md border-l-2 px-3 py-2 text-[12px] transition-colors duration-150
         ${isActive
-          ? 'text-accent text-accent/10 font-medium text-accent'
+          ? 'border-accent bg-accent/10 font-medium text-accent'
           : 'border-transparent text-secondary hover:bg-base hover:text-primary'
         }`}
     >

@@ -305,7 +305,7 @@ export function AssetRow({ item: asset }: { item: Asset; index: number }) {
 
   return (
     <Link href={`/assets?id=${asset.id}`} className="block group">
-      <Card className="cursor-pointer transition-colors hover:text-accent/40 hover:bg-base">
+      <Card className="cursor-pointer transition-colors hover:border-accent/40 hover:bg-base">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div className="flex items-center gap-4">
             <div className={`border p-2.5 ${tc.bg} ${tc.text} ${tc.border}`}>
@@ -350,7 +350,7 @@ export function ScanRow({ item: scan }: { item: ScanResult; index: number }) {
 
   return (
     <Link href={`/scan/results?scanId=${scan.id}`} className="block group">
-      <Card className="cursor-pointer transition-colors hover:text-accent/40 hover:bg-base">
+      <Card className="cursor-pointer transition-colors hover:border-accent/40 hover:bg-base">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
             <div className="mb-1 flex items-center gap-2">
@@ -427,7 +427,7 @@ export function ReportRow({ item: report }: { item: Report; index: number }) {
 
   return (
     <Link href={`/reports?id=${report.id}`} className="block group">
-      <Card className="cursor-pointer transition-colors hover:text-accent/40 hover:bg-base">
+      <Card className="cursor-pointer transition-colors hover:border-accent/40 hover:bg-base">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1 space-y-2">
             {/* Title + Type badge + Status */}

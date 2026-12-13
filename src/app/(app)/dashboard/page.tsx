@@ -404,7 +404,7 @@ function NotificationWidget() {
               className={`border px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors duration-300 ${
                 filter === f
                   ? 'text-accent text-primary'
-                  : 'border-transparent text-muted hover:text-accent/30 hover:text-accent/60'
+                  : 'border-transparent text-muted hover:border-accent/30 hover:text-accent/60'
               }`}
             >
               {f === 'all' ? '전체' : f === 'plan' ? '플랜별' : '역할별'}
@@ -584,7 +584,7 @@ function NextStepsCard({ steps, onShowGuide }: { steps: Step[]; onShowGuide: () 
                     ? 'border-default bg-base'
                     : isNext
                       ? 'border-hover bg-base'
-                      : 'border-default hover:text-accent/40'
+                      : 'border-default hover:border-accent/40'
                 }`}
               >
                 <span

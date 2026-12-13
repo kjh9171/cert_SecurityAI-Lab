@@ -143,7 +143,7 @@ export default function AdminNetworkTopologyPage() {
           {topologies.map((topo) => (
             <div
               key={topo.id}
-              className="flex flex-wrap items-center justify-between gap-4 border border-default bg-white p-5 transition-colors hover:text-accent/40"
+              className="flex flex-wrap items-center justify-between gap-4 border border-default bg-white p-5 transition-colors hover:border-accent/40"
             >
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex items-center gap-2">

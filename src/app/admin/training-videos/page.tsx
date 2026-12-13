@@ -481,7 +481,7 @@ export default function TrainingVideosAdminPage() {
                       <td className="px-2 py-2 text-center">
                         <button
                           onClick={() => deleteReview(review.id)}
-                          className="inline-flex items-center gap-1 border border-secondary/30 bg-secondary/10 px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors hover:text-crit hover:text-crit/20"
+                          className="inline-flex items-center gap-1 border border-secondary/30 bg-secondary/10 px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors hover:border-crit hover:bg-crit/20"
                         >
                           <Trash2 className="h-3 w-3" />
                           삭제

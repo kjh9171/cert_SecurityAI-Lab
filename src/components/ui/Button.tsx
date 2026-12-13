@@ -35,13 +35,13 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       primary:
-        'text-accent text-accent text-white hover:bg-transparent hover:text-accent',
+        'border-accent bg-accent text-white hover:bg-transparent hover:text-accent',
       outline:
-        'border-hover bg-transparent text-primary hover:text-accent hover:text-accent',
+        'border-hover bg-transparent text-primary hover:border-accent hover:text-accent',
       ghost:
         'border-transparent bg-transparent text-secondary hover:bg-elevated hover:text-accent',
       danger:
-        'text-secondary/40 bg-transparent text-secondary hover:text-crit hover:text-crit/10',
+        'border-crit/40 bg-transparent text-crit hover:border-crit hover:bg-crit/10',
     };
 
     const disabledStyle = disabled || isLoading ? 'opacity-40 cursor-not-allowed pointer-events-none' : '';

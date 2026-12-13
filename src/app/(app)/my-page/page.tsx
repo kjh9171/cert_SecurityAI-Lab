@@ -386,7 +386,7 @@ export default function MyPage() {
               onClick={() => setActiveTab(tab.id as 'assets' | 'scans' | 'reports')}
               className={`-mb-px flex items-center gap-2 border-b px-0.5 py-2.5 text-[13px] transition-colors ${isActive
                   ? 'text-accent font-medium text-primary'
-                  : 'border-transparent text-secondary hover:text-accent/30 hover:text-safe'
+                  : 'border-transparent text-secondary hover:border-accent/30 hover:text-safe'
                 }`}
             >
               <span className={`font-mono text-[12px] uppercase tracking-[0.1em] ${isActive ? 'text-secondary' : 'text-muted'}`}>{tab.icon}</span>

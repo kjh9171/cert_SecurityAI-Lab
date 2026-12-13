@@ -348,7 +348,7 @@ export function GroupedReportView({ reports, assets, onViewReport }: GroupedRepo
                       <Link
                         href={`/reports?id=${report.id}`}
                         onClick={(e) => { e.preventDefault(); onViewReport(report.id); }}
-                        className="group block border border-default p-4 transition-colors hover:text-accent/40 hover:bg-base"
+                        className="group block border border-default p-4 transition-colors hover:border-accent/40 hover:bg-base"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0 flex-1">

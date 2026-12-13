@@ -95,7 +95,7 @@ export default function ContactPage() {
             <div className="my-8 w-full max-w-[420px] border border-hover bg-white p-6">
               <div className="mb-5 flex items-center justify-between border-b border-default pb-4">
                 <h3 className="text-base font-medium tracking-[-0.02em]">문의 작성</h3>
-                <button onClick={() => setShowForm(false)} className="flex h-7 w-7 items-center justify-center border border-transparent text-muted transition-colors duration-300 hover:text-accent/40 hover:text-accent">
+                <button onClick={() => setShowForm(false)} className="flex h-7 w-7 items-center justify-center border border-transparent text-muted transition-colors duration-300 hover:border-accent/40 hover:text-accent">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>

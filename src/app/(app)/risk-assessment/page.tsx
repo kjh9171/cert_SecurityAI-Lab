@@ -518,7 +518,7 @@ export default function RiskAssessmentPage() {
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
             인쇄 / PDF 저장
           </button>
-          <button onClick={handleReset} className="border text-secondary/30 px-2 py-1.5 font-mono text-[12px] uppercase tracking-[0.06em] text-secondary/80 transition-colors duration-300 hover:text-crit hover:text-crit" title="초기화">
+          <button onClick={handleReset} className="border text-secondary/30 px-2 py-1.5 font-mono text-[12px] uppercase tracking-[0.06em] text-secondary/80 transition-colors duration-300 hover:border-crit hover:text-crit" title="초기화">
             <svg className="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
             초기화
           </button>

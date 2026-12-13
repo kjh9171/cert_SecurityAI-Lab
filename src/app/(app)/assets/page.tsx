@@ -279,7 +279,7 @@ export default function Assets() {
                 className={`border px-2.5 py-1 font-mono text-[12px] transition-colors duration-300 ${
                   filterTag === tag
                     ? 'text-accent text-primary'
-                    : 'border-default text-safe hover:text-accent/40 hover:text-accent/60'
+                    : 'border-default text-safe hover:border-accent/40 hover:text-accent/60'
                 }`}
               >
                 #{tag}
@@ -287,7 +287,7 @@ export default function Assets() {
             ))}
             <button
               onClick={() => setFilterTag('')}
-              className="border border-default px-2.5 py-1 font-mono text-[12px] text-safe transition-colors duration-300 hover:text-accent/40 hover:text-accent/60"
+              className="border border-default px-2.5 py-1 font-mono text-[12px] text-safe transition-colors duration-300 hover:border-accent/40 hover:text-accent/60"
             >
               전체 보기
             </button>
@@ -588,7 +588,7 @@ export default function Assets() {
               <button
                 onClick={handleDelete}
                 disabled={deleting || !deletingAssetCounts}
-                className="flex items-center gap-1.5 border text-secondary/40 bg-transparent px-5 py-2 text-[12px] font-medium text-secondary transition-colors duration-300 hover:text-crit hover:text-crit/10 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-1.5 border text-secondary/40 bg-transparent px-5 py-2 text-[12px] font-medium text-secondary transition-colors duration-300 hover:border-crit hover:bg-crit/10 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {deleting ? (
                   <><div className="h-3.5 w-3.5 animate-spin border border-current border-t-transparent" /> 삭제 중...</>

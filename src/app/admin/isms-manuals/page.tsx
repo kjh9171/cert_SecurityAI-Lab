@@ -82,7 +82,7 @@ const FIELD_CLASS = 'w-full border border-default bg-transparent px-3 py-2 text-
 const LABEL_CLASS = 'mb-1 block font-mono text-[12px] uppercase tracking-[0.14em] text-muted';
 const PRIMARY_BTN = 'border text-accent text-accent px-4 py-2 text-[12px] font-medium text-white transition-colors hover:bg-transparent hover:text-accent disabled:opacity-40';
 const SECONDARY_BTN = 'border border-hover bg-transparent px-4 py-2 text-[12px] font-medium text-secondary transition-colors hover:text-accent hover:text-accent';
-const DANGER_BTN = 'border text-secondary/40 bg-transparent px-4 py-2 text-[12px] font-medium text-secondary transition-colors hover:text-crit hover:text-crit/10 disabled:opacity-40';
+const DANGER_BTN = 'border text-secondary/40 bg-transparent px-4 py-2 text-[12px] font-medium text-secondary transition-colors hover:border-crit hover:bg-crit/10 disabled:opacity-40';
 const PRESET_BTN = (active: boolean) =>
   `border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors ${
     active
@@ -382,7 +382,7 @@ export default function AdminIsmsManuals() {
           {pageData.domains.map(d => (
             <div
               key={d.domain}
-              className={`cursor-pointer border p-4 transition-colors ${domainFilter === d.domain ? 'text-accent' : 'border-default hover:text-accent/40'} ${getDomainColor(d.domain)}`}
+              className={`cursor-pointer border p-4 transition-colors ${domainFilter === d.domain ? 'text-accent' : 'border-default hover:border-accent/40'} ${getDomainColor(d.domain)}`}
               onClick={() => setDomainFilter(domainFilter === d.domain ? '' : d.domain)}
             >
               <div className="break-keep font-mono text-[12px] uppercase tracking-[0.14em] text-muted">{d.domain}</div>
@@ -520,7 +520,7 @@ export default function AdminIsmsManuals() {
                         </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); setDeleteTarget(control); setShowDeleteModal(true); }}
-                          className="border text-secondary/30 px-2 py-1 text-[12px] font-medium text-secondary transition-colors hover:text-crit hover:text-crit/10"
+                          className="border text-secondary/30 px-2 py-1 text-[12px] font-medium text-secondary transition-colors hover:border-crit hover:bg-crit/10"
                           title="삭제"
                         >
                           삭제

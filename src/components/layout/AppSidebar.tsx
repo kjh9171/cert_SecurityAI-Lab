@@ -47,7 +47,7 @@ function NavRow({
           'group relative flex w-full items-center gap-3 rounded-md py-2 text-[13px] transition-colors duration-200',
           collapsed ? 'justify-center px-0' : 'px-3',
           isActive
-            ? 'text-accent/10 font-medium text-accent'
+            ? 'bg-accent/10 font-medium text-accent'
             : isChildActive
               ? 'text-safe'
               : 'text-secondary hover:bg-base hover:text-primary',
@@ -55,7 +55,7 @@ function NavRow({
       >
         <span
           aria-hidden
-          className={`absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full text-accent transition-opacity duration-300 ${
+          className={`absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-accent transition-opacity duration-300 ${
             isActive ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -98,11 +98,11 @@ function NavRow({
                 onClick={onNavigate}
                 className={[
                   'flex items-center gap-2.5 rounded-md py-1.5 pl-2 text-[12px] transition-colors duration-200',
-                  childActive ? 'font-medium text-accent' : 'text-safe hover:text-primary',
+                  childActive ? 'font-medium text-accent' : 'text-muted hover:text-primary',
                 ].join(' ')}
               >
                 {ChildIcon ? (
-                  <ChildIcon className={`h-3.5 w-3.5 ${childActive ? 'text-accent' : 'text-accent'}`} strokeWidth={1.6} />
+                  <ChildIcon className={`h-3.5 w-3.5 ${childActive ? 'text-accent' : 'text-muted'}`} strokeWidth={1.6} />
                 ) : (
                   <span className="h-1 w-1 rounded-full bg-current opacity-50" />
                 )}

@@ -462,7 +462,7 @@ export default function TrainingPage() {
                 <button
                   key={video.videoId}
                   onClick={() => setActiveChannelVideo(video)}
-                  className="group overflow-hidden border border-default bg-white text-left transition-colors hover:text-accent/40"
+                  className="group overflow-hidden border border-default bg-white text-left transition-colors hover:border-accent/40"
                 >
                   <div className="relative aspect-video bg-black overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element -- dynamic remote YouTube thumbnail; next/image would need remotePatterns config */}
@@ -631,7 +631,7 @@ export default function TrainingPage() {
                   return (
                     <div
                       key={video.id}
-                      className="group cursor-pointer overflow-hidden border border-default bg-white transition-colors hover:text-accent/40"
+                      className="group cursor-pointer overflow-hidden border border-default bg-white transition-colors hover:border-accent/40"
                       onClick={() => setSelectedVideo(video)}
                     >
                       {/* Thumbnail Card */}
@@ -732,7 +732,7 @@ export default function TrainingPage() {
                                      review.rating >= 3 ? 'border-amber-500/20 bg-amber-500/[0.04] text-amber-600/80' :
                                      'border-hover bg-base text-secondary';
                   return (
-                    <div key={review.id} className="overflow-hidden border border-default bg-white transition-colors duration-200 hover:text-accent/30">
+                    <div key={review.id} className="overflow-hidden border border-default bg-white transition-colors duration-200 hover:border-accent/30">
                       <div className="p-5">
                         <div className="mb-2 flex items-center justify-between">
                           <div className="flex items-center gap-3">

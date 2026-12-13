@@ -255,7 +255,7 @@ export default function DashboardNotices() {
             className={`border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors duration-300 ${
               filter === tab.key
                 ? 'text-accent text-primary'
-                : 'border-default text-muted hover:text-accent/40 hover:text-accent/60'
+                : 'border-default text-muted hover:border-accent/40 hover:text-accent/60'
             }`}
           >
             {tab.label}

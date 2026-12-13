@@ -466,7 +466,7 @@ export function DetailTab({
                                     : s === 'P' ? 'border-amber-500/50 bg-amber-500/10 text-amber-600'
                                     : s === 'N' ? 'border-red-500/50 bg-red-500/10 text-red-600'
                                     : 'border-hover bg-hover text-secondary'
-                                  : 'border-default text-muted hover:text-accent/40 hover:text-accent/60'
+                                  : 'border-default text-muted hover:border-accent/40 hover:text-accent/60'
                               ) + (isFinalized ? ' cursor-not-allowed opacity-60' : '')}
                               disabled={isFinalized}
                             >
