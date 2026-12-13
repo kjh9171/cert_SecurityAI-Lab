@@ -4,6 +4,7 @@ import { getCookie } from 'hono/cookie'; // 쿠키 읽기
 import { readNextAuthSession } from '../lib/nextauth-bridge.js'; // 전환기 NextAuth 세션 지원
 import { prisma } from '../lib/prisma.js'; // 현재 계정 상태 조회
 import { BANK_PREFIX } from '../lib/bank-transfer.js'; // 계좌이체 만료 판정
+import { resolveAgentKey } from '../lib/agent-api-key.js'; // 외부 스캐너용 Bearer 키 확인
 import { SESSION_COOKIE, isPasswordStale, toSessionUser, verifySession, type SessionUser } from '../lib/session.js'; // 세션 토큰 처리
 
 declare module 'hono' { // 컨텍스트 타입 확장
@@ -22,7 +23,33 @@ async function expireBankPlan(userId: string): Promise<boolean> { // 계좌이�
 export const requireSession = createMiddleware(async (c, next) => { // 로그인 필수 미들웨어
   const token = getCookie(c, SESSION_COOKIE); // 신규 세션 쿠키
   const claims = token ? await verifySession(token) : null; // 서명·만료 검증
-  const claimed = claims ? toSessionUser(claims) : (await readNextAuthSession(c))?.user; // 없으면 기존 세션 해석
+  let claimed = claims ? toSessionUser(claims) : (await readNextAuthSession(c))?.user; // 없으면 기존 세션 해석
+  if (!claimed) {
+    // 쿠키 세션이 없으면 외부 스캐너의 Bearer 에이전트 키를 확인한다.
+    const authHeader = c.req.header('authorization') ?? '';
+    if (authHeader.toLowerCase().startsWith('bearer ')) {
+      const agentUserId = await resolveAgentKey(authHeader.slice(7).trim());
+      if (agentUserId) {
+        const agentUser = await prisma.user.findUnique({
+          where: { id: agentUserId },
+          select: { email: true, name: true, role: true, plan: true, emailVerified: true, mustChangePassword: true, isSecurityOfficer: true, can_initiate_isms_review: true },
+        });
+        if (agentUser) {
+          claimed = {
+            id: agentUserId,
+            email: agentUser.email,
+            name: agentUser.name,
+            role: agentUser.role,
+            plan: agentUser.plan,
+            emailVerified: agentUser.emailVerified?.toISOString() ?? null,
+            mustChangePassword: agentUser.mustChangePassword,
+            isSecurityOfficer: agentUser.isSecurityOfficer,
+            canInitiateIsmsReview: agentUser.can_initiate_isms_review,
+          };
+        }
+      }
+    }
+  }
   if (!claimed) return c.json({ message: '인증이 필요합니다.' }, 401); // 비로그인
   const current = await prisma.user.findUnique({ where: { id: claimed.id }, select: { status: true, role: true, plan: true, password: true } }); // 현재 DB 상태
   if (!current || current.status === 'SUSPENDED') return c.json({ message: '사용할 수 없는 계정입니다.' }, 401); // 삭제·정지 즉시 차단

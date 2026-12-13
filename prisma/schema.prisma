@@ -63,6 +63,7 @@ model User {
   aiUsageLogs               AIUsageLog[]
   trainingReviews           TrainingReview[]
   trainingProgress          UserTrainingProgress[]
+  agentApiKeys              AgentApiKey[]
 
   @@index([role])
   @@index([plan])
@@ -1254,6 +1255,23 @@ model UserTrainingProgress {
   @@index([userId])
   @@index([videoId])
   @@map("user_training_progress")
+}
+
+/// 외부 스캐너·CI가 진단 결과를 전송할 때 쓰는 에이전트 키. 원본은 발급 시 1회만 보여주고 해시만 저장한다.
+model AgentApiKey {
+  id         String    @id @default(cuid())
+  name       String    @default("기본 키")
+  prefix     String    // 표시용 접두부(예: cslab_ab12cd…) — 원본 노출 없이 식별
+  hash       String    @unique // sha256(원본 키)
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastUsedAt DateTime?
+  expiresAt  DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([prefix])
 }
 
 model SecurityWorkspace {

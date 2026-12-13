@@ -1,16 +1,7 @@
 import { Navbar } from '@/components/layout/Navbar';
 import Link from '@/lib/router-link';
 
-export const metadata = {
-  title: '개인정보처리방침',
-  description: 'CERT SecurityAI Lab 개인정보처리방침 — ISMS-P 기반 AI 보안 진단 플랫폼 개인정보 수집, 이용, 보호 정책',
-};
-
-export const viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 1,
-};
+// Vite SPA에서는 Next metadata/viewport export가 무시되므로 제거했다(문서 타이틀은 web/index.html).
 
 export default function Privacy() {
   return (

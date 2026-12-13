@@ -1,45 +1,54 @@
 # CERT SecurityAI Lab — Agent Guidelines
 
-Compact, repo-specific facts for working safely in this codebase.
-
 ## Stack & Runtime
-- Next.js 14.2 App Router, React 18, TypeScript, Tailwind CSS (`next.config.mjs`: `output: 'standalone'`, security headers, `poweredByHeader: false`). Dev server: `npm run dev` → **port 3001**. Docker Compose 기본 호스트 포트: **3011** (`APP_PORT`, 컨테이너 내부 3001).
-- **Full Docker architecture supported**: `docker-compose.yml` (`app` + `postgres:16`), `Dockerfile`, `docker/entrypoint.sh` (wait/retry + `prisma db push` on start), volumes for DB (`postgres_data`) and private uploads (`uploads_data` → `/app/uploads`).
-- Auth: NextAuth v4 Credentials + JWT (`src/lib/auth.ts`, `src/types/next-auth.d.ts`). SMTP 설정 시 이메일 인증 토큰 발송/검증 흐름 활성화.
-- DB: PostgreSQL + Prisma v5 (`prisma/schema.prisma`). Prisma singleton: `src/lib/prisma.ts`.
-- AI: Gemini via `src/lib/ai.ts`. Payments/pricing: `src/lib/pricing.ts` + `/api/payments/subscriptions` (정적 결제 링크 + 관리자 승인 기본, PayPal 자격증명 설정 시 승인 전 거래 검증/웹훅 서명 검증 지원). Tests: Jest 30 + jsdom (`@/ -> src/`).
-- SEO/Launch: `NEXT_PUBLIC_SITE_URL` 기반 metadata, `src/app/robots.ts`, `src/app/sitemap.ts`, `src/app/{not-found,error,global-error}.tsx`, 공개 헬스체크 `GET /api/health`.
+- **Vite 8 React SPA** in `web/` (dev port 3002, `npm run web:build` → `web/dist`) + **Hono API server** in `server/` (dev port 3003, `tsx watch`). Next.js는 제거됨(`next.config.mjs`, `src/app/api/*`, `src/middleware.ts` 없음).
+- npm workspaces: root, `web`, `server`. 루트 `npm run dev`는 서버만 기동. Docker Compose 호스트 포트 3011, `docker/entrypoint.sh`는 `prisma migrate deploy` 후 필요 시 `prisma db push --skip-generate`.
+- DB: PostgreSQL + Prisma 5(`prisma/schema.prisma`). 서버는 `server/src/lib/prisma.ts`, 화면 쪽은 `src/lib/prisma.ts`. 마이그레이션: `prisma/migrations/`, 변경 후 `npx prisma generate`.
+- Auth: 자체 JWT(`server/src/lib/session.ts`, 쿠키 `certlab_session`, 30일) + 전환기 NextAuth JWE 브리지(`server/src/lib/nextauth-bridge.ts`). `src/lib/auth-client.tsx`가 화면 세션 훅.
+- AI: `server/src/lib/ai.ts`, `llm-gateway.ts` (Gemini, 키 없으면 로컬 대체). 요금제: `server/src/lib/plan-guard.ts`.
+- Tests: Jest 30 + jsdom, `@/ -> src/`, 서버 코드는 Node 환경 주석(`@jest-environment node`)으로 직접 검증. `jest.polyfills.js`가 TextEncoder 보충.
 
 ## Commands (verified)
-- Docker: `cp .env.docker.example .env` → `docker compose up -d --build` | logs `docker compose logs -f app` | exec seeds `docker compose exec app npx tsx scripts/seed-*.ts`
-- Local: `npm run dev` | `npm run build` (`prisma generate && next build`) | `npm run lint` | `npm test` | `npm run test:watch`
-- Prisma: `npx prisma db push` then `npx prisma generate` after schema changes (Docker app runs `db push` at startup).
-- Seeds: `npm run seed:admin|seed:compliance|seed:vuln-mappings|seed:scripts|seed:kisa-controls|seed:feature-flags` or `npx tsx scripts/seed-*.ts`
-- One-off admin reset/create: `scripts/reset-login-admin-once.ts` (destructive; requires `DATABASE_URL`).
+- `npm test` (전체), `npm --prefix server run typecheck`, `npx tsc --noEmit -p web/tsconfig.json`, `npm run web:build`.
+- `npm run db:push` / `npx prisma migrate deploy` / `npx prisma generate`.
+- Seeds: `npm run seed:admin|seed:compliance|seed:vuln-mappings|seed:scripts|seed:kisa-controls|seed:feature-flags`.
+- `npx tsx scripts/migrate-workspace.ts` (모의 실행 기본, `--apply` 필요), `npx tsx scripts/backfill-organizations.ts` (동일).
+- ❌ `npm run lint` 스크립트 없음 — CI에서도 제거됨. 품질 관문은 타입검사+테스트.
 
-## Structure & Boundaries
-- `src/app/(app)/...` authenticated app pages under `AppLayout`: `dashboard`, `assets`, `scan`, `reports`, `risk-assessment`, `gap`, `manual`, `training`, `checklist`, `diagnostics`, `unified-report`, `pricing`, `onboarding`, `settings`, `contact`, `inquiry`, etc.
-- `src/app/admin/...` separate admin area (`src/components/admin/AdminLayout.tsx`, `AdminSidebar.tsx`).
-- `src/app/api/...` REST handlers (admin unified `GET /api/admin?tab=...` plus resource routes).
-- `src/app/auth/...` public auth pages. UI primitives in `src/app/components/ui/*`, `src/app/(app)/ui/*`, `src/components/ui/*`.
+## Structure
+- `web/src/App.tsx`: react-router 라우트 정의. `src/app/(app)/...`, `src/app/admin/...`, `src/app/auth/...`의 `page.tsx`를 lazy import.
+- `server/src/routes/*`: Hono REST 핸들러, `server/src/index.ts`의 `ROUTES` 표에 마운트.
+- `server/src/middleware/auth.ts`: `requireSession` — JWT 서명 + 매 요청 DB 상태(정지/역할/플랜/비밀번호 지문) 확인, Bearer 에이전트 키도 허용.
+- UI: `src/components/ui/*`, `src/app/(app)/ui/*`, `src/components/security/*`(이 영역은 아직 브라우저 스토어 기반 — 아래 잔여 이원화 참고).
+- 정적 SEO 산출물: `web/index.html`(OG/canonical/favicon), `web/public/{favicon.svg,logo.svg,robots.txt,sitemap.xml}`.
 
-## Auth / Access / Rate Limits / Plan Gates (source of truth: `src/middleware.ts`, `src/lib/plan-guard.ts`)
-- Public: `/`, `/auth/*`, `/api/auth/*`, `/pricing*`, `/inquiry*`, `/contact*`, `/api/inquiries*`, `/api/contact*`, `/terms*`, `/privacy*`, `/notices*`, `/api/notices*`, `/training*`, `/api/training*`, `/api/webhooks/*`, `/api/health`.
-- Auth required otherwise; `emailVerified === null` → `/auth/verify-email`; `mustChangePassword === true` → `/auth/update-password`.
-- PRO-gated routes include `/gap`, `/manual`, `/risk-assessment`, `/scan/results`, `/reports` (middleware redirect for FREE; APIs also enforce plan/limits where applicable).
-- `/admin/*`: `role=ADMIN` or `canInitiateIsmsReview`.
-- API rate limits (best-effort): auth 10/15m, upload 20/1h, scan POST 10/1m, default 100/1m. `REDIS_URL` 설정 시 Node runtime에서 Redis 분산 카운터 사용, Edge/미설정/실패 시 in-memory fallback (`src/lib/rate-limit.ts`, `src/lib/redis.ts`). `DELETE /api/assets` 정책상 403.
+## Auth / Access / Plan Gates
+- 공개: `/`, `/auth/*`, `/pricing-comparison`, `/privacy`, `/terms`, `/notices`, `/inquiry*`, `/contact*`, `/training`(일부), `/api/health`, `/api/webhooks/*`.
+- 로그인 필요: 그 외 전 경로. `emailVerified === null` → `/auth/verify-email`, `mustChangePassword` → `/auth/update-password`.
+- `/admin/*`: `role=ADMIN` 또는 `canInitiateIsmsReview`. `/api/admin/*`은 ADMIN 우선(정의서 표 준수).
+- PRO 게이트: `/gap`, `/manual`, `/risk-assessment`, `/scan/results`, `/reports` 및 관련 API. Free 한도(자산 3, 월 진단 5)는 `server/src/lib/plan-guard.ts`.
+- 비밀번호 변경 시 기존 토큰 폐기: 토큰의 `pwd` 지문(shasum of bcrypt hash)을 매 요청 DB 해시와 비교. `sessionVersion` 컬럼 없음.
+- 에이전트 키(F-306): `POST /api/agent-keys`로 발급(원본 1회 표시), `GET` 목록(해시/원본 미노출), `DELETE` 폐기. `AgentApiKey` 테이블에 sha256 해시만 저장, `Authorization: Bearer cslab_...`로 인증.
+- 인증 요청 제한 10/15분, 업로드 20/1h, scan POST 10/1m, 기본 100/1m (`server/src/lib/rate-limit.ts`, `REDIS_URL` 설정 시 분산 카운터).
 
-## Domain / Implementation Notes
-- **Pricing/limits**: `src/lib/pricing.ts` (tiers, env-driven USD price/payment URLs), `src/lib/plan-guard.ts` (feature/page checks, asset count + monthly scan count limits). Update UI/API guards together.
-- **Scan**: primary persisted flow `POST /api/scan` (multipart) creating `ScanUpload`/`ScanResult`/`Vulnerability`/`Report`; script metadata `GET /api/scan/script`; history/summary/results via `/api/scan*` and `/scan/results`. Legacy/alternate flows (`/api/scan/upload`, `/api/diagnose`, diagnostics subsystem) exist—avoid mixing IDs.
-- **Reports/Gap/Manual/Risk**: monetized features with API-level gating in key routes (reports/share/list, manual/version/finalize/review, gap, remediation, etc.); PDF/export via `src/lib/pdf-export.ts`.
-- **Training**: DB videos/progress/reviews + live channel feed `GET /api/training/channel-videos` for `@certlab_SecuAI` (`YOUTUBE_API_KEY` or `GOOGLE_API_KEY`, graceful fallback).
-- **Uploads/storage**: evidence files are stored in private storage (`UPLOAD_DIR`, default `uploads/evidence`) via `POST /api/upload/evidence` and served only to authorized users via `GET /api/uploads/evidence/[...path]`. Docker mounts/persists this path (`uploads_data` → `/app/uploads`). Notice uploads may use Vercel Blob when configured.
-- **Payments**: `/api/payments/subscriptions` handles upgrade requests (static payment links + admin approval). `/api/webhooks/paypal` supports fail-closed signature verification; admin approval can verify submitted PayPal capture/sale IDs when credentials are configured. Automatic activation requires proper payment attribution (`custom_id=userId:plan`) and deployment configuration.
+## Domain Notes
+- 진단 단일 원본: `server/src/lib/diagnosis-catalog.ts`. 저장 경로 `ScanUpload → ScanResult → Vulnerability`를 한 트랜잭션으로 처리. 유형은 UNIX/WINDOWS/NETWORK/DATABASE/SECURITY/CLOUD/PC/WEB/ETC.
+- `/diagnosis` 통합 화면, `/scan`은 리다이렉트. 점검 스크립트 단일 원본 `web/public/audit/`.
+- 결제: 계좌이체 우선(`PAYMENT_METHODS=bank` 기본). `PLAN_PRO_PRICE_KRW`/`BANK_TRANSFER_*` 미설정 시 신청 거부. PayPal은 `PAYMENT_METHODS=bank,paypal`로 재활성화.
+- 조직 범위: `organizationId`는 실제 `Organization.id`, `tenantId`/스토어의 `org_*`는 가짜 별칭. `server/src/lib/tenancy.ts`의 `resolveWorkspace`/`workspaceWhere`/`canWrite`가 기준(중복 구현 `src/lib/grc/tenancy.ts` 있음).
+- 해결된 보안 이슈: 인증 레이트리밋, 세션 매 요청 DB 확인, 비밀번호 변경 토큰 폐기, 데모 덮어쓰기 차단, 미진단 점수 제외, 취약 의존성 다수 갱신.
 
-## Config / Quirks
-- `next.config.mjs`: `output: 'standalone'`, security headers, `poweredByHeader: false`, `eslint.ignoreDuringBuilds: true`.
-- Docker env templates: `.env.example`, `.env.docker.example`. Key vars: `NEXT_PUBLIC_SITE_URL`, `DATABASE_URL`, `NEXTAUTH_*`, `UPLOAD_DIR`, `GOOGLE_GENERATIVE_AI_API_KEY`, `YOUTUBE_API_KEY`/`GOOGLE_API_KEY`, `PLAN_PRO_PRICE_USD`, `NEXT_PUBLIC_PAYPAL_*`, `PAYPAL_*`, `SMTP_*`, optional `REDIS_URL`, `TELEGRAM_*`, `NVD_API_KEY`.
-- Fonts are loaded via `next/font` in `src/app/layout.tsx` (Inter/JetBrains Mono/Noto Sans KR); avoid re-adding render-blocking CSS font imports.
-- `.env` is gitignored; never commit secrets. Prisma cascades/indexes defined in schema—review before destructive ops.
+## Config
+- 환경변수 템플릿: `.env.example`, `.env.docker.example`. 핵심: `DATABASE_URL`, `AUTH_SECRET`/`NEXTAUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`(현재 정적 HTML에 반영되지 않음 — 도메인 변경 시 `web/index.html`·`web/public/*` 직접 수정), `UPLOAD_DIR`, `GOOGLE_GENERATIVE_AI_API_KEY`, `YOUTUBE_API_KEY`/`GOOGLE_API_KEY`, `PAYMENT_METHODS`, `PLAN_PRO_PRICE_KRW`, `BANK_TRANSFER_*`, `REDIS_URL`, `NVD_API_KEY`.
+- `.env`는 gitignored. 시크릿 커밋 금지.
+- `eslint` 미설정 → 린트 단계 없음. `npm audit` 잔여 high 2건은 `exceljs`/`unzipper`(코드는 xlsx 쓰기 전용이라 읽기 경로 미사용; 해결책이 3.4.0 다운그레이드뿐이라 보류).
+
+## Known Remaining Work (기획서 기준)
+- 이원화: 보고서·Gap·위험·체크리스트 패널이 아직 `useSecurityStore`(localStorage) 읽음. 서버 모델은 이미 존재하며, 산식 3종·ID 체계 불일치 변환 레이어가 필요.
+- 조직 공유 자산: `Asset.organizationId`·tenancy 헬퍼·`scripts/backfill-organizations.ts` 준비됨. DELETE/counts/diagnosis/scan 일부가 userId 전용.
+- 미구현: 기준 버전 관리(F-502), 상시 점검(F-506), 심사 패키지(F-507), 위험·체크리스트·승인 이관, 통제항목 자동 매핑.
+- P2 잔여: 9~11px 글자 1,744건, 색상 직접 입력 6,214건, 1,500줄 초과 화면 3개(보고서/마이페이지/위험분석) 분리.
+- 결제 값 설정·배포·실제 PG 검증은 운영자 보류 상태.
+
+## Response Style
+- 결론 우선, 불릿/표 활용, 인사말·맺음말 생략. 파괴적 명령·DB 변경·외부 전송 전 승인 요청.

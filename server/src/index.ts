@@ -57,6 +57,7 @@ import metrics from './routes/metrics.js'; // metrics 라우터
 import securityWorkspace from './routes/security-workspace.js'; // security-workspace 라우터
 import diagnosis from './routes/diagnosis.js'; // diagnosis 라우터
 import bankTransfer from './routes/bank-transfer.js'; // bank-transfer 라우터
+import agentKeys from './routes/agent-keys.js'; // agent-keys 라우터
 import { adminLogs, adminHealth, adminAnomalies, adminAiUsage, adminStats } from './routes/admin-monitoring.js'; // admin-monitoring의 하위 라우터 묶음
 import { adminNetworkTopology, adminFeatureFlags, adminPageAccess, adminLawWatch } from './routes/admin-operations.js'; // admin-operations의 하위 라우터 묶음
 import { adminFinalize, adminBulkDeleteScans, adminYoutubeSearch } from './routes/admin-jobs.js'; // admin-jobs의 하위 라우터 묶음
@@ -139,6 +140,7 @@ const ROUTES: Array<[string, Hono]> = [ // 경로와 라우터 표(등록 순서
   ['/api/security-workspace', securityWorkspace], // /api/security-workspace 요청 처리
   ['/api/diagnosis', diagnosis], // /api/diagnosis 요청 처리
   ['/api/bank-transfer', bankTransfer], // /api/bank-transfer 요청 처리
+  ['/api/agent-keys', agentKeys], // /api/agent-keys 요청 처리
   ['/api/admin', admin], // /api/admin 요청 처리 (하위 admin 라우터보다 뒤에 둔다)
 ]; // 표 끝
 for (const [path, router] of ROUTES) app.route(path, router); // 일괄 등록

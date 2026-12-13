@@ -13,7 +13,7 @@ CERT SecurityAI Lab 을 Vercel 에 배포하기 위한 설정입니다.
 | 레이트리밋 | (선택) Upstash Redis 등 `REDIS_URL` |
 | 파일 시스템 | 서버리스에서는 읽기 전용 → `UPLOAD_DIR` 대신 Blob 사용 |
 
-> `next.config.mjs` 는 `VERCEL` 환경변수가 있으면 `output: 'standalone'` 을 자동으로 끕니다. Docker 배포에는 영향 없습니다.
+> Next.js는 제거되었습니다. 실제 배포는 `vercel.json`의 `web`(Vite) + `server`(Hono) 두 프로젝트로 이루어지며, Docker는 `Dockerfile`이 `web/dist`를 복사합니다.
 
 ## 2. 사전 준비
 
@@ -127,4 +127,4 @@ DATABASE_URL="..." npx tsx scripts/backfill-control-embeddings.ts --apply
 | 504 FUNCTION_INVOCATION_TIMEOUT | AI/스캔 장시간 작업. 플랜의 `maxDuration` 확인 (Hobby 는 최대 60초) |
 | Blob `Access denied` | 증적자료에는 **private** 스토어 토큰 필요 |
 | 로그인 후 콜백 오류 | `NEXTAUTH_URL` 이 실제 도메인과 일치하는지 확인 |
-| 레이트리밋이 인스턴스마다 다름 | Edge 미들웨어는 인메모리 fallback. 다중 인스턴스는 `REDIS_URL`(Node 라우트) 병행 |
+| 레이트리밋이 인스턴스마다 다름 | `server/src/lib/rate-limit.ts`가 인메모리 fallback 사용. 다중 인스턴스는 `REDIS_URL` 설정 필요 |

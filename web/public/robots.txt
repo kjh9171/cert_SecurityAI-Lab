@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /assets
+Disallow: /diagnosis
+Disallow: /reports
+Disallow: /gap
+Disallow: /manual
+Disallow: /risk-assessment
+
+Sitemap: https://certsecurityai-lab.vercel.app/sitemap.xml

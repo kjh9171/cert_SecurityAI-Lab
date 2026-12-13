@@ -73,8 +73,9 @@ const defaultEditorState: ReportEditorState = {
 };
 
 export default function UnifiedReportPage() {
-  const [, setScans] = useState<ScanUpload[]>([]);
-  const [selectedScan] = useState<ScanUpload | null>(null);
+  const [scans, setScans] = useState<ScanUpload[]>([]);
+  const [selectedScanId, setSelectedScanId] = useState<string>('');
+  const selectedScan = scans.find((scan) => scan.id === selectedScanId) ?? scans[0] ?? null; // 첫 스캔 자동 선택
   const [loading, setLoading] = useState(true);
   const [editorState, setEditorState] = useState<ReportEditorState>(defaultEditorState);
   const [previewContent, setPreviewContent] = useState<string>('');
@@ -82,8 +83,21 @@ export default function UnifiedReportPage() {
   const reportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    loadScans();
+    void loadScans();
   }, []);
+
+  // 선택한 스캔의 편집 상태를 서버에서 복원한다(브라우저 로컬 상태에만 의존하지 않음).
+  useEffect(() => {
+    if (!selectedScan?.id) return;
+    let active = true;
+    fetch(`/api/unified-view?type=editor-state&scanId=${encodeURIComponent(selectedScan.id)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.editorState) setEditorState((prev) => ({ ...prev, ...data.editorState }));
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [selectedScan?.id]);
 
   const loadScans = async () => {
     setLoading(true);
@@ -91,7 +105,9 @@ export default function UnifiedReportPage() {
       const res = await fetch('/api/scan');
       if (res.ok) {
         const data = await res.json();
-        setScans(data.scans || []);
+        const loaded: ScanUpload[] = data.scans || [];
+        setScans(loaded);
+        if (loaded.length > 0) setSelectedScanId(loaded[0].id);
       }
     } catch {
       console.error('Failed to load scans');
@@ -469,6 +485,21 @@ export default function UnifiedReportPage() {
             {/* Generate Report Button */}
             {selectedScan && (
               <div className="mt-4">
+                <label className="block text-[12px] font-medium text-[#475569]" htmlFor="report-scan-select">
+                  보고서 대상 스캔
+                </label>
+                <select
+                  id="report-scan-select"
+                  value={selectedScan.id}
+                  onChange={(e) => setSelectedScanId(e.target.value)}
+                  className="mt-1 w-full rounded-md border border-[#e2e8f0] bg-white px-3 py-2 text-[12px] text-[#0f172a]"
+                >
+                  {scans.map((scan) => (
+                    <option key={scan.id} value={scan.id}>
+                      {scan.originalName || scan.fileName || scan.id} ({new Date(scan.createdAt).toLocaleDateString()})
+                    </option>
+                  ))}
+                </select>
                 <Button
                   variant="primary"
                   onClick={handleGenerateReport}

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- 배경 원 -->
+  <circle cx="50" cy="50" r="45" fill="url(#logoGradient)" opacity="0.15"/>
+  
+  <!-- 방패 모양 -->
+  <path d="M50 15 L80 30 L80 55 C80 70 65 85 50 90 C35 85 20 70 20 55 L20 30 Z" 
+        fill="url(#logoGradient)" opacity="0.9"/>
+  
+  <!-- 내부 방패 -->
+  <path d="M50 25 L70 35 L70 52 C70 62 60 72 50 75 C40 72 30 62 30 52 L30 35 Z" 
+        fill="#080B11" opacity="0.8"/>
+  
+  <!-- 체크마크 -->
+  <path d="M40 50 L47 57 L62 42" 
+        stroke="url(#logoGradient)" 
+        stroke-width="4" 
+        stroke-linecap="round" 
+        stroke-linejoin="round"
+        fill="none"/>
+  
+  <!-- 보안 잠금 아이콘 -->
+  <circle cx="50" cy="48" r="3" fill="url(#logoGradient)"/>
+  <path d="M44 48 L44 42 C44 38 47 35 50 35 C53 35 56 38 56 42 L56 48" 
+        stroke="url(#logoGradient)" 
+        stroke-width="2" 
+        fill="none"
+        stroke-linecap="round"/>
+</svg>

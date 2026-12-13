@@ -1,11 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { BadgeCheck, Building2, KeyRound, RefreshCw, ShieldCheck, UserRound } from 'lucide-react';
 import { useSession } from '@/lib/auth-client';
 import { useSecurityStore } from '@/store/useSecurityStore';
-import { maskApiKey } from '@/lib/security-utils';
 import {
   ConfirmDialog,
   CopyButton,
@@ -14,12 +13,66 @@ import {
   SectionHeader,
 } from './ui';
 
+type AgentKey = {
+  id: string;
+  name: string;
+  prefix: string;
+  createdAt: string;
+  lastUsedAt: string | null;
+  expiresAt: string | null;
+  revokedAt: string | null;
+  active: boolean;
+};
+
 export function TenantProfilePanel() {
   const { data: session } = useSession();
-  const { state, actions, syncStatus } = useSecurityStore();
+  const { state, syncStatus } = useSecurityStore();
   const [regenerateOpen, setRegenerateOpen] = useState(false);
+  const [keys, setKeys] = useState<AgentKey[]>([]);
+  const [newKey, setNewKey] = useState<string | null>(null);
+  const [loadingKeys, setLoadingKeys] = useState(true);
   const user = session?.user;
-  const activeKey = state.apiKeys[0];
+
+  useEffect(() => {
+    // 서버에 저장된 키(해시만 보관) 목록을 불러온다.
+    let active = true;
+    fetch('/api/agent-keys')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active) return;
+        if (data?.keys) setKeys(data.keys);
+        setLoadingKeys(false);
+      })
+      .catch(() => active && setLoadingKeys(false));
+    return () => { active = false; };
+  }, []);
+
+  async function issueKey() {
+    const res = await fetch('/api/agent-keys', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: '외부 스캐너 키' }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      toast.error(data.message || '키 발급에 실패했습니다.');
+      return;
+    }
+    setNewKey(data.key); // 원본은 이 응답에서만 표시된다
+    setKeys((prev) => [data.item, ...prev]);
+    setRegenerateOpen(false);
+    toast.success('새 키를 발급했습니다. 지금 한 번만 표시됩니다.');
+  }
+
+  async function revokeKey(id: string) {
+    const res = await fetch(`/api/agent-keys/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (!res.ok) {
+      toast.error('키 폐기에 실패했습니다.');
+      return;
+    }
+    setKeys((prev) => prev.map((key) => (key.id === id ? { ...key, active: false, revokedAt: new Date().toISOString() } : key)));
+    toast.success('키를 폐기했습니다.');
+  }
 
   return (
     <>
@@ -118,23 +171,49 @@ export function TenantProfilePanel() {
               <h3 className="text-[13px] font-semibold text-[#0f172a]">API 키</h3>
             </div>
             <p className="mt-2 break-keep text-[11px] leading-5 text-[#64748b]">
-              외부 스캐너·CI 파이프라인에서 진단 결과를 전송할 때 사용합니다. 키는 마스킹되어 표시됩니다.
+              외부 스캐너·CI에서 진단 결과를 전송할 때 사용합니다. 원본 키는 발급 시 한 번만 표시되고 서버에는 해시만 저장됩니다.
             </p>
-            <div className="mt-3 rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2">
-              <p className="break-all font-mono text-[11px] text-[#334155]">
-                {activeKey ? maskApiKey(activeKey.value) : '키가 없습니다'}
-              </p>
+            {newKey && (
+              <div className="mt-3 rounded-md border border-emerald-200 bg-emerald-50 p-2">
+                <p className="text-[10px] font-semibold text-emerald-800">복사할 키 (다시 표시되지 않습니다)</p>
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <code className="min-w-0 flex-1 break-all font-mono text-[10px] text-emerald-900">{newKey}</code>
+                  <CopyButton value={newKey} label="키 복사" />
+                </div>
+              </div>
+            )}
+            <div className="mt-3 space-y-2">
+              {loadingKeys && <p className="text-[11px] text-[#64748b]">키 목록을 불러오는 중입니다.</p>}
+              {!loadingKeys && keys.length === 0 && (
+                <p className="text-[11px] text-[#64748b]">발급된 키가 없습니다.</p>
+              )}
+              {keys.map((key) => (
+                <div key={key.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2">
+                  <div className="min-w-0">
+                    <p className="break-all font-mono text-[11px] text-[#334155]">
+                      {key.prefix}••••{key.active ? '' : ' (폐기됨)'}
+                    </p>
+                    <p className="text-[10px] text-[#64748b]">
+                      {key.name} · 마지막 사용 {key.lastUsedAt ? new Date(key.lastUsedAt).toLocaleString() : '없음'}
+                    </p>
+                  </div>
+                  {key.active && (
+                    <button type="button" className="text-[11px] font-semibold text-red-700 underline" onClick={() => revokeKey(key.id)}>
+                      폐기
+                    </button>
+                  )}
+                </div>
+              ))}
             </div>
             <div className="mt-3 flex flex-wrap gap-2">
-              {activeKey && <CopyButton value={activeKey.value} label="전체 키 복사" />}
               <SecondaryButton onClick={() => setRegenerateOpen(true)}>
                 <RefreshCw className="h-3.5 w-3.5" />
-                재발급
+                {keys.some((key) => key.active) ? '재발급' : '키 발급'}
               </SecondaryButton>
             </div>
-            <p className="mt-3 flex items-center gap-1 text-[10px] text-[#94a3b8]">
+            <p className="mt-3 flex items-center gap-1 text-[10px] text-[#64748b]">
               <ShieldCheck className="h-3 w-3" />
-              키는 이 브라우저의 테넌트 저장소에만 보관됩니다.
+              서버에는 해시만 저장되며 언제든 폐기할 수 있습니다.
             </p>
           </div>
         </div>
@@ -147,8 +226,7 @@ export function TenantProfilePanel() {
         confirmLabel="재발급"
         tone="primary"
         onConfirm={() => {
-          actions.regenerateApiKey();
-          toast.success('API 키를 재발급했습니다.');
+          void issueKey();
         }}
         onClose={() => setRegenerateOpen(false)}
       />

@@ -1,4 +1,4 @@
-/* Fonts are loaded via next/font in app/layout.tsx */
+/* 폰트는 web/src/index.css의 CSS 변수로 로드된다(next/font 아님) */
 
 :root {
   /* Korean text falls back to a platform-native grotesque. Avoiding a build-time
