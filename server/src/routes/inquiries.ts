@@ -5,7 +5,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { sendMail } from '../lib/mailer.js';
 import { readNextAuthSession } from '../lib/nextauth-bridge.js';
-import { SESSION_COOKIE, toSessionUser, verifySession } from '../lib/session.js';
+import { SESSION_COOKIE, isPasswordStale, toSessionUser, verifySession } from '../lib/session.js';
 
 const inquiries = new Hono();
 
@@ -18,8 +18,11 @@ const optionalSession = createMiddleware(async (c, next) => {
   if (token) {
     const claims = await verifySession(token);
     if (claims) {
-      c.set('user', toSessionUser(claims));
-      return next();
+      const current = await prisma.user.findUnique({ where: { id: claims.id }, select: { password: true } });
+      if (current && !isPasswordStale(claims, current.password)) {
+        c.set('user', toSessionUser(claims));
+        return next();
+      }
     }
   }
 

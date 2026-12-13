@@ -12,7 +12,9 @@ import { PasswordResetService, TokenException } from '../services/password-reset
 import {
   SESSION_COOKIE,
   SESSION_MAX_AGE_SECONDS,
+  isPasswordStale,
   needsRefresh,
+  passwordVersion,
   signSession,
   toSessionUser,
   verifySession,
@@ -42,6 +44,7 @@ function fromDbUser(user: {
   id: string;
   email: string | null;
   name: string | null;
+  password: string | null;
   role: string;
   plan: string;
   emailVerified: Date | null;
@@ -87,7 +90,7 @@ auth.post('/login', async (c) => {
   }
 
   const sessionUser = fromDbUser(user);
-  const token = await signSession(sessionUser);
+  const token = await signSession(sessionUser, user.password); // 비밀번호 지문을 넣어 변경 시 폐기되게 한다
   setCookie(c, SESSION_COOKIE, token, cookieOptions(c));
 
   return c.json({ ok: true, user: sessionUser });
@@ -112,18 +115,26 @@ auth.get('/session', async (c) => {
   }
 
   if (!needsRefresh(claims)) {
+    // 비밀번호가 바뀐 토큰은 갱신 시점까지 기다리지 않고 즉시 폐기한다.
+    if (claims.pwd) {
+      const current = await prisma.user.findUnique({ where: { id: claims.id }, select: { password: true } });
+      if (!current || isPasswordStale(claims, current.password)) {
+        deleteCookie(c, SESSION_COOKIE, { path: '/' });
+        return c.json({});
+      }
+    }
     return c.json(sessionPayload(toSessionUser(claims), claims.exp));
   }
 
   // 1시간 경과 또는 만료 임박: DB에서 최신 역할/플랜/정지 상태를 재조회한다.
   const dbUser = await prisma.user.findUnique({ where: { id: claims.id } });
-  if (!dbUser || dbUser.status === 'SUSPENDED') {
+  if (!dbUser || dbUser.status === 'SUSPENDED' || isPasswordStale(claims, dbUser.password)) {
     deleteCookie(c, SESSION_COOKIE, { path: '/' });
     return c.json({});
   }
 
   const refreshed = fromDbUser(dbUser);
-  const newToken = await signSession(refreshed);
+  const newToken = await signSession(refreshed, dbUser.password);
   setCookie(c, SESSION_COOKIE, newToken, cookieOptions(c));
 
   const newClaims: SessionClaims = {

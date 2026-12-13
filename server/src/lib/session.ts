@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'; // 비밀번호 해시 지문 생성
 import { SignJWT, jwtVerify } from 'jose';
 
 export interface SessionUser {
@@ -15,6 +16,7 @@ export interface SessionUser {
 export interface SessionClaims extends SessionUser {
   iat: number;
   exp: number;
+  pwd?: string; // 발급 시점의 비밀번호 해시 지문(비밀번호 변경 시 기존 토큰 폐기용)
 }
 
 export const SESSION_COOKIE = 'certlab_session';
@@ -29,9 +31,24 @@ function secretKey(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
-export async function signSession(user: SessionUser): Promise<string> {
+/** bcrypt 해시를 짧은 지문으로 변환한다. 토큰에 원본 해시를 넣지 않기 위해 단방향 해시를 사용한다. */
+export function passwordVersion(passwordHash: string | null | undefined): string | null {
+  if (!passwordHash) return null; // 소셜 로그인 계정은 비밀번호가 없으므로 검사하지 않는다
+  return createHash('sha256').update(passwordHash).digest('hex').slice(0, 24);
+}
+
+/** 토큰 발급 시점과 현재 비밀번호가 다른지 확인한다. 지문이 없는 구 토큰은 전환기 위해 그대로 허용한다. */
+export function isPasswordStale(claims: SessionClaims, currentPasswordHash: string | null | undefined): boolean {
+  if (!claims.pwd || !currentPasswordHash) return false;
+  return claims.pwd !== passwordVersion(currentPasswordHash);
+}
+
+export async function signSession(user: SessionUser, passwordHash?: string | null): Promise<string> {
   const now = Math.floor(Date.now() / 1000);
-  return new SignJWT({ ...user })
+  const claims: Record<string, unknown> = { ...user }; // 사용자 정보를 클레임에 복사
+  const version = passwordVersion(passwordHash);
+  if (version) claims.pwd = version; // 비밀번호가 있는 계정만 지문 포함
+  return new SignJWT(claims)
     .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
     .setSubject(user.id)
     .setIssuedAt(now)
@@ -55,6 +72,7 @@ export async function verifySession(token: string): Promise<SessionClaims | null
       canInitiateIsmsReview: Boolean(payload.canInitiateIsmsReview),
       iat: payload.iat,
       exp: payload.exp,
+      pwd: typeof payload.pwd === 'string' ? payload.pwd : undefined,
     };
   } catch {
     return null;
@@ -67,6 +85,6 @@ export function needsRefresh(claims: SessionClaims): boolean {
 }
 
 export function toSessionUser(claims: SessionClaims): SessionUser {
-  const { iat: _iat, exp: _exp, ...user } = claims;
+  const { iat: _iat, exp: _exp, pwd: _pwd, ...user } = claims; // 지문은 응답에 노출하지 않는다
   return user;
 }
