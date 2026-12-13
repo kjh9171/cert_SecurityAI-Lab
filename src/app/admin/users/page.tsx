@@ -101,7 +101,7 @@ export default function AdminUsersPage() {
           <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">Admin / Users</p>
           <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary">회원 관리</h1>
         </div>
-        <div className="border text-secondary/30 text-secondary/[0.04] p-8 text-center">
+        <div className="border border-secondary/30 bg-secondary/[0.04] p-8 text-center">
           <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">데이터 로딩 실패</p>
           <p className="mb-4 break-keep text-[12px] text-secondary">{loadError}</p>
           <button onClick={() => { setLoadError(null); loadUsers(); }} className="border border-hover bg-transparent px-4 py-2 text-[12px] font-medium text-primary transition-colors hover:text-accent hover:text-accent">다시 시도</button>

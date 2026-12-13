@@ -314,7 +314,7 @@ export function AssetRow({ item: asset }: { item: Asset; index: number }) {
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-medium text-primary transition-colors group-hover:text-accent">{asset.name}</h3>
-                <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Minus ? 'border-hover bg-base' : 'text-secondary/30 text-secondary/[0.06]'}`}>
+                <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Minus ? 'border-hover bg-base' : 'border-secondary/30 bg-secondary/[0.06]'}`}>
                   <StatusIcon className="w-3 h-3" />
                   {asset.status === 'active' ? '활성' : asset.status === 'inactive' ? '비활성' : '폐기'}
                 </span>
@@ -357,7 +357,7 @@ export function ScanRow({ item: scan }: { item: ScanResult; index: number }) {
               <h3 className="truncate font-medium text-primary transition-colors group-hover:text-accent">
                 {scan.originalName || scan.fileName}
               </h3>
-              <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Clock ? 'border-amber-500/30 bg-amber-500/[0.06]' : 'text-secondary/30 text-secondary/[0.06]'}`}>
+              <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Clock ? 'border-amber-500/30 bg-amber-500/[0.06]' : 'border-secondary/30 bg-secondary/[0.06]'}`}>
                 <StatusIcon className="h-3 w-3" />
                 {scan.status === 'completed' ? '완료' : scan.status === 'pending' ? '대기중' : '실패'}
               </span>
@@ -497,7 +497,7 @@ export function ReportRow({ item: report }: { item: Report; index: number }) {
               <div className={`flex h-12 w-12 items-center justify-center border font-mono text-sm ${
                 score >= 80 ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600' :
                 score >= 60 ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-600' :
-                'text-secondary/30 text-secondary/[0.06] text-secondary'
+                'border-secondary/30 bg-secondary/[0.06] text-secondary'
               }`}>
                 {score}
               </div>

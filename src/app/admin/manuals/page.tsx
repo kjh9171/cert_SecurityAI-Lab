@@ -52,7 +52,7 @@ const STATUS_STYLES: Record<string, { label: string; color: string }> = {
 const GAP_STATUS_STYLES: Record<string, { label: string; color: string }> = {
   Y: { label: '준수', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' },
   P: { label: '부분준수', color: 'border-amber-500/40 bg-amber-500/10 text-amber-600' },
-  N: { label: '미준수', color: 'text-secondary/40 text-secondary/10 text-secondary' },
+  N: { label: '미준수', color: 'border-crit/40 bg-crit/10 text-crit' },
   NA: { label: '해당없음', color: 'border-hover bg-base text-secondary' },
 };
 

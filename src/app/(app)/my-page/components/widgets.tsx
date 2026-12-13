@@ -278,7 +278,7 @@ export function GroupedReportView({ reports, assets, onViewReport }: GroupedRepo
                     <span className={`border px-1.5 py-0.5 font-mono text-[12px] ${
                       lastScore >= 80 ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600' :
                       lastScore >= 60 ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-600' :
-                      'text-secondary/30 text-secondary/[0.06] text-secondary'
+                      'border-secondary/30 bg-secondary/[0.06] text-secondary'
                     }`}>
                       {lastScore}점
                     </span>
@@ -336,7 +336,7 @@ export function GroupedReportView({ reports, assets, onViewReport }: GroupedRepo
                             ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600'
                             : score >= 60
                               ? 'border-amber-500/30 bg-amber-500/10 text-amber-600'
-                              : 'text-secondary/30 text-secondary/10 text-secondary'
+                              : 'border-secondary/30 bg-secondary/10 text-secondary'
                           : `${status.bg} ${status.color} border-hover`
                       }`}>
                         {score != null ? score : <StatusIcon className="w-3.5 h-3.5" />}
@@ -410,7 +410,7 @@ export function GroupedReportView({ reports, assets, onViewReport }: GroupedRepo
                               <div className={`flex h-10 w-10 items-center justify-center border font-mono text-xs ${
                                 score >= 80 ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600' :
                                 score >= 60 ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-600' :
-                                'text-secondary/30 text-secondary/[0.06] text-secondary'
+                                'border-secondary/30 bg-secondary/[0.06] text-secondary'
                               }`}>
                                 {score}
                               </div>

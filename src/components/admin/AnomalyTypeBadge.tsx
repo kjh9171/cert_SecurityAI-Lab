@@ -16,12 +16,12 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 const TYPE_COLORS: Record<string, string> = {
-  BRUTE_FORCE: 'text-secondary/40 text-secondary',
+  BRUTE_FORCE: 'border-secondary/40 text-secondary',
   ADMIN_OVERACTIVE: 'border-amber-500/40 text-amber-600',
   BULK_UPLOAD: 'border-hover text-secondary',
-  ASSET_DELETION: 'text-secondary/40 text-secondary',
+  ASSET_DELETION: 'border-secondary/40 text-secondary',
   DORMANT_USER: 'border-default text-secondary',
-  SUSPICIOUS_LOGIN: 'text-secondary/40 text-secondary',
+  SUSPICIOUS_LOGIN: 'border-secondary/40 text-secondary',
   RAPID_SCAN: 'border-amber-500/40 text-amber-600',
   UNUSUAL_HOURS: 'border-hover text-secondary',
 };

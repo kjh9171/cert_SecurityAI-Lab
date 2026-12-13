@@ -157,7 +157,7 @@ export default function ReviewIsmsSpec() {
                 )}
               </div>
               {manual.rejectReason && manual.status === 'draft' && (
-                <div className="mt-2 border text-secondary/30 text-secondary/[0.04] p-3">
+                <div className="mt-2 border border-secondary/30 bg-secondary/[0.04] p-3">
                   <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">반려 사유</p>
                   <p className="break-keep text-[12px] text-secondary/80">{manual.rejectReason}</p>
                 </div>

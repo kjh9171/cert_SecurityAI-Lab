@@ -588,7 +588,7 @@ export default function AdminScansPage() {
                           </td>
                           <td className="px-3 py-2 text-xs">
                             <div className="flex gap-1">
-                              {scan.critical > 0 && <span className="border text-secondary/30 text-secondary/10 px-1 font-mono text-[12px] text-secondary">C:{scan.critical}</span>}
+                              {scan.critical > 0 && <span className="border border-crit/30 bg-crit/10 px-1 font-mono text-[12px] text-crit">C:{scan.critical}</span>}
                               {scan.high > 0 && <span className="border border-amber-500/30 bg-amber-500/10 px-1 font-mono text-[12px] text-amber-600">H:{scan.high}</span>}
                               {scan.medium > 0 && <span className="border border-yellow-500/30 bg-yellow-500/[0.07] px-1 font-mono text-[12px] text-yellow-700">M:{scan.medium}</span>}
                               {scan.low > 0 && <span className="border border-hover bg-base px-1 font-mono text-[12px] text-secondary">L:{scan.low}</span>}
@@ -621,7 +621,7 @@ export default function AdminScansPage() {
                           <td className="px-3 py-2 font-bold text-primary">{scan.score !== null ? `${scan.score}점` : '-'}</td>
                           <td className="px-3 py-2 text-xs">
                             <div className="flex gap-1">
-                              {scan.critical > 0 && <span className="border text-secondary/30 text-secondary/10 px-1 font-mono text-[12px] text-secondary">C:{scan.critical}</span>}
+                              {scan.critical > 0 && <span className="border border-crit/30 bg-crit/10 px-1 font-mono text-[12px] text-crit">C:{scan.critical}</span>}
                               {scan.high > 0 && <span className="border border-amber-500/30 bg-amber-500/10 px-1 font-mono text-[12px] text-amber-600">H:{scan.high}</span>}
                               {scan.medium > 0 && <span className="border border-yellow-500/30 bg-yellow-500/[0.07] px-1 font-mono text-[12px] text-yellow-700">M:{scan.medium}</span>}
                               {scan.low > 0 && <span className="border border-hover bg-base px-1 font-mono text-[12px] text-secondary">L:{scan.low}</span>}

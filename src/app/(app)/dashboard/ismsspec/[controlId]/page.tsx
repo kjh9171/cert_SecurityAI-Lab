@@ -309,7 +309,7 @@ export default function ISMSSpecForm() {
       {spec?.gapStatus && (
         <div className={`border p-4 font-mono text-[12px] ${
           spec.gapStatus === 'Y' ? 'border-emerald-500/30 text-emerald-600/80' :
-          spec.gapStatus === 'N' ? 'text-secondary/30 text-secondary' :
+          spec.gapStatus === 'N' ? 'border-crit/30 text-crit' :
           'border-amber-500/30 text-amber-600/80'
         }`}>
           Gap 분석 상태: {GAP_LABELS[spec.gapStatus]?.label || spec.gapStatus}

@@ -743,7 +743,7 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
                         <td className="px-3 py-2 text-secondary">{item.checkName}</td>
                         <td className="px-3 py-2 text-center">
                           <span className={`border px-1.5 py-0.5 font-mono text-[12px] uppercase ${
-                            item.severity === 'critical' || item.severity === 'high' ? 'text-secondary/40 text-secondary' :
+                            item.severity === 'critical' || item.severity === 'high' ? 'border-crit/40 text-crit' :
                             item.severity === 'medium' ? 'border-amber-500/30 text-amber-600/80' : 'border-hover text-secondary'
                           }`}>
                             {item.severity === 'critical' || item.severity === 'high' ? '상' : item.severity === 'medium' ? '중' : '하'}
@@ -752,7 +752,7 @@ const handleDownloadScript = async (assetType: string, options?: { distro?: stri
                         <td className="px-3 py-2 text-center">
                           <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase ${
                             item.result === '양호' ? 'border-emerald-500/30 text-emerald-600/80' :
-                            item.result === '취약' ? 'text-secondary/40 text-secondary' :
+                            item.result === '취약' ? 'border-crit/40 text-crit' :
                             'border-hover text-muted'
                           }`}>
                             {item.result}

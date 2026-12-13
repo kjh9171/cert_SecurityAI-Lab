@@ -17,7 +17,7 @@ const SEVERITY_STYLES: Record<string, { border: string; bg: string; badge: strin
   critical: {
     border: 'text-secondary/35',
     bg: 'text-secondary/[0.05]',
-    badge: 'text-secondary/40 text-secondary',
+    badge: 'border-secondary/40 text-secondary',
     label: '치명',
   },
   high: {

@@ -137,7 +137,7 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
                   href="/my-page"
                   className="flex items-center gap-3 py-2 text-secondary transition-colors hover:text-accent"
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full border text-accent/30 text-accent/10 text-[12px] font-semibold text-safe">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-accent/30 bg-accent/10 text-[12px] font-semibold text-accent-cyan-2">
                     {session?.user?.name?.charAt(0) || 'U'}
                   </span>
                   <span className="flex-1">

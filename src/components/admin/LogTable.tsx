@@ -39,14 +39,14 @@ const LOG_TYPE_BADGE: Record<string, string> = {
   LOGOUT: 'border-hover text-secondary',
   ASSET_CREATE: 'border-emerald-500/30 text-emerald-600',
   ASSET_UPDATE: 'border-amber-500/30 text-amber-600',
-  ASSET_DELETE: 'text-secondary/40 text-secondary',
+  ASSET_DELETE: 'border-secondary/40 text-secondary',
   SCAN_UPLOAD: 'border-hover text-secondary',
   SCAN_ANALYZE: 'border-hover text-secondary',
   REPORT_VIEW: 'border-hover text-secondary',
   GAP_UPDATE: 'border-hover text-secondary',
   MANUAL_UPDATE: 'border-hover text-secondary',
   INQUIRY_CREATE: 'border-amber-500/30 text-amber-600',
-  ADMIN_ACTION: 'text-secondary/40 text-secondary',
+  ADMIN_ACTION: 'border-secondary/40 text-secondary',
 };
 
 export function LogTable({ logs, isLoading }: LogTableProps) {

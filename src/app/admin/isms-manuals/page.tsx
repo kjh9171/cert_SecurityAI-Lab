@@ -364,7 +364,7 @@ export default function AdminIsmsManuals() {
 
       {/* 알림 메시지 */}
       {error && (
-        <div className="flex items-center justify-between border text-secondary/30 text-secondary/[0.04] p-3 text-[12px] text-secondary">
+        <div className="flex items-center justify-between border border-secondary/30 bg-secondary/[0.04] p-3 text-[12px] text-secondary">
           <span className="break-keep">{error}</span>
           <button onClick={() => setError(null)} className="ml-2 text-secondary/60 transition-colors hover:text-crit">&times;</button>
         </div>

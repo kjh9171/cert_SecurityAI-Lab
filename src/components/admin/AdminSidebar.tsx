@@ -179,7 +179,7 @@ function AccordionGroup({
         onClick={onToggle}
         className={`flex w-full items-center gap-3 px-4 py-2.5 text-[12px] transition-colors duration-200
           ${isGroupActive
-            ? 'text-accent/10 text-accent'
+            ? 'bg-accent/10 text-accent'
             : 'text-secondary hover:bg-base hover:text-primary'
           }`}
       >

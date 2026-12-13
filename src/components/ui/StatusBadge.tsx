@@ -90,7 +90,7 @@ export function StatusChip({ status, count, className = '', onClick }: StatusChi
   const variantBorder: Record<string, string> = {
     low: 'border-emerald-500/30 text-emerald-600',
     medium: 'border-amber-500/30 text-amber-600',
-    critical: 'text-secondary/40 text-secondary',
+    critical: 'border-secondary/40 text-secondary',
     neutral: 'border-hover text-secondary',
     high: 'border-amber-500/40 text-amber-600',
   };

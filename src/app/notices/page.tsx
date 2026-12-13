@@ -32,7 +32,7 @@ const TYPE_LABELS: Record<string, string> = {
 const TYPE_COLORS: Record<string, string> = {
   GENERAL: 'border-hover text-secondary',
   UPDATE: 'border-hover text-secondary',
-  SECURITY: 'text-secondary/40 text-secondary',
+  SECURITY: 'border-secondary/40 text-secondary',
   MAINTENANCE: 'border-amber-500/30 text-amber-600',
   VIDEO: 'border-hover text-secondary',
 };

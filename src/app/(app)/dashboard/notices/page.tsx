@@ -33,7 +33,7 @@ const TYPE_LABELS: Record<string, string> = {
 const TYPE_COLORS: Record<string, string> = {
   GENERAL: 'border-hover text-secondary',
   UPDATE: 'border-hover text-secondary',
-  SECURITY: 'text-secondary/40 text-secondary',
+  SECURITY: 'border-crit/40 text-crit',
   MAINTENANCE: 'border-amber-500/30 text-amber-600/80',
   VIDEO: 'border-hover text-secondary',
 };
@@ -281,7 +281,7 @@ export default function DashboardNotices() {
         </div>
       ) : error ? (
         <div className="border text-secondary/30 p-8 text-center">
-          <div className="mx-auto mb-4 flex h-10 w-10 items-center justify-center border text-secondary/40 text-secondary">
+          <div className="mx-auto mb-4 flex h-10 w-10 items-center justify-center border border-secondary/40 text-secondary">
             <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
             </svg>

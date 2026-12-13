@@ -520,7 +520,7 @@ export default function AdminPage() {
             <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary">관리자 대시보드</h1>
           </div>
         </div>
-        <div className="border text-secondary/30 text-secondary/[0.04] p-8 text-center">
+        <div className="border border-secondary/30 bg-secondary/[0.04] p-8 text-center">
           <svg className="mx-auto mb-4 h-6 w-6 text-secondary/80" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
           </svg>
@@ -662,7 +662,7 @@ export default function AdminPage() {
                     <p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-amber-600">{sa.statusDistribution.pending}</p>
                     <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.12em] text-amber-600/70">대기</p>
                   </div>
-                  <div className="border text-secondary/30 text-secondary/[0.06] p-3 text-center">
+                  <div className="border border-secondary/30 bg-secondary/[0.06] p-3 text-center">
                     <p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-secondary">{sa.churnRate}%</p>
                     <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.12em] text-secondary/70">전체 해지율</p>
                   </div>
@@ -829,7 +829,7 @@ export default function AdminPage() {
             <div className="flex h-64 items-center justify-center"><div className="h-6 w-6 animate-spin rounded-full border border-hover border-t-white" /></div>
           ) : (
             <>
-              <div className={`border p-4 ${healthData?.status === 'healthy' ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600' : healthData?.status === 'degraded' ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-600' : 'text-secondary/30 text-secondary/[0.06] text-secondary'}`}>
+              <div className={`border p-4 ${healthData?.status === 'healthy' ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600' : healthData?.status === 'degraded' ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-600' : 'border-secondary/30 bg-secondary/[0.06] text-secondary'}`}>
                 <div className="flex items-center gap-3">
                   <div className={`h-2 w-2 rounded-full ${healthData?.status === 'healthy' ? 'bg-emerald-400' : healthData?.status === 'degraded' ? 'bg-amber-400' : 'text-secondary'}`} />
                   <div>
@@ -845,7 +845,7 @@ export default function AdminPage() {
               </div>
               <Card><h4 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-muted">서비스 활동 현황</h4><div className="grid grid-cols-2 gap-4 md:grid-cols-4"><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-primary">{healthData?.activity?.totalScans}</p><p className="mt-1 text-[12px] text-muted">전체 진단</p></div><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-primary">{healthData?.activity?.totalAssets}</p><p className="mt-1 text-[12px] text-muted">등록 자산</p></div><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-primary">{healthData?.activity?.totalReports}</p><p className="mt-1 text-[12px] text-muted">생성 보고서</p></div><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-primary">{healthData?.activity?.totalDiagnostics}</p><p className="mt-1 text-[12px] text-muted">진단 실행</p></div><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-primary">{healthData?.activity?.scans24h}</p><p className="mt-1 text-[12px] text-muted">최근 24h 진단</p></div><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-primary">{healthData?.activity?.totalGapAnalyses}</p><p className="mt-1 text-[12px] text-muted">갭 분석</p></div></div></Card>
               {(healthData?.errors?.recent24h ?? 0) > 0 && (
-                <Card><div className="mb-3 flex items-center justify-between"><h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">최근 오류 로그 (24시간)</h4><span className="border text-secondary/30 text-secondary/10 px-2 py-0.5 font-mono text-[12px] text-secondary">{healthData?.errors?.recent24h ?? 0}건</span></div><div className="space-y-2">{healthData?.errors?.logs?.map((e, i: number) => (<div key={i} className="flex items-start gap-2 border border-default bg-base p-2 text-[12px]"><span className="shrink-0 text-secondary">&#9888;</span><span className="w-24 shrink-0 font-mono text-[12px] text-muted">{new Date(e.time).toLocaleString('ko-KR')}</span><span className="flex-1 truncate text-secondary">{e.action}</span><span className="shrink-0 text-accent">{e.user}</span></div>))}</div></Card>
+                <Card><div className="mb-3 flex items-center justify-between"><h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">최근 오류 로그 (24시간)</h4><span className="border border-secondary/30 bg-secondary/10 px-2 py-0.5 font-mono text-[12px] text-secondary">{healthData?.errors?.recent24h ?? 0}건</span></div><div className="space-y-2">{healthData?.errors?.logs?.map((e, i: number) => (<div key={i} className="flex items-start gap-2 border border-default bg-base p-2 text-[12px]"><span className="shrink-0 text-secondary">&#9888;</span><span className="w-24 shrink-0 font-mono text-[12px] text-muted">{new Date(e.time).toLocaleString('ko-KR')}</span><span className="flex-1 truncate text-secondary">{e.action}</span><span className="shrink-0 text-accent">{e.user}</span></div>))}</div></Card>
               )}
             </>
           )}
@@ -1019,7 +1019,7 @@ export default function AdminPage() {
                             <td className="py-1.5 text-right font-mono text-[12px] text-secondary">{(log.inputTokens + log.outputTokens).toLocaleString()}</td>
                             <td className="py-1.5 text-right font-mono text-[12px] text-secondary">${Number(log.estimatedCostUsd || 0).toFixed(4)}</td>
                             <td className="py-1.5 text-center">
-                              <span className={`border px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${log.status === 'SUCCESS' ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' : 'text-secondary/40 text-secondary/10 text-secondary'}`}>
+                              <span className={`border px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${log.status === 'SUCCESS' ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' : 'border-secondary/40 bg-secondary/10 text-secondary'}`}>
                                 {log.status}
                               </span>
                             </td>

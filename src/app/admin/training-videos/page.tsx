@@ -189,7 +189,7 @@ export default function TrainingVideosAdminPage() {
 
   if (error) {
     return (
-      <div className="border text-secondary/30 text-secondary/[0.04] p-8 text-center">
+      <div className="border border-secondary/30 bg-secondary/[0.04] p-8 text-center">
         <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">데이터 로딩 실패</p>
         <p className="mb-4 break-keep text-[12px] text-secondary">{error}</p>
         <button
@@ -481,7 +481,7 @@ export default function TrainingVideosAdminPage() {
                       <td className="px-2 py-2 text-center">
                         <button
                           onClick={() => deleteReview(review.id)}
-                          className="inline-flex items-center gap-1 border text-secondary/30 text-secondary/10 px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors hover:text-crit hover:text-crit/20"
+                          className="inline-flex items-center gap-1 border border-secondary/30 bg-secondary/10 px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors hover:text-crit hover:text-crit/20"
                         >
                           <Trash2 className="h-3 w-3" />
                           삭제

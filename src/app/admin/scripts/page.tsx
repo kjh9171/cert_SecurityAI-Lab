@@ -34,7 +34,7 @@ const ASSET_TYPES = [
 ];
 
 const SEVERITY_STYLES: Record<string, { label: string; color: string }> = {
-  critical: { label: 'Critical', color: 'text-secondary/40 text-secondary/10 text-secondary' },
+  critical: { label: 'Critical', color: 'border-crit/40 bg-crit/10 text-crit' },
   high: { label: 'High', color: 'border-amber-500/40 bg-amber-500/10 text-amber-600' },
   medium: { label: 'Medium', color: 'border-yellow-500/30 bg-yellow-500/[0.07] text-yellow-700' },
   low: { label: 'Low', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' },
@@ -288,7 +288,7 @@ export default function AdminScriptsPage() {
                   <span className="truncate text-[12px] font-medium text-primary">{script.fileName}</span>
                   <span className="font-mono text-[12px] text-muted">v{script.version}</span>
                   {!script.isActive && (
-                    <span className="border text-secondary/30 text-secondary/10 px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">비활성</span>
+                    <span className="border border-secondary/30 bg-secondary/10 px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">비활성</span>
                   )}
                   <span className="font-mono text-[12px] text-muted">
                     ({script._count?.checkItems || 0}개 항목)

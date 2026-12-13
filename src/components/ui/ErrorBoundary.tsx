@@ -33,7 +33,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       return (
         <div className="flex min-h-screen items-center justify-center bg-base p-8 text-primary">
           <div className="w-full max-w-md border border-default bg-white p-8 text-center break-keep">
-            <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center border text-secondary/30 text-secondary">
+            <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center border border-secondary/30 text-secondary">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
               </svg>

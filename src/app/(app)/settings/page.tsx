@@ -352,7 +352,7 @@ export default function SettingsPage() {
       {activeSection === 'password' && (
         <Card className="space-y-4">
           <h3 className="text-sm font-semibold text-primary">비밀번호 변경</h3>
-          {passwordError && <div className="border text-secondary/30 text-secondary/[0.06] px-4 py-2 text-sm text-secondary">{passwordError}</div>}
+          {passwordError && <div className="border border-secondary/30 bg-secondary/[0.06] px-4 py-2 text-sm text-secondary">{passwordError}</div>}
           {passwordSuccess && <div className="border border-emerald-500/25 bg-emerald-500/[0.06] px-4 py-2 text-sm text-emerald-600">{passwordSuccess}</div>}
           <div>
             <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.12em] text-safe">현재 비밀번호</label>
@@ -453,7 +453,7 @@ export default function SettingsPage() {
             )}
 
             {(confirmMessage || confirmError) && (
-              <div className={`border px-4 py-2 text-sm ${confirmError ? 'text-secondary/30 text-secondary/[0.06] text-secondary' : 'border-emerald-500/25 bg-emerald-500/[0.06] text-emerald-600'}`}>
+              <div className={`border px-4 py-2 text-sm ${confirmError ? 'border-secondary/30 bg-secondary/[0.06] text-secondary' : 'border-emerald-500/25 bg-emerald-500/[0.06] text-emerald-600'}`}>
                 {confirmError || confirmMessage}
               </div>
             )}
@@ -505,7 +505,7 @@ export default function SettingsPage() {
 
       {activeSection === 'delete-account' && (
         <Card className="space-y-4 text-secondary/30">
-          <div className="-m-4 mb-0 border-b text-secondary/25 text-secondary/[0.06] p-4">
+          <div className="-m-4 mb-0 border-b border-secondary/25 bg-secondary/[0.06] p-4">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-secondary">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
               계정 탈퇴
@@ -517,7 +517,7 @@ export default function SettingsPage() {
           </div>
           <div className="space-y-4 pt-2">
             {deleteSuccess && <div className="border border-emerald-500/25 bg-emerald-500/[0.06] px-4 py-2 text-sm text-emerald-600">{deleteSuccess}</div>}
-            {deleteError && <div className="border text-secondary/30 text-secondary/[0.06] px-4 py-2 text-sm text-secondary">{deleteError}</div>}
+            {deleteError && <div className="border border-secondary/30 bg-secondary/[0.06] px-4 py-2 text-sm text-secondary">{deleteError}</div>}
             <div>
               <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.12em] text-safe">비밀번호 확인</label>
               <input type="password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} className="h-10 w-full border border-default bg-transparent px-3 text-sm text-primary placeholder:text-accent transition-colors focus:text-accent focus:outline-none" placeholder="현재 비밀번호를 입력하세요" disabled={deleting} />

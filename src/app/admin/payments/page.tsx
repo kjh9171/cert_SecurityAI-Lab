@@ -79,7 +79,7 @@ export default function AdminPaymentsPage() {
           <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">Admin / Payments</p>
           <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary">결제 관리</h1>
         </div>
-        <div className="border text-secondary/30 text-secondary/[0.04] p-8 text-center">
+        <div className="border border-secondary/30 bg-secondary/[0.04] p-8 text-center">
           <svg className="mx-auto mb-4 h-6 w-6 text-secondary/80" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
           </svg>

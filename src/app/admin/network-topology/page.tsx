@@ -103,7 +103,7 @@ export default function AdminNetworkTopologyPage() {
 
       {/* Error state */}
       {error && (
-        <div className="border text-secondary/30 text-secondary/[0.04] p-8 text-center">
+        <div className="border border-secondary/30 bg-secondary/[0.04] p-8 text-center">
           <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">데이터 로딩 실패</p>
           <p className="mb-4 break-keep text-[12px] text-secondary">{error}</p>
           <Button onClick={loadTopologies} variant="outline" size="sm">

@@ -19,7 +19,7 @@ export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
     };
 
     const variantStyles = {
-      critical: 'text-secondary/40 text-secondary/10 text-secondary',
+      critical: 'border-crit/40 bg-crit/10 text-crit',
       high: 'border-amber-500/40 bg-amber-500/10 text-amber-600',
       medium: 'border-yellow-500/30 bg-yellow-500/[0.07] text-yellow-700',
       low: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600',

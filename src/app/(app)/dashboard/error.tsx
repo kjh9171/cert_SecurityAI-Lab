@@ -13,7 +13,7 @@ export default function DashboardError({
         <p className="mb-4 font-mono text-[12px] uppercase tracking-[0.16em] text-secondary">
           Error · Dashboard
         </p>
-        <div className="mb-5 flex h-10 w-10 items-center justify-center border text-secondary/40 text-secondary">
+        <div className="mb-5 flex h-10 w-10 items-center justify-center border border-secondary/40 text-secondary">
           <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
           </svg>

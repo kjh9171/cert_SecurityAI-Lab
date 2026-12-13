@@ -366,9 +366,9 @@ export default function Home() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="group flex flex-col gap-2 rounded-lg border bg-hover p-3 transition-all hover:text-accent/40 hover:text-accent/[0.03]"
+                    className="group flex flex-col gap-2 rounded-lg border bg-hover p-3 transition-all hover:border-accent/40 hover:bg-accent/[0.03]"
                   >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg text-accent/10 text-accent">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent/10 text-accent">
                       <Icon className="h-[18px] w-[18px]" aria-hidden />
                     </span>
                     <span className="text-[13px] font-semibold text-primary group-hover:text-safe">
@@ -426,7 +426,7 @@ export default function Home() {
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         {notice.pinned && (
-                          <span className="shrink-0 rounded text-accent/10 px-1.5 py-0.5 text-[12px] font-semibold text-safe">
+                          <span className="shrink-0 rounded bg-accent/10 px-1.5 py-0.5 text-[12px] font-semibold text-safe">
                             고정
                           </span>
                         )}
@@ -476,7 +476,7 @@ export default function Home() {
           <section className="rounded-xl border border-default bg-white p-5">
             {user ? (
               <div className="text-center">
-                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full text-accent/10 text-accent">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent/10 text-accent">
                   <User className="h-6 w-6" aria-hidden />
                 </span>
                 <p className="mt-3 text-[14px] font-bold">{user.name || '회원'}님</p>
@@ -486,7 +486,7 @@ export default function Home() {
                 </span>
                 <Link
                   href="/dashboard"
-                  className="mt-4 flex h-10 items-center justify-center gap-2 rounded-md text-accent text-[13px] font-semibold text-white transition-colors hover:text-safe"
+                  className="mt-4 flex h-10 items-center justify-center gap-2 rounded-md bg-accent text-[13px] font-semibold text-white transition-colors hover:bg-accent-cyan-2"
                 >
                   <LayoutDashboard className="h-4 w-4" aria-hidden />
                   대시보드로 이동
@@ -541,7 +541,7 @@ export default function Home() {
                   <button
                     type="submit"
                     disabled={loggingIn}
-                    className="flex h-10 w-full items-center justify-center rounded-md text-accent text-[13px] font-semibold text-white transition-colors hover:text-safe disabled:opacity-60"
+                    className="flex h-10 w-full items-center justify-center rounded-md bg-accent text-[13px] font-semibold text-white transition-colors hover:bg-accent-cyan-2 disabled:opacity-60"
                   >
                     {loggingIn ? '로그인 중…' : '로그인'}
                   </button>
@@ -587,7 +587,7 @@ export default function Home() {
             </p>
             <Link
               href="/contact"
-              className="mt-3 flex h-9 items-center justify-center gap-1.5 rounded-md border text-accent/30 bg-white text-[12px] font-semibold text-safe transition-colors hover:text-accent hover:text-white"
+              className="mt-3 flex h-9 items-center justify-center gap-1.5 rounded-md border border-accent/30 bg-white text-[12px] font-semibold text-accent-cyan-2 transition-colors hover:bg-accent hover:text-white"
             >
               <Mail className="h-3.5 w-3.5" aria-hidden />
               도입 문의하기
