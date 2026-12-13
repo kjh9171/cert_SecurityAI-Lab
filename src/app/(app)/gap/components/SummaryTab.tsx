@@ -202,8 +202,8 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={domainScores}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--bg-hover)" />
-              <XAxis dataKey="domain" fontSize={10} tick={{ fill: '#737373' }} axisLine={{ stroke: 'var(--border-default)' }} tickLine={false} />
-              <YAxis domain={[0, 100]} tick={{ fill: '#737373' }} fontSize={10} axisLine={{ stroke: 'var(--border-default)' }} tickLine={false} />
+              <XAxis dataKey="domain" fontSize={10} tick={{ fill: 'var(--text-muted)' }} axisLine={{ stroke: 'var(--border-default)' }} tickLine={false} />
+              <YAxis domain={[0, 100]} tick={{ fill: 'var(--text-muted)' }} fontSize={10} axisLine={{ stroke: 'var(--border-default)' }} tickLine={false} />
               <Tooltip
                 contentStyle={{
                   backgroundColor: 'var(--bg-surface)',
@@ -218,7 +218,7 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
                 fill="rgba(3,199,90,0.75)"
                 radius={[0, 0, 0, 0]}
                 maxBarSize={60}
-                label={{ position: 'top', fontSize: 10, fill: '#737373' }}
+                label={{ position: 'top', fontSize: 10, fill: 'var(--text-muted)' }}
               />
             </BarChart>
           </ResponsiveContainer>
@@ -232,10 +232,10 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
           <ResponsiveContainer width="100%" height={300}>
             <RadarChart data={domainScores}>
               <PolarGrid stroke="var(--border-default)" />
-              <PolarAngleAxis dataKey="domain" fontSize={10} tick={{ fill: '#737373' }} />
+              <PolarAngleAxis dataKey="domain" fontSize={10} tick={{ fill: 'var(--text-muted)' }} />
               <PolarRadiusAxis domain={[0, 100]} tick={{ fill: '#9ca3af' }} axisLine={false} />
               <Radar name="준수율" dataKey="score" stroke="var(--accent-cyan)" fill="var(--accent-cyan)" fillOpacity={0.15} />
-              <Legend wrapperStyle={{ fontSize: '11px', color: '#737373' }} />
+              <Legend wrapperStyle={{ fontSize: '11px', color: 'var(--text-muted)' }} />
             </RadarChart>
           </ResponsiveContainer>
         </Card>
@@ -254,7 +254,7 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
           <ResponsiveContainer width="100%" height={Math.max(450, radarData.length * 30)}>
             <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="70%">
               <PolarGrid stroke="var(--border-default)" />
-              <PolarAngleAxis dataKey="area" fontSize={9} tick={{ fill: '#737373' }} />
+              <PolarAngleAxis dataKey="area" fontSize={9} tick={{ fill: 'var(--text-muted)' }} />
               <PolarRadiusAxis domain={[0, 100]} fontSize={9} tickCount={5} tick={{ fill: '#9ca3af' }} axisLine={false} />
               {radarKeys.map((key, i) => (
                 <Radar
@@ -281,7 +281,7 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
                   );
                 }}
               />
-              <Legend wrapperStyle={{ fontSize: '11px', color: '#737373' }} />
+              <Legend wrapperStyle={{ fontSize: '11px', color: 'var(--text-muted)' }} />
             </RadarChart>
           </ResponsiveContainer>
         ) : (
