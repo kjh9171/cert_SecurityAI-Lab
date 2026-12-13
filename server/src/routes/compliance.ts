@@ -83,6 +83,50 @@ compliance.post('/bulk-delete', async (c) => {
   }
 });
 
+// GET /api/compliance/versions — 기준 버전별 항목 수와 시행일
+compliance.get('/versions', async (c) => {
+  const guard = requireAdmin(c);
+  if (guard instanceof Response) return guard;
+  const rows = await prisma.iSMSControl.groupBy({
+    by: ['standardVersion'],
+    _count: { _all: true },
+    _min: { effectiveFrom: true },
+  });
+  return c.json({
+    versions: rows
+      .map((row) => ({
+        version: row.standardVersion,
+        count: row._count._all,
+        effectiveFrom: row._min.effectiveFrom?.toISOString() ?? null,
+      }))
+      .sort((a, b) => a.version.localeCompare(b.version)),
+  });
+});
+
+// GET /api/compliance/diff?from=2026&to=2027 — 버전별 항목 추가·삭제·변경 비교
+compliance.get('/diff', async (c) => {
+  const guard = requireAdmin(c);
+  if (guard instanceof Response) return guard;
+  const from = c.req.query('from');
+  const to = c.req.query('to');
+  if (!from || !to) return c.json({ message: 'from, to 버전이 필요합니다.' }, 400);
+  const select = { code: true, title: true, requirement: true, keyChecks: true } as const;
+  const [oldRows, newRows] = await Promise.all([
+    prisma.iSMSControl.findMany({ where: { standardVersion: from }, select }),
+    prisma.iSMSControl.findMany({ where: { standardVersion: to }, select }),
+  ]);
+  const oldByCode = new Map(oldRows.map((row) => [row.code, row]));
+  const newByCode = new Map(newRows.map((row) => [row.code, row]));
+  const signature = (row: (typeof newRows)[number]) => JSON.stringify([row.title, row.requirement, row.keyChecks]);
+  return c.json({
+    from,
+    to,
+    added: newRows.filter((row) => !oldByCode.has(row.code)).map((row) => ({ code: row.code, title: row.title })),
+    removed: oldRows.filter((row) => !newByCode.has(row.code)).map((row) => ({ code: row.code, title: row.title })),
+    changed: newRows.filter((row) => oldByCode.has(row.code) && signature(oldByCode.get(row.code)!) !== signature(row)).map((row) => ({ code: row.code, title: row.title })),
+  });
+});
+
 // GET /api/compliance
 compliance.get('/', async (c) => {
   const guard = requireAdmin(c);
@@ -91,11 +135,16 @@ compliance.get('/', async (c) => {
   const domain = c.req.query('domain');
   const area = c.req.query('area');
   const search = c.req.query('search');
+  const version = c.req.query('version');
   const page = parseInt(c.req.query('page') || '1');
   const limit = parseInt(c.req.query('limit') || '50');
   const offset = (page - 1) * limit;
 
   const where: Prisma.ISMSControlWhereInput = {};
+
+  if (version) {
+    where.standardVersion = version; // 기준 버전별 조회
+  }
 
   if (domain) {
     where.domain = { contains: domain, mode: 'insensitive' };
@@ -133,6 +182,8 @@ compliance.get('/', async (c) => {
         requirement: true,
         keyChecks: true,
         order: true,
+        standardVersion: true,
+        effectiveFrom: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -157,7 +208,7 @@ compliance.post('/', async (c) => {
   if (guard instanceof Response) return guard;
 
   const body = await c.req.json();
-  const { code, domain, area, title, objective, description, requirement, keyChecks, order } = body;
+  const { code, domain, area, title, objective, description, requirement, keyChecks, order, standardVersion, effectiveFrom } = body;
 
   if (!code || !domain || !area || !title) {
     return c.json({
@@ -184,6 +235,8 @@ compliance.post('/', async (c) => {
       requirement: requirement || null,
       keyChecks: keyChecks || null,
       order: order || 0,
+      standardVersion: standardVersion || '2026',
+      effectiveFrom: effectiveFrom ? new Date(effectiveFrom) : null,
     },
   });
 
@@ -196,7 +249,7 @@ compliance.patch('/', async (c) => {
   if (guard instanceof Response) return guard;
 
   const body = await c.req.json();
-  const { id, code, domain, area, title, objective, description, requirement, keyChecks, order } = body;
+  const { id, code, domain, area, title, objective, description, requirement, keyChecks, order, standardVersion, effectiveFrom } = body;
 
   if (!id) {
     return c.json({ message: 'ID가 필요합니다.' }, 400);
@@ -224,6 +277,8 @@ compliance.patch('/', async (c) => {
   if (requirement !== undefined) updateData.requirement = requirement;
   if (keyChecks !== undefined) updateData.keyChecks = keyChecks;
   if (order !== undefined) updateData.order = order;
+  if (standardVersion !== undefined) updateData.standardVersion = standardVersion;
+  if (effectiveFrom !== undefined) updateData.effectiveFrom = effectiveFrom ? new Date(effectiveFrom) : null;
 
   if (Object.keys(updateData).length === 0) {
     return c.json({ message: '변경할 내용이 없습니다.' }, 400);
