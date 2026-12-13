@@ -28,7 +28,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         <div className="sticky top-0 z-30 flex items-center gap-4 border-b border-default bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden">
           <button
             onClick={() => setIsMobileMenuOpen(true)}
-            className="p-2 text-crit transition-colors hover:text-accent"
+            className="p-2 text-secondary transition-colors hover:text-accent"
             aria-label="메뉴 열기"
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

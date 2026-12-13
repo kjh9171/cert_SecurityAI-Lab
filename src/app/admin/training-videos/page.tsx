@@ -189,9 +189,9 @@ export default function TrainingVideosAdminPage() {
 
   if (error) {
     return (
-      <div className="border text-crit/30 text-crit/[0.04] p-8 text-center">
-        <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">데이터 로딩 실패</p>
-        <p className="mb-4 break-keep text-[12px] text-crit">{error}</p>
+      <div className="border text-secondary/30 text-secondary/[0.04] p-8 text-center">
+        <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">데이터 로딩 실패</p>
+        <p className="mb-4 break-keep text-[12px] text-secondary">{error}</p>
         <button
           onClick={fetchVideos}
           className="border border-hover bg-transparent px-4 py-2 text-[12px] font-medium text-primary transition-colors hover:text-accent hover:text-accent"
@@ -218,7 +218,7 @@ export default function TrainingVideosAdminPage() {
           className={`border px-4 py-2 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${
             activeTab === 'videos'
               ? 'text-accent text-accent text-white'
-              : 'border-hover bg-transparent text-crit hover:text-accent/70 hover:text-accent'
+              : 'border-hover bg-transparent text-secondary hover:text-accent/70 hover:text-accent'
           }`}
         >
           교육 영상
@@ -228,7 +228,7 @@ export default function TrainingVideosAdminPage() {
           className={`border px-4 py-2 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${
             activeTab === 'reviews'
               ? 'text-accent text-accent text-white'
-              : 'border-hover bg-transparent text-crit hover:text-accent/70 hover:text-accent'
+              : 'border-hover bg-transparent text-secondary hover:text-accent/70 hover:text-accent'
           }`}
         >
           교육 후기
@@ -251,7 +251,7 @@ export default function TrainingVideosAdminPage() {
           {/* Add Form */}
           {showAddForm && (
             <Card className="p-6">
-              <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">새 비디오 추가</h3>
+              <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">새 비디오 추가</h3>
               <div className="space-y-4">
                 <div>
                   <label htmlFor="newTitle" className={LABEL_CLASS}>제목</label>
@@ -294,7 +294,7 @@ export default function TrainingVideosAdminPage() {
                     onChange={(e) => setNewIsFeatured(e.target.checked)}
                     className="h-4 w-4 text-accent"
                   />
-                  <label htmlFor="newIsFeatured" className="text-[12px] text-crit">피드 강조</label>
+                  <label htmlFor="newIsFeatured" className="text-[12px] text-secondary">피드 강조</label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <input
@@ -304,7 +304,7 @@ export default function TrainingVideosAdminPage() {
                     onChange={(e) => setNewIsPublished(e.target.checked)}
                     className="h-4 w-4 text-accent"
                   />
-                  <label htmlFor="newIsPublished" className="text-[12px] text-crit">공개</label>
+                  <label htmlFor="newIsPublished" className="text-[12px] text-secondary">공개</label>
                 </div>
                 <div>
                   <label htmlFor="newOrder" className={LABEL_CLASS}>순서</label>
@@ -338,7 +338,7 @@ export default function TrainingVideosAdminPage() {
           {/* Videos List */}
           <Card>
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">교육 비디오 목록</h3>
+              <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">교육 비디오 목록</h3>
               <Badge variant="neutral" className="text-xs">
                 총 {filteredVideos.length}개
               </Badge>
@@ -405,14 +405,14 @@ export default function TrainingVideosAdminPage() {
                         ) : (
                           <>
                             <td className="px-2 py-2 font-medium text-primary">{video.title}</td>
-                            <td className="max-w-xs truncate px-2 py-2 text-crit">
+                            <td className="max-w-xs truncate px-2 py-2 text-secondary">
                               <a href={video.youtubeUrl} target="_blank" rel="noopener noreferrer" className="font-mono text-[12px] text-secondary underline-offset-2 hover:text-accent hover:underline">{video.youtubeUrl}</a>
                             </td>
-                            <td className="max-w-xs truncate px-2 py-2 text-crit">{video.description}</td>
+                            <td className="max-w-xs truncate px-2 py-2 text-secondary">{video.description}</td>
                             <td className="px-2 py-2 text-center">
                               {video.isFeatured ? <Badge variant="high" className="text-[12px]">피드 강조</Badge> : <span className="text-[12px] text-accent">-</span>}
                             </td>
-                            <td className="px-2 py-2 text-center font-mono text-[12px] text-crit">{video.order}</td>
+                            <td className="px-2 py-2 text-center font-mono text-[12px] text-secondary">{video.order}</td>
                             <td className="px-2 py-2 text-center">
                               {video.isPublished ? <Badge variant="low" className="text-[12px]">공개</Badge> : <Badge variant="neutral" className="text-[12px]">비공개</Badge>}
                             </td>
@@ -438,7 +438,7 @@ export default function TrainingVideosAdminPage() {
       {activeTab === 'reviews' && (
         <Card>
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">교육 후기 관리</h3>
+            <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">교육 후기 관리</h3>
             <Badge variant="neutral" className="text-xs">
               총 {reviews.length}개
             </Badge>
@@ -468,20 +468,20 @@ export default function TrainingVideosAdminPage() {
                         <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] ${
                           review.rating >= 4 ? 'border-amber-500/40 bg-amber-500/10 text-amber-600' :
                           review.rating >= 3 ? 'border-yellow-500/30 bg-yellow-500/[0.07] text-yellow-700' :
-                          'border-hover bg-base text-crit'
+                          'border-hover bg-base text-secondary'
                         }`}>
                           <Star className="h-3 w-3" />
                           {review.rating}
                         </span>
                       </td>
-                      <td className="max-w-md truncate px-2 py-2 text-crit">{review.content}</td>
+                      <td className="max-w-md truncate px-2 py-2 text-secondary">{review.content}</td>
                       <td className="whitespace-nowrap px-2 py-2 text-muted">
                         {new Date(review.createdAt).toLocaleDateString('ko-KR')}
                       </td>
                       <td className="px-2 py-2 text-center">
                         <button
                           onClick={() => deleteReview(review.id)}
-                          className="inline-flex items-center gap-1 border text-crit/30 text-crit/10 px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-crit transition-colors hover:text-crit hover:text-crit/20"
+                          className="inline-flex items-center gap-1 border text-secondary/30 text-secondary/10 px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors hover:text-crit hover:text-crit/20"
                         >
                           <Trash2 className="h-3 w-3" />
                           삭제

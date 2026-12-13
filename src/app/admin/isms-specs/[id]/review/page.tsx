@@ -26,10 +26,10 @@ interface ManualDetail {
 }
 
 const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  draft: { label: '작성중', color: 'border-hover bg-base text-crit' },
+  draft: { label: '작성중', color: 'border-hover bg-base text-secondary' },
   submitted: { label: '검토대기', color: 'border-amber-500/40 bg-amber-500/10 text-amber-600' },
   published: { label: '승인 완료', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' },
-  archived: { label: '보관', color: 'border-hover bg-base text-crit' },
+  archived: { label: '보관', color: 'border-hover bg-base text-secondary' },
 };
 
 const FIELD_CLASS = 'w-full border border-default bg-transparent p-2 text-[12px] text-primary placeholder:text-accent focus:text-accent focus:outline-none';
@@ -157,14 +157,14 @@ export default function ReviewIsmsSpec() {
                 )}
               </div>
               {manual.rejectReason && manual.status === 'draft' && (
-                <div className="mt-2 border text-crit/30 text-crit/[0.04] p-3">
-                  <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">반려 사유</p>
-                  <p className="break-keep text-[12px] text-crit/80">{manual.rejectReason}</p>
+                <div className="mt-2 border text-secondary/30 text-secondary/[0.04] p-3">
+                  <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">반려 사유</p>
+                  <p className="break-keep text-[12px] text-secondary/80">{manual.rejectReason}</p>
                 </div>
               )}
 
               <div className="border-t border-default pt-4">
-                <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">명세서 내용</h3>
+                <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">명세서 내용</h3>
                 <div className="space-y-3">
                   {Object.entries(content).map(([key, value]) => (
                     <div key={key}>
@@ -188,14 +188,14 @@ export default function ReviewIsmsSpec() {
         {/* Right: Review Panel */}
         <div className="space-y-4">
           <Card>
-            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">검토 패널</h3>
+            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">검토 패널</h3>
 
             <div className="mb-4">
               <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-muted">현재 상태</p>
               <span className={`inline-flex items-center border px-3 py-1 font-mono text-[12px] uppercase tracking-[0.08em] ${
                 manual.status === 'published' ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' :
                 manual.status === 'submitted' ? 'border-amber-500/40 bg-amber-500/10 text-amber-600' :
-                'border-hover bg-base text-crit'
+                'border-hover bg-base text-secondary'
               }`}>
                 {STATUS_LABELS[manual.status]?.label || manual.status}
               </span>

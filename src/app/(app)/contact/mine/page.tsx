@@ -40,7 +40,7 @@ export default function ContactMinePage() {
       <div className="max-w-3xl space-y-6 break-keep">
         <button
           onClick={() => setSelected(null)}
-          className="inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.14em] text-crit transition-colors hover:text-accent"
+          className="inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary transition-colors hover:text-accent"
         >
           ← 목록으로
         </button>
@@ -121,13 +121,13 @@ export default function ContactMinePage() {
                   <h3 className="text-sm font-medium text-primary">{inquiry.title}</h3>
                   <Badge variant={statusInfo.level}>{statusInfo.label}</Badge>
                 </div>
-                <p className="mb-2 line-clamp-2 text-[13px] leading-relaxed text-crit">{inquiry.content}</p>
+                <p className="mb-2 line-clamp-2 text-[13px] leading-relaxed text-secondary">{inquiry.content}</p>
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-muted">
                     {new Date(inquiry.createdAt).toLocaleDateString('ko-KR')}
                   </span>
                   {inquiry.answer && (
-                    <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-crit">답변 완료</span>
+                    <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">답변 완료</span>
                   )}
                 </div>
               </div>

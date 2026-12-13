@@ -93,12 +93,12 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
           />
           <div className="absolute bottom-0 left-0 right-0 max-h-[82vh] animate-slide-up overflow-y-auto border-t border-hover bg-white">
             <div className="sticky top-0 flex items-center justify-between border-b border-default bg-white px-5 py-4">
-              <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-crit">Index / All</p>
+              <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-secondary">Index / All</p>
               <button
                 type="button"
                 aria-label="닫기"
                 onClick={onCloseSheet}
-                className="p-1.5 text-crit transition-colors hover:text-accent"
+                className="p-1.5 text-secondary transition-colors hover:text-accent"
               >
                 <X className="h-4 w-4" strokeWidth={1.6} />
               </button>
@@ -120,7 +120,7 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
                           key={item.href}
                           href={item.href}
                           className={`flex items-center gap-2.5 border-b bg-hover py-2.5 text-[12px] transition-colors ${
-                            active ? 'font-medium text-accent' : 'text-crit hover:text-primary'
+                            active ? 'font-medium text-accent' : 'text-secondary hover:text-primary'
                           }`}
                         >
                           <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-accent' : 'text-muted'}`} strokeWidth={1.6} />
@@ -135,7 +135,7 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
               <div className="mt-2 space-y-1 border-t border-default pt-4">
                 <Link
                   href="/my-page"
-                  className="flex items-center gap-3 py-2 text-crit transition-colors hover:text-accent"
+                  className="flex items-center gap-3 py-2 text-secondary transition-colors hover:text-accent"
                 >
                   <span className="flex h-7 w-7 items-center justify-center rounded-full border text-accent/30 text-accent/10 text-[12px] font-semibold text-safe">
                     {session?.user?.name?.charAt(0) || 'U'}
@@ -153,7 +153,7 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
                     href="/admin"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 py-2 text-crit transition-colors hover:text-accent"
+                    className="flex items-center gap-3 py-2 text-secondary transition-colors hover:text-accent"
                   >
                     <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.6} />
                     <span className="text-[12px]">관리자 페이지</span>
@@ -163,7 +163,7 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
                 <button
                   type="button"
                   onClick={() => signOut({ callbackUrl: '/' })}
-                  className="flex w-full items-center gap-3 py-2 text-[12px] text-crit transition-colors hover:text-accent"
+                  className="flex w-full items-center gap-3 py-2 text-[12px] text-secondary transition-colors hover:text-accent"
                 >
                   로그아웃
                 </button>

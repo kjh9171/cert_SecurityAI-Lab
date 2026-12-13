@@ -428,7 +428,7 @@ function GapAnalysis() {
       <div className="flex h-64 items-center justify-center">
         <div className="space-y-3 text-center">
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border border-hover border-t-white" />
-          <p className="text-[13px] font-medium text-crit">로딩 중...</p>
+          <p className="text-[13px] font-medium text-secondary">로딩 중...</p>
         </div>
       </div>
     );
@@ -442,7 +442,7 @@ function GapAnalysis() {
       <div className="mx-auto max-w-2xl space-y-4">
         <div className="border border-red-500/30 bg-red-500/[0.06] p-4 text-center">
           <p className="mb-1 text-[13px] font-semibold text-red-600">에러 발생</p>
-          <p className="text-[12px] text-crit">{error}</p>
+          <p className="text-[12px] text-secondary">{error}</p>
         </div>
         <button
           onClick={() => loadData()}

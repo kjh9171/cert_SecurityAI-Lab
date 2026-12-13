@@ -84,7 +84,7 @@ export default function InquiryPage() {
       <div className="mx-auto max-w-4xl space-y-6 break-keep">
         <button
           onClick={() => setSelected(null)}
-          className="inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.14em] text-crit transition-colors hover:text-accent"
+          className="inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary transition-colors hover:text-accent"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -154,13 +154,13 @@ export default function InquiryPage() {
                   <h3 className="text-sm font-medium text-primary">{inq.title}</h3>
                   <Badge variant={statusInfo.level}>{statusInfo.label}</Badge>
                 </div>
-                <p className="mb-2 line-clamp-2 text-[13px] leading-relaxed text-crit">{inq.content}</p>
+                <p className="mb-2 line-clamp-2 text-[13px] leading-relaxed text-secondary">{inq.content}</p>
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-muted">
                     {new Date(inq.createdAt).toLocaleDateString('ko-KR')}
                   </span>
                   {inq.answer && (
-                    <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-crit">답변 완료</span>
+                    <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">답변 완료</span>
                   )}
                 </div>
               </div>
@@ -184,7 +184,7 @@ export default function InquiryPage() {
               <button
                 onClick={() => setShowForm(false)}
                 aria-label="닫기"
-                className="flex h-7 w-7 items-center justify-center text-crit transition-colors hover:text-accent"
+                className="flex h-7 w-7 items-center justify-center text-secondary transition-colors hover:text-accent"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

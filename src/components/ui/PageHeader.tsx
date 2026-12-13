@@ -65,7 +65,7 @@ export function PageHeader({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           {eyebrow && (
-            <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-crit">
+            <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-secondary">
               <span aria-hidden className="inline-block h-[3px] w-[3px] text-accent" />
               {eyebrow}
             </p>
@@ -74,7 +74,7 @@ export function PageHeader({
             {title}
           </h1>
           {description && (
-            <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-crit">
+            <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-secondary">
               {description}
             </p>
           )}

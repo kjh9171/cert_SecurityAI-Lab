@@ -110,7 +110,7 @@ export default function Privacy() {
         </div>
 
         <div className="mt-10 border-t border-default pt-6">
-          <Link href="/" className="font-mono text-[12px] uppercase tracking-[0.08em] text-crit underline underline-offset-4 transition-colors duration-300 hover:text-accent">
+          <Link href="/" className="font-mono text-[12px] uppercase tracking-[0.08em] text-secondary underline underline-offset-4 transition-colors duration-300 hover:text-accent">
             ← 홈으로 돌아가기
           </Link>
         </div>

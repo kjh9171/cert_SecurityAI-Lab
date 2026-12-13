@@ -57,13 +57,13 @@ export function StatusDot({ status, size = 'sm', className = '' }: StatusDotProp
   const colorClasses: Record<StatusType, string> = {
     Y: 'bg-emerald-400',
     P: 'bg-amber-400',
-    N: 'text-crit',
+    N: 'text-secondary',
     NA: 'border-hover',
     '-': 'border-hover',
     completed: 'bg-emerald-400',
     in_progress: 'bg-amber-400',
     approved: 'bg-emerald-400',
-    rejected: 'text-crit',
+    rejected: 'text-secondary',
     submitted: 'text-accent',
     draft: 'border-hover',
   };
@@ -90,8 +90,8 @@ export function StatusChip({ status, count, className = '', onClick }: StatusChi
   const variantBorder: Record<string, string> = {
     low: 'border-emerald-500/30 text-emerald-600',
     medium: 'border-amber-500/30 text-amber-600',
-    critical: 'text-crit/40 text-crit',
-    neutral: 'border-hover text-crit',
+    critical: 'text-secondary/40 text-secondary',
+    neutral: 'border-hover text-secondary',
     high: 'border-amber-500/40 text-amber-600',
   };
 

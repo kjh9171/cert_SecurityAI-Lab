@@ -163,7 +163,7 @@ function ProfileModal({
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="p-1.5 text-crit transition-colors hover:text-accent"
+            className="p-1.5 text-secondary transition-colors hover:text-accent"
           >
             <X className="h-4 w-4" strokeWidth={1.6} />
           </button>

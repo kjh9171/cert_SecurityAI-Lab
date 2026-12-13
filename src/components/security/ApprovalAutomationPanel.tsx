@@ -133,14 +133,14 @@ export function ApprovalAutomationPanel() {
                         {STATUS_LABEL[approval.status]}
                       </span>
                       {approval.assetId && (
-                        <span className="text-[12px] text-crit">
+                        <span className="text-[12px] text-secondary">
                           {assetMap.get(approval.assetId)?.hostname ?? '자산'}
                         </span>
                       )}
                       <span className="ml-auto text-[12px] text-accent">{formatDateTime(approval.requestedAt)}</span>
                     </div>
                     <p className="mt-1.5 text-[12px] font-medium text-primary">{approval.title}</p>
-                    <p className="mt-0.5 break-keep text-[12px] leading-4 text-crit">{approval.description}</p>
+                    <p className="mt-0.5 break-keep text-[12px] leading-4 text-secondary">{approval.description}</p>
                     <p className="mt-1 text-[12px] text-accent">
                       요청자 {approval.requestedBy}
                       {approval.decidedBy ? ` · 처리자 ${approval.decidedBy}` : ''}

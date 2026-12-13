@@ -180,7 +180,7 @@ function AccordionGroup({
         className={`flex w-full items-center gap-3 px-4 py-2.5 text-[12px] transition-colors duration-200
           ${isGroupActive
             ? 'text-accent/10 text-accent'
-            : 'text-crit hover:bg-base hover:text-primary'
+            : 'text-secondary hover:bg-base hover:text-primary'
           }`}
       >
         <span className={`shrink-0 ${isGroupActive ? 'text-accent' : 'text-muted'}`}>
@@ -235,7 +235,7 @@ function SidebarItem({ item, pathname }: { item: MenuItem; pathname: string }) {
       className={`flex items-center gap-2.5 rounded-r-md border-l-2 px-3 py-2 text-[12px] transition-colors duration-150
         ${isActive
           ? 'text-accent text-accent/10 font-medium text-accent'
-          : 'border-transparent text-crit hover:bg-base hover:text-primary'
+          : 'border-transparent text-secondary hover:bg-base hover:text-primary'
         }`}
     >
       <span className={`shrink-0 ${isActive ? 'text-accent' : 'text-muted'}`}>
@@ -328,7 +328,7 @@ export default function AdminSidebar({ isMobileOpen, onCloseMobile }: AdminSideb
             {/* Close Button */}
             <button
               onClick={onCloseMobile}
-              className="absolute right-4 top-4 p-2 text-crit transition-colors hover:text-accent"
+              className="absolute right-4 top-4 p-2 text-secondary transition-colors hover:text-accent"
               aria-label="메뉴 닫기"
             >
               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

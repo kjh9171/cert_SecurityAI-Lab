@@ -29,26 +29,26 @@ export default function PaywallModal({
             </svg>
           </div>
           <h2 className="mb-2 text-xl font-medium tracking-[-0.02em] text-primary">{title}</h2>
-          <p className="text-sm leading-relaxed text-crit">
+          <p className="text-sm leading-relaxed text-secondary">
             {description || `"${feature}" 기능은 Pro 플랜 이상에서 이용 가능합니다.`}
           </p>
         </div>
 
         <div className="mb-6 space-y-3 border border-default p-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs text-crit">자산 등록</span>
+            <span className="text-xs text-secondary">자산 등록</span>
             <span className="font-mono text-[12px]"><span className="text-muted">1개</span> → <span className="text-secondary">무제한</span></span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-xs text-crit">진단 횟수</span>
+            <span className="text-xs text-secondary">진단 횟수</span>
             <span className="font-mono text-[12px]"><span className="text-muted">1회</span> → <span className="text-secondary">무제한</span></span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-xs text-crit">PDF 리포트</span>
+            <span className="text-xs text-secondary">PDF 리포트</span>
             <span className="font-mono text-[12px]"><span className="text-muted">제한</span> → <span className="text-secondary">전체</span></span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-xs text-crit">ISMS-P 갭분석</span>
+            <span className="text-xs text-secondary">ISMS-P 갭분석</span>
             <span className="font-mono text-[12px]"><span className="text-muted">불가</span> → <span className="text-secondary">전체</span></span>
           </div>
         </div>

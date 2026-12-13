@@ -103,9 +103,9 @@ export default function AdminNetworkTopologyPage() {
 
       {/* Error state */}
       {error && (
-        <div className="border text-crit/30 text-crit/[0.04] p-8 text-center">
-          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">데이터 로딩 실패</p>
-          <p className="mb-4 break-keep text-[12px] text-crit">{error}</p>
+        <div className="border text-secondary/30 text-secondary/[0.04] p-8 text-center">
+          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">데이터 로딩 실패</p>
+          <p className="mb-4 break-keep text-[12px] text-secondary">{error}</p>
           <Button onClick={loadTopologies} variant="outline" size="sm">
             다시 시도
           </Button>
@@ -228,25 +228,25 @@ export default function AdminNetworkTopologyPage() {
               </div>
               <div>
                 <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-muted">설명</p>
-                <p className="break-keep text-[12px] text-crit">{selectedTopology.description || '(없음)'}</p>
+                <p className="break-keep text-[12px] text-secondary">{selectedTopology.description || '(없음)'}</p>
               </div>
               <div>
                 <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-muted">생성일</p>
-                <p className="text-[12px] text-crit">{new Date(selectedTopology.createdAt).toLocaleString('ko-KR')}</p>
+                <p className="text-[12px] text-secondary">{new Date(selectedTopology.createdAt).toLocaleString('ko-KR')}</p>
               </div>
               {selectedTopology.prompt && (
                 <div>
                   <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-muted">AI 프롬프트</p>
-                  <pre className="max-h-32 overflow-y-auto whitespace-pre-wrap border bg-hover bg-base p-3 text-[12px] text-crit">{selectedTopology.prompt}</pre>
+                  <pre className="max-h-32 overflow-y-auto whitespace-pre-wrap border bg-hover bg-base p-3 text-[12px] text-secondary">{selectedTopology.prompt}</pre>
                 </div>
               )}
               <div>
                 <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-muted">연결 자산 ID 목록</p>
-                <p className="break-all text-[12px] text-crit">{selectedTopology.assetIds.length > 0 ? selectedTopology.assetIds.join(', ') : '(없음)'}</p>
+                <p className="break-all text-[12px] text-secondary">{selectedTopology.assetIds.length > 0 ? selectedTopology.assetIds.join(', ') : '(없음)'}</p>
               </div>
               <div>
                 <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-muted">구성도 데이터 (diagramData)</p>
-                <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap border bg-hover bg-base p-3 font-mono text-[12px] text-crit">
+                <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap border bg-hover bg-base p-3 font-mono text-[12px] text-secondary">
                   {JSON.stringify(selectedTopology.diagramData, null, 2)}
                 </pre>
               </div>
@@ -260,7 +260,7 @@ export default function AdminNetworkTopologyPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => !deleting && setDeleteConfirm(null)}>
           <div className="w-full max-w-md border border-hover bg-white p-6" onClick={(e) => e.stopPropagation()}>
             <h3 className="mb-2 text-[15px] font-semibold tracking-[-0.02em] text-primary">구성도 삭제</h3>
-            <p className="mb-6 break-keep text-[12px] leading-relaxed text-crit">
+            <p className="mb-6 break-keep text-[12px] leading-relaxed text-secondary">
               정말 이 네트워크 구성도를 삭제하시겠습니까?<br />
               이 작업은 되돌릴 수 없습니다.
             </p>

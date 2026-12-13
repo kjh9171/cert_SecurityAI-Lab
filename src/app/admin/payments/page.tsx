@@ -79,12 +79,12 @@ export default function AdminPaymentsPage() {
           <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">Admin / Payments</p>
           <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary">결제 관리</h1>
         </div>
-        <div className="border text-crit/30 text-crit/[0.04] p-8 text-center">
-          <svg className="mx-auto mb-4 h-6 w-6 text-crit/80" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+        <div className="border text-secondary/30 text-secondary/[0.04] p-8 text-center">
+          <svg className="mx-auto mb-4 h-6 w-6 text-secondary/80" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
           </svg>
-          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">데이터 로딩 실패</p>
-          <p className="mb-4 break-keep text-[12px] text-crit">{loadError}</p>
+          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">데이터 로딩 실패</p>
+          <p className="mb-4 break-keep text-[12px] text-secondary">{loadError}</p>
           <button onClick={() => { setLoadError(null); loadSubscriptions(); }} className="border border-hover bg-transparent px-4 py-2 text-[12px] font-medium text-primary transition-colors hover:text-accent hover:text-accent">다시 시도</button>
         </div>
       </div>
@@ -145,7 +145,7 @@ export default function AdminPaymentsPage() {
         <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary">결제 관리</h1>
       </div>
       <Card>
-        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">결제 내역 관리 ({subscriptions.length}건)</h3>
+        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">결제 내역 관리 ({subscriptions.length}건)</h3>
         <div className="mb-4 flex gap-2">
           <select className={`${FIELD_CLASS} w-auto [&>option]:bg-white [&>option]:text-primary`}
             value={paymentFilter} onChange={(e) => setPaymentFilter(e.target.value)}>
@@ -170,10 +170,10 @@ export default function AdminPaymentsPage() {
               {subscriptions.filter(s => !paymentFilter || s.paymentStatus === paymentFilter).map((sub) => (
                 <tr key={sub.id} className="border-b border-default transition-colors hover:bg-base">
                   <td className="px-3 py-2.5 font-medium text-primary">{sub.user.name || sub.user.email}</td>
-                  <td className="px-3 py-2.5 text-crit">{sub.user.company || '-'}</td>
+                  <td className="px-3 py-2.5 text-secondary">{sub.user.company || '-'}</td>
                   <td className="px-3 py-2.5"><Badge variant={sub.plan === 'ENTERPRISE' ? 'high' : sub.plan === 'PRO' ? 'medium' : 'low'}>{sub.plan}</Badge></td>
                   <td className="px-3 py-2.5 font-medium text-secondary">{sub.amount ? `${sub.amount.toLocaleString()} ${sub.currency}` : '-'}</td>
-                  <td className="px-3 py-2.5 font-mono text-[12px] text-crit">
+                  <td className="px-3 py-2.5 font-mono text-[12px] text-secondary">
                     {sub.paymentId || '-'}
                     {sub.paymentId && (
                       <span className="ml-1 inline-flex items-center border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-emerald-600">
@@ -186,9 +186,9 @@ export default function AdminPaymentsPage() {
                       {sub.paymentStatus === 'completed' ? '승인완료' : sub.paymentStatus === 'pending' ? (sub.paymentId ? '증빙 제출' : '대기') : sub.paymentStatus === 'rejected' ? '거절' : sub.paymentStatus === 'refunded' ? '환불' : sub.paymentStatus === 'cancelled' ? '취소' : sub.paymentStatus}
                     </Badge>
                   </td>
-                  <td className="px-3 py-2.5 text-crit">{new Date(sub.createdAt).toLocaleDateString('ko-KR')}</td>
-                  <td className="px-3 py-2.5 text-crit">{sub.approvedAt ? new Date(sub.approvedAt).toLocaleDateString('ko-KR') : '-'}</td>
-                  <td className="px-3 py-2.5 text-crit">{sub.expiresAt ? new Date(sub.expiresAt).toLocaleDateString('ko-KR') : '-'}</td>
+                  <td className="px-3 py-2.5 text-secondary">{new Date(sub.createdAt).toLocaleDateString('ko-KR')}</td>
+                  <td className="px-3 py-2.5 text-secondary">{sub.approvedAt ? new Date(sub.approvedAt).toLocaleDateString('ko-KR') : '-'}</td>
+                  <td className="px-3 py-2.5 text-secondary">{sub.expiresAt ? new Date(sub.expiresAt).toLocaleDateString('ko-KR') : '-'}</td>
                   <td className="px-3 py-2.5">
                     <div className="flex flex-wrap gap-1">
                       {sub.paymentStatus === 'pending' && (

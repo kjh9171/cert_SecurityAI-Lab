@@ -226,7 +226,7 @@ export function RiskWorkspacePanel() {
               ))}
             </div>
             <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-default bg-base px-2.5 py-2">
-              <label className="flex items-center gap-1.5 text-[12px] text-crit">
+              <label className="flex items-center gap-1.5 text-[12px] text-secondary">
                 수용기준
                 <input
                   type="number"
@@ -271,7 +271,7 @@ export function RiskWorkspacePanel() {
             ) : (
               <div className="overflow-x-auto rounded-lg border border-default">
                 <table className="w-full min-w-[900px] text-left text-[12px]">
-                  <thead className="bg-base font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
+                  <thead className="bg-base font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">
                     <tr>
                       <th className="px-3 py-2 font-medium">위험 시나리오</th>
                       <th className="px-3 py-2 font-medium">자산</th>
@@ -393,7 +393,7 @@ export function RiskWorkspacePanel() {
             />
           </div>
           <div className="flex items-center justify-between rounded-md border border-default bg-base px-3 py-2 text-[12px]">
-            <span className="text-crit">예상 위험도(DoR)</span>
+            <span className="text-secondary">예상 위험도(DoR)</span>
             <span className="font-mono font-bold text-primary">{dorPreview}</span>
             <span className={`rounded border px-1.5 py-0.5 font-mono text-[12px] ${RISK_TONE[previewLevel]}`}>
               {riskLevelLabel(previewLevel)}

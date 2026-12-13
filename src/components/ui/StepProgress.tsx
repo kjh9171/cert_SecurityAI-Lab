@@ -59,7 +59,7 @@ export function StepProgress({
                 isCurrent
                   ? 'text-primary'
                   : isDone
-                    ? 'text-crit'
+                    ? 'text-secondary'
                     : 'text-muted'
               }`}
             >

@@ -216,7 +216,7 @@ export default function Home() {
     <div className="min-h-screen bg-base text-primary">
       {/* Utility bar */}
       <div className="border-b border-default bg-white">
-        <div className="mx-auto flex h-9 max-w-[1200px] items-center justify-between gap-4 px-4 text-[12px] text-crit">
+        <div className="mx-auto flex h-9 max-w-[1200px] items-center justify-between gap-4 px-4 text-[12px] text-secondary">
           <div className="flex items-center gap-4">
             <Link href="/notices" className="transition-colors hover:text-accent">
               공지사항
@@ -481,7 +481,7 @@ export default function Home() {
                 </span>
                 <p className="mt-3 text-[14px] font-bold">{user.name || '회원'}님</p>
                 <p className="mt-0.5 truncate text-[12px] text-accent">{user.email}</p>
-                <span className="mt-2 inline-flex rounded-full bg-elevated px-2.5 py-0.5 text-[12px] font-semibold text-crit">
+                <span className="mt-2 inline-flex rounded-full bg-elevated px-2.5 py-0.5 text-[12px] font-semibold text-secondary">
                   {user.plan ?? 'FREE'} 플랜
                 </span>
                 <Link
@@ -494,7 +494,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-default text-[12px] text-crit transition-colors hover:border-hover hover:text-primary"
+                  className="mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-default text-[12px] text-secondary transition-colors hover:border-hover hover:text-primary"
                 >
                   <LogOut className="h-3.5 w-3.5" aria-hidden />
                   로그아웃
@@ -582,7 +582,7 @@ export default function Home() {
               <Shield className="h-4 w-4" aria-hidden />
               <h2 className="text-[14px] font-bold">도입이 필요하신가요?</h2>
             </div>
-            <p className="mt-2 break-keep text-[12px] leading-5 text-crit">
+            <p className="mt-2 break-keep text-[12px] leading-5 text-secondary">
               자산 규모와 인증 일정에 맞춘 도입 상담을 제공합니다. 보안 담당자와 바로 연결해드립니다.
             </p>
             <Link
@@ -599,7 +599,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="mt-4 border-t border-default bg-white">
         <div className="mx-auto max-w-[1200px] px-4 py-8">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-crit">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-secondary">
             <Link href="/notices" className="hover:text-primary">
               공지사항
             </Link>
@@ -618,7 +618,7 @@ export default function Home() {
           </div>
           <div className="mt-4 flex flex-col gap-2 text-[12px] leading-5 text-accent sm:flex-row sm:items-end sm:justify-between">
             <p>
-              <span className="font-bold text-crit">CERT SecurityAI Lab</span>
+              <span className="font-bold text-secondary">CERT SecurityAI Lab</span>
               <span className="mx-1.5">·</span>
               KISA ISMS-P 기반 AI 보안 자동 진단 플랫폼
               <br />

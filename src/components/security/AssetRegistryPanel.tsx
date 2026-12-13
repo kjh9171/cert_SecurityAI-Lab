@@ -169,7 +169,7 @@ export function AssetRegistryPanel() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-left text-[12px]">
-              <thead className="bg-base font-mono text-[12px] uppercase tracking-[0.1em] text-crit">
+              <thead className="bg-base font-mono text-[12px] uppercase tracking-[0.1em] text-secondary">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">호스트명</th>
                   <th className="px-3 py-2.5 font-medium">IP / CIDR</th>

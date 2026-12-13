@@ -159,7 +159,7 @@ function ReviewForm({ onSubmitted }: { onSubmitted: () => void }) {
         />
       </div>
 
-      {error && <p className="text-xs text-crit">{error}</p>}
+      {error && <p className="text-xs text-secondary">{error}</p>}
 
       <button
         type="submit"
@@ -212,7 +212,7 @@ function VideoModal({
           <button
             onClick={onClose}
             aria-label="닫기"
-            className="p-2 text-crit transition-colors hover:text-accent"
+            className="p-2 text-secondary transition-colors hover:text-accent"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -237,7 +237,7 @@ function VideoModal({
           {video.description && (
             <div className="border border-default bg-base p-4">
               <h4 className="mb-2 text-sm font-medium text-primary">설명</h4>
-              <p className="text-sm leading-relaxed text-crit">{video.description}</p>
+              <p className="text-sm leading-relaxed text-secondary">{video.description}</p>
             </div>
           )}
 
@@ -247,7 +247,7 @@ function VideoModal({
               <div className={`border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.1em] ${
                 progress?.completed
                   ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600'
-                  : 'border-hover bg-base text-crit'
+                  : 'border-hover bg-base text-secondary'
               }`}>
                 {progress?.completed ? '수강 완료' : '수강 중'}
               </div>
@@ -446,9 +446,9 @@ export default function TrainingPage() {
                 <span className="text-muted">▶</span>
                 CERT SecurityAI Lab 채널 영상
               </h2>
-              <p className="text-xs text-crit mt-1">YouTube 채널의 최신 교육 영상을 조회하고 바로 시청할 수 있습니다.</p>
+              <p className="text-xs text-secondary mt-1">YouTube 채널의 최신 교육 영상을 조회하고 바로 시청할 수 있습니다.</p>
             </div>
-            <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="font-mono text-[12px] uppercase tracking-[0.12em] text-crit transition-colors hover:text-accent">
+            <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="font-mono text-[12px] uppercase tracking-[0.12em] text-secondary transition-colors hover:text-accent">
               채널 열기 →
             </a>
           </div>
@@ -487,7 +487,7 @@ export default function TrainingPage() {
             </div>
           ) : (
             <div className="border border-default bg-white py-10 text-center">
-              <p className="mb-3 text-sm text-crit">{channelMessage || '채널 영상 목록을 표시할 수 없습니다.'}</p>
+              <p className="mb-3 text-sm text-secondary">{channelMessage || '채널 영상 목록을 표시할 수 없습니다.'}</p>
               <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 border border-hover px-4 py-2 text-[13px] text-primary transition-colors hover:text-accent hover:text-accent">
                 YouTube 채널에서 보기
               </a>
@@ -504,7 +504,7 @@ export default function TrainingPage() {
           ].map((course) => (
             <div key={course.title} className="rounded-lg border border-default bg-white p-3.5">
               <p className="text-[12px] font-semibold text-primary">{course.title}</p>
-              <p className="mt-1 text-[12px] text-crit">{course.target} · {course.cycle}</p>
+              <p className="mt-1 text-[12px] text-secondary">{course.target} · {course.cycle}</p>
               <p className="mt-1.5 break-keep text-[12px] leading-4 text-accent">{course.detail}</p>
             </div>
           ))}
@@ -518,12 +518,12 @@ export default function TrainingPage() {
                 <CheckCircle className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-[13px] text-crit">진행률</p>
+                <p className="text-[13px] text-secondary">진행률</p>
                 <p className="text-lg font-semibold text-primary">{completedCount}/{totalCount} 영상 완료</p>
               </div>
             </div>
             <div className="text-right">
-              <p className="text-[13px] text-crit">완료율</p>
+              <p className="text-[13px] text-secondary">완료율</p>
               <p className="font-mono text-lg text-primary">{progressPercentage}%</p>
             </div>
           </div>
@@ -552,7 +552,7 @@ export default function TrainingPage() {
             {featuredVideo && (
               <div className="mb-12">
                 <div className="mb-4 flex flex-wrap items-center gap-2">
-                  <span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.12em] text-crit">
+                  <span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">
                     대표 영상
                   </span>
                   <h2 className="text-lg font-semibold tracking-tight text-primary">{featuredVideo.title}</h2>
@@ -567,7 +567,7 @@ export default function TrainingPage() {
                   />
                 </div>
                 {featuredVideo.description && (
-                  <p className="text-sm text-crit mt-3 leading-relaxed">{featuredVideo.description}</p>
+                  <p className="text-sm text-secondary mt-3 leading-relaxed">{featuredVideo.description}</p>
                 )}
               </div>
             )}
@@ -595,7 +595,7 @@ export default function TrainingPage() {
                     className={`whitespace-nowrap border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.1em] transition-colors ${
                       activeCategory === '전체'
                         ? 'text-accent text-accent text-white'
-                        : 'border-hover text-crit hover:text-accent/60 hover:text-accent/70'
+                        : 'border-hover text-secondary hover:text-accent/60 hover:text-accent/70'
                     }`}
                   >
                     전체
@@ -607,7 +607,7 @@ export default function TrainingPage() {
                       className={`whitespace-nowrap border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.1em] transition-colors ${
                         activeCategory === cat.name
                           ? 'text-accent text-accent text-white'
-                          : 'border-hover text-crit hover:text-accent/60 hover:text-accent/70'
+                          : 'border-hover text-secondary hover:text-accent/60 hover:text-accent/70'
                       }`}
                     >
                       {cat.name} ({cat.count})
@@ -654,7 +654,7 @@ export default function TrainingPage() {
                           </div>
                         )}
                         {!videoProgress?.completed && (
-                          <div className="absolute right-2 top-2 flex items-center gap-1 border border-hover bg-black/60 px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
+                          <div className="absolute right-2 top-2 flex items-center gap-1 border border-hover bg-black/60 px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">
                             <Clock className="h-3 w-3" />
                             미수강
                           </div>
@@ -699,7 +699,7 @@ export default function TrainingPage() {
                 </svg>
                 교육 후기
               </h2>
-              <span className="border border-hover px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.1em] text-crit">
+              <span className="border border-hover px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.1em] text-secondary">
                 총 {reviews.length}개
               </span>
             </div>
@@ -730,7 +730,7 @@ export default function TrainingPage() {
                 {reviews.map((review) => {
                   const ratingColor = review.rating >= 4 ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-600' :
                                      review.rating >= 3 ? 'border-amber-500/20 bg-amber-500/[0.04] text-amber-600/80' :
-                                     'border-hover bg-base text-crit';
+                                     'border-hover bg-base text-secondary';
                   return (
                     <div key={review.id} className="overflow-hidden border border-default bg-white transition-colors duration-200 hover:text-accent/30">
                       <div className="p-5">
@@ -781,7 +781,7 @@ export default function TrainingPage() {
           <div className="mx-4 max-h-[90vh] w-full max-w-4xl overflow-y-auto border border-default bg-white" onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 flex items-center justify-between border-b border-default bg-white px-6 py-4">
               <h3 className="pr-4 text-lg font-semibold text-primary">{activeChannelVideo.title}</h3>
-              <button onClick={() => setActiveChannelVideo(null)} aria-label="닫기" className="p-2 text-crit transition-colors hover:text-accent">✕</button>
+              <button onClick={() => setActiveChannelVideo(null)} aria-label="닫기" className="p-2 text-secondary transition-colors hover:text-accent">✕</button>
             </div>
             <div className="space-y-4 p-6">
               <div className="aspect-video overflow-hidden border border-default bg-black">
@@ -789,12 +789,12 @@ export default function TrainingPage() {
               </div>
               {activeChannelVideo.description && (
                 <div className="border border-default bg-base p-4">
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-crit">{activeChannelVideo.description}</p>
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-secondary">{activeChannelVideo.description}</p>
                 </div>
               )}
               <div className="flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.1em] text-muted">
                 <span>{activeChannelVideo.publishedAt ? new Date(activeChannelVideo.publishedAt).toLocaleString('ko-KR') : ''}</span>
-                <a href={activeChannelVideo.url} target="_blank" rel="noopener noreferrer" className="text-crit transition-colors hover:text-accent">YouTube에서 열기 →</a>
+                <a href={activeChannelVideo.url} target="_blank" rel="noopener noreferrer" className="text-secondary transition-colors hover:text-accent">YouTube에서 열기 →</a>
               </div>
             </div>
           </div>

@@ -160,7 +160,7 @@ function CardTitle({
 }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-3 border-b border-default pb-3">
-      <h3 className="flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">
+      <h3 className="flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">
         {icon && <span className="text-safe">{icon}</span>}
         {label}
       </h3>
@@ -174,7 +174,7 @@ function SectionLink({ onClick, label }: { onClick: () => void; label: string })
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.1em] text-crit transition-colors duration-300 hover:text-accent"
+      className="inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.1em] text-secondary transition-colors duration-300 hover:text-accent"
     >
       {label}
       <ArrowRight className="h-3 w-3" />
@@ -196,30 +196,30 @@ function GuideModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
       <div className="w-full max-w-lg border border-default bg-white p-6">
         <div className="mb-4 flex items-center justify-between border-b border-default pb-4">
           <h3 className="flex items-center gap-2 text-[14px] font-medium text-primary">
-            <ShieldCheck className="h-4 w-4 text-crit" />
+            <ShieldCheck className="h-4 w-4 text-secondary" />
             ISMS-P 및 보안 표준 가이드라인
           </h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="flex h-7 w-7 items-center justify-center border border-default text-crit transition-colors duration-300 hover:text-accent/60 hover:text-accent"
+            className="flex h-7 w-7 items-center justify-center border border-default text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent"
           >
             <ChevronRight className="h-4 w-4 rotate-45" />
           </button>
         </div>
 
-        <div className="max-h-[55vh] space-y-4 overflow-y-auto pr-1 text-[12px] leading-relaxed text-crit break-keep">
+        <div className="max-h-[55vh] space-y-4 overflow-y-auto pr-1 text-[12px] leading-relaxed text-secondary break-keep">
           <div>
             <p className="mb-1 font-medium text-secondary">1. 통제 수립의 개요 (ISMS-P 인증 기준)</p>
-            <p className="text-crit">
+            <p className="text-secondary">
               KISA 가이드에 따르면 모든 웹서비스 및 핵심 인프라 서버는 허가되지 않은 포트 접근을
               차단하고, 포트 스캔 및 패키지 보안 위협을 실시간 추적해야 합니다.
             </p>
           </div>
           <div>
             <p className="mb-1 font-medium text-secondary">2. 권장 패치 및 정기 검사 수칙</p>
-            <ul className="list-disc space-y-1.5 pl-5 text-crit">
+            <ul className="list-disc space-y-1.5 pl-5 text-secondary">
               <li>SSH Root 로그인 차단 및 암호 키 교체 주기(90일) 설정</li>
               <li>Apache, Nginx 등 웹 서비스 데몬 프로세스의 최신 보안 업데이트 상시 적용</li>
               <li>사용하지 않는 디버깅 포트(예: 8080, 9000) 접근 제어 리스트(ACL) 등록</li>
@@ -228,10 +228,10 @@ function GuideModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
           </div>
           <div>
             <p className="mb-1 font-medium text-secondary">3. 등급 판정 기준 수치</p>
-            <ul className="space-y-1 pl-1 text-crit">
+            <ul className="space-y-1 pl-1 text-secondary">
               <li><strong className="font-medium text-emerald-600/90">A 등급:</strong> 90점 이상 (적격 상태)</li>
               <li><strong className="font-medium text-amber-600/90">B 등급:</strong> 60점 ~ 89점 (취약성 일부 존재, 조치 권장)</li>
-              <li><strong className="font-medium text-crit">C 등급:</strong> 60점 미만 (보안 침해 우려 상태, 즉시 패치 필요)</li>
+              <li><strong className="font-medium text-secondary">C 등급:</strong> 60점 미만 (보안 침해 우려 상태, 즉시 패치 필요)</li>
             </ul>
           </div>
         </div>
@@ -268,14 +268,14 @@ function AssetModal({
       <div className="w-full max-w-lg border border-default bg-white p-6">
         <div className="mb-4 flex items-center justify-between border-b border-default pb-4">
           <h3 className="flex items-center gap-2 text-[14px] font-medium text-primary">
-            <Server className="h-4 w-4 text-crit" />
+            <Server className="h-4 w-4 text-secondary" />
             전체 등록 자산 현황
           </h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="flex h-7 w-7 items-center justify-center border border-default text-crit transition-colors duration-300 hover:text-accent/60 hover:text-accent"
+            className="flex h-7 w-7 items-center justify-center border border-default text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent"
           >
             <ChevronRight className="h-4 w-4 rotate-45" />
           </button>
@@ -414,7 +414,7 @@ function NotificationWidget() {
         <button
           type="button"
           onClick={markAllAsRead}
-          className="font-mono text-[12px] uppercase tracking-[0.08em] text-crit transition-colors duration-300 hover:text-accent"
+          className="font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors duration-300 hover:text-accent"
         >
           전체 읽음
         </button>
@@ -449,7 +449,7 @@ function NotificationWidget() {
                   n.read
                     ? 'border-default'
                     : n.priority === 'high'
-                      ? 'text-crit'
+                      ? 'text-secondary'
                       : n.priority === 'medium'
                         ? 'bg-amber-400'
                         : 'text-accent'
@@ -457,7 +457,7 @@ function NotificationWidget() {
               />
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
-                  <p className={`break-keep text-[12px] ${n.read ? 'text-crit' : 'font-medium text-primary'}`}>
+                  <p className={`break-keep text-[12px] ${n.read ? 'text-secondary' : 'font-medium text-primary'}`}>
                     {n.title}
                   </p>
                   <span className="shrink-0 font-mono text-[12px] text-muted">
@@ -469,7 +469,7 @@ function NotificationWidget() {
                   <button
                     type="button"
                     onClick={() => markAsRead(n.id)}
-                    className="mt-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit transition-colors duration-300 hover:text-accent"
+                    className="mt-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors duration-300 hover:text-accent"
                   >
                     읽음으로 표시
                   </button>
@@ -495,7 +495,7 @@ function NotificationWidget() {
           )}
           {session.user.plan === 'PRO' && (
             <div className="flex items-start gap-2">
-              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-crit" />
+              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-secondary" />
               <p className="break-keep text-[12px] leading-relaxed text-safe">
                 Enterprise 플랜으로 전체 기능과 전용 지원을 이용할 수 있습니다.
               </p>
@@ -562,7 +562,7 @@ function NextStepsCard({ steps, onShowGuide }: { steps: Step[]; onShowGuide: () 
             <button
               type="button"
               onClick={onShowGuide}
-              className="mt-2 inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.08em] text-crit transition-colors duration-300 hover:text-accent"
+              className="mt-2 inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors duration-300 hover:text-accent"
             >
               <ShieldCheck className="h-3 w-3" />
               KISA 가이드 보기
@@ -599,10 +599,10 @@ function NextStepsCard({ steps, onShowGuide }: { steps: Step[]; onShowGuide: () 
                   {step.done ? <CheckCircle2 className="h-3 w-3" /> : i + 1}
                 </span>
                 <span className="min-w-0">
-                  <span className={`block break-keep text-[12px] font-medium ${step.done ? 'text-crit' : 'text-secondary'}`}>
+                  <span className={`block break-keep text-[12px] font-medium ${step.done ? 'text-secondary' : 'text-secondary'}`}>
                     {step.label}
                     {isNext && (
-                      <span className="ml-1.5 border border-hover px-1 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
+                      <span className="ml-1.5 border border-hover px-1 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">
                         다음
                       </span>
                     )}
@@ -697,7 +697,7 @@ function MainDashboardSection({
         >
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">
+              <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">
                 종합 보안 점수
               </p>
               <div className="mt-3 flex items-baseline gap-1">
@@ -713,7 +713,7 @@ function MainDashboardSection({
                     ? '일부 취약점에 조치가 필요합니다.'
                     : '즉시 점검과 조치가 필요합니다.'}
               </p>
-              <span className="mt-4 inline-flex items-center gap-1.5 border border-hover px-2 py-1 font-mono text-[12px] uppercase tracking-[0.1em] text-crit">
+              <span className="mt-4 inline-flex items-center gap-1.5 border border-hover px-2 py-1 font-mono text-[12px] uppercase tracking-[0.1em] text-secondary">
                 <ShieldCheck className="h-3 w-3" />
                 KISA ISMS-P 기준
               </span>
@@ -811,7 +811,7 @@ function MainDashboardSection({
                   </span>
                   <div className="flex h-4 flex-1 overflow-hidden bg-base">
                     {d.critical > 0 && (
-                      <div style={{ width: `${(d.critical / maxVal) * 100}%` }} className="h-full text-crit/75" />
+                      <div style={{ width: `${(d.critical / maxVal) * 100}%` }} className="h-full text-secondary/75" />
                     )}
                     {d.high > 0 && (
                       <div style={{ width: `${(d.high / maxVal) * 100}%` }} className="h-full bg-amber-500/70" />
@@ -824,7 +824,7 @@ function MainDashboardSection({
                     )}
                     {total === 0 && <div className="h-full w-full bg-elevated" />}
                   </div>
-                  <span className="w-10 shrink-0 text-left font-mono text-[12px] text-crit transition-colors duration-300 group-hover:text-accent/70">
+                  <span className="w-10 shrink-0 text-left font-mono text-[12px] text-secondary transition-colors duration-300 group-hover:text-accent/70">
                     {total}건
                   </span>
                 </button>
@@ -832,7 +832,7 @@ function MainDashboardSection({
             })}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-default pt-3 font-mono text-[12px] uppercase tracking-[0.08em] text-muted">
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 text-crit/75" /> 치명</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 text-secondary/75" /> 치명</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 bg-amber-500/70" /> 높음</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 border-hover" /> 보통</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 border-default" /> 낮음</span>
@@ -845,7 +845,7 @@ function MainDashboardSection({
             label="운영명세서 & 갭분석 요약"
             action={
               gapAnalysis ? (
-                <span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
+                <span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">
                   이행률 {gapAnalysis.complianceRate}%
                 </span>
               ) : (
@@ -885,7 +885,7 @@ function MainDashboardSection({
                 <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4">
                   <MiniStat label="이행" value={gapAnalysis.compliant} tone="text-emerald-600/90" />
                   <MiniStat label="미흡" value={gapAnalysis.partial} tone="text-amber-600/90" />
-                  <MiniStat label="미이행" value={gapAnalysis.nonCompliant} tone="text-crit" />
+                  <MiniStat label="미이행" value={gapAnalysis.nonCompliant} tone="text-secondary" />
                   <MiniStat label="미평가" value={gapAnalysis.notAssessed} tone="text-safe" />
                 </div>
               </div>
@@ -906,7 +906,7 @@ function MainDashboardSection({
                         className="group block w-full"
                       >
                         <div className="mb-1 flex items-center justify-between gap-2">
-                          <span className="truncate text-[12px] text-crit transition-colors duration-300 group-hover:text-accent/80">
+                          <span className="truncate text-[12px] text-secondary transition-colors duration-300 group-hover:text-accent/80">
                             {domain}
                           </span>
                           <span className="font-mono text-[12px] text-muted">{rate}%</span>
@@ -933,7 +933,7 @@ function MainDashboardSection({
               >
                 <span className="flex min-w-0 items-center gap-3">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-hover">
-                    <FileText className="h-3.5 w-3.5 text-crit" />
+                    <FileText className="h-3.5 w-3.5 text-secondary" />
                   </span>
                   <span className="min-w-0">
                     <span className="block break-keep text-[12px] font-medium text-secondary">운영명세서</span>
@@ -1037,7 +1037,7 @@ function MainDashboardSection({
               compliance.map((c) => (
                 <div key={c.standard + c.category} className="group">
                   <div className="mb-1.5 flex justify-between font-mono text-[12px] uppercase tracking-[0.06em]">
-                    <span className="truncate text-crit transition-colors duration-300 group-hover:text-accent/70">
+                    <span className="truncate text-secondary transition-colors duration-300 group-hover:text-accent/70">
                       {c.category}
                     </span>
                     <span
@@ -1046,7 +1046,7 @@ function MainDashboardSection({
                           ? 'text-emerald-600/90'
                           : c.progress >= 50
                             ? 'text-amber-600/90'
-                            : 'text-crit'
+                            : 'text-secondary'
                       }
                     >
                       {c.progress}%
@@ -1108,7 +1108,7 @@ function MainDashboardSection({
                       <div
                         className={`text-[1.1rem] font-medium leading-none ${
                           sev === 'critical'
-                            ? 'text-crit'
+                            ? 'text-secondary'
                             : sev === 'high'
                               ? 'text-amber-600/90'
                               : sev === 'medium'
@@ -1390,7 +1390,7 @@ export default function DashboardPage() {
                   onClick={() => router.push(s.href)}
                   className="group flex items-start gap-3 rounded-lg border border-default bg-white p-4 text-left transition-colors duration-300 hover:text-accent/50"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-default font-mono text-[12px] text-crit">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-default font-mono text-[12px] text-secondary">
                     {s.n}
                   </span>
                   <span className="min-w-0">

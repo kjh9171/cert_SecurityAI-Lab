@@ -300,7 +300,7 @@ export function DetailTab({
       case 'Y': return { color: 'text-emerald-600', bg: 'bg-emerald-500/10', dot: 'bg-emerald-400' };
       case 'P': return { color: 'text-amber-600', bg: 'bg-amber-500/10', dot: 'bg-amber-400' };
       case 'N': return { color: 'text-red-600', bg: 'bg-red-500/10', dot: 'bg-red-400' };
-      case 'NA': return { color: 'text-crit', bg: 'bg-elevated', dot: 'border-hover' };
+      case 'NA': return { color: 'text-secondary', bg: 'bg-elevated', dot: 'border-hover' };
       default: return { color: 'text-muted', bg: 'bg-base', dot: 'border-default' };
     }
   };
@@ -381,7 +381,7 @@ export function DetailTab({
                         <span className={'h-2 w-2 shrink-0 rounded-full ' + st.dot} />
                         <span className="font-mono font-semibold text-primary">{item.code}</span>
                       </div>
-                      <h4 className="mt-0.5 ml-3.5 truncate font-medium text-crit">{item.title}</h4>
+                      <h4 className="mt-0.5 ml-3.5 truncate font-medium text-secondary">{item.title}</h4>
                     </div>
                     <span className={['ml-2 shrink-0 border border-default px-1.5 py-0.5 font-mono text-[12px] font-semibold', st.bg, st.color].join(' ')}>
                       {item.gap?.status || '-'}
@@ -420,7 +420,7 @@ export function DetailTab({
                     )}
                   </div>
                   <h3 className="text-[13px] font-semibold text-primary">{selectedItem.title}</h3>
-                  <div className="border border-default bg-base p-2.5 text-[12px] leading-relaxed text-crit">
+                  <div className="border border-default bg-base p-2.5 text-[12px] leading-relaxed text-secondary">
                     <p className="mb-0.5 font-semibold text-secondary">인증기준 통제 상세요구사항:</p>
                     <p className="whitespace-pre-wrap text-[12px]">{selectedItem.description || selectedItem.requirement || '상세 설명 없음'}</p>
                   </div>
@@ -483,7 +483,7 @@ export function DetailTab({
                             <button
                               onClick={() => handleFormChange('operationDetail', TEMPLATE_5W1H)}
                               disabled={isFinalized}
-                              className="flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.06em] text-crit transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                              className="flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.06em] text-secondary transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               <FileText className="h-3 w-3" />
                               템플릿 삽입
@@ -491,7 +491,7 @@ export function DetailTab({
                             <button
                               onClick={() => setActiveTab('guide')}
                               disabled={isFinalized}
-                              className="flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.06em] text-crit transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                              className="flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.06em] text-secondary transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               <Sparkles className="h-3 w-3" />
                               AI 5W1H 생성
@@ -546,7 +546,7 @@ export function DetailTab({
                   {activeTab === 'evidence' && (
                     <div className="space-y-4 p-4">
                       <div className="flex items-center gap-2">
-                        <Paperclip className="h-4 w-4 text-crit" />
+                        <Paperclip className="h-4 w-4 text-secondary" />
                         <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-safe">증적 파일 업로드 및 매핑</span>
                       </div>
                       <p className="text-[12px] text-safe">증적 파일을 업로드하거나 파일명을 직접 입력하세요. 업로드된 파일은 서버에 저장되고 파일명이 자동으로 매핑됩니다.</p>
@@ -572,7 +572,7 @@ export function DetailTab({
                           disabled={isFinalized}
                         />
                         <Paperclip className={`mx-auto mb-3 h-8 w-8 ${isFinalized ? 'text-accent' : 'text-safe'}`} />
-                        <p className="mb-1 text-[12px] text-crit">
+                        <p className="mb-1 text-[12px] text-secondary">
                           {isFinalized 
                             ? '최종 승인된 상태에서는 업로드할 수 없습니다.' 
                             : '클릭하거나 파일을 끌어다 놓아 업로드'}
@@ -629,7 +629,7 @@ export function DetailTab({
                               <div className="font-mono text-[12px] uppercase tracking-[0.08em] text-safe">기존 매핑된 파일명:</div>
                               <div className="flex flex-wrap gap-2">
                                 {editForm.evidence.split(';').filter(Boolean).map((file, i) => (
-                                  <div key={i} className="flex items-center gap-1.5 border border-default px-2.5 py-1 text-[12px] text-crit">
+                                  <div key={i} className="flex items-center gap-1.5 border border-default px-2.5 py-1 text-[12px] text-secondary">
                                     <FileCheck className="h-3.5 w-3.5 text-emerald-600" />
                                     <span>{file.trim()}</span>
                                   </div>

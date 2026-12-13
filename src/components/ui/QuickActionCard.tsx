@@ -45,7 +45,7 @@ export function QuickActionCard({
       <div className="flex items-start justify-between gap-3">
         <span className={`shrink-0 transition-colors duration-300 ${toneStyles[tone]}`}>{icon}</span>
         {badge && (
-          <span className="border border-hover px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
+          <span className="border border-hover px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">
             {badge}
           </span>
         )}

@@ -598,7 +598,7 @@ export default function ReportsPage() {
       {/* ── Sticky Header ── */}
       <div className="sticky top-0 z-50 border-b border-default bg-base px-4 py-3 no-print flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <div className="border border-hover p-1.5 text-crit">
+          <div className="border border-hover p-1.5 text-secondary">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg>
           </div>
           <div>
@@ -629,7 +629,7 @@ export default function ReportsPage() {
               <><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3M3 17v2a2 2 0 002 2h14a2 2 0 002-2v-2M7 9l5-5 5 5" /></svg> PDF 다운로드</>
             )}
           </button>
-          <button onClick={handleReset} className="border text-crit/30 px-2 py-1.5 font-mono text-[12px] uppercase tracking-[0.06em] text-crit/80 transition-colors duration-300 hover:text-crit hover:text-crit" title="초기화">
+          <button onClick={handleReset} className="border text-secondary/30 px-2 py-1.5 font-mono text-[12px] uppercase tracking-[0.06em] text-secondary/80 transition-colors duration-300 hover:text-crit hover:text-crit" title="초기화">
             <svg className="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
             초기화
           </button>
@@ -697,13 +697,13 @@ export default function ReportsPage() {
               <div className="space-y-1.5">
                 <div className="grid grid-cols-6 gap-1 text-center text-[12px]">
                   <div></div>
-                  <div className="col-span-2 font-medium text-crit">전체</div>
-                  <div className="col-span-1 font-medium text-crit">양호</div>
-                  <div className="col-span-2 font-medium text-crit/80">취약</div>
+                  <div className="col-span-2 font-medium text-secondary">전체</div>
+                  <div className="col-span-1 font-medium text-secondary">양호</div>
+                  <div className="col-span-2 font-medium text-secondary/80">취약</div>
                 </div>
                 {data.stats.map((s, i) => (
                   <div key={s.importance} className="grid grid-cols-6 gap-1 items-center">
-                    <span className="font-mono text-[12px] text-crit">{s.importance}</span>
+                    <span className="font-mono text-[12px] text-secondary">{s.importance}</span>
                     <div className="col-span-2">
                       <input type="number" value={s.total}
                         onChange={e => updateStats(i, 'total', Number(e.target.value))}
@@ -739,7 +739,7 @@ export default function ReportsPage() {
                           onChange={e => updateDisk(i, Number(e.target.value))}
                           className="w-14 border border-default bg-transparent p-0.5 text-center text-[12px] text-primary focus:text-accent focus:outline-none" />
                         <button onClick={() => setData(p => ({ ...p, diskUsage: p.diskUsage.filter((_, j) => j !== i) }))}
-                          className="p-0.5 text-[12px] text-crit/70 hover:text-crit" title="삭제">&times;</button>
+                          className="p-0.5 text-[12px] text-secondary/70 hover:text-crit" title="삭제">&times;</button>
                       </div>
                     </div>
                     <div className="h-1 w-full bg-hover">
@@ -841,10 +841,10 @@ export default function ReportsPage() {
               <h3 className="mb-3 border-b border-default pb-2 font-mono text-[12px] uppercase tracking-[0.12em] text-muted">4. 점검 대상 서버</h3>
               {data.targets.map((t, i) => (
                 <details key={t.name + i} className="mb-2 border border-default">
-                  <summary className="flex cursor-pointer items-center justify-between px-3 py-1.5 text-[12px] text-crit hover:text-accent">
+                  <summary className="flex cursor-pointer items-center justify-between px-3 py-1.5 text-[12px] text-secondary hover:text-accent">
                     <span>{t.name}</span>
                     <button onClick={(e) => { e.preventDefault(); removeTarget(i); }}
-                      className="ml-2 p-0.5 text-crit/70 hover:text-crit" title="삭제">
+                      className="ml-2 p-0.5 text-secondary/70 hover:text-crit" title="삭제">
                       <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                     </button>
                   </summary>
@@ -858,7 +858,7 @@ export default function ReportsPage() {
                     <input type="text" value={t.note} onChange={e => updateTarget(i, 'note', e.target.value)}
                       className="w-full border border-default bg-transparent px-2 py-1 text-[12px] text-secondary focus:text-accent focus:outline-none" placeholder="비고" />
                     <button onClick={() => saveTargetToServer(t)}
-                      className="mt-1 w-full border border-hover py-1 font-mono text-[12px] uppercase tracking-[0.06em] text-crit transition-colors hover:text-accent hover:text-accent">
+                      className="mt-1 w-full border border-hover py-1 font-mono text-[12px] uppercase tracking-[0.06em] text-secondary transition-colors hover:text-accent hover:text-accent">
                       서버 정보 저장
                     </button>
                   </div>
@@ -875,7 +875,7 @@ export default function ReportsPage() {
                 </button>
                 {data.targets.length > 0 && (
                   <button onClick={saveAllTargets}
-                    className="flex flex-1 items-center justify-center gap-1 border border-hover py-1.5 font-mono text-[12px] uppercase tracking-[0.06em] text-crit transition-colors hover:text-accent hover:text-accent">
+                    className="flex flex-1 items-center justify-center gap-1 border border-hover py-1.5 font-mono text-[12px] uppercase tracking-[0.06em] text-secondary transition-colors hover:text-accent hover:text-accent">
                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
                     전체 저장
                   </button>
@@ -961,7 +961,7 @@ export default function ReportsPage() {
                     <div className="font-mono text-[12px] uppercase text-muted">적합</div>
                   </div>
                   <div className="border border-default p-2 text-center">
-                    <div className="text-[13px] font-medium text-crit">{gapSummary.nonCompliant}</div>
+                    <div className="text-[13px] font-medium text-secondary">{gapSummary.nonCompliant}</div>
                     <div className="font-mono text-[12px] uppercase text-muted">부적합</div>
                   </div>
                 </div>

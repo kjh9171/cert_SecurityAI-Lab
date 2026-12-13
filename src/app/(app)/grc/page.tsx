@@ -132,7 +132,7 @@ export default function GrcConsolePage() {
             className={`-mb-px flex items-center gap-2 border-b px-0.5 py-2.5 text-[13px] transition-colors ${
               tab === t.key
                 ? 'text-accent text-primary'
-                : 'border-transparent text-crit hover:text-accent/70'
+                : 'border-transparent text-secondary hover:text-accent/70'
             }`}
           >
             {t.icon}
@@ -269,7 +269,7 @@ function RiskTab() {
       {/* 등록 폼 */}
       <Card className="lg:col-span-2 h-fit">
         <h2 className="text-base font-semibold text-primary mb-4 flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-crit" /> 위험 항목 등록
+          <ShieldCheck className="w-4 h-4 text-secondary" /> 위험 항목 등록
         </h2>
         <div className="space-y-3">
           <Input label="위험 시나리오 *" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 사내 웹서버 SQL Injection으로 고객 DB 유출" />
@@ -285,7 +285,7 @@ function RiskTab() {
             <Input inputSize="sm" type="number" aria-label="DoA" value={doa} onChange={(e) => setDoa(e.target.value)} placeholder="DoA (기본 36)" />
           </div>
           <div>
-            <label className="text-sm font-medium text-crit mb-1.5 block">메모</label>
+            <label className="text-sm font-medium text-secondary mb-1.5 block">메모</label>
             <textarea
               className="w-full border border-default bg-transparent px-4 py-2 text-sm text-primary placeholder:text-accent transition-colors focus:text-accent focus:outline-none"
               rows={2}
@@ -466,18 +466,18 @@ function EvidenceTab() {
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
       <Card className="lg:col-span-2 h-fit">
         <h2 className="text-base font-semibold text-primary mb-4 flex items-center gap-2">
-          <FolderCheck className="w-4 h-4 text-crit" /> 증적 등록
+          <FolderCheck className="w-4 h-4 text-secondary" /> 증적 등록
         </h2>
         <div className="space-y-3">
           <Input label="증적 제목 *" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 2026 상반기 접근권한 전사 점검 결과" />
           <Select value={docType} onValueChange={(v) => setDocType(v as 'EVIDENCE' | 'POLICY')} options={[{ value: 'EVIDENCE', label: '증적 (EVIDENCE)' }, { value: 'POLICY', label: '정책 문서 (POLICY)' }]} />
           <div className="space-y-2 border border-default bg-base p-3">
-            <label className="font-mono text-[12px] uppercase tracking-[0.12em] text-crit">AI 비전 분석 (PNG/JPEG)</label>
+            <label className="font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">AI 비전 분석 (PNG/JPEG)</label>
             <input
               ref={fileRef}
               type="file"
               accept="image/png,image/jpeg"
-              className="block w-full cursor-pointer text-xs text-crit file:mr-3 file:cursor-pointer file:border-0 file:bg-hover file:px-3 file:py-1.5 file:text-xs file:text-secondary hover:file:border-default"
+              className="block w-full cursor-pointer text-xs text-secondary file:mr-3 file:cursor-pointer file:border-0 file:bg-hover file:px-3 file:py-1.5 file:text-xs file:text-secondary hover:file:border-default"
             />
             <Button size="sm" variant="outline" onClick={analyzeWithVision} isLoading={visionLoading} className="w-full">
               이미지로 AI 분석 (텍스트 추출 + 통제항목 제안)
@@ -488,7 +488,7 @@ function EvidenceTab() {
           </div>
           <Input label="파일 경로 (선택)" value={filePath} onChange={(e) => setFilePath(e.target.value)} placeholder="/api/uploads/evidence/<userId>/<recordId>/<file>" />
           <div>
-            <label className="text-sm font-medium text-crit mb-1.5 block">추출 텍스트 (선택)</label>
+            <label className="text-sm font-medium text-secondary mb-1.5 block">추출 텍스트 (선택)</label>
             <textarea
               className="w-full border border-default bg-transparent px-4 py-2 text-sm text-primary placeholder:text-accent transition-colors focus:text-accent focus:outline-none"
               rows={4}
@@ -504,7 +504,7 @@ function EvidenceTab() {
       </Card>
 
       <div className="lg:col-span-3 space-y-3">
-        <div className="text-sm text-crit">등록된 증적 {items.length}건</div>
+        <div className="text-sm text-secondary">등록된 증적 {items.length}건</div>
         {loading ? (
           <div className="text-muted text-sm">불러오는 중…</div>
         ) : items.length === 0 ? (
@@ -602,7 +602,7 @@ function PackageTab({ isEnterprise }: { isEnterprise: boolean }) {
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
       <Card className="lg:col-span-2 h-fit">
         <h2 className="text-base font-semibold text-primary mb-4 flex items-center gap-2">
-          <Archive className="w-4 h-4 text-crit" /> 심사 증적 패키지 생성
+          <Archive className="w-4 h-4 text-secondary" /> 심사 증적 패키지 생성
         </h2>
         <div className="space-y-3">
           <Input label="대상 연도" type="number" value={year} onChange={(e) => setYear(e.target.value)} inputSize="md" />
@@ -622,7 +622,7 @@ function PackageTab({ isEnterprise }: { isEnterprise: boolean }) {
         {receipt && (
           <Card className="border-hover">
             <h3 className="mb-2 text-sm font-semibold text-primary">패키지 무결성 영수증</h3>
-            <dl className="text-xs text-crit space-y-1 break-all">
+            <dl className="text-xs text-secondary space-y-1 break-all">
               <div className="flex gap-2"><dt className="text-muted w-24 shrink-0">SHA-256</dt><dd className="text-secondary font-mono">{receipt.sha256 || '-'}</dd></div>
               <div className="flex gap-2"><dt className="text-muted w-24 shrink-0">통제항목 수</dt><dd>{receipt.controls ?? '-'}</dd></div>
               <div className="flex gap-2"><dt className="text-muted w-24 shrink-0">첨부 수</dt><dd>{receipt.attachments ?? '-'}</dd></div>
@@ -774,7 +774,7 @@ function PolicyTab() {
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
       <Card className="lg:col-span-2 h-fit">
         <h2 className="text-base font-semibold text-primary mb-4 flex items-center gap-2">
-          <FileText className="w-4 h-4 text-crit" /> AI 정책 초안 생성
+          <FileText className="w-4 h-4 text-secondary" /> AI 정책 초안 생성
         </h2>
         <div className="space-y-3">
           <Select value={policyType} onValueChange={setPolicyType} options={POLICY_OPTIONS} />
@@ -812,7 +812,7 @@ function PolicyTab() {
               </Button>
             </div>
             {result.savedManualId && (
-              <Link href="/manual" className="font-mono text-[12px] uppercase tracking-[0.12em] text-crit transition-colors hover:text-accent">/manual 에서 검토·승인하기 →</Link>
+              <Link href="/manual" className="font-mono text-[12px] uppercase tracking-[0.12em] text-secondary transition-colors hover:text-accent">/manual 에서 검토·승인하기 →</Link>
             )}
             <div className="flex items-center gap-2">
               <Button size="sm" variant="ghost" onClick={compareWithPrevious} isLoading={diffLoading}>
@@ -917,7 +917,7 @@ function ScanTab({ isEnterprise }: { isEnterprise: boolean }) {
     <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
       <Card className="lg:col-span-2 h-fit">
         <h2 className="text-base font-semibold text-primary mb-4 flex items-center gap-2">
-          <Radar className="w-4 h-4 text-crit" /> 외부 스캔 등록
+          <Radar className="w-4 h-4 text-secondary" /> 외부 스캔 등록
         </h2>
         <div className="space-y-3">
           <Input label="대상 URL *" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="https://example.com" />
@@ -942,7 +942,7 @@ function ScanTab({ isEnterprise }: { isEnterprise: boolean }) {
                 {jobStatus.status}
               </Badge>
               {jobStatus.findings !== undefined && (
-                <span className="text-xs text-crit">발견된 템플릿 매칭: {jobStatus.findings}건</span>
+                <span className="text-xs text-secondary">발견된 템플릿 매칭: {jobStatus.findings}건</span>
               )}
               {jobStatus.error && <span className="text-xs text-red-600">{jobStatus.error}</span>}
             </div>

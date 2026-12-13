@@ -79,7 +79,7 @@ export default function AdminIsmsSpecs() {
             className={`border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${
               statusFilter === s
                 ? 'text-accent text-accent text-white'
-                : 'border-hover bg-transparent text-crit hover:text-accent/70 hover:text-accent'
+                : 'border-hover bg-transparent text-secondary hover:text-accent/70 hover:text-accent'
             }`}
           >
             {s === '' ? '전체' : statusLabel(s)}
@@ -116,13 +116,13 @@ export default function AdminIsmsSpecs() {
                       </div>
                     </td>
                     <td className="break-keep px-3 py-2.5 font-medium text-primary">{m.title}</td>
-                    <td className="px-3 py-2.5 text-crit">{m.domain || '-'}</td>
+                    <td className="px-3 py-2.5 text-secondary">{m.domain || '-'}</td>
                     <td className="px-3 py-2.5">
                       <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${statusColor(m.status)}`} />
-                      <span className="text-crit">{statusLabel(m.status)}</span>
+                      <span className="text-secondary">{statusLabel(m.status)}</span>
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[12px] text-crit">v{m.version}</td>
-                    <td className="px-3 py-2.5 text-crit">
+                    <td className="px-3 py-2.5 font-mono text-[12px] text-secondary">v{m.version}</td>
+                    <td className="px-3 py-2.5 text-secondary">
                       {new Date(m.createdAt).toLocaleDateString('ko-KR')}
                     </td>
                     <td className="px-3 py-2.5">

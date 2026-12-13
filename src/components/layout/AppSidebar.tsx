@@ -50,7 +50,7 @@ function NavRow({
             ? 'text-accent/10 font-medium text-accent'
             : isChildActive
               ? 'text-safe'
-              : 'text-crit hover:bg-base hover:text-primary',
+              : 'text-secondary hover:bg-base hover:text-primary',
         ].join(' ')}
       >
         <span
@@ -131,7 +131,7 @@ export function AppSidebar({ collapsed, onToggleCollapse, onOpenProfile }: AppSi
           <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5">
             <span className="text-[15px] font-semibold tracking-[-0.045em] text-primary">CERT</span>
             <span aria-hidden className="h-3 w-px border-hover" />
-            <span className="truncate font-mono text-[12px] uppercase tracking-[0.14em] text-crit">Security AI Lab</span>
+            <span className="truncate font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">Security AI Lab</span>
           </Link>
         )}
         <button

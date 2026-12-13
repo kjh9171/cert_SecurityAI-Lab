@@ -307,7 +307,7 @@ export default function GapIsmsManuals() {
     <div className="space-y-6 break-keep">
       <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-crit">
+          <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-secondary">
             <span aria-hidden className="inline-block h-[3px] w-[3px] text-accent" />
             ISMS-P CONTROLS
           </p>
@@ -422,7 +422,7 @@ export default function GapIsmsManuals() {
             <p>등록된 통제항목이 없습니다.</p>
             <button
               onClick={() => { setForm({ ...INITIAL_FORM }); setShowAddModal(true); }}
-              className="mt-3 font-mono text-[12px] uppercase tracking-[0.08em] text-crit underline underline-offset-4 transition-colors hover:text-accent"
+              className="mt-3 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary underline underline-offset-4 transition-colors hover:text-accent"
             >
               첫 번째 통제항목 추가하기
             </button>
@@ -461,7 +461,7 @@ export default function GapIsmsManuals() {
                           <span className={`h-2 w-2 shrink-0 rounded-full ${getDomainDot(control.domain)}`} />
                           <span className="font-mono font-semibold text-primary">{control.code}</span>
                         </div>
-                        <div className="col-span-1 text-crit">{control.domain}</div>
+                        <div className="col-span-1 text-secondary">{control.domain}</div>
                         <div className="col-span-2 truncate text-safe">{control.area}</div>
                         <div className="col-span-4 truncate font-medium text-secondary">{control.title}</div>
                         <div className="col-span-1 text-center font-mono text-muted">{control.order}</div>
@@ -473,7 +473,7 @@ export default function GapIsmsManuals() {
                       <div className="col-span-2 flex justify-end gap-1">
                         <button
                           onClick={(e) => { e.stopPropagation(); handleEdit(control); }}
-                          className="border border-default px-2 py-1 font-mono text-[12px] uppercase tracking-[0.06em] text-crit transition-colors duration-300 hover:text-accent/60 hover:text-accent"
+                          className="border border-default px-2 py-1 font-mono text-[12px] uppercase tracking-[0.06em] text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent"
                           title="수정"
                         >
                           수정
@@ -498,25 +498,25 @@ export default function GapIsmsManuals() {
                         {control.description && (
                           <div>
                             <span className="mb-0.5 block font-mono text-[12px] uppercase tracking-[0.1em] text-muted">설명</span>
-                            <div className="whitespace-pre-wrap border border-default bg-base p-2 leading-relaxed text-crit">{control.description}</div>
+                            <div className="whitespace-pre-wrap border border-default bg-base p-2 leading-relaxed text-secondary">{control.description}</div>
                           </div>
                         )}
                         {control.requirement && (
                           <div>
                             <span className="mb-0.5 block font-mono text-[12px] uppercase tracking-[0.1em] text-muted">요구사항</span>
-                            <div className="whitespace-pre-wrap border border-default bg-base p-2 leading-relaxed text-crit">{control.requirement}</div>
+                            <div className="whitespace-pre-wrap border border-default bg-base p-2 leading-relaxed text-secondary">{control.requirement}</div>
                           </div>
                         )}
                         {control.objective && (
                           <div>
                             <span className="mb-0.5 block font-mono text-[12px] uppercase tracking-[0.1em] text-muted">목적</span>
-                            <div className="text-crit">{control.objective}</div>
+                            <div className="text-secondary">{control.objective}</div>
                           </div>
                         )}
                         {control.keyChecks && (
                           <div>
                             <span className="mb-0.5 block font-mono text-[12px] uppercase tracking-[0.1em] text-muted">주요 확인사항</span>
-                            <div className="whitespace-pre-wrap border border-default bg-base p-2 text-crit">{control.keyChecks}</div>
+                            <div className="whitespace-pre-wrap border border-default bg-base p-2 text-secondary">{control.keyChecks}</div>
                           </div>
                         )}
                         {!control.description && !control.requirement && !control.objective && !control.keyChecks && (
@@ -538,7 +538,7 @@ export default function GapIsmsManuals() {
                   <button
                     onClick={() => setPage(p => Math.max(1, p - 1))}
                     disabled={page <= 1}
-                    className="border border-default px-2.5 py-1 font-mono text-[12px] text-crit transition-colors duration-300 hover:text-accent/60 hover:text-accent disabled:cursor-not-allowed disabled:opacity-30"
+                    className="border border-default px-2.5 py-1 font-mono text-[12px] text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     ◀ 이전
                   </button>
@@ -550,7 +550,7 @@ export default function GapIsmsManuals() {
                       <button
                         key={p}
                         onClick={() => setPage(p)}
-                        className={`px-2.5 py-1 font-mono text-[12px] transition-colors duration-300 ${page === p ? 'text-accent text-white' : 'border border-default text-crit hover:text-accent/60 hover:text-accent'}`}
+                        className={`px-2.5 py-1 font-mono text-[12px] transition-colors duration-300 ${page === p ? 'text-accent text-white' : 'border border-default text-secondary hover:text-accent/60 hover:text-accent'}`}
                       >
                         {p}
                       </button>
@@ -559,7 +559,7 @@ export default function GapIsmsManuals() {
                   <button
                     onClick={() => setPage(p => Math.min(pageData.totalPages, p + 1))}
                     disabled={page >= pageData.totalPages}
-                    className="border border-default px-2.5 py-1 font-mono text-[12px] text-crit transition-colors duration-300 hover:text-accent/60 hover:text-accent disabled:cursor-not-allowed disabled:opacity-30"
+                    className="border border-default px-2.5 py-1 font-mono text-[12px] text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent disabled:cursor-not-allowed disabled:opacity-30"
                   >
                     다음 ▶
                   </button>
@@ -587,7 +587,7 @@ export default function GapIsmsManuals() {
             />
 
             <div className="mt-6 flex gap-3 border-t border-default pt-4">
-              <button onClick={() => setShowAddModal(false)} className="flex-1 border border-default px-4 py-2 text-[12px] font-medium text-crit transition-colors duration-300 hover:text-accent/60 hover:text-accent">
+              <button onClick={() => setShowAddModal(false)} className="flex-1 border border-default px-4 py-2 text-[12px] font-medium text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent">
                 취소
               </button>
               <button onClick={handleAdd} disabled={saving} className="flex-1 border text-accent text-accent px-4 py-2 text-[12px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40">
@@ -618,7 +618,7 @@ export default function GapIsmsManuals() {
             />
 
             <div className="mt-6 flex gap-3 border-t border-default pt-4">
-              <button onClick={() => setShowEditModal(false)} className="flex-1 border border-default px-4 py-2 text-[12px] font-medium text-crit transition-colors duration-300 hover:text-accent/60 hover:text-accent">
+              <button onClick={() => setShowEditModal(false)} className="flex-1 border border-default px-4 py-2 text-[12px] font-medium text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent">
                 취소
               </button>
               <button onClick={handleSaveEdit} disabled={saving} className="flex-1 border text-accent text-accent px-4 py-2 text-[12px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40">
@@ -639,13 +639,13 @@ export default function GapIsmsManuals() {
                 </svg>
               </div>
               <h3 className="mb-2 text-lg font-semibold text-primary">통제항목 삭제</h3>
-              <p className="text-[12px] text-crit">
+              <p className="text-[12px] text-secondary">
                 <strong className="text-secondary">{deleteTarget.code}</strong> - {deleteTarget.title}
               </p>
               <p className="mt-2 text-[12px] text-red-600">이 작업은 되돌릴 수 없습니다.</p>
             </div>
             <div className="flex gap-3">
-              <button onClick={() => setShowDeleteModal(false)} className="flex-1 border border-default px-4 py-2 text-[12px] font-medium text-crit transition-colors duration-300 hover:text-accent/60 hover:text-accent">
+              <button onClick={() => setShowDeleteModal(false)} className="flex-1 border border-default px-4 py-2 text-[12px] font-medium text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent">
                 취소
               </button>
               <button onClick={handleDeleteConfirm} disabled={saving} className="flex-1 border border-red-500/40 bg-red-500/10 px-4 py-2 text-[12px] font-medium text-red-600 transition-colors duration-300 hover:border-red-500 hover:bg-red-500/20 disabled:cursor-not-allowed disabled:opacity-40">
@@ -712,7 +712,7 @@ function FormFields({
               className={`border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.06em] transition-colors duration-300 ${
                 form.domain === d
                   ? 'text-accent text-accent text-white'
-                  : 'border-default text-crit hover:text-accent/60 hover:text-accent'
+                  : 'border-default text-secondary hover:text-accent/60 hover:text-accent'
               }`}
             >
               {d}
@@ -740,7 +740,7 @@ function FormFields({
                 className={`border px-3 py-1.5 text-[12px] font-medium transition-colors duration-300 ${
                   form.area === a
                     ? 'text-accent text-accent text-white'
-                    : 'border-default text-crit hover:text-accent/60 hover:text-accent'
+                    : 'border-default text-secondary hover:text-accent/60 hover:text-accent'
                 }`}
               >
                 {a}
@@ -795,7 +795,7 @@ function FormFields({
           <button
             type="button"
             onClick={() => insertTemplate5W1H('description')}
-            className="font-mono text-[12px] uppercase tracking-[0.06em] text-crit underline underline-offset-4 transition-colors hover:text-accent"
+            className="font-mono text-[12px] uppercase tracking-[0.06em] text-secondary underline underline-offset-4 transition-colors hover:text-accent"
           >
             5W1H 템플릿 삽입
           </button>
@@ -816,7 +816,7 @@ function FormFields({
           <button
             type="button"
             onClick={() => insertTemplate5W1H('requirement')}
-            className="font-mono text-[12px] uppercase tracking-[0.06em] text-crit underline underline-offset-4 transition-colors hover:text-accent"
+            className="font-mono text-[12px] uppercase tracking-[0.06em] text-secondary underline underline-offset-4 transition-colors hover:text-accent"
           >
             5W1H 템플릿 삽입
           </button>

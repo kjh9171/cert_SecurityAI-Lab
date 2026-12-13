@@ -43,21 +43,21 @@ interface FinalizationRecord {
 // Constants
 // ============================================================
 const STATUS_STYLES: Record<string, { label: string; color: string }> = {
-  draft: { label: '작성중', color: 'border-hover bg-base text-crit' },
+  draft: { label: '작성중', color: 'border-hover bg-base text-secondary' },
   submitted: { label: '검토대기', color: 'border-amber-500/40 bg-amber-500/10 text-amber-600' },
   published: { label: '승인', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' },
-  archived: { label: '보관', color: 'border-hover bg-base text-crit' },
+  archived: { label: '보관', color: 'border-hover bg-base text-secondary' },
 };
 
 const GAP_STATUS_STYLES: Record<string, { label: string; color: string }> = {
   Y: { label: '준수', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' },
   P: { label: '부분준수', color: 'border-amber-500/40 bg-amber-500/10 text-amber-600' },
-  N: { label: '미준수', color: 'text-crit/40 text-crit/10 text-crit' },
-  NA: { label: '해당없음', color: 'border-hover bg-base text-crit' },
+  N: { label: '미준수', color: 'text-secondary/40 text-secondary/10 text-secondary' },
+  NA: { label: '해당없음', color: 'border-hover bg-base text-secondary' },
 };
 
 const FINALIZATION_STATUS_STYLES: Record<string, { label: string; color: string }> = {
-  in_progress: { label: '진행중', color: 'border-hover bg-base text-crit' },
+  in_progress: { label: '진행중', color: 'border-hover bg-base text-secondary' },
   completed: { label: '완료됨', color: 'border-amber-500/40 bg-amber-500/10 text-amber-600' },
   approved: { label: '승인됨', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' },
 };
@@ -72,7 +72,7 @@ const filterButtonClass = (active: boolean) =>
   `border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${
     active
       ? 'text-accent text-accent text-white'
-      : 'border-hover bg-transparent text-crit hover:text-accent/70 hover:text-accent'
+      : 'border-hover bg-transparent text-secondary hover:text-accent/70 hover:text-accent'
   }`;
 
 // ============================================================
@@ -366,7 +366,7 @@ export default function AdminManualsPage() {
       {/* Content */}
       {activeTab === 'manuals' ? (
         <Card>
-          <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">
+          <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">
             운영명세서 목록 ({filteredManuals.length}건)
           </h3>
           <div className="overflow-x-auto">
@@ -392,7 +392,7 @@ export default function AdminManualsPage() {
                       </div>
                     </td>
                     <td className="break-keep px-3 py-2.5 font-medium text-primary">{manual.title}</td>
-                    <td className="px-3 py-2.5 text-crit">{manual.domain || '-'}</td>
+                    <td className="px-3 py-2.5 text-secondary">{manual.domain || '-'}</td>
                     <td className="px-3 py-2.5">
                       {editingManualId === manual.id ? (
                         <select
@@ -406,13 +406,13 @@ export default function AdminManualsPage() {
                           <option value="archived">보관</option>
                         </select>
                       ) : (
-                        <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${STATUS_STYLES[manual.status]?.color || 'border-hover bg-base text-crit'}`}>
+                        <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${STATUS_STYLES[manual.status]?.color || 'border-hover bg-base text-secondary'}`}>
                           {STATUS_STYLES[manual.status]?.label || manual.status}
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[12px] text-crit">v{manual.version}</td>
-                    <td className="px-3 py-2.5 text-crit">
+                    <td className="px-3 py-2.5 font-mono text-[12px] text-secondary">v{manual.version}</td>
+                    <td className="px-3 py-2.5 text-secondary">
                       {new Date(manual.createdAt).toLocaleDateString('ko-KR')}
                     </td>
                     <td className="px-3 py-2.5">
@@ -442,7 +442,7 @@ export default function AdminManualsPage() {
         </Card>
       ) : (
         <Card>
-          <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">
+          <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">
             갭분석 내역 ({filteredGapAnalyses.length}건)
           </h3>
           <div className="overflow-x-auto">
@@ -486,14 +486,14 @@ export default function AdminManualsPage() {
                           <option value="NA">해당없음</option>
                         </select>
                       ) : (
-                        <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${GAP_STATUS_STYLES[gap.status]?.color || 'border-hover bg-base text-crit'}`}>
+                        <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${GAP_STATUS_STYLES[gap.status]?.color || 'border-hover bg-base text-secondary'}`}>
                           {GAP_STATUS_STYLES[gap.status]?.label || gap.status}
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[12px] text-crit">{gap.score}</td>
-                    <td className="px-3 py-2.5 text-crit">{gap.year}</td>
-                    <td className="px-3 py-2.5 text-crit">
+                    <td className="px-3 py-2.5 font-mono text-[12px] text-secondary">{gap.score}</td>
+                    <td className="px-3 py-2.5 text-secondary">{gap.year}</td>
+                    <td className="px-3 py-2.5 text-secondary">
                       {new Date(gap.createdAt).toLocaleDateString('ko-KR')}
                     </td>
                     <td className="px-3 py-2.5">
@@ -525,7 +525,7 @@ export default function AdminManualsPage() {
 
       {activeTab === 'finalization' && (
         <Card>
-          <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">
+          <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">
             최종결제 내역 ({filteredFinalizations.length}건)
           </h3>
           <div className="overflow-x-auto">
@@ -553,7 +553,7 @@ export default function AdminManualsPage() {
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[12px] text-crit">{finalization.year}</td>
+                    <td className="px-3 py-2.5 font-mono text-[12px] text-secondary">{finalization.year}</td>
                     <td className="px-3 py-2.5">
                       {editingFinalizationId === finalization.id ? (
                         <select
@@ -566,7 +566,7 @@ export default function AdminManualsPage() {
                           <option value="approved">승인됨</option>
                         </select>
                       ) : (
-                        <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${FINALIZATION_STATUS_STYLES[finalization.status]?.color || 'border-hover bg-base text-crit'}`}>
+                        <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${FINALIZATION_STATUS_STYLES[finalization.status]?.color || 'border-hover bg-base text-secondary'}`}>
                           {FINALIZATION_STATUS_STYLES[finalization.status]?.label || finalization.status}
                         </span>
                       )}
@@ -581,10 +581,10 @@ export default function AdminManualsPage() {
                           placeholder="승인자"
                         />
                       ) : (
-                        <span className="text-crit">{finalization.approvedBy || '-'}</span>
+                        <span className="text-secondary">{finalization.approvedBy || '-'}</span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 text-crit">
+                    <td className="px-3 py-2.5 text-secondary">
                       {finalization.approvedAt ? new Date(finalization.approvedAt).toLocaleDateString('ko-KR') : '-'}
                     </td>
                     <td className="px-3 py-2.5">
@@ -597,7 +597,7 @@ export default function AdminManualsPage() {
                           placeholder="코멘트"
                         />
                       ) : (
-                        <span className="block max-w-[120px] truncate text-crit">{finalization.approverComment || '-'}</span>
+                        <span className="block max-w-[120px] truncate text-secondary">{finalization.approverComment || '-'}</span>
                       )}
                     </td>
                     <td className="px-3 py-2.5">

@@ -90,11 +90,11 @@ export function TenantProfilePanel() {
             </div>
             <dl className="mt-3 space-y-2.5 text-[12px]">
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-crit">기업명</dt>
+                <dt className="text-secondary">기업명</dt>
                 <dd className="truncate font-medium text-primary">{state.tenant.organizationName}</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-crit">요금제</dt>
+                <dt className="text-secondary">요금제</dt>
                 <dd>
                   <span className="rounded border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-emerald-700">
                     {state.tenant.plan} PLAN
@@ -102,19 +102,19 @@ export function TenantProfilePanel() {
                 </dd>
               </div>
               <div>
-                <dt className="text-crit">워크스페이스 테넌트 ID</dt>
+                <dt className="text-secondary">워크스페이스 테넌트 ID</dt>
                 <dd className="mt-0.5 break-all font-mono text-[12px] text-secondary">{state.tenant.tenantId}</dd>
               </div>
               <div>
-                <dt className="text-crit">고객사 조직 ID</dt>
+                <dt className="text-secondary">고객사 조직 ID</dt>
                 <dd className="mt-0.5 break-all font-mono text-[12px] text-secondary">{state.tenant.organizationId}</dd>
               </div>
               <div>
-                <dt className="text-crit">데이터 저장소</dt>
+                <dt className="text-secondary">데이터 저장소</dt>
                 <dd className="mt-0.5 text-secondary">localStorage + 서버 워크스페이스 동기화</dd>
               </div>
               <div className="flex items-center justify-between gap-3">
-                <dt className="text-crit">서버 동기화</dt>
+                <dt className="text-secondary">서버 동기화</dt>
                 <dd>
                   <span
                     className={`rounded border px-1.5 py-0.5 font-mono text-[12px] uppercase ${
@@ -143,20 +143,20 @@ export function TenantProfilePanel() {
               </span>
               <div className="min-w-0">
                 <p className="truncate text-[13px] font-semibold text-primary">{user?.name || '-'}</p>
-                <p className="truncate text-[12px] text-crit">{user?.email || '-'}</p>
+                <p className="truncate text-[12px] text-secondary">{user?.email || '-'}</p>
               </div>
             </div>
             <dl className="mt-3 space-y-2 text-[12px]">
               <div className="flex items-center justify-between">
-                <dt className="text-crit">역할</dt>
+                <dt className="text-secondary">역할</dt>
                 <dd className="font-mono text-[12px] text-secondary">{user?.role || 'USER'}</dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-crit">회사</dt>
+                <dt className="text-secondary">회사</dt>
                 <dd className="max-w-[60%] truncate text-secondary">{user?.company || state.tenant.organizationName}</dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-crit">인증 상태</dt>
+                <dt className="text-secondary">인증 상태</dt>
                 <dd className="inline-flex items-center gap-1 text-emerald-700">
                   <BadgeCheck className="h-3.5 w-3.5" />
                   {user?.emailVerified ? '이메일 인증' : '세션 인증'}
@@ -170,7 +170,7 @@ export function TenantProfilePanel() {
               <KeyRound className="h-4 w-4" />
               <h3 className="text-[13px] font-semibold text-primary">API 키</h3>
             </div>
-            <p className="mt-2 break-keep text-[12px] leading-5 text-crit">
+            <p className="mt-2 break-keep text-[12px] leading-5 text-secondary">
               외부 스캐너·CI에서 진단 결과를 전송할 때 사용합니다. 원본 키는 발급 시 한 번만 표시되고 서버에는 해시만 저장됩니다.
             </p>
             {newKey && (
@@ -183,9 +183,9 @@ export function TenantProfilePanel() {
               </div>
             )}
             <div className="mt-3 space-y-2">
-              {loadingKeys && <p className="text-[12px] text-crit">키 목록을 불러오는 중입니다.</p>}
+              {loadingKeys && <p className="text-[12px] text-secondary">키 목록을 불러오는 중입니다.</p>}
               {!loadingKeys && keys.length === 0 && (
-                <p className="text-[12px] text-crit">발급된 키가 없습니다.</p>
+                <p className="text-[12px] text-secondary">발급된 키가 없습니다.</p>
               )}
               {keys.map((key) => (
                 <div key={key.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-default bg-base px-3 py-2">
@@ -193,7 +193,7 @@ export function TenantProfilePanel() {
                     <p className="break-all font-mono text-[12px] text-secondary">
                       {key.prefix}••••{key.active ? '' : ' (폐기됨)'}
                     </p>
-                    <p className="text-[12px] text-crit">
+                    <p className="text-[12px] text-secondary">
                       {key.name} · 마지막 사용 {key.lastUsedAt ? new Date(key.lastUsedAt).toLocaleString() : '없음'}
                     </p>
                   </div>
@@ -211,7 +211,7 @@ export function TenantProfilePanel() {
                 {keys.some((key) => key.active) ? '재발급' : '키 발급'}
               </SecondaryButton>
             </div>
-            <p className="mt-3 flex items-center gap-1 text-[12px] text-crit">
+            <p className="mt-3 flex items-center gap-1 text-[12px] text-secondary">
               <ShieldCheck className="h-3 w-3" />
               서버에는 해시만 저장되며 언제든 폐기할 수 있습니다.
             </p>

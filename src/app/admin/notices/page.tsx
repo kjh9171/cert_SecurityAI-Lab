@@ -280,7 +280,7 @@ export default function AdminNoticesPage() {
       {showNoticeForm && (
         <Card>
           <div className="space-y-3">
-            <h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">새 공지사항 작성</h4>
+            <h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">새 공지사항 작성</h4>
             <input type="text" value={noticeTitle} onChange={(e) => setNoticeTitle(e.target.value)}
               className={FIELD_CLASS} placeholder="제목" />
             <RichTextEditor content={noticeContent} onChange={setNoticeContent} placeholder="내용을 입력하세요..." />
@@ -315,10 +315,10 @@ export default function AdminNoticesPage() {
             </div>
             {noticeVideoUrl && <YouTubeEmbed url={noticeVideoUrl} />}
             <div className="flex gap-4">
-              <label className="flex items-center gap-2 text-[12px] text-crit">
+              <label className="flex items-center gap-2 text-[12px] text-secondary">
                 <input type="checkbox" checked={noticePinned} onChange={(e) => setNoticePinned(e.target.checked)} className="h-3.5 w-3.5 text-accent" />고정
               </label>
-              <label className="flex items-center gap-2 text-[12px] text-crit">
+              <label className="flex items-center gap-2 text-[12px] text-secondary">
                 <input type="checkbox" checked={noticeIsPublished} onChange={(e) => setNoticeIsPublished(e.target.checked)} className="h-3.5 w-3.5 text-accent" />게시
               </label>
             </div>
@@ -331,7 +331,7 @@ export default function AdminNoticesPage() {
       )}
 
       <Card>
-        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">전체 공지사항 ({notices.length}건)</h3>
+        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">전체 공지사항 ({notices.length}건)</h3>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
             <thead className="border-b border-default font-mono text-[12px] uppercase tracking-[0.14em] text-safe">
@@ -354,7 +354,7 @@ export default function AdminNoticesPage() {
                   <td className="px-3 py-2.5 text-[12px] text-muted">
                     {notice.startDate ? new Date(notice.startDate).toLocaleDateString('ko-KR') : '-'} ~ {notice.endDate ? new Date(notice.endDate).toLocaleDateString('ko-KR') : '-'}
                   </td>
-                  <td className="px-3 py-2.5 text-crit">{new Date(notice.createdAt).toLocaleDateString('ko-KR')}</td>
+                  <td className="px-3 py-2.5 text-secondary">{new Date(notice.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td className="px-3 py-2.5">
                     <div className="flex gap-1">
                       <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]"
@@ -389,7 +389,7 @@ export default function AdminNoticesPage() {
 
       {editingNotice && (
         <Card>
-          <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">공지사항 수정</h3>
+          <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">공지사항 수정</h3>
           <div className="space-y-3">
             <input type="text" value={editNoticeTitle} onChange={(e) => setEditNoticeTitle(e.target.value)}
               className={FIELD_CLASS} placeholder="제목" />
@@ -425,10 +425,10 @@ export default function AdminNoticesPage() {
             </div>
             {editNoticeVideoUrl && <YouTubeEmbed url={editNoticeVideoUrl} />}
             <div className="flex gap-4">
-              <label className="flex items-center gap-2 text-[12px] text-crit">
+              <label className="flex items-center gap-2 text-[12px] text-secondary">
                 <input type="checkbox" checked={editNoticePinned} onChange={(e) => setEditNoticePinned(e.target.checked)} className="h-3.5 w-3.5 text-accent" />고정
               </label>
-              <label className="flex items-center gap-2 text-[12px] text-crit">
+              <label className="flex items-center gap-2 text-[12px] text-secondary">
                 <input type="checkbox" checked={editNoticeIsPublished} onChange={(e) => setEditNoticeIsPublished(e.target.checked)} className="h-3.5 w-3.5 text-accent" />게시
               </label>
             </div>

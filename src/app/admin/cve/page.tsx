@@ -170,14 +170,14 @@ export default function AdminCVEPage() {
                   return (
                     <tr key={idx} className="border-b border-default text-primary transition-colors hover:bg-base">
                       <td className="px-3 py-2.5 font-mono text-[12px] text-primary">{cve.cveId}</td>
-                      <td className="px-3 py-2.5 font-mono text-[12px] text-crit">{cve.cweId || '-'}</td>
+                      <td className="px-3 py-2.5 font-mono text-[12px] text-secondary">{cve.cweId || '-'}</td>
                       <td className="px-3 py-2.5">
                         <Badge variant={sevInfo.level}>{sevInfo.label}</Badge>
                       </td>
                       <td className="px-3 py-2.5 font-mono text-[12px] text-secondary">
                         {cve.cvssScore != null ? cve.cvssScore.toFixed(1) : '-'}
                       </td>
-                      <td className="max-w-[300px] truncate px-3 py-2.5 text-crit" title={cve.description}>
+                      <td className="max-w-[300px] truncate px-3 py-2.5 text-secondary" title={cve.description}>
                         {cve.description || '-'}
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5 text-muted">

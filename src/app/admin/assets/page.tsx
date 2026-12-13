@@ -54,12 +54,12 @@ export default function AdminAssetsPage() {
           <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">Admin / Assets</p>
           <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary">자산 관리</h1>
         </div>
-        <div className="border text-crit/30 text-crit/[0.04] p-8 text-center">
-          <svg className="mx-auto mb-4 h-6 w-6 text-crit/80" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+        <div className="border text-secondary/30 text-secondary/[0.04] p-8 text-center">
+          <svg className="mx-auto mb-4 h-6 w-6 text-secondary/80" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
           </svg>
-          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">데이터 로딩 실패</p>
-          <p className="mb-4 break-keep text-[12px] text-crit">{loadError}</p>
+          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">데이터 로딩 실패</p>
+          <p className="mb-4 break-keep text-[12px] text-secondary">{loadError}</p>
           <button onClick={() => { setLoadError(null); loadAssets(); }} className="border border-hover bg-transparent px-4 py-2 text-[12px] font-medium text-primary transition-colors hover:text-accent hover:text-accent">다시 시도</button>
         </div>
       </div>
@@ -93,7 +93,7 @@ export default function AdminAssetsPage() {
       {showAssetForm && (
         <Card>
           <div className="space-y-3">
-            <h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">새 자산 추가</h4>
+            <h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">새 자산 추가</h4>
             <div className="grid grid-cols-2 gap-3">
               <div><label className={LABEL_CLASS}>자산명 *</label><input type="text" value={assetForm.name} onChange={(e) => setAssetForm({...assetForm, name: e.target.value})} className={FIELD_CLASS} /></div>
               <div><label className={LABEL_CLASS}>유형</label>
@@ -110,7 +110,7 @@ export default function AdminAssetsPage() {
         </Card>
       )}
       <Card>
-        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">전체 자산 ({assets.length}건)</h3>
+        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">전체 자산 ({assets.length}건)</h3>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
             <thead className="border-b border-default font-mono text-[12px] uppercase tracking-[0.14em] text-safe">
@@ -124,10 +124,10 @@ export default function AdminAssetsPage() {
                 <tr key={asset.id} className="border-b border-default transition-colors hover:bg-base">
                   <td className="px-3 py-2.5 font-medium text-primary">{asset.name}</td>
                   <td className="px-3 py-2.5"><Badge variant="neutral">{asset.type}</Badge></td>
-                  <td className="px-3 py-2.5 font-mono text-[12px] text-crit">{asset.address}</td>
+                  <td className="px-3 py-2.5 font-mono text-[12px] text-secondary">{asset.address}</td>
                   <td className="px-3 py-2.5"><Badge variant={asset.status === 'active' ? 'low' : 'medium'}>{asset.status === 'active' ? '활성' : '비활성'}</Badge></td>
-                  <td className="px-3 py-2.5 text-crit">{asset.user?.name || asset.user?.email || '-'}</td>
-                  <td className="px-3 py-2.5 text-crit">{new Date(asset.createdAt).toLocaleDateString('ko-KR')}</td>
+                  <td className="px-3 py-2.5 text-secondary">{asset.user?.name || asset.user?.email || '-'}</td>
+                  <td className="px-3 py-2.5 text-secondary">{new Date(asset.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td className="px-3 py-2.5">
                     <div className="flex gap-1">
                       <Button variant="danger" size="sm" className="h-7 px-2 text-[12px]" onClick={() => handleDeleteAsset(asset.id)}>삭제</Button>

@@ -31,9 +31,9 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 const TYPE_COLORS: Record<string, string> = {
-  GENERAL: 'border-hover text-crit',
+  GENERAL: 'border-hover text-secondary',
   UPDATE: 'border-hover text-secondary',
-  SECURITY: 'text-crit/40 text-crit',
+  SECURITY: 'text-secondary/40 text-secondary',
   MAINTENANCE: 'border-amber-500/30 text-amber-600/80',
   VIDEO: 'border-hover text-secondary',
 };
@@ -62,7 +62,7 @@ function YouTubeEmbed({ url }: { url: string }) {
         <svg className="h-3.5 w-3.5 text-safe" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M23.5 6.19a3.02 3.02 0 00-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 00.5 6.19 31.6 31.6 0 000 12a31.6 31.6 0 00.5 5.81 3.02 3.02 0 002.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 002.12-2.14A31.6 31.6 0 0024 12a31.6 31.6 0 00-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z" />
         </svg>
-        <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-crit">YouTube 영상</span>
+        <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">YouTube 영상</span>
       </div>
       <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
         <iframe
@@ -155,7 +155,7 @@ export default function DashboardNotices() {
       <div className="mx-auto max-w-4xl">
         <button
           onClick={() => setSelected(null)}
-          className="mb-6 inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.1em] text-crit transition-colors duration-300 hover:text-accent"
+          className="mb-6 inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.1em] text-secondary transition-colors duration-300 hover:text-accent"
         >
           <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -174,7 +174,7 @@ export default function DashboardNotices() {
               </span>
             )}
             {hasVideoUrl && (
-              <span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
+              <span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">
                 영상
               </span>
             )}
@@ -196,7 +196,7 @@ export default function DashboardNotices() {
 
           {selected.attachments && selected.attachments.length > 0 && (
             <div className="mt-6 border-t border-default pt-6">
-              <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.12em] text-crit">첨부파일</h3>
+              <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">첨부파일</h3>
               <div className="space-y-2">
                 {selected.attachments.map((file) => (
                   <a
@@ -230,12 +230,12 @@ export default function DashboardNotices() {
   return (
     <div>
       <div className="mb-8">
-        <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-crit">
+        <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-secondary">
           <span aria-hidden className="inline-block h-[3px] w-[3px] text-accent" />
           Notices
         </p>
         <h1 className="break-keep text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary lg:text-[1.85rem]">공지사항</h1>
-        <p className="mt-2 break-keep text-[13px] leading-relaxed text-crit">
+        <p className="mt-2 break-keep text-[13px] leading-relaxed text-secondary">
           CERT SecurityAI Lab 서비스 업데이트 및 주요 안내사항
         </p>
       </div>
@@ -280,14 +280,14 @@ export default function DashboardNotices() {
           ))}
         </div>
       ) : error ? (
-        <div className="border text-crit/30 p-8 text-center">
-          <div className="mx-auto mb-4 flex h-10 w-10 items-center justify-center border text-crit/40 text-crit">
+        <div className="border text-secondary/30 p-8 text-center">
+          <div className="mx-auto mb-4 flex h-10 w-10 items-center justify-center border text-secondary/40 text-secondary">
             <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
             </svg>
           </div>
-          <p className="mb-2 break-keep text-[13px] font-medium text-crit">공지사항 로딩 실패</p>
-          <p className="break-keep text-[12px] text-crit">{error}</p>
+          <p className="mb-2 break-keep text-[13px] font-medium text-secondary">공지사항 로딩 실패</p>
+          <p className="break-keep text-[12px] text-secondary">{error}</p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="py-16 text-center">
@@ -312,10 +312,10 @@ export default function DashboardNotices() {
                 </span>
               </div>
               <h3 className="break-keep text-[13px] font-medium text-primary">{n.title}</h3>
-              <p className="mt-1 line-clamp-2 break-keep text-[12px] leading-relaxed text-crit">{stripHtml(n.content)}</p>
+              <p className="mt-1 line-clamp-2 break-keep text-[12px] leading-relaxed text-secondary">{stripHtml(n.content)}</p>
               <div className="mt-3 flex items-center gap-2">
                 {n.type === 'VIDEO' && (
-                  <span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
+                  <span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">
                     영상 포함
                   </span>
                 )}
@@ -339,10 +339,10 @@ export default function DashboardNotices() {
                 </span>
               </div>
               <h3 className="break-keep text-[13px] font-medium text-primary">{n.title}</h3>
-              <p className="mt-1 line-clamp-2 break-keep text-[12px] leading-relaxed text-crit">{stripHtml(n.content)}</p>
+              <p className="mt-1 line-clamp-2 break-keep text-[12px] leading-relaxed text-secondary">{stripHtml(n.content)}</p>
               <div className="mt-3 flex items-center gap-2">
                 {n.type === 'VIDEO' && (
-                  <span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
+                  <span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">
                     영상 포함
                   </span>
                 )}

@@ -152,7 +152,7 @@ export function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, set
           <div className="flex items-center border border-default">
             <button
               onClick={() => setViewMode('card')}
-              className={`px-3 py-1.5 text-sm transition-colors ${viewMode === 'card' ? 'text-accent text-white' : 'text-crit hover:text-accent'}`}
+              className={`px-3 py-1.5 text-sm transition-colors ${viewMode === 'card' ? 'text-accent text-white' : 'text-secondary hover:text-accent'}`}
               aria-label="카드 뷰"
             >
               <div className="grid h-5 w-5 grid-cols-2 gap-1">
@@ -164,7 +164,7 @@ export function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, set
             </button>
             <button
               onClick={() => setViewMode('table')}
-              className={`px-3 py-1.5 text-sm transition-colors ${viewMode === 'table' ? 'text-accent text-white' : 'text-crit hover:text-accent'}`}
+              className={`px-3 py-1.5 text-sm transition-colors ${viewMode === 'table' ? 'text-accent text-white' : 'text-secondary hover:text-accent'}`}
               aria-label="테이블 뷰"
             >
               <div className="grid h-5 w-5 grid-rows-2 gap-1">
@@ -194,8 +194,8 @@ export function AssetTableRow({ item }: { item: Asset; index: number }) {
   return (
     <tr className="border-b border-default transition-colors last:border-0 hover:bg-base">
       <td className="px-4 py-3 text-sm text-primary">{item.name}</td>
-      <td className="px-4 py-3 text-sm text-crit">{item.type}</td>
-      <td className="px-4 py-3 text-sm text-crit">{item.address}</td>
+      <td className="px-4 py-3 text-sm text-secondary">{item.type}</td>
+      <td className="px-4 py-3 text-sm text-secondary">{item.address}</td>
       <td className="px-4 py-3">
         <Badge variant={item.status === 'active' ? 'low' : item.status === 'maintenance' ? 'medium' : 'high'}>
           {item.status === 'active' ? '활성' : item.status === 'maintenance' ? '점검' : '중단'}
@@ -210,7 +210,7 @@ export function ScanTableRow({ item }: { item: ScanResult; index: number }) {
   return (
     <tr className="border-b border-default transition-colors last:border-0 hover:bg-base">
       <td className="px-4 py-3 text-sm text-primary">{item.originalName || item.fileName}</td>
-      <td className="px-4 py-3 text-sm text-crit">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
+      <td className="px-4 py-3 text-sm text-secondary">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
       <td className="px-4 py-3 font-mono text-sm">{score}</td>
       <td className="px-4 py-3">
         <Badge variant={item.status === 'completed' ? 'low' : item.status === 'processing' ? 'medium' : 'high'}>
@@ -247,7 +247,7 @@ export function GroupedReportView({ reports, assets, onViewReport }: GroupedRepo
   });
 
   const statusConfig = {
-    draft: { icon: FileText, color: 'text-crit', bg: 'bg-elevated', label: '초안' },
+    draft: { icon: FileText, color: 'text-secondary', bg: 'bg-elevated', label: '초안' },
     published: { icon: CheckCircle, color: 'text-secondary', bg: 'bg-elevated', label: '게시됨' },
   };
 
@@ -278,7 +278,7 @@ export function GroupedReportView({ reports, assets, onViewReport }: GroupedRepo
                     <span className={`border px-1.5 py-0.5 font-mono text-[12px] ${
                       lastScore >= 80 ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600' :
                       lastScore >= 60 ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-600' :
-                      'text-crit/30 text-crit/[0.06] text-crit'
+                      'text-secondary/30 text-secondary/[0.06] text-secondary'
                     }`}>
                       {lastScore}점
                     </span>
@@ -336,7 +336,7 @@ export function GroupedReportView({ reports, assets, onViewReport }: GroupedRepo
                             ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600'
                             : score >= 60
                               ? 'border-amber-500/30 bg-amber-500/10 text-amber-600'
-                              : 'text-crit/30 text-crit/10 text-crit'
+                              : 'text-secondary/30 text-secondary/10 text-secondary'
                           : `${status.bg} ${status.color} border-hover`
                       }`}>
                         {score != null ? score : <StatusIcon className="w-3.5 h-3.5" />}
@@ -378,17 +378,17 @@ export function GroupedReportView({ reports, assets, onViewReport }: GroupedRepo
                               {report.user && (
                                 <span className="flex items-center gap-1" title={`생성: ${report.user.name || report.user.email || ''}`}>
                                   <User className="w-2.5 h-2.5 text-accent" />
-                                  생성: <span className="text-crit font-medium">{report.user.name || report.user.email?.split('@')[0] || '알 수 없음'}</span>
+                                  생성: <span className="text-secondary font-medium">{report.user.name || report.user.email?.split('@')[0] || '알 수 없음'}</span>
                                 </span>
                               )}
                               {report.lastModifiedBy && report.lastModifiedBy.id !== report.user?.id && (
                                 <span className="flex items-center gap-1" title={`수정: ${report.lastModifiedBy.name || report.lastModifiedBy.email || ''}`}>
                                   <User className="w-2.5 h-2.5 text-accent" />
-                                  수정: <span className="text-crit font-medium">{report.lastModifiedBy.name || report.lastModifiedBy.email?.split('@')[0] || '알 수 없음'}</span>
+                                  수정: <span className="text-secondary font-medium">{report.lastModifiedBy.name || report.lastModifiedBy.email?.split('@')[0] || '알 수 없음'}</span>
                                 </span>
                               )}
                               {report.approvedBy && (
-                                <span className="flex items-center gap-1 text-crit" title={`승인: ${report.approvedBy.name || report.approvedBy.email || ''}`}>
+                                <span className="flex items-center gap-1 text-secondary" title={`승인: ${report.approvedBy.name || report.approvedBy.email || ''}`}>
                                   <CheckCircle className="w-2.5 h-2.5" />
                                   승인: <span className="font-medium">{report.approvedBy.name || report.approvedBy.email?.split('@')[0] || '알 수 없음'}</span>
                                 </span>
@@ -410,7 +410,7 @@ export function GroupedReportView({ reports, assets, onViewReport }: GroupedRepo
                               <div className={`flex h-10 w-10 items-center justify-center border font-mono text-xs ${
                                 score >= 80 ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600' :
                                 score >= 60 ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-600' :
-                                'text-crit/30 text-crit/[0.06] text-crit'
+                                'text-secondary/30 text-secondary/[0.06] text-secondary'
                               }`}>
                                 {score}
                               </div>
@@ -466,7 +466,7 @@ export function ReportsByTypeView({ reports }: { reports: Report[] }) {
         return (
           <div key={type}>
             <div className="mb-3 flex items-center gap-3">
-              <div className={`border p-2 ${config?.bg || 'bg-elevated'} ${config?.color || 'text-crit'} ${config?.border || 'border-hover'}`}>
+              <div className={`border p-2 ${config?.bg || 'bg-elevated'} ${config?.color || 'text-secondary'} ${config?.border || 'border-hover'}`}>
                 {config?.icon ? <config.icon className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
               </div>
               <h3 className="text-sm font-medium text-primary">{config?.label || type}</h3>

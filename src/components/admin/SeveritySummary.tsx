@@ -22,7 +22,7 @@ export function SeveritySummary({ total, critical, high, medium, low, isLoading 
 
   const items = [
     { label: '전체', value: total, color: 'text-primary' },
-    { label: '치명', value: critical, color: 'text-crit' },
+    { label: '치명', value: critical, color: 'text-secondary' },
     { label: '높음', value: high, color: 'text-amber-600' },
     { label: '보통', value: medium, color: 'text-secondary' },
     { label: '낮음', value: low, color: 'text-safe' },

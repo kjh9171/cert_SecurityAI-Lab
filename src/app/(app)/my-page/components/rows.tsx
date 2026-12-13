@@ -152,11 +152,11 @@ export const REPORT_TYPE_CONFIG: Record<string, { label: string; icon: React.Ele
 
 export const STATUS_ICONS = {
   active: { icon: CheckCircle, color: 'text-emerald-600' },
-  inactive: { icon: Minus, color: 'text-crit' },
+  inactive: { icon: Minus, color: 'text-secondary' },
   completed: { icon: CheckCircle, color: 'text-emerald-600' },
   pending: { icon: Clock, color: 'text-amber-600' },
   failed: { icon: XCircle, color: 'text-red-600' },
-  draft: { icon: FileText, color: 'text-crit' },
+  draft: { icon: FileText, color: 'text-secondary' },
   published: { icon: CheckCircle, color: 'text-secondary' },
 };
 
@@ -166,11 +166,11 @@ export function scoreColor(s: number | null | undefined): string {
 }
 
 export function getTrend(current: number, previous: number): { icon: typeof TrendingUp | typeof TrendingDown | typeof Minus; color: string; label: string } {
-  if (previous === 0) return { icon: Minus, color: 'text-crit', label: '—' };
+  if (previous === 0) return { icon: Minus, color: 'text-secondary', label: '—' };
   const change = ((current - previous) / previous) * 100;
   if (change > 5) return { icon: TrendingUp, color: 'text-emerald-600', label: `+${change.toFixed(1)}%` };
   if (change < -5) return { icon: TrendingDown, color: 'text-red-600', label: `${change.toFixed(1)}%` };
-  return { icon: Minus, color: 'text-crit', label: '보합' };
+  return { icon: Minus, color: 'text-secondary', label: '보합' };
 }
 
 // ── Components ──────────────────────────────────────────────────────────────
@@ -273,11 +273,11 @@ export function EmptyState({ message, type = 'assets' }: { message: string; type
   return (
     <Card className="break-keep px-8 py-16 text-center">
       <div className="mx-auto max-w-md">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center border border-hover text-crit">
+        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center border border-hover text-secondary">
           <Icon className="h-7 w-7" strokeWidth={1.4} />
         </div>
         <h3 className="mb-3 text-xl font-semibold tracking-tight text-primary">{config.title}</h3>
-        <p className="mb-8 leading-relaxed text-crit">{config.description}</p>
+        <p className="mb-8 leading-relaxed text-secondary">{config.description}</p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link href={config.primaryAction.href}>
             <Button className="w-full sm:w-auto">
@@ -314,12 +314,12 @@ export function AssetRow({ item: asset }: { item: Asset; index: number }) {
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-medium text-primary transition-colors group-hover:text-accent">{asset.name}</h3>
-                <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Minus ? 'border-hover bg-base' : 'text-crit/30 text-crit/[0.06]'}`}>
+                <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Minus ? 'border-hover bg-base' : 'text-secondary/30 text-secondary/[0.06]'}`}>
                   <StatusIcon className="w-3 h-3" />
                   {asset.status === 'active' ? '활성' : asset.status === 'inactive' ? '비활성' : '폐기'}
                 </span>
               </div>
-              <p className="text-xs text-crit mt-0.5">
+              <p className="text-xs text-secondary mt-0.5">
                 {asset.os || 'OS 미등록'} • {asset.address}
                 {asset.location && ` • ${asset.location}`}
               </p>
@@ -333,7 +333,7 @@ export function AssetRow({ item: asset }: { item: Asset; index: number }) {
             </div>
           </div>
           <div className="flex items-center gap-3 text-xs text-muted">
-            <span className="text-crit">등록일: {date}</span>
+            <span className="text-secondary">등록일: {date}</span>
           </div>
         </div>
       </Card>
@@ -357,12 +357,12 @@ export function ScanRow({ item: scan }: { item: ScanResult; index: number }) {
               <h3 className="truncate font-medium text-primary transition-colors group-hover:text-accent">
                 {scan.originalName || scan.fileName}
               </h3>
-              <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Clock ? 'border-amber-500/30 bg-amber-500/[0.06]' : 'text-crit/30 text-crit/[0.06]'}`}>
+              <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Clock ? 'border-amber-500/30 bg-amber-500/[0.06]' : 'text-secondary/30 text-secondary/[0.06]'}`}>
                 <StatusIcon className="h-3 w-3" />
                 {scan.status === 'completed' ? '완료' : scan.status === 'pending' ? '대기중' : '실패'}
               </span>
             </div>
-            <p className="text-xs text-crit">
+            <p className="text-xs text-secondary">
               {scan.status === 'completed' && score !== null && (
                 <span>
                   점수: <span style={{ color: scColor }}>{score}</span>점
@@ -412,7 +412,7 @@ export function UserBadge({ user, label }: { user?: Report['user'] | Report['app
   return (
     <span className="inline-flex items-center gap-1 text-[12px] text-muted" title={`${label}: ${user.name || user.email || ''}`}>
       <User className="w-3 h-3 text-accent" />
-      <span>{label} <span className="text-crit font-medium">{user.name || user.email?.split('@')[0] || '알 수 없음'}</span></span>
+      <span>{label} <span className="text-secondary font-medium">{user.name || user.email?.split('@')[0] || '알 수 없음'}</span></span>
     </span>
   );
 }
@@ -440,7 +440,7 @@ export function ReportRow({ item: report }: { item: Report; index: number }) {
               <h3 className="truncate text-sm font-medium text-primary transition-colors group-hover:text-accent">
                 {report.title}
               </h3>
-              <span className={`inline-flex items-center gap-1 border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${report.status === 'published' ? 'bg-elevated text-secondary' : 'bg-base text-crit'}`}>
+              <span className={`inline-flex items-center gap-1 border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${report.status === 'published' ? 'bg-elevated text-secondary' : 'bg-base text-secondary'}`}>
                 <StatusIcon className="h-2.5 w-2.5" />
                 {report.status === 'published' ? '승인됨' : '초안'}
               </span>
@@ -459,7 +459,7 @@ export function ReportRow({ item: report }: { item: Report; index: number }) {
 
             {report.approvalComment && (
               <div className="mt-2 text-xs text-muted bg-base rounded-lg p-2 border border-default">
-                <span className="text-crit font-medium">승인 코멘트:</span> {report.approvalComment}
+                <span className="text-secondary font-medium">승인 코멘트:</span> {report.approvalComment}
               </div>
             )}
 
@@ -478,7 +478,7 @@ export function ReportRow({ item: report }: { item: Report; index: number }) {
                 {createdAt}
               </span>
               {report.approvedAt && (
-                <span className="flex items-center gap-1 text-crit">
+                <span className="flex items-center gap-1 text-secondary">
                   <CheckCircle className="w-3 h-3" />
                   승인일: {new Date(report.approvedAt).toLocaleDateString('ko-KR')}
                 </span>
@@ -497,7 +497,7 @@ export function ReportRow({ item: report }: { item: Report; index: number }) {
               <div className={`flex h-12 w-12 items-center justify-center border font-mono text-sm ${
                 score >= 80 ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600' :
                 score >= 60 ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-600' :
-                'text-crit/30 text-crit/[0.06] text-crit'
+                'text-secondary/30 text-secondary/[0.06] text-secondary'
               }`}>
                 {score}
               </div>

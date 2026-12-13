@@ -160,7 +160,7 @@ export default function ReviewManualDetail() {
                 {section.sectionTitle}
               </p>
             )}
-            <p className="whitespace-pre-wrap border border-default bg-base p-3 text-[12px] leading-relaxed text-crit">
+            <p className="whitespace-pre-wrap border border-default bg-base p-3 text-[12px] leading-relaxed text-secondary">
               {section.content || '(내용 없음)'}
             </p>
           </div>
@@ -172,7 +172,7 @@ export default function ReviewManualDetail() {
             <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.1em] text-safe">
               {key.replace(/_/g, ' ')}
             </p>
-            <p className="border border-default bg-base p-3 text-[12px] leading-relaxed text-crit">
+            <p className="border border-default bg-base p-3 text-[12px] leading-relaxed text-secondary">
               {typeof value === 'string' ? value : JSON.stringify(value)}
             </p>
           </div>
@@ -181,7 +181,7 @@ export default function ReviewManualDetail() {
     } catch {
       // Plain text fallback
       return (
-        <div className="whitespace-pre-wrap border border-default bg-base p-3 text-[12px] leading-relaxed text-crit">
+        <div className="whitespace-pre-wrap border border-default bg-base p-3 text-[12px] leading-relaxed text-secondary">
           {manual.content || '(내용 없음)'}
         </div>
       );
@@ -277,7 +277,7 @@ export default function ReviewManualDetail() {
               <span className={`inline-flex items-center border px-3 py-1 font-mono text-[12px] uppercase tracking-[0.08em] ${
                 manual.status === 'published' ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600' :
                 manual.status === 'submitted' ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-600' :
-                'border-hover bg-base text-crit'
+                'border-hover bg-base text-secondary'
               }`}>
                 {STATUS_LABELS[manual.status]?.label || manual.status}
               </span>
@@ -334,18 +334,18 @@ export default function ReviewManualDetail() {
                   <p className="text-[13px] font-semibold text-emerald-600">승인 완료</p>
                 </div>
                 <div className="space-y-2 border border-default bg-base p-3 text-[12px]">
-                  <p className="text-crit">
+                  <p className="text-secondary">
                     <span className="text-muted">승인자:</span>{' '}
                     <span className="text-secondary">{manual.approvedBy || manual.approver?.name || '-'}</span>
                   </p>
                   {manual.approvedAt && (
-                    <p className="text-crit">
+                    <p className="text-secondary">
                       <span className="text-muted">승인일:</span>{' '}
                       <span className="text-secondary">{new Date(manual.approvedAt).toLocaleDateString('ko-KR')}</span>
                     </p>
                   )}
                   {manual.signature && (
-                    <p className="text-crit">
+                    <p className="text-secondary">
                       <span className="text-muted">서명:</span>{' '}
                       <span className="font-semibold text-secondary">{manual.signature}</span>
                     </p>

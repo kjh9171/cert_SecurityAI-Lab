@@ -153,10 +153,10 @@ export function ManualTab({
           <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-3">
             <div className="space-y-3 md:col-span-2">
               <div className="flex items-center gap-3">
-                <CheckSquare className="h-5 w-5 text-crit" />
+                <CheckSquare className="h-5 w-5 text-secondary" />
                 <h2 className="text-[15px] font-semibold tracking-tight text-primary">Gap 분석 운영명세서 검토 및 승인</h2>
               </div>
-              <p className="max-w-xl text-[12px] leading-relaxed text-crit">
+              <p className="max-w-xl text-[12px] leading-relaxed text-secondary">
                 ISMS-P 84 개 통제항목별 Gap 분석 결과를 바탕으로 운영명세서를 검토하고 최종 승인을 진행합니다.
                 전체 준수점수가 <strong className="font-semibold text-primary">{complianceScore}%</strong>로 인증 심사 대비 준비 상태를 확인하세요.
               </p>
@@ -174,7 +174,7 @@ export function ManualTab({
               <CheckSquare className="h-4 w-4 shrink-0 text-emerald-600" />
               <div>
                 <p className="font-semibold text-emerald-600">최종결제 완료</p>
-                <p className="mt-0.5 text-crit">
+                <p className="mt-0.5 text-secondary">
                   승인자: {finalization?.approvedBy} |{' '}
                   {finalization?.approvedAt ? new Date(finalization.approvedAt).toLocaleDateString('ko-KR') : '-'}
                 </p>
@@ -191,7 +191,7 @@ export function ManualTab({
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <Card className="text-center">
           <div className="flex h-full flex-col items-center justify-center space-y-2">
-            <FileCheck className="h-4 w-4 text-crit" />
+            <FileCheck className="h-4 w-4 text-secondary" />
             <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-muted">운영현황 작성 완료</span>
             <div className="text-2xl font-semibold tabular-nums text-primary">{writtenCount}</div>
             <span className="font-mono text-[12px] text-muted">/ {items.length}개</span>
@@ -200,7 +200,7 @@ export function ManualTab({
 
         <Card className="text-center">
           <div className="flex h-full flex-col items-center justify-center space-y-2">
-            <Clock className="h-4 w-4 text-crit" />
+            <Clock className="h-4 w-4 text-secondary" />
             <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-muted">총 항목 수</span>
             <div className="text-2xl font-semibold tabular-nums text-primary">{items.length}</div>
             <span className="font-mono text-[12px] text-muted">통제항목</span>
@@ -209,7 +209,7 @@ export function ManualTab({
 
         <Card className="text-center">
           <div className="flex h-full flex-col items-center justify-center space-y-2">
-            <UserCheck className="h-4 w-4 text-crit" />
+            <UserCheck className="h-4 w-4 text-secondary" />
             <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-muted">컴플라이언스 점수</span>
             <div className="text-2xl font-semibold tabular-nums text-primary">{complianceScore}%</div>
             <span className="font-mono text-[12px] text-muted">이행률</span>
@@ -230,7 +230,7 @@ export function ManualTab({
           <div className="flex flex-col gap-3 border-b border-default px-5 py-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-2">
               <h3 className="text-[13px] font-semibold text-primary">Gap 항목 검토 목록</h3>
-              <span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
+              <span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">
                 {items.length} 개
               </span>
             </div>
@@ -239,14 +239,14 @@ export function ManualTab({
                 <span className="font-semibold text-emerald-600">{yCount}개</span> 이행 |
                 <span className="ml-2 font-semibold text-amber-600">{pCount}개</span> 부분 |
                 <span className="ml-2 font-semibold text-red-600">{nCount}개</span> 미이행 |
-                <span className="ml-2 font-semibold text-crit">{naCount}개</span> N/A
+                <span className="ml-2 font-semibold text-secondary">{naCount}개</span> N/A
               </div>
               {/* 액션 버튼 — 목록 우측 상단에 배치 & 검토 현황 요약 */}
               {!isApproved ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="hidden whitespace-nowrap font-mono text-[12px] text-muted sm:inline">
                     <span className="font-semibold text-emerald-600">{assessedForFinalize}</span>/
-                    <span className="text-crit">{items.length}</span>개 검토완료
+                    <span className="text-secondary">{items.length}</span>개 검토완료
                   </span>
                   <button
                     onClick={() => handleOpenModal('add', true)}
@@ -307,10 +307,10 @@ export function ManualTab({
                       className="group text-[12px] transition-colors hover:bg-base"
                     >
                       <td className="p-3 font-mono font-semibold text-primary">{item.code}</td>
-                      <td className="p-3 capitalize text-crit">{item.domain}</td>
+                      <td className="p-3 capitalize text-secondary">{item.domain}</td>
                       <td className="max-w-[200px] truncate p-3 text-secondary">{item.title}</td>
                       <td className="p-3 text-center">{getStatusBadge(gap?.status || '-')}</td>
-                      <td className="max-w-[220px] p-3 text-crit">
+                      <td className="max-w-[220px] p-3 text-secondary">
                         {gap?.operationDetail && gap.operationDetail.trim().length > 0 ? (
                           <div className="space-y-1">
                             <span className="inline-flex items-center gap-1 border border-emerald-500/30 px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] text-emerald-600">
@@ -363,7 +363,7 @@ export function ManualTab({
         <div className="border border-default bg-white">
           <div className="border-b border-default p-4">
             <h4 className="flex items-center gap-2 text-[13px] font-semibold text-primary">
-              <UserCheck className="h-4 w-4 text-crit" /> 승인 이력
+              <UserCheck className="h-4 w-4 text-secondary" /> 승인 이력
             </h4>
           </div>
           <div className="space-y-3 p-4">
@@ -373,7 +373,7 @@ export function ManualTab({
                 className="flex items-start gap-3 border border-default p-3"
               >
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-default">
-                  <UserCheck className="h-4 w-4 text-crit" />
+                  <UserCheck className="h-4 w-4 text-secondary" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-[13px] font-semibold text-primary">{approval.approverName}</p>
@@ -423,7 +423,7 @@ export function ManualTab({
               </div>
 
               <Card size="sm" variant="outlined">
-                <p className="text-[12px] leading-relaxed text-crit">
+                <p className="text-[12px] leading-relaxed text-secondary">
                   현재 준수점수: <strong className="font-semibold text-primary">{complianceScore}%</strong> |
                   작성 완료: <strong className="font-semibold text-emerald-600">{writtenCount}/{items.length}개</strong>
                 </p>

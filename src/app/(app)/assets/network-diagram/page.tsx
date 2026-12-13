@@ -94,8 +94,8 @@ const TYPE_COLORS: Record<NodeType, { bg: string; text: string; border: string; 
   firewall: { bg: 'bg-white', text: 'text-secondary', border: 'border-hover', header: 'text-accent', glow: 'rgba(161, 161, 170, 0.5)' },
   switch:   { bg: 'bg-white', text: 'text-secondary', border: 'border-hover', header: 'border-hover', glow: 'rgba(123, 123, 125, 0.5)' },
   server:   { bg: 'bg-white', text: 'text-secondary', border: 'border-hover', header: 'text-accent', glow: 'rgba(209, 209, 214, 0.5)' },
-  cloud:    { bg: 'bg-white', text: 'text-crit', border: 'border-hover', header: 'border-hover', glow: 'rgba(113, 113, 122, 0.5)' },
-  client:   { bg: 'bg-white', text: 'text-crit', border: 'border-default', header: 'border-hover', glow: 'rgba(82, 82, 91, 0.4)' },
+  cloud:    { bg: 'bg-white', text: 'text-secondary', border: 'border-hover', header: 'border-hover', glow: 'rgba(113, 113, 122, 0.5)' },
+  client:   { bg: 'bg-white', text: 'text-secondary', border: 'border-default', header: 'border-hover', glow: 'rgba(82, 82, 91, 0.4)' },
 };
 
 const EDGE_COLORS: Record<EdgeType, string> = {
@@ -558,7 +558,7 @@ export default function NetworkDiagramPage() {
       <div className="flex items-center justify-center h-64">
         <div className="text-center space-y-3">
           <div className="mx-auto h-8 w-8 animate-spin border border-hover border-t-white" />
-          <p className="text-crit text-sm font-medium">세션 확인 중...</p>
+          <p className="text-secondary text-sm font-medium">세션 확인 중...</p>
         </div>
       </div>
     );
@@ -571,7 +571,7 @@ export default function NetworkDiagramPage() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <h3 className="text-lg font-bold text-primary">세션 확인 시간이 초과되었습니다</h3>
-          <p className="text-sm text-crit">페이지를 새로고침하거나 다시 로그인해주세요.</p>
+          <p className="text-sm text-secondary">페이지를 새로고침하거나 다시 로그인해주세요.</p>
           <div className="flex gap-3 justify-center">
             <button
               onClick={() => window.location.reload()}
@@ -591,7 +591,7 @@ export default function NetworkDiagramPage() {
     );
   }
   if (status === 'unauthenticated') {
-    return <div className="text-crit text-sm p-10">로그인이 필요합니다.</div>;
+    return <div className="text-secondary text-sm p-10">로그인이 필요합니다.</div>;
   }
 
   const selectedNode = selectedNodeId ? nodes.find((n) => n.id === selectedNodeId) : null;
@@ -602,13 +602,13 @@ export default function NetworkDiagramPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-default pb-4">
         <div>
           <h1 className="text-2xl font-bold text-primary">AI 네트워크 구성도 생성</h1>
-          <p className="text-sm text-crit mt-1">
+          <p className="text-sm text-secondary mt-1">
             등록된 자산을 기반으로 자연어 프롬프트를 입력하면 AI가 토폴로지를 즉석에서 매핑·렌더링합니다.
           </p>
         </div>
         <div className="flex items-center gap-2">
           {currentTopologyId ? (
-            <span className="border border-hover px-2 py-1 font-mono text-[12px] uppercase tracking-[0.06em] text-crit">
+            <span className="border border-hover px-2 py-1 font-mono text-[12px] uppercase tracking-[0.06em] text-secondary">
               저장됨: {topologyName || '제목 없음'}
             </span>
           ) : null}
@@ -646,7 +646,7 @@ export default function NetworkDiagramPage() {
               </span>
               <span className="text-[12px] text-muted font-mono">Powered by Gemini 2.0</span>
             </div>
-            <p className="text-[12px] text-crit leading-relaxed">
+            <p className="text-[12px] text-secondary leading-relaxed">
               등록된 자산 {assets.length}개가 자동으로 컨텍스트에 포함됩니다. 원하는 구성을 자유롭게 묘사하세요.
             </p>
 
@@ -657,7 +657,7 @@ export default function NetworkDiagramPage() {
                   <button
                     key={i}
                     onClick={() => applyTemplate(t.prompt)}
-                    className="flex w-full items-center justify-between border border-default bg-white px-2.5 py-1.5 text-left text-[12px] text-crit transition-colors duration-300 hover:text-accent/70 hover:bg-base hover:text-accent/70"
+                    className="flex w-full items-center justify-between border border-default bg-white px-2.5 py-1.5 text-left text-[12px] text-secondary transition-colors duration-300 hover:text-accent/70 hover:bg-base hover:text-accent/70"
                   >
                     <span>{t.title}</span>
                     <span className="text-[12px] text-muted">→</span>
@@ -704,7 +704,7 @@ export default function NetworkDiagramPage() {
 
           {/* Topology persistence */}
           <section className="bg-white border border-default  p-5 space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-crit flex items-center gap-1.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
               구성도 저장 / 불러오기
             </span>
             <div className="space-y-2">
@@ -766,10 +766,10 @@ export default function NetworkDiagramPage() {
 
           {/* Registered assets */}
           <section className="bg-white border border-default  p-5 space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-crit flex items-center gap-1.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
               등록 자산 ({assetsLoaded ? assets.length : '...'}개)
             </span>
-            <p className="text-[12px] text-crit leading-relaxed">
+            <p className="text-[12px] text-secondary leading-relaxed">
               자산 데이터는 AI 프롬프트 실행 시 자동으로 컨텍스트에 포함됩니다.{' '}
               <a href="/assets" className="text-secondary hover:underline">자산 등록 →</a>
             </p>
@@ -800,14 +800,14 @@ export default function NetworkDiagramPage() {
 
           {/* Manual edge */}
           <section className="bg-white border border-default  p-5 space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-crit flex items-center gap-1.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
               수동 연결 추가
             </span>
             <form onSubmit={handleAddEdge} className="space-y-2">
               <select
                 value={newEdge.source}
                 onChange={(e) => setNewEdge({ ...newEdge, source: e.target.value })}
-                className="w-full bg-white border border-default text-[12px] p-1.5 text-crit focus:outline-none"
+                className="w-full bg-white border border-default text-[12px] p-1.5 text-secondary focus:outline-none"
               >
                 <option value="">출발지 선택</option>
                 {nodes.map((n) => (
@@ -817,7 +817,7 @@ export default function NetworkDiagramPage() {
               <select
                 value={newEdge.target}
                 onChange={(e) => setNewEdge({ ...newEdge, target: e.target.value })}
-                className="w-full bg-white border border-default text-[12px] p-1.5 text-crit focus:outline-none"
+                className="w-full bg-white border border-default text-[12px] p-1.5 text-secondary focus:outline-none"
               >
                 <option value="">도착지 선택</option>
                 {nodes.map((n) => (
@@ -828,7 +828,7 @@ export default function NetworkDiagramPage() {
                 <select
                   value={newEdge.type}
                   onChange={(e) => setNewEdge({ ...newEdge, type: e.target.value as EdgeType })}
-                  className="bg-white border border-default text-[12px] p-1.5 text-crit focus:outline-none"
+                  className="bg-white border border-default text-[12px] p-1.5 text-secondary focus:outline-none"
                 >
                   <option value="lan">LAN</option>
                   <option value="wan">WAN</option>
@@ -840,7 +840,7 @@ export default function NetworkDiagramPage() {
                   value={newEdge.label}
                   onChange={(e) => setNewEdge({ ...newEdge, label: e.target.value })}
                   placeholder="레이블"
-                  className="bg-white border border-default text-[12px] p-1.5 text-crit focus:outline-none"
+                  className="bg-white border border-default text-[12px] p-1.5 text-secondary focus:outline-none"
                 />
               </div>
               <button
@@ -860,12 +860,12 @@ export default function NetworkDiagramPage() {
           {/* Toolbar */}
           <div className="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center gap-2 bg-white/95 border border-default px-3 py-2   ">
             <div className="flex items-center space-x-1 border-r border-default pr-2">
-              <button onClick={() => handleZoom(0.1)} className="p-1.5 hover:bg-elevated text-crit hover:text-accent transition" title="확대">
+              <button onClick={() => handleZoom(0.1)} className="p-1.5 hover:bg-elevated text-secondary hover:text-accent transition" title="확대">
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
               </button>
-              <button onClick={() => handleZoom(-0.1)} className="p-1.5 hover:bg-elevated text-crit hover:text-accent transition" title="축소">
+              <button onClick={() => handleZoom(-0.1)} className="p-1.5 hover:bg-elevated text-secondary hover:text-accent transition" title="축소">
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M20 12H4" />
                 </svg>
@@ -1097,7 +1097,7 @@ export default function NetworkDiagramPage() {
                           <select
                             value={selectedNode.type}
                             onChange={(e) => setNodes((prev) => prev.map((n) => n.id === selectedNode.id ? { ...n, type: e.target.value as NodeType } : n))}
-                            className="w-full bg-white border border-default text-[12px] p-1.5 text-crit focus:outline-none"
+                            className="w-full bg-white border border-default text-[12px] p-1.5 text-secondary focus:outline-none"
                           >
                             {(Object.keys(TYPE_LABELS) as NodeType[]).map((t) => (
                               <option key={t} value={t}>{TYPE_LABELS[t]}</option>
@@ -1108,7 +1108,7 @@ export default function NetworkDiagramPage() {
                           <select
                             value={selectedNode.status}
                             onChange={(e) => setNodes((prev) => prev.map((n) => n.id === selectedNode.id ? { ...n, status: e.target.value as 'online' | 'offline' } : n))}
-                            className="w-full bg-white border border-default text-[12px] p-1.5 text-crit focus:outline-none"
+                            className="w-full bg-white border border-default text-[12px] p-1.5 text-secondary focus:outline-none"
                           >
                             <option value="online">Online</option>
                             <option value="offline">Offline</option>
@@ -1128,7 +1128,7 @@ export default function NetworkDiagramPage() {
                           setSelectedNodeId(null);
                           toast.success('노드가 제거되었습니다.');
                         }}
-                        className="w-full border text-crit/30 py-1.5 text-[12px] font-medium text-crit transition-colors duration-300 hover:text-crit hover:text-crit/10"
+                        className="w-full border text-secondary/30 py-1.5 text-[12px] font-medium text-secondary transition-colors duration-300 hover:text-crit hover:text-crit/10"
                       >
                         노드 제거
                       </button>
@@ -1163,7 +1163,7 @@ export default function NetworkDiagramPage() {
                         <select
                           value={selectedEdge.type}
                           onChange={(e) => setEdges((prev) => prev.map((ed) => ed.id === selectedEdge.id ? { ...ed, type: e.target.value as EdgeType } : ed))}
-                          className="w-full bg-white border border-default text-[12px] p-1.5 text-crit focus:outline-none"
+                          className="w-full bg-white border border-default text-[12px] p-1.5 text-secondary focus:outline-none"
                         >
                           <option value="lan">LAN</option>
                           <option value="wan">WAN</option>
@@ -1173,7 +1173,7 @@ export default function NetworkDiagramPage() {
                       </Field>
                       <button
                         onClick={() => removeEdge(selectedEdge.id)}
-                        className="w-full border text-crit/30 py-1.5 text-[12px] font-medium text-crit transition-colors duration-300 hover:text-crit hover:text-crit/10"
+                        className="w-full border text-secondary/30 py-1.5 text-[12px] font-medium text-secondary transition-colors duration-300 hover:text-crit hover:text-crit/10"
                       >
                         연결 삭제
                       </button>

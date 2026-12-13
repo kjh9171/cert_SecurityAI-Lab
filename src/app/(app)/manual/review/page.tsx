@@ -63,7 +63,7 @@ export default function ReviewListPage() {
     <div className="mx-auto max-w-5xl space-y-6 break-keep">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-crit">
+          <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-secondary">
             <span aria-hidden className="inline-block h-[3px] w-[3px] text-accent" />
             MANUAL REVIEW
           </p>
@@ -103,15 +103,15 @@ export default function ReviewListPage() {
                       <p className="font-medium text-primary">{m.user.name || '-'}</p>
                       <p className="font-mono text-[12px] text-muted">{m.user.email}</p>
                     </td>
-                    <td className="px-3 py-2.5 text-crit">{m.user.company || '-'}</td>
+                    <td className="px-3 py-2.5 text-secondary">{m.user.company || '-'}</td>
                     <td className="px-3 py-2.5 font-medium text-secondary">{m.title}</td>
-                    <td className="px-3 py-2.5 text-crit">{m.domain || '-'}</td>
+                    <td className="px-3 py-2.5 text-secondary">{m.domain || '-'}</td>
                     <td className="px-3 py-2.5">
                       <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${statusColor(m.status)}`} />
-                      <span className="text-crit">{statusLabel(m.status)}</span>
+                      <span className="text-secondary">{statusLabel(m.status)}</span>
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-crit">v{m.version}</td>
-                    <td className="px-3 py-2.5 text-crit">
+                    <td className="px-3 py-2.5 font-mono text-secondary">v{m.version}</td>
+                    <td className="px-3 py-2.5 text-secondary">
                       {new Date(m.createdAt).toLocaleDateString('ko-KR')}
                     </td>
                     <td className="px-3 py-2.5">

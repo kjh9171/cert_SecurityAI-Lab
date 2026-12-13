@@ -24,13 +24,13 @@ export function Input({
   
   const inputClasses = `${baseStyles} ${sizeStyles[inputSize]} border-default focus:text-accent`;
 
-  const errorBorder = error ? "text-crit focus:text-crit" : "";
+  const errorBorder = error ? "text-secondary focus:text-crit" : "";
   const disabledBg = disabled ? "cursor-not-allowed opacity-40" : "";
   
   return (
     <div className={`w-full flex flex-col gap-1.5 break-keep ${className}`}>
       {label && (
-        <label className="font-mono text-[12px] uppercase tracking-[0.12em] text-crit">
+        <label className="font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">
           {label}
         </label>
       )}
@@ -39,7 +39,7 @@ export function Input({
         disabled={disabled}
         {...props}
       />
-      {error && <span className="text-xs leading-relaxed text-crit">{error}</span>}
+      {error && <span className="text-xs leading-relaxed text-secondary">{error}</span>}
     </div>
   );
 }

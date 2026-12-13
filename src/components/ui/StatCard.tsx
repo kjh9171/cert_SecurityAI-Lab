@@ -6,11 +6,11 @@ import { TrendingUp, TrendingDown } from 'lucide-react';
 type Tone = 'default' | 'critical' | 'warning' | 'success' | 'info' | 'accent';
 
 const toneStyles: Record<Tone, { value: string; icon: string }> = {
-  default: { value: 'text-primary', icon: 'text-crit' },
-  critical: { value: 'text-crit', icon: 'text-crit' },
+  default: { value: 'text-primary', icon: 'text-secondary' },
+  critical: { value: 'text-secondary', icon: 'text-secondary' },
   warning: { value: 'text-amber-600', icon: 'text-amber-600' },
   success: { value: 'text-emerald-600', icon: 'text-emerald-600' },
-  info: { value: 'text-secondary', icon: 'text-crit' },
+  info: { value: 'text-secondary', icon: 'text-secondary' },
   accent: { value: 'text-primary', icon: 'text-secondary' },
 };
 
@@ -68,14 +68,14 @@ export function StatCard({
       ].join(' ')}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-crit">{label}</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">{label}</p>
         {icon && <span className={`shrink-0 ${t.icon}`}>{icon}</span>}
       </div>
 
       <div className="mt-4 flex flex-wrap items-baseline gap-2">
         <span className={`text-[1.75rem] font-medium leading-none tracking-[-0.03em] ${t.value}`}>{value}</span>
         {delta && (
-          <span className={`inline-flex items-center gap-0.5 font-mono text-[12px] ${positive ? 'text-emerald-600' : 'text-crit'}`}>
+          <span className={`inline-flex items-center gap-0.5 font-mono text-[12px] ${positive ? 'text-emerald-600' : 'text-secondary'}`}>
             {positive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
             {delta}
           </span>

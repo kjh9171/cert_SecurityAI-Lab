@@ -89,7 +89,7 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
 
   const typeIconStyles = {
     success: 'text-emerald-600',
-    error: 'text-crit',
+    error: 'text-secondary',
     info: 'text-secondary',
     warning: 'text-amber-600',
   };
@@ -132,7 +132,7 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
       <div className="min-w-0 flex-1 break-keep">
         <p className="text-sm font-medium text-primary">{toast.title}</p>
         {toast.message && (
-          <p className="mt-0.5 text-sm leading-relaxed text-crit">{toast.message}</p>
+          <p className="mt-0.5 text-sm leading-relaxed text-secondary">{toast.message}</p>
         )}
         {toast.action && (
           <button

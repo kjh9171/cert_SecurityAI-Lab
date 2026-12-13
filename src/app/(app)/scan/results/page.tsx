@@ -51,7 +51,7 @@ function VulnerabilityFindingsList({
   return (
     <div className="space-y-2">
       {findings.map((finding, idx) => {
-        const sevColor = finding.severity === 'critical' ? 'text-crit/30'
+        const sevColor = finding.severity === 'critical' ? 'text-secondary/30'
           : finding.severity === 'high' ? 'border-amber-500/30'
           : finding.severity === 'medium' ? 'border-hover'
           : 'border-emerald-500/30';
@@ -228,14 +228,14 @@ function ScanResultsContent() {
     if (score == null) return 'text-muted';
     if (score >= 80) return 'text-emerald-600/90';
     if (score >= 60) return 'text-amber-600/90';
-    return 'text-crit';
+    return 'text-secondary';
   };
 
   const scoreBg = (score: number | null) => {
     if (score == null) return 'border-default';
     if (score >= 80) return 'border-emerald-500/30';
     if (score >= 60) return 'border-amber-500/30';
-    return 'text-crit/30';
+    return 'text-secondary/30';
   };
 
   const formatDate = (dateStr: string) => {
@@ -253,7 +253,7 @@ function ScanResultsContent() {
       <div className="space-y-6">
         <button
           onClick={() => setSelectedScan(null)}
-          className="font-mono text-[12px] uppercase tracking-[0.1em] text-crit transition-colors duration-300 hover:text-accent"
+          className="font-mono text-[12px] uppercase tracking-[0.1em] text-secondary transition-colors duration-300 hover:text-accent"
         >
           ← 결과 내역으로 돌아가기
         </button>
@@ -289,8 +289,8 @@ function ScanResultsContent() {
               </p>
               <p className="mt-1 font-mono text-[12px] uppercase tracking-[0.06em] text-muted">보안 점수</p>
             </div>
-            <div className="border text-crit/30 p-4 text-center">
-              <p className="text-[1.5rem] font-medium leading-none text-crit">{selectedScan.critical}</p>
+            <div className="border text-secondary/30 p-4 text-center">
+              <p className="text-[1.5rem] font-medium leading-none text-secondary">{selectedScan.critical}</p>
               <p className="mt-1 font-mono text-[12px] uppercase tracking-[0.06em] text-muted">치명</p>
             </div>
             <div className="border border-amber-500/30 p-4 text-center">
@@ -310,7 +310,7 @@ function ScanResultsContent() {
 
         {selectedScan.findings && (selectedScan.findings as Array<Record<string, unknown>>).length > 0 && (
           <Card>
-            <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.12em] text-crit">
+            <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">
               발견된 취약점 ({(selectedScan.findings as Array<Record<string, unknown>>).length}건)
             </h3>
             <VulnerabilityFindingsList 
@@ -336,12 +336,12 @@ function ScanResultsContent() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 border-b border-default pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-crit">
+          <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-secondary">
             <span aria-hidden className="inline-block h-[3px] w-[3px] text-accent" />
             Scan Results
           </p>
           <h1 className="break-keep text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary">진단 이력</h1>
-          <p className="mt-1 break-keep text-[12px] text-crit">
+          <p className="mt-1 break-keep text-[12px] text-secondary">
             자산별 진단 이력을 확인하고 상세 리포트를 조회합니다.
           </p>
         </div>
@@ -398,7 +398,7 @@ function ScanResultsContent() {
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="break-keep text-[12px] font-medium text-secondary">{group.assetName}</h3>
                         {group.totalScans > 1 && (
-                          <span className="border border-hover px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] text-crit">
+                          <span className="border border-hover px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] text-secondary">
                             {group.totalScans}회 진단
                           </span>
                         )}
@@ -411,14 +411,14 @@ function ScanResultsContent() {
                   <div className="flex shrink-0 items-center gap-4">
                     {group.improvement && (
                       <div className="text-right">
-                        <p className={`font-mono text-[12px] ${group.improvement.score >= 0 ? 'text-emerald-600/90' : 'text-crit'}`}>
+                        <p className={`font-mono text-[12px] ${group.improvement.score >= 0 ? 'text-emerald-600/90' : 'text-secondary'}`}>
                           {group.improvement.score >= 0 ? '+' : ''}{group.improvement.score}점
                         </p>
                         <p className="font-mono text-[12px] uppercase tracking-[0.06em] text-muted">개선</p>
                       </div>
                     )}
                     <div className="hidden items-center gap-2 font-mono text-[12px] sm:flex">
-                      {latest && latest.critical > 0 && <span className="text-crit">C:{latest.critical}</span>}
+                      {latest && latest.critical > 0 && <span className="text-secondary">C:{latest.critical}</span>}
                       {latest && latest.high > 0 && <span className="text-amber-600/90">H:{latest.high}</span>}
                     </div>
                     <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-safe">상세 →</span>
@@ -443,7 +443,7 @@ function ScanResultsContent() {
 
 export default function ScanResults() {
   return (
-    <Suspense fallback={<div className="text-center py-12 text-crit">로딩 중...</div>}>
+    <Suspense fallback={<div className="text-center py-12 text-secondary">로딩 중...</div>}>
       <ScanResultsContent />
     </Suspense>
   );

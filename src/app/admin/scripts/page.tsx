@@ -34,7 +34,7 @@ const ASSET_TYPES = [
 ];
 
 const SEVERITY_STYLES: Record<string, { label: string; color: string }> = {
-  critical: { label: 'Critical', color: 'text-crit/40 text-crit/10 text-crit' },
+  critical: { label: 'Critical', color: 'text-secondary/40 text-secondary/10 text-secondary' },
   high: { label: 'High', color: 'border-amber-500/40 bg-amber-500/10 text-amber-600' },
   medium: { label: 'Medium', color: 'border-yellow-500/30 bg-yellow-500/[0.07] text-yellow-700' },
   low: { label: 'Low', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' },
@@ -224,7 +224,7 @@ export default function AdminScriptsPage() {
       {showScriptForm && (
         <Card>
           <div className="space-y-3">
-            <h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">새 진단 스크립트 추가</h4>
+            <h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">새 진단 스크립트 추가</h4>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className={LABEL_CLASS}>자산 유형 *</label>
@@ -288,7 +288,7 @@ export default function AdminScriptsPage() {
                   <span className="truncate text-[12px] font-medium text-primary">{script.fileName}</span>
                   <span className="font-mono text-[12px] text-muted">v{script.version}</span>
                   {!script.isActive && (
-                    <span className="border text-crit/30 text-crit/10 px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit">비활성</span>
+                    <span className="border text-secondary/30 text-secondary/10 px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">비활성</span>
                   )}
                   <span className="font-mono text-[12px] text-muted">
                     ({script._count?.checkItems || 0}개 항목)
@@ -329,7 +329,7 @@ export default function AdminScriptsPage() {
           {expandedScript === script.id && (
             <div className="mt-3 border-t border-default pt-3">
               <div className="mb-2 flex items-center justify-between">
-                <h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">점검 항목 ({scriptCheckItems[script.id]?.length || 0}개)</h4>
+                <h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">점검 항목 ({scriptCheckItems[script.id]?.length || 0}개)</h4>
                 {!showItemForm && (
                   <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]" onClick={() => setShowItemForm(script.id)}>+ 항목 추가</Button>
                 )}
@@ -383,7 +383,7 @@ export default function AdminScriptsPage() {
                       {(scriptCheckItems[script.id] || []).map((item) => (
                         <tr key={item.id} className="border-b border-default transition-colors hover:bg-base">
                           <td className="px-2 py-1.5">
-                            <span className="border border-hover px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit">{item.category}</span>
+                            <span className="border border-hover px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">{item.category}</span>
                           </td>
                           <td className="px-2 py-1.5">
                             <span className="text-secondary">{item.checkName}</span>
@@ -394,7 +394,7 @@ export default function AdminScriptsPage() {
                             </span>
                           </td>
                           <td className="hidden px-2 py-1.5 md:table-cell">
-                            <code className="font-mono text-crit">{item.command || '-'}</code>
+                            <code className="font-mono text-secondary">{item.command || '-'}</code>
                           </td>
                           <td className="px-2 py-1.5">
                             <Button variant="danger" size="sm" className="h-6 px-1.5 text-[12px]" onClick={() => handleDeleteCheckItem(item.id, script.id)}>삭제</Button>

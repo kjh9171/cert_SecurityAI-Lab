@@ -35,18 +35,18 @@ const LOG_TYPE_LABELS: Record<string, string> = {
 };
 
 const LOG_TYPE_BADGE: Record<string, string> = {
-  LOGIN: 'border-hover text-crit',
-  LOGOUT: 'border-hover text-crit',
+  LOGIN: 'border-hover text-secondary',
+  LOGOUT: 'border-hover text-secondary',
   ASSET_CREATE: 'border-emerald-500/30 text-emerald-600',
   ASSET_UPDATE: 'border-amber-500/30 text-amber-600',
-  ASSET_DELETE: 'text-crit/40 text-crit',
+  ASSET_DELETE: 'text-secondary/40 text-secondary',
   SCAN_UPLOAD: 'border-hover text-secondary',
   SCAN_ANALYZE: 'border-hover text-secondary',
-  REPORT_VIEW: 'border-hover text-crit',
-  GAP_UPDATE: 'border-hover text-crit',
-  MANUAL_UPDATE: 'border-hover text-crit',
+  REPORT_VIEW: 'border-hover text-secondary',
+  GAP_UPDATE: 'border-hover text-secondary',
+  MANUAL_UPDATE: 'border-hover text-secondary',
   INQUIRY_CREATE: 'border-amber-500/30 text-amber-600',
-  ADMIN_ACTION: 'text-crit/40 text-crit',
+  ADMIN_ACTION: 'text-secondary/40 text-secondary',
 };
 
 export function LogTable({ logs, isLoading }: LogTableProps) {
@@ -85,16 +85,16 @@ export function LogTable({ logs, isLoading }: LogTableProps) {
               </td>
               <td className="px-3 py-2">
                 <div className="flex items-center gap-2">
-                  <span className={`h-1.5 w-1.5 rounded-full ${log.user?.role === 'ADMIN' ? 'text-crit' : 'border-hover'}`} />
+                  <span className={`h-1.5 w-1.5 rounded-full ${log.user?.role === 'ADMIN' ? 'text-secondary' : 'border-hover'}`} />
                   <span className="text-secondary">{log.user?.name || log.user?.email || '-'}</span>
                 </div>
               </td>
               <td className="px-3 py-2">
-                <span className={`inline-block whitespace-nowrap border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] ${LOG_TYPE_BADGE[log.type] || 'border-hover text-crit'}`}>
+                <span className={`inline-block whitespace-nowrap border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] ${LOG_TYPE_BADGE[log.type] || 'border-hover text-secondary'}`}>
                   {LOG_TYPE_LABELS[log.type] || log.type}
                 </span>
               </td>
-              <td className="max-w-[200px] truncate px-3 py-2 text-crit" title={log.action || ''}>
+              <td className="max-w-[200px] truncate px-3 py-2 text-secondary" title={log.action || ''}>
                 {log.action || '-'}
               </td>
               <td className="max-w-[120px] truncate px-3 py-2 text-safe">

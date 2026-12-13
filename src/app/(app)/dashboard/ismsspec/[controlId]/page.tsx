@@ -270,7 +270,7 @@ export default function ISMSSpecForm() {
   if (!control) {
     return (
       <div className="py-12 text-center">
-        <p className="mb-4 break-keep text-[13px] text-crit">통제항목을 찾을 수 없습니다: {controlId}</p>
+        <p className="mb-4 break-keep text-[13px] text-secondary">통제항목을 찾을 수 없습니다: {controlId}</p>
         <Button variant="primary" onClick={() => router.push('/manual')}>운영명세서로 이동</Button>
       </div>
     );
@@ -286,7 +286,7 @@ export default function ISMSSpecForm() {
             <span className="break-keep font-mono text-[12px] uppercase tracking-[0.08em] text-muted">{control.domain} &gt; {control.area}</span>
           </div>
           <h1 className="break-keep text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary">{control.title}</h1>
-          <p className="mt-1 break-keep text-[13px] leading-relaxed text-crit">{control.objective}</p>
+          <p className="mt-1 break-keep text-[13px] leading-relaxed text-secondary">{control.objective}</p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           <Button variant="outline" className="text-xs" onClick={loadVersions}>
@@ -299,7 +299,7 @@ export default function ISMSSpecForm() {
       {/* Key Checks */}
       <div className="flex flex-wrap gap-2">
         {control.keyChecks.map((check, i) => (
-          <span key={i} className="break-keep border border-default px-2.5 py-1 font-mono text-[12px] text-crit">
+          <span key={i} className="break-keep border border-default px-2.5 py-1 font-mono text-[12px] text-secondary">
             {check}
           </span>
         ))}
@@ -309,7 +309,7 @@ export default function ISMSSpecForm() {
       {spec?.gapStatus && (
         <div className={`border p-4 font-mono text-[12px] ${
           spec.gapStatus === 'Y' ? 'border-emerald-500/30 text-emerald-600/80' :
-          spec.gapStatus === 'N' ? 'text-crit/30 text-crit' :
+          spec.gapStatus === 'N' ? 'text-secondary/30 text-secondary' :
           'border-amber-500/30 text-amber-600/80'
         }`}>
           Gap 분석 상태: {GAP_LABELS[spec.gapStatus]?.label || spec.gapStatus}
@@ -322,7 +322,7 @@ export default function ISMSSpecForm() {
         {/* Left Column */}
         <div className="space-y-4">
           <Card>
-            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.12em] text-crit">준수 상태</h3>
+            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">준수 상태</h3>
             <select
               value={form.complianceStatus}
               onChange={e => setForm(prev => ({ ...prev, complianceStatus: e.target.value }))}
@@ -335,7 +335,7 @@ export default function ISMSSpecForm() {
           </Card>
 
           <Card>
-            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.12em] text-crit">운영현황</h3>
+            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">운영현황</h3>
             <textarea
               value={form.situationDesc}
               onChange={e => setForm(prev => ({ ...prev, situationDesc: e.target.value }))}
@@ -346,7 +346,7 @@ export default function ISMSSpecForm() {
           </Card>
 
           <Card>
-            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.12em] text-crit">이행 증거 및 방법</h3>
+            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">이행 증거 및 방법</h3>
             <textarea
               value={form.evidenceDesc}
               onChange={e => setForm(prev => ({ ...prev, evidenceDesc: e.target.value }))}
@@ -360,7 +360,7 @@ export default function ISMSSpecForm() {
         {/* Right Column */}
         <div className="space-y-4">
           <Card>
-            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.12em] text-crit">담당 정보</h3>
+            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">담당 정보</h3>
             <div className="space-y-3">
               <div>
                 <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.1em] text-muted">담당 부서</label>
@@ -381,7 +381,7 @@ export default function ISMSSpecForm() {
           </Card>
 
           <Card>
-            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.12em] text-crit">검토 주기</h3>
+            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">검토 주기</h3>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.1em] text-muted">검토 주기</label>
@@ -402,7 +402,7 @@ export default function ISMSSpecForm() {
           </Card>
 
           <Card>
-            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.12em] text-crit">개선 계획</h3>
+            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">개선 계획</h3>
             <textarea
               value={form.improvementPlan}
               onChange={e => setForm(prev => ({ ...prev, improvementPlan: e.target.value }))}
@@ -421,7 +421,7 @@ export default function ISMSSpecForm() {
 
       {/* Evidence Files */}
       <Card>
-        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.12em] text-crit">증적 파일 첨부</h3>
+        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">증적 파일 첨부</h3>
         <p className="mb-3 break-keep font-mono text-[12px] uppercase tracking-[0.08em] text-muted">
           지원 형식: PDF, DOCX, XLSX, PNG, JPG (최대 10MB/파일)
         </p>
@@ -465,7 +465,7 @@ export default function ISMSSpecForm() {
                       미리보기
                     </a>
                     <button onClick={() => handleEvidenceDelete(fileUrl)}
-                      className="px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-crit/80 transition-colors duration-300 hover:text-crit">
+                      className="px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary/80 transition-colors duration-300 hover:text-crit">
                       삭제
                     </button>
                   </div>
@@ -486,7 +486,7 @@ export default function ISMSSpecForm() {
             {creatingManual ? '생성 중...' : '운영명세서 생성'}
           </Button>
           {saveMessage && (
-            <span className={`font-mono text-[12px] uppercase tracking-[0.08em] ${saveMessage === '저장 완료' ? 'text-emerald-600/90' : 'text-crit'}`}>{saveMessage}</span>
+            <span className={`font-mono text-[12px] uppercase tracking-[0.08em] ${saveMessage === '저장 완료' ? 'text-emerald-600/90' : 'text-secondary'}`}>{saveMessage}</span>
           )}
         </div>
         <span className="font-mono text-[12px] text-muted">v{spec?.version || 1}</span>
@@ -494,8 +494,8 @@ export default function ISMSSpecForm() {
 
       {/* Requirement Section */}
       <Card>
-        <h3 className="mb-2 font-mono text-[12px] uppercase tracking-[0.12em] text-crit">요구사항</h3>
-        <p className="break-keep text-[12px] leading-relaxed text-crit">{control.requirement}</p>
+        <h3 className="mb-2 font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">요구사항</h3>
+        <p className="break-keep text-[12px] leading-relaxed text-secondary">{control.requirement}</p>
       </Card>
     </div>
   );

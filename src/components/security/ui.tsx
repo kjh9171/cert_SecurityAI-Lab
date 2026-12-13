@@ -43,7 +43,7 @@ export function SectionHeader({
           {title}
         </h2>
         {description && (
-          <p className="mt-1 break-keep text-[12px] leading-5 text-crit">{description}</p>
+          <p className="mt-1 break-keep text-[12px] leading-5 text-secondary">{description}</p>
         )}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -75,7 +75,7 @@ export function KpiCard({
   return (
     <div className="rounded-lg border border-default bg-white p-4">
       <div className="flex items-start justify-between gap-3">
-        <p className="break-keep font-mono text-[12px] uppercase tracking-[0.1em] text-crit">{label}</p>
+        <p className="break-keep font-mono text-[12px] uppercase tracking-[0.1em] text-secondary">{label}</p>
         {icon && (
           <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border ${KPI_ACCENTS[accent]}`}>
             {icon}
@@ -145,7 +145,7 @@ export function ScoreBar({
   return (
     <div>
       <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="text-[12px] text-crit">{label ?? '보안 점수'}</span>
+        <span className="text-[12px] text-secondary">{label ?? '보안 점수'}</span>
         <span className="font-mono text-[12px] font-semibold text-primary">{score}%</span>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-hover">
@@ -214,7 +214,7 @@ export function Modal({
         <div className="flex items-start justify-between gap-4 border-b bg-hover px-5 py-4">
           <div>
             <h3 className="text-[15px] font-semibold text-primary">{title}</h3>
-            {description && <p className="mt-1 break-keep text-[12px] leading-5 text-crit">{description}</p>}
+            {description && <p className="mt-1 break-keep text-[12px] leading-5 text-secondary">{description}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="닫기" className="rounded-md p-1 text-accent hover:bg-elevated hover:text-secondary">
             <X className="h-4 w-4" />
@@ -260,7 +260,7 @@ export function Drawer({
         <div className="flex items-start justify-between gap-4 border-b bg-hover px-5 py-4">
           <div className="min-w-0">
             <h3 className="break-keep text-[15px] font-semibold text-primary">{title}</h3>
-            {subtitle && <p className="mt-1 break-keep text-[12px] text-crit">{subtitle}</p>}
+            {subtitle && <p className="mt-1 break-keep text-[12px] text-secondary">{subtitle}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="닫기" className="rounded-md p-1 text-accent hover:bg-elevated hover:text-secondary">
             <X className="h-4 w-4" />
@@ -288,7 +288,7 @@ export function EmptyWorkspace({
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
       <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">{icon}</div>
       <p className="break-keep text-[14px] font-semibold text-primary">{title}</p>
-      <p className="mt-1.5 max-w-md break-keep text-[12px] leading-5 text-crit">{description}</p>
+      <p className="mt-1.5 max-w-md break-keep text-[12px] leading-5 text-secondary">{description}</p>
       {action && <div className="mt-5 flex flex-wrap items-center justify-center gap-2">{action}</div>}
     </div>
   );

@@ -23,7 +23,7 @@ export function Navbar() {
           <Link href="/" className="flex items-center gap-2.5 text-primary">
             <span className="text-[14px] font-bold tracking-[-0.045em] text-accent">CERT</span>
             <span aria-hidden className="h-3 w-px border-hover" />
-            <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">
+            <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">
               Security AI Lab
             </span>
           </Link>
@@ -49,10 +49,10 @@ export function Navbar() {
           {isAuthenticated ? (
             <>
               <div className="mr-1 hidden items-center gap-2 sm:flex">
-                <span className="max-w-[140px] truncate text-[12px] text-crit">
+                <span className="max-w-[140px] truncate text-[12px] text-secondary">
                   {user?.name || user?.email}
                 </span>
-                <span className="border border-hover px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
+                <span className="border border-hover px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">
                   {planLabel}
                 </span>
               </div>

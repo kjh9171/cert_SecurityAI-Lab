@@ -136,10 +136,10 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
 
         <div className="flex-1 space-y-3">
           <div className="flex items-center gap-2">
-            <Award className="h-4 w-4 text-crit" />
+            <Award className="h-4 w-4 text-secondary" />
             <h3 className="text-[15px] font-semibold tracking-tight text-primary">종합 컴플라이언스 이행 스코어</h3>
           </div>
-          <p className="text-[12px] leading-relaxed text-crit">
+          <p className="text-[12px] leading-relaxed text-secondary">
             미이행 상태의 통제 약점은 <strong className="font-semibold text-red-600">{summary.nonCompliant}건</strong>이며,
             부분 이행 상태에서 이행 완료로 전이가 필요한 마일스톤은 <strong className="font-semibold text-amber-600">{summary.partial}건</strong>입니다.
             {summary.notAssessed > 0 && (
@@ -156,11 +156,11 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
             <span className="inline-flex items-center gap-1 border border-red-500/30 px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-red-600">
               <XCircle className="h-3 w-3" /> 미이행: {summary.nonCompliant}건
             </span>
-            <span className="inline-flex items-center gap-1 border border-hover px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
+            <span className="inline-flex items-center gap-1 border border-hover px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">
               <Slash className="h-3 w-3" /> 해당없음: {summary.na}건
             </span>
             {summary.notAssessed > 0 && (
-              <span className="inline-flex items-center gap-1 border border-hover px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
+              <span className="inline-flex items-center gap-1 border border-hover px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">
                 미평가: {summary.notAssessed}건
               </span>
             )}
@@ -172,7 +172,7 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Card>
           <div className="mb-4 flex items-center gap-2">
-            <CheckCircle className="h-4 w-4 text-crit" />
+            <CheckCircle className="h-4 w-4 text-secondary" />
             <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-safe">상태 분포</h3>
           </div>
           <div className="flex flex-col items-center gap-6 sm:flex-row">
@@ -183,7 +183,7 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
               {pieData.map(d => (
                 <div key={d.name} className="flex items-center gap-2 text-[12px]">
                   <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: d.color }} />
-                  <span className="flex-1 text-crit">{d.name}</span>
+                  <span className="flex-1 text-secondary">{d.name}</span>
                   <span className="tabular-nums text-primary">{d.value}건</span>
                   <span className="tabular-nums text-muted">
                     ({summary.total > 0 ? Math.round((d.value / summary.total) * 100) : 0}%)
@@ -196,7 +196,7 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
 
         <Card>
           <div className="mb-4 flex items-center gap-2">
-            <Award className="h-4 w-4 text-crit" />
+            <Award className="h-4 w-4 text-secondary" />
             <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-safe">도메인별 준수율 달성도</h3>
           </div>
           <ResponsiveContainer width="100%" height={250}>
@@ -245,7 +245,7 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
       <Card>
         <div className="mb-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Target className="h-4 w-4 text-crit" />
+            <Target className="h-4 w-4 text-secondary" />
             <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-safe">통제항목별 준수달성도 (영역별 연도 비교)</h3>
           </div>
           {loadingYears && <span className="animate-pulse font-mono text-[12px] uppercase tracking-[0.1em] text-muted">연도 데이터 로딩...</span>}
@@ -319,7 +319,7 @@ export function SummaryTab({ summary, items, year, availableYears = [] }: Summar
                   return (
                     <tr key={`${domain}-${area}`} className="transition-colors hover:bg-base">
                       <td className="p-3 font-semibold text-primary">{domain}</td>
-                      <td className="p-3 text-crit">{area}</td>
+                      <td className="p-3 text-secondary">{area}</td>
                       <td className="p-3 font-semibold tabular-nums text-primary">{total}</td>
                       <td className="p-3 font-semibold tabular-nums text-emerald-600">{y}</td>
                       <td className="p-3 font-semibold tabular-nums text-amber-600">{p}</td>

@@ -52,12 +52,12 @@ export default function AdminInquiriesPage() {
           <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">Admin / Inquiries</p>
           <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary">문의사항 관리</h1>
         </div>
-        <div className="border text-crit/30 text-crit/[0.04] p-8 text-center">
-          <svg className="mx-auto mb-4 h-6 w-6 text-crit/80" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+        <div className="border text-secondary/30 text-secondary/[0.04] p-8 text-center">
+          <svg className="mx-auto mb-4 h-6 w-6 text-secondary/80" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
           </svg>
-          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">데이터 로딩 실패</p>
-          <p className="mb-4 break-keep text-[12px] text-crit">{loadError}</p>
+          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">데이터 로딩 실패</p>
+          <p className="mb-4 break-keep text-[12px] text-secondary">{loadError}</p>
           <button onClick={() => { setLoadError(null); loadInquiries(); }} className="border border-hover bg-transparent px-4 py-2 text-[12px] font-medium text-primary transition-colors hover:text-accent hover:text-accent">다시 시도</button>
         </div>
       </div>
@@ -87,7 +87,7 @@ export default function AdminInquiriesPage() {
         <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary">문의사항 관리</h1>
       </div>
       <Card>
-        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">전체 문의사항 ({inquiries.length}건)</h3>
+        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">전체 문의사항 ({inquiries.length}건)</h3>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
             <thead className="border-b border-default font-mono text-[12px] uppercase tracking-[0.14em] text-safe">
@@ -100,14 +100,14 @@ export default function AdminInquiriesPage() {
               {inquiries.map((inquiry) => (
                 <tr key={inquiry.id} className="border-b border-default transition-colors hover:bg-base">
                   <td className="max-w-[200px] truncate px-3 py-2.5 font-medium text-primary">{inquiry.title}</td>
-                  <td className="px-3 py-2.5 text-crit">{inquiry.user?.name || inquiry.user?.email || '-'}</td>
+                  <td className="px-3 py-2.5 text-secondary">{inquiry.user?.name || inquiry.user?.email || '-'}</td>
                   <td className="px-3 py-2.5">
                     <Badge variant={inquiry.status === 'ANSWERED' ? 'low' : inquiry.status === 'PENDING' ? 'medium' : 'neutral'}>
                       {inquiry.status === 'ANSWERED' ? '답변완료' : inquiry.status === 'PENDING' ? '대기' : '종료'}
                     </Badge>
                   </td>
-                  <td className="max-w-[200px] truncate px-3 py-2.5 text-crit">{inquiry.answer || '-'}</td>
-                  <td className="px-3 py-2.5 text-crit">{new Date(inquiry.createdAt).toLocaleDateString('ko-KR')}</td>
+                  <td className="max-w-[200px] truncate px-3 py-2.5 text-secondary">{inquiry.answer || '-'}</td>
+                  <td className="px-3 py-2.5 text-secondary">{new Date(inquiry.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td className="px-3 py-2.5">
                     <div className="flex gap-1">
                       {editingInquiry === inquiry.id ? (
@@ -133,7 +133,7 @@ export default function AdminInquiriesPage() {
       </Card>
       {editingInquiry && (
         <Card>
-          <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">답변 작성</h3>
+          <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">답변 작성</h3>
           <textarea value={inquiryAnswer} onChange={(e) => setInquiryAnswer(e.target.value)}
             className="w-full border border-default bg-transparent px-3 py-2 text-[12px] text-primary placeholder:text-accent focus:text-accent focus:outline-none" rows={4} placeholder="답변을 입력하세요" />
         </Card>

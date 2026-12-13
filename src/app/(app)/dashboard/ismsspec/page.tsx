@@ -158,12 +158,12 @@ export default function ISMSSpecTree() {
     <div>
       {/* Header */}
       <div className="border-b border-default pb-5">
-        <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-crit">
+        <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-secondary">
           <span aria-hidden className="inline-block h-[3px] w-[3px] text-accent" />
           ISMS-P
         </p>
         <h1 className="break-keep text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary lg:text-[1.85rem]">ISMS-P 인증기준 관리</h1>
-        <p className="mt-2 break-keep text-[13px] leading-relaxed text-crit">ISMS-P 80개 인증기준 항목에 대한 운영명세서 및 갭분석 현황</p>
+        <p className="mt-2 break-keep text-[13px] leading-relaxed text-secondary">ISMS-P 80개 인증기준 항목에 대한 운영명세서 및 갭분석 현황</p>
       </div>
 
       {/* Stats */}
@@ -273,7 +273,7 @@ export default function ISMSSpecTree() {
                                 <span className={`w-8 text-right font-mono text-[12px] ${
                                   spec.gapScore >= 80 ? 'text-emerald-600/90' :
                                   spec.gapScore >= 40 ? 'text-amber-600/90' :
-                                  'text-crit'
+                                  'text-secondary'
                                 }`}>
                                   {spec.gapScore}
                                 </span>

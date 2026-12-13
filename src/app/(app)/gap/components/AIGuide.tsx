@@ -127,7 +127,7 @@ export function AIGuide({ selectedItem, onInsertTemplate, showToast }: AIGuidePr
     return (
       <div className="flex flex-col items-center justify-center py-12 text-center break-keep">
         <Sparkles className="mb-3 h-10 w-10 text-accent" />
-        <p className="text-[13px] font-medium text-crit">통제항목을 선택하면 AI 가이드를 제공합니다</p>
+        <p className="text-[13px] font-medium text-secondary">통제항목을 선택하면 AI 가이드를 제공합니다</p>
         <p className="mt-1 text-[12px] text-muted">좌측 목록에서 항목을 선택하고 AI 심사 가이드를 생성해보세요</p>
       </div>
     );
@@ -137,7 +137,7 @@ export function AIGuide({ selectedItem, onInsertTemplate, showToast }: AIGuidePr
     <div className="flex h-full flex-col break-keep">
       <div className="flex items-center justify-between gap-2 border-b border-default p-4">
         <div className="flex min-w-0 items-center gap-2">
-          <Sparkles className="h-4 w-4 shrink-0 text-crit" />
+          <Sparkles className="h-4 w-4 shrink-0 text-secondary" />
           <span className="truncate font-mono text-[12px] uppercase tracking-[0.14em] text-safe">AI 실시간 심사 가이드</span>
         </div>
         <button
@@ -188,7 +188,7 @@ export function AIGuide({ selectedItem, onInsertTemplate, showToast }: AIGuidePr
               <p className="mx-auto mt-2 max-w-md text-[12px] leading-relaxed text-safe">
                 버튼을 클릭하면 AI 실시간 모델이 본 항목에 최적화된 5W1H 모범 작성 및 필수 보관용 증적 파일 종류를 컨설팅해 드립니다.
                 {selectedItem.description && (
-                  <span className="mt-2 block border border-default bg-base p-2 text-left text-crit">
+                  <span className="mt-2 block border border-default bg-base p-2 text-left text-secondary">
                     <AlertCircle className="mr-1 inline h-3 w-3" />
                     {selectedItem.description}
                   </span>
@@ -208,7 +208,7 @@ export function AIGuide({ selectedItem, onInsertTemplate, showToast }: AIGuidePr
         {selectedItem.description && aiResponse && (
           <div className="mt-4 border border-default p-3">
             <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.12em] text-safe">통제 요구사항:</p>
-            <p className="text-[12px] leading-relaxed text-crit">
+            <p className="text-[12px] leading-relaxed text-secondary">
               {selectedItem.description || selectedItem.requirement || '가이드 정보 없음'}
             </p>
           </div>

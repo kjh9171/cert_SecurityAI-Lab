@@ -233,11 +233,11 @@ export default function ComplianceManagementPage() {
                 <tr key={item.id} className="border-b border-default transition-colors hover:bg-base">
                   <td className="px-3 py-2.5"><input type="checkbox" className="h-3.5 w-3.5 cursor-pointer text-accent" checked={selectedItems.includes(item.id)} onChange={() => toggleSelect(item.id)} /></td>
                   <td className="px-3 py-2.5 font-mono text-[12px] text-secondary">{item.code}</td>
-                  <td className="px-3 py-2.5"><span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit">{item.domain}</span></td>
-                  <td className="px-3 py-2.5"><span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit">{item.area}</span></td>
+                  <td className="px-3 py-2.5"><span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">{item.domain}</span></td>
+                  <td className="px-3 py-2.5"><span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">{item.area}</span></td>
                   <td className="break-keep px-3 py-2.5 font-medium text-primary">{item.title}</td>
-                  <td className="px-3 py-2.5 font-mono text-[12px] text-crit">{item.order}</td>
-                  <td className="px-3 py-2.5 text-crit">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
+                  <td className="px-3 py-2.5 font-mono text-[12px] text-secondary">{item.order}</td>
+                  <td className="px-3 py-2.5 text-secondary">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td className="px-3 py-2.5">
                     <div className="flex gap-1">
                       <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]" onClick={() => handleEdit(item)}>수정</Button>
@@ -265,7 +265,7 @@ export default function ComplianceManagementPage() {
                 className={`border px-3 py-1 font-mono text-[12px] transition-colors ${
                   currentPage === page 
                     ? 'text-accent text-accent text-white'
-                : 'border-hover bg-transparent text-crit hover:text-accent/70 hover:text-accent'
+                : 'border-hover bg-transparent text-secondary hover:text-accent/70 hover:text-accent'
             }`}
                 onClick={() => setCurrentPage(page)}
               >

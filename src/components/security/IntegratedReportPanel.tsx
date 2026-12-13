@@ -180,7 +180,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
               </h1>
               <p className="mt-1 text-[12px] text-secondary">{state.tenant.organizationName}</p>
             </div>
-            <div className="text-right text-[12px] text-crit">
+            <div className="text-right text-[12px] text-secondary">
               <p>생성일 {generatedAt.toLocaleString('ko-KR')}</p>
               <p className="mt-0.5 font-mono">TENANT {state.tenant.tenantId.slice(0, 26)}</p>
               <p className="font-mono">PLAN {state.tenant.plan}</p>
@@ -198,7 +198,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
               { label: '관리 자산', value: `${state.assets.length}대` },
             ].map((kpi) => (
               <div key={kpi.label} className="rounded-md border border-default bg-base p-2.5 print:bg-white">
-                <p className="text-[12px] uppercase tracking-[0.08em] text-crit">{kpi.label}</p>
+                <p className="text-[12px] uppercase tracking-[0.08em] text-secondary">{kpi.label}</p>
                 <p className="mt-1 text-[18px] font-semibold text-primary">{kpi.value}</p>
               </div>
             ))}
@@ -244,7 +244,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
 
         <section className="mt-5">
           <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-primary">3. 기술적 취약점 진단 결과</h2>
-          <p className="mt-1.5 text-[12px] text-crit">
+          <p className="mt-1.5 text-[12px] text-secondary">
             치명 {severity.CRITICAL} · 높음 {severity.HIGH} · 보통 {severity.MEDIUM} · 낮음 {severity.LOW} (미조치 기준)
           </p>
           <table className="mt-2 w-full border-collapse text-left text-[12px]">
@@ -289,7 +289,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
               {metrics.assetReadiness.map((row) => (
                 <div key={row.asset.id} className="rounded-md border border-default px-2.5 py-2">
                   <p className="truncate text-[12px] font-semibold text-primary">{row.asset.hostname}</p>
-                  <p className="mt-0.5 text-[12px] text-crit">
+                  <p className="mt-0.5 text-[12px] text-secondary">
                     이행률 {row.readiness}% · 갭 {row.gaps} · 연결 {row.linkedControls}
                   </p>
                 </div>

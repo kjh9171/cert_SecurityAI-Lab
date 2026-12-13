@@ -227,7 +227,7 @@ function PricingComparisonInner() {
         : paymentState === 'cancelled'
           ? 'bg-amber-400'
           : paymentState === 'error'
-            ? 'text-crit'
+            ? 'text-secondary'
             : 'text-accent';
     const spinner = paymentState === 'creating' || paymentState === 'capturing';
     return (
@@ -242,7 +242,7 @@ function PricingComparisonInner() {
   const renderCell = (value: string, strong = false) => {
     if (value === '✓') return <span className={strong ? 'text-primary' : 'text-secondary'}>+</span>;
     if (value === '✗') return <span className="text-accent">−</span>;
-    return <span className={strong ? 'text-primary' : 'text-crit'}>{value}</span>;
+    return <span className={strong ? 'text-primary' : 'text-secondary'}>{value}</span>;
   };
 
   return (
@@ -263,7 +263,7 @@ function PricingComparisonInner() {
               <span className="text-muted">명확하게.</span>
             </h1>
             <div className="md:col-span-4 md:col-start-9 md:self-end">
-              <p className="break-keep text-[15px] leading-relaxed text-crit">
+              <p className="break-keep text-[15px] leading-relaxed text-secondary">
                 서비스 기능과 이용량에 따라 차등화된 플랜으로 필요한 만큼 선택하세요. 무료 체험부터 실무 운영, 조직 확장까지 단계별로 이용할 수 있습니다.
               </p>
               {isAuthenticated && (
@@ -310,7 +310,7 @@ function PricingComparisonInner() {
                       </span>
                     )}
                     {isCurrentPlan && (
-                      <span className={`border px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${paper ? 'border-black/25 text-black/55' : 'border-hover text-crit'}`}>
+                      <span className={`border px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${paper ? 'border-black/25 text-black/55' : 'border-hover text-secondary'}`}>
                         현재 플랜
                       </span>
                     )}
@@ -498,7 +498,7 @@ function PricingComparisonInner() {
             <h3 className="mt-4 text-[clamp(1.75rem,3.5vw,2.75rem)] font-medium leading-none tracking-[-0.035em]">
               Custom scope.
             </h3>
-            <p className="mt-4 max-w-lg break-keep text-[13px] leading-relaxed text-crit">
+            <p className="mt-4 max-w-lg break-keep text-[13px] leading-relaxed text-secondary">
               조직 규모, 자산 수, 운영 방식에 맞춘 Enterprise 구성을 문의해주세요.
             </p>
           </div>

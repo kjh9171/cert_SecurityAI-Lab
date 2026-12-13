@@ -123,7 +123,7 @@ export function SoaWorkspacePanel() {
 
       <div className="overflow-x-auto">
         <table className="w-full min-w-[1000px] text-left text-[12px]">
-          <thead className="bg-base font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
+          <thead className="bg-base font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">
             <tr>
               <th className="px-3 py-2 font-medium">통제번호</th>
               <th className="px-3 py-2 font-medium">통제항목</th>

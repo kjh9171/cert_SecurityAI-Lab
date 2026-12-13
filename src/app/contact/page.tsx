@@ -58,14 +58,14 @@ export default function ContactPage() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 9.75a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
           </svg>
           <h1 className="text-2xl font-medium tracking-[-0.03em]">문의하기</h1>
-          <p className="mt-2 text-sm leading-relaxed text-crit">
+          <p className="mt-2 text-sm leading-relaxed text-secondary">
             궁금한 점이나 문의사항이 있으시면 편하게 남겨주세요.
           </p>
         </div>
 
         {/* Contact Info Strip */}
         <div className="mb-6 border border-default bg-white p-5">
-          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.12em] text-crit">📧 대표 이메일</p>
+          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">📧 대표 이메일</p>
           <a href="mailto:gimjonghwan319@gmail.com" className="text-sm font-medium text-primary underline underline-offset-4 transition-colors duration-300 hover:text-accent">
             gimjonghwan319@gmail.com
           </a>
@@ -75,11 +75,11 @@ export default function ContactPage() {
 
         {successMessage ? (
           <div className="border border-default bg-white p-8 text-center">
-            <svg className="mx-auto mb-4 h-6 w-6 text-crit" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <svg className="mx-auto mb-4 h-6 w-6 text-secondary" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
             </svg>
-            <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">접수 완료</p>
-            <p className="text-sm leading-relaxed text-crit">{successMessage.replace('✅ ', '')}</p>
+            <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">접수 완료</p>
+            <p className="text-sm leading-relaxed text-secondary">{successMessage.replace('✅ ', '')}</p>
             <Button variant="outline" className="mt-6" onClick={() => setSuccessMessage('')}>
               새로운 문의하기
             </Button>
@@ -103,7 +103,7 @@ export default function ContactPage() {
               </div>
               <div className="space-y-3.5">
                 <div>
-                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-crit">이름</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">이름</label>
                   <input
                     type="text"
                     value={name}
@@ -114,7 +114,7 @@ export default function ContactPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-crit">이메일</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">이메일</label>
                   <input
                     type="email"
                     value={email}
@@ -125,7 +125,7 @@ export default function ContactPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-crit">문의 유형</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">문의 유형</label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
@@ -139,7 +139,7 @@ export default function ContactPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-crit">기업 규모</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">기업 규모</label>
                   <select
                     value={companySize}
                     onChange={(e) => setCompanySize(e.target.value)}
@@ -153,7 +153,7 @@ export default function ContactPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-crit">관심 플랜</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">관심 플랜</label>
                   <select
                     value={interestedPlan}
                     onChange={(e) => setInterestedPlan(e.target.value)}
@@ -164,7 +164,7 @@ export default function ContactPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-crit">제목</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">제목</label>
                   <input
                     type="text"
                     value={title}
@@ -175,7 +175,7 @@ export default function ContactPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-crit">내용</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">내용</label>
                   <textarea
                     value={content}
                     onChange={(e) => setContent(e.target.value)}

@@ -276,7 +276,7 @@ export default function SettingsPage() {
   }, [pollingAfterUpgrade, update]);
 
   if (loading) {
-    return <div className="flex items-center justify-center h-64"><p className="text-crit">로딩 중...</p></div>;
+    return <div className="flex items-center justify-center h-64"><p className="text-secondary">로딩 중...</p></div>;
   }
 
   const currentPlan = ((user?.plan || 'FREE').toUpperCase() as PlanType);
@@ -307,9 +307,9 @@ export default function SettingsPage() {
             className={`-mb-px border-b px-0.5 py-2.5 text-[13px] transition-colors ${
               activeSection === tab.id
                 ? tab.id === 'delete-account'
-                  ? 'text-crit text-crit'
+                  ? 'text-secondary text-secondary'
                   : 'text-accent text-primary'
-                : 'border-transparent text-crit hover:text-accent/70'
+                : 'border-transparent text-secondary hover:text-accent/70'
             }`}
           >
             {tab.label}
@@ -352,7 +352,7 @@ export default function SettingsPage() {
       {activeSection === 'password' && (
         <Card className="space-y-4">
           <h3 className="text-sm font-semibold text-primary">비밀번호 변경</h3>
-          {passwordError && <div className="border text-crit/30 text-crit/[0.06] px-4 py-2 text-sm text-crit">{passwordError}</div>}
+          {passwordError && <div className="border text-secondary/30 text-secondary/[0.06] px-4 py-2 text-sm text-secondary">{passwordError}</div>}
           {passwordSuccess && <div className="border border-emerald-500/25 bg-emerald-500/[0.06] px-4 py-2 text-sm text-emerald-600">{passwordSuccess}</div>}
           <div>
             <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.12em] text-safe">현재 비밀번호</label>
@@ -378,28 +378,28 @@ export default function SettingsPage() {
 
           <div className="border border-default bg-base p-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-crit">현재 플랜</span>
+              <span className="text-sm text-secondary">현재 플랜</span>
               <Badge variant={PLAN_BADGE_LEVEL[normalizedPlan] || 'low'}>{planTier.name}</Badge>
             </div>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-crit">요금</span>
+              <span className="text-sm text-secondary">요금</span>
               <span className="text-sm text-primary">{formatPlanPrice(normalizedPlan)}</span>
             </div>
             {latestSub && (
               <>
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm text-crit">최근 결제 상태</span>
+                  <span className="text-sm text-secondary">최근 결제 상태</span>
                   <Badge variant={latestSub.paymentStatus === 'completed' ? 'medium' : 'low'}>{latestSub.paymentStatus}</Badge>
                 </div>
                 {latestSub.amount != null && (
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm text-crit">최근 금액</span>
+                    <span className="text-sm text-secondary">최근 금액</span>
                     <span className="text-sm text-primary">{latestSub.currency} {latestSub.amount.toLocaleString()}</span>
                   </div>
                 )}
                 {latestSub.expiresAt && (
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-crit">만료일</span>
+                    <span className="text-sm text-secondary">만료일</span>
                     <span className="text-sm text-primary">{new Date(latestSub.expiresAt).toLocaleDateString('ko-KR')}</span>
                   </div>
                 )}
@@ -415,7 +415,7 @@ export default function SettingsPage() {
               </div>
             ) : (
               <div>
-                <h4 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">플랜 업그레이드</h4>
+                <h4 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">플랜 업그레이드</h4>
                 <div className="grid grid-cols-1 gap-3">
                   {upgradeTargets.map((plan) => {
                     const tier = PRICING[plan];
@@ -424,11 +424,11 @@ export default function SettingsPage() {
                         <div className="flex items-start justify-between mb-3">
                           <div>
                             <h5 className="text-base font-semibold text-primary">{tier.name}</h5>
-                            <p className="text-sm text-crit mt-1">{formatPlanPrice(plan)} · {tier.description}</p>
+                            <p className="text-sm text-secondary mt-1">{formatPlanPrice(plan)} · {tier.description}</p>
                           </div>
                           <Badge variant={plan === 'ENTERPRISE' ? 'high' : 'medium'}>{plan === 'ENTERPRISE' ? '맞춤' : '추천'}</Badge>
                         </div>
-                        <ul className="space-y-1 text-xs text-crit mb-4">
+                        <ul className="space-y-1 text-xs text-secondary mb-4">
                           {tier.features.slice(0, 6).map((f) => (
                             <li key={f}>• {f}</li>
                           ))}
@@ -453,7 +453,7 @@ export default function SettingsPage() {
             )}
 
             {(confirmMessage || confirmError) && (
-              <div className={`border px-4 py-2 text-sm ${confirmError ? 'text-crit/30 text-crit/[0.06] text-crit' : 'border-emerald-500/25 bg-emerald-500/[0.06] text-emerald-600'}`}>
+              <div className={`border px-4 py-2 text-sm ${confirmError ? 'text-secondary/30 text-secondary/[0.06] text-secondary' : 'border-emerald-500/25 bg-emerald-500/[0.06] text-emerald-600'}`}>
                 {confirmError || confirmMessage}
               </div>
             )}
@@ -461,7 +461,7 @@ export default function SettingsPage() {
             {latestSub && latestSub.paymentStatus === 'pending' && (
               <div className="space-y-3 border border-default bg-base p-4">
                 <h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">결제 완료 처리</h4>
-                <p className="text-xs text-crit">
+                <p className="text-xs text-secondary">
                   PayPal 결제를 완료했다면 자동으로 활성화됩니다 (보통 1분 이내).
                   자동 활성화가 안 되면 PayPal 거래ID를 입력해 즉시 검증·활성화할 수 있습니다.
                 </p>
@@ -482,7 +482,7 @@ export default function SettingsPage() {
 
             {subscriptions.length > 0 && (
               <div>
-                <h4 className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">결제/구독 이력</h4>
+                <h4 className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">결제/구독 이력</h4>
                 <div className="space-y-2">
                   {subscriptions.map((sub) => (
                     <div key={sub.id} className="flex items-center justify-between border border-default px-3 py-2">
@@ -491,7 +491,7 @@ export default function SettingsPage() {
                         <span className="text-xs text-muted">{new Date(sub.createdAt).toLocaleDateString('ko-KR')}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        {sub.amount != null && <span className="text-xs text-crit">{sub.currency} {sub.amount.toLocaleString()}</span>}
+                        {sub.amount != null && <span className="text-xs text-secondary">{sub.currency} {sub.amount.toLocaleString()}</span>}
                         <Badge variant={sub.paymentStatus === 'completed' ? 'medium' : sub.paymentStatus === 'pending' ? 'low' : 'critical'}>{sub.paymentStatus}</Badge>
                       </div>
                     </div>
@@ -504,26 +504,26 @@ export default function SettingsPage() {
       )}
 
       {activeSection === 'delete-account' && (
-        <Card className="space-y-4 text-crit/30">
-          <div className="-m-4 mb-0 border-b text-crit/25 text-crit/[0.06] p-4">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-crit">
+        <Card className="space-y-4 text-secondary/30">
+          <div className="-m-4 mb-0 border-b text-secondary/25 text-secondary/[0.06] p-4">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-secondary">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
               계정 탈퇴
             </h3>
-            <p className="text-xs text-crit mt-1">
+            <p className="text-xs text-secondary mt-1">
               계정을 탈퇴하면 모든 개인정보와 진단 데이터가 영구적으로 삭제됩니다.
-              <strong className="text-crit"> 결제 내역은 전자상거래법 등 관련 법령에 따라 별도 보관됩니다.</strong>
+              <strong className="text-secondary"> 결제 내역은 전자상거래법 등 관련 법령에 따라 별도 보관됩니다.</strong>
             </p>
           </div>
           <div className="space-y-4 pt-2">
             {deleteSuccess && <div className="border border-emerald-500/25 bg-emerald-500/[0.06] px-4 py-2 text-sm text-emerald-600">{deleteSuccess}</div>}
-            {deleteError && <div className="border text-crit/30 text-crit/[0.06] px-4 py-2 text-sm text-crit">{deleteError}</div>}
+            {deleteError && <div className="border text-secondary/30 text-secondary/[0.06] px-4 py-2 text-sm text-secondary">{deleteError}</div>}
             <div>
               <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.12em] text-safe">비밀번호 확인</label>
               <input type="password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} className="h-10 w-full border border-default bg-transparent px-3 text-sm text-primary placeholder:text-accent transition-colors focus:text-accent focus:outline-none" placeholder="현재 비밀번호를 입력하세요" disabled={deleting} />
             </div>
             <label className="flex items-start gap-2 cursor-pointer">
-              <input type="checkbox" checked={confirmDeletion} onChange={(e) => setConfirmDeletion(e.target.checked)} className="mt-1 h-4 w-4 text-crit" disabled={deleting} />
+              <input type="checkbox" checked={confirmDeletion} onChange={(e) => setConfirmDeletion(e.target.checked)} className="mt-1 h-4 w-4 text-secondary" disabled={deleting} />
               <span className="text-sm text-secondary">계정 탈퇴에 동의하며, 모든 데이터가 영구 삭제됨을 이해했습니다.</span>
             </label>
             <div className="pt-2">

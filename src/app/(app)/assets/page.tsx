@@ -39,12 +39,12 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 const TYPE_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  SERVER: { bg: 'bg-transparent', text: 'text-crit', border: 'border-hover' },
-  NETWORK: { bg: 'bg-transparent', text: 'text-crit', border: 'border-hover' },
-  DATABASE: { bg: 'bg-transparent', text: 'text-crit', border: 'border-hover' },
-  WEB: { bg: 'bg-transparent', text: 'text-crit', border: 'border-hover' },
-  CLOUD: { bg: 'bg-transparent', text: 'text-crit', border: 'border-hover' },
-  ENDPOINT: { bg: 'bg-transparent', text: 'text-crit', border: 'border-hover' },
+  SERVER: { bg: 'bg-transparent', text: 'text-secondary', border: 'border-hover' },
+  NETWORK: { bg: 'bg-transparent', text: 'text-secondary', border: 'border-hover' },
+  DATABASE: { bg: 'bg-transparent', text: 'text-secondary', border: 'border-hover' },
+  WEB: { bg: 'bg-transparent', text: 'text-secondary', border: 'border-hover' },
+  CLOUD: { bg: 'bg-transparent', text: 'text-secondary', border: 'border-hover' },
+  ENDPOINT: { bg: 'bg-transparent', text: 'text-secondary', border: 'border-hover' },
 };
 
 export default function Assets() {
@@ -259,12 +259,12 @@ export default function Assets() {
         </div>
       ) : loadError ? (
         <Card className="py-12 text-center">
-          <div className="mb-3 text-crit">
+          <div className="mb-3 text-secondary">
             <svg className="mx-auto h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
           </div>
-          <p className="mb-3 break-keep text-[12px] text-crit">{loadError}</p>
+          <p className="mb-3 break-keep text-[12px] text-secondary">{loadError}</p>
           <Button variant="outline" onClick={loadAssets}>다시 시도</Button>
         </Card>
       ) : filteredAssets.length > 0 ? (
@@ -391,7 +391,7 @@ export default function Assets() {
               <button
                 onClick={() => { setShowAdd(false); setEditingAsset(null); setAddressError(''); }}
                 aria-label="닫기"
-                className="flex h-7 w-7 items-center justify-center border border-default text-crit transition-colors duration-300 hover:text-accent/60 hover:text-accent"
+                className="flex h-7 w-7 items-center justify-center border border-default text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent"
               >
                 ✕
               </button>
@@ -432,7 +432,7 @@ export default function Assets() {
                     setAddressError('');
                   }}
                   className={`w-full border bg-transparent px-3 py-2 text-[12px] text-primary placeholder:text-muted focus:text-accent focus:outline-none ${
-                    addressError ? 'text-crit' : 'border-default'
+                    addressError ? 'text-secondary' : 'border-default'
                   }`}
                   placeholder="예：192.168.1.100"
                 />
@@ -534,18 +534,18 @@ export default function Assets() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => !deleting && setDeletingAsset(null)}>
           <div className="w-full max-w-md border border-default bg-white p-6" onClick={e => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between border-b border-default pb-4">
-              <h2 className="flex items-center gap-2 text-[14px] font-medium text-crit">
+              <h2 className="flex items-center gap-2 text-[14px] font-medium text-secondary">
                 <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
                 </svg>
                 자산 삭제
               </h2>
-              <button onClick={() => !deleting && setDeletingAsset(null)} aria-label="닫기" className="flex h-7 w-7 items-center justify-center border border-default text-crit transition-colors duration-300 hover:text-accent/60 hover:text-accent">&times;</button>
+              <button onClick={() => !deleting && setDeletingAsset(null)} aria-label="닫기" className="flex h-7 w-7 items-center justify-center border border-default text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent">&times;</button>
             </div>
-            <p className="mb-2 break-keep text-[12px] text-crit">
+            <p className="mb-2 break-keep text-[12px] text-secondary">
               <strong className="font-medium text-primary">{deletingAsset.name}</strong> ({deletingAsset.address}) 자산을 삭제하시겠습니까?
             </p>
-            <p className="mb-4 break-keep font-mono text-[12px] uppercase tracking-[0.06em] text-crit">이 작업은 되돌릴 수 없습니다.</p>
+            <p className="mb-4 break-keep font-mono text-[12px] uppercase tracking-[0.06em] text-secondary">이 작업은 되돌릴 수 없습니다.</p>
 
             {/* Linked Items Warning */}
             {deletingAssetCounts ? (
@@ -588,7 +588,7 @@ export default function Assets() {
               <button
                 onClick={handleDelete}
                 disabled={deleting || !deletingAssetCounts}
-                className="flex items-center gap-1.5 border text-crit/40 bg-transparent px-5 py-2 text-[12px] font-medium text-crit transition-colors duration-300 hover:text-crit hover:text-crit/10 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-1.5 border text-secondary/40 bg-transparent px-5 py-2 text-[12px] font-medium text-secondary transition-colors duration-300 hover:text-crit hover:text-crit/10 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {deleting ? (
                   <><div className="h-3.5 w-3.5 animate-spin border border-current border-t-transparent" /> 삭제 중...</>

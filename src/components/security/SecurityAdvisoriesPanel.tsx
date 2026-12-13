@@ -73,7 +73,7 @@ export function SecurityAdvisoriesPanel() {
               <SeverityPill severity={advisory.severity} />
             </div>
             <h3 className="mt-2 text-[12px] font-semibold text-primary">{advisory.title}</h3>
-            <p className="mt-1 text-[12px] leading-4 text-crit">영향: {advisory.affected}</p>
+            <p className="mt-1 text-[12px] leading-4 text-secondary">영향: {advisory.affected}</p>
             <p className="mt-1 break-keep text-[12px] leading-4 text-secondary">조치: {advisory.action}</p>
           </article>
         ))}

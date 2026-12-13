@@ -15,9 +15,9 @@ export interface AnomalyCardProps {
 
 const SEVERITY_STYLES: Record<string, { border: string; bg: string; badge: string; label: string }> = {
   critical: {
-    border: 'text-crit/35',
-    bg: 'text-crit/[0.05]',
-    badge: 'text-crit/40 text-crit',
+    border: 'text-secondary/35',
+    bg: 'text-secondary/[0.05]',
+    badge: 'text-secondary/40 text-secondary',
     label: '치명',
   },
   high: {
@@ -35,7 +35,7 @@ const SEVERITY_STYLES: Record<string, { border: string; bg: string; badge: strin
   low: {
     border: 'border-default',
     bg: 'bg-transparent',
-    badge: 'border-default text-crit',
+    badge: 'border-default text-secondary',
     label: '낮음',
   },
 };
@@ -57,11 +57,11 @@ export function AnomalyCard({ type, title, description, severity, count, samples
             )}
           </div>
           <p className="text-sm font-medium text-primary">{title}</p>
-          <p className="mt-1 text-xs leading-relaxed text-crit">{description}</p>
+          <p className="mt-1 text-xs leading-relaxed text-secondary">{description}</p>
           {samples && samples.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
               {samples.map((sample, si) => (
-                <span key={si} className="border border-default px-1.5 py-0.5 font-mono text-[12px] text-crit">
+                <span key={si} className="border border-default px-1.5 py-0.5 font-mono text-[12px] text-secondary">
                   {sample}
                 </span>
               ))}

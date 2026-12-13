@@ -35,7 +35,7 @@ const scoreTone = (score: number | null) => {
   if (score == null) return 'text-muted';
   if (score >= 80) return 'text-emerald-600/90';
   if (score >= 60) return 'text-amber-600/90';
-  return 'text-crit';
+  return 'text-secondary';
 };
 
 export function ScanSummary() {
@@ -78,9 +78,9 @@ export function ScanSummary() {
   if (!data || data.totals.scans === 0) return null;
 
   const severityRows = [
-    { label: '위험', value: data.severity.critical, className: 'text-crit' },
+    { label: '위험', value: data.severity.critical, className: 'text-secondary' },
     { label: '높음', value: data.severity.high, className: 'text-amber-600/90' },
-    { label: '보통', value: data.severity.medium, className: 'text-crit' },
+    { label: '보통', value: data.severity.medium, className: 'text-secondary' },
     { label: '낮음', value: data.severity.low, className: 'text-emerald-600/90' },
   ];
 
@@ -94,7 +94,7 @@ export function ScanSummary() {
   return (
     <section className="space-y-5 border border-default bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-default pb-3">
-        <h2 className="font-mono text-[12px] uppercase tracking-[0.12em] text-crit">전체 진단 요약</h2>
+        <h2 className="font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">전체 진단 요약</h2>
         {data.totals.latestScanAt && (
           <span className="font-mono text-[12px] text-muted">
             최근 진단:{' '}
@@ -174,11 +174,11 @@ export function ScanSummary() {
                   <span className={`w-9 font-mono text-[12px] ${scoreTone(asset.score)}`}>
                     {asset.score}
                   </span>
-                  <span className="truncate text-[12px] text-crit">{asset.name}</span>
+                  <span className="truncate text-[12px] text-secondary">{asset.name}</span>
                 </div>
                 <div className="flex shrink-0 items-center gap-2 font-mono text-[12px] uppercase tracking-[0.06em]">
                   {asset.critical > 0 && (
-                    <span className="text-crit">위험 {asset.critical}</span>
+                    <span className="text-secondary">위험 {asset.critical}</span>
                   )}
                   {asset.high > 0 && (
                     <span className="text-amber-600/90">높음 {asset.high}</span>

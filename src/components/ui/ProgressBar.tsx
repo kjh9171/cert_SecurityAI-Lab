@@ -36,8 +36,8 @@ export function ProgressBar({
     success: 'bg-emerald-500',
     review: 'text-muted',
     pending: 'bg-white',
-    rejected: 'text-crit',
-    error: 'text-crit'
+    rejected: 'text-secondary',
+    error: 'text-secondary'
   };
 
   const progressColor = variantColors[variant] || 'bg-white';
@@ -46,7 +46,7 @@ export function ProgressBar({
     <div className={`${baseStyles} ${className}`}>
       {label && (
         <div className="flex items-baseline justify-between gap-4">
-          <span className="text-crit">{label}</span>
+          <span className="text-secondary">{label}</span>
           <span className="font-mono text-primary">{clamped}%</span>
         </div>
       )}

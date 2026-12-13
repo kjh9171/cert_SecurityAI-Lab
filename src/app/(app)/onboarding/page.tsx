@@ -39,39 +39,39 @@ export default function Onboarding() {
   return (
     <div className="mx-auto max-w-3xl space-y-10 break-keep">
       <header className="space-y-3">
-        <p className="flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-crit">
+        <p className="flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-secondary">
           <span aria-hidden className="inline-block h-[3px] w-[3px] text-accent" />
           Onboarding · 시작 가이드
         </p>
         <h1 className="text-[1.85rem] font-semibold leading-tight tracking-[-0.03em] text-primary md:text-[2.25rem]">
           보안 컴플라이언스를 시작하세요
         </h1>
-        <p className="max-w-xl text-[13px] leading-relaxed text-crit">
+        <p className="max-w-xl text-[13px] leading-relaxed text-secondary">
           3단계로 ISMS-P 대응을 완성합니다. Pro 업그레이드로 PDF 보고서와 Gap 분석을 잠금 해제하세요.
         </p>
       </header>
 
       {loading ? (
         <div className="flex h-40 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-crit" />
+          <Loader2 className="h-6 w-6 animate-spin text-secondary" />
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-px border border-default bg-hover sm:grid-cols-3">
           {steps.map((s) => (
             <Link key={s.num} href={s.href} className="group block bg-white p-6 transition-colors hover:bg-base">
               <div className="mb-3 flex items-center gap-3">
-                <span className={`flex h-8 w-8 items-center justify-center border font-mono text-[12px] ${s.done ? 'text-accent text-primary' : 'border-hover text-crit'}`}>
+                <span className={`flex h-8 w-8 items-center justify-center border font-mono text-[12px] ${s.done ? 'text-accent text-primary' : 'border-hover text-secondary'}`}>
                   {s.done ? <CheckCircle className="h-4 w-4" strokeWidth={1.6} /> : String(s.num).padStart(2, '0')}
                 </span>
                 <h3 className="text-[15px] font-semibold tracking-tight text-primary">{s.title}</h3>
               </div>
-              <p className="text-[13px] leading-relaxed text-crit">{s.desc}</p>
+              <p className="text-[13px] leading-relaxed text-secondary">{s.desc}</p>
               {s.done ? (
                 <span className="mt-3 inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.12em] text-emerald-600/80">
                   <CheckCircle className="h-3 w-3" /> 완료
                 </span>
               ) : (
-                <span className="mt-3 inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.12em] text-crit transition-colors group-hover:text-accent">
+                <span className="mt-3 inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.12em] text-secondary transition-colors group-hover:text-accent">
                   시작하기 <ArrowRight className="h-3 w-3" />
                 </span>
               )}
@@ -82,7 +82,7 @@ export default function Onboarding() {
 
       <div className="border border-default bg-white p-8">
         <h3 className="text-lg font-semibold tracking-tight text-primary">다음 단계로 이어가기</h3>
-        <p className="mt-2 text-[13px] leading-relaxed text-crit">
+        <p className="mt-2 text-[13px] leading-relaxed text-secondary">
           자산 등록 후 진단을 실행하면 AI가 취약점을 분석합니다. <span className="text-primary">Pro 플랜</span>으로 PDF 보고서와 Gap 분석 기능을 활성화하세요.
         </p>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">

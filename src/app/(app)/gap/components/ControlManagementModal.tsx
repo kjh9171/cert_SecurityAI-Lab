@@ -146,7 +146,7 @@ export function ControlManagementModal({
         <div className="flex items-center justify-between border-b border-default p-4">
           <div>
             <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-tight text-primary">
-              <Plus className="h-4 w-4 text-crit" />
+              <Plus className="h-4 w-4 text-secondary" />
               통제항목 관리
             </h2>
             <p className="mt-0.5 text-[12px] text-safe">
@@ -166,7 +166,7 @@ export function ControlManagementModal({
         {showAddForm && (
           <div className="border-b border-default bg-base p-4">
             <h3 className="mb-3 flex items-center gap-2 text-[13px] font-semibold text-primary">
-              <Plus className="h-4 w-4 text-crit" />
+              <Plus className="h-4 w-4 text-secondary" />
               새 통제항목 추가
             </h3>
             

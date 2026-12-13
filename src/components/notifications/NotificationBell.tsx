@@ -90,7 +90,7 @@ export function NotificationBell() {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 text-crit transition-colors duration-300 hover:bg-elevated hover:text-accent"
+        className="relative p-2 text-secondary transition-colors duration-300 hover:bg-elevated hover:text-accent"
         aria-label="알림"
       >
         <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -107,11 +107,11 @@ export function NotificationBell() {
         /* 알림 팝업 위치: absolute→fixed로 변경, 사이드바 밖으로 나가는 문제 해결 */
         <div className="fixed right-4 top-16 z-50 w-80 max-w-[calc(100vw-2rem)] overflow-hidden border border-default bg-white">
           <div className="flex items-center justify-between border-b border-default px-4 py-3">
-            <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">알림</h3>
+            <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">알림</h3>
             {unreadCount > 0 && (
               <button
                 onClick={handleMarkAllRead}
-                className="font-mono text-[12px] uppercase tracking-[0.08em] text-crit transition-colors duration-300 hover:text-accent"
+                className="font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors duration-300 hover:text-accent"
               >
                 모두 읽음
               </button>
@@ -160,7 +160,7 @@ export function NotificationBell() {
           {notifications.length > 5 && (
             <a
               href="/dashboard"
-              className="block border-t border-default py-2.5 text-center font-mono text-[12px] uppercase tracking-[0.08em] text-crit transition-colors duration-300 hover:bg-base hover:text-accent"
+              className="block border-t border-default py-2.5 text-center font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors duration-300 hover:bg-base hover:text-accent"
             >
               모든 알림 보기
             </a>

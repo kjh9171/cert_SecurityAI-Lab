@@ -145,7 +145,7 @@ export function SecurityOverviewPanel() {
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-[12px]">
-                    <thead className="bg-base font-mono text-[12px] uppercase tracking-[0.1em] text-crit">
+                    <thead className="bg-base font-mono text-[12px] uppercase tracking-[0.1em] text-secondary">
                       <tr>
                         <th className="px-4 py-2 font-medium">자산</th>
                         <th className="px-2 py-2 font-medium">OS</th>
@@ -210,7 +210,7 @@ export function SecurityOverviewPanel() {
                     })
                   )}
                 </div>
-                <div className="border-t bg-hover px-4 py-3 text-[12px] text-crit">
+                <div className="border-t bg-hover px-4 py-3 text-[12px] text-secondary">
                   수용 기준 초과 위험 <span className="font-semibold text-red-600">{metrics.risksAboveDoa.length}건</span>
                   <span className="mx-1.5 border-hover">·</span>
                   위험 수용 기준 {state.settings.doaThreshold}점

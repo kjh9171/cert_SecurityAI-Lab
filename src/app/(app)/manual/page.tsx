@@ -427,7 +427,7 @@ export default function OperationManual() {
     <div className="mx-auto max-w-6xl space-y-6 break-keep">
       <div className="flex flex-col justify-between gap-4 border-b border-default pb-4 md:flex-row md:items-end">
         <div>
-          <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-crit">
+          <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-secondary">
             <span aria-hidden className="inline-block h-[3px] w-[3px] text-accent" />
             ISMS-P MANUAL
           </p>
@@ -442,7 +442,7 @@ export default function OperationManual() {
           {changeHistory.length > 0 && activeTab === 'dashboard' && (
             <button
               onClick={() => setShowChangeHistory(true)}
-              className="flex items-center gap-1.5 border border-default px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit transition-colors duration-300 hover:text-accent/60 hover:text-accent"
+              className="flex items-center gap-1.5 border border-default px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent"
             >
               변경 이력 ({changeHistory.length})
             </button>
@@ -544,15 +544,15 @@ export default function OperationManual() {
             <div className="space-y-3 text-[12px]">
               <div className="border border-default bg-base p-4">
                 <p className="mb-2 font-semibold text-secondary">인증 준비 현황</p>
-                <p className="leading-relaxed text-crit">전체 {stats.total}개 통제항목 중 {stats.compliant}개 항목이 이행되었으며, 준수율은 {stats.rate}%입니다. {stats.nonCompliant}개 항목에 대한 보완이 시급합니다.</p>
+                <p className="leading-relaxed text-secondary">전체 {stats.total}개 통제항목 중 {stats.compliant}개 항목이 이행되었으며, 준수율은 {stats.rate}%입니다. {stats.nonCompliant}개 항목에 대한 보완이 시급합니다.</p>
               </div>
               <div className="border border-amber-500/20 bg-amber-500/[0.04] p-4">
                 <p className="mb-2 font-semibold text-amber-600">우선 보완 항목</p>
-                <p className="leading-relaxed text-crit">미이행({stats.nonCompliant}개) 및 부분이행({stats.partial}개) 항목에 대한 개선조치가 필요합니다. 특히 치명적 취약점이 있는 항목은 즉시 조치해야 합니다.</p>
+                <p className="leading-relaxed text-secondary">미이행({stats.nonCompliant}개) 및 부분이행({stats.partial}개) 항목에 대한 개선조치가 필요합니다. 특히 치명적 취약점이 있는 항목은 즉시 조치해야 합니다.</p>
               </div>
               <div className="border border-emerald-500/20 bg-emerald-500/[0.04] p-4">
                 <p className="mb-2 font-semibold text-emerald-600">권장 사항</p>
-                <p className="leading-relaxed text-crit">준수율 80% 이상 달성을 목표로 하며, 분기별 자체점검을 통해 지속적으로 개선하시기 바랍니다. Gap 분석 페이지에서 각 항목을 평가할 수 있습니다.</p>
+                <p className="leading-relaxed text-secondary">준수율 80% 이상 달성을 목표로 하며, 분기별 자체점검을 통해 지속적으로 개선하시기 바랍니다. Gap 분석 페이지에서 각 항목을 평가할 수 있습니다.</p>
               </div>
             </div>
           </Card>
@@ -577,7 +577,7 @@ export default function OperationManual() {
             </select>
             <button
               onClick={handleCreateYear}
-              className="border border-default px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit transition-colors duration-300 hover:text-accent/60 hover:text-accent"
+              className="border border-default px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent"
             >
               + 연도 추가
             </button>
@@ -585,7 +585,7 @@ export default function OperationManual() {
               {changeHistory.length > 0 && (
                 <button
                   onClick={() => setShowChangeHistory(true)}
-                  className="flex items-center gap-1.5 border border-default px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-crit transition-colors duration-300 hover:text-accent/60 hover:text-accent"
+                  className="flex items-center gap-1.5 border border-default px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent"
                 >
                   <span>변경 이력</span>
                   <span className="border border-hover px-1.5 py-0.5 text-[12px]">{changeHistory.length}</span>
@@ -701,7 +701,7 @@ export default function OperationManual() {
                                       <button
                                         key={opt.value}
                                         onClick={() => setEditForm({ ...editForm, status: opt.value })}
-                                        className={`px-3 py-1.5 rounded-lg text-[12px] font-bold transition ${editForm.status === opt.value ? opt.cls : 'bg-base text-crit border border-default'
+                                        className={`px-3 py-1.5 rounded-lg text-[12px] font-bold transition ${editForm.status === opt.value ? opt.cls : 'bg-base text-secondary border border-default'
                                           }`}
                                       >
                                         {opt.label}
@@ -819,17 +819,17 @@ export default function OperationManual() {
                                 <>
                                   <div className="p-3 border border-default bg-base">
                                     <span className="block text-[12px] font-bold text-muted mb-1">통제목적</span>
-                                    <p className="text-crit">{item.objective}</p>
+                                    <p className="text-secondary">{item.objective}</p>
                                   </div>
                                   <div className="p-3 border border-default bg-base">
                                     <span className="block text-[12px] font-bold text-muted mb-1">요구사항</span>
-                                    <p className="text-crit">{item.requirement}</p>
+                                    <p className="text-secondary">{item.requirement}</p>
                                   </div>
                                   <div className="p-3 border border-default bg-base">
                                     <span className="block text-[12px] font-bold text-muted mb-1">주요 확인사항</span>
                                     <div className="space-y-1 mt-1">
                                       {item.keyChecks.map((check, idx) => (
-                                        <p key={idx} className="text-crit">{idx + 1}. {check}</p>
+                                        <p key={idx} className="text-secondary">{idx + 1}. {check}</p>
                                       ))}
                                     </div>
                                   </div>
@@ -864,13 +864,13 @@ export default function OperationManual() {
               ) : (
                 changeHistory.map((rec) => (
                   <div key={rec.id} className="flex items-start gap-3 border border-default bg-base p-3 text-[12px]">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-default font-mono font-semibold text-crit">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-default font-mono font-semibold text-secondary">
                       {rec.newStatus}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <span className="font-mono font-semibold text-primary">{rec.code}</span>
-                        <span className="truncate text-crit">{rec.title}</span>
+                        <span className="truncate text-secondary">{rec.title}</span>
                       </div>
                       <div className="mt-1 flex items-center gap-2 text-muted">
                         <span>{rec.previousStatus === '-' ? '신규' : `"${rec.previousStatus}"`}</span>
@@ -884,7 +884,7 @@ export default function OperationManual() {
               )}
             </div>
             <div className="flex shrink-0 justify-end border-t border-default p-3">
-              <button onClick={() => { setShowChangeHistory(false); }} className="border border-default px-4 py-1.5 text-[12px] font-medium text-crit transition-colors duration-300 hover:text-accent/60 hover:text-accent">닫기</button>
+              <button onClick={() => { setShowChangeHistory(false); }} className="border border-default px-4 py-1.5 text-[12px] font-medium text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent">닫기</button>
             </div>
           </div>
         </div>

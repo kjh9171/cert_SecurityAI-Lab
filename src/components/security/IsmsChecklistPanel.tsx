@@ -81,7 +81,7 @@ export function IsmsChecklistPanel() {
             score={panelReadiness}
             label={selectedAssetReadiness ? `${selectedAssetReadiness.asset.hostname} 이행률` : 'ISMS-P 이행률'}
           />
-          <p className="mt-2 text-[12px] leading-4 text-crit">
+          <p className="mt-2 text-[12px] leading-4 text-secondary">
             미이행·부분이행 <span className="font-semibold text-primary">{scopedGaps.length}건</span>
             {selectedAssetReadiness ? ` · 연결 통제 ${selectedAssetReadiness.linkedControls}건` : ''}
           </p>
@@ -145,10 +145,10 @@ export function IsmsChecklistPanel() {
                     {item.controlNo}
                   </span>
                   <span className="text-[12px] font-semibold text-primary">{item.title}</span>
-                  <span className="rounded bg-elevated px-1.5 py-0.5 text-[12px] text-crit">{item.domain}</span>
+                  <span className="rounded bg-elevated px-1.5 py-0.5 text-[12px] text-secondary">{item.domain}</span>
                   <IsmsPill status={item.status} />
                 </div>
-                <p className="mt-1 break-keep text-[12px] leading-5 text-crit">{item.question}</p>
+                <p className="mt-1 break-keep text-[12px] leading-5 text-secondary">{item.question}</p>
 
                 <div className="mt-1.5 flex flex-wrap items-center gap-1">
                   {item.assetIds.map((assetId) => (
@@ -174,7 +174,7 @@ export function IsmsChecklistPanel() {
                       className={`rounded border px-1.5 py-0.5 text-[12px] font-medium ${
                         item.assetIds.includes(assetFilter)
                           ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
-                          : 'border-default text-crit hover:border-emerald-300 hover:text-emerald-700'
+                          : 'border-default text-secondary hover:border-emerald-300 hover:text-emerald-700'
                       }`}
                     >
                       {item.assetIds.includes(assetFilter) ? '이 자산 연결됨' : '이 자산에 연결'}

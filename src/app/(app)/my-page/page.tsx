@@ -386,7 +386,7 @@ export default function MyPage() {
               onClick={() => setActiveTab(tab.id as 'assets' | 'scans' | 'reports')}
               className={`-mb-px flex items-center gap-2 border-b px-0.5 py-2.5 text-[13px] transition-colors ${isActive
                   ? 'text-accent font-medium text-primary'
-                  : 'border-transparent text-crit hover:text-accent/30 hover:text-safe'
+                  : 'border-transparent text-secondary hover:text-accent/30 hover:text-safe'
                 }`}
             >
               <span className={`font-mono text-[12px] uppercase tracking-[0.1em] ${isActive ? 'text-secondary' : 'text-muted'}`}>{tab.icon}</span>
@@ -402,7 +402,7 @@ export default function MyPage() {
         {activeTab === 'assets' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">등록된 자산 ({filteredAssets.length}/{assets.length})</h2>
+              <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">등록된 자산 ({filteredAssets.length}/{assets.length})</h2>
             </div>
             {assetsLoading ? (
               <div className="space-y-3">
@@ -431,7 +431,7 @@ export default function MyPage() {
         {activeTab === 'scans' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">진단 이력 ({filteredScans.length}/{scans.length})</h2>
+              <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">진단 이력 ({filteredScans.length}/{scans.length})</h2>
             </div>
             {scansLoading ? (
               <div className="space-y-3">
@@ -463,7 +463,7 @@ export default function MyPage() {
               <div className="border border-default bg-white py-16 text-center">
                 <Lock className="mx-auto mb-4 h-10 w-10 text-accent" strokeWidth={1.4} />
                 <h3 className="mb-2 text-xl font-semibold tracking-tight text-primary">PRO 플랜 필요</h3>
-                <p className="mx-auto mb-6 max-w-md text-sm leading-relaxed text-crit">
+                <p className="mx-auto mb-6 max-w-md text-sm leading-relaxed text-secondary">
                   보고서 탭은 <strong className="text-primary">PRO 플랜</strong> 이상에서 이용 가능합니다.<br />
                   플랜을 업그레이드하고 통합 보고서를 확인하세요.
                 </p>
@@ -479,7 +479,7 @@ export default function MyPage() {
               <div className="space-y-4">
                 {/* Header + CTA */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">보고서 ({filteredReports.length}/{reports.length})</h2>
+                  <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-secondary">보고서 ({filteredReports.length}/{reports.length})</h2>
                   <div className="flex flex-wrap items-center gap-3">
                     {/* Group toggle */}
                     <div className="flex items-center border border-default">
@@ -488,7 +488,7 @@ export default function MyPage() {
                         className={`px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors ${
                           groupBy === 'none'
                             ? 'text-accent text-white'
-                            : 'text-crit hover:text-accent'
+                            : 'text-secondary hover:text-accent'
                         }`}
                       >
                         리스트
@@ -498,7 +498,7 @@ export default function MyPage() {
                         className={`px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors ${
                           groupBy === 'type'
                             ? 'text-accent text-white'
-                            : 'text-crit hover:text-accent'
+                            : 'text-secondary hover:text-accent'
                         }`}
                       >
                         유형별
@@ -508,7 +508,7 @@ export default function MyPage() {
                         className={`px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors ${
                           groupBy === 'asset'
                             ? 'text-accent text-white'
-                            : 'text-crit hover:text-accent'
+                            : 'text-secondary hover:text-accent'
                         }`}
                       >
                         자산별
@@ -594,20 +594,20 @@ export default function MyPage() {
                                       {types.map(t => <Badge key={t} variant="neutral" className="text-[12px]">{t}</Badge>)}
                                     </div>
                                   </td>
-                                  <td className="px-3 py-3 text-crit text-[12px]">{users.join(', ') || '-'}</td>
-                                  <td className="px-3 py-3 text-crit text-[12px]">{assets.join(', ') || '-'}</td>
+                                  <td className="px-3 py-3 text-secondary text-[12px]">{users.join(', ') || '-'}</td>
+                                  <td className="px-3 py-3 text-secondary text-[12px]">{assets.join(', ') || '-'}</td>
                                   <td className="px-3 py-3">
                                     <Badge variant={allSame ? (statuses[0] === 'published' ? 'low' : 'medium') : 'neutral'} className="text-[12px]">
                                       {allSame ? (statuses[0] === 'published' ? '발행' : statuses[0]) : `${statuses.length}종`}
                                     </Badge>
                                   </td>
-                                  <td className="px-3 py-3 text-crit text-[12px] whitespace-nowrap">
+                                  <td className="px-3 py-3 text-secondary text-[12px] whitespace-nowrap">
                                     {earliestDate.toLocaleDateString('ko-KR')}
                                     {earliestDate.toISOString() !== latestDate.toISOString() && (
                                       <span className="text-accent"> ~ {latestDate.toLocaleDateString('ko-KR')}</span>
                                     )}
                                   </td>
-                                  <td className="px-3 py-3 text-center text-crit text-[12px]">{group.items.length}</td>
+                                  <td className="px-3 py-3 text-center text-secondary text-[12px]">{group.items.length}</td>
                                 </tr>
                                 {isExpanded && group.items
                                   .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
@@ -620,7 +620,7 @@ export default function MyPage() {
                                           <div className={`flex h-5 w-5 shrink-0 items-center justify-center border font-mono text-[12px] ${
                                             report.status === 'published'
                                               ? 'border-hover bg-hover text-secondary'
-                                              : 'border-hover bg-base text-crit'
+                                              : 'border-hover bg-base text-secondary'
                                           }`}>
                                             {idx + 1}
                                           </div>
@@ -632,13 +632,13 @@ export default function MyPage() {
                                               })}
                                             </span>
                                             <span className="text-accent">·</span>
-                                            <span className="text-[12px] text-crit">
+                                            <span className="text-[12px] text-secondary">
                                               생성: {report.user?.name || report.user?.email?.split('@')[0] || '-'}
                                             </span>
                                             {report.lastModifiedBy && report.lastModifiedBy.id !== report.user?.id && (
                                               <>
                                                 <span className="text-accent">·</span>
-                                                <span className="text-[12px] text-crit">
+                                                <span className="text-[12px] text-secondary">
                                                   수정: {report.lastModifiedBy.name || report.lastModifiedBy.email?.split('@')[0] || '-'}
                                                 </span>
                                               </>
@@ -685,7 +685,7 @@ export default function MyPage() {
                     <svg className="mx-auto mb-3 h-12 w-12 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    <p className="mb-4 text-sm text-crit">아직 생성된 보고서가 없습니다.<br />진단을 완료하고 첫 보고서를 만들어보세요.</p>
+                    <p className="mb-4 text-sm text-secondary">아직 생성된 보고서가 없습니다.<br />진단을 완료하고 첫 보고서를 만들어보세요.</p>
                     <Link
                       href="/reports?new=true"
                       className="inline-flex items-center gap-1.5 border text-accent text-accent px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-transparent hover:text-accent"

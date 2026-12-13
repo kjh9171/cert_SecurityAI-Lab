@@ -117,7 +117,7 @@ export default function DiagnosisPage() { // 화면 본체
         {preview && ( // 확정 전 미리보기
           <div className="mt-3 rounded-md bg-elevated p-3">{/* 결과 상자 */}
             <p>등록 가능 {preview.accepted.length}건 · 오류 {preview.errors.length}건 · 한도 초과 {preview.overLimit}건</p>{/* 요약 */}
-            <ul className="mt-1 max-h-32 overflow-y-auto text-[12px] text-crit">{preview.errors.map((err) => <li key={err.line}>{err.line}행: {err.reason}</li>)}</ul>{/* 고칠 위치 */}
+            <ul className="mt-1 max-h-32 overflow-y-auto text-[12px] text-secondary">{preview.errors.map((err) => <li key={err.line}>{err.line}행: {err.reason}</li>)}</ul>{/* 고칠 위치 */}
             <div className="mt-2 flex gap-2"><Button size="sm" onClick={confirmImport} disabled={busy || preview.accepted.length === 0}>등록하기</Button><Button size="sm" variant="outline" onClick={() => setPreview(null)}>닫기</Button></div>{/* 확정·취소 */}
           </div>
         )}
@@ -130,7 +130,7 @@ export default function DiagnosisPage() { // 화면 본체
             {assets.map((a) => ( // 자산 1건씩
               <li key={a.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">{/* 모바일은 세로, 넓은 화면은 가로 */}
                 <div className="min-w-0 flex-1">{/* 긴 이름이 줄바꿈되도록 최소 폭 해제 */}
-                  <p className="break-all font-medium">{a.name}<span className="ml-2 text-[12px] text-crit">{a.address}</span></p>{/* 식별 정보 */}
+                  <p className="break-all font-medium">{a.name}<span className="ml-2 text-[12px] text-secondary">{a.address}</span></p>{/* 식별 정보 */}
                   <p className="text-[12px] text-secondary">{catalog[a.kind]?.label ?? a.kind} · {a.last ? `${a.last.score}점 · 치명 ${a.last.critical} · 높음 ${a.last.high}` : '미진단'}</p>{/* 미진단은 점수를 만들지 않음 */}
                 </div>
                 <Button size="sm" variant="outline" onClick={() => open(a)}>점검</Button>{/* 점검 시작 */}
@@ -141,7 +141,7 @@ export default function DiagnosisPage() { // 화면 본체
       </section>
 
       {selected && entry && ( // 선택한 자산의 점검 영역
-        <section className="rounded-lg border text-crit bg-white p-4">{/* 강조 테두리 */}
+        <section className="rounded-lg border text-secondary bg-white p-4">{/* 강조 테두리 */}
           <h2 className="text-lg font-semibold">3. {selected.name} · {entry.label}</h2>{/* 대상 */}
           <p className="mt-1 break-all rounded-md bg-elevated p-2 font-mono text-[12px]">{entry.usage}</p>{/* 실행 방법 */}
           <div className="mt-3 flex flex-wrap items-center gap-3">{/* 스크립트 도구 */}
@@ -154,7 +154,7 @@ export default function DiagnosisPage() { // 화면 본체
               <li key={it.code} className="rounded-md border border-default p-3">{/* 항목 카드 */}
                 <p className="font-medium">[{it.code}] {it.title} <span className="text-[12px] text-secondary">{it.category} · {it.severity} · {it.auto && entry.script ? '자동' : '수동'}</span></p>{/* 항목 정보 */}
                 <p className="mt-1 text-[12px] text-secondary">확인: {it.check}</p>{/* 확인 방법 */}
-                {a.status === 'VULNERABLE' && <p className="mt-1 text-[12px] text-crit">조치: {it.fix}</p>}{/* 취약할 때 조치 안내 */}
+                {a.status === 'VULNERABLE' && <p className="mt-1 text-[12px] text-secondary">조치: {it.fix}</p>}{/* 취약할 때 조치 안내 */}
                 <div className="mt-2 flex flex-col gap-2 sm:flex-row">{/* 입력 줄 */}
                   <select className="h-11 rounded-md border border-hover px-2" aria-label={`${it.code} 판정`} value={a.status} onChange={(e) => setAnswers((prev) => ({ ...prev, [it.code]: { ...a, status: e.target.value as Status } }))}>{/* 판정 선택 */}
                     {(Object.keys(LABEL) as Status[]).map((s) => <option key={s} value={s}>{LABEL[s]}</option>)}{/* 선택지 */}

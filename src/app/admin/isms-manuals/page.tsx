@@ -82,12 +82,12 @@ const FIELD_CLASS = 'w-full border border-default bg-transparent px-3 py-2 text-
 const LABEL_CLASS = 'mb-1 block font-mono text-[12px] uppercase tracking-[0.14em] text-muted';
 const PRIMARY_BTN = 'border text-accent text-accent px-4 py-2 text-[12px] font-medium text-white transition-colors hover:bg-transparent hover:text-accent disabled:opacity-40';
 const SECONDARY_BTN = 'border border-hover bg-transparent px-4 py-2 text-[12px] font-medium text-secondary transition-colors hover:text-accent hover:text-accent';
-const DANGER_BTN = 'border text-crit/40 bg-transparent px-4 py-2 text-[12px] font-medium text-crit transition-colors hover:text-crit hover:text-crit/10 disabled:opacity-40';
+const DANGER_BTN = 'border text-secondary/40 bg-transparent px-4 py-2 text-[12px] font-medium text-secondary transition-colors hover:text-crit hover:text-crit/10 disabled:opacity-40';
 const PRESET_BTN = (active: boolean) =>
   `border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors ${
     active
       ? 'text-accent text-accent text-white'
-      : 'border-hover bg-transparent text-crit hover:text-accent/70 hover:text-accent'
+      : 'border-hover bg-transparent text-secondary hover:text-accent/70 hover:text-accent'
   }`;
 
 // ============================================================
@@ -364,9 +364,9 @@ export default function AdminIsmsManuals() {
 
       {/* 알림 메시지 */}
       {error && (
-        <div className="flex items-center justify-between border text-crit/30 text-crit/[0.04] p-3 text-[12px] text-crit">
+        <div className="flex items-center justify-between border text-secondary/30 text-secondary/[0.04] p-3 text-[12px] text-secondary">
           <span className="break-keep">{error}</span>
-          <button onClick={() => setError(null)} className="ml-2 text-crit/60 transition-colors hover:text-crit">&times;</button>
+          <button onClick={() => setError(null)} className="ml-2 text-secondary/60 transition-colors hover:text-crit">&times;</button>
         </div>
       )}
       {success && (
@@ -500,8 +500,8 @@ export default function AdminIsmsManuals() {
                           <span className="h-2 w-2 shrink-0 rounded-full border-hover" />
                           <span className="font-mono font-medium text-secondary">{control.code}</span>
                         </div>
-                        <div className="col-span-1 truncate text-crit">{control.domain}</div>
-                        <div className="col-span-2 truncate text-crit">{control.area}</div>
+                        <div className="col-span-1 truncate text-secondary">{control.domain}</div>
+                        <div className="col-span-2 truncate text-secondary">{control.area}</div>
                         <div className="col-span-4 truncate font-medium text-primary">{control.title}</div>
                         <div className="col-span-1 text-center font-mono text-[12px] text-accent">{control.order}</div>
                         <div className="col-span-1 text-center">
@@ -513,14 +513,14 @@ export default function AdminIsmsManuals() {
                       <div className="col-span-2 flex justify-end gap-1">
                         <button
                           onClick={(e) => { e.stopPropagation(); handleEdit(control); }}
-                          className="border border-hover px-2 py-1 text-[12px] font-medium text-crit transition-colors hover:text-accent/70 hover:text-accent"
+                          className="border border-hover px-2 py-1 text-[12px] font-medium text-secondary transition-colors hover:text-accent/70 hover:text-accent"
                           title="수정"
                         >
                           수정
                         </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); setDeleteTarget(control); setShowDeleteModal(true); }}
-                          className="border text-crit/30 px-2 py-1 text-[12px] font-medium text-crit transition-colors hover:text-crit hover:text-crit/10"
+                          className="border text-secondary/30 px-2 py-1 text-[12px] font-medium text-secondary transition-colors hover:text-crit hover:text-crit/10"
                           title="삭제"
                         >
                           삭제
@@ -539,25 +539,25 @@ export default function AdminIsmsManuals() {
                         {control.description && (
                           <div>
                             <span className="mb-0.5 block font-mono text-[12px] uppercase tracking-[0.14em] text-muted">설명</span>
-                            <div className="whitespace-pre-wrap border bg-hover bg-base p-2 leading-relaxed text-crit">{control.description}</div>
+                            <div className="whitespace-pre-wrap border bg-hover bg-base p-2 leading-relaxed text-secondary">{control.description}</div>
                           </div>
                         )}
                         {control.requirement && (
                           <div>
                             <span className="mb-0.5 block font-mono text-[12px] uppercase tracking-[0.14em] text-muted">요구사항</span>
-                            <div className="whitespace-pre-wrap border bg-hover bg-base p-2 leading-relaxed text-crit">{control.requirement}</div>
+                            <div className="whitespace-pre-wrap border bg-hover bg-base p-2 leading-relaxed text-secondary">{control.requirement}</div>
                           </div>
                         )}
                         {control.objective && (
                           <div>
                             <span className="mb-0.5 block font-mono text-[12px] uppercase tracking-[0.14em] text-muted">목적</span>
-                            <div className="break-keep text-crit">{control.objective}</div>
+                            <div className="break-keep text-secondary">{control.objective}</div>
                           </div>
                         )}
                         {control.keyChecks && (
                           <div>
                             <span className="mb-0.5 block font-mono text-[12px] uppercase tracking-[0.14em] text-muted">주요 확인사항</span>
-                            <div className="whitespace-pre-wrap border border-default bg-base p-2 text-crit">{control.keyChecks}</div>
+                            <div className="whitespace-pre-wrap border border-default bg-base p-2 text-secondary">{control.keyChecks}</div>
                           </div>
                         )}
                         {!control.description && !control.requirement && !control.objective && !control.keyChecks && (
@@ -580,7 +580,7 @@ export default function AdminIsmsManuals() {
                   <button
                     onClick={() => setPage(p => Math.max(1, p - 1))}
                     disabled={page <= 1}
-                    className="border border-hover px-2.5 py-1 font-mono text-[12px] text-crit transition-colors hover:text-accent/70 hover:text-accent disabled:opacity-30"
+                    className="border border-hover px-2.5 py-1 font-mono text-[12px] text-secondary transition-colors hover:text-accent/70 hover:text-accent disabled:opacity-30"
                   >
                     ◀ 이전
                   </button>
@@ -592,7 +592,7 @@ export default function AdminIsmsManuals() {
                       <button
                         key={p}
                         onClick={() => setPage(p)}
-                        className={`border px-2.5 py-1 font-mono text-[12px] transition-colors ${page === p ? 'text-accent text-accent text-white' : 'border-hover text-crit hover:text-accent/70 hover:text-accent'}`}
+                        className={`border px-2.5 py-1 font-mono text-[12px] transition-colors ${page === p ? 'text-accent text-accent text-white' : 'border-hover text-secondary hover:text-accent/70 hover:text-accent'}`}
                       >
                         {p}
                       </button>
@@ -601,7 +601,7 @@ export default function AdminIsmsManuals() {
                   <button
                     onClick={() => setPage(p => Math.min(pageData.totalPages, p + 1))}
                     disabled={page >= pageData.totalPages}
-                    className="border border-hover px-2.5 py-1 font-mono text-[12px] text-crit transition-colors hover:text-accent/70 hover:text-accent disabled:opacity-30"
+                    className="border border-hover px-2.5 py-1 font-mono text-[12px] text-secondary transition-colors hover:text-accent/70 hover:text-accent disabled:opacity-30"
                   >
                     다음 ▶
                   </button>
@@ -684,14 +684,14 @@ export default function AdminIsmsManuals() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70" onClick={() => setShowDeleteModal(false)}>
           <div className="mx-4 w-full max-w-md border border-hover bg-white p-6" onClick={e => e.stopPropagation()}>
             <div className="mb-6 text-center">
-              <svg className="mx-auto mb-4 h-6 w-6 text-crit/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="mx-auto mb-4 h-6 w-6 text-secondary/80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
               </svg>
               <h3 className="mb-2 text-[15px] font-semibold tracking-[-0.02em] text-primary">통제항목 삭제</h3>
-              <p className="break-keep text-[12px] text-crit">
+              <p className="break-keep text-[12px] text-secondary">
                 <strong className="text-secondary">{deleteTarget.code}</strong> - {deleteTarget.title}
               </p>
-              <p className="mt-2 text-[12px] text-crit">이 작업은 되돌릴 수 없습니다.</p>
+              <p className="mt-2 text-[12px] text-secondary">이 작업은 되돌릴 수 없습니다.</p>
             </div>
             <div className="flex gap-3">
               <button onClick={() => setShowDeleteModal(false)} className={`${SECONDARY_BTN} flex-1`}>
@@ -845,7 +845,7 @@ function FormFields({
           <button
             type="button"
             onClick={() => insertTemplate5W1H('description')}
-            className="text-[12px] text-crit underline underline-offset-2 transition-colors hover:text-accent"
+            className="text-[12px] text-secondary underline underline-offset-2 transition-colors hover:text-accent"
           >
             5W1H 템플릿 삽입
           </button>
@@ -867,7 +867,7 @@ function FormFields({
           <button
             type="button"
             onClick={() => insertTemplate5W1H('requirement')}
-            className="text-[12px] text-crit underline underline-offset-2 transition-colors hover:text-accent"
+            className="text-[12px] text-secondary underline underline-offset-2 transition-colors hover:text-accent"
           >
             5W1H 템플릿 삽입
           </button>

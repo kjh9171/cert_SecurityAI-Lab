@@ -27,7 +27,7 @@ export function NoticeHtmlContent({ html }: { html: string }) {
 
   return (
     <div
-      className="break-keep leading-relaxed text-crit [&_a]:text-primary [&_a]:underline [&_a]:hover:text-accent/70 [&_h1]:text-xl [&_h1]:font-medium [&_h1]:text-primary [&_h2]:text-lg [&_h2]:font-medium [&_h2]:text-primary [&_h3]:text-base [&_h3]:font-medium [&_h3]:text-primary [&_strong]:text-primary [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mb-1"
+      className="break-keep leading-relaxed text-secondary [&_a]:text-primary [&_a]:underline [&_a]:hover:text-accent/70 [&_h1]:text-xl [&_h1]:font-medium [&_h1]:text-primary [&_h2]:text-lg [&_h2]:font-medium [&_h2]:text-primary [&_h3]:text-base [&_h3]:font-medium [&_h3]:text-primary [&_strong]:text-primary [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:mb-1"
       dangerouslySetInnerHTML={{ __html: safeHtml }}
     />
   );

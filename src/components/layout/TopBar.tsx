@@ -26,7 +26,7 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
         type="button"
         onClick={onOpenMobileNav}
         aria-label="메뉴 열기"
-        className="p-2 text-crit transition-colors hover:text-accent md:hidden"
+        className="p-2 text-secondary transition-colors hover:text-accent md:hidden"
       >
         <Menu className="h-4 w-4" strokeWidth={1.6} />
       </button>
@@ -79,7 +79,7 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
           type="button"
           onClick={onOpenSearch}
           aria-label="메뉴 검색"
-          className="p-2 text-crit transition-colors hover:text-accent sm:hidden"
+          className="p-2 text-secondary transition-colors hover:text-accent sm:hidden"
         >
           <Search className="h-4 w-4" strokeWidth={1.6} />
         </button>

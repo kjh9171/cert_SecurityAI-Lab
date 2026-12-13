@@ -272,7 +272,7 @@ export function ScanWorkspacePanel() {
               ))}
             </div>
             <div className="space-y-3 p-3">
-              <p className="break-keep text-[12px] text-crit">{script.description}</p>
+              <p className="break-keep text-[12px] text-secondary">{script.description}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <PrimaryButton onClick={() => void copyScript()} disabled={!scriptContent}>
                   <ClipboardCopy className="h-3.5 w-3.5" />
@@ -286,7 +286,7 @@ export function ScanWorkspacePanel() {
                 </a>
               </div>
               <div className="rounded-md border border-default bg-base p-2.5">
-                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-crit">SHA-256</p>
+                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-secondary">SHA-256</p>
                 <p className="mt-1 break-all font-mono text-[12px] leading-4 text-secondary">
                   {scriptLoading ? '계산 중...' : scriptHash || '스크립트를 불러오지 못했습니다.'}
                 </p>
@@ -396,12 +396,12 @@ export function ScanWorkspacePanel() {
         {lastResult && (
           <div className="border-t bg-hover p-4">
             <div className="mb-2 flex items-center gap-2">
-              <Terminal className="h-3.5 w-3.5 text-crit" />
+              <Terminal className="h-3.5 w-3.5 text-secondary" />
               <h3 className="text-[12px] font-semibold text-primary">최근 파싱 결과 미리보기</h3>
             </div>
             <div className="overflow-x-auto rounded-md border border-default">
               <table className="w-full min-w-[720px] text-left text-[12px]">
-                <thead className="bg-base font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
+                <thead className="bg-base font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">
                   <tr>
                     <th className="px-3 py-2 font-medium">코드</th>
                     <th className="px-3 py-2 font-medium">항목</th>
@@ -417,7 +417,7 @@ export function ScanWorkspacePanel() {
                       <td className="px-3 py-2 text-primary">{item.title}</td>
                       <td className="px-3 py-2"><SeverityPill severity={item.severity} /></td>
                       <td className="px-3 py-2"><VulnerabilityPill status={item.status} /></td>
-                      <td className="max-w-[320px] truncate px-3 py-2 font-mono text-[12px] text-crit">{item.evidence}</td>
+                      <td className="max-w-[320px] truncate px-3 py-2 font-mono text-[12px] text-secondary">{item.evidence}</td>
                     </tr>
                   ))}
                 </tbody>

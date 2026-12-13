@@ -239,7 +239,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
             </div>
           ) : (
             <div className="px-3 py-10 text-center break-keep">
-              <p className="text-sm text-crit">
+              <p className="text-sm text-secondary">
                 <span className="font-medium text-primary">&apos;{query}&apos;</span>에 해당하는 메뉴가 없습니다
               </p>
               <p className="mt-1 text-xs text-muted">다른 키워드로 검색해 보세요.</p>

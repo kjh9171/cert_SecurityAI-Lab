@@ -39,9 +39,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       outline:
         'border-hover bg-transparent text-primary hover:text-accent hover:text-accent',
       ghost:
-        'border-transparent bg-transparent text-crit hover:bg-elevated hover:text-accent',
+        'border-transparent bg-transparent text-secondary hover:bg-elevated hover:text-accent',
       danger:
-        'text-crit/40 bg-transparent text-crit hover:text-crit hover:text-crit/10',
+        'text-secondary/40 bg-transparent text-secondary hover:text-crit hover:text-crit/10',
     };
 
     const disabledStyle = disabled || isLoading ? 'opacity-40 cursor-not-allowed pointer-events-none' : '';
