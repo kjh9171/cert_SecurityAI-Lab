@@ -260,7 +260,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function InfoCell({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="min-w-0">
-      <p className="font-mono text-[8px] uppercase tracking-[0.12em] text-[#929292]">{label}</p>
+      <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#929292]">{label}</p>
       <p className={`mt-1 truncate text-[12px] ${accent ? 'text-[#1a1a1a]' : 'text-[#555555]'}`}>
         {value}
       </p>

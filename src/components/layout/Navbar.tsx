@@ -23,11 +23,11 @@ export function Navbar() {
           <Link href="/" className="flex items-center gap-2.5 text-[#1a1a1a]">
             <span className="text-[14px] font-bold tracking-[-0.045em] text-[#10b981]">CERT</span>
             <span aria-hidden className="h-3 w-px bg-[#dcdcdc]" />
-            <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-[#737373]">
+            <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">
               Security AI Lab
             </span>
           </Link>
-          <span className="hidden border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.1em] text-[#888888] sm:inline">
+          <span className="hidden border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888] sm:inline">
             Beta
           </span>
         </div>
@@ -52,7 +52,7 @@ export function Navbar() {
                 <span className="max-w-[140px] truncate text-[11px] text-[#737373]">
                   {user?.name || user?.email}
                 </span>
-                <span className="border border-[#d9dde3] px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] text-[#666666]">
+                <span className="border border-[#d9dde3] px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#666666]">
                   {planLabel}
                 </span>
               </div>

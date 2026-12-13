@@ -203,7 +203,7 @@ function AccordionGroup({
             // Sub-grouped items (보안 기능 관리)
             group.subGroups.map((subGroup) => (
               <div key={subGroup.label} className="mb-3">
-                <p className="px-3 py-1.5 font-mono text-[8px] uppercase tracking-[0.16em] text-[#929292]">
+                <p className="px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.16em] text-[#929292]">
                   {subGroup.label}
                 </p>
                 {subGroup.items.map((item) => (
@@ -275,7 +275,7 @@ export default function AdminSidebar({ isMobileOpen, onCloseMobile }: AdminSideb
           <span className="text-[14px] font-bold tracking-[-0.045em] text-[#10b981]">CERT</span>
           <span aria-hidden className="h-3 w-px bg-[#dcdcdc]" />
           <div>
-            <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-[#7d7d7d]">Admin Console</p>
+            <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">Admin Console</p>
           </div>
         </Link>
       </div>
@@ -301,7 +301,7 @@ export default function AdminSidebar({ isMobileOpen, onCloseMobile }: AdminSideb
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[11px] text-[#4a4a4a]">관리자</p>
-            <p className="truncate font-mono text-[8px] uppercase tracking-[0.12em] text-[#929292]">Admin Console</p>
+            <p className="truncate font-mono text-[12px] uppercase tracking-[0.12em] text-[#929292]">Admin Console</p>
           </div>
         </div>
       </div>

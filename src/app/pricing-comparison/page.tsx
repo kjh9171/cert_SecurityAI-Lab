@@ -305,12 +305,12 @@ function PricingComparisonInner() {
                   </span>
                   <span className="flex shrink-0 gap-1.5">
                     {paper && (
-                      <span className="border border-black/25 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] text-black/55">
+                      <span className="border border-black/25 px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-black/55">
                         추천
                       </span>
                     )}
                     {isCurrentPlan && (
-                      <span className={`border px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] ${paper ? 'border-black/25 text-black/55' : 'border-[#d1d5db] text-[#666666]'}`}>
+                      <span className={`border px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${paper ? 'border-black/25 text-black/55' : 'border-[#d1d5db] text-[#666666]'}`}>
                         현재 플랜
                       </span>
                     )}

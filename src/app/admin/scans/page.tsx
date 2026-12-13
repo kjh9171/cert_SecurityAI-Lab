@@ -777,7 +777,7 @@ export default function AdminScansPage() {
                               <div className="flex items-center gap-3 py-1">
                                 {/* Timeline dot */}
                                 <div className="flex items-center gap-2 min-w-0 flex-1">
-                                  <div className={`flex h-5 w-5 shrink-0 items-center justify-center border font-mono text-[8px] ${
+                                  <div className={`flex h-5 w-5 shrink-0 items-center justify-center border font-mono text-[12px] ${
                                     report.status === 'published'
                                       ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600'
                                       : 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'

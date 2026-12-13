@@ -602,7 +602,7 @@ function NextStepsCard({ steps, onShowGuide }: { steps: Step[]; onShowGuide: () 
                   <span className={`block break-keep text-[11px] font-medium ${step.done ? 'text-[#6b6b6b]' : 'text-[#404040]'}`}>
                     {step.label}
                     {isNext && (
-                      <span className="ml-1.5 border border-[#d1d5db] px-1 py-0.5 font-mono text-[8px] uppercase tracking-[0.08em] text-[#666666]">
+                      <span className="ml-1.5 border border-[#d1d5db] px-1 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#666666]">
                         다음
                       </span>
                     )}

@@ -206,10 +206,10 @@ export function ApprovalAutomationPanel() {
                 {state.automationEvents.slice(0, 20).map((event) => (
                   <li key={event.id} className="px-3 py-2">
                     <div className="flex items-center gap-1.5">
-                      <span className={`rounded px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.06em] ${EVENT_TONE[event.type]}`}>
+                      <span className={`rounded px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] ${EVENT_TONE[event.type]}`}>
                         {event.type.replace(/_/g, ' ')}
                       </span>
-                      <span className="ml-auto text-[8px] text-[#94a3b8]">{formatDateTime(event.createdAt)}</span>
+                      <span className="ml-auto text-[12px] text-[#94a3b8]">{formatDateTime(event.createdAt)}</span>
                     </div>
                     <p className="mt-1 break-keep text-[10px] leading-4 text-[#475569]">{event.message}</p>
                   </li>

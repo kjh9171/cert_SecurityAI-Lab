@@ -1115,7 +1115,7 @@ export default function MyPage() {
                                     <td className="px-3 py-2 pl-6" colSpan={7}>
                                       <div className="flex items-center gap-3 py-1">
                                         <div className="flex min-w-0 flex-1 items-center gap-2">
-                                          <div className={`flex h-5 w-5 shrink-0 items-center justify-center border font-mono text-[8px] ${
+                                          <div className={`flex h-5 w-5 shrink-0 items-center justify-center border font-mono text-[12px] ${
                                             report.status === 'published'
                                               ? 'border-[#c8c8c8] bg-[#f0f0f0] text-[#4a4a4a]'
                                               : 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'

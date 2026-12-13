@@ -131,7 +131,7 @@ export function AppSidebar({ collapsed, onToggleCollapse, onOpenProfile }: AppSi
           <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5">
             <span className="text-[15px] font-semibold tracking-[-0.045em] text-[#1a1a1a]">CERT</span>
             <span aria-hidden className="h-3 w-px bg-[#d4d4d4]" />
-            <span className="truncate font-mono text-[8px] uppercase tracking-[0.14em] text-[#6b6b6b]">Security AI Lab</span>
+            <span className="truncate font-mono text-[12px] uppercase tracking-[0.14em] text-[#6b6b6b]">Security AI Lab</span>
           </Link>
         )}
         <button
@@ -179,7 +179,7 @@ export function AppSidebar({ collapsed, onToggleCollapse, onOpenProfile }: AppSi
           {!collapsed && (
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[12px] font-medium text-[#1a1a1a]">{session?.user?.name}</span>
-              <span className="block font-mono text-[8px] uppercase tracking-[0.12em] text-[#888888]">{session?.user?.plan} PLAN</span>
+              <span className="block font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">{session?.user?.plan} PLAN</span>
             </span>
           )}
         </button>

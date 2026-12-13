@@ -683,7 +683,7 @@ export default function AdminPage() {
                             className="w-full bg-[#dcdcdc]"
                             style={{ height: `${height}px` }}
                           />
-                          <span className="font-mono text-[8px] text-[#9c9c9c]">{m.month.slice(5)}</span>
+                          <span className="font-mono text-[12px] text-[#9c9c9c]">{m.month.slice(5)}</span>
                         </div>
                       );
                     })}
@@ -1357,7 +1357,7 @@ export default function AdminPage() {
                             <td className="px-2 py-1.5"></td>
                             <td className="px-4 py-1.5" colSpan={7}>
                               <div className="flex items-center gap-2 py-0.5">
-                                <div className={`flex h-5 w-5 shrink-0 items-center justify-center border font-mono text-[8px] ${
+                                <div className={`flex h-5 w-5 shrink-0 items-center justify-center border font-mono text-[12px] ${
                                   report.status === 'published' || report.status === 'completed'
                                     ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600'
                                     : 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'

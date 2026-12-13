@@ -61,7 +61,7 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
               <Link
                 key={tab.href}
                 href={tab.href}
-                className={`flex flex-col items-center gap-1 py-2.5 font-mono text-[8px] uppercase tracking-[0.08em] transition-colors ${
+                className={`flex flex-col items-center gap-1 py-2.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors ${
                   active ? 'font-semibold text-[#10b981]' : 'text-[#888888] hover:text-[#10b981]'
                 }`}
               >
@@ -73,7 +73,7 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
           <button
             type="button"
             onClick={onOpenSheet}
-            className="flex flex-col items-center gap-1 py-2.5 font-mono text-[8px] uppercase tracking-[0.08em] text-[#888888] transition-colors hover:text-[#10b981]/60"
+            className="flex flex-col items-center gap-1 py-2.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888] transition-colors hover:text-[#10b981]/60"
           >
             <Menu className="h-4 w-4" strokeWidth={1.5} />
             더보기
@@ -142,7 +142,7 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
                   </span>
                   <span className="flex-1">
                     <span className="block text-[12px] text-[#3a3a3a]">{session?.user?.name}</span>
-                    <span className="block font-mono text-[8px] uppercase tracking-[0.12em] text-[#929292]">
+                    <span className="block font-mono text-[12px] uppercase tracking-[0.12em] text-[#929292]">
                       {session?.user?.plan} Plan
                     </span>
                   </span>

@@ -1016,7 +1016,7 @@ export default function NetworkDiagramPage() {
                             <span className={`text-[9px] font-bold truncate w-full text-center mt-0.5 px-1 ${tc.text}`}>
                               {node.label}
                             </span>
-                            <span className="text-[8px] font-mono text-[#7d7d7d] truncate w-full text-center">
+                            <span className="text-[12px] font-mono text-[#7d7d7d] truncate w-full text-center">
                               {node.ip}
                             </span>
                           </div>

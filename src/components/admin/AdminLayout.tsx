@@ -38,7 +38,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           <div className="flex items-center gap-2.5">
             <span className="text-[13px] font-semibold tracking-[-0.04em] text-[#1a1a1a]">CERT</span>
             <span aria-hidden className="h-3 w-px bg-[#dcdcdc]" />
-            <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-[#7d7d7d]">Admin Console</span>
+            <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">Admin Console</span>
           </div>
         </div>
 
