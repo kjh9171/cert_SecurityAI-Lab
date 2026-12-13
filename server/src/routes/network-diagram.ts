@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { prisma } from '../lib/prisma.js';
 import { generateNetworkTopology, type RegisteredAssetSummary } from '../lib/ai.js';
 import { requireSession } from '../middleware/auth.js';
+import { resolveUserOrgIds } from '../lib/tenancy.js';
 
 const networkDiagram = new Hono();
 
@@ -125,8 +126,9 @@ networkDiagram.post('/generate', async (c) => {
       return c.json({ message: '프롬프트는 4000자 이하로 입력해주세요.' }, 400);
     }
 
+    const orgIds = await resolveUserOrgIds(user.id); // 소속 조직의 공유 자산도 구성도에 포함
     const assets = await prisma.asset.findMany({
-      where: { userId: user.id },
+      where: { OR: [{ userId: user.id, organizationId: null }, ...(orgIds.length ? [{ organizationId: { in: orgIds } }] : [])] },
       orderBy: { createdAt: 'desc' },
       take: 200,
       select: {

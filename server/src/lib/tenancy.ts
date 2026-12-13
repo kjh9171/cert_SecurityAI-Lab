@@ -140,6 +140,39 @@ export async function resolveWorkspace(
   return { userId, organizationId: null, organizationName: null, role: 'PERSONAL', plan };
 }
 
+/** 사용자가 속한 조직 ID 목록(멤버 + 소유 조직). 자산 접근 범위 계산에 사용. */
+export async function resolveUserOrgIds(userId: string): Promise<string[]> {
+  const [memberships, owned] = await Promise.all([
+    prisma.organizationMember.findMany({ where: { userId }, select: { organizationId: true } }),
+    prisma.organization.findMany({ where: { ownerId: userId }, select: { id: true } }),
+  ]);
+  return Array.from(new Set([...memberships.map((m) => m.organizationId), ...owned.map((o) => o.id)]));
+}
+
+/**
+ * 자산 단위 접근 판정. 조직 자산은 멤버십과 역할로, 개인 자산은 소유자만 허용한다.
+ * - read: 조직 멤버(모든 역할) 또는 개인 소유자
+ * - write: 조직 MEMBER+ 또는 개인 소유자
+ * - delete: 조직 ADMIN/OWNER 또는 본인이 만든 조직 자산(MEMBER+), 개인 소유자
+ */
+export async function assertAssetAccess(
+  userId: string,
+  asset: { id: string; userId: string; organizationId?: string | null },
+  action: 'read' | 'write' | 'delete' = 'read',
+): Promise<void> {
+  if (!asset.organizationId) {
+    if (asset.userId !== userId) throw new WorkspaceError('자산에 접근할 권한이 없습니다.', 'NOT_FOUND');
+    return;
+  }
+  const ctx = await resolveWorkspace(userId, { organizationId: asset.organizationId });
+  if (action === 'write' && !canWrite(ctx)) {
+    throw new WorkspaceError('자산을 수정할 권한이 없습니다.', 'NOT_MEMBER');
+  }
+  if (action === 'delete' && !(hasAtLeastRole(ctx, 'ADMIN') || (asset.userId === userId && canWrite(ctx)))) {
+    throw new WorkspaceError('자산을 삭제할 권한이 없습니다.', 'NOT_MEMBER');
+  }
+}
+
 /**
  * 조직 스코프 헬퍼 — userId-전용 모델(GapAnalysis, OperationManual 등)을 조직 멤버 범위로 조회할 때 사용.
  *

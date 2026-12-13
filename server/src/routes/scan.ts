@@ -2,7 +2,20 @@ import { Hono } from 'hono';
 import type { Prisma } from '@prisma/client';
 import { createHash } from 'crypto';
 import { prisma } from '../lib/prisma.js';
-import { resolveWorkspace, WorkspaceError, canWrite, type WorkspaceContext } from '../lib/tenancy.js';
+import { resolveWorkspace, resolveUserOrgIds, assertAssetAccess, WorkspaceError, canWrite, type WorkspaceContext } from '../lib/tenancy.js';
+
+/** 자산 ID를 조회하되 소속 워크스페이스가 아니면 없는 것으로 처리한다(타 조직 자산명 유출 방지). */
+async function scopedAsset(userId: string, assetId: string | null) {
+  if (!assetId) return null;
+  const asset = await prisma.asset.findUnique({ where: { id: assetId }, select: { id: true, userId: true, organizationId: true, name: true, type: true, address: true, os: true } });
+  if (!asset) return null;
+  try {
+    await assertAssetAccess(userId, asset, 'write');
+    return asset;
+  } catch {
+    return null;
+  }
+}
 import { requireSession } from '../middleware/auth.js';
 import { checkDiagnosticLimit } from '../lib/plan-guard.js';
 import { basicAnalyze, analyzeChecklistResults, analyzeScanContent } from '../lib/ai.js';
@@ -572,7 +585,7 @@ scan.post('/', async (c) => {
     return { scanResults, findings: sanitizedFindings };
   };
 
-  const asset = assetId ? await prisma.asset.findUnique({ where: { id: assetId } }) : null;
+  const asset = await scopedAsset(user.id, assetId ?? null); // 접근 가능한 자산만 이름 사용
   const { scanResults } = await buildScanResults();
 
   try {
@@ -763,7 +776,7 @@ scan.post('/upload', async (c) => {
       },
     });
 
-    const asset = assetId ? await prisma.asset.findUnique({ where: { id: assetId } }) : null;
+    const asset = await scopedAsset(user.id, assetId ?? null); // 접근 가능한 자산만 이름 사용
 
     // Create Vulnerability records from findings for remediation tracking
     if (analysis.findings && analysis.findings.length > 0) {
@@ -1010,7 +1023,7 @@ scan.post('/from-checklist', async (c) => {
     const analysis = analyzeChecklistResults(items);
 
     // Get asset if provided
-    const asset = assetId ? await prisma.asset.findUnique({ where: { id: assetId } }) : null;
+    const asset = await scopedAsset(user.id, assetId ?? null); // 접근 가능한 자산만 이름 사용
     const name = targetName || asset?.name || 'Unix 서버 보안 점검';
 
     // Create scan upload record

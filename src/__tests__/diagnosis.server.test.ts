@@ -8,7 +8,7 @@ import { getBankConfig, getPaymentMethods, toUsd } from '../../server/src/lib/ba
 import { planMigration } from '../../server/src/lib/workspace-migration'; // 이관 로직
 import { toAssetRows, decodeText } from '../lib/csv'; // 파일 해석
 
-const mockDb = { user: { findUnique: jest.fn(), update: jest.fn() }, subscription: { findFirst: jest.fn(), updateMany: jest.fn(), create: jest.fn(), findMany: jest.fn() }, asset: { findFirst: jest.fn(), findMany: jest.fn(), createMany: jest.fn() }, scanUpload: { findUnique: jest.fn(), findMany: jest.fn() }, $transaction: jest.fn() }; // 필요한 모델만 모의
+const mockDb = { user: { findUnique: jest.fn(), update: jest.fn() }, subscription: { findFirst: jest.fn(), updateMany: jest.fn(), create: jest.fn(), findMany: jest.fn() }, asset: { findUnique: jest.fn(), findFirst: jest.fn(), findMany: jest.fn(), createMany: jest.fn() }, organizationMember: { findFirst: jest.fn(), findMany: jest.fn() }, organization: { findFirst: jest.fn(), findMany: jest.fn() }, scanUpload: { findUnique: jest.fn(), findMany: jest.fn() }, $transaction: jest.fn() }; // 필요한 모델만 모의
 let mockUser = { id: 'u1', role: 'USER', plan: 'FREE' }; // 로그인 사용자
 jest.mock('../../server/src/lib/prisma', () => ({ prisma: mockDb })); // DB 대체
 jest.mock('../../server/src/middleware/auth', () => ({ requireSession: async (c: any, next: any) => { c.set('user', mockUser); await next(); } })); // 인증 대체
@@ -59,10 +59,28 @@ describe('결제와 이관', () => { // 순수 로직
 describe('API', () => { // 라우트 동작
   it('타인 자산에는 진단을 저장할 수 없다', async () => { // 접근 통제
     const app = (await import('../../server/src/routes/diagnosis')).default; // 라우터
-    mockDb.asset.findFirst.mockResolvedValue(null); // 본인 범위에 없음
+    mockDb.asset.findUnique.mockResolvedValue(null); // 대상 없음
     const res = await app.request('/runs', json({ assetId: 'x', source: 'manual', results: [{ code: 'CU-01', status: 'SAFE' }] })); // 요청
     expect(res.status).toBe(404); // 거부
-    expect(mockDb.asset.findFirst).toHaveBeenCalledWith({ where: { id: 'x', userId: 'u1' } }); // 소유자 조건
+    expect(mockDb.asset.findUnique).toHaveBeenCalledWith({ where: { id: 'x' }, select: expect.any(Object) }); // ID로 조회 후 권한 판정
+  }); // 끝
+  it('소속 조직의 공유 자산은 진단할 수 있다', async () => { // 조직 공유
+    const app = (await import('../../server/src/routes/diagnosis')).default; // 라우터
+    mockDb.asset.findUnique.mockResolvedValue({ id: 'a1', userId: 'other', organizationId: 'org1', name: 'n', type: 'PC', os: null }); // 타인이 만든 조직 자산
+    mockDb.organizationMember.findFirst.mockResolvedValue({ organizationId: 'org1', role: 'MEMBER', organization: { name: 'Org' } }); // 멤버십 있음
+    mockDb.scanUpload.findUnique.mockResolvedValue(null); // 중복 없음
+    mockDb.$transaction.mockResolvedValue({ id: 'r1' }); // 저장 성공
+    const res = await app.request('/runs', json({ assetId: 'a1', source: 'manual', results: [{ code: 'CP-01', status: 'SAFE' }] })); // 요청
+    expect(res.status).toBe(200); // 허용
+  }); // 끝
+  it('소속하지 않은 조직의 자산은 진단할 수 없다', async () => { // 조직 격리
+    const app = (await import('../../server/src/routes/diagnosis')).default; // 라우터
+    mockDb.asset.findUnique.mockResolvedValue({ id: 'a1', userId: 'other', organizationId: 'org1', name: 'n', type: 'PC', os: null }); // 타 조직 자산
+    mockDb.organizationMember.findFirst.mockResolvedValue(null); // 멤버십 없음
+    mockDb.organization.findFirst.mockResolvedValue(null); // 소유 조직도 아님
+    const res = await app.request('/runs', json({ assetId: 'a1', source: 'manual', results: [{ code: 'CP-01', status: 'SAFE' }] })); // 요청
+    expect(res.status).toBe(403); // 거부
+    expect(mockDb.$transaction).not.toHaveBeenCalled(); // 저장 없음
   }); // 끝
   it('일괄 등록은 요금제 한도를 넘기지 않고 미리보기는 저장하지 않는다', async () => { // 한도
     const app = (await import('../../server/src/routes/diagnosis')).default; // 라우터

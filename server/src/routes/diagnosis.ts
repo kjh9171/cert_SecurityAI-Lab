@@ -6,6 +6,7 @@ import { prisma } from '../lib/prisma.js'; // DB 클라이언트
 import { requireSession } from '../middleware/auth.js'; // 로그인 필수
 import { checkAssetLimit, checkDiagnosticLimit } from '../lib/plan-guard.js'; // 요금제 한도(우회 경로가 없도록 동일 함수 사용)
 import { CATALOG, evaluate, normalizeKind, validateAssetRows } from '../lib/diagnosis-core.js'; // 순수 판정 로직
+import { assertAssetAccess, resolveUserOrgIds, WorkspaceError } from '../lib/tenancy.js'; // 조직 자산 접근 판정
 
 const diagnosis = new Hono(); // 이 모듈의 라우터
 diagnosis.use('*', requireSession); // 모든 경로에 인증 적용
@@ -24,9 +25,11 @@ const runSchema = z.object({ // 진단 저장 요청 형식
 diagnosis.get('/catalog', (c) => c.json({ catalog: CATALOG })); // 화면이 체크리스트를 서버 원본에서 받아 간다
 
 diagnosis.get('/assets', async (c) => { // 전체 자산의 진단 현황
-  const userId = c.get('user').id; // 본인 범위로 제한
-  const assets = await prisma.asset.findMany({ where: { userId }, orderBy: { createdAt: 'desc' } }); // 본인 자산
-  const uploads = await prisma.scanUpload.findMany({ where: { userId, assetId: { not: null } }, orderBy: { createdAt: 'desc' }, select: { assetId: true, score: true, createdAt: true, critical: true, high: true } }); // 최신순 진단 이력
+  const userId = c.get('user').id; // 세션 사용자
+  const orgIds = await resolveUserOrgIds(userId); // 소속 조직만 조회(다른 조직 차단)
+  const assetWhere = { OR: [{ userId, organizationId: null }, ...(orgIds.length ? [{ organizationId: { in: orgIds } }] : [])] }; // 개인+소속 조직
+  const assets = await prisma.asset.findMany({ where: assetWhere, orderBy: { createdAt: 'desc' } }); // 접근 가능한 자산
+  const uploads = await prisma.scanUpload.findMany({ where: { OR: [{ userId, organizationId: null }, ...(orgIds.length ? [{ organizationId: { in: orgIds } }] : [])], assetId: { not: null } }, orderBy: { createdAt: 'desc' }, select: { assetId: true, score: true, createdAt: true, critical: true, high: true } }); // 최신순 진단 이력
   const latest = new Map<string, (typeof uploads)[number]>(); // 자산별 최신 진단
   for (const u of uploads) if (u.assetId && !latest.has(u.assetId)) latest.set(u.assetId, u); // 처음 만나는 값이 최신
   return c.json({ // 현황 응답
@@ -55,8 +58,14 @@ diagnosis.post('/runs', async (c) => { // 스크립트 결과 업로드와 수�
   const parsed = runSchema.safeParse(await c.req.json().catch(() => null)); // 본문 검증
   if (!parsed.success) return c.json({ message: '진단 결과 형식이 올바르지 않습니다.' }, 400); // 형식 오류
   const { assetId, source, results } = parsed.data; // 검증된 값
-  const asset = await prisma.asset.findFirst({ where: { id: assetId, userId } }); // 본인 자산만 허용(타인 ID 차단)
+  const asset = await prisma.asset.findUnique({ where: { id: assetId }, select: { id: true, userId: true, organizationId: true, name: true, type: true, os: true } }); // ID로 조회 후 권한 판정
   if (!asset) return c.json({ message: '자산을 찾을 수 없습니다.' }, 404); // 존재 여부를 노출하지 않는다
+  try {
+    await assertAssetAccess(userId, asset, 'write'); // 본인 자산 또는 소속 조직 자산(MEMBER+)
+  } catch (error) {
+    if (error instanceof WorkspaceError) return c.json({ message: error.message }, 403);
+    throw error;
+  }
   const limit = await checkDiagnosticLimit(userId); // 월 진단 한도
   if (!limit.allowed) return c.json({ message: limit.reason, code: limit.code, upgrade: true }, 403); // 한도 초과
   const kind = normalizeKind(asset.type, asset.os ?? ''); // 자산 유형 결정

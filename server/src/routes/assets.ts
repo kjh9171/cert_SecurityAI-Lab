@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { checkAssetLimit } from '../lib/plan-guard.js';
-import { resolveWorkspace, WorkspaceError, canWrite } from '../lib/tenancy.js';
+import { resolveWorkspace, resolveUserOrgIds, assertAssetAccess, WorkspaceError, canWrite } from '../lib/tenancy.js';
 import { requireSession } from '../middleware/auth.js';
 
 const assets = new Hono();
@@ -16,18 +16,25 @@ assets.get('/', async (c) => {
   try {
     const organizationId = c.req.query('organizationId');
 
-    let where: Prisma.AssetWhereInput = { userId: user.id };
+    let where: Prisma.AssetWhereInput;
     if (organizationId) {
-      // 조직 공유 자산 조회 — 멤버십 강제 검증 (Phase 2 후속 이관)
+      // 명시적 조직 요청은 멤버십을 강제 검증한다.
       try {
         const workspace = await resolveWorkspace(user.id, { organizationId });
-        where = workspace.organizationId ? { organizationId: workspace.organizationId } : where;
+        where = workspace.organizationId ? { organizationId: workspace.organizationId } : { userId: user.id, organizationId: null };
       } catch (error) {
-        if (error instanceof WorkspaceError) {
-          return c.json({ message: error.message }, 403);
-        }
+        if (error instanceof WorkspaceError) return c.json({ message: error.message }, 403);
         throw error;
       }
+    } else {
+      // 기본은 개인 자산 + 사용자가 속한 조직의 공유 자산(조직 격리 유지).
+      const orgIds = await resolveUserOrgIds(user.id); // 소속 조직만
+      where = {
+        OR: [
+          { userId: user.id, organizationId: null },
+          ...(orgIds.length ? [{ organizationId: { in: orgIds } }] : []),
+        ],
+      };
     }
 
     const assetList = await prisma.asset.findMany({
@@ -155,23 +162,18 @@ assets.patch('/', async (c) => {
 
     if (!id) return c.json({ message: 'ID 필요' }, 400);
 
-    // 소유권/워크스페이스 판정: 조직 자산이면 MEMBER+ 역할로 수정 가능, 아니면 본인만
+    // 소유권/워크스페이스 판정: 조직 자산이면 MEMBER+ 역할, 개인 자산은 본인만
     const target = await prisma.asset.findUnique({
       where: { id },
       select: { id: true, userId: true, organizationId: true },
     });
     if (!target) return c.json({ message: '자산을 찾을 수 없습니다.' }, 404);
-
-    let canEdit = target.userId === user.id && !target.organizationId;
-    if (!canEdit && target.organizationId) {
-      try {
-        const workspace = await resolveWorkspace(user.id, { organizationId: target.organizationId });
-        canEdit = canWrite(workspace);
-      } catch {
-        canEdit = false;
-      }
+    try {
+      await assertAssetAccess(user.id, target, 'write');
+    } catch (error) {
+      if (error instanceof WorkspaceError) return c.json({ message: error.message }, 403);
+      throw error;
     }
-    if (!canEdit) return c.json({ message: '자산을 수정할 권한이 없습니다.' }, 403);
 
     const updateData: Prisma.AssetUpdateInput = {};
     if (name !== undefined) updateData.name = name;
@@ -208,7 +210,15 @@ assets.delete('/', async (c) => {
     const id = c.req.query('id');
     if (!id) return c.json({ message: 'ID 필요' }, 400);
 
-    await prisma.asset.delete({ where: { id, userId: user.id } });
+    const target = await prisma.asset.findUnique({ where: { id }, select: { id: true, userId: true, organizationId: true } });
+    if (!target) return c.json({ message: '자산을 찾을 수 없습니다.' }, 404);
+    try {
+      await assertAssetAccess(user.id, target, 'delete'); // 조직 자산은 ADMIN/OWNER 또는 본인 생성 건만
+    } catch (error) {
+      if (error instanceof WorkspaceError) return c.json({ message: error.message }, 403);
+      throw error;
+    }
+    await prisma.asset.delete({ where: { id } });
     return c.json({ success: true });
   } catch (error) {
     console.error('[Asset DELETE Error]', error);
@@ -222,13 +232,17 @@ assets.get('/:id/counts', async (c) => {
 
   try {
     const id = c.req.param('id');
-    const asset = await prisma.asset.findFirst({
-      where: { id, userId: user.id },
-      include: {
-        _count: {
-          select: { diagnostics: true, reports: true, scanScripts: true },
-        },
-      },
+    const target = await prisma.asset.findUnique({ where: { id }, select: { id: true, userId: true, organizationId: true } });
+    if (!target) return c.json({ message: '자산을 찾을 수 없습니다.' }, 404);
+    try {
+      await assertAssetAccess(user.id, target, 'read');
+    } catch (error) {
+      if (error instanceof WorkspaceError) return c.json({ message: error.message }, 403);
+      throw error;
+    }
+    const asset = await prisma.asset.findUnique({
+      where: { id },
+      include: { _count: { select: { diagnostics: true, reports: true, scanScripts: true } } },
     });
 
     if (!asset) {
