@@ -4,6 +4,7 @@ import { Plan } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../lib/prisma.js';
 import { sendPaymentAlert } from '../lib/telegram.js';
+import { BANK_PREFIX, toUsd } from '../lib/bank-transfer.js'; // 계좌이체 구분과 통화 환산
 import { logActivity } from '../lib/activity.js';
 import { createNotification } from '../lib/notifications.js';
 import { PLAN_PRICES_USD } from '../lib/pricing.js';
@@ -68,11 +69,11 @@ admin.get('/', requireSession, requireAdmin, async (c) => {
     // MRR from completed subscriptions (USD, live pricing defaults)
     const completedSubs = await prisma.subscription.findMany({
       where: { paymentStatus: 'completed' },
-      select: { amount: true, plan: true },
+      select: { amount: true, plan: true, currency: true, exchangeRate: true }, // 원화 환산에 필요한 열
     });
     const mrr = completedSubs.reduce((sum, sub) => {
       const fallback = PLAN_PRICES_USD[(sub.plan as 'PRO' | 'ENTERPRISE')] ?? 0;
-      return sum + (typeof sub.amount === 'number' ? sub.amount : fallback);
+      return sum + toUsd(sub, fallback); // 원화 결제를 달러로 환산해 합산
     }, 0);
 
     const stats = {
@@ -168,11 +169,11 @@ admin.get('/', requireSession, requireAdmin, async (c) => {
       // MRR: sum of actual completed subscriptions (amount field, or live plan default in USD)
       const completedSubscriptions = await prisma.subscription.findMany({
         where: { paymentStatus: 'completed' },
-        select: { amount: true, plan: true },
+        select: { amount: true, plan: true, currency: true, exchangeRate: true }, // 원화 환산에 필요한 열
       });
       const mrr = completedSubscriptions.reduce((sum, sub) => {
         const fallback = PLAN_PRICES_USD[(sub.plan as 'PRO' | 'ENTERPRISE')] ?? 0;
-        return sum + (typeof sub.amount === 'number' ? sub.amount : fallback);
+        return sum + toUsd(sub, fallback); // 원화 결제를 달러로 환산해 합산
       }, 0);
 
       // Subscription analytics
@@ -188,7 +189,7 @@ admin.get('/', requireSession, requireAdmin, async (c) => {
       twelveMonthsAgo.setMonth(twelveMonthsAgo.getMonth() - 12);
       const monthlySubscriptions = await prisma.subscription.findMany({
         where: { createdAt: { gte: twelveMonthsAgo } },
-        select: { createdAt: true, paymentStatus: true, plan: true, amount: true },
+        select: { createdAt: true, paymentStatus: true, plan: true, amount: true, currency: true, exchangeRate: true }, // 환산용 열 포함
         orderBy: { createdAt: 'asc' },
       });
       const monthlyTrend: Record<string, { count: number; revenue: number }> = {};
@@ -203,7 +204,7 @@ admin.get('/', requireSession, requireAdmin, async (c) => {
         if (monthlyTrend[key]) {
           monthlyTrend[key].count += 1;
           if (sub.paymentStatus === 'completed' && sub.amount) {
-            monthlyTrend[key].revenue += sub.amount;
+            monthlyTrend[key].revenue += toUsd(sub, 0); // 매출 추이도 달러 기준
           }
         }
       });
@@ -845,6 +846,9 @@ admin.patch('/', requireSession, requireAdmin, async (c) => {
     if (!existingSubscription) {
       return c.json({ message: '구독 요청을 찾을 수 없습니다.' }, 404);
     }
+    if (existingSubscription.paymentId?.startsWith(BANK_PREFIX)) { // 계좌이체는 입금액 확인이 필요하다
+      return c.json({ message: '계좌이체 건은 "계좌이체 확인" 메뉴에서 승인하세요.' }, 409); // 금액 확인 없는 승인 차단
+    } // 검사 끝
     if (existingSubscription.paymentStatus !== 'pending') {
       return c.json({ message: '대기 중(pending) 상태의 구독만 승인할 수 있습니다.' }, 409);
     }

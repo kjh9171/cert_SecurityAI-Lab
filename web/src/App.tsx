@@ -26,7 +26,6 @@ const IsmsSpecPage = lazy(() => import('@/app/(app)/dashboard/ismsspec/page'));
 const IsmsSpecDetailPage = lazy(() => import('@/app/(app)/dashboard/ismsspec/[controlId]/page'));
 const AssetsPage = lazy(() => import('@/app/(app)/assets/page'));
 const NetworkDiagramPage = lazy(() => import('@/app/(app)/assets/network-diagram/page'));
-const ScanPage = lazy(() => import('@/app/(app)/scan/page'));
 const ScanResultsPage = lazy(() => import('@/app/(app)/scan/results/page'));
 const ReportsPage = lazy(() => import('@/app/(app)/reports/page'));
 const GapPage = lazy(() => import('@/app/(app)/gap/page'));
@@ -43,6 +42,9 @@ const MyPage = lazy(() => import('@/app/(app)/my-page/page'));
 const OnboardingPage = lazy(() => import('@/app/(app)/onboarding/page'));
 const UnifiedReportPage = lazy(() => import('@/app/(app)/unified-report/page'));
 const AppPricingPage = lazy(() => import('@/app/(app)/pricing/page'));
+const DiagnosisPage = lazy(() => import('@/app/(app)/diagnosis/page')); // 통합 진단 화면(지연 로딩)
+const BillingPage = lazy(() => import('@/app/(app)/billing/page')); // 계좌이체 결제 화면
+const AdminBankTransfersPage = lazy(() => import('@/app/admin/bank-transfers/page')); // 관리자 입금 확인 화면
 const TrainingPage = lazy(() => import('@/app/(app)/training/page'));
 const InquiryPage = lazy(() => import('@/app/(app)/inquiry/page'));
 const ContactMinePage = lazy(() => import('@/app/(app)/contact/mine/page'));
@@ -155,8 +157,10 @@ export default function App() {
           <Route path="/dashboard/integrated-report" element={<Navigate to="/unified-report" replace />} />
           <Route path="/dashboard/checklist" element={<Navigate to="/checklist" replace />} />
           <Route path="/assets" element={<AssetsPage />} />
+          <Route path="/diagnosis" element={<DiagnosisPage />} />{/* 전체 자산 진단 */}
+          <Route path="/billing" element={<BillingPage />} />{/* 계좌이체 결제 */}
           <Route path="/assets/network-diagram" element={<NetworkDiagramPage />} />
-          <Route path="/scan" element={<ScanPage />} />
+          <Route path="/scan" element={<Navigate to="/diagnosis" replace />} />{/* 브라우저에만 저장하던 업로드 경로를 서버 저장 화면으로 통합 */}
           <Route path="/scan/results" element={<ScanResultsPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/gap" element={<GapPage />} />
@@ -187,6 +191,7 @@ export default function App() {
           }
         >
           <Route path="/admin" element={<AdminHomePage />} />
+          <Route path="/admin/bank-transfers" element={<AdminBankTransfersPage />} />{/* 입금 확인 */}
           <Route path="/admin/assets" element={<AdminAssetsPage />} />
           <Route path="/admin/compliance" element={<AdminCompliancePage />} />
           <Route path="/admin/cve" element={<AdminCvePage />} />

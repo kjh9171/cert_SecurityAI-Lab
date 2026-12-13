@@ -7,7 +7,6 @@ import PaywallModal from '@/components/plan/PaywallModal';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { AssetRegistryPanel } from '@/components/security/AssetRegistryPanel';
 import toast from 'react-hot-toast';
 
 interface Asset {
@@ -250,7 +249,7 @@ export default function Assets() {
         }
       />
 
-      <AssetRegistryPanel />
+      {/* 브라우저 저장 자산 패널 제거: 자산 원본은 서버 DB 하나로 통일 */}
 
       {loading ? (
         <div className="space-y-3">

@@ -111,6 +111,7 @@ const MENU_GROUPS: MenuGroup[] = [
     items: [
       { label: '회원 관리', href: '/admin/users', icon: Icons.Users },
       { label: '결제 관리', href: '/admin/payments', icon: Icons.ClipboardCheck },
+      { label: '계좌이체 확인', href: '/admin/bank-transfers', icon: Icons.ClipboardCheck }, // 입금 대조·승인
     ],
   },
   {

@@ -65,9 +65,10 @@ export function calculateAssetScore(vulnerabilities: VulnerabilityItem[]): numbe
 }
 
 export function averageAssetScore(assets: Asset[]): number {
-  if (assets.length === 0) return 0;
-  const total = assets.reduce((sum, asset) => sum + asset.securityScore, 0);
-  return Math.round(total / assets.length);
+  const scanned = assets.filter((asset) => asset.lastScanAt !== null); // 미진단 자산(기본 100점)은 평균에서 제외
+  if (scanned.length === 0) return 0; // 진단 이력이 없으면 0
+  const total = scanned.reduce((sum, asset) => sum + asset.securityScore, 0); // 진단 자산 점수 합
+  return Math.round(total / scanned.length); // 진단 자산 평균
 }
 
 /**

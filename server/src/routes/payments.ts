@@ -6,10 +6,15 @@ import { getKrwPerUsd } from '../lib/exchange-rate.js';
 import { PLAN_PRICES_USD, PAYPAL_LINKS } from '../lib/pricing.js';
 import { createNotification, notifyAdminUpgradeRequest } from '../lib/notifications.js';
 import { sendPaymentAlert } from '../lib/telegram.js';
+import { getPaymentMethods } from '../lib/bank-transfer.js'; // 활성 결제 수단
 
 const payments = new Hono();
 
 payments.use('*', requireSession);
+payments.on('POST', '/*', async (c, next) => { // PayPal 결제 생성·확정 경로의 사용 여부 확인
+  if (!getPaymentMethods().includes('paypal')) return c.json({ message: '현재는 계좌이체 결제만 지원합니다.' }, 403); // PAYMENT_METHODS에 paypal을 추가하면 다시 열린다
+  await next(); // 활성화된 경우 진행
+}); // 검사 끝
 
 /**
  * POST /api/payments/subscriptions/confirm

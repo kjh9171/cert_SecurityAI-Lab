@@ -10,7 +10,7 @@ import { NAV_GROUPS } from './navigation';
 const TABS = [
   { name: '대시보드', href: '/dashboard', icon: Home },
   { name: '자산', href: '/assets', icon: Server },
-  { name: '진단', href: '/scan', icon: Search },
+  { name: '진단', href: '/diagnosis', icon: Search }, // 통합 진단 화면
   { name: '보고서', href: '/reports', icon: FileText },
 ];
 

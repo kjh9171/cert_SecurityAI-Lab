@@ -1141,6 +1141,7 @@ export function SecurityProvider({ children }: ProviderProps) {
       regenerateApiKey: () =>
         dispatch({ type: 'REGENERATE_API_KEY', tenantId: tenant.tenantId, key: createApiKey(tenant) }),
       loadDemoData: () => {
+        if (state.assets.length > 0) return; // 실데이터가 있으면 데모로 덮어쓰지 않는다
         const demo = buildDemoState(tenant);
         dispatch({
           type: 'LOAD_DEMO',

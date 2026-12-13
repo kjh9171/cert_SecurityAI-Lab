@@ -61,7 +61,7 @@ export const NAV_GROUPS: NavGroup[] = [
           { name: 'AI 네트워크 구성도', href: '/assets/network-diagram', icon: Network },
         ],
       },
-      { name: '서버진단', href: '/scan', icon: Search, keywords: ['scan', '진단', '스캔', '점검'] },
+      { name: '통합 진단', href: '/diagnosis', icon: ListChecks, keywords: ['진단', '체크리스트', '자산목록', 'CSV'] }, // 6개 유형 전체 자산 진단
       { name: '진단&보고서', href: '/reports', icon: FileText, keywords: ['report', '보고서', '결과', '리포트'] },
     ],
   },

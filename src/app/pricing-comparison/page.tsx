@@ -28,6 +28,15 @@ function PricingComparisonInner() {
   const [paymentMessage, setPaymentMessage] = useState('');
   const [receiptId, setReceiptId] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const [paypalEnabled, setPaypalEnabled] = useState(false); // PayPal은 설정으로 켠 경우에만 노출
+
+  useEffect(() => { // 로그인 사용자의 결제 수단 조회
+    if (!isAuthenticated) return; // 비로그인은 조회하지 않음
+    fetch('/api/bank-transfer/info', { credentials: 'include' }) // 서버 설정 확인
+      .then((r) => (r.ok ? r.json() : null)) // 실패 시 기본값 유지
+      .then((d) => setPaypalEnabled(Boolean(d?.methods?.includes('paypal')))) // 사용 여부 반영
+      .catch(() => {}); // 오류 시 계좌이체만
+  }, [isAuthenticated]); // 로그인 상태 변화 시
 
   useEffect(() => {
     const p = (session?.user?.plan || 'FREE').toUpperCase();
@@ -135,6 +144,10 @@ function PricingComparisonInner() {
       window.location.href = `/auth/login?callbackUrl=${encodeURIComponent('/pricing')}`;
       return;
     }
+    if (!paypalEnabled) { // 계좌이체 단계에서는 결제 화면으로 이동
+      window.location.href = plan === 'ENTERPRISE' ? '/contact' : '/billing'; // Enterprise는 견적 문의
+      return; // PayPal 흐름 중단
+    } // 분기 끝
     setPaymentState('creating');
     setPaymentMessage('');
     try {
@@ -374,7 +387,7 @@ function PricingComparisonInner() {
         </section>
 
         {/* Receipt submission for pending payments */}
-        {isAuthenticated && (
+        {isAuthenticated && paypalEnabled && (
           <section className="space-y-4 border border-[#e2e8f0] p-6 md:p-8">
             <div className="flex items-baseline justify-between gap-4">
               <h3 className="text-[13px] text-[#4a4a4a]">결제 완료 후 활성화</h3>

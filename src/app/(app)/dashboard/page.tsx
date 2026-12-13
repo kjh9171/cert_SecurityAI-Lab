@@ -1352,9 +1352,7 @@ export default function DashboardPage() {
           description="자산을 등록하고 보안 진단을 실행하면 대시보드에 종합 현황이 표시됩니다."
           actions={
             <>
-              <Button variant="ghost" onClick={() => securityActions.loadDemoData()}>
-                데모 데이터
-              </Button>
+            {/* 데모 버튼 제거: 실데이터 덮어쓰기 방지(빈 워크스페이스는 개요 패널에서 체험) */}
               <Button variant="outline" onClick={() => router.push('/assets')}>
                 자산 등록
               </Button>
@@ -1435,9 +1433,7 @@ export default function DashboardPage() {
                 weekday: 'short',
               })}
             </span>
-            <Button variant="ghost" onClick={() => securityActions.loadDemoData()}>
-              데모 데이터
-            </Button>
+            {/* 데모 버튼 제거: 실데이터 덮어쓰기 방지(빈 워크스페이스는 개요 패널에서 체험) */}
             <Button variant="outline" onClick={() => router.push('/assets')}>
               <Plus className="h-4 w-4" />
               자산 등록
