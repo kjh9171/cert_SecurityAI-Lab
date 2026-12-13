@@ -62,14 +62,14 @@ const FINALIZATION_STATUS_STYLES: Record<string, { label: string; color: string 
   approved: { label: '승인됨', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' },
 };
 
-const TABLE_HEAD = 'border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]';
+const TABLE_HEAD = 'border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]';
 const TH = 'px-3 py-2.5 font-normal';
 const ROW = 'border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]';
-const SMALL_SELECT = 'border border-[#e2e8f0] bg-transparent px-1.5 py-1 text-[10px] text-[#1a1a1a] focus:border-[#10b981] focus:outline-none [&>option]:bg-white';
-const SMALL_INPUT = 'border border-[#e2e8f0] bg-transparent px-1.5 py-1 text-[10px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none';
+const SMALL_SELECT = 'border border-[#e2e8f0] bg-transparent px-1.5 py-1 text-[12px] text-[#1a1a1a] focus:border-[#10b981] focus:outline-none [&>option]:bg-white';
+const SMALL_INPUT = 'border border-[#e2e8f0] bg-transparent px-1.5 py-1 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none';
 
 const filterButtonClass = (active: boolean) =>
-  `border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
+  `border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${
     active
       ? 'border-[#10b981] bg-[#10b981] text-white'
       : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'
@@ -249,7 +249,7 @@ export default function AdminManualsPage() {
       <div className="flex h-64 items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p>
         </div>
       </div>
     );
@@ -260,7 +260,7 @@ export default function AdminManualsPage() {
       {/* Header */}
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / Manuals</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Admin / Manuals</p>
           <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">운영명세서&갭분석 관리</h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -366,7 +366,7 @@ export default function AdminManualsPage() {
       {/* Content */}
       {activeTab === 'manuals' ? (
         <Card>
-          <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">
+          <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">
             운영명세서 목록 ({filteredManuals.length}건)
           </h3>
           <div className="overflow-x-auto">
@@ -388,7 +388,7 @@ export default function AdminManualsPage() {
                     <td className="px-3 py-2.5">
                       <div>
                         <p className="font-medium text-[#1a1a1a]">{manual.user?.name || manual.user?.company || '-'}</p>
-                        <p className="text-[10px] text-[#888888]">{manual.user?.email}</p>
+                        <p className="text-[12px] text-[#888888]">{manual.user?.email}</p>
                       </div>
                     </td>
                     <td className="break-keep px-3 py-2.5 font-medium text-[#1a1a1a]">{manual.title}</td>
@@ -406,12 +406,12 @@ export default function AdminManualsPage() {
                           <option value="archived">보관</option>
                         </select>
                       ) : (
-                        <span className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${STATUS_STYLES[manual.status]?.color || 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'}`}>
+                        <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${STATUS_STYLES[manual.status]?.color || 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'}`}>
                           {STATUS_STYLES[manual.status]?.label || manual.status}
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[11px] text-[#737373]">v{manual.version}</td>
+                    <td className="px-3 py-2.5 font-mono text-[12px] text-[#737373]">v{manual.version}</td>
                     <td className="px-3 py-2.5 text-[#737373]">
                       {new Date(manual.createdAt).toLocaleDateString('ko-KR')}
                     </td>
@@ -419,14 +419,14 @@ export default function AdminManualsPage() {
                       <div className="flex gap-1">
                         {editingManualId === manual.id ? (
                           <>
-                            <Button variant="primary" size="sm" className="h-7 px-2 text-[10px]" onClick={() => handleUpdateManualStatus(manual.id)}>저장</Button>
-                            <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]" onClick={() => setEditingManualId(null)}>취소</Button>
+                            <Button variant="primary" size="sm" className="h-7 px-2 text-[12px]" onClick={() => handleUpdateManualStatus(manual.id)}>저장</Button>
+                            <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]" onClick={() => setEditingManualId(null)}>취소</Button>
                           </>
                         ) : (
                           <>
-                            <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]"
+                            <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]"
                               onClick={() => { setEditingManualId(manual.id); setEditingManualStatus(manual.status); }}>수정</Button>
-                            <Button variant="danger" size="sm" className="h-7 px-2 text-[10px]" onClick={() => handleDeleteManual(manual.id)}>삭제</Button>
+                            <Button variant="danger" size="sm" className="h-7 px-2 text-[12px]" onClick={() => handleDeleteManual(manual.id)}>삭제</Button>
                           </>
                         )}
                       </div>
@@ -442,7 +442,7 @@ export default function AdminManualsPage() {
         </Card>
       ) : (
         <Card>
-          <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">
+          <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">
             갭분석 내역 ({filteredGapAnalyses.length}건)
           </h3>
           <div className="overflow-x-auto">
@@ -464,13 +464,13 @@ export default function AdminManualsPage() {
                     <td className="px-3 py-2.5">
                       <div>
                         <p className="font-medium text-[#1a1a1a]">{gap.user?.name || '-'}</p>
-                        <p className="text-[10px] text-[#888888]">{gap.user?.email}</p>
+                        <p className="text-[12px] text-[#888888]">{gap.user?.email}</p>
                       </div>
                     </td>
                     <td className="px-3 py-2.5">
                       <div>
                         <p className="break-keep font-medium text-[#1a1a1a]">{gap.complianceItem?.title || '-'}</p>
-                        <p className="font-mono text-[10px] text-[#888888]">{gap.complianceItem?.code || '-'}</p>
+                        <p className="font-mono text-[12px] text-[#888888]">{gap.complianceItem?.code || '-'}</p>
                       </div>
                     </td>
                     <td className="px-3 py-2.5">
@@ -486,12 +486,12 @@ export default function AdminManualsPage() {
                           <option value="NA">해당없음</option>
                         </select>
                       ) : (
-                        <span className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${GAP_STATUS_STYLES[gap.status]?.color || 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'}`}>
+                        <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${GAP_STATUS_STYLES[gap.status]?.color || 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'}`}>
                           {GAP_STATUS_STYLES[gap.status]?.label || gap.status}
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[11px] text-[#737373]">{gap.score}</td>
+                    <td className="px-3 py-2.5 font-mono text-[12px] text-[#737373]">{gap.score}</td>
                     <td className="px-3 py-2.5 text-[#737373]">{gap.year}</td>
                     <td className="px-3 py-2.5 text-[#737373]">
                       {new Date(gap.createdAt).toLocaleDateString('ko-KR')}
@@ -500,14 +500,14 @@ export default function AdminManualsPage() {
                       <div className="flex gap-1">
                         {editingGapId === gap.id ? (
                           <>
-                            <Button variant="primary" size="sm" className="h-7 px-2 text-[10px]" onClick={() => handleUpdateGapStatus(gap.id)}>저장</Button>
-                            <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]" onClick={() => setEditingGapId(null)}>취소</Button>
+                            <Button variant="primary" size="sm" className="h-7 px-2 text-[12px]" onClick={() => handleUpdateGapStatus(gap.id)}>저장</Button>
+                            <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]" onClick={() => setEditingGapId(null)}>취소</Button>
                           </>
                         ) : (
                           <>
-                            <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]"
+                            <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]"
                               onClick={() => { setEditingGapId(gap.id); setEditingGapStatus(gap.status); }}>수정</Button>
-                            <Button variant="danger" size="sm" className="h-7 px-2 text-[10px]" onClick={() => handleDeleteGap(gap.id)}>삭제</Button>
+                            <Button variant="danger" size="sm" className="h-7 px-2 text-[12px]" onClick={() => handleDeleteGap(gap.id)}>삭제</Button>
                           </>
                         )}
                       </div>
@@ -525,7 +525,7 @@ export default function AdminManualsPage() {
 
       {activeTab === 'finalization' && (
         <Card>
-          <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">
+          <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">
             최종결제 내역 ({filteredFinalizations.length}건)
           </h3>
           <div className="overflow-x-auto">
@@ -547,13 +547,13 @@ export default function AdminManualsPage() {
                     <td className="px-3 py-2.5">
                       <div>
                         <p className="font-medium text-[#1a1a1a]">{finalization.user?.name || '-'}</p>
-                        <p className="text-[10px] text-[#888888]">{finalization.user?.email}</p>
+                        <p className="text-[12px] text-[#888888]">{finalization.user?.email}</p>
                         {finalization.user?.company && (
-                          <p className="text-[10px] text-[#9c9c9c]">{finalization.user.company}</p>
+                          <p className="text-[12px] text-[#9c9c9c]">{finalization.user.company}</p>
                         )}
                       </div>
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[11px] text-[#737373]">{finalization.year}</td>
+                    <td className="px-3 py-2.5 font-mono text-[12px] text-[#737373]">{finalization.year}</td>
                     <td className="px-3 py-2.5">
                       {editingFinalizationId === finalization.id ? (
                         <select
@@ -566,7 +566,7 @@ export default function AdminManualsPage() {
                           <option value="approved">승인됨</option>
                         </select>
                       ) : (
-                        <span className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${FINALIZATION_STATUS_STYLES[finalization.status]?.color || 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'}`}>
+                        <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${FINALIZATION_STATUS_STYLES[finalization.status]?.color || 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'}`}>
                           {FINALIZATION_STATUS_STYLES[finalization.status]?.label || finalization.status}
                         </span>
                       )}
@@ -604,12 +604,12 @@ export default function AdminManualsPage() {
                       <div className="flex gap-1">
                         {editingFinalizationId === finalization.id ? (
                           <>
-                            <Button variant="primary" size="sm" className="h-7 px-2 text-[10px]" onClick={() => handleUpdateFinalization(finalization.id)}>저장</Button>
-                            <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]" onClick={() => setEditingFinalizationId(null)}>취소</Button>
+                            <Button variant="primary" size="sm" className="h-7 px-2 text-[12px]" onClick={() => handleUpdateFinalization(finalization.id)}>저장</Button>
+                            <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]" onClick={() => setEditingFinalizationId(null)}>취소</Button>
                           </>
                         ) : (
                           <>
-                            <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]"
+                            <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]"
                               onClick={() => {
                                 setEditingFinalizationId(finalization.id);
                                 setEditingFinalizationForm({
@@ -618,7 +618,7 @@ export default function AdminManualsPage() {
                                   approverComment: finalization.approverComment || '',
                                 });
                               }}>수정</Button>
-                            <Button variant="danger" size="sm" className="h-7 px-2 text-[10px]" onClick={() => handleDeleteFinalization(finalization.id)}>삭제</Button>
+                            <Button variant="danger" size="sm" className="h-7 px-2 text-[12px]" onClick={() => handleDeleteFinalization(finalization.id)}>삭제</Button>
                           </>
                         )}
                       </div>

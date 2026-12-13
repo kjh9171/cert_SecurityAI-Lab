@@ -41,27 +41,27 @@ export default function AdminIsmsReviewPage() {
     setLoading(false);
   };
 
-  if (loading) return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p></div>;
+  if (loading) return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p></div>;
 
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / ISMS</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Admin / ISMS</p>
         <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">ISMS 검토</h1>
       </div>
       <div className="mb-4 flex flex-wrap gap-2">
         {['', 'submitted', 'published', 'draft'].map((s) => (
           <button key={s} onClick={() => setStatusFilter(s)}
-            className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${statusFilter === s ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>
+            className={`border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${statusFilter === s ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>
             {s === '' ? '전체' : STATUS_STYLES[s]?.label || s}
           </button>
         ))}
       </div>
       <Card>
-        <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">검토 대기 목록 ({manuals.length}건)</h3>
+        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">검토 대기 목록 ({manuals.length}건)</h3>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
-            <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+            <thead className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
               <tr>
                 <th className="px-3 py-2.5 font-normal">이용자</th><th className="px-3 py-2.5 font-normal">제목</th><th className="px-3 py-2.5 font-normal">도메인</th>
                 <th className="px-3 py-2.5 font-normal">상태</th><th className="px-3 py-2.5 font-normal">버전</th><th className="px-3 py-2.5 font-normal">생성일</th><th className="px-3 py-2.5 font-normal">관리</th>
@@ -73,11 +73,11 @@ export default function AdminIsmsReviewPage() {
                   <td className="px-3 py-2.5 text-[#666666]">{manual.user?.name || manual.user?.email || '-'}</td>
                   <td className="px-3 py-2.5 font-medium text-[#1a1a1a]">{manual.title}</td>
                   <td className="px-3 py-2.5 text-[#737373]">{manual.domain || '-'}</td>
-                  <td className="px-3 py-2.5"><span className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${STATUS_STYLES[manual.status]?.color || 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'}`}>{STATUS_STYLES[manual.status]?.label || manual.status}</span></td>
-                  <td className="px-3 py-2.5 font-mono text-[11px] text-[#737373]">v{manual.version}</td>
+                  <td className="px-3 py-2.5"><span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${STATUS_STYLES[manual.status]?.color || 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'}`}>{STATUS_STYLES[manual.status]?.label || manual.status}</span></td>
+                  <td className="px-3 py-2.5 font-mono text-[12px] text-[#737373]">v{manual.version}</td>
                   <td className="px-3 py-2.5 text-[#737373]">{new Date(manual.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td className="px-3 py-2.5">
-                    <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]"
+                    <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]"
                       onClick={() => router.push(`/admin/isms-specs/${manual.id}/review`)}>검토</Button>
                   </td>
                 </tr>

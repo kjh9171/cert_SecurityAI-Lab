@@ -40,7 +40,7 @@ export function PageHeader({
   return (
     <div className={`space-y-4 ${className}`}>
       {items && items.length > 0 && (
-        <nav aria-label="브레드크럼" className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">
+        <nav aria-label="브레드크럼" className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d]">
           <Link href="/dashboard" className="transition-colors hover:text-[#10b981]">
             Dashboard
           </Link>
@@ -65,7 +65,7 @@ export function PageHeader({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           {eyebrow && (
-            <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
+            <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-[#737373]">
               <span aria-hidden className="inline-block h-[3px] w-[3px] bg-[#acacac]" />
               {eyebrow}
             </p>

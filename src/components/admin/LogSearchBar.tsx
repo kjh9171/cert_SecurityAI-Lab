@@ -70,7 +70,7 @@ export function LogSearchBar({
         onChange={(e) => onChange('dateFrom', e.target.value)}
         className={FIELD_CLASS}
       />
-      <span className="font-mono text-[10px] text-[#929292]">~</span>
+      <span className="font-mono text-[12px] text-[#929292]">~</span>
       <input
         type="date"
         value={dateTo}

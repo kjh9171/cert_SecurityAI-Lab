@@ -22,7 +22,7 @@ export function ProgressBar({
   const clamped = Math.min(100, Math.max(0, progress));
 
   const sizeStyles = {
-    sm: 'h-1 text-[11px]',
+    sm: 'h-1 text-[12px]',
     md: 'h-1.5 text-[12px]',
     lg: 'h-2 text-[13px]'
   };

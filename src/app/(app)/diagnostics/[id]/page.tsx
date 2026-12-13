@@ -132,11 +132,11 @@ export default function DiagnosticDetailPage() {
   const getResultBadge = (result: string) => {
     switch (result) {
       case 'PASS':
-        return <span className="border border-emerald-500/30 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-emerald-600">양호</span>;
+        return <span className="border border-emerald-500/30 px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] text-emerald-600">양호</span>;
       case 'FAIL':
-        return <span className="border border-red-500/30 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-red-600">취약</span>;
+        return <span className="border border-red-500/30 px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] text-red-600">취약</span>;
       default:
-        return <span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#7d7d7d]">N/A</span>;
+        return <span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] text-[#7d7d7d]">N/A</span>;
     }
   };
 
@@ -144,7 +144,7 @@ export default function DiagnosticDetailPage() {
   if (selectedRemediation) {
     return (
       <div className="mx-auto max-w-5xl space-y-6 p-6 break-keep">
-        <button onClick={() => setSelectedRemediation(null)} className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d] transition-colors hover:text-[#10b981]">
+        <button onClick={() => setSelectedRemediation(null)} className="font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d] transition-colors hover:text-[#10b981]">
           ← 조치 권고사항으로 돌아가기
         </button>
         <Card>
@@ -152,15 +152,15 @@ export default function DiagnosticDetailPage() {
             <Badge variant={selectedRemediation.severity.toLowerCase() as 'critical' | 'high' | 'medium' | 'low'}>
               {SEVERITY_CONFIG[selectedRemediation.severity]?.label || selectedRemediation.severity}
             </Badge>
-            <span className="font-mono text-[10px] text-[#888888]">#{selectedRemediation.priority}</span>
+            <span className="font-mono text-[12px] text-[#888888]">#{selectedRemediation.priority}</span>
             <h2 className="text-lg font-semibold tracking-tight text-[#333333]">{selectedRemediation.checkItemName}</h2>
           </div>
           <div className="mb-4 flex items-center gap-2">
-            <span className="font-mono text-[10px] text-[#666666]">{selectedRemediation.checkItemCode}</span>
-            <span className="font-mono text-[10px] text-[#929292]">카테고리: {selectedRemediation.category}</span>
+            <span className="font-mono text-[12px] text-[#666666]">{selectedRemediation.checkItemCode}</span>
+            <span className="font-mono text-[12px] text-[#929292]">카테고리: {selectedRemediation.category}</span>
           </div>
           <div className="mb-6 border border-red-500/25 bg-red-500/[0.05] p-4">
-            <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-red-600">영향도</p>
+            <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.1em] text-red-600">영향도</p>
             <p className="text-[12px] leading-relaxed text-red-600">{selectedRemediation.impact}</p>
           </div>
           <h3 className="mb-3 text-[13px] font-semibold text-[#333333]">취약점 설명</h3>
@@ -182,7 +182,7 @@ export default function DiagnosticDetailPage() {
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="text-center">
           <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">진단 결과를 불러오는 중...</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">진단 결과를 불러오는 중...</p>
         </div>
       </div>
     );
@@ -194,7 +194,7 @@ export default function DiagnosticDetailPage() {
         <Card className="px-8 py-12 text-center">
           <div className="mx-auto mb-4 h-8 w-8 border border-red-500/30" />
           <h3 className="mb-2 text-[15px] font-semibold text-[#333333]">오류</h3>
-          <p className="mb-6 text-[11px] text-[#6b6b6b]">{error}</p>
+          <p className="mb-6 text-[12px] text-[#6b6b6b]">{error}</p>
           <Link href="/scan">
             <Button variant="primary">진단 페이지로 이동</Button>
           </Link>
@@ -209,7 +209,7 @@ export default function DiagnosticDetailPage() {
         <Card className="px-8 py-12 text-center">
           <div className="mx-auto mb-4 h-8 w-8 border border-[#d9dde3]" />
           <h3 className="mb-2 text-[15px] font-semibold text-[#333333]">진단 결과 없음</h3>
-          <p className="mb-6 text-[11px] text-[#6b6b6b]">해당 진단 결과를 찾을 수 없습니다.</p>
+          <p className="mb-6 text-[12px] text-[#6b6b6b]">해당 진단 결과를 찾을 수 없습니다.</p>
           <Link href="/scan">
             <Button variant="primary">진단 페이지로 이동</Button>
           </Link>
@@ -259,12 +259,12 @@ export default function DiagnosticDetailPage() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
+          <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-[#737373]">
             <span aria-hidden className="inline-block h-[3px] w-[3px] bg-[#acacac]" />
             DIAGNOSTIC REPORT
           </p>
           <h1 className="text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-[#333333]">통합 진단 결과</h1>
-          <p className="mt-1 text-[11px] text-[#7d7d7d]">취약점 진단결과(평가)보고서 상세</p>
+          <p className="mt-1 text-[12px] text-[#7d7d7d]">취약점 진단결과(평가)보고서 상세</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href={diagnostic ? `/api/reports?diagnosticId=${diagnostic.id}` : '#'}>
@@ -295,12 +295,12 @@ export default function DiagnosticDetailPage() {
             </h2>
             <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">IP 주소</p>
+                <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">IP 주소</p>
                 <p className="font-mono text-[12px] text-[#4a4a4a]">{diagnostic.ipAddress}</p>
               </div>
               {diagnostic.osInfo && (
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">OS 정보</p>
+                  <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">OS 정보</p>
                   <p className="text-[12px] text-[#4a4a4a]">
                     {osInfoText}
                   </p>
@@ -308,12 +308,12 @@ export default function DiagnosticDetailPage() {
               )}
               {diagnostic.asset?.address && (
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">주소</p>
+                  <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">주소</p>
                   <p className="text-[12px] text-[#4a4a4a]">{diagnostic.asset.address}</p>
                 </div>
               )}
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">진단 일시</p>
+                <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">진단 일시</p>
                 <p className="text-[12px] text-[#4a4a4a]">
                   {new Date(diagnostic.createdAt).toLocaleDateString('ko-KR', {
                     year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
@@ -332,63 +332,63 @@ export default function DiagnosticDetailPage() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             <div className="border border-[#e2e8f0] bg-white p-4 text-center">
               <p className="text-xl font-semibold tabular-nums text-[#333333]">{summary.totalItems}</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">전체 항목</p>
+              <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">전체 항목</p>
             </div>
             <div className="border border-[#e2e8f0] bg-white p-4 text-center">
               <p className="text-xl font-semibold tabular-nums text-emerald-600">{summary.passedItems}</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">양호</p>
+              <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">양호</p>
             </div>
             <div className="border border-[#e2e8f0] bg-white p-4 text-center">
               <p className="text-xl font-semibold tabular-nums text-red-600">{summary.failedItems}</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">취약</p>
+              <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">취약</p>
             </div>
             <div className="border border-[#e2e8f0] bg-white p-4 text-center">
               <p className="text-xl font-semibold tabular-nums text-amber-600">{summary.naItems}</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">N/A</p>
+              <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">N/A</p>
             </div>
             <div className="border border-[#e2e8f0] bg-white p-4 text-center">
               <p className="text-xl font-semibold tabular-nums text-[#333333]">{summary.complianceRate}%</p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">준수율</p>
+              <p className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">준수율</p>
             </div>
           </div>
 
           {/* Score + Severity */}
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             <Card className="flex flex-col items-center justify-center py-8">
-              <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">보안 점수</h3>
+              <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">보안 점수</h3>
               <div
                 className="flex h-28 w-28 flex-col items-center justify-center rounded-full"
                 style={{ border: `4px solid ${scoreColor}`, backgroundColor: `${scoreColor}10` }}
               >
                 <span className="text-3xl font-semibold tabular-nums" style={{ color: scoreColor }}>{score}</span>
-                <span className="font-mono text-[10px] text-[#888888]">/ 100</span>
+                <span className="font-mono text-[12px] text-[#888888]">/ 100</span>
               </div>
-              <p className="mt-4 text-[11px] text-[#6b6b6b]">
+              <p className="mt-4 text-[12px] text-[#6b6b6b]">
                 {score >= 80 ? '양호' : score >= 60 ? '주의' : '위험'}
               </p>
-              <p className="mt-2 font-mono text-[10px] text-[#929292]">
+              <p className="mt-2 font-mono text-[12px] text-[#929292]">
                 준수율: {summary.complianceRate}%
               </p>
             </Card>
 
             <Card className="md:col-span-2">
-              <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">취약점 분포</h3>
+              <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">취약점 분포</h3>
               {vulnCount > 0 ? (
                 <div className="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
                   {severityData.map((d) => (
                     <div key={d.name} className="border border-[#e2e8f0] p-3 text-center" style={{ backgroundColor: `${d.color}08` }}>
                       <div className="text-xl font-semibold tabular-nums" style={{ color: d.color }}>{d.value}</div>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">{d.name}</span>
+                      <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">{d.name}</span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="py-8 text-center text-[11px] text-[#7d7d7d]">
+                <div className="py-8 text-center text-[12px] text-[#7d7d7d]">
                   모든 항목이 양호합니다.
                 </div>
               )}
               <div className="mt-2 border-t border-[#e2e8f0] pt-3">
-                <div className="flex items-center justify-between font-mono text-[10px] text-[#888888]">
+                <div className="flex items-center justify-between font-mono text-[12px] text-[#888888]">
                   <span>점검 항목: {summary.totalItems}개</span>
                   <span>획득 점수: {summary.passedItems}/{summary.totalItems}</span>
                 </div>
@@ -399,8 +399,8 @@ export default function DiagnosticDetailPage() {
           {/* Check Results Table - 진단 결과 항목 표시 */}
           <div className="border border-[#e2e8f0] bg-white">
             <div className="border-b border-[#e2e8f0] p-5">
-              <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">점검 항목별 진단 결과</h3>
-              <p className="mt-2 text-[11px] leading-relaxed text-[#7d7d7d]">
+              <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">점검 항목별 진단 결과</h3>
+              <p className="mt-2 text-[12px] leading-relaxed text-[#7d7d7d]">
                 진단 결과 항목별 상세 내역입니다. 양호/취약 상태와 심각도를 한눈에 확인할 수 있습니다.
                 {report.assetType === 'SERVER' && ' ISMS-P/KISA 기준 30개 항목과 매핑되어 표시됩니다.'}
               </p>
@@ -413,7 +413,7 @@ export default function DiagnosticDetailPage() {
                 const naItems = report.naItems || report.checkResults.filter((c: CheckResult) => c.result === 'N/A').length;
                 const uncheckedItems = totalItems - passedItems - failedItems - naItems;
                 return (
-                  <div className="mt-3 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.06em]">
+                  <div className="mt-3 flex flex-wrap gap-2 font-mono text-[12px] uppercase tracking-[0.06em]">
                     <span className="border border-[#d9dde3] px-3 py-1 text-[#6b6b6b]">
                       전체: <strong className="text-[#4a4a4a]">{totalItems}</strong>개
                     </span>
@@ -437,16 +437,16 @@ export default function DiagnosticDetailPage() {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-[11px]">
+              <table className="w-full text-[12px]">
                 <thead>
                   <tr className="border-b border-[#e2e8f0]">
-                    <th className="w-16 px-3 py-2.5 text-left font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">코드</th>
-                    <th className="px-3 py-2.5 text-left font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">점검 항목</th>
-                    <th className="w-14 px-3 py-2.5 text-center font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">중요도</th>
-                    <th className="w-14 px-3 py-2.5 text-center font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">점수</th>
-                    <th className="w-20 px-3 py-2.5 text-center font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">진단 결과</th>
-                    <th className="px-3 py-2.5 text-left font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">상세 설명 / 점검 기준</th>
-                    <th className="w-16 px-3 py-2.5 text-center font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">조치</th>
+                    <th className="w-16 px-3 py-2.5 text-left font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">코드</th>
+                    <th className="px-3 py-2.5 text-left font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">점검 항목</th>
+                    <th className="w-14 px-3 py-2.5 text-center font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">중요도</th>
+                    <th className="w-14 px-3 py-2.5 text-center font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">점수</th>
+                    <th className="w-20 px-3 py-2.5 text-center font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">진단 결과</th>
+                    <th className="px-3 py-2.5 text-left font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">상세 설명 / 점검 기준</th>
+                    <th className="w-16 px-3 py-2.5 text-center font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">조치</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#e2e8f0]">
@@ -459,7 +459,7 @@ export default function DiagnosticDetailPage() {
                     if (results.length === 0) {
                       return (
                         <tr>
-                          <td colSpan={7} className="px-3 py-8 text-center text-[11px] text-[#7d7d7d]">
+                          <td colSpan={7} className="px-3 py-8 text-center text-[12px] text-[#7d7d7d]">
                             진단 결과 항목이 없습니다.
                           </td>
                         </tr>
@@ -474,17 +474,17 @@ export default function DiagnosticDetailPage() {
 
                       return (
                         <tr key={cr.code || idx} className="transition-colors hover:bg-[#fafafa]">
-                          <td className="px-3 py-2 font-mono text-[10px] text-[#666666]">{cr.code}</td>
+                          <td className="px-3 py-2 font-mono text-[12px] text-[#666666]">{cr.code}</td>
                           <td className="px-3 py-2">
                             <span className="font-medium text-[#333333]">{cr.checkName}</span>
-                            {cr.category && <span className="ml-1.5 font-mono text-[10px] text-[#929292]">[{cr.category}]</span>}
+                            {cr.category && <span className="ml-1.5 font-mono text-[12px] text-[#929292]">[{cr.category}]</span>}
                           </td>
                           <td className="px-3 py-2 text-center">
-                            <span className={`border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] ${severityBg}`}>
+                            <span className={`border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] ${severityBg}`}>
                               {severityLabel}
                             </span>
                           </td>
-                          <td className="px-3 py-2 text-center font-mono text-[10px] tabular-nums text-[#6b6b6b]">{cr.score}/{cr.maxScore}</td>
+                          <td className="px-3 py-2 text-center font-mono text-[12px] tabular-nums text-[#6b6b6b]">{cr.score}/{cr.maxScore}</td>
                           <td className="px-3 py-2 text-center">
                             {getResultBadge(cr.result)}
                           </td>
@@ -494,22 +494,22 @@ export default function DiagnosticDetailPage() {
                             </p>
                             {cr.remediation && (
                               <details className="mt-1">
-                                <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.06em] text-[#737373] hover:text-[#10b981]">조치 방법</summary>
-                                <p className="mt-1 whitespace-pre-wrap border border-[#e2e8f0] bg-[#fafafa] p-2 font-mono text-[10px] text-[#737373]">{cr.remediation}</p>
+                                <summary className="cursor-pointer font-mono text-[12px] uppercase tracking-[0.06em] text-[#737373] hover:text-[#10b981]">조치 방법</summary>
+                                <p className="mt-1 whitespace-pre-wrap border border-[#e2e8f0] bg-[#fafafa] p-2 font-mono text-[12px] text-[#737373]">{cr.remediation}</p>
                               </details>
                             )}
                             {!cr.remediation && matchedKisa?.checkMethod && (
                               <details className="mt-1">
-                                <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-[0.06em] text-[#737373] hover:text-[#10b981]">점검 방법</summary>
-                                <p className="mt-1 whitespace-pre-wrap border border-[#e2e8f0] bg-[#fafafa] p-2 font-mono text-[10px] text-[#737373]">{matchedKisa.checkMethod}</p>
+                                <summary className="cursor-pointer font-mono text-[12px] uppercase tracking-[0.06em] text-[#737373] hover:text-[#10b981]">점검 방법</summary>
+                                <p className="mt-1 whitespace-pre-wrap border border-[#e2e8f0] bg-[#fafafa] p-2 font-mono text-[12px] text-[#737373]">{matchedKisa.checkMethod}</p>
                               </details>
                             )}
                           </td>
                           <td className="px-3 py-2 text-center">
                             {cr.remediation ? (
-                              <span className="cursor-help text-[10px] text-[#737373]" title={cr.remediation}>문서</span>
+                              <span className="cursor-help text-[12px] text-[#737373]" title={cr.remediation}>문서</span>
                             ) : (
-                              <span className="text-[10px] text-[#a6a6a6]">-</span>
+                              <span className="text-[12px] text-[#a6a6a6]">-</span>
                             )}
                           </td>
                         </tr>
@@ -520,7 +520,7 @@ export default function DiagnosticDetailPage() {
               </table>
             </div>
             {report.checkResults && report.checkResults.length > 0 && (
-              <div className="flex justify-between border-t border-[#e2e8f0] px-5 py-3 font-mono text-[10px] text-[#888888]">
+              <div className="flex justify-between border-t border-[#e2e8f0] px-5 py-3 font-mono text-[12px] text-[#888888]">
                 <span>준수율: {report.complianceRate}%</span>
                 <span>보안 점수: {report.score}점 / 100점</span>
               </div>
@@ -530,8 +530,8 @@ export default function DiagnosticDetailPage() {
           {/* Priority Remediations */}
           {report.remediationList && report.remediationList.length > 0 && (
             <Card>
-              <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">우선 조치 권고사항</h3>
-              <p className="mb-4 text-[11px] text-[#7d7d7d]">
+              <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">우선 조치 권고사항</h3>
+              <p className="mb-4 text-[12px] text-[#7d7d7d]">
                 취약 항목별 우선순위에 따라 정렬되었습니다. 항목을 클릭하면 상세 조치 방법을 확인할 수 있습니다.
               </p>
               <div className="space-y-3">
@@ -546,18 +546,18 @@ export default function DiagnosticDetailPage() {
                     </Badge>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[10px] text-[#888888]">#{item.priority}</span>
-                        <span className="font-mono text-[10px] text-[#737373]">{item.checkItemCode}</span>
+                        <span className="font-mono text-[12px] text-[#888888]">#{item.priority}</span>
+                        <span className="font-mono text-[12px] text-[#737373]">{item.checkItemCode}</span>
                         <p className="truncate text-[12px] font-medium text-[#4a4a4a]">{item.checkItemName}</p>
                       </div>
-                      <p className="mt-1 line-clamp-2 text-[11px] text-[#7d7d7d]">{item.description}</p>
+                      <p className="mt-1 line-clamp-2 text-[12px] text-[#7d7d7d]">{item.description}</p>
                       {item.category && (
-                        <span className="mt-1 inline-block font-mono text-[10px] text-[#929292]">
+                        <span className="mt-1 inline-block font-mono text-[12px] text-[#929292]">
                           카테고리: {item.category}
                         </span>
                       )}
                     </div>
-                    <span className="shrink-0 font-mono text-[11px] text-[#888888]">→</span>
+                    <span className="shrink-0 font-mono text-[12px] text-[#888888]">→</span>
                   </div>
                 ))}
               </div>
@@ -571,10 +571,10 @@ export default function DiagnosticDetailPage() {
         <Card className="py-12 text-center">
           <div className="mx-auto mb-4 h-8 w-8 border border-[#d9dde3]" />
           <h3 className="mb-2 text-[15px] font-semibold text-[#333333]">통합 보고서 없음</h3>
-          <p className="mb-4 text-[11px] text-[#6b6b6b]">
+          <p className="mb-4 text-[12px] text-[#6b6b6b]">
             이 진단 결과에 대한 통합 취약점 진단 보고서가 아직 생성되지 않았습니다.
           </p>
-          <p className="mb-6 font-mono text-[10px] text-[#929292]">
+          <p className="mb-6 font-mono text-[12px] text-[#929292]">
             진단 상태: {diagnostic.status} | 취약점 데이터: {Array.isArray(diagnostic.vulnerabilities) ? diagnostic.vulnerabilities.length : 0}건
           </p>
           <Link href={`/reports`}>
@@ -584,7 +584,7 @@ export default function DiagnosticDetailPage() {
       )}
 
       {/* Footer */}
-      <div className="pb-8 text-center font-mono text-[10px] leading-relaxed text-[#9c9c9c]">
+      <div className="pb-8 text-center font-mono text-[12px] leading-relaxed text-[#9c9c9c]">
         <p>© 2026 CERT SecurityAI Lab - AI 기반 보안 자동 진단 플랫폼</p>
         <p>본 보고서는 자동 생성된 것이며, 최종 판단은 보안 전문가의 검토를 권장합니다.</p>
       </div>

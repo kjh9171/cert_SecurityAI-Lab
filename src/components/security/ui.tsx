@@ -37,7 +37,7 @@ export function SectionHeader({
     <div className="flex flex-col gap-3 border-b border-[#eef2f6] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         {eyebrow && (
-          <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-[#059669]">{eyebrow}</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-[#059669]">{eyebrow}</p>
         )}
         <h2 className="mt-0.5 break-keep text-[15px] font-semibold tracking-[-0.02em] text-[#0f172a]">
           {title}
@@ -75,7 +75,7 @@ export function KpiCard({
   return (
     <div className="rounded-lg border border-[#e2e8f0] bg-white p-4">
       <div className="flex items-start justify-between gap-3">
-        <p className="break-keep font-mono text-[10px] uppercase tracking-[0.1em] text-[#64748b]">{label}</p>
+        <p className="break-keep font-mono text-[12px] uppercase tracking-[0.1em] text-[#64748b]">{label}</p>
         {icon && (
           <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border ${KPI_ACCENTS[accent]}`}>
             {icon}
@@ -83,7 +83,7 @@ export function KpiCard({
         )}
       </div>
       <p className="mt-3 text-[26px] font-semibold leading-none tracking-[-0.04em] text-[#0f172a]">{value}</p>
-      {hint && <p className="mt-2 break-keep text-[11px] leading-4 text-[#94a3b8]">{hint}</p>}
+      {hint && <p className="mt-2 break-keep text-[12px] leading-4 text-[#94a3b8]">{hint}</p>}
     </div>
   );
 }
@@ -110,7 +110,7 @@ const ISMS_TONE: Record<IsmsStatus, string> = {
 
 export function SeverityPill({ severity }: { severity: Severity }) {
   return (
-    <span className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium ${SEVERITY_TONE[severity]}`}>
+    <span className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[12px] font-medium ${SEVERITY_TONE[severity]}`}>
       {severity}
     </span>
   );
@@ -118,7 +118,7 @@ export function SeverityPill({ severity }: { severity: Severity }) {
 
 export function VulnerabilityPill({ status }: { status: VulnerabilityStatus }) {
   return (
-    <span className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] ${VULN_TONE[status]}`}>
+    <span className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[12px] ${VULN_TONE[status]}`}>
       {status === 'VULNERABLE' ? '취약' : status === 'SAFE' ? '양호' : '수동 점검'}
     </span>
   );
@@ -126,7 +126,7 @@ export function VulnerabilityPill({ status }: { status: VulnerabilityStatus }) {
 
 export function IsmsPill({ status }: { status: IsmsStatus }) {
   return (
-    <span className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] ${ISMS_TONE[status]}`}>
+    <span className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[12px] ${ISMS_TONE[status]}`}>
       {status === 'NA' ? 'N/A' : status}
     </span>
   );
@@ -145,8 +145,8 @@ export function ScoreBar({
   return (
     <div>
       <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="text-[11px] text-[#64748b]">{label ?? '보안 점수'}</span>
-        <span className="font-mono text-[11px] font-semibold text-[#0f172a]">{score}%</span>
+        <span className="text-[12px] text-[#64748b]">{label ?? '보안 점수'}</span>
+        <span className="font-mono text-[12px] font-semibold text-[#0f172a]">{score}%</span>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#eef2f6]">
         <div className={`h-full rounded-full transition-[width] duration-500 ${color}`} style={{ width: `${Math.max(0, Math.min(100, score))}%` }} />
@@ -174,7 +174,7 @@ export function CopyButton({
         setCopied(true);
         window.setTimeout(() => setCopied(false), 1500);
       }}
-      className={`inline-flex items-center gap-1 rounded-md border border-[#e2e8f0] bg-white px-2 py-1 text-[10px] font-medium text-[#475569] transition-colors hover:border-emerald-300 hover:text-emerald-700 ${className}`}
+      className={`inline-flex items-center gap-1 rounded-md border border-[#e2e8f0] bg-white px-2 py-1 text-[12px] font-medium text-[#475569] transition-colors hover:border-emerald-300 hover:text-emerald-700 ${className}`}
     >
       {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
       {copied ? '복사됨' : label}
@@ -260,7 +260,7 @@ export function Drawer({
         <div className="flex items-start justify-between gap-4 border-b border-[#eef2f6] px-5 py-4">
           <div className="min-w-0">
             <h3 className="break-keep text-[15px] font-semibold text-[#0f172a]">{title}</h3>
-            {subtitle && <p className="mt-1 break-keep text-[11px] text-[#64748b]">{subtitle}</p>}
+            {subtitle && <p className="mt-1 break-keep text-[12px] text-[#64748b]">{subtitle}</p>}
           </div>
           <button type="button" onClick={onClose} aria-label="닫기" className="rounded-md p-1 text-[#94a3b8] hover:bg-[#f1f5f9] hover:text-[#334155]">
             <X className="h-4 w-4" />
@@ -390,7 +390,7 @@ export function TextField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[11px] font-medium text-[#475569]">{label}</span>
+      <span className="mb-1 block text-[12px] font-medium text-[#475569]">{label}</span>
       <input
         type={type}
         value={value}
@@ -401,7 +401,7 @@ export function TextField({
           error ? 'border-red-300' : 'border-[#e2e8f0]'
         }`}
       />
-      {error && <span className="mt-1 block text-[10px] text-red-600">{error}</span>}
+      {error && <span className="mt-1 block text-[12px] text-red-600">{error}</span>}
     </label>
   );
 }
@@ -419,7 +419,7 @@ export function SelectField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[11px] font-medium text-[#475569]">{label}</span>
+      <span className="mb-1 block text-[12px] font-medium text-[#475569]">{label}</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -494,5 +494,5 @@ export function Alert({
     warning: 'border-amber-200 bg-amber-50 text-amber-800',
     danger: 'border-red-200 bg-red-50 text-red-800',
   }[tone];
-  return <div className={`rounded-md border px-3 py-2 text-[11px] leading-5 ${styles}`}>{children}</div>;
+  return <div className={`rounded-md border px-3 py-2 text-[12px] leading-5 ${styles}`}>{children}</div>;
 }

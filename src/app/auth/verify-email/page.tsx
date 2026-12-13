@@ -38,7 +38,7 @@ function VerifyEmailContent() {
         <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
           CERT SecurityAI Lab
         </Link>
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">(05) Verify email</span>
+        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">(05) Verify email</span>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 py-16">

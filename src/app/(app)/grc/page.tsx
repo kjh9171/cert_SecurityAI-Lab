@@ -295,7 +295,7 @@ function RiskTab() {
             />
           </div>
           <Button onClick={createItem} isLoading={creating} className="w-full">위험평가 항목 추가</Button>
-          <p className="text-[11px] text-[#888888]">DoR = (기밀성+무결성+가용성) × 가능성 × 심각도 · DoR &gt; DoA이면 보호대책 선정 대상입니다.</p>
+          <p className="text-[12px] text-[#888888]">DoR = (기밀성+무결성+가용성) × 가능성 × 심각도 · DoR &gt; DoA이면 보호대책 선정 대상입니다.</p>
         </div>
       </Card>
 
@@ -320,7 +320,7 @@ function RiskTab() {
                   <Badge variant={riskBadgeVariant(item.dor, item.doa)} size="sm">DoR {item.dor}</Badge>
                   <span className="text-sm font-medium text-[#1a1a1a]">{item.title}</span>
                 </div>
-                <div className="text-[11px] text-[#888888] mt-1">
+                <div className="text-[12px] text-[#888888] mt-1">
                   CIA {item.confidentiality}/{item.integrity}/{item.availability}(={item.assetValue}) · 가능성 {item.threatLikelihood} · 심각도 {item.vulnerabilitySeverity} · DoA {item.doa}
                   {item.category ? ` · ${item.category}` : ''}
                 </div>
@@ -472,7 +472,7 @@ function EvidenceTab() {
           <Input label="증적 제목 *" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="예: 2026 상반기 접근권한 전사 점검 결과" />
           <Select value={docType} onValueChange={(v) => setDocType(v as 'EVIDENCE' | 'POLICY')} options={[{ value: 'EVIDENCE', label: '증적 (EVIDENCE)' }, { value: 'POLICY', label: '정책 문서 (POLICY)' }]} />
           <div className="space-y-2 border border-[#e2e8f0] bg-[#fafafa] p-3">
-            <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#666666]">AI 비전 분석 (PNG/JPEG)</label>
+            <label className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#666666]">AI 비전 분석 (PNG/JPEG)</label>
             <input
               ref={fileRef}
               type="file"
@@ -483,7 +483,7 @@ function EvidenceTab() {
               이미지로 AI 분석 (텍스트 추출 + 통제항목 제안)
             </Button>
             {aiComment && (
-              <pre className="max-h-32 overflow-auto whitespace-pre-wrap border border-[#e2e8f0] bg-transparent p-2 text-[11px] leading-5 text-[#555555]">{aiComment}</pre>
+              <pre className="max-h-32 overflow-auto whitespace-pre-wrap border border-[#e2e8f0] bg-transparent p-2 text-[12px] leading-5 text-[#555555]">{aiComment}</pre>
             )}
           </div>
           <Input label="파일 경로 (선택)" value={filePath} onChange={(e) => setFilePath(e.target.value)} placeholder="/api/uploads/evidence/<userId>/<recordId>/<file>" />
@@ -499,7 +499,7 @@ function EvidenceTab() {
           </div>
           <Input label="통제항목 코드 (쉼표 구분, 미입력 시 AI 자동 태깅)" value={codes} onChange={(e) => setCodes(e.target.value)} placeholder="예: 2.5.1, 2.9.2" />
           <Button onClick={submit} isLoading={submitting} className="w-full">증적 등록</Button>
-          <p className="text-[11px] text-[#888888]">코드를 비우면 제목·본문을 근거로 ISMS-P 통제항목을 자동 태깅합니다 (환각 방지: 마스터에 존재하는 코드만 매핑).</p>
+          <p className="text-[12px] text-[#888888]">코드를 비우면 제목·본문을 근거로 ISMS-P 통제항목을 자동 태깅합니다 (환각 방지: 마스터에 존재하는 코드만 매핑).</p>
         </div>
       </Card>
 
@@ -519,14 +519,14 @@ function EvidenceTab() {
                 </div>
                 <div className="flex gap-1.5 flex-wrap mt-2">
                   {ev.mappedControlCodes.length === 0 ? (
-                    <span className="text-[11px] text-[#888888]">매핑된 통제항목 없음</span>
+                    <span className="text-[12px] text-[#888888]">매핑된 통제항목 없음</span>
                   ) : (
                     ev.mappedControlCodes.map((code) => (
                       <Badge key={code} variant="medium" size="sm">{code}</Badge>
                     ))
                   )}
                 </div>
-                <div className="text-[11px] text-[#9c9c9c] mt-1.5">v{ev.version} · {new Date(ev.createdAt).toLocaleString('ko-KR')}{ev.filePath ? ' · 파일 연결됨' : ''}</div>
+                <div className="text-[12px] text-[#9c9c9c] mt-1.5">v{ev.version} · {new Date(ev.createdAt).toLocaleString('ko-KR')}{ev.filePath ? ' · 파일 연결됨' : ''}</div>
               </div>
             </Card>
           ))
@@ -788,7 +788,7 @@ function PolicyTab() {
           <Input label="취급 정보 (쉼표)" value={dataCategories} onChange={(e) => setDataCategories(e.target.value)} placeholder="예: 회원정보, 결제정보" />
           <Select value={environment} onValueChange={setEnvironment} options={[{ value: 'on-premise', label: '온프레미스' }, { value: 'cloud', label: '클라우드' }, { value: 'hybrid', label: '하이브리드 (기본)' }]} />
           <Button onClick={() => generate(false)} isLoading={generating} className="w-full">초안 생성</Button>
-          <p className="text-[11px] text-[#888888]">생성물은 초안입니다. /manual의 검토·승인 절차를 거쳐 확정하세요. ISMS-P 근거 통제항목은 자동으로 검색·부록에 포함됩니다.</p>
+          <p className="text-[12px] text-[#888888]">생성물은 초안입니다. /manual의 검토·승인 절차를 거쳐 확정하세요. ISMS-P 근거 통제항목은 자동으로 검색·부록에 포함됩니다.</p>
         </div>
       </Card>
 
@@ -812,7 +812,7 @@ function PolicyTab() {
               </Button>
             </div>
             {result.savedManualId && (
-              <Link href="/manual" className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#666666] transition-colors hover:text-[#10b981]">/manual 에서 검토·승인하기 →</Link>
+              <Link href="/manual" className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#666666] transition-colors hover:text-[#10b981]">/manual 에서 검토·승인하기 →</Link>
             )}
             <div className="flex items-center gap-2">
               <Button size="sm" variant="ghost" onClick={compareWithPrevious} isLoading={diffLoading}>
@@ -924,7 +924,7 @@ function ScanTab({ isEnterprise }: { isEnterprise: boolean }) {
           <Button onClick={submit} isLoading={submitting} className="w-full" icon={<Radar className="w-4 h-4" />}>
             비파괴 스캔 시작
           </Button>
-          <ul className="text-[11px] text-[#888888] space-y-1 list-disc list-inside">
+          <ul className="text-[12px] text-[#888888] space-y-1 list-disc list-inside">
             <li>직접 운영하는 시스템만 스캔하세요 (무단 스캔 금지).</li>
             <li>Nuclei: 읽기 전용 템플릿, <code>-no-interactsh</code></li>
             <li>Nmap: <code>-sT</code> TCP connect, 상위 50포트</li>
@@ -946,9 +946,9 @@ function ScanTab({ isEnterprise }: { isEnterprise: boolean }) {
               )}
               {jobStatus.error && <span className="text-xs text-red-600">{jobStatus.error}</span>}
             </div>
-            <p className="text-[11px] text-[#888888] mt-2 font-mono">{jobId}</p>
+            <p className="text-[12px] text-[#888888] mt-2 font-mono">{jobId}</p>
             {jobStatus.status === 'done' && (
-              <p className="text-[11px] text-[#888888] mt-1">결과는 서버의 /scan-results 볼륨에 저장되며, 상세 분석은 진단 업로드 플로우를 이용하세요.</p>
+              <p className="text-[12px] text-[#888888] mt-1">결과는 서버의 /scan-results 볼륨에 저장되며, 상세 분석은 진단 업로드 플로우를 이용하세요.</p>
             )}
           </Card>
         )}

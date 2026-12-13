@@ -82,7 +82,7 @@ export function ManualTab({
         </svg>
         <div className="absolute text-center">
           <span className="text-3xl font-semibold tabular-nums text-[#333333]">{complianceScore}%</span>
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">준수점수</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">준수점수</p>
         </div>
       </div>
     );
@@ -170,7 +170,7 @@ export function ManualTab({
         {/* 승인 완료 시 상단에 표시되는 간략 상태 */}
         {isApproved && (
           <Card className="border-emerald-500/30 bg-emerald-500/[0.04]">
-            <div className="flex items-center gap-3 text-[11px]">
+            <div className="flex items-center gap-3 text-[12px]">
               <CheckSquare className="h-4 w-4 shrink-0 text-emerald-600" />
               <div>
                 <p className="font-semibold text-emerald-600">최종결제 완료</p>
@@ -192,34 +192,34 @@ export function ManualTab({
         <Card className="text-center">
           <div className="flex h-full flex-col items-center justify-center space-y-2">
             <FileCheck className="h-4 w-4 text-[#737373]" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">운영현황 작성 완료</span>
+            <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">운영현황 작성 완료</span>
             <div className="text-2xl font-semibold tabular-nums text-[#333333]">{writtenCount}</div>
-            <span className="font-mono text-[10px] text-[#929292]">/ {items.length}개</span>
+            <span className="font-mono text-[12px] text-[#929292]">/ {items.length}개</span>
           </div>
         </Card>
 
         <Card className="text-center">
           <div className="flex h-full flex-col items-center justify-center space-y-2">
             <Clock className="h-4 w-4 text-[#737373]" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">총 항목 수</span>
+            <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">총 항목 수</span>
             <div className="text-2xl font-semibold tabular-nums text-[#333333]">{items.length}</div>
-            <span className="font-mono text-[10px] text-[#929292]">통제항목</span>
+            <span className="font-mono text-[12px] text-[#929292]">통제항목</span>
           </div>
         </Card>
 
         <Card className="text-center">
           <div className="flex h-full flex-col items-center justify-center space-y-2">
             <UserCheck className="h-4 w-4 text-[#737373]" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">컴플라이언스 점수</span>
+            <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">컴플라이언스 점수</span>
             <div className="text-2xl font-semibold tabular-nums text-[#333333]">{complianceScore}%</div>
-            <span className="font-mono text-[10px] text-[#929292]">이행률</span>
+            <span className="font-mono text-[12px] text-[#929292]">이행률</span>
           </div>
         </Card>
 
         <Card className="text-center">
           <div className="flex h-full flex-col items-center justify-center space-y-2">
             <div className="text-xl font-bold">{getApprovalStatusBadge(finalization?.status)}</div>
-            <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">결제 상태</span>
+            <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">결제 상태</span>
           </div>
         </Card>
       </div>
@@ -230,12 +230,12 @@ export function ManualTab({
           <div className="flex flex-col gap-3 border-b border-[#e2e8f0] px-5 py-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-2">
               <h3 className="text-[13px] font-semibold text-[#333333]">Gap 항목 검토 목록</h3>
-              <span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#6b6b6b]">
+              <span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#6b6b6b]">
                 {items.length} 개
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex flex-wrap items-center gap-2 border-[#e2e8f0] pr-3 font-mono text-[10px] uppercase tracking-[0.06em] text-[#7d7d7d] lg:mr-2 lg:border-r">
+              <div className="flex flex-wrap items-center gap-2 border-[#e2e8f0] pr-3 font-mono text-[12px] uppercase tracking-[0.06em] text-[#7d7d7d] lg:mr-2 lg:border-r">
                 <span className="font-semibold text-emerald-600">{yCount}개</span> 이행 |
                 <span className="ml-2 font-semibold text-amber-600">{pCount}개</span> 부분 |
                 <span className="ml-2 font-semibold text-red-600">{nCount}개</span> 미이행 |
@@ -244,20 +244,20 @@ export function ManualTab({
               {/* 액션 버튼 — 목록 우측 상단에 배치 & 검토 현황 요약 */}
               {!isApproved ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="hidden whitespace-nowrap font-mono text-[10px] text-[#929292] sm:inline">
+                  <span className="hidden whitespace-nowrap font-mono text-[12px] text-[#929292] sm:inline">
                     <span className="font-semibold text-emerald-600">{assessedForFinalize}</span>/
                     <span className="text-[#6b6b6b]">{items.length}</span>개 검토완료
                   </span>
                   <button
                     onClick={() => handleOpenModal('add', true)}
-                    className="flex items-center gap-1.5 border border-[#e2e8f0] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]"
+                    className="flex items-center gap-1.5 border border-[#e2e8f0] px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     1차검토자
                   </button>
                   <button
                     onClick={() => handleOpenModal('final', false)}
-                    className="flex items-center gap-1.5 border border-[#b0b0b0] bg-[#f5f5f5] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-white transition-colors duration-300 hover:bg-[#10b981] hover:text-[#10b981]"
+                    className="flex items-center gap-1.5 border border-[#b0b0b0] bg-[#f5f5f5] px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-white transition-colors duration-300 hover:bg-[#10b981] hover:text-[#10b981]"
                   >
                     <CheckSquare className="h-3.5 w-3.5" />
                     최종 승인자
@@ -265,7 +265,7 @@ export function ManualTab({
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 border border-emerald-500/30 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-emerald-600">
+                  <span className="inline-flex items-center gap-1.5 border border-emerald-500/30 px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-emerald-600">
                     <CheckSquare className="h-3 w-3" /> 승인 완료
                   </span>
                   {userRole === 'ADMIN' && (
@@ -275,7 +275,7 @@ export function ManualTab({
                           onRevertFinalize?.();
                         }
                       }}
-                      className="flex items-center gap-1.5 border border-amber-500/30 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-amber-600 transition-colors duration-300 hover:border-amber-500/60 hover:bg-amber-500/10"
+                      className="flex items-center gap-1.5 border border-amber-500/30 px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-amber-600 transition-colors duration-300 hover:border-amber-500/60 hover:bg-amber-500/10"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       되돌리기
@@ -290,12 +290,12 @@ export function ManualTab({
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-[#e2e8f0]">
-                  <th className="min-w-[100px] p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">통제코드</th>
-                  <th className="min-w-[120px] p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">도메인</th>
-                  <th className="min-w-[250px] p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">제목</th>
-                  <th className="min-w-[80px] p-3 text-center font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">상태</th>
-                  <th className="min-w-[150px] p-3 font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">5W1H 요약</th>
-                  <th className="min-w-[120px] p-3 text-center font-mono text-[10px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">증적 상태</th>
+                  <th className="min-w-[100px] p-3 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">통제코드</th>
+                  <th className="min-w-[120px] p-3 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">도메인</th>
+                  <th className="min-w-[250px] p-3 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">제목</th>
+                  <th className="min-w-[80px] p-3 text-center font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">상태</th>
+                  <th className="min-w-[150px] p-3 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">5W1H 요약</th>
+                  <th className="min-w-[120px] p-3 text-center font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">증적 상태</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#e2e8f0]">
@@ -304,7 +304,7 @@ export function ManualTab({
                   return (
                     <tr
                       key={item.id}
-                      className="group text-[11px] transition-colors hover:bg-[#fafafa]"
+                      className="group text-[12px] transition-colors hover:bg-[#fafafa]"
                     >
                       <td className="p-3 font-mono font-semibold text-[#333333]">{item.code}</td>
                       <td className="p-3 capitalize text-[#6b6b6b]">{item.domain}</td>
@@ -313,10 +313,10 @@ export function ManualTab({
                       <td className="max-w-[220px] p-3 text-[#6b6b6b]">
                         {gap?.operationDetail && gap.operationDetail.trim().length > 0 ? (
                           <div className="space-y-1">
-                            <span className="inline-flex items-center gap-1 border border-emerald-500/30 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-emerald-600">
+                            <span className="inline-flex items-center gap-1 border border-emerald-500/30 px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] text-emerald-600">
                               <CheckSquare className="h-2.5 w-2.5" /> 작성됨
                             </span>
-                            <p className="line-clamp-2 break-words text-[10px] leading-tight text-[#888888]">
+                            <p className="line-clamp-2 break-words text-[12px] leading-tight text-[#888888]">
                               {gap.operationDetail.length > 60
                                 ? gap.operationDetail.substring(0, 60) + '...'
                                 : gap.operationDetail}
@@ -324,10 +324,10 @@ export function ManualTab({
                           </div>
                         ) : (
                           <div className="space-y-1">
-                            <span className="inline-flex items-center gap-1 border border-[#e2e8f0] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[#888888]">
+                            <span className="inline-flex items-center gap-1 border border-[#e2e8f0] px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] text-[#888888]">
                               <FileCheck className="h-2.5 w-2.5" /> 미작성
                             </span>
-                            <p className="text-[10px] italic text-[#9c9c9c]">
+                            <p className="text-[12px] italic text-[#9c9c9c]">
                               Gap 운영현황 작성탭에서 5W1H 작성 필요
                             </p>
                           </div>
@@ -347,7 +347,7 @@ export function ManualTab({
             </table>
           </div>
 
-          <div className="flex flex-wrap justify-between gap-2 border-t border-[#e2e8f0] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.06em] text-[#888888]">
+          <div className="flex flex-wrap justify-between gap-2 border-t border-[#e2e8f0] px-5 py-3 font-mono text-[12px] uppercase tracking-[0.06em] text-[#888888]">
             <span>총 {items.length}개 항목 중 {yCount + pCount + nCount}개 평가 완료</span>
             <div className="flex items-center gap-4">
               <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" />이행: {yCount}</span>
@@ -378,9 +378,9 @@ export function ManualTab({
                 <div className="min-w-0 flex-1">
                   <p className="text-[13px] font-semibold text-[#333333]">{approval.approverName}</p>
                   {approval.approverComment && (
-                    <p className="mt-0.5 line-clamp-2 text-[11px] text-[#7d7d7d]">{approval.approverComment}</p>
+                    <p className="mt-0.5 line-clamp-2 text-[12px] text-[#7d7d7d]">{approval.approverComment}</p>
                   )}
-                  <p className="mt-1 font-mono text-[10px] text-[#929292]">승인일시: {new Date(approval.approvedAt).toLocaleString('ko-KR')}</p>
+                  <p className="mt-1 font-mono text-[12px] text-[#929292]">승인일시: {new Date(approval.approvedAt).toLocaleString('ko-KR')}</p>
                 </div>
               </div>
             ))}
@@ -401,7 +401,7 @@ export function ManualTab({
 
             <div className="space-y-4 p-5">
               <div>
-                <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">승인자 이름</label>
+                <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d]">승인자 이름</label>
                 <input
                   type="text"
                   value={approverName}
@@ -412,7 +412,7 @@ export function ManualTab({
               </div>
 
               <div>
-                <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">코멘트 (선택)</label>
+                <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d]">코멘트 (선택)</label>
                 <textarea
                   value={approverComment}
                   onChange={(e) => setApproverComment(e.target.value)}
@@ -423,7 +423,7 @@ export function ManualTab({
               </div>
 
               <Card size="sm" variant="outlined">
-                <p className="text-[11px] leading-relaxed text-[#6b6b6b]">
+                <p className="text-[12px] leading-relaxed text-[#6b6b6b]">
                   현재 준수점수: <strong className="font-semibold text-[#3a3a3a]">{complianceScore}%</strong> |
                   작성 완료: <strong className="font-semibold text-emerald-600">{writtenCount}/{items.length}개</strong>
                 </p>

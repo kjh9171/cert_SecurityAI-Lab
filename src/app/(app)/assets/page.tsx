@@ -271,12 +271,12 @@ export default function Assets() {
         <>
           {/* Tag Filter */}
           <div className="mb-6 flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#929292]">태그 필터</span>
+            <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-[#929292]">태그 필터</span>
             {tags.map((tag) => (
               <button
                 key={tag}
                 onClick={() => setFilterTag(tag)}
-                className={`border px-2.5 py-1 font-mono text-[10px] transition-colors duration-300 ${
+                className={`border px-2.5 py-1 font-mono text-[12px] transition-colors duration-300 ${
                   filterTag === tag
                     ? 'border-[#10b981] text-[#0f172a]'
                     : 'border-[#e2e8f0] text-[#7d7d7d] hover:border-[#10b981]/40 hover:text-[#10b981]/60'
@@ -287,7 +287,7 @@ export default function Assets() {
             ))}
             <button
               onClick={() => setFilterTag('')}
-              className="border border-[#e2e8f0] px-2.5 py-1 font-mono text-[10px] text-[#7d7d7d] transition-colors duration-300 hover:border-[#10b981]/40 hover:text-[#10b981]/60"
+              className="border border-[#e2e8f0] px-2.5 py-1 font-mono text-[12px] text-[#7d7d7d] transition-colors duration-300 hover:border-[#10b981]/40 hover:text-[#10b981]/60"
             >
               전체 보기
             </button>
@@ -307,25 +307,25 @@ export default function Assets() {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="break-keep text-[13px] font-medium text-[#3a3a3a]">{asset.name}</h3>
-                          <span className={`border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${tc.bg} ${tc.text} ${tc.border}`}>
+                          <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${tc.bg} ${tc.text} ${tc.border}`}>
                             {TYPE_LABELS[asset.type] || asset.type}
                           </span>
                           <Badge variant={asset.status === 'active' ? 'low' : 'neutral'}>
                             {asset.status === 'active' ? '활성' : asset.status === 'inactive' ? '비활성' : '폐기'}
                           </Badge>
                         </div>
-                        <p className="mt-1 break-all font-mono text-[10px] text-[#888888]">
+                        <p className="mt-1 break-all font-mono text-[12px] text-[#888888]">
                           {asset.os || 'OS 미등록'} · {asset.address}
                           {asset.location && ` · ${asset.location}`}
                         </p>
                         {(asset.managerName || asset.responsiblePerson) && (
-                          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#888888]">
+                          <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#888888]">
                             {asset.managerName && <span>관리자: {asset.managerName}</span>}
                             {asset.responsiblePerson && <span>책임자: {asset.responsiblePerson}</span>}
                           </p>
                         )}
                         {asset.description && (
-                          <p className="mt-1 line-clamp-1 break-keep text-[11px] text-[#888888]">{asset.description}</p>
+                          <p className="mt-1 line-clamp-1 break-keep text-[12px] text-[#888888]">{asset.description}</p>
                         )}
                       </div>
                     </div>
@@ -399,7 +399,7 @@ export default function Assets() {
 
             <div className="space-y-4">
               <div>
-                <label className="mb-1.5 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">자산명 *</label>
+                <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">자산명 *</label>
                 <input
                   type="text"
                   value={form.name}
@@ -410,7 +410,7 @@ export default function Assets() {
               </div>
 
               <div>
-                <label className="mb-1.5 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">유형 *</label>
+                <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">유형 *</label>
                 <select
                   value={form.type}
                   onChange={(e) => setForm({ ...form, type: e.target.value })}
@@ -423,7 +423,7 @@ export default function Assets() {
               </div>
 
               <div>
-                <label className="mb-1.5 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">주소 (IP 또는 도메인) *</label>
+                <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">주소 (IP 또는 도메인) *</label>
                 <input
                   type="text"
                   value={form.address}
@@ -437,13 +437,13 @@ export default function Assets() {
                   placeholder="예：192.168.1.100"
                 />
                 {addressError && (
-                  <p className="text-red-600 text-[10px] mt-1">{addressError}</p>
+                  <p className="text-red-600 text-[12px] mt-1">{addressError}</p>
                 )}
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1.5 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">운영체제</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">운영체제</label>
                   <input
                     type="text"
                     value={form.os}
@@ -453,7 +453,7 @@ export default function Assets() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">위치</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">위치</label>
                   <input
                     type="text"
                     value={form.location}
@@ -466,7 +466,7 @@ export default function Assets() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1.5 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">담당 관리자</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">담당 관리자</label>
                   <input
                     type="text"
                     value={form.managerName}
@@ -476,7 +476,7 @@ export default function Assets() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">책임자</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">책임자</label>
                   <input
                     type="text"
                     value={form.responsiblePerson}
@@ -488,7 +488,7 @@ export default function Assets() {
               </div>
 
               <div>
-                <label className="mb-1.5 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">설명</label>
+                <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">설명</label>
                 <textarea
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -499,7 +499,7 @@ export default function Assets() {
               </div>
 
               <div>
-                <label className="mb-1.5 block font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">태그 (쉼표로 구분)</label>
+                <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">태그 (쉼표로 구분)</label>
                 <input
                   type="text"
                   value={form.tags}
@@ -545,18 +545,18 @@ export default function Assets() {
             <p className="mb-2 break-keep text-[12px] text-[#666666]">
               <strong className="font-medium text-[#3a3a3a]">{deletingAsset.name}</strong> ({deletingAsset.address}) 자산을 삭제하시겠습니까?
             </p>
-            <p className="mb-4 break-keep font-mono text-[10px] uppercase tracking-[0.06em] text-[#dc2626]">이 작업은 되돌릴 수 없습니다.</p>
+            <p className="mb-4 break-keep font-mono text-[12px] uppercase tracking-[0.06em] text-[#dc2626]">이 작업은 되돌릴 수 없습니다.</p>
 
             {/* Linked Items Warning */}
             {deletingAssetCounts ? (
               <div className="mb-4 space-y-2 border border-[#e2e8f0] p-3">
-                <p className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.08em] text-amber-600/80">
+                <p className="flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-amber-600/80">
                   <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   연결된 데이터가 함께 영향을 받습니다
                 </p>
-                <div className="space-y-1 text-[11px] text-[#7d7d7d]">
+                <div className="space-y-1 text-[12px] text-[#7d7d7d]">
                   <div className="flex justify-between">
                     <span>진단(Diagnostic) 기록</span>
                     <span className={deletingAssetCounts.diagnostics > 0 ? 'text-amber-600/80' : ''}>{deletingAssetCounts.diagnostics}건</span>
@@ -567,13 +567,13 @@ export default function Assets() {
                   </div>
                 </div>
                 {(deletingAssetCounts.diagnostics > 0 || deletingAssetCounts.reports > 0) && (
-                  <p className="mt-1 break-keep text-[10px] text-[#929292]">이 데이터들은 자산 참조가 제거되지만 데이터베이스에 유지됩니다.</p>
+                  <p className="mt-1 break-keep text-[12px] text-[#929292]">이 데이터들은 자산 참조가 제거되지만 데이터베이스에 유지됩니다.</p>
                 )}
               </div>
             ) : (
               <div className="mb-4 flex items-center justify-center border border-[#e2e8f0] p-4">
                 <div className="h-3.5 w-3.5 animate-spin border border-[#d1d5db] border-t-white" />
-                <span className="ml-2 font-mono text-[9px] uppercase tracking-[0.08em] text-[#888888]">연결된 데이터 확인 중...</span>
+                <span className="ml-2 font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">연결된 데이터 확인 중...</span>
               </div>
             )}
 

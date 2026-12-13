@@ -10,7 +10,7 @@ export default function Terms() {
       <main className="mx-auto max-w-3xl px-4 py-12 break-keep sm:px-6 lg:px-8">
         <header className="mb-10 border-b border-[#e2e8f0] pb-6">
           <h1 className="text-2xl font-medium tracking-[-0.03em]">이용약관</h1>
-          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">최종 개정일: 2026년 5월 21일</p>
+          <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">최종 개정일: 2026년 5월 21일</p>
         </header>
 
         <div className="space-y-8 text-sm leading-relaxed text-[#5f5f5f]">
@@ -107,7 +107,7 @@ export default function Terms() {
         </div>
 
         <div className="mt-10 border-t border-[#e2e8f0] pt-6">
-          <Link href="/" className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#6b6b6b] underline underline-offset-4 transition-colors duration-300 hover:text-[#10b981]">
+          <Link href="/" className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#6b6b6b] underline underline-offset-4 transition-colors duration-300 hover:text-[#10b981]">
             ← 홈으로 돌아가기
           </Link>
         </div>

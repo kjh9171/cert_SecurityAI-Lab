@@ -37,19 +37,19 @@ export default function PaywallModal({
         <div className="mb-6 space-y-3 border border-[#e2e8f0] p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs text-[#737373]">자산 등록</span>
-            <span className="font-mono text-[10px]"><span className="text-[#929292]">1개</span> → <span className="text-[#4a4a4a]">무제한</span></span>
+            <span className="font-mono text-[12px]"><span className="text-[#929292]">1개</span> → <span className="text-[#4a4a4a]">무제한</span></span>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-xs text-[#737373]">진단 횟수</span>
-            <span className="font-mono text-[10px]"><span className="text-[#929292]">1회</span> → <span className="text-[#4a4a4a]">무제한</span></span>
+            <span className="font-mono text-[12px]"><span className="text-[#929292]">1회</span> → <span className="text-[#4a4a4a]">무제한</span></span>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-xs text-[#737373]">PDF 리포트</span>
-            <span className="font-mono text-[10px]"><span className="text-[#929292]">제한</span> → <span className="text-[#4a4a4a]">전체</span></span>
+            <span className="font-mono text-[12px]"><span className="text-[#929292]">제한</span> → <span className="text-[#4a4a4a]">전체</span></span>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-xs text-[#737373]">ISMS-P 갭분석</span>
-            <span className="font-mono text-[10px]"><span className="text-[#929292]">불가</span> → <span className="text-[#4a4a4a]">전체</span></span>
+            <span className="font-mono text-[12px]"><span className="text-[#929292]">불가</span> → <span className="text-[#4a4a4a]">전체</span></span>
           </div>
         </div>
 

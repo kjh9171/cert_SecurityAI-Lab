@@ -13,8 +13,8 @@ export interface BadgeProps {
 export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
   ({ children, variant = 'neutral', size = 'md', className = '', ...props }, ref) => {
     const sizeStyles = {
-      sm: 'text-[10px] px-1.5 py-0.5',
-      md: 'text-[11px] px-2 py-0.5',
+      sm: 'text-[12px] px-1.5 py-0.5',
+      md: 'text-[12px] px-2 py-0.5',
       lg: 'text-[12px] px-2.5 py-1',
     };
 

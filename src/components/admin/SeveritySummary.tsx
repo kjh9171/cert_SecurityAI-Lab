@@ -33,7 +33,7 @@ export function SeveritySummary({ total, critical, high, medium, low, isLoading 
       {items.map((item) => (
         <div key={item.label} className="border border-[#e2e8f0] bg-white p-3 text-center">
           <p className={`font-mono text-2xl font-medium tracking-[-0.02em] ${item.color}`}>{item.value}</p>
-          <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">{item.label}</p>
+          <p className="mt-1 font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">{item.label}</p>
         </div>
       ))}
     </div>

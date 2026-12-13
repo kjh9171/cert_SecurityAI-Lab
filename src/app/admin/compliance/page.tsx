@@ -139,7 +139,7 @@ export default function ComplianceManagementPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / Compliance</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Admin / Compliance</p>
           <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">ISMS 통제항목 관리</h1>
         </div>
         <Button 
@@ -154,12 +154,12 @@ export default function ComplianceManagementPage() {
       {stats && (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <Card className="p-4">
-            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">전체 항목 수</p>
+            <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">전체 항목 수</p>
             <p className="mt-3 text-[1.75rem] font-medium leading-none tracking-[-0.03em] text-[#1a1a1a]">{stats.totalCount}</p>
           </Card>
           {stats.domainStats.slice(0, 2).map((stat, index) => (
           <Card key={index} className="p-4">
-            <p className="break-keep font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">{stat.domain}</p>
+            <p className="break-keep font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">{stat.domain}</p>
             <p className="mt-3 text-[1.75rem] font-medium leading-none tracking-[-0.03em] text-[#1a1a1a]">{stat._count.id}</p>
             </Card>
           ))}
@@ -207,7 +207,7 @@ export default function ComplianceManagementPage() {
             >
               {selectedItems.length}개 삭제
             </Button>
-            <span className="text-[11px] text-[#888888]">아이템 선택됨</span>
+            <span className="text-[12px] text-[#888888]">아이템 선택됨</span>
           </div>
         )}
       </Card>
@@ -216,7 +216,7 @@ export default function ComplianceManagementPage() {
       <Card>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
-            <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+            <thead className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
               <tr>
                 <th className="px-3 py-2.5 font-normal"></th>
                 <th className="px-3 py-2.5 font-normal">코드</th>
@@ -232,16 +232,16 @@ export default function ComplianceManagementPage() {
               {items.map((item) => (
                 <tr key={item.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
                   <td className="px-3 py-2.5"><input type="checkbox" className="h-3.5 w-3.5 cursor-pointer accent-[#10b981]" checked={selectedItems.includes(item.id)} onChange={() => toggleSelect(item.id)} /></td>
-                  <td className="px-3 py-2.5 font-mono text-[11px] text-[#4a4a4a]">{item.code}</td>
-                  <td className="px-3 py-2.5"><span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#666666]">{item.domain}</span></td>
-                  <td className="px-3 py-2.5"><span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#666666]">{item.area}</span></td>
+                  <td className="px-3 py-2.5 font-mono text-[12px] text-[#4a4a4a]">{item.code}</td>
+                  <td className="px-3 py-2.5"><span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#666666]">{item.domain}</span></td>
+                  <td className="px-3 py-2.5"><span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#666666]">{item.area}</span></td>
                   <td className="break-keep px-3 py-2.5 font-medium text-[#1a1a1a]">{item.title}</td>
-                  <td className="px-3 py-2.5 font-mono text-[11px] text-[#737373]">{item.order}</td>
+                  <td className="px-3 py-2.5 font-mono text-[12px] text-[#737373]">{item.order}</td>
                   <td className="px-3 py-2.5 text-[#737373]">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td className="px-3 py-2.5">
                     <div className="flex gap-1">
-                      <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]" onClick={() => handleEdit(item)}>수정</Button>
-                      <Button variant="danger" size="sm" className="h-7 px-2 text-[10px]" onClick={() => handleDelete(item.id)}>삭제</Button>
+                      <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]" onClick={() => handleEdit(item)}>수정</Button>
+                      <Button variant="danger" size="sm" className="h-7 px-2 text-[12px]" onClick={() => handleDelete(item.id)}>삭제</Button>
                     </div>
                   </td>
                 </tr>
@@ -249,7 +249,7 @@ export default function ComplianceManagementPage() {
             </tbody>
           </table>
           {loading && (
-            <div className="py-8 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
+            <div className="py-8 text-center font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
           )}
           {items.length === 0 && !loading && (
             <div className="py-8 text-center text-[12px] text-[#888888]">통제항목이 없습니다.</div>
@@ -262,7 +262,7 @@ export default function ComplianceManagementPage() {
             {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
               <button
                 key={page}
-                className={`border px-3 py-1 font-mono text-[10px] transition-colors ${
+                className={`border px-3 py-1 font-mono text-[12px] transition-colors ${
                   currentPage === page 
                     ? 'border-[#10b981] bg-[#10b981] text-white'
                 : 'border-[#d9dde3] bg-transparent text-[#737373] hover:border-[#10b981]/70 hover:text-[#10b981]'

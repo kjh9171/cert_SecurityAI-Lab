@@ -45,7 +45,7 @@ export function QuickActionCard({
       <div className="flex items-start justify-between gap-3">
         <span className={`shrink-0 transition-colors duration-300 ${toneStyles[tone]}`}>{icon}</span>
         {badge && (
-          <span className="border border-[#d9dde3] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#666666]">
+          <span className="border border-[#d9dde3] px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#666666]">
             {badge}
           </span>
         )}
@@ -59,7 +59,7 @@ export function QuickActionCard({
           <ArrowRight className="h-3 w-3 text-[#929292] transition-all duration-300 group-hover:translate-x-0.5 group-hover:text-[#10b981]/70" />
         </div>
         {description && (
-          <p className="mt-1.5 text-[11px] leading-relaxed text-[#888888]">{description}</p>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-[#888888]">{description}</p>
         )}
       </div>
     </>

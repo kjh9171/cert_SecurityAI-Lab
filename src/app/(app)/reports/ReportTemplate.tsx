@@ -92,7 +92,7 @@ export default function ReportTemplate({ data }: ReportTemplateProps) {
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
             </svg>
           </div>
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">CERT SecurityAI Lab</p>
+          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.2em] text-gray-500">CERT SecurityAI Lab</p>
           <h1 className="mb-3 text-3xl font-semibold tracking-tight text-gray-900 md:text-4xl">
             서버 보안 진단 보고서
           </h1>
@@ -186,7 +186,7 @@ export default function ReportTemplate({ data }: ReportTemplateProps) {
           ].map((item) => (
             <div key={item.label} className="border p-3 text-center" style={{ borderColor: item.colors.border, background: item.colors.lightBg }}>
               <div className="text-2xl font-black" style={{ color: item.colors.text }}>{item.value}</div>
-              <div className="text-[10px] font-semibold mt-1" style={{ color: item.colors.text }}>{item.label}</div>
+              <div className="text-[12px] font-semibold mt-1" style={{ color: item.colors.text }}>{item.label}</div>
             </div>
           ))}
         </div>
@@ -238,15 +238,15 @@ export default function ReportTemplate({ data }: ReportTemplateProps) {
                 <details key={item.id || idx} className="overflow-hidden border border-gray-200 bg-white transition-colors hover:border-gray-400">
                   <summary className="w-full text-left p-4 md:p-5 flex items-center justify-between cursor-pointer list-none bg-gray-50 border-b border-gray-100">
                     <div className="flex items-center gap-3">
-                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center bg-gray-800 text-[11px] font-bold text-white">
+                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center bg-gray-800 text-[12px] font-bold text-white">
                         {idx + 1}
                       </span>
-                      <span className={`whitespace-nowrap border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.06em]`}
+                      <span className={`whitespace-nowrap border px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.06em]`}
                         style={{ background: colors.lightBg, color: colors.text, borderColor: colors.border }}>
                         {severityLabels[item.severity]}
                       </span>
                       <div>
-                        {item.checkItemCode && <div className="text-[10px] text-gray-400 mb-0.5">{item.checkItemCode}</div>}
+                        {item.checkItemCode && <div className="text-[12px] text-gray-400 mb-0.5">{item.checkItemCode}</div>}
                         <h4 className="text-sm font-bold text-gray-800">{item.checkItemName || item.title}</h4>
                       </div>
                     </div>
@@ -263,11 +263,11 @@ export default function ReportTemplate({ data }: ReportTemplateProps) {
                     {item.evidenceLog && (
                       <div className="mb-3 border border-gray-200 bg-gray-50 p-3">
                         <span className="text-xs font-bold text-slate-600 block mb-1">근거 자료</span>
-                        <pre className="whitespace-pre-wrap border border-gray-200 bg-white p-2 font-mono text-[11px] text-gray-600">{item.evidenceLog}</pre>
+                        <pre className="whitespace-pre-wrap border border-gray-200 bg-white p-2 font-mono text-[12px] text-gray-600">{item.evidenceLog}</pre>
                       </div>
                     )}
                     <div className="border border-gray-300 bg-gray-50 p-4">
-                      <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.08em] text-gray-600">[조치 가이드]</span>
+                      <span className="mb-2 block font-mono text-[12px] uppercase tracking-[0.08em] text-gray-600">[조치 가이드]</span>
                       <pre className="whitespace-pre-wrap font-sans text-[12px] leading-relaxed text-gray-700">{item.remediation || item.recommendation}</pre>
                     </div>
                   </div>
@@ -344,8 +344,8 @@ export default function ReportTemplate({ data }: ReportTemplateProps) {
         </div>
 
         <div className="text-center border-t border-gray-200 pt-6 mt-8">
-          <p className="text-[10px] text-gray-400">© {new Date().getFullYear()} {company} - All Rights Reserved</p>
-          <p className="text-[9px] text-gray-300 mt-1">본 보고서는 CERT SecurityAI Lab AI 엔진에 의해 자동 생성되었습니다. 최종 판단은 보안 전문가의 검토를 권장합니다.</p>
+          <p className="text-[12px] text-gray-400">© {new Date().getFullYear()} {company} - All Rights Reserved</p>
+          <p className="text-[12px] text-gray-300 mt-1">본 보고서는 CERT SecurityAI Lab AI 엔진에 의해 자동 생성되었습니다. 최종 판단은 보안 전문가의 검토를 권장합니다.</p>
         </div>
       </section>
     </div>

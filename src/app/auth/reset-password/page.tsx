@@ -6,7 +6,7 @@ import Link from '@/lib/router-link';
 const inputClass =
   'mt-2 w-full border border-[#e2e8f0] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-[#10b981] focus:outline-none';
 
-const fieldLabelClass = 'text-[11px] font-medium tracking-[0.02em] text-[#555555]';
+const fieldLabelClass = 'text-[12px] font-medium tracking-[0.02em] text-[#555555]';
 
 export default function ForgotPassword() {
   const [step, setStep] = useState<'form' | 'done'>('form');
@@ -53,7 +53,7 @@ export default function ForgotPassword() {
           <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
             CERT SecurityAI Lab
           </Link>
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">(03) Recover access</span>
+          <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">(03) Recover access</span>
         </header>
 
         <main className="flex flex-1 items-center justify-center px-6 py-16">
@@ -88,7 +88,7 @@ export default function ForgotPassword() {
         <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
           CERT SecurityAI Lab
         </Link>
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">(03) Recover access</span>
+        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">(03) Recover access</span>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 py-12">
@@ -168,7 +168,7 @@ export default function ForgotPassword() {
           </form>
 
           {/* Bottom info */}
-          <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">
+          <p className="mt-6 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">
             평일 09:00–18:00 내 처리 | 영업일 기준 24시간 내 답변
           </p>
 

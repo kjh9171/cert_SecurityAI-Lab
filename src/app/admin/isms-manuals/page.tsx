@@ -79,12 +79,12 @@ const AREA_PRESETS: Record<string, string[]> = {
 };
 
 const FIELD_CLASS = 'w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none';
-const LABEL_CLASS = 'mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]';
+const LABEL_CLASS = 'mb-1 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]';
 const PRIMARY_BTN = 'border border-[#10b981] bg-[#10b981] px-4 py-2 text-[12px] font-medium text-white transition-colors hover:bg-transparent hover:text-[#10b981] disabled:opacity-40';
 const SECONDARY_BTN = 'border border-[#d1d5db] bg-transparent px-4 py-2 text-[12px] font-medium text-[#4a4a4a] transition-colors hover:border-[#10b981] hover:text-[#10b981]';
 const DANGER_BTN = 'border border-[#dc2626]/40 bg-transparent px-4 py-2 text-[12px] font-medium text-[#dc2626] transition-colors hover:border-[#dc2626] hover:bg-[#dc2626]/10 disabled:opacity-40';
 const PRESET_BTN = (active: boolean) =>
-  `border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors ${
+  `border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors ${
     active
       ? 'border-[#10b981] bg-[#10b981] text-white'
       : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'
@@ -340,11 +340,11 @@ export default function AdminIsmsManuals() {
       {/* 헤더 */}
       <div className="flex flex-col justify-between items-start gap-4 md:flex-row md:items-end">
         <div>
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / ISMS Controls</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Admin / ISMS Controls</p>
           <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">ISMS 통제항목 관리</h1>
           <p className="mt-1 break-keep text-[12px] text-[#888888]">
             ISMS-P 인증 기준 통제항목을 관리합니다. (추가/수정/삭제) 
-            {pageData && <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#9c9c9c]">총 {pageData.total}개 항목</span>}
+            {pageData && <span className="ml-2 font-mono text-[12px] uppercase tracking-[0.12em] text-[#9c9c9c]">총 {pageData.total}개 항목</span>}
           </p>
         </div>
         <button
@@ -385,9 +385,9 @@ export default function AdminIsmsManuals() {
               className={`cursor-pointer border p-4 transition-colors ${domainFilter === d.domain ? 'border-[#b0b0b0]' : 'border-[#e2e8f0] hover:border-[#10b981]/40'} ${getDomainColor(d.domain)}`}
               onClick={() => setDomainFilter(domainFilter === d.domain ? '' : d.domain)}
             >
-              <div className="break-keep font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">{d.domain}</div>
+              <div className="break-keep font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">{d.domain}</div>
               <div className="mt-2 text-[1.75rem] font-medium leading-none tracking-[-0.03em] text-[#1a1a1a]">{d.count}</div>
-              <div className="mt-1 text-[10px] text-[#9c9c9c]">개 통제항목</div>
+              <div className="mt-1 text-[12px] text-[#9c9c9c]">개 통제항목</div>
             </div>
           ))}
         </div>
@@ -449,7 +449,7 @@ export default function AdminIsmsManuals() {
       {/* 통제항목 목록 */}
       <div className="overflow-hidden border border-[#e2e8f0] bg-white">
         {loading ? (
-          <div className="py-16 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
+          <div className="py-16 text-center font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
         ) : !pageData || pageData.controls.length === 0 ? (
           <div className="py-16 text-center text-[12px] text-[#888888]">
             <div className="mb-3 text-2xl text-[#9c9c9c]">📋</div>
@@ -464,7 +464,7 @@ export default function AdminIsmsManuals() {
         ) : (
           <div>
             {/* 테이블 헤더 */}
-            <div className="hidden border-b border-[#e2e8f0] px-5 py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d] md:grid md:grid-cols-12 md:gap-2">
+            <div className="hidden border-b border-[#e2e8f0] px-5 py-3 font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d] md:grid md:grid-cols-12 md:gap-2">
               <div className="col-span-1">코드</div>
               <div className="col-span-1">도메인</div>
               <div className="col-span-2">영역</div>
@@ -491,7 +491,7 @@ export default function AdminIsmsManuals() {
                         <span className="h-2 w-2 shrink-0 rounded-full bg-[#cccccc]" />
                         <span className="font-mono font-medium text-[#555555]">{control.code}</span>
                         <span className="flex-1 truncate font-medium text-[#4a4a4a]">{control.title}</span>
-                        <span className="text-[10px] text-[#9c9c9c]">{control.domain.substring(0, 6)}</span>
+                        <span className="text-[12px] text-[#9c9c9c]">{control.domain.substring(0, 6)}</span>
                       </div>
 
                       {/* 데스크탑: 그리드 */}
@@ -503,9 +503,9 @@ export default function AdminIsmsManuals() {
                         <div className="col-span-1 truncate text-[#737373]">{control.domain}</div>
                         <div className="col-span-2 truncate text-[#737373]">{control.area}</div>
                         <div className="col-span-4 truncate font-medium text-[#1a1a1a]">{control.title}</div>
-                        <div className="col-span-1 text-center font-mono text-[11px] text-[#9c9c9c]">{control.order}</div>
+                        <div className="col-span-1 text-center font-mono text-[12px] text-[#9c9c9c]">{control.order}</div>
                         <div className="col-span-1 text-center">
-                          <span className="font-mono text-[10px] text-[#888888]">{control._count.gapAnalyses + control._count.ismsspecs + control._count.evaluations}</span>
+                          <span className="font-mono text-[12px] text-[#888888]">{control._count.gapAnalyses + control._count.ismsspecs + control._count.evaluations}</span>
                         </div>
                       </div>
 
@@ -513,14 +513,14 @@ export default function AdminIsmsManuals() {
                       <div className="col-span-2 flex justify-end gap-1">
                         <button
                           onClick={(e) => { e.stopPropagation(); handleEdit(control); }}
-                          className="border border-[#d1d5db] px-2 py-1 text-[10px] font-medium text-[#666666] transition-colors hover:border-[#10b981]/70 hover:text-[#10b981]"
+                          className="border border-[#d1d5db] px-2 py-1 text-[12px] font-medium text-[#666666] transition-colors hover:border-[#10b981]/70 hover:text-[#10b981]"
                           title="수정"
                         >
                           수정
                         </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); setDeleteTarget(control); setShowDeleteModal(true); }}
-                          className="border border-[#dc2626]/30 px-2 py-1 text-[10px] font-medium text-[#dc2626] transition-colors hover:border-[#dc2626] hover:bg-[#dc2626]/10"
+                          className="border border-[#dc2626]/30 px-2 py-1 text-[12px] font-medium text-[#dc2626] transition-colors hover:border-[#dc2626] hover:bg-[#dc2626]/10"
                           title="삭제"
                         >
                           삭제
@@ -538,25 +538,25 @@ export default function AdminIsmsManuals() {
                       <div className="space-y-3 border-t border-[#e2e8f0] bg-[#fafafa] px-5 pb-4 pt-2 text-[12px]">
                         {control.description && (
                           <div>
-                            <span className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">설명</span>
+                            <span className="mb-0.5 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">설명</span>
                             <div className="whitespace-pre-wrap border border-[#f0f0f0] bg-[#fafafa] p-2 leading-relaxed text-[#666666]">{control.description}</div>
                           </div>
                         )}
                         {control.requirement && (
                           <div>
-                            <span className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">요구사항</span>
+                            <span className="mb-0.5 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">요구사항</span>
                             <div className="whitespace-pre-wrap border border-[#f0f0f0] bg-[#fafafa] p-2 leading-relaxed text-[#666666]">{control.requirement}</div>
                           </div>
                         )}
                         {control.objective && (
                           <div>
-                            <span className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">목적</span>
+                            <span className="mb-0.5 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">목적</span>
                             <div className="break-keep text-[#737373]">{control.objective}</div>
                           </div>
                         )}
                         {control.keyChecks && (
                           <div>
-                            <span className="mb-0.5 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">주요 확인사항</span>
+                            <span className="mb-0.5 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">주요 확인사항</span>
                             <div className="whitespace-pre-wrap border border-[#e2e8f0] bg-[#f7f7f7] p-2 text-[#666666]">{control.keyChecks}</div>
                           </div>
                         )}
@@ -573,14 +573,14 @@ export default function AdminIsmsManuals() {
             {/* 페이지네이션 */}
             {pageData.totalPages > 1 && (
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e2e8f0] bg-[#fafafa] px-5 py-3">
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#9c9c9c]">
+                <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#9c9c9c]">
                   {pageData.total}개 중 {(page - 1) * pageData.limit + 1}-{Math.min(page * pageData.limit, pageData.total)} 표시
                 </span>
                 <div className="flex flex-wrap gap-1">
                   <button
                     onClick={() => setPage(p => Math.max(1, p - 1))}
                     disabled={page <= 1}
-                    className="border border-[#d9dde3] px-2.5 py-1 font-mono text-[10px] text-[#737373] transition-colors hover:border-[#10b981]/70 hover:text-[#10b981] disabled:opacity-30"
+                    className="border border-[#d9dde3] px-2.5 py-1 font-mono text-[12px] text-[#737373] transition-colors hover:border-[#10b981]/70 hover:text-[#10b981] disabled:opacity-30"
                   >
                     ◀ 이전
                   </button>
@@ -592,7 +592,7 @@ export default function AdminIsmsManuals() {
                       <button
                         key={p}
                         onClick={() => setPage(p)}
-                        className={`border px-2.5 py-1 font-mono text-[10px] transition-colors ${page === p ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d9dde3] text-[#737373] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}
+                        className={`border px-2.5 py-1 font-mono text-[12px] transition-colors ${page === p ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d9dde3] text-[#737373] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}
                       >
                         {p}
                       </button>
@@ -601,7 +601,7 @@ export default function AdminIsmsManuals() {
                   <button
                     onClick={() => setPage(p => Math.min(pageData.totalPages, p + 1))}
                     disabled={page >= pageData.totalPages}
-                    className="border border-[#d9dde3] px-2.5 py-1 font-mono text-[10px] text-[#737373] transition-colors hover:border-[#10b981]/70 hover:text-[#10b981] disabled:opacity-30"
+                    className="border border-[#d9dde3] px-2.5 py-1 font-mono text-[12px] text-[#737373] transition-colors hover:border-[#10b981]/70 hover:text-[#10b981] disabled:opacity-30"
                   >
                     다음 ▶
                   </button>
@@ -652,7 +652,7 @@ export default function AdminIsmsManuals() {
             <div className="mb-5 flex items-center justify-between">
               <div>
                 <h2 className="text-[15px] font-semibold tracking-[-0.02em] text-[#1a1a1a]">통제항목 수정</h2>
-                <p className="mt-0.5 text-[11px] text-[#888888]">{editTarget.code} - {editTarget.title}</p>
+                <p className="mt-0.5 text-[12px] text-[#888888]">{editTarget.code} - {editTarget.title}</p>
               </div>
               <button onClick={() => setShowEditModal(false)} className="text-xl text-[#888888] transition-colors hover:text-[#10b981]">&times;</button>
             </div>
@@ -691,7 +691,7 @@ export default function AdminIsmsManuals() {
               <p className="break-keep text-[12px] text-[#737373]">
                 <strong className="text-[#4a4a4a]">{deleteTarget.code}</strong> - {deleteTarget.title}
               </p>
-              <p className="mt-2 text-[11px] text-[#dc2626]">이 작업은 되돌릴 수 없습니다.</p>
+              <p className="mt-2 text-[12px] text-[#dc2626]">이 작업은 되돌릴 수 없습니다.</p>
             </div>
             <div className="flex gap-3">
               <button onClick={() => setShowDeleteModal(false)} className={`${SECONDARY_BTN} flex-1`}>
@@ -827,7 +827,7 @@ function FormFields({
       {/* 목적 */}
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <label className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">목적</label>
+          <label className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">목적</label>
         </div>
         <textarea
           value={form.objective}
@@ -841,11 +841,11 @@ function FormFields({
       {/* 설명 */}
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <label className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">설명</label>
+          <label className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">설명</label>
           <button
             type="button"
             onClick={() => insertTemplate5W1H('description')}
-            className="text-[10px] text-[#737373] underline underline-offset-2 transition-colors hover:text-[#10b981]"
+            className="text-[12px] text-[#737373] underline underline-offset-2 transition-colors hover:text-[#10b981]"
           >
             5W1H 템플릿 삽입
           </button>
@@ -857,17 +857,17 @@ function FormFields({
           placeholder="통제항목에 대한 상세 설명 (5W1H 템플릿 활용 가능)"
           className={`${FIELD_CLASS} resize-y`}
         />
-        <p className="mt-0.5 text-right font-mono text-[10px] text-[#9c9c9c]">{form.description.length}자</p>
+        <p className="mt-0.5 text-right font-mono text-[12px] text-[#9c9c9c]">{form.description.length}자</p>
       </div>
 
       {/* 요구사항 */}
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <label className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">인증기준 요구사항</label>
+          <label className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">인증기준 요구사항</label>
           <button
             type="button"
             onClick={() => insertTemplate5W1H('requirement')}
-            className="text-[10px] text-[#737373] underline underline-offset-2 transition-colors hover:text-[#10b981]"
+            className="text-[12px] text-[#737373] underline underline-offset-2 transition-colors hover:text-[#10b981]"
           >
             5W1H 템플릿 삽입
           </button>

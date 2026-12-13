@@ -16,7 +16,7 @@ export function LogPagination({ pagination, currentPage, onPageChange }: LogPagi
 
   return (
     <div className="mt-4 flex items-center justify-between border-t border-[#e2e8f0] pt-4">
-      <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#7d7d7d]">
+      <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#7d7d7d]">
         {currentPage} / {pagination.totalPages} 페이지 (총 {pagination.total}건)
       </span>
       <div className="flex gap-2">

@@ -136,13 +136,13 @@ export default function ReviewManualDetail() {
   };
 
   if (loading) {
-    return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p></div>;
+    return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p></div>;
   }
 
   if (!manual) {
     return (
       <div className="mx-auto max-w-5xl py-12 text-center">
-        <p className="mb-4 text-[11px] text-[#7d7d7d]">운영명세서를 찾을 수 없습니다.</p>
+        <p className="mb-4 text-[12px] text-[#7d7d7d]">운영명세서를 찾을 수 없습니다.</p>
         <Button variant="outline" onClick={() => router.push('/manual/review')}>목록으로</Button>
       </div>
     );
@@ -156,11 +156,11 @@ export default function ReviewManualDetail() {
         return parsed.map((section: { sectionTitle: string; content: string }, idx: number) => (
           <div key={idx} className="mb-4">
             {section.sectionTitle && (
-              <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">
+              <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d]">
                 {section.sectionTitle}
               </p>
             )}
-            <p className="whitespace-pre-wrap border border-[#e2e8f0] bg-[#fafafa] p-3 text-[11px] leading-relaxed text-[#666666]">
+            <p className="whitespace-pre-wrap border border-[#e2e8f0] bg-[#fafafa] p-3 text-[12px] leading-relaxed text-[#666666]">
               {section.content || '(내용 없음)'}
             </p>
           </div>
@@ -169,10 +169,10 @@ export default function ReviewManualDetail() {
       if (typeof parsed === 'object' && parsed !== null) {
         return Object.entries(parsed).map(([key, value]) => (
           <div key={key} className="mb-4">
-            <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">
+            <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d]">
               {key.replace(/_/g, ' ')}
             </p>
-            <p className="border border-[#e2e8f0] bg-[#fafafa] p-3 text-[11px] leading-relaxed text-[#666666]">
+            <p className="border border-[#e2e8f0] bg-[#fafafa] p-3 text-[12px] leading-relaxed text-[#666666]">
               {typeof value === 'string' ? value : JSON.stringify(value)}
             </p>
           </div>
@@ -181,12 +181,12 @@ export default function ReviewManualDetail() {
     } catch {
       // Plain text fallback
       return (
-        <div className="whitespace-pre-wrap border border-[#e2e8f0] bg-[#fafafa] p-3 text-[11px] leading-relaxed text-[#666666]">
+        <div className="whitespace-pre-wrap border border-[#e2e8f0] bg-[#fafafa] p-3 text-[12px] leading-relaxed text-[#666666]">
           {manual.content || '(내용 없음)'}
         </div>
       );
     }
-    return <p className="text-[11px] text-[#888888]">내용이 비어있습니다.</p>;
+    return <p className="text-[12px] text-[#888888]">내용이 비어있습니다.</p>;
   };
 
   return (
@@ -195,7 +195,7 @@ export default function ReviewManualDetail() {
         <div>
           <button
             onClick={() => router.push('/manual/review')}
-            className="mb-2 flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d] transition-colors hover:text-[#10b981]"
+            className="mb-2 flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d] transition-colors hover:text-[#10b981]"
           >
             <svg className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -214,14 +214,14 @@ export default function ReviewManualDetail() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="truncate text-[15px] font-semibold tracking-tight text-[#333333]">{manual.title}</h2>
-                  <p className="mt-1 text-[11px] text-[#7d7d7d]">
+                  <p className="mt-1 text-[12px] text-[#7d7d7d]">
                     {manual.domain && `${manual.domain} > `}{manual.area}
                   </p>
                 </div>
                 <Badge variant="neutral">v{manual.version}</Badge>
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 border-t border-[#e2e8f0] pt-3 font-mono text-[10px] text-[#888888]">
+              <div className="flex flex-wrap items-center gap-4 border-t border-[#e2e8f0] pt-3 font-mono text-[12px] text-[#888888]">
                 <span>작성자: {manual.user.name || manual.user.email}</span>
                 <span>작성일: {new Date(manual.createdAt).toLocaleDateString('ko-KR')}</span>
                 {manual.submittedAt && (
@@ -230,8 +230,8 @@ export default function ReviewManualDetail() {
               </div>
               {manual.rejectReason && manual.status === 'draft' && (
                 <div className="mt-2 border border-red-500/25 bg-red-500/[0.06] p-2">
-                  <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-red-600">반려 사유</p>
-                  <p className="text-[11px] text-red-600">{manual.rejectReason}</p>
+                  <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.1em] text-red-600">반려 사유</p>
+                  <p className="text-[12px] text-red-600">{manual.rejectReason}</p>
                 </div>
               )}
 
@@ -252,10 +252,10 @@ export default function ReviewManualDetail() {
             </div>
             {diff && (
               <>
-                <p className="mt-2 font-mono text-[10px] text-[#888888]">
+                <p className="mt-2 font-mono text-[12px] text-[#888888]">
                   기준 버전 v{diff.baseVersion} · <span className="text-emerald-600">+{diff.added}</span> / <span className="text-red-600">-{diff.removed}</span>
                 </p>
-                <pre className="mt-2 max-h-72 overflow-auto border border-[#e2e8f0] bg-[#f8fafc] p-3 font-mono text-[11px] leading-5">
+                <pre className="mt-2 max-h-72 overflow-auto border border-[#e2e8f0] bg-[#f8fafc] p-3 font-mono text-[12px] leading-5">
                   {diff.lines.map((line, i) => (
                     <div key={i} className={line.type === 'added' ? 'bg-emerald-500/[0.06] text-emerald-600' : line.type === 'removed' ? 'bg-red-500/[0.06] text-red-600' : 'text-[#888888]'}>
                       {line.type === 'added' ? '+' : line.type === 'removed' ? '-' : ' '} {line.text}
@@ -273,8 +273,8 @@ export default function ReviewManualDetail() {
             <h3 className="mb-4 text-[13px] font-semibold text-[#333333]">검토 패널</h3>
 
             <div className="mb-4">
-              <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">현재 상태</p>
-              <span className={`inline-flex items-center border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] ${
+              <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">현재 상태</p>
+              <span className={`inline-flex items-center border px-3 py-1 font-mono text-[12px] uppercase tracking-[0.08em] ${
                 manual.status === 'published' ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600' :
                 manual.status === 'submitted' ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-600' :
                 'border-[#d9dde3] bg-[#f7f7f7] text-[#6b6b6b]'
@@ -286,22 +286,22 @@ export default function ReviewManualDetail() {
             {manual.status === 'submitted' && (
               <div className="space-y-4">
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">검토 의견</label>
+                  <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d]">검토 의견</label>
                   <textarea
                     value={reviewComment}
                     onChange={(e) => setReviewComment(e.target.value)}
-                    className="w-full border border-[#e2e8f0] bg-transparent p-2 text-[11px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#10b981]"
+                    className="w-full border border-[#e2e8f0] bg-transparent p-2 text-[12px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#10b981]"
                     rows={3}
                     placeholder="검토 의견을 입력하세요 (선택사항)"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">반려 사유</label>
+                  <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d]">반려 사유</label>
                   <textarea
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
-                    className="w-full border border-[#e2e8f0] bg-transparent p-2 text-[11px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#10b981]"
+                    className="w-full border border-[#e2e8f0] bg-transparent p-2 text-[12px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#10b981]"
                     rows={2}
                     placeholder="반려 시 사유를 입력하세요 (필수)"
                   />
@@ -333,7 +333,7 @@ export default function ReviewManualDetail() {
                 <div className="border border-emerald-500/30 bg-emerald-500/[0.05] p-3 text-center">
                   <p className="text-[13px] font-semibold text-emerald-600">승인 완료</p>
                 </div>
-                <div className="space-y-2 border border-[#e2e8f0] bg-[#fafafa] p-3 text-[11px]">
+                <div className="space-y-2 border border-[#e2e8f0] bg-[#fafafa] p-3 text-[12px]">
                   <p className="text-[#737373]">
                     <span className="text-[#929292]">승인자:</span>{' '}
                     <span className="text-[#4a4a4a]">{manual.approvedBy || manual.approver?.name || '-'}</span>
@@ -356,7 +356,7 @@ export default function ReviewManualDetail() {
 
             {manual.status === 'draft' && (
               <div className="border border-[#e2e8f0] bg-[#fafafa] p-3 text-center">
-                <p className="text-[11px] text-[#7d7d7d]">아직 검토 요청되지 않음</p>
+                <p className="text-[12px] text-[#7d7d7d]">아직 검토 요청되지 않음</p>
               </div>
             )}
           </Card>

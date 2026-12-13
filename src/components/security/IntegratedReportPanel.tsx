@@ -143,13 +143,13 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
         <header className="border-b-2 border-[#0f172a] pb-4">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#059669]">CERT SECURITY AI LAB</p>
+              <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-[#059669]">CERT SECURITY AI LAB</p>
               <h1 className="mt-1 text-[22px] font-bold tracking-[-0.03em] text-[#0f172a]">
                 보안 진단 통합 보고서
               </h1>
               <p className="mt-1 text-[12px] text-[#475569]">{state.tenant.organizationName}</p>
             </div>
-            <div className="text-right text-[10px] text-[#64748b]">
+            <div className="text-right text-[12px] text-[#64748b]">
               <p>생성일 {generatedAt.toLocaleString('ko-KR')}</p>
               <p className="mt-0.5 font-mono">TENANT {state.tenant.tenantId.slice(0, 26)}</p>
               <p className="font-mono">PLAN {state.tenant.plan}</p>
@@ -167,12 +167,12 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
               { label: '관리 자산', value: `${state.assets.length}대` },
             ].map((kpi) => (
               <div key={kpi.label} className="rounded-md border border-[#e2e8f0] bg-[#f8fafc] p-2.5 print:bg-white">
-                <p className="text-[9px] uppercase tracking-[0.08em] text-[#64748b]">{kpi.label}</p>
+                <p className="text-[12px] uppercase tracking-[0.08em] text-[#64748b]">{kpi.label}</p>
                 <p className="mt-1 text-[18px] font-semibold text-[#0f172a]">{kpi.value}</p>
               </div>
             ))}
           </div>
-          <p className="mt-3 break-keep text-[11px] leading-5 text-[#334155]">
+          <p className="mt-3 break-keep text-[12px] leading-5 text-[#334155]">
             본 보고서는 <strong>{state.tenant.organizationName}</strong> 의 보안 워크스페이스 데이터를 기준으로 생성되었습니다.
             평균 보안점수 <strong>{average}점</strong>, 긴급 미조치 취약점 <strong>{metrics.openCriticalHigh}건</strong>,
             ISMS-P 이행률 <strong>{readiness}%</strong>, 위험 수용 기준(DoA {state.settings.doaThreshold}점) 초과 위험{' '}
@@ -182,7 +182,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
 
         <section className="mt-5">
           <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-[#0f172a]">2. 자산 현황</h2>
-          <table className="mt-2 w-full border-collapse text-left text-[10px]">
+          <table className="mt-2 w-full border-collapse text-left text-[12px]">
             <thead>
               <tr className="bg-[#f1f5f9] text-[#334155] print:bg-[#f1f5f9]">
                 <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">호스트명</th>
@@ -213,10 +213,10 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
 
         <section className="mt-5">
           <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-[#0f172a]">3. 기술적 취약점 진단 결과</h2>
-          <p className="mt-1.5 text-[10px] text-[#64748b]">
+          <p className="mt-1.5 text-[12px] text-[#64748b]">
             치명 {severity.CRITICAL} · 높음 {severity.HIGH} · 보통 {severity.MEDIUM} · 낮음 {severity.LOW} (미조치 기준)
           </p>
-          <table className="mt-2 w-full border-collapse text-left text-[10px]">
+          <table className="mt-2 w-full border-collapse text-left text-[12px]">
             <thead>
               <tr className="bg-[#f1f5f9] text-[#334155]">
                 <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">코드</th>
@@ -248,7 +248,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
         <section className="mt-5">
           <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-[#0f172a]">4. ISMS-P 이행률 및 갭 분석</h2>
           <div className="mt-2 rounded-md border border-[#e2e8f0] bg-[#f8fafc] p-2.5 print:bg-white">
-            <p className="text-[10px] text-[#475569]">
+            <p className="text-[12px] text-[#475569]">
               ISMS-P 이행률 <strong className="text-[#0f172a]">{readiness}%</strong> · 미이행·부분이행{' '}
               <strong className="text-[#0f172a]">{metrics.checklistGaps.length}건</strong>
             </p>
@@ -257,15 +257,15 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
             <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-3">
               {metrics.assetReadiness.map((row) => (
                 <div key={row.asset.id} className="rounded-md border border-[#e2e8f0] px-2.5 py-2">
-                  <p className="truncate text-[10px] font-semibold text-[#0f172a]">{row.asset.hostname}</p>
-                  <p className="mt-0.5 text-[9px] text-[#64748b]">
+                  <p className="truncate text-[12px] font-semibold text-[#0f172a]">{row.asset.hostname}</p>
+                  <p className="mt-0.5 text-[12px] text-[#64748b]">
                     이행률 {row.readiness}% · 갭 {row.gaps} · 연결 {row.linkedControls}
                   </p>
                 </div>
               ))}
             </div>
           )}
-          <table className="mt-2 w-full border-collapse text-left text-[10px]">
+          <table className="mt-2 w-full border-collapse text-left text-[12px]">
             <thead>
               <tr className="bg-[#f1f5f9] text-[#334155]">
                 <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">통제번호</th>
@@ -294,7 +294,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
 
         <section className="mt-5">
           <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-[#0f172a]">5. 위험평가 결과</h2>
-          <table className="mt-2 w-full border-collapse text-left text-[10px]">
+          <table className="mt-2 w-full border-collapse text-left text-[12px]">
             <thead>
               <tr className="bg-[#f1f5f9] text-[#334155]">
                 <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">위험 시나리오</th>
@@ -323,7 +323,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
           </table>
         </section>
 
-        <footer className="mt-6 flex items-center justify-between border-t border-[#e2e8f0] pt-2 text-[9px] text-[#94a3b8]">
+        <footer className="mt-6 flex items-center justify-between border-t border-[#e2e8f0] pt-2 text-[12px] text-[#94a3b8]">
           <span className="flex items-center gap-1">
             <FileBarChart className="h-3 w-3" />
             CERT SecurityAI Lab · Integrated Security Report

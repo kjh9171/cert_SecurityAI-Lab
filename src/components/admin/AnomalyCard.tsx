@@ -48,12 +48,12 @@ export function AnomalyCard({ type, title, description, severity, count, samples
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1">
           <div className="mb-1 flex items-center gap-2">
-            <span className={`border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${style.badge}`}>
+            <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${style.badge}`}>
               {style.label}
             </span>
             <AnomalyTypeBadge type={type} />
             {count && count > 0 && (
-              <span className="font-mono text-[10px] text-[#888888]">{count}회</span>
+              <span className="font-mono text-[12px] text-[#888888]">{count}회</span>
             )}
           </div>
           <p className="text-sm font-medium text-[#1a1a1a]">{title}</p>
@@ -61,7 +61,7 @@ export function AnomalyCard({ type, title, description, severity, count, samples
           {samples && samples.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
               {samples.map((sample, si) => (
-                <span key={si} className="border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[9px] text-[#737373]">
+                <span key={si} className="border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[12px] text-[#737373]">
                   {sample}
                 </span>
               ))}
@@ -69,7 +69,7 @@ export function AnomalyCard({ type, title, description, severity, count, samples
           )}
         </div>
         {lastAt && (
-          <span className="shrink-0 font-mono text-[10px] text-[#888888]">
+          <span className="shrink-0 font-mono text-[12px] text-[#888888]">
             {new Date(lastAt).toLocaleString('ko-KR')}
           </span>
         )}

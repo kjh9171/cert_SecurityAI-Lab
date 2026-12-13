@@ -39,7 +39,7 @@ export default function Onboarding() {
   return (
     <div className="mx-auto max-w-3xl space-y-10 break-keep">
       <header className="space-y-3">
-        <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
+        <p className="flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-[#737373]">
           <span aria-hidden className="inline-block h-[3px] w-[3px] bg-[#acacac]" />
           Onboarding · 시작 가이드
         </p>
@@ -60,18 +60,18 @@ export default function Onboarding() {
           {steps.map((s) => (
             <Link key={s.num} href={s.href} className="group block bg-white p-6 transition-colors hover:bg-[#fafafa]">
               <div className="mb-3 flex items-center gap-3">
-                <span className={`flex h-8 w-8 items-center justify-center border font-mono text-[11px] ${s.done ? 'border-[#b0b0b0] text-[#1a1a1a]' : 'border-[#d9dde3] text-[#737373]'}`}>
+                <span className={`flex h-8 w-8 items-center justify-center border font-mono text-[12px] ${s.done ? 'border-[#b0b0b0] text-[#1a1a1a]' : 'border-[#d9dde3] text-[#737373]'}`}>
                   {s.done ? <CheckCircle className="h-4 w-4" strokeWidth={1.6} /> : String(s.num).padStart(2, '0')}
                 </span>
                 <h3 className="text-[15px] font-semibold tracking-tight text-[#1a1a1a]">{s.title}</h3>
               </div>
               <p className="text-[13px] leading-relaxed text-[#737373]">{s.desc}</p>
               {s.done ? (
-                <span className="mt-3 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-emerald-600/80">
+                <span className="mt-3 inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.12em] text-emerald-600/80">
                   <CheckCircle className="h-3 w-3" /> 완료
                 </span>
               ) : (
-                <span className="mt-3 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373] transition-colors group-hover:text-[#10b981]">
+                <span className="mt-3 inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.12em] text-[#737373] transition-colors group-hover:text-[#10b981]">
                   시작하기 <ArrowRight className="h-3 w-3" />
                 </span>
               )}

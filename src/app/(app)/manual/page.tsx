@@ -418,7 +418,7 @@ export default function OperationManual() {
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p>
       </div>
     );
   }
@@ -427,22 +427,22 @@ export default function OperationManual() {
     <div className="mx-auto max-w-6xl space-y-6 break-keep">
       <div className="flex flex-col justify-between gap-4 border-b border-[#e2e8f0] pb-4 md:flex-row md:items-end">
         <div>
-          <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
+          <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-[#737373]">
             <span aria-hidden className="inline-block h-[3px] w-[3px] bg-[#acacac]" />
             ISMS-P MANUAL
           </p>
           <h1 className="text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-[#333333]">운영명세서</h1>
-          <p className="mt-1 text-[11px] text-[#7d7d7d]">ISMS-P 101개 통제항목 준수 현황 및 운영명세를 관리합니다.</p>
+          <p className="mt-1 text-[12px] text-[#7d7d7d]">ISMS-P 101개 통제항목 준수 현황 및 운영명세를 관리합니다.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex border border-[#e2e8f0] bg-white p-1">
-            <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 text-[11px] font-medium transition-colors duration-300 ${activeTab === 'dashboard' ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#7d7d7d] hover:text-[#10b981]/70'}`}>대시보드</button>
-            <button onClick={() => setActiveTab('control')} className={`px-4 py-2 text-[11px] font-medium transition-colors duration-300 ${activeTab === 'control' ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#7d7d7d] hover:text-[#10b981]/70'}`}>통제항목 평가</button>
+            <button onClick={() => setActiveTab('dashboard')} className={`px-4 py-2 text-[12px] font-medium transition-colors duration-300 ${activeTab === 'dashboard' ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#7d7d7d] hover:text-[#10b981]/70'}`}>대시보드</button>
+            <button onClick={() => setActiveTab('control')} className={`px-4 py-2 text-[12px] font-medium transition-colors duration-300 ${activeTab === 'control' ? 'bg-[#ececec] text-[#1a1a1a]' : 'text-[#7d7d7d] hover:text-[#10b981]/70'}`}>통제항목 평가</button>
           </div>
           {changeHistory.length > 0 && activeTab === 'dashboard' && (
             <button
               onClick={() => setShowChangeHistory(true)}
-              className="flex items-center gap-1.5 border border-[#e2e8f0] px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#666666] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]"
+              className="flex items-center gap-1.5 border border-[#e2e8f0] px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#666666] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]"
             >
               변경 이력 ({changeHistory.length})
             </button>
@@ -454,41 +454,41 @@ export default function OperationManual() {
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
             <Card className="text-center">
-              <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">전체 항목</p>
+              <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">전체 항목</p>
               <p className="text-2xl font-semibold tabular-nums text-[#333333]">{stats.total}</p>
             </Card>
             <Card className="text-center">
-              <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">이행</p>
+              <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">이행</p>
               <p className="text-2xl font-semibold tabular-nums text-emerald-600">{stats.compliant}</p>
             </Card>
             <Card className="text-center">
-              <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">부분이행</p>
+              <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">부분이행</p>
               <p className="text-2xl font-semibold tabular-nums text-amber-600">{stats.partial}</p>
             </Card>
             <Card className="text-center">
-              <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">미이행</p>
+              <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">미이행</p>
               <p className="text-2xl font-semibold tabular-nums text-red-600">{stats.nonCompliant}</p>
             </Card>
             <Card className="text-center">
-              <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">준수율</p>
+              <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">준수율</p>
               <p className="text-2xl font-semibold tabular-nums text-[#333333]">{stats.rate}%</p>
             </Card>
           </div>
 
           <Card>
             <div className="mb-4 flex items-center justify-between gap-3">
-              <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">전체 인증 준비도</h3>
+              <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">전체 인증 준비도</h3>
               <span className="text-xl font-semibold tabular-nums text-[#333333]">{stats.rate}%</span>
             </div>
             <ProgressBar progress={stats.rate} label="충족률" />
-            <p className="mt-2 text-[11px] text-[#7d7d7d]">
+            <p className="mt-2 text-[12px] text-[#7d7d7d]">
               {stats.rate >= 80 ? '인증 심사 준비 완료 단계입니다.' : stats.rate >= 60 ? '추가 보완이 필요한 항목이 있습니다.' : '대부분의 통제항목에 대한 보완이 필요합니다.'}
             </p>
           </Card>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             <Card>
-              <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">통제항목 상태 분포</h3>
+              <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">통제항목 상태 분포</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
                   <Pie data={chartData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
@@ -499,7 +499,7 @@ export default function OperationManual() {
               </ResponsiveContainer>
             </Card>
             <Card>
-              <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">도메인별 준수 현황</h3>
+              <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">도메인별 준수 현황</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={domainStats}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#eef0f2" />
@@ -513,7 +513,7 @@ export default function OperationManual() {
               </ResponsiveContainer>
             </Card>
             <Card>
-              <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">준수율 추이</h3>
+              <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">준수율 추이</h3>
               <ResponsiveContainer width="100%" height={250}>
                 <LineChart data={trendData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#eef0f2" />
@@ -527,7 +527,7 @@ export default function OperationManual() {
           </div>
 
           <Card>
-            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">도메인별 준수율 레이더 분석</h3>
+            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">도메인별 준수율 레이더 분석</h3>
             <ResponsiveContainer width="100%" height={300}>
               <RadarChart data={radarData}>
                 <PolarGrid stroke="#e2e8f0" />
@@ -540,8 +540,8 @@ export default function OperationManual() {
           </Card>
 
           <Card>
-            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">운영명세서 종합 보고</h3>
-            <div className="space-y-3 text-[11px]">
+            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">운영명세서 종합 보고</h3>
+            <div className="space-y-3 text-[12px]">
               <div className="border border-[#e2e8f0] bg-[#fafafa] p-4">
                 <p className="mb-2 font-semibold text-[#4a4a4a]">인증 준비 현황</p>
                 <p className="leading-relaxed text-[#6b6b6b]">전체 {stats.total}개 통제항목 중 {stats.compliant}개 항목이 이행되었으며, 준수율은 {stats.rate}%입니다. {stats.nonCompliant}개 항목에 대한 보완이 시급합니다.</p>
@@ -562,11 +562,11 @@ export default function OperationManual() {
       {activeTab === 'control' && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center gap-3">
-            <label className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">연도</label>
+            <label className="font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">연도</label>
             <select
               value={year}
               onChange={(e) => { setYear(parseInt(e.target.value)); setEditingCode(null); setChangeHistory([]); }}
-              className="border border-[#e2e8f0] bg-transparent px-3 py-1.5 text-[11px] font-medium text-[#4a4a4a] outline-none transition-colors focus:border-[#10b981] [&>option]:bg-white"
+              className="border border-[#e2e8f0] bg-transparent px-3 py-1.5 text-[12px] font-medium text-[#4a4a4a] outline-none transition-colors focus:border-[#10b981] [&>option]:bg-white"
             >
               {availableYears.map((y) => (
                 <option key={y} value={y}>{y}년</option>
@@ -577,7 +577,7 @@ export default function OperationManual() {
             </select>
             <button
               onClick={handleCreateYear}
-              className="border border-[#e2e8f0] px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#666666] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]"
+              className="border border-[#e2e8f0] px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#666666] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]"
             >
               + 연도 추가
             </button>
@@ -585,10 +585,10 @@ export default function OperationManual() {
               {changeHistory.length > 0 && (
                 <button
                   onClick={() => setShowChangeHistory(true)}
-                  className="flex items-center gap-1.5 border border-[#e2e8f0] px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#666666] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]"
+                  className="flex items-center gap-1.5 border border-[#e2e8f0] px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#666666] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]"
                 >
                   <span>변경 이력</span>
-                  <span className="border border-[#d9dde3] px-1.5 py-0.5 text-[9px]">{changeHistory.length}</span>
+                  <span className="border border-[#d9dde3] px-1.5 py-0.5 text-[12px]">{changeHistory.length}</span>
                 </button>
               )}
               <Button
@@ -608,32 +608,32 @@ export default function OperationManual() {
             <div className="flex flex-col items-start gap-4 md:flex-row md:items-center">
               <div className="grid flex-1 grid-cols-2 gap-3 md:grid-cols-5">
                 <div className="text-center">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">전체</p>
+                  <p className="font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">전체</p>
                   <p className="text-lg font-semibold tabular-nums text-[#333333]">{CONTROL_ITEMS_101.length}</p>
                 </div>
                 <div className="text-center">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-emerald-600/80">이행</p>
+                  <p className="font-mono text-[12px] uppercase tracking-[0.1em] text-emerald-600/80">이행</p>
                   <p className="text-lg font-semibold tabular-nums text-emerald-600">{stats.compliant}</p>
                 </div>
                 <div className="text-center">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-amber-600/80">부분이행</p>
+                  <p className="font-mono text-[12px] uppercase tracking-[0.1em] text-amber-600/80">부분이행</p>
                   <p className="text-lg font-semibold tabular-nums text-amber-600">{stats.partial}</p>
                 </div>
                 <div className="text-center">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-red-600/80">미이행</p>
+                  <p className="font-mono text-[12px] uppercase tracking-[0.1em] text-red-600/80">미이행</p>
                   <p className="text-lg font-semibold tabular-nums text-red-600">{stats.nonCompliant}</p>
                 </div>
                 <div className="text-center">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">미평가</p>
+                  <p className="font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">미평가</p>
                   <p className="text-lg font-semibold tabular-nums text-[#888888]">{stats.notAssessed}</p>
                 </div>
               </div>
               <div className="w-full md:w-48">
                 <ProgressBar progress={stats.rate} label="준수율" />
-                <p className="mt-1 text-center text-[11px] font-semibold tabular-nums text-[#555555]">{stats.rate}%</p>
+                <p className="mt-1 text-center text-[12px] font-semibold tabular-nums text-[#555555]">{stats.rate}%</p>
               </div>
               {finalization?.status === 'approved' && (
-                <div className="border border-emerald-500/30 bg-emerald-500/[0.04] p-3 text-[11px]">
+                <div className="border border-emerald-500/30 bg-emerald-500/[0.04] p-3 text-[12px]">
                   <p className="font-semibold text-emerald-600">최종결제 완료</p>
                   <p className="mt-0.5 text-emerald-600/60">승인: {finalization.approvedBy} · {finalization.approvedAt ? new Date(finalization.approvedAt).toLocaleDateString('ko-KR') : '-'}</p>
                   {finalization.approverComment && <p className="mt-0.5 text-emerald-600/50">{finalization.approverComment}</p>}
@@ -654,13 +654,13 @@ export default function OperationManual() {
 
           {Object.entries(groupedByDomain).map(([domain, areas]) => (
             <div key={domain} className="overflow-hidden border border-[#e2e8f0] bg-white">
-              <div className="border-b border-[#e2e8f0] px-5 py-3.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">{domain}</div>
+              <div className="border-b border-[#e2e8f0] px-5 py-3.5 font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">{domain}</div>
               {Object.entries(areas).map(([area, areaItems]) => {
                 const areaCompliant = areaItems.filter(c => controlStatus[c.code] === 'Y').length;
                 const areaTotal = areaItems.length;
                 return (
                   <div key={area} className="divide-y divide-[#e2e8f0]">
-                    <div className="flex justify-between bg-[#fafafa] px-5 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#929292]">
+                    <div className="flex justify-between bg-[#fafafa] px-5 py-2 font-mono text-[12px] uppercase tracking-[0.12em] text-[#929292]">
                       <span>{area}</span>
                       <span>{areaCompliant}/{areaTotal} 이행</span>
                     </div>
@@ -672,22 +672,22 @@ export default function OperationManual() {
                         <div key={item.code}>
                           <div
                             onClick={() => { if (!isEditing) setExpandedItems({ ...expandedItems, [item.code]: !isExp }); }}
-                            className="flex cursor-pointer items-center justify-between gap-4 px-5 py-3.5 text-[11px] transition-colors hover:bg-[#fafafa]"
+                            className="flex cursor-pointer items-center justify-between gap-4 px-5 py-3.5 text-[12px] transition-colors hover:bg-[#fafafa]"
                           >
                             <div className="flex min-w-0 items-start gap-3">
                               <span className="w-24 shrink-0 font-mono font-semibold text-[#888888]">{item.code}</span>
                               <div className="min-w-0">
                                 <span className="font-medium text-[#333333]">{item.title}</span>
-                                <p className="mt-0.5 truncate text-[10px] text-[#888888]">{item.objective}</p>
+                                <p className="mt-0.5 truncate text-[12px] text-[#888888]">{item.objective}</p>
                               </div>
                             </div>
                             <div className="flex shrink-0 items-center gap-2">
                               {getControlStatusBadge(cStatus)}
-                              <span className="font-mono text-[10px] text-[#929292]">{isExp ? '▲' : '▼'}</span>
+                              <span className="font-mono text-[12px] text-[#929292]">{isExp ? '▲' : '▼'}</span>
                             </div>
                           </div>
                           {isExp && (
-                            <div className="space-y-4 border-t border-[#e2e8f0] bg-[#fafafa] px-5 pb-5 pt-2 text-[11px]">
+                            <div className="space-y-4 border-t border-[#e2e8f0] bg-[#fafafa] px-5 pb-5 pt-2 text-[12px]">
                               {isEditing ? (
                                 <>
                                   <div className="flex items-center gap-2 flex-wrap">
@@ -701,7 +701,7 @@ export default function OperationManual() {
                                       <button
                                         key={opt.value}
                                         onClick={() => setEditForm({ ...editForm, status: opt.value })}
-                                        className={`px-3 py-1.5 rounded-lg text-[10px] font-bold transition ${editForm.status === opt.value ? opt.cls : 'bg-[#f7f7f7] text-[#6b6b6b] border border-[#e2e8f0]'
+                                        className={`px-3 py-1.5 rounded-lg text-[12px] font-bold transition ${editForm.status === opt.value ? opt.cls : 'bg-[#f7f7f7] text-[#6b6b6b] border border-[#e2e8f0]'
                                           }`}
                                       >
                                         {opt.label}
@@ -711,7 +711,7 @@ export default function OperationManual() {
 
                                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
-                                      <span className="block text-[10px] font-bold text-[#888888] mb-1">운영여부</span>
+                                      <span className="block text-[12px] font-bold text-[#888888] mb-1">운영여부</span>
                                       <select
                                         value={editForm.operationStatus}
                                         onChange={(e) => setEditForm({ ...editForm, operationStatus: e.target.value })}
@@ -725,7 +725,7 @@ export default function OperationManual() {
                                       </select>
                                     </div>
                                     <div>
-                                      <span className="block text-[10px] font-bold text-[#888888] mb-1">인증구분</span>
+                                      <span className="block text-[12px] font-bold text-[#888888] mb-1">인증구분</span>
                                       <input
                                         type="text"
                                         value={editForm.certType}
@@ -737,7 +737,7 @@ export default function OperationManual() {
                                   </div>
 
                                   <div>
-                                    <span className="block text-[10px] font-bold text-[#888888] mb-1">운영현황</span>
+                                    <span className="block text-[12px] font-bold text-[#888888] mb-1">운영현황</span>
                                     <textarea
                                       value={editForm.operationDetail}
                                       onChange={(e) => setEditForm({ ...editForm, operationDetail: e.target.value })}
@@ -748,20 +748,20 @@ export default function OperationManual() {
 
                                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
-                                      <span className="block text-[10px] font-bold text-[#888888] mb-1">관련문서</span>
+                                      <span className="block text-[12px] font-bold text-[#888888] mb-1">관련문서</span>
                                       <textarea
                                         value={editForm.relatedDocs}
                                         onChange={(e) => setEditForm({ ...editForm, relatedDocs: e.target.value })}
-                                        className="w-full p-2.5 border border-[#e2e8f0] bg-transparent text-[#333333] outline-none focus:border-[#10b981] font-mono text-[10px]"
+                                        className="w-full p-2.5 border border-[#e2e8f0] bg-transparent text-[#333333] outline-none focus:border-[#10b981] font-mono text-[12px]"
                                         rows={3} placeholder='[{"name":"정책서", "url":"/docs/policy.pdf"}]'
                                       />
                                     </div>
                                     <div>
-                                      <span className="block text-[10px] font-bold text-[#888888] mb-1">기록/증적자료</span>
+                                      <span className="block text-[12px] font-bold text-[#888888] mb-1">기록/증적자료</span>
                                       <textarea
                                         value={editForm.evidenceRecords}
                                         onChange={(e) => setEditForm({ ...editForm, evidenceRecords: e.target.value })}
-                                        className="w-full p-2.5 border border-[#e2e8f0] bg-transparent text-[#333333] outline-none focus:border-[#10b981] font-mono text-[10px]"
+                                        className="w-full p-2.5 border border-[#e2e8f0] bg-transparent text-[#333333] outline-none focus:border-[#10b981] font-mono text-[12px]"
                                         rows={3} placeholder='[{"name":"회의록", "desc":"위원회", "date":"2024-03-15"}]'
                                       />
                                     </div>
@@ -769,7 +769,7 @@ export default function OperationManual() {
 
                                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
-                                      <span className="block text-[10px] font-bold text-[#888888] mb-1">담당자</span>
+                                      <span className="block text-[12px] font-bold text-[#888888] mb-1">담당자</span>
                                       <input
                                         type="text"
                                         value={editForm.managerName}
@@ -779,7 +779,7 @@ export default function OperationManual() {
                                       />
                                     </div>
                                     <div>
-                                      <span className="block text-[10px] font-bold text-[#888888] mb-1">현황 및 문제점</span>
+                                      <span className="block text-[12px] font-bold text-[#888888] mb-1">현황 및 문제점</span>
                                       <textarea
                                         value={editForm.evidence}
                                         onChange={(e) => setEditForm({ ...editForm, evidence: e.target.value })}
@@ -791,7 +791,7 @@ export default function OperationManual() {
 
                                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
-                                      <span className="block text-[10px] font-bold text-[#888888] mb-1">개선방안</span>
+                                      <span className="block text-[12px] font-bold text-[#888888] mb-1">개선방안</span>
                                       <textarea
                                         value={editForm.remediation}
                                         onChange={(e) => setEditForm({ ...editForm, remediation: e.target.value })}
@@ -800,7 +800,7 @@ export default function OperationManual() {
                                       />
                                     </div>
                                     <div>
-                                      <span className="block text-[10px] font-bold text-[#888888] mb-1">평가</span>
+                                      <span className="block text-[12px] font-bold text-[#888888] mb-1">평가</span>
                                       <textarea
                                         value={editForm.assessment}
                                         onChange={(e) => setEditForm({ ...editForm, assessment: e.target.value })}
@@ -818,15 +818,15 @@ export default function OperationManual() {
                               ) : (
                                 <>
                                   <div className="p-3 border border-[#e2e8f0] bg-[#fafafa]">
-                                    <span className="block text-[10px] font-bold text-[#888888] mb-1">통제목적</span>
+                                    <span className="block text-[12px] font-bold text-[#888888] mb-1">통제목적</span>
                                     <p className="text-[#6b6b6b]">{item.objective}</p>
                                   </div>
                                   <div className="p-3 border border-[#e2e8f0] bg-[#fafafa]">
-                                    <span className="block text-[10px] font-bold text-[#888888] mb-1">요구사항</span>
+                                    <span className="block text-[12px] font-bold text-[#888888] mb-1">요구사항</span>
                                     <p className="text-[#6b6b6b]">{item.requirement}</p>
                                   </div>
                                   <div className="p-3 border border-[#e2e8f0] bg-[#fafafa]">
-                                    <span className="block text-[10px] font-bold text-[#888888] mb-1">주요 확인사항</span>
+                                    <span className="block text-[12px] font-bold text-[#888888] mb-1">주요 확인사항</span>
                                     <div className="space-y-1 mt-1">
                                       {item.keyChecks.map((check, idx) => (
                                         <p key={idx} className="text-[#6b6b6b]">{idx + 1}. {check}</p>
@@ -860,10 +860,10 @@ export default function OperationManual() {
             </div>
             <div className="space-y-2 overflow-y-auto p-4">
               {changeHistory.length === 0 ? (
-                <p className="py-8 text-center text-[11px] text-[#7d7d7d]">변경 이력이 없습니다.</p>
+                <p className="py-8 text-center text-[12px] text-[#7d7d7d]">변경 이력이 없습니다.</p>
               ) : (
                 changeHistory.map((rec) => (
-                  <div key={rec.id} className="flex items-start gap-3 border border-[#e2e8f0] bg-[#fafafa] p-3 text-[11px]">
+                  <div key={rec.id} className="flex items-start gap-3 border border-[#e2e8f0] bg-[#fafafa] p-3 text-[12px]">
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#e2e8f0] font-mono font-semibold text-[#666666]">
                       {rec.newStatus}
                     </div>
@@ -877,14 +877,14 @@ export default function OperationManual() {
                         <span>→</span>
                         <span className="font-semibold text-[#555555]">&quot;{rec.newStatus}&quot;</span>
                       </div>
-                      <p className="mt-0.5 font-mono text-[10px] text-[#929292]">{rec.changedAt.toLocaleString('ko-KR')}</p>
+                      <p className="mt-0.5 font-mono text-[12px] text-[#929292]">{rec.changedAt.toLocaleString('ko-KR')}</p>
                     </div>
                   </div>
                 ))
               )}
             </div>
             <div className="flex shrink-0 justify-end border-t border-[#e2e8f0] p-3">
-              <button onClick={() => { setShowChangeHistory(false); }} className="border border-[#e2e8f0] px-4 py-1.5 text-[11px] font-medium text-[#666666] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]">닫기</button>
+              <button onClick={() => { setShowChangeHistory(false); }} className="border border-[#e2e8f0] px-4 py-1.5 text-[12px] font-medium text-[#666666] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981]">닫기</button>
             </div>
           </div>
         </div>
@@ -898,12 +898,12 @@ export default function OperationManual() {
               <button onClick={() => setShowFinalizeModal(false)} className="text-xl text-[#7d7d7d] transition-colors hover:text-[#10b981]">&times;</button>
             </div>
             <div className="space-y-4 p-5">
-              <div className="space-y-1 border border-[#e2e8f0] bg-[#fafafa] p-3 text-[11px]">
+              <div className="space-y-1 border border-[#e2e8f0] bg-[#fafafa] p-3 text-[12px]">
                 <div className="flex justify-between"><span className="text-[#888888]">평가 완료</span><span className="font-semibold tabular-nums text-[#333333]">{stats.compliant + stats.partial + stats.nonCompliant}/{CONTROL_ITEMS_101.length}</span></div>
                 <div className="flex justify-between"><span className="text-[#888888]">준수율</span><span className="font-semibold tabular-nums text-[#333333]">{stats.rate}%</span></div>
               </div>
               <div>
-                <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">책임자 이름</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d]">책임자 이름</label>
                 <input
                   type="text"
                   value={finalizeForm.approverName}
@@ -913,7 +913,7 @@ export default function OperationManual() {
                 />
               </div>
               <div>
-                <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">코멘트</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d]">코멘트</label>
                 <textarea
                   value={finalizeForm.approverComment}
                   onChange={e => setFinalizeForm({ ...finalizeForm, approverComment: e.target.value })}
@@ -923,7 +923,7 @@ export default function OperationManual() {
                 />
               </div>
               {finalizeStats && (
-                <div className="grid grid-cols-3 gap-2 text-center font-mono text-[10px]">
+                <div className="grid grid-cols-3 gap-2 text-center font-mono text-[12px]">
                   <div className="border border-emerald-500/25 bg-emerald-500/[0.06] p-2"><span className="font-semibold text-emerald-600">{finalizeStats.compliant}건 이행</span></div>
                   <div className="border border-amber-500/25 bg-amber-500/[0.06] p-2"><span className="font-semibold text-amber-600">{finalizeStats.partial}건 부분이행</span></div>
                   <div className="border border-red-500/25 bg-red-500/[0.06] p-2"><span className="font-semibold text-red-600">{finalizeStats.nonCompliant}건 미이행</span></div>

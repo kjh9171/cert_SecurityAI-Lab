@@ -28,7 +28,7 @@ const TYPE_COLORS: Record<string, string> = {
 
 export function AnomalyTypeBadge({ type }: AnomalyTypeBadgeProps) {
   return (
-    <span className={`border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${TYPE_COLORS[type] || 'border-[#e2e8f0] text-[#737373]'}`}>
+    <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${TYPE_COLORS[type] || 'border-[#e2e8f0] text-[#737373]'}`}>
       {TYPE_LABELS[type] || type}
     </span>
   );

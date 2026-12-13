@@ -30,15 +30,15 @@ export function RevenueStatsWidget({ mrr, proUsers, enterpriseUsers, isLoading }
         </svg>
       </div>
       <div className="space-y-1">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">월간 반복 매출 (MRR, USD)</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">월간 반복 매출 (MRR, USD)</p>
         <p className="text-2xl font-medium tracking-[-0.02em] text-[#1a1a1a]">${mrr.toLocaleString()}</p>
       </div>
       <div className="mt-4 space-y-1.5 border-t border-[#e2e8f0] pt-3">
-        <div className="flex items-center justify-between text-[11px]">
+        <div className="flex items-center justify-between text-[12px]">
           <span className="text-[#737373]">Pro 구독</span>
           <span className="font-mono text-[#4a4a4a]">{proUsers}</span>
         </div>
-        <div className="flex items-center justify-between text-[11px]">
+        <div className="flex items-center justify-between text-[12px]">
           <span className="text-[#737373]">Enterprise 구독</span>
           <span className="font-mono text-[#4a4a4a]">{enterpriseUsers}</span>
         </div>

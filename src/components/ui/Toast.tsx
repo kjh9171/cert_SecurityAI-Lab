@@ -137,7 +137,7 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
         {toast.action && (
           <button
             onClick={toast.action.onClick}
-            className="mt-2 border-b border-[#c0c0c0] pb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981]"
+            className="mt-2 border-b border-[#c0c0c0] pb-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981]"
           >
             {toast.action.label}
           </button>

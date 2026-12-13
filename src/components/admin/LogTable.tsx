@@ -67,7 +67,7 @@ export function LogTable({ logs, isLoading }: LogTableProps) {
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full text-left text-xs">
-        <thead className="border-b border-[#e2e8f0] font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">
+        <thead className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d]">
           <tr>
             <th className="px-3 py-2 font-normal">일시</th>
             <th className="px-3 py-2 font-normal">사용자</th>
@@ -80,7 +80,7 @@ export function LogTable({ logs, isLoading }: LogTableProps) {
         <tbody>
           {logs.map((log) => (
             <tr key={log.id} className="border-b border-[#f0f0f0] text-[#4a4a4a] transition-colors duration-300 hover:bg-[#fafafa]">
-              <td className="whitespace-nowrap px-3 py-2 font-mono text-[10px] text-[#888888]">
+              <td className="whitespace-nowrap px-3 py-2 font-mono text-[12px] text-[#888888]">
                 {new Date(log.createdAt).toLocaleString('ko-KR')}
               </td>
               <td className="px-3 py-2">
@@ -90,7 +90,7 @@ export function LogTable({ logs, isLoading }: LogTableProps) {
                 </div>
               </td>
               <td className="px-3 py-2">
-                <span className={`inline-block whitespace-nowrap border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.06em] ${LOG_TYPE_BADGE[log.type] || 'border-[#d9dde3] text-[#666666]'}`}>
+                <span className={`inline-block whitespace-nowrap border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] ${LOG_TYPE_BADGE[log.type] || 'border-[#d9dde3] text-[#666666]'}`}>
                   {LOG_TYPE_LABELS[log.type] || log.type}
                 </span>
               </td>
@@ -100,7 +100,7 @@ export function LogTable({ logs, isLoading }: LogTableProps) {
               <td className="max-w-[120px] truncate px-3 py-2 text-[#7d7d7d]">
                 {log.target || '-'}
               </td>
-              <td className="px-3 py-2 font-mono text-[10px] text-[#888888]">
+              <td className="px-3 py-2 font-mono text-[12px] text-[#888888]">
                 {log.ip || '-'}
               </td>
             </tr>

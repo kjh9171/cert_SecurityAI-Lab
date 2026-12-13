@@ -98,7 +98,7 @@ export default function ReviewIsmsSpec() {
   };
 
   if (loading) {
-    return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p></div>;
+    return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p></div>;
   }
 
   if (!manual) {
@@ -123,7 +123,7 @@ export default function ReviewIsmsSpec() {
         <div>
           <button
             onClick={() => router.push('/admin/isms-specs')}
-            className="mb-2 flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888] transition-colors hover:text-[#10b981]"
+            className="mb-2 flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888] transition-colors hover:text-[#10b981]"
           >
             <svg className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -142,14 +142,14 @@ export default function ReviewIsmsSpec() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="break-keep text-[15px] font-semibold tracking-[-0.02em] text-[#1a1a1a]">{manual.title}</h2>
-                  <p className="mt-1 text-[11px] text-[#888888]">
+                  <p className="mt-1 text-[12px] text-[#888888]">
                     {manual.domain && `${manual.domain} > `}{manual.area}
                   </p>
                 </div>
                 <Badge variant="neutral">v{manual.version}</Badge>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#e2e8f0] pt-3 text-[11px] text-[#888888]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-[#e2e8f0] pt-3 text-[12px] text-[#888888]">
                 <span>작성자: {manual.user.name || manual.user.email}</span>
                 <span>작성일: {new Date(manual.createdAt).toLocaleDateString('ko-KR')}</span>
                 {manual.submittedAt && (
@@ -158,17 +158,17 @@ export default function ReviewIsmsSpec() {
               </div>
               {manual.rejectReason && manual.status === 'draft' && (
                 <div className="mt-2 border border-[#dc2626]/30 bg-[#dc2626]/[0.04] p-3">
-                  <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#dc2626]">반려 사유</p>
+                  <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-[#dc2626]">반려 사유</p>
                   <p className="break-keep text-[12px] text-[#dc2626]/80">{manual.rejectReason}</p>
                 </div>
               )}
 
               <div className="border-t border-[#e2e8f0] pt-4">
-                <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">명세서 내용</h3>
+                <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">명세서 내용</h3>
                 <div className="space-y-3">
                   {Object.entries(content).map(([key, value]) => (
                     <div key={key}>
-                      <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">
+                      <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">
                         {key.replace(/_/g, ' ')}
                       </p>
                       <p className="whitespace-pre-wrap break-keep border border-[#f0f0f0] bg-[#fafafa] p-3 text-[12px] leading-relaxed text-[#555555]">
@@ -188,11 +188,11 @@ export default function ReviewIsmsSpec() {
         {/* Right: Review Panel */}
         <div className="space-y-4">
           <Card>
-            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">검토 패널</h3>
+            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">검토 패널</h3>
 
             <div className="mb-4">
-              <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">현재 상태</p>
-              <span className={`inline-flex items-center border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] ${
+              <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">현재 상태</p>
+              <span className={`inline-flex items-center border px-3 py-1 font-mono text-[12px] uppercase tracking-[0.08em] ${
                 manual.status === 'published' ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' :
                 manual.status === 'submitted' ? 'border-amber-500/40 bg-amber-500/10 text-amber-600' :
                 'border-[#d9dde3] bg-[#f7f7f7] text-[#666666]'
@@ -204,7 +204,7 @@ export default function ReviewIsmsSpec() {
             {manual.status === 'submitted' && (
               <div className="space-y-4">
                 <div>
-                  <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">검토 의견</label>
+                  <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">검토 의견</label>
                   <textarea
                     value={adminComment}
                     onChange={(e) => setAdminComment(e.target.value)}
@@ -215,7 +215,7 @@ export default function ReviewIsmsSpec() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">반려 사유</label>
+                  <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">반려 사유</label>
                   <textarea
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
@@ -249,7 +249,7 @@ export default function ReviewIsmsSpec() {
             {manual.status === 'published' && (
               <div className="space-y-3">
                 <div className="border border-emerald-500/30 bg-emerald-500/[0.06] p-3 text-center">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-emerald-600">✅ 승인 완료</p>
+                  <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-emerald-600">✅ 승인 완료</p>
                 </div>
                 <div className="space-y-2 border border-[#e2e8f0] bg-[#fafafa] p-3 text-[12px]">
                   <p className="text-[#888888]">

@@ -41,7 +41,7 @@ const SEVERITY_STYLES: Record<string, { label: string; color: string }> = {
 };
 
 const FIELD_CLASS = 'border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none';
-const LABEL_CLASS = 'mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]';
+const LABEL_CLASS = 'mb-1 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]';
 
 // ============================================================
 // Main Component
@@ -177,7 +177,7 @@ export default function AdminScriptsPage() {
       <div className="flex h-64 items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p>
         </div>
       </div>
     );
@@ -188,7 +188,7 @@ export default function AdminScriptsPage() {
       {/* Header */}
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / Scripts</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Admin / Scripts</p>
           <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">스크립트 관리</h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -224,7 +224,7 @@ export default function AdminScriptsPage() {
       {showScriptForm && (
         <Card>
           <div className="space-y-3">
-            <h4 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">새 진단 스크립트 추가</h4>
+            <h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">새 진단 스크립트 추가</h4>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className={LABEL_CLASS}>자산 유형 *</label>
@@ -286,28 +286,28 @@ export default function AdminScriptsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="neutral">{script.assetType}</Badge>
                   <span className="truncate text-[12px] font-medium text-[#1a1a1a]">{script.fileName}</span>
-                  <span className="font-mono text-[10px] text-[#888888]">v{script.version}</span>
+                  <span className="font-mono text-[12px] text-[#888888]">v{script.version}</span>
                   {!script.isActive && (
-                    <span className="border border-[#dc2626]/30 bg-[#dc2626]/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#dc2626]">비활성</span>
+                    <span className="border border-[#dc2626]/30 bg-[#dc2626]/10 px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#dc2626]">비활성</span>
                   )}
-                  <span className="font-mono text-[10px] text-[#888888]">
+                  <span className="font-mono text-[12px] text-[#888888]">
                     ({script._count?.checkItems || 0}개 항목)
                   </span>
                 </div>
                 {script.description && (
-                  <p className="mt-1 truncate text-[10px] text-[#888888]">{script.description}</p>
+                  <p className="mt-1 truncate text-[12px] text-[#888888]">{script.description}</p>
                 )}
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               {editingScript === script.id ? (
                 <div className="flex gap-1">
-                  <Button variant="primary" size="sm" className="h-7 px-2 text-[10px]" onClick={handleUpdateScript}>저장</Button>
-                  <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]" onClick={() => setEditingScript(null)}>취소</Button>
+                  <Button variant="primary" size="sm" className="h-7 px-2 text-[12px]" onClick={handleUpdateScript}>저장</Button>
+                  <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]" onClick={() => setEditingScript(null)}>취소</Button>
                 </div>
               ) : (
                 <div className="flex gap-1">
-                  <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]"
+                  <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]"
                     onClick={() => {
                       setEditingScript(script.id);
                       setEditScriptForm({
@@ -319,7 +319,7 @@ export default function AdminScriptsPage() {
                       });
                     }}
                   >수정</Button>
-                  <Button variant="danger" size="sm" className="h-7 px-2 text-[10px]" onClick={() => handleDeleteScript(script.id)}>삭제</Button>
+                  <Button variant="danger" size="sm" className="h-7 px-2 text-[12px]" onClick={() => handleDeleteScript(script.id)}>삭제</Button>
                 </div>
               )}
             </div>
@@ -329,9 +329,9 @@ export default function AdminScriptsPage() {
           {expandedScript === script.id && (
             <div className="mt-3 border-t border-[#e2e8f0] pt-3">
               <div className="mb-2 flex items-center justify-between">
-                <h4 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">점검 항목 ({scriptCheckItems[script.id]?.length || 0}개)</h4>
+                <h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">점검 항목 ({scriptCheckItems[script.id]?.length || 0}개)</h4>
                 {!showItemForm && (
-                  <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]" onClick={() => setShowItemForm(script.id)}>+ 항목 추가</Button>
+                  <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]" onClick={() => setShowItemForm(script.id)}>+ 항목 추가</Button>
                 )}
               </div>
 
@@ -339,7 +339,7 @@ export default function AdminScriptsPage() {
               {showItemForm === script.id && (
                 <div className="mb-3 space-y-2 border border-[#e2e8f0] bg-[#fafafa] p-3">
                   <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-                    <select value={itemForm.category} onChange={(e) => setItemForm({...itemForm, category: e.target.value})} className={`${FIELD_CLASS} px-2 py-1 text-[10px] [&>option]:bg-white [&>option]:text-[#1a1a1a]`}>
+                    <select value={itemForm.category} onChange={(e) => setItemForm({...itemForm, category: e.target.value})} className={`${FIELD_CLASS} px-2 py-1 text-[12px] [&>option]:bg-white [&>option]:text-[#1a1a1a]`}>
                       <option value="">카테고리</option>
                       <option value="계정관리">계정관리</option>
                       <option value="서비스관리">서비스관리</option>
@@ -348,29 +348,29 @@ export default function AdminScriptsPage() {
                       <option value="파일시스템">파일시스템</option>
                       <option value="네트워크">네트워크</option>
                     </select>
-                    <input type="text" value={itemForm.checkName} onChange={(e) => setItemForm({...itemForm, checkName: e.target.value})} className={`${FIELD_CLASS} px-2 py-1 text-[10px]`} placeholder="점검 항목명" />
-                    <select value={itemForm.severity} onChange={(e) => setItemForm({...itemForm, severity: e.target.value})} className={`${FIELD_CLASS} px-2 py-1 text-[10px] [&>option]:bg-white [&>option]:text-[#1a1a1a]`}>
+                    <input type="text" value={itemForm.checkName} onChange={(e) => setItemForm({...itemForm, checkName: e.target.value})} className={`${FIELD_CLASS} px-2 py-1 text-[12px]`} placeholder="점검 항목명" />
+                    <select value={itemForm.severity} onChange={(e) => setItemForm({...itemForm, severity: e.target.value})} className={`${FIELD_CLASS} px-2 py-1 text-[12px] [&>option]:bg-white [&>option]:text-[#1a1a1a]`}>
                       <option value="critical">Critical</option>
                       <option value="high">High</option>
                       <option value="medium">Medium</option>
                       <option value="low">Low</option>
                     </select>
-                    <input type="text" value={itemForm.command} onChange={(e) => setItemForm({...itemForm, command: e.target.value})} className={`${FIELD_CLASS} px-2 py-1 font-mono text-[10px]`} placeholder="명령어" />
+                    <input type="text" value={itemForm.command} onChange={(e) => setItemForm({...itemForm, command: e.target.value})} className={`${FIELD_CLASS} px-2 py-1 font-mono text-[12px]`} placeholder="명령어" />
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="primary" size="sm" className="h-7 px-2 text-[10px]" onClick={() => handleCreateCheckItem(script.id)}>항목 추가</Button>
-                    <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]" onClick={() => setShowItemForm(null)}>취소</Button>
+                    <Button variant="primary" size="sm" className="h-7 px-2 text-[12px]" onClick={() => handleCreateCheckItem(script.id)}>항목 추가</Button>
+                    <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]" onClick={() => setShowItemForm(null)}>취소</Button>
                   </div>
                 </div>
               )}
 
               {/* Check Items List */}
               {loadingItems === script.id ? (
-                <p className="py-4 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">항목 로딩 중...</p>
+                <p className="py-4 text-center font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">항목 로딩 중...</p>
               ) : scriptCheckItems[script.id] && scriptCheckItems[script.id].length > 0 ? (
                 <div className="overflow-x-auto">
-                  <table className="min-w-full text-left text-[10px]">
-                    <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+                  <table className="min-w-full text-left text-[12px]">
+                    <thead className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                       <tr>
                         <th className="px-2 py-1.5 font-normal">카테고리</th>
                         <th className="px-2 py-1.5 font-normal">점검 항목</th>
@@ -383,13 +383,13 @@ export default function AdminScriptsPage() {
                       {(scriptCheckItems[script.id] || []).map((item) => (
                         <tr key={item.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
                           <td className="px-2 py-1.5">
-                            <span className="border border-[#d9dde3] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#666666]">{item.category}</span>
+                            <span className="border border-[#d9dde3] px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#666666]">{item.category}</span>
                           </td>
                           <td className="px-2 py-1.5">
                             <span className="text-[#4a4a4a]">{item.checkName}</span>
                           </td>
                           <td className="px-2 py-1.5">
-                            <span className={`border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${SEVERITY_STYLES[item.severity]?.color || ''}`}>
+                            <span className={`border px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${SEVERITY_STYLES[item.severity]?.color || ''}`}>
                               {SEVERITY_STYLES[item.severity]?.label || item.severity}
                             </span>
                           </td>
@@ -397,7 +397,7 @@ export default function AdminScriptsPage() {
                             <code className="font-mono text-[#737373]">{item.command || '-'}</code>
                           </td>
                           <td className="px-2 py-1.5">
-                            <Button variant="danger" size="sm" className="h-6 px-1.5 text-[9px]" onClick={() => handleDeleteCheckItem(item.id, script.id)}>삭제</Button>
+                            <Button variant="danger" size="sm" className="h-6 px-1.5 text-[12px]" onClick={() => handleDeleteCheckItem(item.id, script.id)}>삭제</Button>
                           </td>
                         </tr>
                       ))}
@@ -405,7 +405,7 @@ export default function AdminScriptsPage() {
                   </table>
                 </div>
               ) : (
-                <p className="py-4 text-center text-[10px] text-[#888888]">등록된 점검 항목이 없습니다.</p>
+                <p className="py-4 text-center text-[12px] text-[#888888]">등록된 점검 항목이 없습니다.</p>
               )}
             </div>
           )}

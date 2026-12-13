@@ -55,7 +55,7 @@ export function StepProgress({
               {isDone ? <Check className="h-4 w-4" strokeWidth={2.5} /> : i + 1}
             </span>
             <span
-              className={`hidden max-w-[10rem] break-keep text-center text-[11px] font-medium leading-tight sm:block ${
+              className={`hidden max-w-[10rem] break-keep text-center text-[12px] font-medium leading-tight sm:block ${
                 isCurrent
                   ? 'text-[#1a1a1a]'
                   : isDone

@@ -92,7 +92,7 @@ export function ApprovalAutomationPanel() {
           title="승인 · 자동화 워크플로우"
           description="자산 등록, 보고서 발행, 이행 점검은 승인 절차를 거쳐 관리됩니다. 자동 생성 위험과 이벤트 이력을 함께 추적합니다."
           actions={
-            <div className="flex items-center gap-2 text-[11px]">
+            <div className="flex items-center gap-2 text-[12px]">
               <span className="rounded border border-amber-200 bg-amber-50 px-2 py-1 text-amber-700">대기 {pending}</span>
               <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-emerald-700">승인 {approved}</span>
             </div>
@@ -109,7 +109,7 @@ export function ApprovalAutomationPanel() {
               <button
                 type="button"
                 onClick={() => setShowAll((value) => !value)}
-                className="rounded border border-[#e2e8f0] px-2 py-1 text-[10px] text-[#475569] hover:border-emerald-300 hover:text-emerald-700"
+                className="rounded border border-[#e2e8f0] px-2 py-1 text-[12px] text-[#475569] hover:border-emerald-300 hover:text-emerald-700"
               >
                 {showAll ? '대기만 보기' : '전체 보기'}
               </button>
@@ -126,22 +126,22 @@ export function ApprovalAutomationPanel() {
                 {approvals.map((approval) => (
                   <li key={approval.id} className="px-3 py-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded border border-[#e2e8f0] bg-[#f8fafc] px-1.5 py-0.5 font-mono text-[9px] text-[#475569]">
+                      <span className="rounded border border-[#e2e8f0] bg-[#f8fafc] px-1.5 py-0.5 font-mono text-[12px] text-[#475569]">
                         {KIND_LABEL[approval.kind]}
                       </span>
-                      <span className={`rounded border px-1.5 py-0.5 font-mono text-[9px] ${STATUS_STYLE[approval.status]}`}>
+                      <span className={`rounded border px-1.5 py-0.5 font-mono text-[12px] ${STATUS_STYLE[approval.status]}`}>
                         {STATUS_LABEL[approval.status]}
                       </span>
                       {approval.assetId && (
-                        <span className="text-[10px] text-[#64748b]">
+                        <span className="text-[12px] text-[#64748b]">
                           {assetMap.get(approval.assetId)?.hostname ?? '자산'}
                         </span>
                       )}
-                      <span className="ml-auto text-[9px] text-[#94a3b8]">{formatDateTime(approval.requestedAt)}</span>
+                      <span className="ml-auto text-[12px] text-[#94a3b8]">{formatDateTime(approval.requestedAt)}</span>
                     </div>
                     <p className="mt-1.5 text-[12px] font-medium text-[#0f172a]">{approval.title}</p>
-                    <p className="mt-0.5 break-keep text-[10px] leading-4 text-[#64748b]">{approval.description}</p>
-                    <p className="mt-1 text-[9px] text-[#94a3b8]">
+                    <p className="mt-0.5 break-keep text-[12px] leading-4 text-[#64748b]">{approval.description}</p>
+                    <p className="mt-1 text-[12px] text-[#94a3b8]">
                       요청자 {approval.requestedBy}
                       {approval.decidedBy ? ` · 처리자 ${approval.decidedBy}` : ''}
                       {approval.decisionNote ? ` · 의견: ${approval.decisionNote}` : ''}
@@ -151,14 +151,14 @@ export function ApprovalAutomationPanel() {
                         <button
                           type="button"
                           onClick={() => setDecision({ id: approval.id, status: 'APPROVED' })}
-                          className="inline-flex h-7 items-center gap-1 rounded-md bg-emerald-600 px-2 text-[10px] font-medium text-white hover:bg-emerald-700"
+                          className="inline-flex h-7 items-center gap-1 rounded-md bg-emerald-600 px-2 text-[12px] font-medium text-white hover:bg-emerald-700"
                         >
                           <CheckCircle2 className="h-3 w-3" /> 승인
                         </button>
                         <button
                           type="button"
                           onClick={() => setDecision({ id: approval.id, status: 'REJECTED' })}
-                          className="inline-flex h-7 items-center gap-1 rounded-md border border-red-200 px-2 text-[10px] font-medium text-red-600 hover:bg-red-50"
+                          className="inline-flex h-7 items-center gap-1 rounded-md border border-red-200 px-2 text-[12px] font-medium text-red-600 hover:bg-red-50"
                         >
                           <XCircle className="h-3 w-3" /> 반려
                         </button>
@@ -186,8 +186,8 @@ export function ApprovalAutomationPanel() {
                       className="mt-0.5 h-3.5 w-3.5 accent-emerald-600"
                     />
                     <span>
-                      <span className="block text-[10px] font-medium text-[#334155]">{rule.label}</span>
-                      <span className="block text-[9px] leading-4 text-[#94a3b8]">{rule.hint}</span>
+                      <span className="block text-[12px] font-medium text-[#334155]">{rule.label}</span>
+                      <span className="block text-[12px] leading-4 text-[#94a3b8]">{rule.hint}</span>
                     </span>
                   </label>
                 ))}
@@ -200,7 +200,7 @@ export function ApprovalAutomationPanel() {
                   <Clock3 className="h-3.5 w-3.5 text-emerald-600" />
                   자동화 이벤트
                 </h3>
-                <span className="text-[9px] text-[#94a3b8]">{state.automationEvents.length}건</span>
+                <span className="text-[12px] text-[#94a3b8]">{state.automationEvents.length}건</span>
               </div>
               <ul className="max-h-[260px] divide-y divide-[#f1f5f9] overflow-y-auto">
                 {state.automationEvents.slice(0, 20).map((event) => (
@@ -211,11 +211,11 @@ export function ApprovalAutomationPanel() {
                       </span>
                       <span className="ml-auto text-[12px] text-[#94a3b8]">{formatDateTime(event.createdAt)}</span>
                     </div>
-                    <p className="mt-1 break-keep text-[10px] leading-4 text-[#475569]">{event.message}</p>
+                    <p className="mt-1 break-keep text-[12px] leading-4 text-[#475569]">{event.message}</p>
                   </li>
                 ))}
                 {state.automationEvents.length === 0 && (
-                  <li className="px-3 py-6 text-center text-[10px] text-[#94a3b8]">아직 이벤트가 없습니다.</li>
+                  <li className="px-3 py-6 text-center text-[12px] text-[#94a3b8]">아직 이벤트가 없습니다.</li>
                 )}
               </ul>
             </div>

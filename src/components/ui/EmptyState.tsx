@@ -41,7 +41,7 @@ export function EmptyState({
       )}
       <p className={`text-[#505050] ${compact ? 'text-[12px]' : 'text-[13px]'}`}>{title}</p>
       {description && (
-        <p className={`mt-1.5 max-w-md leading-relaxed text-[#888888] ${compact ? 'text-[11px]' : 'text-[12px]'}`}>
+        <p className={`mt-1.5 max-w-md leading-relaxed text-[#888888] ${compact ? 'text-[12px]' : 'text-[12px]'}`}>
           {description}
         </p>
       )}

@@ -251,7 +251,7 @@ function PricingComparisonInner() {
       <main className="mx-auto max-w-[1400px] space-y-20 px-5 py-14 sm:px-8 lg:px-10 lg:py-20">
         {/* Hero */}
         <section>
-          <div className="flex items-center justify-between border-b border-[#e2e8f0] pb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">
+          <div className="flex items-center justify-between border-b border-[#e2e8f0] pb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">
             <span>(01) Pricing</span>
             <span className="hidden sm:inline">Plans / USD · KRW</span>
           </div>
@@ -267,7 +267,7 @@ function PricingComparisonInner() {
                 서비스 기능과 이용량에 따라 차등화된 플랜으로 필요한 만큼 선택하세요. 무료 체험부터 실무 운영, 조직 확장까지 단계별로 이용할 수 있습니다.
               </p>
               {isAuthenticated && (
-                <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
+                <p className="mt-6 font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
                   Current plan / <span className="text-[#1a1a1a]">{PRICING[userPlan].name}</span>
                 </p>
               )}
@@ -300,7 +300,7 @@ function PricingComparisonInner() {
                 className={`flex flex-col p-7 md:p-8 ${paper ? 'bg-[#ecece8] text-[#0a0a0b]' : 'bg-[#f8fafc] text-[#1a1a1a]'}`}
               >
                 <div className={`flex items-center justify-between gap-3 border-b pb-4 ${paper ? 'border-black/15' : 'border-[#e2e8f0]'}`}>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] opacity-45">
+                  <span className="font-mono text-[12px] uppercase tracking-[0.14em] opacity-45">
                     {planIndex} / {plan.name}
                   </span>
                   <span className="flex shrink-0 gap-1.5">
@@ -318,21 +318,21 @@ function PricingComparisonInner() {
                 </div>
 
                 <div className="mt-8">
-                  <p className={`min-h-[32px] break-keep text-[11px] leading-relaxed ${paper ? 'text-black/45' : 'text-[#888888]'}`}>
+                  <p className={`min-h-[32px] break-keep text-[12px] leading-relaxed ${paper ? 'text-black/45' : 'text-[#888888]'}`}>
                     {plan.description}
                   </p>
                   <p className="mt-4 text-[clamp(2.25rem,4vw,3rem)] font-medium leading-none tracking-[-0.045em]">
                     {formatPlanPrice(plan.key)}
                   </p>
                   {showRate ? (
-                    <p className="mt-3 font-mono text-[9px] leading-relaxed tracking-[0.02em] opacity-40">
+                    <p className="mt-3 font-mono text-[12px] leading-relaxed tracking-[0.02em] opacity-40">
                       환율 적용 약 {rateLoading ? '₩…' : `${formatWon(plan.priceUsd)}/월`}
                       <span className="mt-1 block">
                         기준일 {rateDate || '조회 중'} · {rateSource || 'USD/KRW'} · {rateLoading ? '조회 중' : `USD/KRW ${rate.toLocaleString()}`}
                       </span>
                     </p>
                   ) : (
-                    <p className="mt-3 font-mono text-[9px] leading-relaxed tracking-[0.02em] opacity-40">
+                    <p className="mt-3 font-mono text-[12px] leading-relaxed tracking-[0.02em] opacity-40">
                       {plan.key === 'FREE' ? '가입 후 바로 이용' : '도입 범위에 따라 맞춤 견적'}
                       <span className="mt-1 block">
                         {plan.key === 'ENTERPRISE' ? '문의 접수 후 요구사항에 맞춰 안내' : '핵심 기능을 제한된 범위로 제공'}
@@ -349,7 +349,7 @@ function PricingComparisonInner() {
                         paper ? 'border-black/10' : 'border-[#f0f0f0]'
                       } ${f.ok ? (paper ? 'text-black/70' : 'text-[#505050]') : paper ? 'text-black/25' : 'text-[#9c9c9c]'}`}
                     >
-                      <span aria-hidden className="mt-[1px] w-3 shrink-0 font-mono text-[10px]">
+                      <span aria-hidden className="mt-[1px] w-3 shrink-0 font-mono text-[12px]">
                         {f.ok ? '+' : '−'}
                       </span>
                       <span className="break-keep">{f.text}</span>
@@ -391,14 +391,14 @@ function PricingComparisonInner() {
           <section className="space-y-4 border border-[#e2e8f0] p-6 md:p-8">
             <div className="flex items-baseline justify-between gap-4">
               <h3 className="text-[13px] text-[#4a4a4a]">결제 완료 후 활성화</h3>
-              <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#929292]">Manual verify</span>
+              <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#929292]">Manual verify</span>
             </div>
-            <p className="max-w-2xl break-keep text-[11px] leading-relaxed text-[#7d7d7d]">
+            <p className="max-w-2xl break-keep text-[12px] leading-relaxed text-[#7d7d7d]">
               PayPal 결제를 완료했다면 결제 후 자동으로 활성화됩니다 (보통 1분 이내). 자동 활성화가 되지 않으면 PayPal 거래ID를 입력해 즉시 검증·활성화할 수 있습니다.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
               <div className="flex-1">
-                <label htmlFor="receipt-id" className="mb-1 block font-mono text-[9px] uppercase tracking-[0.12em] text-[#929292]">
+                <label htmlFor="receipt-id" className="mb-1 block font-mono text-[12px] uppercase tracking-[0.12em] text-[#929292]">
                   Transaction ID
                 </label>
                 <input
@@ -423,8 +423,8 @@ function PricingComparisonInner() {
         )}
 
         <div className="flex items-start gap-3 border-l border-[#d9dde3] pl-4">
-          <span className="mt-0.5 shrink-0 font-mono text-[9px] uppercase tracking-[0.12em] text-[#929292]">Note</span>
-          <p className="break-keep text-[11px] leading-relaxed text-[#888888]">
+          <span className="mt-0.5 shrink-0 font-mono text-[12px] uppercase tracking-[0.12em] text-[#929292]">Note</span>
+          <p className="break-keep text-[12px] leading-relaxed text-[#888888]">
             결제 수단/링크는 운영 환경 설정에 따라 제공됩니다. 결제 링크가 노출되지 않는 경우 문의를 통해 업그레이드 절차를 안내받을 수 있습니다.
           </p>
         </div>
@@ -434,7 +434,7 @@ function PricingComparisonInner() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e8f0] px-5 py-4">
             <h2 className="text-[13px] text-[#505050]">상세 기능 / 이용 한도 비교</h2>
             {isAuthenticated && (
-              <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-[#929292]">
+              <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-[#929292]">
                 + 표시는 현재 플랜에서 사용 가능
               </span>
             )}
@@ -442,7 +442,7 @@ function PricingComparisonInner() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-[12px]">
               <thead>
-                <tr className="border-b border-[#e2e8f0] bg-[#fafafa] font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">
+                <tr className="border-b border-[#e2e8f0] bg-[#fafafa] font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">
                   <th className="px-5 py-3 text-left font-normal">Item</th>
                   <th className="px-5 py-3 text-center font-normal">Free</th>
                   <th className="px-5 py-3 text-center font-normal text-[#555555]">Pro</th>
@@ -476,17 +476,17 @@ function PricingComparisonInner() {
         <section>
           <div className="flex items-baseline justify-between border-b border-[#e2e8f0] pb-4">
             <h3 className="text-[13px] text-[#555555]">CERT SecurityAI Lab 이용 흐름</h3>
-            <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#929292]">01 → 05</span>
+            <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#929292]">01 → 05</span>
           </div>
           <ol className="mt-0 grid gap-px border-x border-b border-[#e2e8f0] bg-[#ececec] sm:grid-cols-5">
             {['자산 선택', '스크립트 다운로드', '실행 후 결과 업로드', 'AI 분석', '보고서/분석'].map((step, i) => (
               <li key={i} className="bg-[#f8fafc] p-4">
-                <span className="font-mono text-[9px] text-[#929292]">{String(i + 1).padStart(2, '0')}</span>
+                <span className="font-mono text-[12px] text-[#929292]">{String(i + 1).padStart(2, '0')}</span>
                 <p className="mt-3 break-keep text-[12px] text-[#555555]">{step}</p>
               </li>
             ))}
           </ol>
-          <p className="mt-5 max-w-2xl break-keep text-[11px] leading-relaxed text-[#888888]">
+          <p className="mt-5 max-w-2xl break-keep text-[12px] leading-relaxed text-[#888888]">
             대상 시스템 진단 결과를 업로드하면 AI가 취약점과 조치 방안을 분석합니다. 플랜에 따라 자산/진단 한도와 보고서·갭 분석·운영명세서 등 고급 기능 이용 범위가 달라집니다.
           </p>
         </section>
@@ -494,7 +494,7 @@ function PricingComparisonInner() {
         {/* Enterprise */}
         <section className="grid gap-8 border border-[#e2e8f0] p-8 md:grid-cols-12 md:items-end md:p-10">
           <div className="md:col-span-7">
-            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#929292]">(02) Enterprise</p>
+            <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#929292]">(02) Enterprise</p>
             <h3 className="mt-4 text-[clamp(1.75rem,3.5vw,2.75rem)] font-medium leading-none tracking-[-0.035em]">
               Custom scope.
             </h3>

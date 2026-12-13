@@ -94,9 +94,9 @@ export function ScanSummary() {
   return (
     <section className="space-y-5 border border-[#e2e8f0] bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2e8f0] pb-3">
-        <h2 className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6b6b6b]">전체 진단 요약</h2>
+        <h2 className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#6b6b6b]">전체 진단 요약</h2>
         {data.totals.latestScanAt && (
-          <span className="font-mono text-[10px] text-[#929292]">
+          <span className="font-mono text-[12px] text-[#929292]">
             최근 진단:{' '}
             {new Date(data.totals.latestScanAt).toLocaleDateString('ko-KR')}
           </span>
@@ -110,7 +110,7 @@ export function ScanSummary() {
             className="border border-[#e2e8f0] p-3 text-center"
           >
             <p className={`text-[1.1rem] font-medium leading-none ${card.tone}`}>{card.value ?? '-'}</p>
-            <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.06em] text-[#888888]">{card.label}</p>
+            <p className="mt-1 font-mono text-[12px] uppercase tracking-[0.06em] text-[#888888]">{card.label}</p>
           </div>
         ))}
       </div>
@@ -121,14 +121,14 @@ export function ScanSummary() {
             key={row.label}
             className="flex items-center justify-between border border-[#e2e8f0] p-3"
           >
-            <span className="font-mono text-[9px] uppercase tracking-[0.06em] text-[#888888]">{row.label}</span>
+            <span className="font-mono text-[12px] uppercase tracking-[0.06em] text-[#888888]">{row.label}</span>
             <span className={`text-[13px] font-medium ${row.className}`}>{row.value}</span>
           </div>
         ))}
       </div>
 
       <div>
-        <p className="mb-2 font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">월별 평균 점수 추이 (최근 6개월)</p>
+        <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">월별 평균 점수 추이 (최근 6개월)</p>
         <div className="h-44">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data.trend} margin={{ top: 4, right: 8, bottom: 0, left: -20 }}>
@@ -163,7 +163,7 @@ export function ScanSummary() {
 
       {data.worstAssets.length > 0 && (
         <div>
-          <p className="mb-2 font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">점검이 시급한 자산</p>
+          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">점검이 시급한 자산</p>
           <div className="space-y-2">
             {data.worstAssets.map(asset => (
               <div
@@ -174,9 +174,9 @@ export function ScanSummary() {
                   <span className={`w-9 font-mono text-[12px] ${scoreTone(asset.score)}`}>
                     {asset.score}
                   </span>
-                  <span className="truncate text-[11px] text-[#666666]">{asset.name}</span>
+                  <span className="truncate text-[12px] text-[#666666]">{asset.name}</span>
                 </div>
-                <div className="flex shrink-0 items-center gap-2 font-mono text-[9px] uppercase tracking-[0.06em]">
+                <div className="flex shrink-0 items-center gap-2 font-mono text-[12px] uppercase tracking-[0.06em]">
                   {asset.critical > 0 && (
                     <span className="text-[#dc2626]">위험 {asset.critical}</span>
                   )}

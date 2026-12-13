@@ -66,7 +66,7 @@ export default function AdminIsmsSpecs() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / ISMS Specs</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Admin / ISMS Specs</p>
           <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">운영명세서 검토</h1>
         </div>
       </div>
@@ -76,7 +76,7 @@ export default function AdminIsmsSpecs() {
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
-            className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
+            className={`border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${
               statusFilter === s
                 ? 'border-[#10b981] bg-[#10b981] text-white'
                 : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'
@@ -89,13 +89,13 @@ export default function AdminIsmsSpecs() {
 
       <Card>
         {loading ? (
-          <div className="py-8 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
+          <div className="py-8 text-center font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
         ) : manuals.length === 0 ? (
           <div className="py-8 text-center text-[12px] text-[#888888]">검토 대기 중인 운영명세서가 없습니다.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-[12px]">
-              <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+              <thead className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                 <tr>
                   <th className="px-3 py-2.5 font-normal">이용자</th>
                   <th className="px-3 py-2.5 font-normal">제목</th>
@@ -112,7 +112,7 @@ export default function AdminIsmsSpecs() {
                     <td className="px-3 py-2.5">
                       <div>
                         <p className="font-medium text-[#1a1a1a]">{m.user.name || m.user.company || '-'}</p>
-                        <p className="text-[10px] text-[#888888]">{m.user.email}</p>
+                        <p className="text-[12px] text-[#888888]">{m.user.email}</p>
                       </div>
                     </td>
                     <td className="break-keep px-3 py-2.5 font-medium text-[#1a1a1a]">{m.title}</td>
@@ -121,7 +121,7 @@ export default function AdminIsmsSpecs() {
                       <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${statusColor(m.status)}`} />
                       <span className="text-[#666666]">{statusLabel(m.status)}</span>
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[11px] text-[#737373]">v{m.version}</td>
+                    <td className="px-3 py-2.5 font-mono text-[12px] text-[#737373]">v{m.version}</td>
                     <td className="px-3 py-2.5 text-[#737373]">
                       {new Date(m.createdAt).toLocaleDateString('ko-KR')}
                     </td>
@@ -129,7 +129,7 @@ export default function AdminIsmsSpecs() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-7 px-2 text-[10px]"
+                        className="h-7 px-2 text-[12px]"
                         onClick={() => router.push(`/admin/isms-specs/${m.id}/review`)}
                       >
                         검토하기

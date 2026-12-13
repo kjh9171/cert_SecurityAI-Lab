@@ -120,7 +120,7 @@ function ScoreRing({ score, size = 112 }: { score: number; size?: number }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-[1.75rem] font-medium leading-none tracking-[-0.03em] text-[#1a1a1a]">{pct}</span>
-        <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em]" style={{ color: c }}>
+        <span className="mt-1 font-mono text-[12px] uppercase tracking-[0.14em]" style={{ color: c }}>
           {grade} 등급
         </span>
       </div>
@@ -160,7 +160,7 @@ function CardTitle({
 }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-3 border-b border-[#e2e8f0] pb-3">
-      <h3 className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#666666]">
+      <h3 className="flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.14em] text-[#666666]">
         {icon && <span className="text-[#7d7d7d]">{icon}</span>}
         {label}
       </h3>
@@ -174,7 +174,7 @@ function SectionLink({ onClick, label }: { onClick: () => void; label: string })
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#737373] transition-colors duration-300 hover:text-[#10b981]"
+      className="inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#737373] transition-colors duration-300 hover:text-[#10b981]"
     >
       {label}
       <ArrowRight className="h-3 w-3" />
@@ -309,20 +309,20 @@ function AssetModal({
                       <p className="truncate text-[12px] font-medium text-[#3a3a3a] transition-colors group-hover:text-[#10b981]">
                         {asset.name}
                       </p>
-                      <p className="truncate font-mono text-[10px] text-[#888888]">
+                      <p className="truncate font-mono text-[12px] text-[#888888]">
                         {asset.os || asset.address}
                       </p>
                     </div>
                   </div>
                   {hasScan ? (
                     <span
-                      className="shrink-0 border px-2 py-1 font-mono text-[11px]"
+                      className="shrink-0 border px-2 py-1 font-mono text-[12px]"
                       style={{ color: scoreColor(scan!.score), borderColor: `${scoreColor(scan!.score)}40` }}
                     >
                       {scan!.score}점
                     </span>
                   ) : (
-                    <span className="shrink-0 border border-amber-500/25 px-2 py-0.5 font-mono text-[10px] text-amber-600/80">
+                    <span className="shrink-0 border border-amber-500/25 px-2 py-0.5 font-mono text-[12px] text-amber-600/80">
                       미진단
                     </span>
                   )}
@@ -401,7 +401,7 @@ function NotificationWidget() {
               key={f}
               type="button"
               onClick={() => setFilter(f)}
-              className={`border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-300 ${
+              className={`border px-2.5 py-1 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors duration-300 ${
                 filter === f
                   ? 'border-[#10b981] text-[#0f172a]'
                   : 'border-transparent text-[#888888] hover:border-[#10b981]/30 hover:text-[#10b981]/60'
@@ -414,7 +414,7 @@ function NotificationWidget() {
         <button
           type="button"
           onClick={markAllAsRead}
-          className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#737373] transition-colors duration-300 hover:text-[#10b981]"
+          className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#737373] transition-colors duration-300 hover:text-[#10b981]"
         >
           전체 읽음
         </button>
@@ -460,16 +460,16 @@ function NotificationWidget() {
                   <p className={`break-keep text-[12px] ${n.read ? 'text-[#737373]' : 'font-medium text-[#3a3a3a]'}`}>
                     {n.title}
                   </p>
-                  <span className="shrink-0 font-mono text-[10px] text-[#929292]">
+                  <span className="shrink-0 font-mono text-[12px] text-[#929292]">
                     {new Date(n.createdAt).toLocaleDateString('ko-KR')}
                   </span>
                 </div>
-                <p className="mt-0.5 line-clamp-1 text-[11px] text-[#888888]">{n.message}</p>
+                <p className="mt-0.5 line-clamp-1 text-[12px] text-[#888888]">{n.message}</p>
                 {!n.read && (
                   <button
                     type="button"
                     onClick={() => markAsRead(n.id)}
-                    className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#737373] transition-colors duration-300 hover:text-[#10b981]"
+                    className="mt-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#737373] transition-colors duration-300 hover:text-[#10b981]"
                   >
                     읽음으로 표시
                   </button>
@@ -482,13 +482,13 @@ function NotificationWidget() {
 
       {session?.user && (
         <div className="border border-[#e2e8f0] p-3">
-          <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">
+          <p className="mb-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">
             현재 플랜: <span className="text-[#555555]">{session.user.plan}</span>
           </p>
           {session.user.plan === 'FREE' && (
             <div className="flex items-start gap-2">
               <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600/70" />
-              <p className="break-keep text-[11px] leading-relaxed text-[#7d7d7d]">
+              <p className="break-keep text-[12px] leading-relaxed text-[#7d7d7d]">
                 Pro 플랜 업그레이드 시 갭분석·PDF 보고서·팀 협업을 이용할 수 있습니다.
               </p>
             </div>
@@ -496,7 +496,7 @@ function NotificationWidget() {
           {session.user.plan === 'PRO' && (
             <div className="flex items-start gap-2">
               <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#737373]" />
-              <p className="break-keep text-[11px] leading-relaxed text-[#7d7d7d]">
+              <p className="break-keep text-[12px] leading-relaxed text-[#7d7d7d]">
                 Enterprise 플랜으로 전체 기능과 전용 지원을 이용할 수 있습니다.
               </p>
             </div>
@@ -504,7 +504,7 @@ function NotificationWidget() {
           {(session.user.role === 'ADMIN' || session.user.role === 'MANAGER') && (
             <div className="mt-2 flex items-start gap-2">
               <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600/70" />
-              <p className="break-keep text-[11px] leading-relaxed text-[#7d7d7d]">
+              <p className="break-keep text-[12px] leading-relaxed text-[#7d7d7d]">
                 관리자 페이지에서 회원·결제·설정을 관리할 수 있습니다.
               </p>
             </div>
@@ -549,12 +549,12 @@ function NextStepsCard({ steps, onShowGuide }: { steps: Step[]; onShowGuide: () 
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-[1.25rem] font-medium leading-none text-[#1a1a1a]">{doneCount}</span>
-              <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">/ {total} 단계</span>
+              <span className="mt-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">/ {total} 단계</span>
             </div>
           </div>
           <div className="min-w-0">
             <p className="break-keep text-[13px] font-medium text-[#3a3a3a]">ISMS-P 대응 준비</p>
-            <p className="mt-1 break-keep text-[11px] leading-relaxed text-[#7d7d7d]">
+            <p className="mt-1 break-keep text-[12px] leading-relaxed text-[#7d7d7d]">
               {allDone
                 ? '모든 단계를 완료했습니다. 지속적인 점검을 권장합니다.'
                 : `다음 단계를 완료하면 준비도가 높아집니다.`}
@@ -562,7 +562,7 @@ function NextStepsCard({ steps, onShowGuide }: { steps: Step[]; onShowGuide: () 
             <button
               type="button"
               onClick={onShowGuide}
-              className="mt-2 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#737373] transition-colors duration-300 hover:text-[#10b981]"
+              className="mt-2 inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.08em] text-[#737373] transition-colors duration-300 hover:text-[#10b981]"
             >
               <ShieldCheck className="h-3 w-3" />
               KISA 가이드 보기
@@ -588,7 +588,7 @@ function NextStepsCard({ steps, onShowGuide }: { steps: Step[]; onShowGuide: () 
                 }`}
               >
                 <span
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center border font-mono text-[10px] ${
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center border font-mono text-[12px] ${
                     step.done
                       ? 'border-emerald-500/30 text-emerald-600/80'
                       : isNext
@@ -599,7 +599,7 @@ function NextStepsCard({ steps, onShowGuide }: { steps: Step[]; onShowGuide: () 
                   {step.done ? <CheckCircle2 className="h-3 w-3" /> : i + 1}
                 </span>
                 <span className="min-w-0">
-                  <span className={`block break-keep text-[11px] font-medium ${step.done ? 'text-[#6b6b6b]' : 'text-[#404040]'}`}>
+                  <span className={`block break-keep text-[12px] font-medium ${step.done ? 'text-[#6b6b6b]' : 'text-[#404040]'}`}>
                     {step.label}
                     {isNext && (
                       <span className="ml-1.5 border border-[#d1d5db] px-1 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#666666]">
@@ -607,7 +607,7 @@ function NextStepsCard({ steps, onShowGuide }: { steps: Step[]; onShowGuide: () 
                       </span>
                     )}
                   </span>
-                  <span className="mt-0.5 block break-keep text-[10px] leading-snug text-[#929292]">
+                  <span className="mt-0.5 block break-keep text-[12px] leading-snug text-[#929292]">
                     {step.description}
                   </span>
                 </span>
@@ -697,23 +697,23 @@ function MainDashboardSection({
         >
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">
+              <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">
                 종합 보안 점수
               </p>
               <div className="mt-3 flex items-baseline gap-1">
                 <span className="text-[2.75rem] font-medium leading-none tracking-[-0.04em] text-[#1a1a1a]">
                   {s?.avgScore ?? 0}
                 </span>
-                <span className="font-mono text-[11px] text-[#888888]">/ 100</span>
+                <span className="font-mono text-[12px] text-[#888888]">/ 100</span>
               </div>
-              <p className="mt-2 break-keep text-[11px] leading-relaxed text-[#7d7d7d]">
+              <p className="mt-2 break-keep text-[12px] leading-relaxed text-[#7d7d7d]">
                 {s && s.avgScore >= 80
                   ? '양호한 보안 수준입니다.'
                   : s && s.avgScore >= 60
                     ? '일부 취약점에 조치가 필요합니다.'
                     : '즉시 점검과 조치가 필요합니다.'}
               </p>
-              <span className="mt-4 inline-flex items-center gap-1.5 border border-[#d9dde3] px-2 py-1 font-mono text-[9px] uppercase tracking-[0.1em] text-[#6b6b6b]">
+              <span className="mt-4 inline-flex items-center gap-1.5 border border-[#d9dde3] px-2 py-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#6b6b6b]">
                 <ShieldCheck className="h-3 w-3" />
                 KISA ISMS-P 기준
               </span>
@@ -787,7 +787,7 @@ function MainDashboardSection({
           <CardTitle
             icon={<Activity className="h-4 w-4" />}
             label="월별 취약점 추이"
-            action={<span className="font-mono text-[9px] uppercase tracking-[0.08em] text-[#929292]">최근 6개월</span>}
+            action={<span className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#929292]">최근 6개월</span>}
           />
           <div className="space-y-2.5">
             {trend.map((d, i) => {
@@ -803,7 +803,7 @@ function MainDashboardSection({
                   className="group flex w-full items-center gap-3"
                 >
                   <span
-                    className={`w-10 shrink-0 text-right font-mono text-[10px] ${
+                    className={`w-10 shrink-0 text-right font-mono text-[12px] ${
                       isCurrent ? 'text-[#4a4a4a]' : 'text-[#888888] group-hover:text-[#10b981]/60'
                     } transition-colors duration-300`}
                   >
@@ -824,14 +824,14 @@ function MainDashboardSection({
                     )}
                     {total === 0 && <div className="h-full w-full bg-[#f3f3f3]" />}
                   </div>
-                  <span className="w-10 shrink-0 text-left font-mono text-[10px] text-[#737373] transition-colors duration-300 group-hover:text-[#10b981]/70">
+                  <span className="w-10 shrink-0 text-left font-mono text-[12px] text-[#737373] transition-colors duration-300 group-hover:text-[#10b981]/70">
                     {total}건
                   </span>
                 </button>
               );
             })}
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[#e2e8f0] pt-3 font-mono text-[9px] uppercase tracking-[0.08em] text-[#929292]">
+          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[#e2e8f0] pt-3 font-mono text-[12px] uppercase tracking-[0.08em] text-[#929292]">
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 bg-[#dc2626]/75" /> 치명</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 bg-amber-500/70" /> 높음</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 bg-[#c4c4c4]" /> 보통</span>
@@ -845,11 +845,11 @@ function MainDashboardSection({
             label="운영명세서 & 갭분석 요약"
             action={
               gapAnalysis ? (
-                <span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#666666]">
+                <span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#666666]">
                   이행률 {gapAnalysis.complianceRate}%
                 </span>
               ) : (
-                <span className="border border-[#e2e8f0] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#929292]">
+                <span className="border border-[#e2e8f0] px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#929292]">
                   데이터 없음
                 </span>
               )
@@ -878,7 +878,7 @@ function MainDashboardSection({
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <span className="text-[1.1rem] font-medium leading-none text-[#1a1a1a]">{gapAnalysis.complianceRate}%</span>
-                    <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">이행률</span>
+                    <span className="mt-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">이행률</span>
                   </div>
                 </div>
 
@@ -891,7 +891,7 @@ function MainDashboardSection({
               </div>
 
               <div className="border border-[#e2e8f0] p-3">
-                <p className="mb-2.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">
+                <p className="mb-2.5 font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
                   도메인별 이행 현황
                 </p>
                 <div className="space-y-2.5">
@@ -906,10 +906,10 @@ function MainDashboardSection({
                         className="group block w-full"
                       >
                         <div className="mb-1 flex items-center justify-between gap-2">
-                          <span className="truncate text-[11px] text-[#666666] transition-colors duration-300 group-hover:text-[#10b981]/80">
+                          <span className="truncate text-[12px] text-[#666666] transition-colors duration-300 group-hover:text-[#10b981]/80">
                             {domain}
                           </span>
-                          <span className="font-mono text-[10px] text-[#888888]">{rate}%</span>
+                          <span className="font-mono text-[12px] text-[#888888]">{rate}%</span>
                         </div>
                         <div className="h-1 overflow-hidden bg-[#f3f3f3]">
                           <div
@@ -937,12 +937,12 @@ function MainDashboardSection({
                   </span>
                   <span className="min-w-0">
                     <span className="block break-keep text-[12px] font-medium text-[#4a4a4a]">운영명세서</span>
-                    <span className="block font-mono text-[9px] uppercase tracking-[0.08em] text-[#929292]">
+                    <span className="block font-mono text-[12px] uppercase tracking-[0.08em] text-[#929292]">
                       {manualSummary?.finalizedCount || 0}건 승인 완료
                     </span>
                   </span>
                 </span>
-                <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[9px] uppercase tracking-[0.08em] text-[#7d7d7d]">
+                <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[12px] uppercase tracking-[0.08em] text-[#7d7d7d]">
                   상세 보기
                   <ArrowRight className="h-3 w-3" />
                 </span>
@@ -990,17 +990,17 @@ function MainDashboardSection({
                       <span className="block truncate text-[12px] font-medium text-[#4a4a4a] transition-colors duration-300 group-hover:text-[#10b981]">
                         {a.name}
                       </span>
-                      <span className="block truncate font-mono text-[10px] text-[#929292]">
+                      <span className="block truncate font-mono text-[12px] text-[#929292]">
                         {a.os || a.address}
                       </span>
                     </div>
                   </div>
                   {hasScan ? (
-                    <span className="shrink-0 font-mono text-[11px]" style={{ color: scoreColor(scan!.score) }}>
+                    <span className="shrink-0 font-mono text-[12px]" style={{ color: scoreColor(scan!.score) }}>
                       {scan!.score}점
                     </span>
                   ) : (
-                    <span className="shrink-0 border border-amber-500/25 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.06em] text-amber-600/80">
+                    <span className="shrink-0 border border-amber-500/25 px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] text-amber-600/80">
                       미진단
                     </span>
                   )}
@@ -1019,7 +1019,7 @@ function MainDashboardSection({
           <button
             type="button"
             onClick={() => router.push('/assets')}
-            className="mt-3 flex w-full items-center justify-center gap-1.5 border border-[#e2e8f0] py-2.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#7d7d7d] transition-colors duration-300 hover:border-[#10b981]/50 hover:text-[#10b981]"
+            className="mt-3 flex w-full items-center justify-center gap-1.5 border border-[#e2e8f0] py-2.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#7d7d7d] transition-colors duration-300 hover:border-[#10b981]/50 hover:text-[#10b981]"
           >
             <Plus className="h-3.5 w-3.5" />
             자산 등록하러 가기
@@ -1036,7 +1036,7 @@ function MainDashboardSection({
             {compliance.length > 0 ? (
               compliance.map((c) => (
                 <div key={c.standard + c.category} className="group">
-                  <div className="mb-1.5 flex justify-between font-mono text-[10px] uppercase tracking-[0.06em]">
+                  <div className="mb-1.5 flex justify-between font-mono text-[12px] uppercase tracking-[0.06em]">
                     <span className="truncate text-[#6b6b6b] transition-colors duration-300 group-hover:text-[#10b981]/70">
                       {c.category}
                     </span>
@@ -1066,7 +1066,7 @@ function MainDashboardSection({
                       }}
                     />
                   </div>
-                  <p className="mt-1 break-keep font-mono text-[9px] uppercase tracking-[0.06em] text-[#9c9c9c]">
+                  <p className="mt-1 break-keep font-mono text-[12px] uppercase tracking-[0.06em] text-[#9c9c9c]">
                     ISMS-P · {c.completedItems}/{c.totalItems} 항목
                   </p>
                 </div>
@@ -1118,7 +1118,7 @@ function MainDashboardSection({
                       >
                         {total}
                       </div>
-                      <span className="mt-1 block font-mono text-[9px] uppercase tracking-[0.08em] text-[#929292]">{cfg.label}</span>
+                      <span className="mt-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-[#929292]">{cfg.label}</span>
                     </button>
                   );
                 })}
@@ -1137,12 +1137,12 @@ function MainDashboardSection({
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <span className="shrink-0 text-base">{TYPE_ICONS[a.type] || '🖥️'}</span>
-                        <span className="truncate text-[11px] text-[#555555] transition-colors duration-300 group-hover:text-[#10b981]">
+                        <span className="truncate text-[12px] text-[#555555] transition-colors duration-300 group-hover:text-[#10b981]">
                           {a.name}
                         </span>
                       </div>
                       <span
-                        className="shrink-0 font-mono text-[11px]"
+                        className="shrink-0 font-mono text-[12px]"
                         style={{ color: scoreColor(a.latestScan!.score) }}
                       >
                         {a.latestScan!.score}점
@@ -1154,7 +1154,7 @@ function MainDashboardSection({
               <button
                 type="button"
                 onClick={() => router.push('/reports')}
-                className="flex w-full items-center justify-center gap-1 border border-[#e2e8f0] py-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#7d7d7d] transition-colors duration-300 hover:border-[#10b981]/50 hover:text-[#10b981]"
+                className="flex w-full items-center justify-center gap-1 border border-[#e2e8f0] py-2 font-mono text-[12px] uppercase tracking-[0.08em] text-[#7d7d7d] transition-colors duration-300 hover:border-[#10b981]/50 hover:text-[#10b981]"
               >
                 전체 보고서 보기
                 <ArrowRight className="h-3 w-3" />
@@ -1192,7 +1192,7 @@ function MainDashboardSection({
 function MiniStat({ label, value, tone }: { label: string; value: number; tone: string }) {
   return (
     <div className="border border-[#e2e8f0] p-2.5 text-center">
-      <span className={`font-mono text-[9px] uppercase tracking-[0.06em] ${tone}`}>{label}</span>
+      <span className={`font-mono text-[12px] uppercase tracking-[0.06em] ${tone}`}>{label}</span>
       <div className={`mt-1 text-[13px] font-medium ${tone}`}>{value}</div>
     </div>
   );
@@ -1330,7 +1330,7 @@ export default function DashboardPage() {
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="h-8 w-8 animate-spin border border-[#d9dde3] border-t-white" />
-          <p className="break-keep font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">대시보드를 불러오는 중...</p>
+          <p className="break-keep font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">대시보드를 불러오는 중...</p>
         </div>
       </div>
     );
@@ -1390,14 +1390,14 @@ export default function DashboardPage() {
                   onClick={() => router.push(s.href)}
                   className="group flex items-start gap-3 rounded-lg border border-[#e2e8f0] bg-white p-4 text-left transition-colors duration-300 hover:border-[#10b981]/50"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#e2e8f0] font-mono text-[11px] text-[#6b6b6b]">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#e2e8f0] font-mono text-[12px] text-[#6b6b6b]">
                     {s.n}
                   </span>
                   <span className="min-w-0">
                     <span className="block break-keep text-[13px] font-medium text-[#404040] transition-colors duration-300 group-hover:text-[#10b981]">
                       {s.title}
                     </span>
-                    <span className="mt-0.5 block break-keep text-[11px] leading-relaxed text-[#888888]">{s.desc}</span>
+                    <span className="mt-0.5 block break-keep text-[12px] leading-relaxed text-[#888888]">{s.desc}</span>
                   </span>
                 </button>
               ))}
@@ -1424,7 +1424,7 @@ export default function DashboardPage() {
         description="인프라 취약점 진단과 ISMS-P 이행 상태를 한눈에 확인하세요."
         actions={
           <>
-            <span className="hidden items-center gap-1.5 border border-[#e2e8f0] px-2.5 py-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#7d7d7d] sm:inline-flex">
+            <span className="hidden items-center gap-1.5 border border-[#e2e8f0] px-2.5 py-2 font-mono text-[12px] uppercase tracking-[0.08em] text-[#7d7d7d] sm:inline-flex">
               <CalendarDays className="h-3.5 w-3.5" />
               {new Date().toLocaleDateString('ko-KR', {
                 year: 'numeric',

@@ -68,7 +68,7 @@ export function StatCards({ items, activeFilter, onFilterChange }: StatCardsProp
             aria-label={`${STATUS_LABELS[key]} ${count}건 필터링`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="flex min-w-0 items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">
+              <span className="flex min-w-0 items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d]">
                 <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${STATUS_DOTS[key]}`} aria-hidden />
                 <span className="truncate">{STATUS_LABELS[key]}</span>
               </span>
@@ -76,7 +76,7 @@ export function StatCards({ items, activeFilter, onFilterChange }: StatCardsProp
             </div>
             <div className="mt-3 flex items-baseline gap-1">
               <span className="text-2xl font-semibold tabular-nums text-[#333333]">{count}</span>
-              <span className="text-[10px] text-[#888888]">건</span>
+              <span className="text-[12px] text-[#888888]">건</span>
             </div>
           </button>
         );
@@ -85,16 +85,16 @@ export function StatCards({ items, activeFilter, onFilterChange }: StatCardsProp
       {/* 종합 점수 카드 */}
       <div className="border border-[#e2e8f0] bg-white p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">
+          <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d]">
             종합 완수율
           </span>
           <Award className="h-3.5 w-3.5 shrink-0 text-[#929292]" />
         </div>
         <div className="mt-3 flex items-baseline gap-1">
           <span className="text-2xl font-semibold tabular-nums text-[#333333]">{score}</span>
-          <span className="text-[10px] text-[#888888]">%</span>
+          <span className="text-[12px] text-[#888888]">%</span>
         </div>
-        <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.1em] text-[#929292]">
+        <div className="mt-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#929292]">
           {assessed}/{items.length}개 평가완료
         </div>
       </div>

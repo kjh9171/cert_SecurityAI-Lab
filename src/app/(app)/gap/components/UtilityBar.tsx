@@ -25,7 +25,7 @@ export function UtilityBar({
           onClick={onPrev}
           disabled={disabled || isFirst}
           className={`
-            flex shrink-0 items-center gap-1 border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors duration-300
+            flex shrink-0 items-center gap-1 border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors duration-300
             ${isFirst
               ? 'cursor-not-allowed border-transparent text-[#9c9c9c]'
               : 'border-[#e2e8f0] text-[#555555] hover:border-[#10b981]/60 hover:text-[#10b981]'
@@ -38,7 +38,7 @@ export function UtilityBar({
 
         {/* Center: Progress indicator */}
         <div className="flex min-w-0 flex-1 items-center justify-center gap-3">
-          <div className="flex shrink-0 items-center gap-1.5 font-mono text-[10px] tabular-nums">
+          <div className="flex shrink-0 items-center gap-1.5 font-mono text-[12px] tabular-nums">
             <span className="text-[#333333]">{currentIndex + 1}</span>
             <span className="text-[#929292]">/</span>
             <span className="text-[#7d7d7d]">{totalItems}</span>
@@ -62,7 +62,7 @@ export function UtilityBar({
             onClick={onSave}
             disabled={disabled || saving || !hasChanges}
             className={`
-              flex items-center gap-1.5 border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors duration-300
+              flex items-center gap-1.5 border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors duration-300
               ${(!hasChanges || saving || disabled)
                 ? 'cursor-not-allowed border-transparent text-[#9c9c9c]'
                 : 'border-[#b0b0b0] text-white hover:border-[#10b981] hover:bg-[#10b981] hover:text-[#10b981]'
@@ -76,7 +76,7 @@ export function UtilityBar({
             onClick={onNext}
             disabled={disabled || isLast}
             className={`
-              flex shrink-0 items-center gap-1 border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors duration-300
+              flex shrink-0 items-center gap-1 border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors duration-300
               ${isLast
                 ? 'cursor-not-allowed border-transparent text-[#9c9c9c]'
                 : 'border-[#e2e8f0] text-[#555555] hover:border-[#10b981]/60 hover:text-[#10b981]'

@@ -30,7 +30,7 @@ export function Input({
   return (
     <div className={`w-full flex flex-col gap-1.5 break-keep ${className}`}>
       {label && (
-        <label className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373]">
+        <label className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#737373]">
           {label}
         </label>
       )}

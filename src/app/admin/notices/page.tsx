@@ -39,7 +39,7 @@ interface NoticeRecord {
 }
 
 const FIELD_CLASS = 'w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none';
-const LABEL_CLASS = 'mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]';
+const LABEL_CLASS = 'mb-1 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]';
 
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes}B`;
@@ -129,7 +129,7 @@ function FileUploadArea({
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 <span className="truncate text-[12px] text-[#555555]">{f.name}</span>
-                <span className="shrink-0 font-mono text-[10px] text-[#9c9c9c]">({formatFileSize(f.size)})</span>
+                <span className="shrink-0 font-mono text-[12px] text-[#9c9c9c]">({formatFileSize(f.size)})</span>
               </div>
               <button
                 onClick={() => onRemove(i)}
@@ -265,13 +265,13 @@ export default function AdminNoticesPage() {
     return true;
   };
 
-  if (loading) return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p></div>;
+  if (loading) return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p></div>;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / Notices</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Admin / Notices</p>
           <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">공지사항 관리</h1>
         </div>
         {!showNoticeForm && <Button variant="outline" size="sm" onClick={() => setShowNoticeForm(true)}>+ 공지사항 추가</Button>}
@@ -280,7 +280,7 @@ export default function AdminNoticesPage() {
       {showNoticeForm && (
         <Card>
           <div className="space-y-3">
-            <h4 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">새 공지사항 작성</h4>
+            <h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">새 공지사항 작성</h4>
             <input type="text" value={noticeTitle} onChange={(e) => setNoticeTitle(e.target.value)}
               className={FIELD_CLASS} placeholder="제목" />
             <RichTextEditor content={noticeContent} onChange={setNoticeContent} placeholder="내용을 입력하세요..." />
@@ -331,10 +331,10 @@ export default function AdminNoticesPage() {
       )}
 
       <Card>
-        <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">전체 공지사항 ({notices.length}건)</h3>
+        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">전체 공지사항 ({notices.length}건)</h3>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
-            <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+            <thead className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
               <tr>
                 <th className="px-3 py-2.5 font-normal">제목</th><th className="px-3 py-2.5 font-normal">유형</th><th className="px-3 py-2.5 font-normal">고정</th>
                 <th className="px-3 py-2.5 font-normal">상태</th><th className="px-3 py-2.5 font-normal">게시기간</th><th className="px-3 py-2.5 font-normal">생성일</th><th className="px-3 py-2.5 font-normal">관리</th>
@@ -351,13 +351,13 @@ export default function AdminNoticesPage() {
                       {isNoticeActive(notice) ? '게시중' : notice.isPublished ? '기간종료' : '비게시'}
                     </Badge>
                   </td>
-                  <td className="px-3 py-2.5 text-[10px] text-[#888888]">
+                  <td className="px-3 py-2.5 text-[12px] text-[#888888]">
                     {notice.startDate ? new Date(notice.startDate).toLocaleDateString('ko-KR') : '-'} ~ {notice.endDate ? new Date(notice.endDate).toLocaleDateString('ko-KR') : '-'}
                   </td>
                   <td className="px-3 py-2.5 text-[#737373]">{new Date(notice.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td className="px-3 py-2.5">
                     <div className="flex gap-1">
-                      <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]"
+                      <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]"
                         onClick={() => {
                           setEditingNotice(notice.id);
                           setEditNoticeTitle(notice.title);
@@ -376,7 +376,7 @@ export default function AdminNoticesPage() {
                             url: a.fileUrl,
                           })) || []);
                         }}>수정</Button>
-                      <Button variant="danger" size="sm" className="h-7 px-2 text-[10px]" onClick={() => handleDeleteNotice(notice.id)}>삭제</Button>
+                      <Button variant="danger" size="sm" className="h-7 px-2 text-[12px]" onClick={() => handleDeleteNotice(notice.id)}>삭제</Button>
                     </div>
                   </td>
                 </tr>
@@ -389,7 +389,7 @@ export default function AdminNoticesPage() {
 
       {editingNotice && (
         <Card>
-          <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">공지사항 수정</h3>
+          <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">공지사항 수정</h3>
           <div className="space-y-3">
             <input type="text" value={editNoticeTitle} onChange={(e) => setEditNoticeTitle(e.target.value)}
               className={FIELD_CLASS} placeholder="제목" />

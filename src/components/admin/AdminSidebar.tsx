@@ -232,7 +232,7 @@ function SidebarItem({ item, pathname }: { item: MenuItem; pathname: string }) {
   return (
     <Link
       href={item.href}
-      className={`flex items-center gap-2.5 rounded-r-md border-l-2 px-3 py-2 text-[11px] transition-colors duration-150
+      className={`flex items-center gap-2.5 rounded-r-md border-l-2 px-3 py-2 text-[12px] transition-colors duration-150
         ${isActive
           ? 'border-[#10b981] bg-[#10b981]/10 font-medium text-[#10b981]'
           : 'border-transparent text-[#666666] hover:bg-[#f8fafc] hover:text-[#1a1a1a]'
@@ -296,11 +296,11 @@ export default function AdminSidebar({ isMobileOpen, onCloseMobile }: AdminSideb
       {/* User Info */}
       <div className="border-t border-[#e2e8f0] px-4 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center border border-[#d1d5db] text-[11px] text-[#4a4a4a]">
+          <div className="flex h-8 w-8 items-center justify-center border border-[#d1d5db] text-[12px] text-[#4a4a4a]">
             A
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[11px] text-[#4a4a4a]">관리자</p>
+            <p className="truncate text-[12px] text-[#4a4a4a]">관리자</p>
             <p className="truncate font-mono text-[12px] uppercase tracking-[0.12em] text-[#929292]">Admin Console</p>
           </div>
         </div>

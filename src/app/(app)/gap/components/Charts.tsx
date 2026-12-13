@@ -51,12 +51,12 @@ export function RingChart({ complianceRate, size = 120, strokeWidth = 12, showLa
         {showLabel && (
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="text-2xl font-semibold tabular-nums text-[#333333]">{complianceRate}</span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">%</span>
+            <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">%</span>
           </div>
         )}
       </div>
       {showLabel && (
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">준수율 스코어</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">준수율 스코어</p>
       )}
     </div>
   );
@@ -255,7 +255,7 @@ export function AreaRadarChart({
 
       <div className="mt-3 flex flex-wrap justify-center gap-2">
         {years.map((year, i) => (
-          <span key={year} className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#7d7d7d]">
+          <span key={year} className="flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d]">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: YEAR_COLORS[i % YEAR_COLORS.length] }} />
             {year}년
           </span>
@@ -278,7 +278,7 @@ export function CompliancePieChart({ data, size = 250 }: CompliancePieChartProps
   if (total === 0) {
     return (
       <div className="flex items-center justify-center" style={{ width: size, height: size }}>
-        <span className="text-[11px] text-[#888888]">데이터 없음</span>
+        <span className="text-[12px] text-[#888888]">데이터 없음</span>
       </div>
     );
   }

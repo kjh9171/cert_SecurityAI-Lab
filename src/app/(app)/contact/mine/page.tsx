@@ -40,7 +40,7 @@ export default function ContactMinePage() {
       <div className="max-w-3xl space-y-6 break-keep">
         <button
           onClick={() => setSelected(null)}
-          className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373] transition-colors hover:text-[#10b981]"
+          className="inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373] transition-colors hover:text-[#10b981]"
         >
           ← 목록으로
         </button>
@@ -49,7 +49,7 @@ export default function ContactMinePage() {
             <h2 className="text-lg font-semibold tracking-tight text-[#1a1a1a]">{selected.title}</h2>
             <Badge variant={statusInfo.level}>{statusInfo.label}</Badge>
           </div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
+          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
             {new Date(selected.createdAt).toLocaleString('ko-KR')}
           </p>
           <div className="border border-[#e2e8f0] bg-[#fafafa] p-4">
@@ -60,7 +60,7 @@ export default function ContactMinePage() {
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <Badge variant="medium">관리자 답변</Badge>
                 {selected.answeredAt && (
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
+                  <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
                     {new Date(selected.answeredAt).toLocaleString('ko-KR')}
                   </span>
                 )}
@@ -94,7 +94,7 @@ export default function ContactMinePage() {
 
       {loading ? (
         <div className="flex h-32 items-center justify-center">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p>
         </div>
       ) : inquiries.length === 0 ? (
         <Card className="py-12 text-center">
@@ -123,11 +123,11 @@ export default function ContactMinePage() {
                 </div>
                 <p className="mb-2 line-clamp-2 text-[13px] leading-relaxed text-[#6b6b6b]">{inquiry.content}</p>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
+                  <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
                     {new Date(inquiry.createdAt).toLocaleDateString('ko-KR')}
                   </span>
                   {inquiry.answer && (
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#666666]">답변 완료</span>
+                    <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#666666]">답변 완료</span>
                   )}
                 </div>
               </div>

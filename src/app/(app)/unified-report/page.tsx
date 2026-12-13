@@ -263,7 +263,7 @@ export default function UnifiedReportPage() {
        <div className="flex h-screen items-center justify-center">
          <div className="text-center">
            <div className="mx-auto h-10 w-10 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
-           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p>
+           <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p>
           </div>
         </div>
       );
@@ -284,16 +284,16 @@ export default function UnifiedReportPage() {
              </svg>
              <div>
                <h2 className="text-[15px] font-semibold leading-tight tracking-tight text-[#333333]">통합 보고서 에디터</h2>
-               <p className="text-[11px] text-[#888888]">값을 바꾸면 실시간으로 우측에 반영됩니다.</p>
+               <p className="text-[12px] text-[#888888]">값을 바꾸면 실시간으로 우측에 반영됩니다.</p>
              </div>
            </div>
 
         <div className="space-y-6">
           {/* 기본 정보 변경 */}
           <div className="space-y-3">
-            <h3 className="border-b border-[#e2e8f0] pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">1. 기본정보 편집</h3>
+            <h3 className="border-b border-[#e2e8f0] pb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">1. 기본정보 편집</h3>
             <div>
-              <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">보고서 제목</label>
+              <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">보고서 제목</label>
               <input
                 type="text"
                 id="title"
@@ -304,7 +304,7 @@ export default function UnifiedReportPage() {
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">시작일</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">시작일</label>
                 <input
                   type="date"
                   id="startDate"
@@ -314,7 +314,7 @@ export default function UnifiedReportPage() {
                 />
               </div>
               <div>
-                <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">종료일</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">종료일</label>
                 <input
                   type="date"
                   id="endDate"
@@ -326,33 +326,33 @@ export default function UnifiedReportPage() {
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">담당자</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">담당자</label>
                 <input
                   type="text"
                   id="officer"
                   value={editorState.officer}
                   onChange={handleEditorChange}
-                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1.5 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1.5 text-[12px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
                 />
               </div>
               <div>
-                <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">관리자</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">관리자</label>
                 <input
                   type="text"
                   id="manager"
                   value={editorState.manager}
                   onChange={handleEditorChange}
-                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1.5 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1.5 text-[12px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
                 />
               </div>
               <div>
-                <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">책임자</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">책임자</label>
                 <input
                   type="text"
                   id="director"
                   value={editorState.director}
                   onChange={handleEditorChange}
-                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1.5 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1.5 text-[12px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
                 />
               </div>
             </div>
@@ -360,97 +360,97 @@ export default function UnifiedReportPage() {
 
           {/* 통계 수치 변경 */}
           <div className="space-y-3">
-            <h3 className="border-b border-[#e2e8f0] pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">2. 위험도 통계 편집 (요약표용)</h3>
+            <h3 className="border-b border-[#e2e8f0] pb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">2. 위험도 통계 편집 (요약표용)</h3>
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
               <div></div>
               <div className="text-emerald-600/80">양호</div>
               <div className="text-red-600/80">취약</div>
             </div>
             <div className="grid grid-cols-3 gap-2 items-center">
-              <span className="text-[11px] text-[#888888]">상 (총 12개)</span>
+              <span className="text-[12px] text-[#888888]">상 (총 12개)</span>
               <input
                 type="number"
                 id="highOk"
                 value={editorState.highOk}
                 onChange={handleEditorChange}
-                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
+                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[12px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
               />
               <input
                 type="number"
                 id="highNok"
                 value={editorState.highNok}
                 onChange={handleEditorChange}
-                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
+                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[12px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
               />
             </div>
             <div className="grid grid-cols-3 gap-2 items-center">
-              <span className="text-[11px] text-[#888888]">중 (총 11개)</span>
+              <span className="text-[12px] text-[#888888]">중 (총 11개)</span>
               <input
                 type="number"
                 id="midOk"
                 value={editorState.midOk}
                 onChange={handleEditorChange}
-                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
+                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[12px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
               />
               <input
                 type="number"
                 id="midNok"
                 value={editorState.midNok}
                 onChange={handleEditorChange}
-                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
+                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[12px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
               />
             </div>
             <div className="grid grid-cols-3 gap-2 items-center">
-              <span className="text-[11px] text-[#888888]">하 (총 7개)</span>
+              <span className="text-[12px] text-[#888888]">하 (총 7개)</span>
               <input
                 type="number"
                 id="lowOk"
                 value={editorState.lowOk}
                 onChange={handleEditorChange}
-                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
+                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[12px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
               />
               <input
                 type="number"
                 id="lowNok"
                 value={editorState.lowNok}
                 onChange={handleEditorChange}
-                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
+                className="border border-[#e2e8f0] bg-transparent p-1 text-center text-[12px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
               />
             </div>
           </div>
 
           {/* 서버 자원 지표 변경 */}
           <div className="space-y-3">
-            <h3 className="border-b border-[#e2e8f0] pb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">3. 디스크 사용률 (%)</h3>
+            <h3 className="border-b border-[#e2e8f0] pb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">3. 디스크 사용률 (%)</h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">/ (Root)</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">/ (Root)</label>
                 <input
                   type="number"
                   id="diskRoot"
                   value={editorState.diskRoot}
                   onChange={handleEditorChange}
-                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1 text-[12px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
                 />
               </div>
               <div>
-                <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">/home</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">/home</label>
                 <input
                   type="number"
                   id="diskHome"
                   value={editorState.diskHome}
                   onChange={handleEditorChange}
-                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1 text-[12px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
                 />
               </div>
               <div className="col-span-2">
-                <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">/boot</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">/boot</label>
                 <input
                   type="number"
                   id="diskBoot"
                   value={editorState.diskBoot}
                   onChange={handleEditorChange}
-                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1 text-[11px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
+                  className="w-full border border-[#e2e8f0] bg-transparent px-2 py-1 text-[12px] text-[#333333] outline-none transition-colors focus:border-[#10b981]"
                 />
               </div>
             </div>
@@ -458,8 +458,8 @@ export default function UnifiedReportPage() {
 
           {/* 인쇄 유도 영역 */}
           <div className="mt-8 border border-[#e2e8f0] bg-[#fafafa] p-4">
-            <h4 className="mb-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7d7d7d]">인쇄 및 PDF 다운로드</h4>
-            <p className="mb-3 text-[11px] leading-relaxed text-[#7d7d7d]">인쇄는 브라우저 인쇄 창을, PDF 다운로드는 A4 다중 페이지 PDF 파일을 생성합니다.</p>
+            <h4 className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">인쇄 및 PDF 다운로드</h4>
+            <p className="mb-3 text-[12px] leading-relaxed text-[#7d7d7d]">인쇄는 브라우저 인쇄 창을, PDF 다운로드는 A4 다중 페이지 PDF 파일을 생성합니다.</p>
             <Button
               variant="outline"
               onClick={handlePrint}
@@ -512,7 +512,7 @@ export default function UnifiedReportPage() {
             )}
           </div>
           
-          <p className="mt-8 text-center font-mono text-[10px] uppercase tracking-[0.08em] text-[#9c9c9c]">CERT SecurityAI Lab — 통합 보안 보고서</p>
+          <p className="mt-8 text-center font-mono text-[12px] uppercase tracking-[0.08em] text-[#9c9c9c]">CERT SecurityAI Lab — 통합 보안 보고서</p>
           </div>
         </aside>
 

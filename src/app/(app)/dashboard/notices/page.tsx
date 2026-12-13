@@ -62,7 +62,7 @@ function YouTubeEmbed({ url }: { url: string }) {
         <svg className="h-3.5 w-3.5 text-[#7d7d7d]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M23.5 6.19a3.02 3.02 0 00-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 00.5 6.19 31.6 31.6 0 000 12a31.6 31.6 0 00.5 5.81 3.02 3.02 0 002.12 2.14c1.88.55 9.38.55 9.38.55s7.5 0 9.38-.55a3.02 3.02 0 002.12-2.14A31.6 31.6 0 0024 12a31.6 31.6 0 00-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z" />
         </svg>
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373]">YouTube 영상</span>
+        <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#737373]">YouTube 영상</span>
       </div>
       <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
         <iframe
@@ -155,7 +155,7 @@ export default function DashboardNotices() {
       <div className="mx-auto max-w-4xl">
         <button
           onClick={() => setSelected(null)}
-          className="mb-6 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#737373] transition-colors duration-300 hover:text-[#10b981]"
+          className="mb-6 inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#737373] transition-colors duration-300 hover:text-[#10b981]"
         >
           <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -165,23 +165,23 @@ export default function DashboardNotices() {
 
         <div className="border border-[#e2e8f0] bg-white p-6 lg:p-8">
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <span className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${TYPE_COLORS[selected.type] || TYPE_COLORS.GENERAL}`}>
+            <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${TYPE_COLORS[selected.type] || TYPE_COLORS.GENERAL}`}>
               {TYPE_LABELS[selected.type] || '일반'}
             </span>
             {selected.pinned && (
-              <span className="border border-amber-500/30 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-amber-600/80">
+              <span className="border border-amber-500/30 px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-amber-600/80">
                 고정
               </span>
             )}
             {hasVideoUrl && (
-              <span className="border border-[#d1d5db] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#666666]">
+              <span className="border border-[#d1d5db] px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#666666]">
                 영상
               </span>
             )}
           </div>
 
           <h1 className="break-keep text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">{selected.title}</h1>
-          <p className="mb-6 mt-2 font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">
+          <p className="mb-6 mt-2 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">
             {new Date(selected.createdAt).toLocaleDateString('ko-KR', {
               year: 'numeric', month: 'long', day: 'numeric',
             })}
@@ -196,7 +196,7 @@ export default function DashboardNotices() {
 
           {selected.attachments && selected.attachments.length > 0 && (
             <div className="mt-6 border-t border-[#e2e8f0] pt-6">
-              <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373]">첨부파일</h3>
+              <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.12em] text-[#737373]">첨부파일</h3>
               <div className="space-y-2">
                 {selected.attachments.map((file) => (
                   <a
@@ -211,7 +211,7 @@ export default function DashboardNotices() {
                     </svg>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[12px] text-[#555555] transition-colors duration-300 group-hover:text-[#10b981]">{file.fileName}</p>
-                      <p className="font-mono text-[10px] text-[#929292]">{formatFileSize(file.fileSize)}</p>
+                      <p className="font-mono text-[12px] text-[#929292]">{formatFileSize(file.fileSize)}</p>
                     </div>
                     <svg className="h-4 w-4 shrink-0 text-[#929292] transition-colors duration-300 group-hover:text-[#10b981]/60" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -230,7 +230,7 @@ export default function DashboardNotices() {
   return (
     <div>
       <div className="mb-8">
-        <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
+        <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-[#737373]">
           <span aria-hidden className="inline-block h-[3px] w-[3px] bg-[#acacac]" />
           Notices
         </p>
@@ -252,7 +252,7 @@ export default function DashboardNotices() {
           <button
             key={tab.key}
             onClick={() => setFilter(tab.key)}
-            className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors duration-300 ${
+            className={`border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors duration-300 ${
               filter === tab.key
                 ? 'border-[#10b981] text-[#0f172a]'
                 : 'border-[#e2e8f0] text-[#888888] hover:border-[#10b981]/40 hover:text-[#10b981]/60'
@@ -303,11 +303,11 @@ export default function DashboardNotices() {
               className="cursor-pointer border border-amber-500/25 bg-amber-500/[0.03] p-5 transition-colors duration-300 hover:border-amber-500/40"
             >
               <div className="mb-2 flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-amber-600/80">중요 공지</span>
-                <span className={`border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${TYPE_COLORS[n.type] || TYPE_COLORS.GENERAL}`}>
+                <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-amber-600/80">중요 공지</span>
+                <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${TYPE_COLORS[n.type] || TYPE_COLORS.GENERAL}`}>
                   {TYPE_LABELS[n.type] || '일반'}
                 </span>
-                <span className="ml-auto font-mono text-[10px] text-[#929292]">
+                <span className="ml-auto font-mono text-[12px] text-[#929292]">
                   {new Date(n.createdAt).toLocaleDateString('ko-KR')}
                 </span>
               </div>
@@ -315,11 +315,11 @@ export default function DashboardNotices() {
               <p className="mt-1 line-clamp-2 break-keep text-[12px] leading-relaxed text-[#737373]">{stripHtml(n.content)}</p>
               <div className="mt-3 flex items-center gap-2">
                 {n.type === 'VIDEO' && (
-                  <span className="border border-[#d1d5db] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#6b6b6b]">
+                  <span className="border border-[#d1d5db] px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#6b6b6b]">
                     영상 포함
                   </span>
                 )}
-                <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.08em] text-[#7d7d7d]">자세히 보기 →</span>
+                <span className="ml-auto font-mono text-[12px] uppercase tracking-[0.08em] text-[#7d7d7d]">자세히 보기 →</span>
               </div>
             </div>
           ))}
@@ -331,10 +331,10 @@ export default function DashboardNotices() {
               className="cursor-pointer border border-[#e2e8f0] bg-white p-5 transition-colors duration-300 hover:border-[#10b981]/50"
             >
               <div className="mb-2 flex flex-wrap items-center gap-2">
-                <span className={`border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${TYPE_COLORS[n.type] || TYPE_COLORS.GENERAL}`}>
+                <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${TYPE_COLORS[n.type] || TYPE_COLORS.GENERAL}`}>
                   {TYPE_LABELS[n.type] || '일반'}
                 </span>
-                <span className="ml-auto font-mono text-[10px] text-[#929292]">
+                <span className="ml-auto font-mono text-[12px] text-[#929292]">
                   {new Date(n.createdAt).toLocaleDateString('ko-KR')}
                 </span>
               </div>
@@ -342,11 +342,11 @@ export default function DashboardNotices() {
               <p className="mt-1 line-clamp-2 break-keep text-[12px] leading-relaxed text-[#737373]">{stripHtml(n.content)}</p>
               <div className="mt-3 flex items-center gap-2">
                 {n.type === 'VIDEO' && (
-                  <span className="border border-[#d1d5db] px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-[#6b6b6b]">
+                  <span className="border border-[#d1d5db] px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#6b6b6b]">
                     영상 포함
                   </span>
                 )}
-                <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.08em] text-[#7d7d7d]">자세히 보기 →</span>
+                <span className="ml-auto font-mono text-[12px] uppercase tracking-[0.08em] text-[#7d7d7d]">자세히 보기 →</span>
               </div>
             </div>
           ))}

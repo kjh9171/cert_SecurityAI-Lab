@@ -306,12 +306,12 @@ function AssetRow({ item: asset }: { item: Asset; index: number }) {
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div className="flex items-center gap-4">
             <div className={`border p-2.5 ${tc.bg} ${tc.text} ${tc.border}`}>
-              <span className="font-mono text-[11px] uppercase tracking-[0.08em]">{TYPE_LABELS[asset.type] || '기타'}</span>
+              <span className="font-mono text-[12px] uppercase tracking-[0.08em]">{TYPE_LABELS[asset.type] || '기타'}</span>
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-medium text-[#1a1a1a] transition-colors group-hover:text-[#10b981]">{asset.name}</h3>
-                <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Minus ? 'border-[#d9dde3] bg-[#f7f7f7]' : 'border-[#dc2626]/30 bg-[#dc2626]/[0.06]'}`}>
+                <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Minus ? 'border-[#d9dde3] bg-[#f7f7f7]' : 'border-[#dc2626]/30 bg-[#dc2626]/[0.06]'}`}>
                   <StatusIcon className="w-3 h-3" />
                   {asset.status === 'active' ? '활성' : asset.status === 'inactive' ? '비활성' : '폐기'}
                 </span>
@@ -354,7 +354,7 @@ function ScanRow({ item: scan }: { item: ScanResult; index: number }) {
               <h3 className="truncate font-medium text-[#1a1a1a] transition-colors group-hover:text-[#10b981]">
                 {scan.originalName || scan.fileName}
               </h3>
-              <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Clock ? 'border-amber-500/30 bg-amber-500/[0.06]' : 'border-[#dc2626]/30 bg-[#dc2626]/[0.06]'}`}>
+              <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Clock ? 'border-amber-500/30 bg-amber-500/[0.06]' : 'border-[#dc2626]/30 bg-[#dc2626]/[0.06]'}`}>
                 <StatusIcon className="h-3 w-3" />
                 {scan.status === 'completed' ? '완료' : scan.status === 'pending' ? '대기중' : '실패'}
               </span>
@@ -370,7 +370,7 @@ function ScanRow({ item: scan }: { item: ScanResult; index: number }) {
               )}
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">
+          <div className="flex shrink-0 items-center gap-3 font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">
             <span>진단일: {date}</span>
           </div>
         </div>
@@ -407,7 +407,7 @@ function getScoreFromContent(content: string): number | null {
 function UserBadge({ user, label }: { user?: Report['user'] | Report['approvedBy'] | Report['lastModifiedBy'] | null; label: string }) {
   if (!user) return null;
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] text-[#888888]" title={`${label}: ${user.name || user.email || ''}`}>
+    <span className="inline-flex items-center gap-1 text-[12px] text-[#888888]" title={`${label}: ${user.name || user.email || ''}`}>
       <User className="w-3 h-3 text-[#9c9c9c]" />
       <span>{label} <span className="text-[#6b6b6b] font-medium">{user.name || user.email?.split('@')[0] || '알 수 없음'}</span></span>
     </span>
@@ -430,14 +430,14 @@ function ReportRow({ item: report }: { item: Report; index: number }) {
             {/* Title + Type badge + Status */}
             <div className="flex flex-wrap items-center gap-2">
               {reportTypeConfig && (
-                <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${reportTypeConfig.bg} ${reportTypeConfig.color} ${reportTypeConfig.border}`}>
+                <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${reportTypeConfig.bg} ${reportTypeConfig.color} ${reportTypeConfig.border}`}>
                   {reportTypeConfig.label}
                 </span>
               )}
               <h3 className="truncate text-sm font-medium text-[#1a1a1a] transition-colors group-hover:text-[#10b981]">
                 {report.title}
               </h3>
-              <span className={`inline-flex items-center gap-1 border border-[#d9dde3] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${report.status === 'published' ? 'bg-[#f5f5f5] text-[#555555]' : 'bg-[#fafafa] text-[#6b6b6b]'}`}>
+              <span className={`inline-flex items-center gap-1 border border-[#d9dde3] px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${report.status === 'published' ? 'bg-[#f5f5f5] text-[#555555]' : 'bg-[#fafafa] text-[#6b6b6b]'}`}>
                 <StatusIcon className="h-2.5 w-2.5" />
                 {report.status === 'published' ? '승인됨' : '초안'}
               </span>
@@ -461,7 +461,7 @@ function ReportRow({ item: report }: { item: Report; index: number }) {
             )}
 
             {/* Asset + Type + Date */}
-            <div className="flex items-center gap-3 text-[11px] text-[#9c9c9c]">
+            <div className="flex items-center gap-3 text-[12px] text-[#9c9c9c]">
               {report.asset && (
                 <span className="flex items-center gap-1">
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -503,7 +503,7 @@ function ReportRow({ item: report }: { item: Report; index: number }) {
                 <FileText className="h-5 w-5 text-[#888888]" />
               </div>
             )}
-            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#888888]">점수</span>
+            <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">점수</span>
           </div>
         </div>
       </Card>
@@ -887,7 +887,7 @@ export default function MyPage() {
                   : 'border-transparent text-[#737373] hover:border-[#10b981]/30 hover:text-[#059669]'
                 }`}
             >
-              <span className={`font-mono text-[10px] uppercase tracking-[0.1em] ${isActive ? 'text-[#555555]' : 'text-[#929292]'}`}>{tab.icon}</span>
+              <span className={`font-mono text-[12px] uppercase tracking-[0.1em] ${isActive ? 'text-[#555555]' : 'text-[#929292]'}`}>{tab.icon}</span>
               <span>{tab.label}</span>
             </button>
           );
@@ -900,7 +900,7 @@ export default function MyPage() {
         {activeTab === 'assets' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">등록된 자산 ({filteredAssets.length}/{assets.length})</h2>
+              <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">등록된 자산 ({filteredAssets.length}/{assets.length})</h2>
             </div>
             {assetsLoading ? (
               <div className="space-y-3">
@@ -929,7 +929,7 @@ export default function MyPage() {
         {activeTab === 'scans' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">진단 이력 ({filteredScans.length}/{scans.length})</h2>
+              <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">진단 이력 ({filteredScans.length}/{scans.length})</h2>
             </div>
             {scansLoading ? (
               <div className="space-y-3">
@@ -977,13 +977,13 @@ export default function MyPage() {
               <div className="space-y-4">
                 {/* Header + CTA */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">보고서 ({filteredReports.length}/{reports.length})</h2>
+                  <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">보고서 ({filteredReports.length}/{reports.length})</h2>
                   <div className="flex flex-wrap items-center gap-3">
                     {/* Group toggle */}
                     <div className="flex items-center border border-[#e2e8f0]">
                       <button
                         onClick={() => setGroupBy('none')}
-                        className={`px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors ${
+                        className={`px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors ${
                           groupBy === 'none'
                             ? 'bg-[#10b981] text-white'
                             : 'text-[#6b6b6b] hover:text-[#10b981]'
@@ -993,7 +993,7 @@ export default function MyPage() {
                       </button>
                       <button
                         onClick={() => setGroupBy('type')}
-                        className={`px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors ${
+                        className={`px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors ${
                           groupBy === 'type'
                             ? 'bg-[#10b981] text-white'
                             : 'text-[#6b6b6b] hover:text-[#10b981]'
@@ -1003,7 +1003,7 @@ export default function MyPage() {
                       </button>
                       <button
                         onClick={() => setGroupBy('asset')}
-                        className={`px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors ${
+                        className={`px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors ${
                           groupBy === 'asset'
                             ? 'bg-[#10b981] text-white'
                             : 'text-[#6b6b6b] hover:text-[#10b981]'
@@ -1015,7 +1015,7 @@ export default function MyPage() {
                     {/* Create report button */}
                     <Link
                       href="/reports?new=true"
-                      className="inline-flex items-center gap-1.5 border border-[#d1d5db] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#3a3a3a] transition-colors hover:border-[#10b981] hover:text-[#10b981]"
+                      className="inline-flex items-center gap-1.5 border border-[#d1d5db] px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#3a3a3a] transition-colors hover:border-[#10b981] hover:text-[#10b981]"
                     >
                       <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -1046,7 +1046,7 @@ export default function MyPage() {
                   ) : (
                     <div className="overflow-x-auto border border-[#e2e8f0]">
                       <table className="w-full text-sm">
-                        <thead className="border-b border-[#e2e8f0] font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">
+                        <thead className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d]">
                           <tr>
                             <th className="w-6 px-3 py-2"></th>
                             <th className="px-3 py-2 text-left font-normal">보고서</th>
@@ -1084,28 +1084,28 @@ export default function MyPage() {
                                   <td className="px-3 py-3">
                                     <div>
                                       <span className="font-medium text-[#1a1a1a]">{group.title}</span>
-                                      <span className="ml-2 text-[10px] text-[#888888]">({group.items.length}회)</span>
+                                      <span className="ml-2 text-[12px] text-[#888888]">({group.items.length}회)</span>
                                     </div>
                                   </td>
                                   <td className="px-3 py-3">
                                     <div className="flex flex-wrap gap-1">
-                                      {types.map(t => <Badge key={t} variant="neutral" className="text-[9px]">{t}</Badge>)}
+                                      {types.map(t => <Badge key={t} variant="neutral" className="text-[12px]">{t}</Badge>)}
                                     </div>
                                   </td>
-                                  <td className="px-3 py-3 text-[#6b6b6b] text-[10px]">{users.join(', ') || '-'}</td>
-                                  <td className="px-3 py-3 text-[#6b6b6b] text-[10px]">{assets.join(', ') || '-'}</td>
+                                  <td className="px-3 py-3 text-[#6b6b6b] text-[12px]">{users.join(', ') || '-'}</td>
+                                  <td className="px-3 py-3 text-[#6b6b6b] text-[12px]">{assets.join(', ') || '-'}</td>
                                   <td className="px-3 py-3">
-                                    <Badge variant={allSame ? (statuses[0] === 'published' ? 'low' : 'medium') : 'neutral'} className="text-[9px]">
+                                    <Badge variant={allSame ? (statuses[0] === 'published' ? 'low' : 'medium') : 'neutral'} className="text-[12px]">
                                       {allSame ? (statuses[0] === 'published' ? '발행' : statuses[0]) : `${statuses.length}종`}
                                     </Badge>
                                   </td>
-                                  <td className="px-3 py-3 text-[#6b6b6b] text-[10px] whitespace-nowrap">
+                                  <td className="px-3 py-3 text-[#6b6b6b] text-[12px] whitespace-nowrap">
                                     {earliestDate.toLocaleDateString('ko-KR')}
                                     {earliestDate.toISOString() !== latestDate.toISOString() && (
                                       <span className="text-[#9c9c9c]"> ~ {latestDate.toLocaleDateString('ko-KR')}</span>
                                     )}
                                   </td>
-                                  <td className="px-3 py-3 text-center text-[#6b6b6b] text-[10px]">{group.items.length}</td>
+                                  <td className="px-3 py-3 text-center text-[#6b6b6b] text-[12px]">{group.items.length}</td>
                                 </tr>
                                 {isExpanded && group.items
                                   .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
@@ -1123,20 +1123,20 @@ export default function MyPage() {
                                             {idx + 1}
                                           </div>
                                           <div className="flex items-center gap-2 flex-wrap min-w-0">
-                                            <span className="text-[10px] text-[#888888] whitespace-nowrap">
+                                            <span className="text-[12px] text-[#888888] whitespace-nowrap">
                                               {new Date(report.createdAt).toLocaleString('ko-KR', {
                                                 year: 'numeric', month: '2-digit', day: '2-digit',
                                                 hour: '2-digit', minute: '2-digit'
                                               })}
                                             </span>
                                             <span className="text-[#9c9c9c]">·</span>
-                                            <span className="text-[10px] text-[#6b6b6b]">
+                                            <span className="text-[12px] text-[#6b6b6b]">
                                               생성: {report.user?.name || report.user?.email?.split('@')[0] || '-'}
                                             </span>
                                             {report.lastModifiedBy && report.lastModifiedBy.id !== report.user?.id && (
                                               <>
                                                 <span className="text-[#9c9c9c]">·</span>
-                                                <span className="text-[10px] text-[#6b6b6b]">
+                                                <span className="text-[12px] text-[#6b6b6b]">
                                                   수정: {report.lastModifiedBy.name || report.lastModifiedBy.email?.split('@')[0] || '-'}
                                                 </span>
                                               </>
@@ -1144,7 +1144,7 @@ export default function MyPage() {
                                             {report.approvedBy && (
                                               <>
                                                 <span className="text-[#9c9c9c]">·</span>
-                                                <span className="text-[10px] text-green-400/70">
+                                                <span className="text-[12px] text-green-400/70">
                                                   승인: {report.approvedBy.name || report.approvedBy.email?.split('@')[0] || '-'}
                                                 </span>
                                               </>
@@ -1152,14 +1152,14 @@ export default function MyPage() {
                                             {report.asset?.name && (
                                               <>
                                                 <span className="text-[#9c9c9c]">·</span>
-                                                <span className="text-[10px] text-[#888888]">자산: {report.asset.name}</span>
+                                                <span className="text-[12px] text-[#888888]">자산: {report.asset.name}</span>
                                               </>
                                             )}
                                             <span className="text-[#9c9c9c]">·</span>
-                                            <Badge variant={report.status === 'published' ? 'low' : 'medium'} className="text-[9px]">
+                                            <Badge variant={report.status === 'published' ? 'low' : 'medium'} className="text-[12px]">
                                               {report.status === 'published' ? '발행' : '초안'}
                                             </Badge>
-                                            <span className="text-[9px] font-mono text-[#888888]">v{report.version || '1'}</span>
+                                            <span className="text-[12px] font-mono text-[#888888]">v{report.version || '1'}</span>
                                           </div>
                                         </div>
                                       </div>
@@ -1255,7 +1255,7 @@ function KPICard({ title, value, subtitle, icon, border, trend }: KPICardProps) 
     <Card className={`p-3 sm:p-4 ${border}`}>
       <div className="flex items-center justify-between">
         <div>
-          <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">{title}</p>
+          <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d]">{title}</p>
           <p className="text-2xl font-semibold tracking-tight text-[#1a1a1a]">{value}</p>
           <p className="mt-1 text-xs text-[#888888]">{subtitle}</p>
         </div>
@@ -1463,13 +1463,13 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
             {/* Asset Header */}
             <div className="flex items-center gap-3 mb-4 pb-4 border-b border-[#e2e8f0]">
               <div className={`border p-2.5 ${typeColors.bg} ${typeColors.text} ${typeColors.border}`}>
-                <span className="font-mono text-[11px] uppercase tracking-[0.08em]">{typeLabel}</span>
+                <span className="font-mono text-[12px] uppercase tracking-[0.08em]">{typeLabel}</span>
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <h3 className="truncate font-medium text-[#1a1a1a]">{assetName}</h3>
                   {lastScore != null && (
-                    <span className={`border px-1.5 py-0.5 font-mono text-[10px] ${
+                    <span className={`border px-1.5 py-0.5 font-mono text-[12px] ${
                       lastScore >= 80 ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600' :
                       lastScore >= 60 ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-600' :
                       'border-[#dc2626]/30 bg-[#dc2626]/[0.06] text-[#dc2626]'
@@ -1524,7 +1524,7 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                         <div className="absolute bottom-0 left-1/2 top-4 w-px bg-[#ececec]" style={{ transform: 'translateX(-50%)' }} />
                       )}
                       {/* Score dot */}
-                      <div className={`relative z-10 flex h-8 w-8 items-center justify-center border font-mono text-[10px] ${
+                      <div className={`relative z-10 flex h-8 w-8 items-center justify-center border font-mono text-[12px] ${
                         score != null
                           ? score >= 80
                             ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600'
@@ -1549,14 +1549,14 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                             {/* Title + Type badge + Status */}
                             <div className="mb-1.5 flex flex-wrap items-center gap-2">
                               {REPORT_TYPE_CONFIG[report.type] && (
-                                <span className={`inline-flex items-center border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${REPORT_TYPE_CONFIG[report.type].bg} ${REPORT_TYPE_CONFIG[report.type].color} ${REPORT_TYPE_CONFIG[report.type].border}`}>
+                                <span className={`inline-flex items-center border px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${REPORT_TYPE_CONFIG[report.type].bg} ${REPORT_TYPE_CONFIG[report.type].color} ${REPORT_TYPE_CONFIG[report.type].border}`}>
                                   {REPORT_TYPE_CONFIG[report.type].label}
                                 </span>
                               )}
                               <h4 className="truncate text-sm font-medium text-[#1a1a1a] transition-colors group-hover:text-[#10b981]">
                                 {report.title}
                               </h4>
-                              <span className={`inline-flex shrink-0 items-center gap-1 border border-[#d9dde3] px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${status.bg} ${status.color}`}>
+                              <span className={`inline-flex shrink-0 items-center gap-1 border border-[#d9dde3] px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${status.bg} ${status.color}`}>
                                 <StatusIcon className="h-2.5 w-2.5" />
                                 {status.label}
                               </span>
@@ -1564,11 +1564,11 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
 
                             {/* Content preview */}
                             {preview !== '내용 없음' && (
-                              <p className="text-[11px] text-[#888888] mb-2 line-clamp-1">{preview}</p>
+                              <p className="text-[12px] text-[#888888] mb-2 line-clamp-1">{preview}</p>
                             )}
 
                             {/* Lifecycle: Created by → Modified by → Approved by */}
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[#9c9c9c] mb-1.5">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#9c9c9c] mb-1.5">
                               {report.user && (
                                 <span className="flex items-center gap-1" title={`생성: ${report.user.name || report.user.email || ''}`}>
                                   <User className="w-2.5 h-2.5 text-[#9c9c9c]" />
@@ -1590,7 +1590,7 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                             </div>
 
                             {/* Meta row */}
-                            <div className="flex items-center gap-3 text-[11px] text-[#9c9c9c]">
+                            <div className="flex items-center gap-3 text-[12px] text-[#9c9c9c]">
                               <span className="flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
                                 {date} {time}
@@ -1614,7 +1614,7 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                               </div>
                             )}
                             {prevScore != null && score != null && prevScore !== score && (
-                              <div className={`flex items-center gap-0.5 text-[9px] font-semibold ${
+                              <div className={`flex items-center gap-0.5 text-[12px] font-semibold ${
                                 score > prevScore ? 'text-emerald-600' : 'text-red-600'
                               }`}>
                                 {score > prevScore ? (
@@ -1664,7 +1664,7 @@ function ReportsByTypeView({ reports }: { reports: Report[] }) {
                 {config?.icon ? <config.icon className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
               </div>
               <h3 className="text-sm font-medium text-[#1a1a1a]">{config?.label || type}</h3>
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">{typeReports.length}건</span>
+              <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">{typeReports.length}건</span>
             </div>
             <div className="space-y-2">
               {typeReports.map((report, index) => (

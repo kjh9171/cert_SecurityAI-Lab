@@ -103,7 +103,7 @@ export function StatusChip({ status, count, className = '', onClick }: StatusChi
       onClick={onClick}
       disabled={!isInteractive}
       className={`
-        inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-300
+        inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors duration-300
         ${variantBorder[variant]}
         ${isInteractive ? 'cursor-pointer hover:border-[#10b981]/70 hover:text-[#10b981]' : 'cursor-default'}
         ${className}
@@ -112,7 +112,7 @@ export function StatusChip({ status, count, className = '', onClick }: StatusChi
     >
       <span className="font-medium">{config.label}</span>
       {count !== undefined && (
-        <span className="border border-[#d9dde3] px-1.5 py-0.5 text-[10px] font-medium text-[#555555]">
+        <span className="border border-[#d9dde3] px-1.5 py-0.5 text-[12px] font-medium text-[#555555]">
           {count}
         </span>
       )}

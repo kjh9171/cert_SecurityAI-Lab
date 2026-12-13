@@ -10,7 +10,7 @@ export default function DashboardError({
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-6">
       <div className="w-full max-w-md border border-[#e2e8f0] bg-white p-8">
-        <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">
+        <p className="mb-4 font-mono text-[12px] uppercase tracking-[0.16em] text-[#737373]">
           Error · Dashboard
         </p>
         <div className="mb-5 flex h-10 w-10 items-center justify-center border border-[#dc2626]/40 text-[#dc2626]">
@@ -24,7 +24,7 @@ export default function DashboardError({
         <p className="mt-2 break-keep text-[12px] leading-relaxed text-[#737373]">
           일시적인 네트워크 문제 또는 서버 오류일 수 있습니다.
         </p>
-        <p className="mt-4 break-all border border-[#e2e8f0] bg-black/30 p-2 font-mono text-[10px] text-[#888888]">
+        <p className="mt-4 break-all border border-[#e2e8f0] bg-black/30 p-2 font-mono text-[12px] text-[#888888]">
           {error.message || '알 수 없는 오류'}
         </p>
         <div className="mt-6 flex flex-wrap gap-2">

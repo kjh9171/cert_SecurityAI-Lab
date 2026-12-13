@@ -133,7 +133,7 @@ function ReviewForm({ onSubmitted }: { onSubmitted: () => void }) {
       <h3 className="text-lg font-semibold tracking-tight text-[#1a1a1a]">교육 후기 남기기</h3>
 
       <div>
-        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">이름</label>
+        <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d]">이름</label>
         <input
           type="text"
           value={authorName}
@@ -144,12 +144,12 @@ function ReviewForm({ onSubmitted }: { onSubmitted: () => void }) {
       </div>
 
       <div>
-        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">평점</label>
+        <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d]">평점</label>
         <StarRating value={rating} onChange={setRating} />
       </div>
 
       <div>
-        <label className="mb-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">내용</label>
+        <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d]">내용</label>
         <textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
@@ -244,7 +244,7 @@ function VideoModal({
           {/* Progress & Complete Button */}
           <div className="flex items-center justify-between border-t border-[#e2e8f0] pt-4">
             <div className="flex items-center gap-3">
-              <div className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] ${
+              <div className={`border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.1em] ${
                 progress?.completed
                   ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600'
                   : 'border-[#d9dde3] bg-[#f7f7f7] text-[#6b6b6b]'
@@ -252,7 +252,7 @@ function VideoModal({
                 {progress?.completed ? '수강 완료' : '수강 중'}
               </div>
               {progress?.completed && (
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">
+                <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">
                   {new Date(progress.watchedAt).toLocaleDateString('ko-KR')}
                 </span>
               )}
@@ -448,7 +448,7 @@ export default function TrainingPage() {
               </h2>
               <p className="text-xs text-[#6b6b6b] mt-1">YouTube 채널의 최신 교육 영상을 조회하고 바로 시청할 수 있습니다.</p>
             </div>
-            <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373] transition-colors hover:text-[#10b981]">
+            <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#737373] transition-colors hover:text-[#10b981]">
               채널 열기 →
             </a>
           </div>
@@ -476,7 +476,7 @@ export default function TrainingPage() {
                   <div className="p-4">
                     <h3 className="line-clamp-2 text-sm font-medium text-[#3a3a3a] transition-colors group-hover:text-[#10b981]">{video.title}</h3>
                     {video.publishedAt && (
-                      <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">{new Date(video.publishedAt).toLocaleDateString('ko-KR')}</p>
+                      <p className="mt-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">{new Date(video.publishedAt).toLocaleDateString('ko-KR')}</p>
                     )}
                     {video.description && (
                       <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#7d7d7d]">{video.description}</p>
@@ -504,8 +504,8 @@ export default function TrainingPage() {
           ].map((course) => (
             <div key={course.title} className="rounded-lg border border-[#e2e8f0] bg-white p-3.5">
               <p className="text-[12px] font-semibold text-[#0f172a]">{course.title}</p>
-              <p className="mt-1 text-[10px] text-[#64748b]">{course.target} · {course.cycle}</p>
-              <p className="mt-1.5 break-keep text-[10px] leading-4 text-[#94a3b8]">{course.detail}</p>
+              <p className="mt-1 text-[12px] text-[#64748b]">{course.target} · {course.cycle}</p>
+              <p className="mt-1.5 break-keep text-[12px] leading-4 text-[#94a3b8]">{course.detail}</p>
             </div>
           ))}
         </div>
@@ -552,7 +552,7 @@ export default function TrainingPage() {
             {featuredVideo && (
               <div className="mb-12">
                 <div className="mb-4 flex flex-wrap items-center gap-2">
-                  <span className="border border-[#d1d5db] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#666666]">
+                  <span className="border border-[#d1d5db] px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.12em] text-[#666666]">
                     대표 영상
                   </span>
                   <h2 className="text-lg font-semibold tracking-tight text-[#1a1a1a]">{featuredVideo.title}</h2>
@@ -592,7 +592,7 @@ export default function TrainingPage() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => setActiveCategory('전체')}
-                    className={`whitespace-nowrap border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
+                    className={`whitespace-nowrap border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.1em] transition-colors ${
                       activeCategory === '전체'
                         ? 'border-[#10b981] bg-[#10b981] text-white'
                         : 'border-[#d9dde3] text-[#737373] hover:border-[#10b981]/60 hover:text-[#10b981]/70'
@@ -604,7 +604,7 @@ export default function TrainingPage() {
                     <button
                       key={cat.name}
                       onClick={() => setActiveCategory(cat.name)}
-                      className={`whitespace-nowrap border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
+                      className={`whitespace-nowrap border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.1em] transition-colors ${
                         activeCategory === cat.name
                           ? 'border-[#10b981] bg-[#10b981] text-white'
                           : 'border-[#d9dde3] text-[#737373] hover:border-[#10b981]/60 hover:text-[#10b981]/70'
@@ -648,13 +648,13 @@ export default function TrainingPage() {
                           </div>
                         </div>
                         {videoProgress?.completed && (
-                          <div className="absolute right-2 top-2 flex items-center gap-1 border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-emerald-600">
+                          <div className="absolute right-2 top-2 flex items-center gap-1 border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-emerald-600">
                             <CheckCircle className="h-3 w-3" />
                             수강완료
                           </div>
                         )}
                         {!videoProgress?.completed && (
-                          <div className="absolute right-2 top-2 flex items-center gap-1 border border-[#d9dde3] bg-black/60 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#737373]">
+                          <div className="absolute right-2 top-2 flex items-center gap-1 border border-[#d9dde3] bg-black/60 px-2 py-1 font-mono text-[12px] uppercase tracking-[0.08em] text-[#737373]">
                             <Clock className="h-3 w-3" />
                             미수강
                           </div>
@@ -669,7 +669,7 @@ export default function TrainingPage() {
                         )}
                         {video.category && (
                           <div className="mt-2">
-                            <span className="inline-flex items-center border border-[#d9dde3] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#7d7d7d]">
+                            <span className="inline-flex items-center border border-[#d9dde3] px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#7d7d7d]">
                               {video.category}
                             </span>
                           </div>
@@ -699,7 +699,7 @@ export default function TrainingPage() {
                 </svg>
                 교육 후기
               </h2>
-              <span className="border border-[#d9dde3] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-[#737373]">
+              <span className="border border-[#d9dde3] px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.1em] text-[#737373]">
                 총 {reviews.length}개
               </span>
             </div>
@@ -736,12 +736,12 @@ export default function TrainingPage() {
                       <div className="p-5">
                         <div className="mb-2 flex items-center justify-between">
                           <div className="flex items-center gap-3">
-                            <span className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] ${ratingColor}`}>
+                            <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${ratingColor}`}>
                               ★ {review.rating}
                             </span>
                             <span className="text-sm font-medium text-[#1a1a1a]">{review.authorName}</span>
                           </div>
-                          <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">
+                          <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">
                             {new Date(review.createdAt).toLocaleDateString('ko-KR', {
                               year: 'numeric', month: '2-digit', day: '2-digit'
                             })}
@@ -792,7 +792,7 @@ export default function TrainingPage() {
                   <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#6b6b6b]">{activeChannelVideo.description}</p>
                 </div>
               )}
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-[#888888]">
+              <div className="flex items-center justify-between font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">
                 <span>{activeChannelVideo.publishedAt ? new Date(activeChannelVideo.publishedAt).toLocaleString('ko-KR') : ''}</span>
                 <a href={activeChannelVideo.url} target="_blank" rel="noopener noreferrer" className="text-[#666666] transition-colors hover:text-[#10b981]">YouTube에서 열기 →</a>
               </div>

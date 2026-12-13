@@ -6,7 +6,7 @@ export function PlanUpgradePrompt({ feature, planNeeded = 'PRO' }: { feature: st
   return (
     <div className="break-keep overflow-hidden border border-[#e2e8f0] bg-white p-8 md:p-12">
       <div className="max-w-2xl">
-        <div className="mb-6 inline-flex items-center gap-2 border border-[#d9dde3] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#666666]">
+        <div className="mb-6 inline-flex items-center gap-2 border border-[#d9dde3] px-3 py-1 font-mono text-[12px] uppercase tracking-[0.1em] text-[#666666]">
           <Lock className="h-3.5 w-3.5" />
           {planNeeded} 전용 기능
         </div>

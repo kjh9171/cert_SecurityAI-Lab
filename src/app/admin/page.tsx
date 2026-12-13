@@ -505,7 +505,7 @@ export default function AdminPage() {
       <div className="flex h-64 items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p>
         </div>
       </div>
     );
@@ -516,7 +516,7 @@ export default function AdminPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / Dashboard</p>
+            <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Admin / Dashboard</p>
             <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">관리자 대시보드</h1>
           </div>
         </div>
@@ -524,7 +524,7 @@ export default function AdminPage() {
           <svg className="mx-auto mb-4 h-6 w-6 text-[#dc2626]/80" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
           </svg>
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#dc2626]">데이터 로딩 실패</p>
+          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-[#dc2626]">데이터 로딩 실패</p>
           <p className="mb-4 break-keep text-[12px] text-[#737373]">{error}</p>
           <button
             onClick={() => { setError(null); loadData(); }}
@@ -543,20 +543,20 @@ export default function AdminPage() {
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / Dashboard</p>
+            <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Admin / Dashboard</p>
             <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">관리자 대시보드</h1>
           </div>
         </div>
         <div className="flex flex-wrap gap-2 border-b border-[#e2e8f0] pb-2">
-          <button onClick={() => setActiveTab('dashboard')} className={`border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'dashboard' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>대시보드</button>
-          <button onClick={() => setActiveTab('logs')} className={`border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'logs' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>로그 모니터링</button>
-          <button onClick={() => setActiveTab('anomalies')} className={`border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'anomalies' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>이상행위 탐지</button>
-          <button onClick={() => setActiveTab('health')} className={`border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'health' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>시스템 상태</button>
-          <button onClick={() => setActiveTab('features')} className={`border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'features' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>기능 플래그 & AI 사용량</button>
-          <button onClick={() => setActiveTab('assets')} className={`border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'assets' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>사용자 자산</button>
-          <button onClick={() => setActiveTab('scans')} className={`border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'scans' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>전체 진단</button>
-          <button onClick={() => setActiveTab('reports')} className={`border px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'reports' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>전체 보고서</button>
-          <Link href="/admin/training-videos" className="border border-[#d1d5db] bg-transparent px-4 py-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#666666] transition-colors hover:border-[#10b981]/70 hover:text-[#10b981]">교육 비디오 관리</Link>
+          <button onClick={() => setActiveTab('dashboard')} className={`border px-4 py-2 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'dashboard' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>대시보드</button>
+          <button onClick={() => setActiveTab('logs')} className={`border px-4 py-2 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'logs' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>로그 모니터링</button>
+          <button onClick={() => setActiveTab('anomalies')} className={`border px-4 py-2 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'anomalies' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>이상행위 탐지</button>
+          <button onClick={() => setActiveTab('health')} className={`border px-4 py-2 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'health' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>시스템 상태</button>
+          <button onClick={() => setActiveTab('features')} className={`border px-4 py-2 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'features' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>기능 플래그 & AI 사용량</button>
+          <button onClick={() => setActiveTab('assets')} className={`border px-4 py-2 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'assets' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>사용자 자산</button>
+          <button onClick={() => setActiveTab('scans')} className={`border px-4 py-2 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'scans' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>전체 진단</button>
+          <button onClick={() => setActiveTab('reports')} className={`border px-4 py-2 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${activeTab === 'reports' ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>전체 보고서</button>
+          <Link href="/admin/training-videos" className="border border-[#d1d5db] bg-transparent px-4 py-2 font-mono text-[12px] uppercase tracking-[0.12em] text-[#666666] transition-colors hover:border-[#10b981]/70 hover:text-[#10b981]">교육 비디오 관리</Link>
         </div>
       </div>
 
@@ -586,7 +586,7 @@ export default function AdminPage() {
             <a href="/admin/users" className="block border border-[#e2e8f0] bg-white p-4 transition-colors hover:border-[#10b981]/50">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">회원 관리</p>
+                  <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">회원 관리</p>
                   <p className="mt-3 text-[1.5rem] font-medium leading-none tracking-[-0.03em] text-[#1a1a1a]">{stats?.totalUsers || 0}명</p>
                 </div>
                 <span className="shrink-0 text-[#929292]">
@@ -599,7 +599,7 @@ export default function AdminPage() {
             <a href="/admin/scans" className="block border border-[#e2e8f0] bg-white p-4 transition-colors hover:border-[#10b981]/50">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">서버진단</p>
+                  <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">서버진단</p>
                   <p className="mt-3 text-[1.5rem] font-medium leading-none tracking-[-0.03em] text-[#1a1a1a]">{stats?.totalScans || 0}건</p>
                 </div>
                 <span className="shrink-0 text-[#929292]">
@@ -612,7 +612,7 @@ export default function AdminPage() {
             <a href="/admin/inquiries" className="block border border-[#e2e8f0] bg-white p-4 transition-colors hover:border-[#10b981]/50">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">문의사항</p>
+                  <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">문의사항</p>
                   <p className="mt-3 text-[1.5rem] font-medium leading-none tracking-[-0.03em] text-[#1a1a1a]">{stats?.pendingInquiries || 0}건 대기</p>
                 </div>
                 <span className="shrink-0 text-[#929292]">
@@ -625,7 +625,7 @@ export default function AdminPage() {
             <a href="/admin/notices" className="block border border-[#e2e8f0] bg-white p-4 transition-colors hover:border-[#10b981]/50">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">공지사항</p>
+                  <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">공지사항</p>
                   <p className="mt-3 text-[1.5rem] font-medium leading-none tracking-[-0.03em] text-[#1a1a1a]">{stats?.totalNotices || 0}건</p>
                 </div>
                 <span className="shrink-0 text-[#929292]">
@@ -646,39 +646,39 @@ export default function AdminPage() {
             return (
               <Card>
                 <div className="mb-4 flex items-center justify-between">
-                  <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">구독 분석</h3>
-                  <a href="/admin/payments" className="text-[11px] text-[#737373] underline-offset-2 transition-colors hover:text-[#10b981] hover:underline">전체 결제 내역 →</a>
+                  <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">구독 분석</h3>
+                  <a href="/admin/payments" className="text-[12px] text-[#737373] underline-offset-2 transition-colors hover:text-[#10b981] hover:underline">전체 결제 내역 →</a>
                 </div>
                 <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
                   <div className="border border-[#e2e8f0] p-3 text-center">
                     <p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">{sa.statusDistribution.total}</p>
-                    <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">전체 구독</p>
+                    <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">전체 구독</p>
                   </div>
                   <div className="border border-emerald-500/30 bg-emerald-500/[0.06] p-3 text-center">
                     <p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-emerald-600">{sa.statusDistribution.completed}</p>
-                    <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-emerald-600/70">활성</p>
+                    <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.12em] text-emerald-600/70">활성</p>
                   </div>
                   <div className="border border-amber-500/30 bg-amber-500/[0.06] p-3 text-center">
                     <p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-amber-600">{sa.statusDistribution.pending}</p>
-                    <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-amber-600/70">대기</p>
+                    <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.12em] text-amber-600/70">대기</p>
                   </div>
                   <div className="border border-[#dc2626]/30 bg-[#dc2626]/[0.06] p-3 text-center">
                     <p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#dc2626]">{sa.churnRate}%</p>
-                    <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-[#dc2626]/70">전체 해지율</p>
+                    <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.12em] text-[#dc2626]/70">전체 해지율</p>
                   </div>
                   <div className="border border-[#e2e8f0] p-3 text-center">
                     <p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">${(overviewData?.mrr || 0).toLocaleString()}</p>
-                    <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">월간 매출 (USD)</p>
+                    <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">월간 매출 (USD)</p>
                   </div>
                 </div>
                 <div>
-                  <p className="mb-2 font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">월별 신규 구독 (최근 12개월)</p>
+                  <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">월별 신규 구독 (최근 12개월)</p>
                   <div className="flex h-20 items-end gap-1.5">
                     {recent.map((m) => {
                       const height = Math.max(8, (m.count / maxCount) * 72);
                       return (
                         <div key={m.month} className="flex flex-1 flex-col items-center gap-1">
-                          <span className="font-mono text-[9px] text-[#888888]">{m.count}</span>
+                          <span className="font-mono text-[12px] text-[#888888]">{m.count}</span>
                           <div
                             className="w-full bg-[#dcdcdc]"
                             style={{ height: `${height}px` }}
@@ -696,7 +696,7 @@ export default function AdminPage() {
           {/* Unified Activity Log */}
           <Card>
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">최근 활동 내역</h3>
+              <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">최근 활동 내역</h3>
               <Button variant="outline" size="sm" onClick={loadData}>
                 <svg className="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -708,7 +708,7 @@ export default function AdminPage() {
             {overviewData?.recentActivity && overviewData.recentActivity.length > 0 ? (
               <div className="overflow-x-auto">
                 <table className="min-w-full text-left text-[12px]">
-                  <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+                  <thead className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                     <tr>
                       <th className="px-3 py-2.5 font-normal">일시</th>
                       <th className="px-3 py-2.5 font-normal">사용자</th>
@@ -720,7 +720,7 @@ export default function AdminPage() {
                   <tbody>
                     {overviewData.recentActivity.slice(0, 10).map((log, idx: number) => (
                       <tr key={idx} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
-                        <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[11px] text-[#888888]">
+                        <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[12px] text-[#888888]">
                           {new Date(log.createdAt).toLocaleString('ko-KR')}
                         </td>
                         <td className="px-3 py-2.5">
@@ -737,7 +737,7 @@ export default function AdminPage() {
                         <td className="max-w-[200px] truncate px-3 py-2.5 text-[#737373]" title={log.action || ''}>
                           {log.action || '-'}
                         </td>
-                        <td className="px-3 py-2.5 font-mono text-[10px] text-[#9c9c9c]">{log.ip || '-'}</td>
+                        <td className="px-3 py-2.5 font-mono text-[12px] text-[#9c9c9c]">{log.ip || '-'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -795,7 +795,7 @@ export default function AdminPage() {
             />
           )}
           <Card>
-            <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">이상행위 목록</h3>
+            <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">이상행위 목록</h3>
             {anomaliesLoading ? (
               <div className="flex h-32 items-center justify-center"><div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" /></div>
             ) : (
@@ -834,18 +834,18 @@ export default function AdminPage() {
                   <div className={`h-2 w-2 rounded-full ${healthData?.status === 'healthy' ? 'bg-emerald-400' : healthData?.status === 'degraded' ? 'bg-amber-400' : 'bg-[#dc2626]'}`} />
                   <div>
                     <p className="text-[12px] font-medium">시스템 상태: {healthData?.status === 'healthy' ? '정상' : healthData?.status === 'degraded' ? '저하됨' : '오류'}</p>
-                    <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.1em] opacity-70">응답 시간: {healthData?.responseTimeMs}ms | 환경: {healthData?.environment} | 버전: {healthData?.version}</p>
+                    <p className="mt-0.5 font-mono text-[12px] uppercase tracking-[0.1em] opacity-70">응답 시간: {healthData?.responseTimeMs}ms | 환경: {healthData?.environment} | 버전: {healthData?.version}</p>
                   </div>
                 </div>
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                <Card><h4 className="mb-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">데이터베이스</h4><div className="mb-2 flex items-center gap-2"><div className={`h-2 w-2 rounded-full ${healthData?.database?.connected ? 'bg-emerald-400' : 'bg-[#dc2626]'}`} /><span className="text-[12px] text-white">{healthData?.database?.connected ? '연결됨' : '연결 끊김'}</span></div><p className="font-mono text-[10px] text-[#888888]">지연시간: {healthData?.database?.latency}ms</p></Card>
-                <Card><h4 className="mb-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">사용자</h4><p className="text-[1.5rem] font-medium leading-none tracking-[-0.03em] text-[#1a1a1a]">{healthData?.users?.total}</p><p className="mt-2 text-[11px] text-[#888888]">전체 회원</p><p className="mt-1 text-[11px] text-[#9c9c9c]">최근 24시간 활동: <span className="font-medium text-[#555555]">{healthData?.users?.active24h}</span>명</p></Card>
-                <Card><h4 className="mb-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">대기 항목</h4><div className="space-y-2"><div className="flex justify-between text-[12px]"><span className="text-[#888888]">미답변 문의</span><span className={`font-mono ${(healthData?.pending?.inquiries || 0) > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{healthData?.pending?.inquiries}건</span></div><div className="flex justify-between text-[12px]"><span className="text-[#888888]">미확인 알림</span><span className={`font-mono ${(healthData?.pending?.unreadNotifications || 0) > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{healthData?.pending?.unreadNotifications}건</span></div></div></Card>
+                <Card><h4 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">데이터베이스</h4><div className="mb-2 flex items-center gap-2"><div className={`h-2 w-2 rounded-full ${healthData?.database?.connected ? 'bg-emerald-400' : 'bg-[#dc2626]'}`} /><span className="text-[12px] text-white">{healthData?.database?.connected ? '연결됨' : '연결 끊김'}</span></div><p className="font-mono text-[12px] text-[#888888]">지연시간: {healthData?.database?.latency}ms</p></Card>
+                <Card><h4 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">사용자</h4><p className="text-[1.5rem] font-medium leading-none tracking-[-0.03em] text-[#1a1a1a]">{healthData?.users?.total}</p><p className="mt-2 text-[12px] text-[#888888]">전체 회원</p><p className="mt-1 text-[12px] text-[#9c9c9c]">최근 24시간 활동: <span className="font-medium text-[#555555]">{healthData?.users?.active24h}</span>명</p></Card>
+                <Card><h4 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">대기 항목</h4><div className="space-y-2"><div className="flex justify-between text-[12px]"><span className="text-[#888888]">미답변 문의</span><span className={`font-mono ${(healthData?.pending?.inquiries || 0) > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{healthData?.pending?.inquiries}건</span></div><div className="flex justify-between text-[12px]"><span className="text-[#888888]">미확인 알림</span><span className={`font-mono ${(healthData?.pending?.unreadNotifications || 0) > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{healthData?.pending?.unreadNotifications}건</span></div></div></Card>
               </div>
-              <Card><h4 className="mb-3 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">서비스 활동 현황</h4><div className="grid grid-cols-2 gap-4 md:grid-cols-4"><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">{healthData?.activity?.totalScans}</p><p className="mt-1 text-[10px] text-[#888888]">전체 진단</p></div><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">{healthData?.activity?.totalAssets}</p><p className="mt-1 text-[10px] text-[#888888]">등록 자산</p></div><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">{healthData?.activity?.totalReports}</p><p className="mt-1 text-[10px] text-[#888888]">생성 보고서</p></div><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">{healthData?.activity?.totalDiagnostics}</p><p className="mt-1 text-[10px] text-[#888888]">진단 실행</p></div><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">{healthData?.activity?.scans24h}</p><p className="mt-1 text-[10px] text-[#888888]">최근 24h 진단</p></div><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">{healthData?.activity?.totalGapAnalyses}</p><p className="mt-1 text-[10px] text-[#888888]">갭 분석</p></div></div></Card>
+              <Card><h4 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">서비스 활동 현황</h4><div className="grid grid-cols-2 gap-4 md:grid-cols-4"><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">{healthData?.activity?.totalScans}</p><p className="mt-1 text-[12px] text-[#888888]">전체 진단</p></div><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">{healthData?.activity?.totalAssets}</p><p className="mt-1 text-[12px] text-[#888888]">등록 자산</p></div><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">{healthData?.activity?.totalReports}</p><p className="mt-1 text-[12px] text-[#888888]">생성 보고서</p></div><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">{healthData?.activity?.totalDiagnostics}</p><p className="mt-1 text-[12px] text-[#888888]">진단 실행</p></div><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">{healthData?.activity?.scans24h}</p><p className="mt-1 text-[12px] text-[#888888]">최근 24h 진단</p></div><div><p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">{healthData?.activity?.totalGapAnalyses}</p><p className="mt-1 text-[12px] text-[#888888]">갭 분석</p></div></div></Card>
               {(healthData?.errors?.recent24h ?? 0) > 0 && (
-                <Card><div className="mb-3 flex items-center justify-between"><h4 className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">최근 오류 로그 (24시간)</h4><span className="border border-[#dc2626]/30 bg-[#dc2626]/10 px-2 py-0.5 font-mono text-[10px] text-[#dc2626]">{healthData?.errors?.recent24h ?? 0}건</span></div><div className="space-y-2">{healthData?.errors?.logs?.map((e, i: number) => (<div key={i} className="flex items-start gap-2 border border-[#e2e8f0] bg-[#fafafa] p-2 text-[12px]"><span className="shrink-0 text-[#dc2626]">&#9888;</span><span className="w-24 shrink-0 font-mono text-[10px] text-[#888888]">{new Date(e.time).toLocaleString('ko-KR')}</span><span className="flex-1 truncate text-[#666666]">{e.action}</span><span className="shrink-0 text-[#9c9c9c]">{e.user}</span></div>))}</div></Card>
+                <Card><div className="mb-3 flex items-center justify-between"><h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">최근 오류 로그 (24시간)</h4><span className="border border-[#dc2626]/30 bg-[#dc2626]/10 px-2 py-0.5 font-mono text-[12px] text-[#dc2626]">{healthData?.errors?.recent24h ?? 0}건</span></div><div className="space-y-2">{healthData?.errors?.logs?.map((e, i: number) => (<div key={i} className="flex items-start gap-2 border border-[#e2e8f0] bg-[#fafafa] p-2 text-[12px]"><span className="shrink-0 text-[#dc2626]">&#9888;</span><span className="w-24 shrink-0 font-mono text-[12px] text-[#888888]">{new Date(e.time).toLocaleString('ko-KR')}</span><span className="flex-1 truncate text-[#666666]">{e.action}</span><span className="shrink-0 text-[#9c9c9c]">{e.user}</span></div>))}</div></Card>
               )}
             </>
           )}
@@ -856,10 +856,10 @@ export default function AdminPage() {
           {/* 기능 플래그 관리 */}
           <Card>
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">기능 플래그 관리</h3>
+              <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">기능 플래그 관리</h3>
             </div>
             {featuresLoading ? (
-              <div className="py-8 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
+              <div className="py-8 text-center font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
             ) : (
               <>
                 {/* 새 플래그 추가 */}
@@ -896,7 +896,7 @@ export default function AdminPage() {
                 {/* 플래그 목록 테이블 */}
                 <table className="w-full text-left text-[12px]">
                   <thead>
-                    <tr className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+                    <tr className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                       <th className="px-2 py-2.5 font-normal">키</th>
                       <th className="px-2 py-2.5 font-normal">이름</th>
                       <th className="px-2 py-2.5 font-normal">설명</th>
@@ -908,22 +908,22 @@ export default function AdminPage() {
                   <tbody>
                     {featureFlags.map(flag => (
                       <tr key={flag.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
-                        <td className="px-2 py-2.5 font-mono text-[11px] text-[#555555]">{flag.key}</td>
+                        <td className="px-2 py-2.5 font-mono text-[12px] text-[#555555]">{flag.key}</td>
                         <td className="px-2 py-2.5 text-[#1a1a1a]">{flag.name}</td>
                         <td className="max-w-[200px] truncate px-2 py-2.5 text-[#737373]">{flag.description || '-'}</td>
                         <td className="px-2 py-2.5 text-center">
                           <button
                             onClick={() => updateFeatureFlag(flag.id, { enabled: !flag.enabled })}
-                            className={`border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors ${flag.enabled ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#737373] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}
+                            className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors ${flag.enabled ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#737373] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}
                           >
                             {flag.enabled ? 'ON' : 'OFF'}
                           </button>
                         </td>
-                        <td className="px-2 py-2.5 text-center font-mono text-[10px] text-[#737373]">{Array.isArray(flag.plans) ? flag.plans.join(', ') : flag.plans}</td>
+                        <td className="px-2 py-2.5 text-center font-mono text-[12px] text-[#737373]">{Array.isArray(flag.plans) ? flag.plans.join(', ') : flag.plans}</td>
                         <td className="px-2 py-2.5 text-center">
                           <button
                             onClick={() => deleteFeatureFlag(flag.id)}
-                            className="text-[11px] text-[#dc2626]/70 transition-colors hover:text-[#dc2626]"
+                            className="text-[12px] text-[#dc2626]/70 transition-colors hover:text-[#dc2626]"
                           >삭제</button>
                         </td>
                       </tr>
@@ -940,38 +940,38 @@ export default function AdminPage() {
           {/* AI 사용량 모니터링 */}
           <Card>
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">AI 사용량 모니터링</h3>
+              <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">AI 사용량 모니터링</h3>
             </div>
             {aiUsageLoading ? (
-              <div className="py-8 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
+              <div className="py-8 text-center font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
             ) : aiUsageData ? (
               <>
                 {/* 요약 통계 */}
                 <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
                   <div className="border border-[#e2e8f0] p-3 text-center">
                     <p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">{aiUsageData.summary.today.requests}</p>
-                    <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">오늘 요청</p>
+                    <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">오늘 요청</p>
                   </div>
                   <div className="border border-[#e2e8f0] p-3 text-center">
                     <p className="text-[1.25rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">{aiUsageData.summary.thisMonth.requests}</p>
-                    <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">이번 달 요청</p>
+                    <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">이번 달 요청</p>
                   </div>
                   <div className="border border-[#e2e8f0] p-3 text-center">
                     <p className="text-[1.1rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">${Number(aiUsageData.summary.today.costUsd).toFixed(4)}</p>
-                    <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">오늘 비용</p>
+                    <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">오늘 비용</p>
                   </div>
                   <div className="border border-[#e2e8f0] p-3 text-center">
                     <p className="text-[1.1rem] font-medium leading-none tracking-[-0.02em] text-[#1a1a1a]">${Number(aiUsageData.summary.thisMonth.costUsd).toFixed(4)}</p>
-                    <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">이번 달 비용</p>
+                    <p className="mt-2 font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">이번 달 비용</p>
                   </div>
                 </div>
                 {/* 모델별 통계 */}
                 {aiUsageData.summary.byModel.length > 0 && (
                   <div className="mb-4">
-                    <h4 className="mb-2 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">모델별 사용량</h4>
+                    <h4 className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">모델별 사용량</h4>
                     <table className="w-full text-left text-[12px]">
                       <thead>
-                        <tr className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+                        <tr className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                           <th className="py-2.5 font-normal">모델</th>
                           <th className="py-2.5 text-right font-normal">요청</th>
                           <th className="py-2.5 text-right font-normal">Input Tokens</th>
@@ -982,11 +982,11 @@ export default function AdminPage() {
                       <tbody>
                         {aiUsageData.summary.byModel.map((m, i: number) => (
                           <tr key={i} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
-                            <td className="py-1.5 font-mono text-[11px] text-[#555555]">{m.model}</td>
-                            <td className="py-1.5 text-right font-mono text-[11px] text-[#737373]">{m.requests}</td>
-                            <td className="py-1.5 text-right font-mono text-[11px] text-[#737373]">{m.inputTokens.toLocaleString()}</td>
-                            <td className="py-1.5 text-right font-mono text-[11px] text-[#737373]">{m.outputTokens.toLocaleString()}</td>
-                            <td className="py-1.5 text-right font-mono text-[11px] text-[#737373]">${Number(m.costUsd).toFixed(4)}</td>
+                            <td className="py-1.5 font-mono text-[12px] text-[#555555]">{m.model}</td>
+                            <td className="py-1.5 text-right font-mono text-[12px] text-[#737373]">{m.requests}</td>
+                            <td className="py-1.5 text-right font-mono text-[12px] text-[#737373]">{m.inputTokens.toLocaleString()}</td>
+                            <td className="py-1.5 text-right font-mono text-[12px] text-[#737373]">{m.outputTokens.toLocaleString()}</td>
+                            <td className="py-1.5 text-right font-mono text-[12px] text-[#737373]">${Number(m.costUsd).toFixed(4)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -995,11 +995,11 @@ export default function AdminPage() {
                 )}
                 {/* 최근 로그 */}
                 <div>
-                  <h4 className="mb-2 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">최근 로그</h4>
+                  <h4 className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">최근 로그</h4>
                   <div className="max-h-64 overflow-y-auto">
                     <table className="w-full text-left text-[12px]">
                       <thead>
-                        <tr className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+                        <tr className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                           <th className="py-2.5 font-normal">시간</th>
                           <th className="py-2.5 font-normal">사용자</th>
                           <th className="py-2.5 font-normal">모델</th>
@@ -1012,14 +1012,14 @@ export default function AdminPage() {
                       <tbody>
                         {aiUsageData.logs.map((log) => (
                           <tr key={log.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
-                            <td className="whitespace-nowrap py-1.5 font-mono text-[10px] text-[#888888]">{new Date(log.createdAt).toLocaleString('ko-KR')}</td>
+                            <td className="whitespace-nowrap py-1.5 font-mono text-[12px] text-[#888888]">{new Date(log.createdAt).toLocaleString('ko-KR')}</td>
                             <td className="py-1.5 text-[#555555]">{log.user?.name || log.user?.email || '-'}</td>
-                            <td className="py-1.5 font-mono text-[11px] text-[#737373]">{log.model}</td>
+                            <td className="py-1.5 font-mono text-[12px] text-[#737373]">{log.model}</td>
                             <td className="py-1.5 text-[#737373]">{log.operation}</td>
-                            <td className="py-1.5 text-right font-mono text-[11px] text-[#737373]">{(log.inputTokens + log.outputTokens).toLocaleString()}</td>
-                            <td className="py-1.5 text-right font-mono text-[11px] text-[#737373]">${Number(log.estimatedCostUsd || 0).toFixed(4)}</td>
+                            <td className="py-1.5 text-right font-mono text-[12px] text-[#737373]">{(log.inputTokens + log.outputTokens).toLocaleString()}</td>
+                            <td className="py-1.5 text-right font-mono text-[12px] text-[#737373]">${Number(log.estimatedCostUsd || 0).toFixed(4)}</td>
                             <td className="py-1.5 text-center">
-                              <span className={`border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] ${log.status === 'SUCCESS' ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' : 'border-[#dc2626]/40 bg-[#dc2626]/10 text-[#dc2626]'}`}>
+                              <span className={`border px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${log.status === 'SUCCESS' ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' : 'border-[#dc2626]/40 bg-[#dc2626]/10 text-[#dc2626]'}`}>
                                 {log.status}
                               </span>
                             </td>
@@ -1032,7 +1032,7 @@ export default function AdminPage() {
                     </table>
                   </div>
                   {aiUsageData.pagination.totalPages > 1 && (
-                    <p className="mt-2 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-[#9c9c9c]">
+                    <p className="mt-2 text-center font-mono text-[12px] uppercase tracking-[0.12em] text-[#9c9c9c]">
                       총 {aiUsageData.pagination.totalCount}건 (페이지 {aiUsageData.pagination.page}/{aiUsageData.pagination.totalPages})
                     </p>
                   )}
@@ -1049,7 +1049,7 @@ export default function AdminPage() {
       {activeTab === 'assets' && (
         <Card>
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">전체 자산 관리</h3>
+            <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">전체 자산 관리</h3>
             <Button variant="outline" size="sm" onClick={loadAssets}>
               <svg className="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -1066,7 +1066,7 @@ export default function AdminPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[12px]">
                 <thead>
-                  <tr className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+                  <tr className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                     <th className="px-2 py-2.5 font-normal">이름</th>
                     <th className="px-2 py-2.5 font-normal">유형</th>
                     <th className="px-2 py-2.5 font-normal">주소</th>
@@ -1084,7 +1084,7 @@ export default function AdminPage() {
                           {asset.type}
                         </Badge>
                       </td>
-                      <td className="px-2 py-2.5 font-mono text-[11px] text-[#737373]">{asset.address}</td>
+                      <td className="px-2 py-2.5 font-mono text-[12px] text-[#737373]">{asset.address}</td>
                       <td className="px-2 py-2.5 text-center">
                         <Badge variant={asset.status === 'active' ? 'high' : asset.status === 'inactive' ? 'neutral' : 'medium'}>
                           {asset.status}
@@ -1092,7 +1092,7 @@ export default function AdminPage() {
                       </td>
                       <td className="px-2 py-2.5">
                         <div className="text-[#555555]">{asset.user?.name || '-'}</div>
-                        <div className="text-[10px] text-[#9c9c9c]">{asset.user?.email || '-'}</div>
+                        <div className="text-[12px] text-[#9c9c9c]">{asset.user?.email || '-'}</div>
                       </td>
                       <td className="whitespace-nowrap px-2 py-2.5 text-[#888888]">
                         {new Date(asset.createdAt).toLocaleDateString('ko-KR')}
@@ -1123,7 +1123,7 @@ export default function AdminPage() {
               >
                 이전
               </Button>
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
+              <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
                 페이지 {assetsPagination.page} / {assetsPagination.totalPages}
               </span>
               <Button
@@ -1152,7 +1152,7 @@ export default function AdminPage() {
       {activeTab === 'scans' && (
         <Card>
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">전체 진단 현황</h3>
+            <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">전체 진단 현황</h3>
             <Button variant="outline" size="sm" onClick={loadScans}>
               <svg className="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -1179,7 +1179,7 @@ export default function AdminPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[12px]">
                 <thead>
-                  <tr className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+                  <tr className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                     <th className="px-2 py-2.5 font-normal">파일명</th>
                     <th className="px-2 py-2.5 text-center font-normal">상태</th>
                     <th className="px-2 py-2.5 text-right font-normal">점수</th>
@@ -1204,13 +1204,13 @@ export default function AdminPage() {
                       <td className={`px-2 py-2.5 text-right font-mono ${scan.score < 60 ? 'text-[#dc2626]' : scan.score < 80 ? 'text-amber-600' : 'text-emerald-600'}`}>
                         {scan.score}
                       </td>
-                      <td className="px-2 py-2.5 text-center font-mono text-[11px] text-[#dc2626]/80">{scan.critical}</td>
-                      <td className="px-2 py-2.5 text-center font-mono text-[11px] text-amber-600/80">{scan.high}</td>
-                      <td className="px-2 py-2.5 text-center font-mono text-[11px] text-yellow-700/80">{scan.medium}</td>
-                      <td className="px-2 py-2.5 text-center font-mono text-[11px] text-emerald-600/80">{scan.low}</td>
+                      <td className="px-2 py-2.5 text-center font-mono text-[12px] text-[#dc2626]/80">{scan.critical}</td>
+                      <td className="px-2 py-2.5 text-center font-mono text-[12px] text-amber-600/80">{scan.high}</td>
+                      <td className="px-2 py-2.5 text-center font-mono text-[12px] text-yellow-700/80">{scan.medium}</td>
+                      <td className="px-2 py-2.5 text-center font-mono text-[12px] text-emerald-600/80">{scan.low}</td>
                       <td className="px-2 py-2.5 text-[#666666]">{scan.user?.name || scan.user?.email || '-'}</td>
                       <td className="px-2 py-2.5 text-[#888888]">{scan.asset?.name || '-'}</td>
-                      <td className="whitespace-nowrap px-2 py-2.5 font-mono text-[10px] text-[#888888]">
+                      <td className="whitespace-nowrap px-2 py-2.5 font-mono text-[12px] text-[#888888]">
                         {new Date(scan.createdAt).toLocaleString('ko-KR')}
                       </td>
                     </tr>
@@ -1239,7 +1239,7 @@ export default function AdminPage() {
               >
                 이전
               </Button>
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
+              <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
                 페이지 {scansPagination.page} / {scansPagination.totalPages}
               </span>
               <Button
@@ -1268,10 +1268,10 @@ export default function AdminPage() {
       {activeTab === 'reports' && (
         <Card>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">전체 보고서 관리 ({reports.length}건)</h3>
+            <h3 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">전체 보고서 관리 ({reports.length}건)</h3>
             <div className="flex items-center gap-2">
               {reports.length > 0 && (
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#9c9c9c]">{groupedReports.length}개 보고서 유형</span>
+                <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#9c9c9c]">{groupedReports.length}개 보고서 유형</span>
               )}
               <Button variant="outline" size="sm" onClick={loadReports}>
                 <svg className="mr-1 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1290,7 +1290,7 @@ export default function AdminPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[12px]">
                 <thead>
-                  <tr className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+                  <tr className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
                     <th className="w-6 px-2 py-2.5 font-normal"></th>
                     <th className="px-2 py-2.5 font-normal">보고서</th>
                     <th className="px-2 py-2.5 font-normal">유형</th>
@@ -1327,28 +1327,28 @@ export default function AdminPage() {
                           <td className="px-2 py-2.5">
                             <div>
                               <span className="font-medium text-[#1a1a1a]">{group.title}</span>
-                              <span className="ml-2 font-mono text-[10px] text-[#9c9c9c]">({group.items.length}회)</span>
+                              <span className="ml-2 font-mono text-[12px] text-[#9c9c9c]">({group.items.length}회)</span>
                             </div>
                           </td>
                           <td className="px-2 py-2.5">
                             <div className="flex flex-wrap gap-1">
-                              {types.map(t => <Badge key={t} variant="neutral" className="text-[9px]">{t}</Badge>)}
+                              {types.map(t => <Badge key={t} variant="neutral" className="text-[12px]">{t}</Badge>)}
                             </div>
                           </td>
-                          <td className="px-2 py-2.5 text-[10px] text-[#888888]">{users.join(', ') || '-'}</td>
-                          <td className="px-2 py-2.5 text-[10px] text-[#888888]">{assets.join(', ') || '-'}</td>
+                          <td className="px-2 py-2.5 text-[12px] text-[#888888]">{users.join(', ') || '-'}</td>
+                          <td className="px-2 py-2.5 text-[12px] text-[#888888]">{assets.join(', ') || '-'}</td>
                           <td className="px-2 py-2.5 text-center">
-                            <Badge variant={allSame ? (statuses[0] === 'published' || statuses[0] === 'completed' ? 'low' : 'medium') : 'neutral'} className="text-[9px]">
+                            <Badge variant={allSame ? (statuses[0] === 'published' || statuses[0] === 'completed' ? 'low' : 'medium') : 'neutral'} className="text-[12px]">
                               {allSame ? (statuses[0] === 'published' ? '발행' : statuses[0] === 'completed' ? '완료' : statuses[0]) : `${statuses.length}종`}
                             </Badge>
                           </td>
-                          <td className="whitespace-nowrap px-2 py-2.5 font-mono text-[10px] text-[#888888]">
+                          <td className="whitespace-nowrap px-2 py-2.5 font-mono text-[12px] text-[#888888]">
                             {earliestDate.toLocaleDateString('ko-KR')}
                             {earliestDate.toISOString() !== latestDate.toISOString() && (
                               <span className="text-[#9c9c9c]"> ~ {latestDate.toLocaleDateString('ko-KR')}</span>
                             )}
                           </td>
-                          <td className="px-2 py-2.5 text-center font-mono text-[10px] text-[#888888]">{group.items.length}</td>
+                          <td className="px-2 py-2.5 text-center font-mono text-[12px] text-[#888888]">{group.items.length}</td>
                         </tr>
                         {isExpanded && group.items
                           .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
@@ -1365,28 +1365,28 @@ export default function AdminPage() {
                                   {idx + 1}
                                 </div>
                                 <div className="flex min-w-0 flex-wrap items-center gap-2">
-                                  <span className="whitespace-nowrap font-mono text-[10px] text-[#888888]">
+                                  <span className="whitespace-nowrap font-mono text-[12px] text-[#888888]">
                                     {new Date(report.createdAt).toLocaleString('ko-KR', {
                                       year: 'numeric', month: '2-digit', day: '2-digit',
                                       hour: '2-digit', minute: '2-digit'
                                     })}
                                   </span>
                                   <span className="text-[#9c9c9c]">·</span>
-                                  <span className="text-[10px] text-[#737373]">
+                                  <span className="text-[12px] text-[#737373]">
                                     생성: {report.user?.name || report.user?.email?.split('@')[0] || '-'}
                                   </span>
                                   {report.asset?.name && (
                                     <>
                                       <span className="text-[#9c9c9c]">·</span>
-                                      <span className="text-[10px] text-[#888888]">자산: {report.asset.name}</span>
+                                      <span className="text-[12px] text-[#888888]">자산: {report.asset.name}</span>
                                     </>
                                   )}
                                   <span className="text-[#9c9c9c]">·</span>
-                                  <Badge variant={report.status === 'published' || report.status === 'completed' ? 'low' : 'medium'} className="text-[9px]">
+                                  <Badge variant={report.status === 'published' || report.status === 'completed' ? 'low' : 'medium'} className="text-[12px]">
                                     {report.status === 'published' ? '발행' : report.status === 'completed' ? '완료' : '초안'}
                                   </Badge>
                                   {report.version && (
-                                    <span className="font-mono text-[9px] text-[#9c9c9c]">v{report.version}</span>
+                                    <span className="font-mono text-[12px] text-[#9c9c9c]">v{report.version}</span>
                                   )}
                                 </div>
                               </div>
@@ -1420,7 +1420,7 @@ export default function AdminPage() {
               >
                 이전
               </Button>
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
+              <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
                 페이지 {reportsPagination.page} / {reportsPagination.totalPages}
               </span>
               <Button

@@ -32,7 +32,7 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
       </button>
 
       {/* 브레드크럼 (데스크톱) */}
-      <nav aria-label="브레드크럼" className="hidden min-w-0 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] md:flex">
+      <nav aria-label="브레드크럼" className="hidden min-w-0 items-center gap-2 font-mono text-[12px] uppercase tracking-[0.12em] md:flex">
         {crumbs.length === 0 ? (
           <span className="text-[#555555]">Dashboard</span>
         ) : (
@@ -70,8 +70,8 @@ export function TopBar({ onOpenMobileNav, onOpenSearch }: TopBarProps) {
           className="hidden items-center gap-2 border border-[#e2e8f0] bg-transparent px-3 py-1.5 text-[#888888] transition-colors hover:border-[#10b981]/50 hover:text-[#10b981]/60 sm:flex sm:w-52 lg:w-60"
         >
           <Search className="h-3.5 w-3.5" strokeWidth={1.6} />
-          <span className="flex-1 text-left font-mono text-[9px] uppercase tracking-[0.12em]">Search</span>
-          <kbd className="hidden border border-[#e2e8f0] px-1 py-0.5 font-mono text-[9px] text-[#929292] lg:flex">
+          <span className="flex-1 text-left font-mono text-[12px] uppercase tracking-[0.12em]">Search</span>
+          <kbd className="hidden border border-[#e2e8f0] px-1 py-0.5 font-mono text-[12px] text-[#929292] lg:flex">
             ⌘K
           </kbd>
         </button>

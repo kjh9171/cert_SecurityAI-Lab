@@ -148,7 +148,7 @@ export function AppSidebar({ collapsed, onToggleCollapse, onOpenProfile }: AppSi
         {NAV_GROUPS.map((group, groupIndex) => (
           <div key={group.label} className="mb-6">
             {!collapsed ? (
-              <p className="mb-2 flex items-baseline gap-2 px-3 font-mono text-[9px] uppercase tracking-[0.16em] text-[#929292]">
+              <p className="mb-2 flex items-baseline gap-2 px-3 font-mono text-[12px] uppercase tracking-[0.16em] text-[#929292]">
                 <span>{String(groupIndex + 1).padStart(2, '0')}</span>
                 <span>{group.label}</span>
               </p>
@@ -189,7 +189,7 @@ export function AppSidebar({ collapsed, onToggleCollapse, onOpenProfile }: AppSi
             href="/admin"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 px-2 py-2 text-[11px] text-[#7d7d7d] transition-colors hover:text-[#10b981]"
+            className="flex items-center gap-3 px-2 py-2 text-[12px] text-[#7d7d7d] transition-colors hover:text-[#10b981]"
           >
             <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.6} />
             관리자 페이지

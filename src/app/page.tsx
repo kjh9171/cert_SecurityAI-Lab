@@ -216,7 +216,7 @@ export default function Home() {
     <div className="min-h-screen bg-[#f8fafc] text-[#1a1a1a]">
       {/* Utility bar */}
       <div className="border-b border-[#e8e8e8] bg-white">
-        <div className="mx-auto flex h-9 max-w-[1200px] items-center justify-between gap-4 px-4 text-[11px] text-[#666]">
+        <div className="mx-auto flex h-9 max-w-[1200px] items-center justify-between gap-4 px-4 text-[12px] text-[#666]">
           <div className="flex items-center gap-4">
             <Link href="/notices" className="transition-colors hover:text-[#10b981]">
               공지사항
@@ -259,7 +259,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-4 px-4 py-4 sm:flex-nowrap sm:gap-6">
           <Link href="/" className="flex shrink-0 items-baseline gap-1.5" aria-label="CERT SecurityAI Lab 홈">
             <span className="text-[26px] font-black leading-none tracking-[-0.06em] text-[#10b981]">CERT</span>
-            <span className="hidden text-[11px] font-semibold tracking-[-0.01em] text-[#333] sm:inline">
+            <span className="hidden text-[12px] font-semibold tracking-[-0.01em] text-[#333] sm:inline">
               SecurityAI Lab
             </span>
           </Link>
@@ -353,7 +353,7 @@ export default function Home() {
                   자산 등록부터 인증 대응까지, 필요한 업무를 바로 시작하세요.
                 </p>
               </div>
-              <span className="hidden shrink-0 items-center gap-1 text-[11px] text-[#999] sm:flex">
+              <span className="hidden shrink-0 items-center gap-1 text-[12px] text-[#999] sm:flex">
                 <Lock className="h-3 w-3" aria-hidden />
                 로그인 후 이용
               </span>
@@ -374,7 +374,7 @@ export default function Home() {
                     <span className="text-[13px] font-semibold text-[#222] group-hover:text-[#059669]">
                       {item.title}
                     </span>
-                    <span className="text-[11px] leading-4 text-[#999]">{item.description}</span>
+                    <span className="text-[12px] leading-4 text-[#999]">{item.description}</span>
                   </Link>
                 );
               })}
@@ -393,7 +393,7 @@ export default function Home() {
               <h2 className="text-[15px] font-bold tracking-[-0.02em]">공지사항</h2>
               <Link
                 href="/notices"
-                className="flex items-center gap-0.5 text-[11px] text-[#888] transition-colors hover:text-[#10b981]"
+                className="flex items-center gap-0.5 text-[12px] text-[#888] transition-colors hover:text-[#10b981]"
               >
                 전체보기 <ChevronRight className="h-3 w-3" aria-hidden />
               </Link>
@@ -426,13 +426,13 @@ export default function Home() {
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         {notice.pinned && (
-                          <span className="shrink-0 rounded bg-[#10b981]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#059669]">
+                          <span className="shrink-0 rounded bg-[#10b981]/10 px-1.5 py-0.5 text-[12px] font-semibold text-[#059669]">
                             고정
                           </span>
                         )}
                         <span className="truncate group-hover:underline">{notice.title}</span>
                       </span>
-                      <span className="shrink-0 text-[11px] text-[#aaa]">{formatDate(notice.createdAt)}</span>
+                      <span className="shrink-0 text-[12px] text-[#aaa]">{formatDate(notice.createdAt)}</span>
                     </Link>
                   </li>
                 ))}
@@ -444,7 +444,7 @@ export default function Home() {
           <section className="rounded-xl border border-[#e8e8e8] bg-white p-5">
             <div className="flex items-center justify-between gap-4 border-b border-[#f0f0f0] pb-3">
               <h2 className="text-[15px] font-bold tracking-[-0.02em]">보안 가이드</h2>
-              <span className="text-[11px] text-[#aaa]">CERT SecurityAI Lab</span>
+              <span className="text-[12px] text-[#aaa]">CERT SecurityAI Lab</span>
             </div>
             <div className="grid gap-x-6 sm:grid-cols-2">
               {GUIDE_ITEMS.map((guide) => (
@@ -454,11 +454,11 @@ export default function Home() {
                   className="group flex items-start justify-between gap-3 border-b border-[#f4f4f4] py-3 last:border-0 sm:[&:nth-last-child(-n+2)]:border-0"
                 >
                   <span className="min-w-0">
-                    <span className="text-[11px] font-semibold text-[#10b981]">{guide.category}</span>
+                    <span className="text-[12px] font-semibold text-[#10b981]">{guide.category}</span>
                     <span className="mt-0.5 block truncate text-[13px] font-medium text-[#333] group-hover:underline">
                       {guide.title}
                     </span>
-                    <span className="mt-0.5 block truncate text-[11px] text-[#999]">{guide.description}</span>
+                    <span className="mt-0.5 block truncate text-[12px] text-[#999]">{guide.description}</span>
                   </span>
                   <ArrowRight
                     className="mt-2 h-3.5 w-3.5 shrink-0 text-[#ccc] transition-transform group-hover:translate-x-0.5 group-hover:text-[#10b981]"
@@ -480,8 +480,8 @@ export default function Home() {
                   <User className="h-6 w-6" aria-hidden />
                 </span>
                 <p className="mt-3 text-[14px] font-bold">{user.name || '회원'}님</p>
-                <p className="mt-0.5 truncate text-[11px] text-[#999]">{user.email}</p>
-                <span className="mt-2 inline-flex rounded-full bg-[#f4f4f4] px-2.5 py-0.5 text-[10px] font-semibold text-[#666]">
+                <p className="mt-0.5 truncate text-[12px] text-[#999]">{user.email}</p>
+                <span className="mt-2 inline-flex rounded-full bg-[#f4f4f4] px-2.5 py-0.5 text-[12px] font-semibold text-[#666]">
                   {user.plan ?? 'FREE'} 플랜
                 </span>
                 <Link
@@ -504,7 +504,7 @@ export default function Home() {
               <>
                 <div className="flex items-center justify-between">
                   <h2 className="text-[15px] font-bold tracking-[-0.02em]">로그인</h2>
-                  <span className="text-[11px] text-[#aaa]">CERT 계정</span>
+                  <span className="text-[12px] text-[#aaa]">CERT 계정</span>
                 </div>
                 <form onSubmit={handleLogin} className="mt-3 space-y-2">
                   <label htmlFor="portal-email" className="sr-only">
@@ -534,7 +534,7 @@ export default function Home() {
                     className="h-10 w-full rounded-md border border-[#ddd] px-3 text-[13px] outline-none transition-colors placeholder:text-[#aaa] focus:border-[#10b981]"
                   />
                   {loginError && (
-                    <p role="alert" className="break-keep text-[11px] leading-4 text-[#e5484d]">
+                    <p role="alert" className="break-keep text-[12px] leading-4 text-[#e5484d]">
                       {loginError}
                     </p>
                   )}
@@ -546,7 +546,7 @@ export default function Home() {
                     {loggingIn ? '로그인 중…' : '로그인'}
                   </button>
                 </form>
-                <div className="mt-2 flex items-center justify-between text-[11px] text-[#888]">
+                <div className="mt-2 flex items-center justify-between text-[12px] text-[#888]">
                   <Link href="/auth/register" className="transition-colors hover:text-[#10b981]">
                     회원가입
                   </Link>
@@ -599,7 +599,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="mt-4 border-t border-[#e8e8e8] bg-white">
         <div className="mx-auto max-w-[1200px] px-4 py-8">
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-[#777]">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-[#777]">
             <Link href="/notices" className="hover:text-[#333]">
               공지사항
             </Link>
@@ -616,7 +616,7 @@ export default function Home() {
               고객센터
             </Link>
           </div>
-          <div className="mt-4 flex flex-col gap-2 text-[11px] leading-5 text-[#999] sm:flex-row sm:items-end sm:justify-between">
+          <div className="mt-4 flex flex-col gap-2 text-[12px] leading-5 text-[#999] sm:flex-row sm:items-end sm:justify-between">
             <p>
               <span className="font-bold text-[#777]">CERT SecurityAI Lab</span>
               <span className="mx-1.5">·</span>

@@ -42,7 +42,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             <p className="mt-2 text-sm leading-relaxed text-[#6b6b6b]">페이지를 새로고침하거나 다시 시도해주세요.</p>
             <button
               onClick={() => window.location.reload()}
-              className="mt-6 border border-[#d1d5db] px-5 py-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#4a4a4a] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981]"
+              className="mt-6 border border-[#d1d5db] px-5 py-2 font-mono text-[12px] uppercase tracking-[0.1em] text-[#4a4a4a] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981]"
             >
               새로고침
             </button>

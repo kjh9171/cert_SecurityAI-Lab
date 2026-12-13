@@ -76,14 +76,14 @@ export default function AdminPaymentsPage() {
     return (
       <div className="space-y-6">
         <div>
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / Payments</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Admin / Payments</p>
           <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">결제 관리</h1>
         </div>
         <div className="border border-[#dc2626]/30 bg-[#dc2626]/[0.04] p-8 text-center">
           <svg className="mx-auto mb-4 h-6 w-6 text-[#dc2626]/80" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
           </svg>
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#dc2626]">데이터 로딩 실패</p>
+          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-[#dc2626]">데이터 로딩 실패</p>
           <p className="mb-4 break-keep text-[12px] text-[#737373]">{loadError}</p>
           <button onClick={() => { setLoadError(null); loadSubscriptions(); }} className="border border-[#d1d5db] bg-transparent px-4 py-2 text-[12px] font-medium text-[#3a3a3a] transition-colors hover:border-[#10b981] hover:text-[#10b981]">다시 시도</button>
         </div>
@@ -136,16 +136,16 @@ export default function AdminPaymentsPage() {
     } catch (error) { console.error("[SilentError]", error); }
   };
 
-  if (loading) return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p></div>;
+  if (loading) return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p></div>;
 
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / Payments</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Admin / Payments</p>
         <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">결제 관리</h1>
       </div>
       <Card>
-        <h3 className="mb-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">결제 내역 관리 ({subscriptions.length}건)</h3>
+        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">결제 내역 관리 ({subscriptions.length}건)</h3>
         <div className="mb-4 flex gap-2">
           <select className={`${FIELD_CLASS} w-auto [&>option]:bg-white [&>option]:text-[#1a1a1a]`}
             value={paymentFilter} onChange={(e) => setPaymentFilter(e.target.value)}>
@@ -159,7 +159,7 @@ export default function AdminPaymentsPage() {
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
-            <thead className="border-b border-[#e2e8f0] font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+            <thead className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
               <tr>
                 <th className="px-3 py-2.5 font-normal">사용자</th><th className="px-3 py-2.5 font-normal">회사</th><th className="px-3 py-2.5 font-normal">플랜</th>
                 <th className="px-3 py-2.5 font-normal">금액</th><th className="px-3 py-2.5 font-normal">결제ID</th><th className="px-3 py-2.5 font-normal">상태</th>
@@ -173,10 +173,10 @@ export default function AdminPaymentsPage() {
                   <td className="px-3 py-2.5 text-[#737373]">{sub.user.company || '-'}</td>
                   <td className="px-3 py-2.5"><Badge variant={sub.plan === 'ENTERPRISE' ? 'high' : sub.plan === 'PRO' ? 'medium' : 'low'}>{sub.plan}</Badge></td>
                   <td className="px-3 py-2.5 font-medium text-[#4a4a4a]">{sub.amount ? `${sub.amount.toLocaleString()} ${sub.currency}` : '-'}</td>
-                  <td className="px-3 py-2.5 font-mono text-[10px] text-[#666666]">
+                  <td className="px-3 py-2.5 font-mono text-[12px] text-[#666666]">
                     {sub.paymentId || '-'}
                     {sub.paymentId && (
-                      <span className="ml-1 inline-flex items-center border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.08em] text-emerald-600">
+                      <span className="ml-1 inline-flex items-center border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-emerald-600">
                         증빙
                       </span>
                     )}
@@ -193,13 +193,13 @@ export default function AdminPaymentsPage() {
                     <div className="flex flex-wrap gap-1">
                       {sub.paymentStatus === 'pending' && (
                         <>
-                          <Button variant="primary" size="sm" className="h-7 px-2 text-[10px]"
+                          <Button variant="primary" size="sm" className="h-7 px-2 text-[12px]"
                             onClick={async () => {
                               const res = await fetch('/api/admin', { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({ action: 'approvePayment', subscriptionId: sub.id }) });
                               if (res.ok) loadSubscriptions();
                             }}>승인</Button>
-                          <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]"
+                          <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]"
                             onClick={async () => {
                               if (!confirm('정말 이 결제를 거절하시겠습니까?')) return;
                               const res = await fetch('/api/admin', { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
@@ -209,12 +209,12 @@ export default function AdminPaymentsPage() {
                         </>
                       )}
                       {sub.paymentStatus === 'completed' && (
-                        <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]"
+                        <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]"
                           onClick={() => { setRefundSubId(sub.id); setRefundReason(''); setShowRefundModal(true); }}>환불</Button>
                       )}
-                      <Button variant="outline" size="sm" className="h-7 px-2 text-[10px]"
+                      <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]"
                         onClick={() => handleEditClick(sub)}>수정</Button>
-                      <Button variant="danger" size="sm" className="h-7 px-2 text-[10px]"
+                      <Button variant="danger" size="sm" className="h-7 px-2 text-[12px]"
                         onClick={() => handleDeletePayment(sub.id)}>삭제</Button>
                     </div>
                   </td>
@@ -233,7 +233,7 @@ export default function AdminPaymentsPage() {
             <h3 className="mb-4 text-[15px] font-semibold tracking-[-0.02em] text-[#1a1a1a]">환불 처리</h3>
             <div className="space-y-3">
               <div>
-                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">환불 사유</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">환불 사유</label>
                 <textarea value={refundReason} onChange={(e) => setRefundReason(e.target.value)}
                   className={FIELD_CLASS} rows={3} placeholder="환불 사유를 입력하세요" />
               </div>
@@ -257,11 +257,11 @@ export default function AdminPaymentsPage() {
             <h3 className="mb-4 text-[15px] font-semibold tracking-[-0.02em] text-[#1a1a1a]">결제 수정</h3>
             <div className="space-y-3">
               <div>
-                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">사용자</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">사용자</label>
                 <p className="text-[12px] text-[#4a4a4a]">{editSub.user.name || editSub.user.email}</p>
               </div>
               <div>
-                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">플랜</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">플랜</label>
                 <select value={editPlan} onChange={(e) => setEditPlan(e.target.value)}
                   className={`${FIELD_CLASS} [&>option]:bg-white [&>option]:text-[#1a1a1a]`}>
                   <option value="FREE">FREE</option>
@@ -270,12 +270,12 @@ export default function AdminPaymentsPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">금액</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">금액</label>
                 <input type="number" value={editAmount} onChange={(e) => setEditAmount(e.target.value)}
                   className={FIELD_CLASS} placeholder="금액" />
               </div>
               <div>
-                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">상태</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">상태</label>
                 <select value={editStatus} onChange={(e) => setEditStatus(e.target.value)}
                   className={`${FIELD_CLASS} [&>option]:bg-white [&>option]:text-[#1a1a1a]`}>
                   <option value="pending">대기</option>
@@ -286,7 +286,7 @@ export default function AdminPaymentsPage() {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">만료일시</label>
+                <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">만료일시</label>
                 <input type="datetime-local" value={editExpiresAt} onChange={(e) => setEditExpiresAt(e.target.value)}
                   className={`${FIELD_CLASS} [color-scheme:dark]`} />
               </div>

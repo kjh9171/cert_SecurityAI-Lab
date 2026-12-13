@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 const inputClass =
   'mt-2 w-full border border-[#e2e8f0] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-[#10b981] focus:outline-none';
 
-const fieldLabelClass = 'text-[11px] font-medium tracking-[0.02em] text-[#555555]';
+const fieldLabelClass = 'text-[12px] font-medium tracking-[0.02em] text-[#555555]';
 
 function NewPasswordForm() {
   const searchParams = useSearchParams();
@@ -66,7 +66,7 @@ function NewPasswordForm() {
           <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
             CERT SecurityAI Lab
           </Link>
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">(04) New password</span>
+          <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">(04) New password</span>
         </header>
 
         <main className="flex flex-1 items-center justify-center px-6 py-16">
@@ -95,7 +95,7 @@ function NewPasswordForm() {
         <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
           CERT SecurityAI Lab
         </Link>
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">(04) New password</span>
+        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">(04) New password</span>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 py-12">

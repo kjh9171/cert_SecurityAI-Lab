@@ -68,21 +68,21 @@ export function StatCard({
       ].join(' ')}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#737373]">{label}</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#737373]">{label}</p>
         {icon && <span className={`shrink-0 ${t.icon}`}>{icon}</span>}
       </div>
 
       <div className="mt-4 flex flex-wrap items-baseline gap-2">
         <span className={`text-[1.75rem] font-medium leading-none tracking-[-0.03em] ${t.value}`}>{value}</span>
         {delta && (
-          <span className={`inline-flex items-center gap-0.5 font-mono text-[10px] ${positive ? 'text-emerald-600' : 'text-[#dc2626]'}`}>
+          <span className={`inline-flex items-center gap-0.5 font-mono text-[12px] ${positive ? 'text-emerald-600' : 'text-[#dc2626]'}`}>
             {positive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
             {delta}
           </span>
         )}
       </div>
 
-      {hint && <p className="mt-2 text-[11px] leading-relaxed text-[#888888]">{hint}</p>}
+      {hint && <p className="mt-2 text-[12px] leading-relaxed text-[#888888]">{hint}</p>}
     </div>
   );
 }

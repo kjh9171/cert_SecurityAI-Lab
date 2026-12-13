@@ -30,15 +30,15 @@ export function SystemStatsWidget({ status = '정상', activityCount24h, activeS
         </svg>
       </div>
       <div className="space-y-1">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">시스템 가동률</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">시스템 가동률</p>
         <p className="text-2xl font-medium tracking-[-0.02em] text-emerald-600">{status}</p>
       </div>
       <div className="mt-4 space-y-1.5 border-t border-[#e2e8f0] pt-3">
-        <div className="flex items-center justify-between text-[11px]">
+        <div className="flex items-center justify-between text-[12px]">
           <span className="text-[#737373]">24h 활동</span>
           <span className="font-mono text-[#4a4a4a]">{activityCount24h ?? 0}건</span>
         </div>
-        <div className="flex items-center justify-between text-[11px]">
+        <div className="flex items-center justify-between text-[12px]">
           <span className="text-[#737373]">활성 세션</span>
           <span className="font-mono text-[#4a4a4a]">{activeSessions ?? 0}</span>
         </div>

@@ -156,7 +156,7 @@ function ProfileModal({
             </span>
             <div>
               <h3 className="text-[13px] font-medium text-[#1a1a1a]">내 프로필</h3>
-              <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-[#888888]">{session?.user?.email}</p>
+              <p className="mt-0.5 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">{session?.user?.email}</p>
             </div>
           </div>
           <button
@@ -173,13 +173,13 @@ function ProfileModal({
           {profileLoading ? (
             <div className="flex flex-col items-center justify-center py-12">
               <div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
-              <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">Loading profile</p>
+              <p className="mt-3 font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">Loading profile</p>
             </div>
           ) : (
             <div className="space-y-7">
               {/* 기본 정보 */}
               <section>
-                <h4 className="mb-3 font-mono text-[9px] uppercase tracking-[0.16em] text-[#888888]">
+                <h4 className="mb-3 font-mono text-[12px] uppercase tracking-[0.16em] text-[#888888]">
                   기본 정보
                 </h4>
                 <div className="space-y-3">
@@ -218,7 +218,7 @@ function ProfileModal({
 
               {/* 비밀번호 변경 */}
               <section className="border-t border-[#e2e8f0] pt-6">
-                <h4 className="mb-3 font-mono text-[9px] uppercase tracking-[0.16em] text-[#888888]">
+                <h4 className="mb-3 font-mono text-[12px] uppercase tracking-[0.16em] text-[#888888]">
                   비밀번호 변경
                 </h4>
                 <div className="space-y-3">
@@ -251,7 +251,7 @@ function ProfileModal({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block font-mono text-[9px] uppercase tracking-[0.12em] text-[#888888]">{label}</span>
+      <span className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">{label}</span>
       {children}
     </label>
   );
@@ -301,7 +301,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="flex h-screen items-center justify-center bg-[#f8fafc]">
         <div className="flex flex-col items-center gap-4">
           <div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Loading</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Loading</p>
         </div>
       </div>
     );

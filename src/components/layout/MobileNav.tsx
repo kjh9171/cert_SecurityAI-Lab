@@ -93,7 +93,7 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
           />
           <div className="absolute bottom-0 left-0 right-0 max-h-[82vh] animate-slide-up overflow-y-auto border-t border-[#d9dde3] bg-white">
             <div className="sticky top-0 flex items-center justify-between border-b border-[#e2e8f0] bg-white px-5 py-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#737373]">Index / All</p>
+              <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-[#737373]">Index / All</p>
               <button
                 type="button"
                 aria-label="닫기"
@@ -107,7 +107,7 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
             <div className="px-5 py-5">
               {NAV_GROUPS.map((group, groupIndex) => (
                 <div key={group.label} className="mb-6">
-                  <p className="mb-2 flex items-baseline gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-[#929292]">
+                  <p className="mb-2 flex items-baseline gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-[#929292]">
                     <span>{String(groupIndex + 1).padStart(2, '0')}</span>
                     <span>{group.label}</span>
                   </p>
@@ -137,7 +137,7 @@ export function MobileNav({ sheetOpen, onOpenSheet, onCloseSheet }: MobileNavPro
                   href="/my-page"
                   className="flex items-center gap-3 py-2 text-[#666666] transition-colors hover:text-[#10b981]"
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#10b981]/30 bg-[#10b981]/10 text-[11px] font-semibold text-[#059669]">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#10b981]/30 bg-[#10b981]/10 text-[12px] font-semibold text-[#059669]">
                     {session?.user?.name?.charAt(0) || 'U'}
                   </span>
                   <span className="flex-1">

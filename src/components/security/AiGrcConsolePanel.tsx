@@ -181,7 +181,7 @@ export function AiGrcConsolePanel() {
         title="AI GRC 콘솔"
         description="현재 워크스페이스의 취약점·ISMS-P 미이행 항목을 컨텍스트로 질의합니다. 시스템 프롬프트와 사용자 입력은 서버에서 분리됩니다."
         actions={
-          <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] font-medium text-emerald-700">
+          <span className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-[12px] font-medium text-emerald-700">
             <ShieldCheck className="h-3 w-3" />
             프롬프트 인젝션 방어
           </span>
@@ -197,7 +197,7 @@ export function AiGrcConsolePanel() {
                   <Bot className="h-5 w-5" />
                 </span>
                 <p className="mt-3 text-[13px] font-semibold text-[#0f172a]">보안 코파일럿에게 질문하세요</p>
-                <p className="mt-1 max-w-sm break-keep text-[11px] leading-5 text-[#64748b]">
+                <p className="mt-1 max-w-sm break-keep text-[12px] leading-5 text-[#64748b]">
                   등록된 자산·취약점·체크리스트 상태를 근거로 우선순위와 보완 대책을 제안합니다.
                 </p>
               </div>
@@ -226,24 +226,24 @@ export function AiGrcConsolePanel() {
                           <p className="break-keep whitespace-pre-line text-[12px] font-medium leading-5 text-[#0f172a]">
                             {message.answer.summary}
                           </p>
-                          <span className="shrink-0 rounded border border-[#e2e8f0] bg-white px-1.5 py-0.5 font-mono text-[9px] uppercase text-[#64748b]">
+                          <span className="shrink-0 rounded border border-[#e2e8f0] bg-white px-1.5 py-0.5 font-mono text-[12px] uppercase text-[#64748b]">
                             {message.answer.source}
                           </span>
                         </div>
                         {message.answer.priorities.length > 0 && (
                           <div>
-                            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748b]">조치 우선순위</p>
+                            <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#64748b]">조치 우선순위</p>
                             <ol className="space-y-1.5">
                               {message.answer.priorities.map((item) => (
                                 <li key={`${item.rank}-${item.code}`} className="flex items-start gap-2 rounded border border-[#e2e8f0] bg-white px-2.5 py-2">
-                                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-mono text-[9px] font-bold text-white">
+                                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-mono text-[12px] font-bold text-white">
                                     {item.rank}
                                   </span>
                                   <span className="min-w-0 flex-1">
-                                    <span className="block text-[11px] font-medium text-[#0f172a]">
+                                    <span className="block text-[12px] font-medium text-[#0f172a]">
                                       [{item.code}] {item.title}
                                     </span>
-                                    <span className="block text-[10px] text-[#64748b]">
+                                    <span className="block text-[12px] text-[#64748b]">
                                       {item.assetHostname} · {item.severity} · {item.reason}
                                     </span>
                                   </span>
@@ -254,10 +254,10 @@ export function AiGrcConsolePanel() {
                         )}
                         {message.answer.recommendations.length > 0 && (
                           <div>
-                            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#64748b]">ISMS-P 보완 권고</p>
+                            <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#64748b]">ISMS-P 보완 권고</p>
                             <ul className="space-y-1">
                               {message.answer.recommendations.map((rec) => (
-                                <li key={rec.controlNo} className="rounded border border-[#e2e8f0] bg-white px-2.5 py-1.5 text-[10px] text-[#475569]">
+                                <li key={rec.controlNo} className="rounded border border-[#e2e8f0] bg-white px-2.5 py-1.5 text-[12px] text-[#475569]">
                                   <span className="font-mono font-semibold text-[#0f172a]">{rec.controlNo}</span> {rec.title} · {rec.action}
                                 </li>
                               ))}
@@ -265,7 +265,7 @@ export function AiGrcConsolePanel() {
                           </div>
                         )}
                         {message.answer.narrative && (
-                          <p className="break-keep whitespace-pre-line text-[11px] leading-5 text-[#475569]">{message.answer.narrative}</p>
+                          <p className="break-keep whitespace-pre-line text-[12px] leading-5 text-[#475569]">{message.answer.narrative}</p>
                         )}
                       </div>
                     )}
@@ -275,7 +275,7 @@ export function AiGrcConsolePanel() {
             )}
 
             {loading && (
-              <div className="flex items-center gap-2 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2 text-[11px] text-[#64748b]">
+              <div className="flex items-center gap-2 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2 text-[12px] text-[#64748b]">
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-600" />
                 컨텍스트 분석 중...
               </div>
@@ -298,7 +298,7 @@ export function AiGrcConsolePanel() {
               className="w-full resize-none rounded-md border border-[#e2e8f0] bg-white px-3 py-2 text-[12px] text-[#0f172a] outline-none placeholder:text-[#b6c2d2] focus:border-emerald-500"
             />
             <div className="mt-1.5 flex items-center justify-between gap-2">
-              <span className="font-mono text-[9px] text-[#94a3b8]">
+              <span className="font-mono text-[12px] text-[#94a3b8]">
                 {query.length}/{MAX_QUERY}자 · 입력은 데이터로만 취급됩니다
               </span>
               <PrimaryButton onClick={() => void submit()} disabled={loading || !query.trim()}>
@@ -311,7 +311,7 @@ export function AiGrcConsolePanel() {
 
         <div className="space-y-3">
           <div className="rounded-lg border border-[#e2e8f0] p-3">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#0f172a]">
+            <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#0f172a]">
               <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
               프리셋 질의
             </p>
@@ -322,14 +322,14 @@ export function AiGrcConsolePanel() {
                   type="button"
                   onClick={() => void submit(preset)}
                   disabled={loading}
-                  className="w-full rounded-md border border-[#e2e8f0] bg-white px-2.5 py-2 text-left text-[10px] leading-4 text-[#475569] transition-colors hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-50"
+                  className="w-full rounded-md border border-[#e2e8f0] bg-white px-2.5 py-2 text-left text-[12px] leading-4 text-[#475569] transition-colors hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-50"
                 >
                   {preset}
                 </button>
               ))}
             </div>
           </div>
-          <div className="rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-3 text-[10px] leading-4 text-[#64748b]">
+          <div className="rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-3 text-[12px] leading-4 text-[#64748b]">
             <p className="font-semibold text-[#0f172a]">현재 컨텍스트</p>
             <p className="mt-1">자산 {context.assets.length}대 · 취약점 {context.vulnerabilities.length}건</p>
             <p>ISMS-P 미이행·부분이행 {context.checklistGaps.length}건</p>

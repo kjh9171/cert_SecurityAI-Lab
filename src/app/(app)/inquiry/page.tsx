@@ -84,7 +84,7 @@ export default function InquiryPage() {
       <div className="mx-auto max-w-4xl space-y-6 break-keep">
         <button
           onClick={() => setSelected(null)}
-          className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373] transition-colors hover:text-[#10b981]"
+          className="inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373] transition-colors hover:text-[#10b981]"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -96,7 +96,7 @@ export default function InquiryPage() {
             <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[#1a1a1a]">{selected.title}</h1>
             <Badge variant={statusInfo.level}>{statusInfo.label}</Badge>
           </div>
-          <p className="mb-6 font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
+          <p className="mb-6 font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
             {new Date(selected.createdAt).toLocaleDateString('ko-KR', {
               year: 'numeric', month: 'long', day: 'numeric',
             })}
@@ -108,7 +108,7 @@ export default function InquiryPage() {
             <div className="border-t border-[#e2e8f0] pt-6">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <Badge variant="medium">관리자 답변</Badge>
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
+                <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
                   {selected.updatedAt !== selected.createdAt
                     ? new Date(selected.updatedAt).toLocaleDateString('ko-KR')
                     : ''}
@@ -139,7 +139,7 @@ export default function InquiryPage() {
       />
 
       {loading ? (
-        <div className="py-16 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
+        <div className="py-16 text-center font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
       ) : inquiries.length > 0 ? (
         <div className="divide-y divide-[#e2e8f0] border border-[#e2e8f0]">
           {inquiries.map((inq) => {
@@ -156,11 +156,11 @@ export default function InquiryPage() {
                 </div>
                 <p className="mb-2 line-clamp-2 text-[13px] leading-relaxed text-[#6b6b6b]">{inq.content}</p>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
+                  <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
                     {new Date(inq.createdAt).toLocaleDateString('ko-KR')}
                   </span>
                   {inq.answer && (
-                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#666666]">답변 완료</span>
+                    <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#666666]">답변 완료</span>
                   )}
                 </div>
               </div>
@@ -193,7 +193,7 @@ export default function InquiryPage() {
             </div>
             <div className="space-y-3.5">
               <div>
-                <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">제목</label>
+                <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d]">제목</label>
                 <input
                   type="text"
                   value={title}
@@ -204,7 +204,7 @@ export default function InquiryPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#7d7d7d]">내용</label>
+                <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d]">내용</label>
                 <textarea
                   value={content}
                   onChange={(e) => setContent(e.target.value)}

@@ -30,15 +30,15 @@ export function SupportStatsWidget({ pendingInquiries, avgResponseTime, isLoadin
         </svg>
       </div>
       <div className="space-y-1">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">고객 문의 현황</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">고객 문의 현황</p>
         <p className="text-2xl font-medium tracking-[-0.02em] text-amber-600">{pendingInquiries}</p>
       </div>
       <div className="mt-4 space-y-1.5 border-t border-[#e2e8f0] pt-3">
-        <div className="flex items-center justify-between text-[11px]">
+        <div className="flex items-center justify-between text-[12px]">
           <span className="text-[#737373]">대기 중</span>
           <span className="font-mono text-amber-600">{pendingInquiries}건</span>
         </div>
-        <div className="flex items-center justify-between text-[11px]">
+        <div className="flex items-center justify-between text-[12px]">
           <span className="text-[#737373]">평균 응답</span>
           <span className="font-mono text-[#4a4a4a]">{avgResponseTime || '-'}</span>
         </div>

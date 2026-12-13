@@ -8,14 +8,14 @@ export function UpgradeBanner({ plan }: { plan?: string }) {
     <div className="border border-[#e2e8f0] bg-white px-6 py-5">
       <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
         <div>
-          <div className="mb-2 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+          <div className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
             <Sparkles className="h-3 w-3" strokeWidth={1.6} />
             Pro upgrade
           </div>
           <h3 className="text-[15px] font-medium leading-tight tracking-[-0.01em] text-[#333333]">
             ISMS-P Gap 분석, PDF 보고서, 팀 협업을 지금 시작하세요
           </h3>
-          <p className="mt-1 text-[11px] leading-relaxed text-[#7d7d7d]">
+          <p className="mt-1 text-[12px] leading-relaxed text-[#7d7d7d]">
             Pro 플랜으로 업그레이드하여 보고서, 갭 분석, 운영명세서 등 고급 기능을 이용하세요.
           </p>
         </div>

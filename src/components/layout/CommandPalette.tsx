@@ -188,7 +188,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{row.entry.name}</span>
-          {groupLabel && <span className="block font-mono text-[10px] text-[#929292]">{groupLabel}</span>}
+          {groupLabel && <span className="block font-mono text-[12px] text-[#929292]">{groupLabel}</span>}
         </span>
         {isActive && <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-[#888888]" />}
       </div>
@@ -214,7 +214,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
             placeholder="메뉴, 기능 검색..."
             className="w-full bg-transparent py-4 text-sm text-[#1a1a1a] placeholder:text-[#929292] focus:outline-none"
           />
-          <kbd className="shrink-0 border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[10px] text-[#888888]">
+          <kbd className="shrink-0 border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[12px] text-[#888888]">
             ESC
           </kbd>
         </div>
@@ -223,7 +223,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         <div ref={listRef} className="max-h-[52vh] overflow-y-auto p-2">
           {recentEntries.length > 0 && (
             <div className="mb-1">
-              <p className="px-3 pb-1.5 pt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#929292]">
+              <p className="px-3 pb-1.5 pt-2 font-mono text-[12px] uppercase tracking-[0.14em] text-[#929292]">
                 최근 방문
               </p>
               {recentEntries.map((entry) => renderRow({ type: 'recent', entry }))}
@@ -232,7 +232,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
 
           {results.length > 0 ? (
             <div>
-              <p className="px-3 pb-1.5 pt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#929292]">
+              <p className="px-3 pb-1.5 pt-2 font-mono text-[12px] uppercase tracking-[0.14em] text-[#929292]">
                 메뉴
               </p>
               {results.map((entry) => renderRow({ type: 'result', entry }, entry.group))}
@@ -248,7 +248,7 @@ export function CommandPalette({ isOpen, onClose }: CommandPaletteProps) {
         </div>
 
         {/* 푸터 */}
-        <div className="flex items-center gap-4 border-t border-[#e2e8f0] px-4 py-2.5 font-mono text-[10px] text-[#888888]">
+        <div className="flex items-center gap-4 border-t border-[#e2e8f0] px-4 py-2.5 font-mono text-[12px] text-[#888888]">
           <span className="flex items-center gap-1">
             <kbd className="border border-[#e2e8f0] px-1 py-0.5 font-mono">↑↓</kbd>
             이동

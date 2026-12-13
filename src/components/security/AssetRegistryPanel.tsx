@@ -169,7 +169,7 @@ export function AssetRegistryPanel() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-left text-[12px]">
-              <thead className="bg-[#f8fafc] font-mono text-[9px] uppercase tracking-[0.1em] text-[#64748b]">
+              <thead className="bg-[#f8fafc] font-mono text-[12px] uppercase tracking-[0.1em] text-[#64748b]">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">호스트명</th>
                   <th className="px-3 py-2.5 font-medium">IP / CIDR</th>
@@ -186,25 +186,25 @@ export function AssetRegistryPanel() {
                   <tr key={asset.id} className="hover:bg-[#f8fafc]">
                     <td className="px-4 py-3">
                       <p className="font-medium text-[#0f172a]">{asset.hostname}</p>
-                      <p className="font-mono text-[10px] text-[#94a3b8]">{asset.id.slice(0, 22)}</p>
+                      <p className="font-mono text-[12px] text-[#94a3b8]">{asset.id.slice(0, 22)}</p>
                     </td>
-                    <td className="px-3 py-3 font-mono text-[11px] text-[#475569]">{asset.ip}</td>
+                    <td className="px-3 py-3 font-mono text-[12px] text-[#475569]">{asset.ip}</td>
                     <td className="px-3 py-3">
-                      <p className="text-[11px] text-[#334155]">{asset.osType}</p>
-                      <p className="text-[10px] text-[#94a3b8]">{asset.osVersion || '-'}</p>
+                      <p className="text-[12px] text-[#334155]">{asset.osType}</p>
+                      <p className="text-[12px] text-[#94a3b8]">{asset.osVersion || '-'}</p>
                     </td>
                     <td className="px-3 py-3">
-                      <span className="rounded border border-[#e2e8f0] bg-[#f8fafc] px-1.5 py-0.5 font-mono text-[10px] text-[#475569]">
+                      <span className="rounded border border-[#e2e8f0] bg-[#f8fafc] px-1.5 py-0.5 font-mono text-[12px] text-[#475569]">
                         {asset.environment}
                       </span>
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex max-w-[180px] flex-wrap gap-1">
                         {asset.tags.length === 0 ? (
-                          <span className="text-[10px] text-[#cbd5e1]">-</span>
+                          <span className="text-[12px] text-[#cbd5e1]">-</span>
                         ) : (
                           asset.tags.map((tag) => (
-                            <span key={tag} className="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] text-emerald-700">
+                            <span key={tag} className="rounded bg-emerald-50 px-1.5 py-0.5 text-[12px] text-emerald-700">
                               {tag}
                             </span>
                           ))
@@ -218,7 +218,7 @@ export function AssetRegistryPanel() {
                         tone={asset.securityScore < 60 ? 'red' : asset.securityScore < 80 ? 'amber' : 'emerald'}
                       />
                     </td>
-                    <td className="px-3 py-3 text-[10px] text-[#94a3b8]">{formatDateTime(asset.lastScanAt)}</td>
+                    <td className="px-3 py-3 text-[12px] text-[#94a3b8]">{formatDateTime(asset.lastScanAt)}</td>
                     <td className="px-4 py-3 text-right">
                       <button
                         type="button"
@@ -343,7 +343,7 @@ export function AssetRegistryPanel() {
             }}
             rows={8}
             placeholder={'hostname,ip,os,environment,tags\nprod-web-01,10.0.12.45,Linux,PRODUCTION,web;nginx\nprod-db-01,10.0.12.46,Linux,PRODUCTION,db;postgres'}
-            className="w-full rounded-md border border-[#e2e8f0] bg-white p-3 font-mono text-[11px] text-[#0f172a] outline-none focus:border-emerald-500"
+            className="w-full rounded-md border border-[#e2e8f0] bg-white p-3 font-mono text-[12px] text-[#0f172a] outline-none focus:border-emerald-500"
           />
           {csvResult && (
             <div className="space-y-2">
@@ -351,7 +351,7 @@ export function AssetRegistryPanel() {
                 유효 {csvResult.rows.length}건 · 오류 {csvResult.errors.length}건
               </Alert>
               {csvResult.errors.length > 0 && (
-                <ul className="max-h-24 overflow-y-auto rounded-md border border-amber-200 bg-amber-50 p-2 text-[10px] text-amber-800">
+                <ul className="max-h-24 overflow-y-auto rounded-md border border-amber-200 bg-amber-50 p-2 text-[12px] text-amber-800">
                   {csvResult.errors.map((error) => (
                     <li key={error}>{error}</li>
                   ))}

@@ -32,19 +32,19 @@ export function SecurityStatsWidget({ totalScans, avgScore, critical, high, isLo
         </svg>
       </div>
       <div className="space-y-1">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#737373]">보안 진단 현황</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">보안 진단 현황</p>
         <p className="text-2xl font-medium tracking-[-0.02em] text-[#1a1a1a]">{totalScans.toLocaleString()}</p>
       </div>
       <div className="mt-4 space-y-1.5 border-t border-[#e2e8f0] pt-3">
-        <div className="flex items-center justify-between text-[11px]">
+        <div className="flex items-center justify-between text-[12px]">
           <span className="text-[#737373]">평균 점수</span>
           <span className="font-mono text-[#4a4a4a]">{avgScore ? `${avgScore}점` : '-'}</span>
         </div>
-        <div className="flex items-center justify-between text-[11px]">
+        <div className="flex items-center justify-between text-[12px]">
           <span className="text-[#737373]">Critical</span>
           <span className="font-mono text-[#dc2626]">{critical || 0}</span>
         </div>
-        <div className="flex items-center justify-between text-[11px]">
+        <div className="flex items-center justify-between text-[12px]">
           <span className="text-[#737373]">High</span>
           <span className="font-mono text-amber-600">{high || 0}</span>
         </div>

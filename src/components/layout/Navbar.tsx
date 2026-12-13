@@ -35,13 +35,13 @@ export function Navbar() {
         <div className="flex items-center gap-4">
           <Link
             href="/pricing-comparison"
-            className="hidden font-mono text-[9px] uppercase tracking-[0.12em] text-[#7d7d7d] transition-colors hover:text-[#10b981] sm:block"
+            className="hidden font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d] transition-colors hover:text-[#10b981] sm:block"
           >
             요금제
           </Link>
           <Link
             href="/contact"
-            className="hidden font-mono text-[9px] uppercase tracking-[0.12em] text-[#7d7d7d] transition-colors hover:text-[#10b981] sm:block"
+            className="hidden font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d] transition-colors hover:text-[#10b981] sm:block"
           >
             문의
           </Link>
@@ -49,7 +49,7 @@ export function Navbar() {
           {isAuthenticated ? (
             <>
               <div className="mr-1 hidden items-center gap-2 sm:flex">
-                <span className="max-w-[140px] truncate text-[11px] text-[#737373]">
+                <span className="max-w-[140px] truncate text-[12px] text-[#737373]">
                   {user?.name || user?.email}
                 </span>
                 <span className="border border-[#d9dde3] px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#666666]">
@@ -64,7 +64,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => signOut({ callbackUrl: '/' })}
-                className="text-[11px] text-[#7d7d7d] transition-colors hover:text-[#10b981]"
+                className="text-[12px] text-[#7d7d7d] transition-colors hover:text-[#10b981]"
               >
                 로그아웃
               </button>

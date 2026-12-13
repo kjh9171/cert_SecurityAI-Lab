@@ -139,13 +139,13 @@ export function SecurityOverviewPanel() {
               <div className="rounded-lg border border-[#e2e8f0]">
                 <div className="flex items-center justify-between border-b border-[#eef2f6] px-4 py-3">
                   <h3 className="text-[13px] font-semibold text-[#0f172a]">자산별 보안 등급</h3>
-                  <Link href="/assets" className="text-[11px] text-emerald-700 hover:underline">
+                  <Link href="/assets" className="text-[12px] text-emerald-700 hover:underline">
                     자산관리 →
                   </Link>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-[12px]">
-                    <thead className="bg-[#f8fafc] font-mono text-[9px] uppercase tracking-[0.1em] text-[#64748b]">
+                    <thead className="bg-[#f8fafc] font-mono text-[12px] uppercase tracking-[0.1em] text-[#64748b]">
                       <tr>
                         <th className="px-4 py-2 font-medium">자산</th>
                         <th className="px-2 py-2 font-medium">OS</th>
@@ -159,18 +159,18 @@ export function SecurityOverviewPanel() {
                         <tr key={asset.id} className="hover:bg-[#f8fafc]">
                           <td className="px-4 py-2.5">
                             <p className="font-medium text-[#0f172a]">{asset.hostname}</p>
-                            <p className="font-mono text-[10px] text-[#94a3b8]">{asset.ip}</p>
+                            <p className="font-mono text-[12px] text-[#94a3b8]">{asset.ip}</p>
                           </td>
-                          <td className="px-2 py-2.5 text-[11px] text-[#475569]">{asset.osType}</td>
+                          <td className="px-2 py-2.5 text-[12px] text-[#475569]">{asset.osType}</td>
                           <td className="w-28 px-2 py-2.5">
                             <ScoreBar score={asset.securityScore} label="" tone={asset.securityScore < 60 ? 'red' : asset.securityScore < 80 ? 'amber' : 'emerald'} />
                           </td>
                           <td className="px-2 py-2.5">
-                            <span className={`inline-flex h-6 w-6 items-center justify-center rounded border font-mono text-[11px] font-bold ${GRADE_TONE[grade]}`}>
+                            <span className={`inline-flex h-6 w-6 items-center justify-center rounded border font-mono text-[12px] font-bold ${GRADE_TONE[grade]}`}>
                               {grade}
                             </span>
                           </td>
-                          <td className="px-4 py-2.5 text-right text-[10px] text-[#94a3b8]">
+                          <td className="px-4 py-2.5 text-right text-[12px] text-[#94a3b8]">
                             {formatDateTime(asset.lastScanAt)}
                           </td>
                         </tr>
@@ -183,7 +183,7 @@ export function SecurityOverviewPanel() {
               <div className="rounded-lg border border-[#e2e8f0]">
                 <div className="flex items-center justify-between border-b border-[#eef2f6] px-4 py-3">
                   <h3 className="text-[13px] font-semibold text-[#0f172a]">영역별 취약점 분포</h3>
-                  <Link href="/reports" className="text-[11px] text-emerald-700 hover:underline">
+                  <Link href="/reports" className="text-[12px] text-emerald-700 hover:underline">
                     상세 보고서 →
                   </Link>
                 </div>
@@ -195,7 +195,7 @@ export function SecurityOverviewPanel() {
                       const max = Math.max(...metrics.categoryDistribution.map((item) => item.count), 1);
                       return (
                         <div key={row.category}>
-                          <div className="mb-1 flex items-center justify-between text-[11px]">
+                          <div className="mb-1 flex items-center justify-between text-[12px]">
                             <span className="text-[#475569]">{row.category}</span>
                             <span className="font-mono font-semibold text-[#0f172a]">{row.count}</span>
                           </div>
@@ -210,7 +210,7 @@ export function SecurityOverviewPanel() {
                     })
                   )}
                 </div>
-                <div className="border-t border-[#eef2f6] px-4 py-3 text-[11px] text-[#64748b]">
+                <div className="border-t border-[#eef2f6] px-4 py-3 text-[12px] text-[#64748b]">
                   수용 기준 초과 위험 <span className="font-semibold text-red-600">{metrics.risksAboveDoa.length}건</span>
                   <span className="mx-1.5 text-[#cbd5e1]">·</span>
                   위험 수용 기준 {state.settings.doaThreshold}점

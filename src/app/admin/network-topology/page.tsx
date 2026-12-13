@@ -82,7 +82,7 @@ export default function AdminNetworkTopologyPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">Admin / Network Topology</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Admin / Network Topology</p>
           <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">네트워크 구성도 관리</h1>
         </div>
       </div>
@@ -104,7 +104,7 @@ export default function AdminNetworkTopologyPage() {
       {/* Error state */}
       {error && (
         <div className="border border-[#dc2626]/30 bg-[#dc2626]/[0.04] p-8 text-center">
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#dc2626]">데이터 로딩 실패</p>
+          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-[#dc2626]">데이터 로딩 실패</p>
           <p className="mb-4 break-keep text-[12px] text-[#737373]">{error}</p>
           <Button onClick={loadTopologies} variant="outline" size="sm">
             다시 시도
@@ -149,13 +149,13 @@ export default function AdminNetworkTopologyPage() {
                 <div className="mb-1 flex items-center gap-2">
                   <h3 className="truncate text-[13px] font-medium text-[#1a1a1a]">{topo.name}</h3>
                   {topo.generatedByAI && (
-                    <Badge variant="neutral" className="text-[10px]">AI</Badge>
+                    <Badge variant="neutral" className="text-[12px]">AI</Badge>
                   )}
                 </div>
                 <p className="truncate text-[12px] text-[#888888]">
                   {topo.description || '(설명 없음)'}
                 </p>
-                <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-[#888888]">
+                <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[12px] text-[#888888]">
                   <span>작성자: {topo.user.name || topo.user.email?.split('@')[0] || '알 수 없음'}</span>
                   <span>생성일: {new Date(topo.createdAt).toLocaleDateString('ko-KR')}</span>
                   {topo.assetIds.length > 0 && (
@@ -195,7 +195,7 @@ export default function AdminNetworkTopologyPage() {
           >
             이전
           </Button>
-          <span className="px-3 font-mono text-[10px] uppercase tracking-[0.12em] text-[#888888]">
+          <span className="px-3 font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
             {page} / {totalPages}
           </span>
           <Button
@@ -223,30 +223,30 @@ export default function AdminNetworkTopologyPage() {
             </div>
             <div className="space-y-4 p-6">
               <div>
-                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">작성자</p>
+                <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">작성자</p>
                 <p className="text-[12px] text-[#4a4a4a]">{selectedTopology.user.name || selectedTopology.user.email || '알 수 없음'}</p>
               </div>
               <div>
-                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">설명</p>
+                <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">설명</p>
                 <p className="break-keep text-[12px] text-[#666666]">{selectedTopology.description || '(없음)'}</p>
               </div>
               <div>
-                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">생성일</p>
+                <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">생성일</p>
                 <p className="text-[12px] text-[#666666]">{new Date(selectedTopology.createdAt).toLocaleString('ko-KR')}</p>
               </div>
               {selectedTopology.prompt && (
                 <div>
-                  <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">AI 프롬프트</p>
-                  <pre className="max-h-32 overflow-y-auto whitespace-pre-wrap border border-[#f0f0f0] bg-[#fafafa] p-3 text-[11px] text-[#737373]">{selectedTopology.prompt}</pre>
+                  <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">AI 프롬프트</p>
+                  <pre className="max-h-32 overflow-y-auto whitespace-pre-wrap border border-[#f0f0f0] bg-[#fafafa] p-3 text-[12px] text-[#737373]">{selectedTopology.prompt}</pre>
                 </div>
               )}
               <div>
-                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">연결 자산 ID 목록</p>
+                <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">연결 자산 ID 목록</p>
                 <p className="break-all text-[12px] text-[#666666]">{selectedTopology.assetIds.length > 0 ? selectedTopology.assetIds.join(', ') : '(없음)'}</p>
               </div>
               <div>
-                <p className="mb-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[#888888]">구성도 데이터 (diagramData)</p>
-                <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap border border-[#f0f0f0] bg-[#fafafa] p-3 font-mono text-[11px] text-[#737373]">
+                <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">구성도 데이터 (diagramData)</p>
+                <pre className="max-h-60 overflow-y-auto whitespace-pre-wrap border border-[#f0f0f0] bg-[#fafafa] p-3 font-mono text-[12px] text-[#737373]">
                   {JSON.stringify(selectedTopology.diagramData, null, 2)}
                 </pre>
               </div>
