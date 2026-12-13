@@ -29,15 +29,15 @@ export function ProgressBar({
 
   const baseStyles = 'flex w-full flex-col gap-1.5';
 
-  const bgStyles = 'overflow-hidden bg-[#ececec]';
+  const bgStyles = 'overflow-hidden bg-hover';
   const progressBarStyles = 'h-full transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]';
 
   const variantColors = {
     success: 'bg-emerald-500',
-    review: 'bg-[#8c8c8c]',
+    review: 'text-muted',
     pending: 'bg-white',
-    rejected: 'bg-[#dc2626]',
-    error: 'bg-[#dc2626]'
+    rejected: 'text-crit',
+    error: 'text-crit'
   };
 
   const progressColor = variantColors[variant] || 'bg-white';
@@ -46,8 +46,8 @@ export function ProgressBar({
     <div className={`${baseStyles} ${className}`}>
       {label && (
         <div className="flex items-baseline justify-between gap-4">
-          <span className="text-[#666666]">{label}</span>
-          <span className="font-mono text-[#3a3a3a]">{clamped}%</span>
+          <span className="text-crit">{label}</span>
+          <span className="font-mono text-primary">{clamped}%</span>
         </div>
       )}
       <div className={`${bgStyles} ${sizeStyles[size]}`}>

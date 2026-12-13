@@ -37,17 +37,17 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
     };
 
     const themeStyles = {
-      light: 'bg-[#ecece8] text-[#0a0a0b]',
-      dark: 'bg-white text-[#1a1a1a]',
+      light: 'bg-hover text-primary',
+      dark: 'bg-white text-primary',
     };
 
     const variantStyles = {
-      default: 'border border-[#e2e8f0]',
-      elevated: 'border border-[#e2e8f0] bg-[#f3f4f6]',
-      outlined: 'border border-[#d1d5db] bg-transparent hover:border-[#10b981]/60',
+      default: 'border border-default',
+      elevated: 'border border-default bg-elevated',
+      outlined: 'border border-hover bg-transparent hover:text-accent/60',
     };
 
-    const selectedBorder = selected ? 'border-[#9ca3af]' : '';
+    const selectedBorder = selected ? 'text-accent' : '';
 
     return (
       <div

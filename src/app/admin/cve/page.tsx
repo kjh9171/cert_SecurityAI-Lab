@@ -93,8 +93,8 @@ export default function AdminCVEPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Admin / CVE</p>
-          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">CVE/CWE 관리</h1>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">Admin / CVE</p>
+          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary">CVE/CWE 관리</h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" onClick={handleSync} isLoading={syncing}>
@@ -107,13 +107,13 @@ export default function AdminCVEPage() {
       </div>
 
       {lastSync && (
-        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
+        <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-muted">
           마지막 동기화: {new Date(lastSync).toLocaleString('ko-KR')}
         </p>
       )}
 
       {syncResult && (
-        <div className="border border-[#e2e8f0] bg-white px-4 py-2 text-[12px] text-[#555555]">
+        <div className="border border-default bg-white px-4 py-2 text-[12px] text-secondary">
           {syncResult}
         </div>
       )}
@@ -125,12 +125,12 @@ export default function AdminCVEPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="CVE ID, CWE ID, 설명으로 검색..."
-          className="h-10 max-w-sm flex-1 border border-[#e2e8f0] bg-transparent px-3 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none"
+          className="h-10 max-w-sm flex-1 border border-default bg-transparent px-3 text-[12px] text-primary placeholder:text-accent focus:text-accent focus:outline-none"
         />
         <select
           value={severityFilter}
           onChange={(e) => setSeverityFilter(e.target.value)}
-          className="h-10 border border-[#e2e8f0] bg-transparent px-3 text-[12px] text-[#1a1a1a] focus:border-[#10b981] focus:outline-none [&>option]:bg-white [&>option]:text-[#1a1a1a]"
+          className="h-10 border border-default bg-transparent px-3 text-[12px] text-primary focus:text-accent focus:outline-none [&>option]:bg-white [&>option]:text-primary"
         >
           <option value="">전체 심각도</option>
           <option value="CRITICAL">Critical</option>
@@ -143,17 +143,17 @@ export default function AdminCVEPage() {
       <Card>
         {loading ? (
           <div className="flex h-32 items-center justify-center">
-            <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p>
+            <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">로딩 중...</p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-12 text-center">
-            <p className="text-[12px] text-[#888888]">등록된 CVE 데이터가 없습니다.</p>
-            <p className="mt-1 text-[12px] text-[#9c9c9c]">NVD 동기화 버튼을 눌러 최신 CVE 데이터를 가져오세요.</p>
+            <p className="text-[12px] text-muted">등록된 CVE 데이터가 없습니다.</p>
+            <p className="mt-1 text-[12px] text-accent">NVD 동기화 버튼을 눌러 최신 CVE 데이터를 가져오세요.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-[12px]">
-              <thead className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+              <thead className="border-b border-default font-mono text-[12px] uppercase tracking-[0.14em] text-safe">
                 <tr>
                   <th className="px-3 py-2.5 font-normal">CVE ID</th>
                   <th className="px-3 py-2.5 font-normal">CWE ID</th>
@@ -168,22 +168,22 @@ export default function AdminCVEPage() {
                 {filtered.slice(0, 50).map((cve, idx) => {
                   const sevInfo = SEVERITY_CONFIG[cve.severity.toUpperCase()] || SEVERITY_CONFIG.MEDIUM;
                   return (
-                    <tr key={idx} className="border-b border-[#e2e8f0] text-[#1a1a1a] transition-colors hover:bg-[#fafafa]">
-                      <td className="px-3 py-2.5 font-mono text-[12px] text-[#1a1a1a]">{cve.cveId}</td>
-                      <td className="px-3 py-2.5 font-mono text-[12px] text-[#737373]">{cve.cweId || '-'}</td>
+                    <tr key={idx} className="border-b border-default text-primary transition-colors hover:bg-base">
+                      <td className="px-3 py-2.5 font-mono text-[12px] text-primary">{cve.cveId}</td>
+                      <td className="px-3 py-2.5 font-mono text-[12px] text-crit">{cve.cweId || '-'}</td>
                       <td className="px-3 py-2.5">
                         <Badge variant={sevInfo.level}>{sevInfo.label}</Badge>
                       </td>
-                      <td className="px-3 py-2.5 font-mono text-[12px] text-[#4a4a4a]">
+                      <td className="px-3 py-2.5 font-mono text-[12px] text-secondary">
                         {cve.cvssScore != null ? cve.cvssScore.toFixed(1) : '-'}
                       </td>
-                      <td className="max-w-[300px] truncate px-3 py-2.5 text-[#737373]" title={cve.description}>
+                      <td className="max-w-[300px] truncate px-3 py-2.5 text-crit" title={cve.description}>
                         {cve.description || '-'}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-[#888888]">
+                      <td className="whitespace-nowrap px-3 py-2.5 text-muted">
                         {cve.publishedAt ? new Date(cve.publishedAt).toLocaleDateString('ko-KR') : '-'}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-[#9c9c9c]">
+                      <td className="whitespace-nowrap px-3 py-2.5 text-accent">
                         {cve.fetchedAt ? new Date(cve.fetchedAt).toLocaleDateString('ko-KR') : '-'}
                       </td>
                     </tr>

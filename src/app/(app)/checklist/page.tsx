@@ -122,7 +122,7 @@ export default function ChecklistPage() {
             <div className="space-y-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 space-y-2">
-                  <h3 className="text-sm font-semibold leading-snug text-[#333333]">
+                  <h3 className="text-sm font-semibold leading-snug text-primary">
                     {checklist.title || '취약점 조치 가이드'}
                   </h3>
                   <Badge variant={toSeverityVariant(checklist.severity)}>
@@ -139,19 +139,19 @@ export default function ChecklistPage() {
                 </Button>
               </div>
 
-              <div className="divide-y divide-[#e2e8f0] border-t border-[#e2e8f0]">
+              <div className="divide-y border-default border-t border-default">
                 {checklist.steps.map((step) => (
                   <label
                     key={step.id}
-                    className="flex cursor-pointer items-start gap-3 py-3 transition-colors hover:bg-[#fafafa]"
+                    className="flex cursor-pointer items-start gap-3 py-3 transition-colors hover:bg-base"
                   >
                     <input
                       type="checkbox"
                       checked={step.completed}
                       onChange={() => toggleStep(checklist.vulnerabilityId, step.stepIndex)}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#10b981]/40"
+                      className="mt-0.5 h-4 w-4 shrink-0 accent-white focus-visible:outline-none focus-visible:ring-1 focus-visible:text-accent/40"
                     />
-                    <span className={`flex-1 text-[13px] leading-relaxed ${step.completed ? 'text-[#888888] line-through' : 'text-[#4a4a4a]'}`}>
+                    <span className={`flex-1 text-[13px] leading-relaxed ${step.completed ? 'text-muted line-through' : 'text-secondary'}`}>
                       {step.description}
                     </span>
                   </label>

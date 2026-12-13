@@ -140,16 +140,16 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
       </div>
 
       <article id="integrated-report-print" className="print-report mx-auto max-w-[900px] px-4 py-6 print:max-w-none print:px-0 print:py-0">
-        <header className="border-b-2 border-[#0f172a] pb-4">
+        <header className="border-b-2 text-primary pb-4">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-[#059669]">CERT SECURITY AI LAB</p>
-              <h1 className="mt-1 text-[22px] font-bold tracking-[-0.03em] text-[#0f172a]">
+              <p className="font-mono text-[12px] uppercase tracking-[0.2em] text-safe">CERT SECURITY AI LAB</p>
+              <h1 className="mt-1 text-[22px] font-bold tracking-[-0.03em] text-primary">
                 보안 진단 통합 보고서
               </h1>
-              <p className="mt-1 text-[12px] text-[#475569]">{state.tenant.organizationName}</p>
+              <p className="mt-1 text-[12px] text-secondary">{state.tenant.organizationName}</p>
             </div>
-            <div className="text-right text-[12px] text-[#64748b]">
+            <div className="text-right text-[12px] text-crit">
               <p>생성일 {generatedAt.toLocaleString('ko-KR')}</p>
               <p className="mt-0.5 font-mono">TENANT {state.tenant.tenantId.slice(0, 26)}</p>
               <p className="font-mono">PLAN {state.tenant.plan}</p>
@@ -158,7 +158,7 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
         </header>
 
         <section className="mt-5">
-          <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-[#0f172a]">1. 경영진 요약</h2>
+          <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-primary">1. 경영진 요약</h2>
           <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4">
             {[
               { label: '평균 보안점수', value: `${average}점` },
@@ -166,13 +166,13 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
               { label: 'ISMS-P 이행률', value: `${readiness}%` },
               { label: '관리 자산', value: `${state.assets.length}대` },
             ].map((kpi) => (
-              <div key={kpi.label} className="rounded-md border border-[#e2e8f0] bg-[#f8fafc] p-2.5 print:bg-white">
-                <p className="text-[12px] uppercase tracking-[0.08em] text-[#64748b]">{kpi.label}</p>
-                <p className="mt-1 text-[18px] font-semibold text-[#0f172a]">{kpi.value}</p>
+              <div key={kpi.label} className="rounded-md border border-default bg-base p-2.5 print:bg-white">
+                <p className="text-[12px] uppercase tracking-[0.08em] text-crit">{kpi.label}</p>
+                <p className="mt-1 text-[18px] font-semibold text-primary">{kpi.value}</p>
               </div>
             ))}
           </div>
-          <p className="mt-3 break-keep text-[12px] leading-5 text-[#334155]">
+          <p className="mt-3 break-keep text-[12px] leading-5 text-secondary">
             본 보고서는 <strong>{state.tenant.organizationName}</strong> 의 보안 워크스페이스 데이터를 기준으로 생성되었습니다.
             평균 보안점수 <strong>{average}점</strong>, 긴급 미조치 취약점 <strong>{metrics.openCriticalHigh}건</strong>,
             ISMS-P 이행률 <strong>{readiness}%</strong>, 위험 수용 기준(DoA {state.settings.doaThreshold}점) 초과 위험{' '}
@@ -181,30 +181,30 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
         </section>
 
         <section className="mt-5">
-          <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-[#0f172a]">2. 자산 현황</h2>
+          <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-primary">2. 자산 현황</h2>
           <table className="mt-2 w-full border-collapse text-left text-[12px]">
             <thead>
-              <tr className="bg-[#f1f5f9] text-[#334155] print:bg-[#f1f5f9]">
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">호스트명</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">IP</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">OS</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">환경</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">점수</th>
+              <tr className="bg-elevated text-secondary print:bg-elevated">
+                <th className="border border-default px-2 py-1.5 font-semibold">호스트명</th>
+                <th className="border border-default px-2 py-1.5 font-semibold">IP</th>
+                <th className="border border-default px-2 py-1.5 font-semibold">OS</th>
+                <th className="border border-default px-2 py-1.5 font-semibold">환경</th>
+                <th className="border border-default px-2 py-1.5 font-semibold">점수</th>
               </tr>
             </thead>
             <tbody>
               {state.assets.map((asset) => (
                 <tr key={asset.id}>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5">{asset.hostname}</td>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5 font-mono">{asset.ip}</td>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5">{asset.osType}</td>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5">{asset.environment}</td>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5 font-mono font-semibold">{asset.securityScore}</td>
+                  <td className="border border-default px-2 py-1.5">{asset.hostname}</td>
+                  <td className="border border-default px-2 py-1.5 font-mono">{asset.ip}</td>
+                  <td className="border border-default px-2 py-1.5">{asset.osType}</td>
+                  <td className="border border-default px-2 py-1.5">{asset.environment}</td>
+                  <td className="border border-default px-2 py-1.5 font-mono font-semibold">{asset.securityScore}</td>
                 </tr>
               ))}
               {state.assets.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="border border-[#e2e8f0] px-2 py-3 text-center text-[#94a3b8]">등록된 자산이 없습니다.</td>
+                  <td colSpan={5} className="border border-default px-2 py-3 text-center text-accent">등록된 자산이 없습니다.</td>
                 </tr>
               )}
             </tbody>
@@ -212,33 +212,33 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
         </section>
 
         <section className="mt-5">
-          <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-[#0f172a]">3. 기술적 취약점 진단 결과</h2>
-          <p className="mt-1.5 text-[12px] text-[#64748b]">
+          <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-primary">3. 기술적 취약점 진단 결과</h2>
+          <p className="mt-1.5 text-[12px] text-crit">
             치명 {severity.CRITICAL} · 높음 {severity.HIGH} · 보통 {severity.MEDIUM} · 낮음 {severity.LOW} (미조치 기준)
           </p>
           <table className="mt-2 w-full border-collapse text-left text-[12px]">
             <thead>
-              <tr className="bg-[#f1f5f9] text-[#334155]">
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">코드</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">항목</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">자산</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">심각도</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">상태</th>
+              <tr className="bg-elevated text-secondary">
+                <th className="border border-default px-2 py-1.5 font-semibold">코드</th>
+                <th className="border border-default px-2 py-1.5 font-semibold">항목</th>
+                <th className="border border-default px-2 py-1.5 font-semibold">자산</th>
+                <th className="border border-default px-2 py-1.5 font-semibold">심각도</th>
+                <th className="border border-default px-2 py-1.5 font-semibold">상태</th>
               </tr>
             </thead>
             <tbody>
               {state.vulnerabilities.slice(0, 20).map((vuln) => (
                 <tr key={vuln.id}>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5 font-mono">{vuln.code}</td>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5">{vuln.title}</td>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5">{state.assets.find((asset) => asset.id === vuln.assetId)?.hostname ?? '-'}</td>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5">{vuln.severity}</td>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5">{vuln.status}</td>
+                  <td className="border border-default px-2 py-1.5 font-mono">{vuln.code}</td>
+                  <td className="border border-default px-2 py-1.5">{vuln.title}</td>
+                  <td className="border border-default px-2 py-1.5">{state.assets.find((asset) => asset.id === vuln.assetId)?.hostname ?? '-'}</td>
+                  <td className="border border-default px-2 py-1.5">{vuln.severity}</td>
+                  <td className="border border-default px-2 py-1.5">{vuln.status}</td>
                 </tr>
               ))}
               {state.vulnerabilities.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="border border-[#e2e8f0] px-2 py-3 text-center text-[#94a3b8]">진단 결과가 없습니다.</td>
+                  <td colSpan={5} className="border border-default px-2 py-3 text-center text-accent">진단 결과가 없습니다.</td>
                 </tr>
               )}
             </tbody>
@@ -246,19 +246,19 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
         </section>
 
         <section className="mt-5">
-          <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-[#0f172a]">4. ISMS-P 이행률 및 갭 분석</h2>
-          <div className="mt-2 rounded-md border border-[#e2e8f0] bg-[#f8fafc] p-2.5 print:bg-white">
-            <p className="text-[12px] text-[#475569]">
-              ISMS-P 이행률 <strong className="text-[#0f172a]">{readiness}%</strong> · 미이행·부분이행{' '}
-              <strong className="text-[#0f172a]">{metrics.checklistGaps.length}건</strong>
+          <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-primary">4. ISMS-P 이행률 및 갭 분석</h2>
+          <div className="mt-2 rounded-md border border-default bg-base p-2.5 print:bg-white">
+            <p className="text-[12px] text-secondary">
+              ISMS-P 이행률 <strong className="text-primary">{readiness}%</strong> · 미이행·부분이행{' '}
+              <strong className="text-primary">{metrics.checklistGaps.length}건</strong>
             </p>
           </div>
           {metrics.assetReadiness.length > 0 && (
             <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-3">
               {metrics.assetReadiness.map((row) => (
-                <div key={row.asset.id} className="rounded-md border border-[#e2e8f0] px-2.5 py-2">
-                  <p className="truncate text-[12px] font-semibold text-[#0f172a]">{row.asset.hostname}</p>
-                  <p className="mt-0.5 text-[12px] text-[#64748b]">
+                <div key={row.asset.id} className="rounded-md border border-default px-2.5 py-2">
+                  <p className="truncate text-[12px] font-semibold text-primary">{row.asset.hostname}</p>
+                  <p className="mt-0.5 text-[12px] text-crit">
                     이행률 {row.readiness}% · 갭 {row.gaps} · 연결 {row.linkedControls}
                   </p>
                 </div>
@@ -267,25 +267,25 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
           )}
           <table className="mt-2 w-full border-collapse text-left text-[12px]">
             <thead>
-              <tr className="bg-[#f1f5f9] text-[#334155]">
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">통제번호</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">통제항목</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">상태</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">보완 대책</th>
+              <tr className="bg-elevated text-secondary">
+                <th className="border border-default px-2 py-1.5 font-semibold">통제번호</th>
+                <th className="border border-default px-2 py-1.5 font-semibold">통제항목</th>
+                <th className="border border-default px-2 py-1.5 font-semibold">상태</th>
+                <th className="border border-default px-2 py-1.5 font-semibold">보완 대책</th>
               </tr>
             </thead>
             <tbody>
               {metrics.checklistGaps.slice(0, 20).map((item) => (
                 <tr key={item.id}>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5 font-mono">{item.controlNo}</td>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5">{item.title}</td>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5">{item.status}</td>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5">{item.actionPlan || '-'}</td>
+                  <td className="border border-default px-2 py-1.5 font-mono">{item.controlNo}</td>
+                  <td className="border border-default px-2 py-1.5">{item.title}</td>
+                  <td className="border border-default px-2 py-1.5">{item.status}</td>
+                  <td className="border border-default px-2 py-1.5">{item.actionPlan || '-'}</td>
                 </tr>
               ))}
               {metrics.checklistGaps.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="border border-[#e2e8f0] px-2 py-3 text-center text-[#94a3b8]">미이행·부분이행 항목이 없습니다.</td>
+                  <td colSpan={4} className="border border-default px-2 py-3 text-center text-accent">미이행·부분이행 항목이 없습니다.</td>
                 </tr>
               )}
             </tbody>
@@ -293,37 +293,37 @@ ${riskRows || '| - | - | - | - | - | - | - |'}
         </section>
 
         <section className="mt-5">
-          <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-[#0f172a]">5. 위험평가 결과</h2>
+          <h2 className="border-l-4 border-emerald-500 pl-2 text-[14px] font-bold text-primary">5. 위험평가 결과</h2>
           <table className="mt-2 w-full border-collapse text-left text-[12px]">
             <thead>
-              <tr className="bg-[#f1f5f9] text-[#334155]">
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">위험 시나리오</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">자산</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">위험도(DoR)</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">등급</th>
-                <th className="border border-[#e2e8f0] px-2 py-1.5 font-semibold">처리계획</th>
+              <tr className="bg-elevated text-secondary">
+                <th className="border border-default px-2 py-1.5 font-semibold">위험 시나리오</th>
+                <th className="border border-default px-2 py-1.5 font-semibold">자산</th>
+                <th className="border border-default px-2 py-1.5 font-semibold">위험도(DoR)</th>
+                <th className="border border-default px-2 py-1.5 font-semibold">등급</th>
+                <th className="border border-default px-2 py-1.5 font-semibold">처리계획</th>
               </tr>
             </thead>
             <tbody>
               {state.risks.map((risk) => (
                 <tr key={risk.id}>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5">{risk.title}</td>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5">{state.assets.find((asset) => asset.id === risk.assetId)?.hostname ?? '-'}</td>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5 font-mono font-semibold">{risk.dor}</td>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5">{riskLevelLabel(riskLevel(risk.dor))}</td>
-                  <td className="border border-[#e2e8f0] px-2 py-1.5">{risk.treatmentPlan || '-'}</td>
+                  <td className="border border-default px-2 py-1.5">{risk.title}</td>
+                  <td className="border border-default px-2 py-1.5">{state.assets.find((asset) => asset.id === risk.assetId)?.hostname ?? '-'}</td>
+                  <td className="border border-default px-2 py-1.5 font-mono font-semibold">{risk.dor}</td>
+                  <td className="border border-default px-2 py-1.5">{riskLevelLabel(riskLevel(risk.dor))}</td>
+                  <td className="border border-default px-2 py-1.5">{risk.treatmentPlan || '-'}</td>
                 </tr>
               ))}
               {state.risks.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="border border-[#e2e8f0] px-2 py-3 text-center text-[#94a3b8]">등록된 위험이 없습니다.</td>
+                  <td colSpan={5} className="border border-default px-2 py-3 text-center text-accent">등록된 위험이 없습니다.</td>
                 </tr>
               )}
             </tbody>
           </table>
         </section>
 
-        <footer className="mt-6 flex items-center justify-between border-t border-[#e2e8f0] pt-2 text-[12px] text-[#94a3b8]">
+        <footer className="mt-6 flex items-center justify-between border-t border-default pt-2 text-[12px] text-accent">
           <span className="flex items-center gap-1">
             <FileBarChart className="h-3 w-3" />
             CERT SecurityAI Lab · Integrated Security Report

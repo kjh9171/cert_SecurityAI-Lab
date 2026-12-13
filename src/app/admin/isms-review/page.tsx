@@ -11,10 +11,10 @@ interface ManualRecord {
 }
 
 const STATUS_STYLES: Record<string, { label: string; color: string }> = {
-  draft: { label: '작성중', color: 'border-[#d9dde3] bg-[#f7f7f7] text-[#666666]' },
+  draft: { label: '작성중', color: 'border-hover bg-base text-crit' },
   submitted: { label: '검토대기', color: 'border-amber-500/40 bg-amber-500/10 text-amber-600' },
   published: { label: '승인', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-600' },
-  archived: { label: '보관', color: 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]' },
+  archived: { label: '보관', color: 'border-hover bg-base text-crit' },
 };
 
 export default function AdminIsmsReviewPage() {
@@ -41,27 +41,27 @@ export default function AdminIsmsReviewPage() {
     setLoading(false);
   };
 
-  if (loading) return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p></div>;
+  if (loading) return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">로딩 중...</p></div>;
 
   return (
     <div className="space-y-6">
       <div>
-        <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Admin / ISMS</p>
-        <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">ISMS 검토</h1>
+        <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">Admin / ISMS</p>
+        <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary">ISMS 검토</h1>
       </div>
       <div className="mb-4 flex flex-wrap gap-2">
         {['', 'submitted', 'published', 'draft'].map((s) => (
           <button key={s} onClick={() => setStatusFilter(s)}
-            className={`border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${statusFilter === s ? 'border-[#10b981] bg-[#10b981] text-white' : 'border-[#d1d5db] bg-transparent text-[#666666] hover:border-[#10b981]/70 hover:text-[#10b981]'}`}>
+            className={`border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.12em] transition-colors ${statusFilter === s ? 'text-accent text-accent text-white' : 'border-hover bg-transparent text-crit hover:text-accent/70 hover:text-accent'}`}>
             {s === '' ? '전체' : STATUS_STYLES[s]?.label || s}
           </button>
         ))}
       </div>
       <Card>
-        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">검토 대기 목록 ({manuals.length}건)</h3>
+        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">검토 대기 목록 ({manuals.length}건)</h3>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
-            <thead className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+            <thead className="border-b border-default font-mono text-[12px] uppercase tracking-[0.14em] text-safe">
               <tr>
                 <th className="px-3 py-2.5 font-normal">이용자</th><th className="px-3 py-2.5 font-normal">제목</th><th className="px-3 py-2.5 font-normal">도메인</th>
                 <th className="px-3 py-2.5 font-normal">상태</th><th className="px-3 py-2.5 font-normal">버전</th><th className="px-3 py-2.5 font-normal">생성일</th><th className="px-3 py-2.5 font-normal">관리</th>
@@ -69,13 +69,13 @@ export default function AdminIsmsReviewPage() {
             </thead>
             <tbody>
               {manuals.map((manual) => (
-                <tr key={manual.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
-                  <td className="px-3 py-2.5 text-[#666666]">{manual.user?.name || manual.user?.email || '-'}</td>
-                  <td className="px-3 py-2.5 font-medium text-[#1a1a1a]">{manual.title}</td>
-                  <td className="px-3 py-2.5 text-[#737373]">{manual.domain || '-'}</td>
-                  <td className="px-3 py-2.5"><span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${STATUS_STYLES[manual.status]?.color || 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'}`}>{STATUS_STYLES[manual.status]?.label || manual.status}</span></td>
-                  <td className="px-3 py-2.5 font-mono text-[12px] text-[#737373]">v{manual.version}</td>
-                  <td className="px-3 py-2.5 text-[#737373]">{new Date(manual.createdAt).toLocaleDateString('ko-KR')}</td>
+                <tr key={manual.id} className="border-b border-default transition-colors hover:bg-base">
+                  <td className="px-3 py-2.5 text-crit">{manual.user?.name || manual.user?.email || '-'}</td>
+                  <td className="px-3 py-2.5 font-medium text-primary">{manual.title}</td>
+                  <td className="px-3 py-2.5 text-crit">{manual.domain || '-'}</td>
+                  <td className="px-3 py-2.5"><span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${STATUS_STYLES[manual.status]?.color || 'border-hover bg-base text-crit'}`}>{STATUS_STYLES[manual.status]?.label || manual.status}</span></td>
+                  <td className="px-3 py-2.5 font-mono text-[12px] text-crit">v{manual.version}</td>
+                  <td className="px-3 py-2.5 text-crit">{new Date(manual.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td className="px-3 py-2.5">
                     <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]"
                       onClick={() => router.push(`/admin/isms-specs/${manual.id}/review`)}>검토</Button>
@@ -84,7 +84,7 @@ export default function AdminIsmsReviewPage() {
               ))}
             </tbody>
           </table>
-          {manuals.length === 0 && <div className="py-8 text-center text-[12px] text-[#888888]">검토 대기 중인 운영명세서가 없습니다.</div>}
+          {manuals.length === 0 && <div className="py-8 text-center text-[12px] text-muted">검토 대기 중인 운영명세서가 없습니다.</div>}
         </div>
       </Card>
     </div>

@@ -16,7 +16,7 @@ export function RingChart({ complianceRate, size = 120, strokeWidth = 12, showLa
   const strokeDashoffset = circumference * (1 - complianceRate / 100);
 
   const getColor = (rate: number) => {
-    if (rate >= 80) return '#10B981';
+    if (rate >= 80) return 'var(--accent-cyan)';
     if (rate >= 60) return '#F59E0B';
     return '#EF4444';
   };
@@ -32,7 +32,7 @@ export function RingChart({ complianceRate, size = 120, strokeWidth = 12, showLa
             cy={size / 2}
             r={radius}
             fill="transparent"
-            stroke="#e2e8f0"
+            stroke="var(--border-default)"
             strokeWidth={strokeWidth}
           />
           <circle
@@ -50,13 +50,13 @@ export function RingChart({ complianceRate, size = 120, strokeWidth = 12, showLa
         </svg>
         {showLabel && (
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-2xl font-semibold tabular-nums text-[#333333]">{complianceRate}</span>
-            <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">%</span>
+            <span className="text-2xl font-semibold tabular-nums text-primary">{complianceRate}</span>
+            <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">%</span>
           </div>
         )}
       </div>
       {showLabel && (
-        <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">준수율 스코어</p>
+        <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-safe">준수율 스코어</p>
       )}
     </div>
   );
@@ -79,7 +79,7 @@ export function DomainBarChart({ data, height = 250, showGrid = true }: DomainBa
           <>
             <defs>
               <pattern id="grid-pattern" width="10" height="10" patternUnits="userSpaceOnUse">
-                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#eef0f2" strokeWidth="0.5" />
+                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="var(--bg-hover)" strokeWidth="0.5" />
               </pattern>
             </defs>
             <rect width="400" height="250" fill="url(#grid-pattern)" />
@@ -155,7 +155,7 @@ export function AreaRadarChart({
   }, [data, multiYearData]);
 
   const years = useMemo(() => [currentYear, ...Object.keys(multiYearData).map(Number).filter(y => y !== currentYear)], [multiYearData, currentYear]);
-  const YEAR_COLORS = ['#10B981', '#2563EB', '#D97706', '#DC2626', '#7C3AED', '#0891B2'];
+  const YEAR_COLORS = ['var(--accent-cyan)', '#2563EB', '#D97706', 'var(--accent-red)', '#7C3AED', '#0891B2'];
 
   const centerX = 200;
   const centerY = height / 2;
@@ -220,7 +220,7 @@ export function AreaRadarChart({
                   y1={centerY}
                   x2={centerX + Math.cos(angle) * maxRadius}
                   y2={centerY + Math.sin(angle) * maxRadius}
-                  stroke="#e2e8f0"
+                  stroke="var(--border-default)"
                   strokeWidth={1}
                 />
                 <text
@@ -245,7 +245,7 @@ export function AreaRadarChart({
               cy={centerY}
               r={(level / 100) * maxRadius}
               fill="none"
-              stroke="#eef0f2"
+              stroke="var(--bg-hover)"
               strokeWidth={0.5}
               strokeDasharray="2 2"
             />
@@ -255,7 +255,7 @@ export function AreaRadarChart({
 
       <div className="mt-3 flex flex-wrap justify-center gap-2">
         {years.map((year, i) => (
-          <span key={year} className="flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d]">
+          <span key={year} className="flex items-center gap-1.5 font-mono text-[12px] uppercase tracking-[0.1em] text-safe">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: YEAR_COLORS[i % YEAR_COLORS.length] }} />
             {year}년
           </span>
@@ -278,7 +278,7 @@ export function CompliancePieChart({ data, size = 250 }: CompliancePieChartProps
   if (total === 0) {
     return (
       <div className="flex items-center justify-center" style={{ width: size, height: size }}>
-        <span className="text-[12px] text-[#888888]">데이터 없음</span>
+        <span className="text-[12px] text-muted">데이터 없음</span>
       </div>
     );
   }

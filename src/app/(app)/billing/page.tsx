@@ -37,18 +37,18 @@ export default function BillingPage() { // 화면 본체
   const pending = requests.find((r) => r.paymentStatus === 'pending'); // 대기 중 신청
 
   return ( // 화면 구성
-    <div className="mx-auto max-w-2xl space-y-5 p-4 text-[14px] text-[#0f172a]">{/* 본문 */}
+    <div className="mx-auto max-w-2xl space-y-5 p-4 text-[14px] text-primary">{/* 본문 */}
       <h1 className="text-2xl font-semibold">Pro 플랜 결제(계좌이체)</h1>{/* 제목 */}
-      {!info ? <p>불러오는 중…</p> : !info.configured ? <p className="rounded-md bg-[#f1f5f9] p-3">계좌 정보가 아직 설정되지 않았습니다. 문의해 주세요.</p> : ( // 로딩·미설정 상태
-        <section className="rounded-lg border border-[#e2e8f0] bg-white p-4">{/* 계좌 안내 */}
+      {!info ? <p>불러오는 중…</p> : !info.configured ? <p className="rounded-md bg-elevated p-3">계좌 정보가 아직 설정되지 않았습니다. 문의해 주세요.</p> : ( // 로딩·미설정 상태
+        <section className="rounded-lg border border-default bg-white p-4">{/* 계좌 안내 */}
           <p className="text-lg font-semibold">₩{info.priceKrw.toLocaleString('ko-KR')} / {info.days}일</p>{/* 가격 */}
           <p className="mt-2">{info.bank} {info.account} (예금주 {info.holder})</p>{/* 입금처 */}
-          <p className="mt-1 text-[12px] text-[#475569]">관리자가 입금을 확인하면 활성화됩니다. 자동 갱신은 없으며 만료 후 다시 신청합니다.</p>{/* 조건 고지 */}
+          <p className="mt-1 text-[12px] text-secondary">관리자가 입금을 확인하면 활성화됩니다. 자동 갱신은 없으며 만료 후 다시 신청합니다.</p>{/* 조건 고지 */}
           {pending ? ( // 대기 중이면 새 신청 대신 안내
-            <p className="mt-3 rounded-md bg-[#fffbeb] p-3">신청번호 <b>{refOf(pending.paymentId)}</b> · 입금 확인을 기다리는 중입니다.</p>
+            <p className="mt-3 rounded-md bg-base p-3">신청번호 <b>{refOf(pending.paymentId)}</b> · 입금 확인을 기다리는 중입니다.</p>
           ) : ( // 신규 신청
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">{/* 입력 줄 */}
-              <input className="h-11 flex-1 rounded-md border border-[#cbd5e1] px-2" aria-label="입금자명" placeholder="입금자명" maxLength={30} value={name} onChange={(e) => setName(e.target.value)} />{/* 대조용 이름 */}
+              <input className="h-11 flex-1 rounded-md border border-hover px-2" aria-label="입금자명" placeholder="입금자명" maxLength={30} value={name} onChange={(e) => setName(e.target.value)} />{/* 대조용 이름 */}
               <Button disabled={busy || name.trim().length < 2} onClick={() => send('/api/bank-transfer/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ depositorName: name }) }, '신청했습니다. 위 계좌로 입금해 주세요.')}>입금 신청</Button>{/* 제출 */}
             </div>
           )}
@@ -56,8 +56,8 @@ export default function BillingPage() { // 화면 본체
       )}
       <section>{/* 내역 */}
         <h2 className="text-lg font-semibold">신청 내역</h2>{/* 제목 */}
-        {requests.length === 0 ? <p className="mt-2 text-[#475569]">신청 내역이 없습니다.</p> : requests.map((r) => ( // 빈 상태 또는 목록
-          <div key={r.id} className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#e2e8f0] bg-white p-3">{/* 1건 */}
+        {requests.length === 0 ? <p className="mt-2 text-secondary">신청 내역이 없습니다.</p> : requests.map((r) => ( // 빈 상태 또는 목록
+          <div key={r.id} className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-default bg-white p-3">{/* 1건 */}
             <span>{new Date(r.createdAt).toLocaleDateString('ko-KR')} · ₩{(r.amount ?? 0).toLocaleString('ko-KR')} · {STATUS[r.paymentStatus] ?? r.paymentStatus}{r.expiresAt ? ` · 만료 ${new Date(r.expiresAt).toLocaleDateString('ko-KR')}` : ''}</span>{/* 요약 */}
             {r.paymentStatus === 'pending' && <Button size="sm" variant="outline" disabled={busy} onClick={() => send(`/api/bank-transfer/requests/${r.id}`, { method: 'DELETE' }, '신청을 취소했습니다.')}>신청 취소</Button>}{/* 대기 건만 취소 */}
           </div>

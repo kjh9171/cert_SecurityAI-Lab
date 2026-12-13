@@ -100,16 +100,16 @@ export function ApprovalAutomationPanel() {
         />
 
         <div className="grid grid-cols-1 gap-4 p-4 xl:grid-cols-[1fr_320px]">
-          <div className="rounded-lg border border-[#e2e8f0]">
-            <div className="flex items-center justify-between gap-2 border-b border-[#eef2f6] px-3 py-2.5">
-              <h3 className="flex items-center gap-1.5 text-[12px] font-semibold text-[#0f172a]">
+          <div className="rounded-lg border border-default">
+            <div className="flex items-center justify-between gap-2 border-b bg-hover px-3 py-2.5">
+              <h3 className="flex items-center gap-1.5 text-[12px] font-semibold text-primary">
                 <Workflow className="h-3.5 w-3.5 text-emerald-600" />
                 승인 요청
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAll((value) => !value)}
-                className="rounded border border-[#e2e8f0] px-2 py-1 text-[12px] text-[#475569] hover:border-emerald-300 hover:text-emerald-700"
+                className="rounded border border-default px-2 py-1 text-[12px] text-secondary hover:border-emerald-300 hover:text-emerald-700"
               >
                 {showAll ? '대기만 보기' : '전체 보기'}
               </button>
@@ -122,26 +122,26 @@ export function ApprovalAutomationPanel() {
                 description="자산을 등록하거나 진단 결과를 반영하면 승인 요청이 자동 생성됩니다."
               />
             ) : (
-              <ul className="divide-y divide-[#f1f5f9]">
+              <ul className="divide-y bg-elevated">
                 {approvals.map((approval) => (
                   <li key={approval.id} className="px-3 py-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded border border-[#e2e8f0] bg-[#f8fafc] px-1.5 py-0.5 font-mono text-[12px] text-[#475569]">
+                      <span className="rounded border border-default bg-base px-1.5 py-0.5 font-mono text-[12px] text-secondary">
                         {KIND_LABEL[approval.kind]}
                       </span>
                       <span className={`rounded border px-1.5 py-0.5 font-mono text-[12px] ${STATUS_STYLE[approval.status]}`}>
                         {STATUS_LABEL[approval.status]}
                       </span>
                       {approval.assetId && (
-                        <span className="text-[12px] text-[#64748b]">
+                        <span className="text-[12px] text-crit">
                           {assetMap.get(approval.assetId)?.hostname ?? '자산'}
                         </span>
                       )}
-                      <span className="ml-auto text-[12px] text-[#94a3b8]">{formatDateTime(approval.requestedAt)}</span>
+                      <span className="ml-auto text-[12px] text-accent">{formatDateTime(approval.requestedAt)}</span>
                     </div>
-                    <p className="mt-1.5 text-[12px] font-medium text-[#0f172a]">{approval.title}</p>
-                    <p className="mt-0.5 break-keep text-[12px] leading-4 text-[#64748b]">{approval.description}</p>
-                    <p className="mt-1 text-[12px] text-[#94a3b8]">
+                    <p className="mt-1.5 text-[12px] font-medium text-primary">{approval.title}</p>
+                    <p className="mt-0.5 break-keep text-[12px] leading-4 text-crit">{approval.description}</p>
+                    <p className="mt-1 text-[12px] text-accent">
                       요청자 {approval.requestedBy}
                       {approval.decidedBy ? ` · 처리자 ${approval.decidedBy}` : ''}
                       {approval.decisionNote ? ` · 의견: ${approval.decisionNote}` : ''}
@@ -171,8 +171,8 @@ export function ApprovalAutomationPanel() {
           </div>
 
           <div className="space-y-3">
-            <div className="rounded-lg border border-[#e2e8f0] p-3">
-              <h3 className="flex items-center gap-1.5 text-[12px] font-semibold text-[#0f172a]">
+            <div className="rounded-lg border border-default p-3">
+              <h3 className="flex items-center gap-1.5 text-[12px] font-semibold text-primary">
                 <Settings2 className="h-3.5 w-3.5 text-emerald-600" />
                 자동화 규칙
               </h3>
@@ -186,36 +186,36 @@ export function ApprovalAutomationPanel() {
                       className="mt-0.5 h-3.5 w-3.5 accent-emerald-600"
                     />
                     <span>
-                      <span className="block text-[12px] font-medium text-[#334155]">{rule.label}</span>
-                      <span className="block text-[12px] leading-4 text-[#94a3b8]">{rule.hint}</span>
+                      <span className="block text-[12px] font-medium text-secondary">{rule.label}</span>
+                      <span className="block text-[12px] leading-4 text-accent">{rule.hint}</span>
                     </span>
                   </label>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-lg border border-[#e2e8f0]">
-              <div className="flex items-center justify-between border-b border-[#eef2f6] px-3 py-2">
-                <h3 className="flex items-center gap-1.5 text-[12px] font-semibold text-[#0f172a]">
+            <div className="rounded-lg border border-default">
+              <div className="flex items-center justify-between border-b bg-hover px-3 py-2">
+                <h3 className="flex items-center gap-1.5 text-[12px] font-semibold text-primary">
                   <Clock3 className="h-3.5 w-3.5 text-emerald-600" />
                   자동화 이벤트
                 </h3>
-                <span className="text-[12px] text-[#94a3b8]">{state.automationEvents.length}건</span>
+                <span className="text-[12px] text-accent">{state.automationEvents.length}건</span>
               </div>
-              <ul className="max-h-[260px] divide-y divide-[#f1f5f9] overflow-y-auto">
+              <ul className="max-h-[260px] divide-y bg-elevated overflow-y-auto">
                 {state.automationEvents.slice(0, 20).map((event) => (
                   <li key={event.id} className="px-3 py-2">
                     <div className="flex items-center gap-1.5">
                       <span className={`rounded px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] ${EVENT_TONE[event.type]}`}>
                         {event.type.replace(/_/g, ' ')}
                       </span>
-                      <span className="ml-auto text-[12px] text-[#94a3b8]">{formatDateTime(event.createdAt)}</span>
+                      <span className="ml-auto text-[12px] text-accent">{formatDateTime(event.createdAt)}</span>
                     </div>
-                    <p className="mt-1 break-keep text-[12px] leading-4 text-[#475569]">{event.message}</p>
+                    <p className="mt-1 break-keep text-[12px] leading-4 text-secondary">{event.message}</p>
                   </li>
                 ))}
                 {state.automationEvents.length === 0 && (
-                  <li className="px-3 py-6 text-center text-[12px] text-[#94a3b8]">아직 이벤트가 없습니다.</li>
+                  <li className="px-3 py-6 text-center text-[12px] text-accent">아직 이벤트가 없습니다.</li>
                 )}
               </ul>
             </div>

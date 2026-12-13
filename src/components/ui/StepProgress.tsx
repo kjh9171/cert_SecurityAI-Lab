@@ -44,12 +44,12 @@ export function StepProgress({
               className={[
                 'flex h-8 w-8 shrink-0 items-center justify-center border font-mono text-xs transition-colors duration-300 sm:h-9 sm:w-9',
                 isDone
-                  ? 'border-[#c0c0c0] text-[#555555]'
+                  ? 'border-hover text-secondary'
                   : isCurrent
-                    ? 'border-[#10b981] bg-[#10b981] text-white'
-                    : 'border-[#e2e8f0] text-[#929292]',
+                    ? 'text-accent text-accent text-white'
+                    : 'border-default text-muted',
                 clickable ? 'cursor-pointer' : 'cursor-default',
-                clickable && !isCurrent ? 'group-hover:border-[#10b981]/70 group-hover:text-[#10b981]' : '',
+                clickable && !isCurrent ? 'group-hover:text-accent/70 group-hover:text-accent' : '',
               ].join(' ')}
             >
               {isDone ? <Check className="h-4 w-4" strokeWidth={2.5} /> : i + 1}
@@ -57,10 +57,10 @@ export function StepProgress({
             <span
               className={`hidden max-w-[10rem] break-keep text-center text-[12px] font-medium leading-tight sm:block ${
                 isCurrent
-                  ? 'text-[#1a1a1a]'
+                  ? 'text-primary'
                   : isDone
-                    ? 'text-[#737373]'
-                    : 'text-[#929292]'
+                    ? 'text-crit'
+                    : 'text-muted'
               }`}
             >
               {label}
@@ -81,9 +81,9 @@ export function StepProgress({
             </button>
             {!isLast && (
               <div className="flex min-w-[16px] flex-1 items-center px-2 pt-4">
-                <div className="relative h-px w-full overflow-hidden bg-[#ececec]">
+                <div className="relative h-px w-full overflow-hidden bg-hover">
                   <div
-                    className="absolute inset-y-0 left-0 bg-[#bcbcbc] transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                    className="absolute inset-y-0 left-0 text-accent transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
                     style={{ width: isDone || i < current ? '100%' : '0%' }}
                   />
                 </div>

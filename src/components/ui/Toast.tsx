@@ -89,8 +89,8 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
 
   const typeIconStyles = {
     success: 'text-emerald-600',
-    error: 'text-[#dc2626]',
-    info: 'text-[#555555]',
+    error: 'text-crit',
+    info: 'text-secondary',
     warning: 'text-amber-600',
   };
 
@@ -120,7 +120,7 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
   return (
     <div
       className={`
-        pointer-events-auto flex items-start gap-3 border border-[#e2e8f0] border-l-2 bg-white px-4 py-3
+        pointer-events-auto flex items-start gap-3 border border-default border-l-2 bg-white px-4 py-3
         transition-opacity duration-300
         ${isExiting ? 'opacity-0' : 'opacity-100'}
         ${typeStyles[toast.type]}
@@ -130,14 +130,14 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
     >
       <div className={`mt-0.5 flex-shrink-0 ${typeIconStyles[toast.type]}`}>{icons[toast.type]}</div>
       <div className="min-w-0 flex-1 break-keep">
-        <p className="text-sm font-medium text-[#1a1a1a]">{toast.title}</p>
+        <p className="text-sm font-medium text-primary">{toast.title}</p>
         {toast.message && (
-          <p className="mt-0.5 text-sm leading-relaxed text-[#666666]">{toast.message}</p>
+          <p className="mt-0.5 text-sm leading-relaxed text-crit">{toast.message}</p>
         )}
         {toast.action && (
           <button
             onClick={toast.action.onClick}
-            className="mt-2 border-b border-[#c0c0c0] pb-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#10b981] hover:text-[#10b981]"
+            className="mt-2 border-b border-hover pb-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors duration-300 hover:text-accent hover:text-accent"
           >
             {toast.action.label}
           </button>
@@ -145,7 +145,7 @@ function ToastItem({ toast, onRemove }: { toast: Toast; onRemove: (id: string) =
       </div>
       <button
         onClick={() => onRemove(toast.id)}
-        className="flex-shrink-0 text-[#888888] transition-colors duration-300 hover:text-[#10b981]"
+        className="flex-shrink-0 text-muted transition-colors duration-300 hover:text-accent"
         aria-label="닫기"
       >
         <X className="w-4 h-4" />

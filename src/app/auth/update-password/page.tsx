@@ -5,9 +5,9 @@ import { Button } from '@/components/ui/Button';
 import Link from '@/lib/router-link';
 
 const inputClass =
-  'mt-2 w-full border border-[#e2e8f0] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-[#10b981] focus:outline-none';
+  'mt-2 w-full border border-default bg-transparent px-3 py-2.5 text-sm text-primary placeholder:text-accent transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:text-accent focus:outline-none';
 
-const fieldLabelClass = 'text-[12px] font-medium tracking-[0.02em] text-[#555555]';
+const fieldLabelClass = 'text-[12px] font-medium tracking-[0.02em] text-secondary';
 
 function UpdatePasswordForm() {
   const router = useRouter();
@@ -58,12 +58,12 @@ function UpdatePasswordForm() {
 
   if (!token) {
     return (
-      <div className="flex min-h-screen flex-col bg-[#f8fafc] text-[#1a1a1a]">
-        <header className="flex items-center justify-between gap-6 border-b border-[#e2e8f0] px-6 py-5 sm:px-10">
-          <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
+      <div className="flex min-h-screen flex-col bg-base text-primary">
+        <header className="flex items-center justify-between gap-6 border-b border-default px-6 py-5 sm:px-10">
+          <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-primary">
             CERT SecurityAI Lab
           </Link>
-          <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">(06) Update password</span>
+          <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">(06) Update password</span>
         </header>
 
         <main className="flex flex-1 items-center justify-center px-6 py-16">
@@ -74,8 +74,8 @@ function UpdatePasswordForm() {
               </svg>
             </div>
             <h1 className="mt-8 text-[1.75rem] font-medium leading-tight tracking-[-0.03em]">유효하지 않은 접근</h1>
-            <p className="mt-3 text-sm leading-relaxed text-[#555555]">비밀번호 재설정 링크가 올바르지 않습니다.</p>
-            <div className="mt-8 border-t border-[#e2e8f0] pt-6">
+            <p className="mt-3 text-sm leading-relaxed text-secondary">비밀번호 재설정 링크가 올바르지 않습니다.</p>
+            <div className="mt-8 border-t border-default pt-6">
               <Link href="/auth/reset-password">
                 <Button variant="primary">다시 요청하기</Button>
               </Link>
@@ -88,12 +88,12 @@ function UpdatePasswordForm() {
 
   if (success) {
     return (
-      <div className="flex min-h-screen flex-col bg-[#f8fafc] text-[#1a1a1a]">
-        <header className="flex items-center justify-between gap-6 border-b border-[#e2e8f0] px-6 py-5 sm:px-10">
-          <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
+      <div className="flex min-h-screen flex-col bg-base text-primary">
+        <header className="flex items-center justify-between gap-6 border-b border-default px-6 py-5 sm:px-10">
+          <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-primary">
             CERT SecurityAI Lab
           </Link>
-          <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">(06) Update password</span>
+          <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">(06) Update password</span>
         </header>
 
         <main className="flex flex-1 items-center justify-center px-6 py-16">
@@ -104,7 +104,7 @@ function UpdatePasswordForm() {
               </svg>
             </div>
             <h1 className="mt-8 text-[1.75rem] font-medium leading-tight tracking-[-0.03em]">비밀번호 변경 완료</h1>
-            <p className="mt-3 text-sm leading-relaxed text-[#555555]">로그인 페이지로 이동합니다...</p>
+            <p className="mt-3 text-sm leading-relaxed text-secondary">로그인 페이지로 이동합니다...</p>
           </div>
         </main>
       </div>
@@ -112,18 +112,18 @@ function UpdatePasswordForm() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f8fafc] text-[#1a1a1a]">
-      <header className="flex items-center justify-between gap-6 border-b border-[#e2e8f0] px-6 py-5 sm:px-10">
-        <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
+    <div className="flex min-h-screen flex-col bg-base text-primary">
+      <header className="flex items-center justify-between gap-6 border-b border-default px-6 py-5 sm:px-10">
+        <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-primary">
           CERT SecurityAI Lab
         </Link>
-        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">(06) Update password</span>
+        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">(06) Update password</span>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 py-12">
         <div className="w-full max-w-[420px] break-keep">
           <h1 className="mt-4 text-[2rem] font-medium leading-none tracking-[-0.03em]">새 비밀번호 설정</h1>
-          <p className="mt-3 text-sm text-[#555555]">새로운 비밀번호를 입력해주세요.</p>
+          <p className="mt-3 text-sm text-secondary">새로운 비밀번호를 입력해주세요.</p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <label className="block">
@@ -176,7 +176,7 @@ export default function UpdatePassword() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-[#555555]">
+        <div className="flex min-h-screen items-center justify-center bg-base text-sm text-secondary">
           Loading...
         </div>
       }

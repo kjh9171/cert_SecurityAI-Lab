@@ -16,10 +16,10 @@ interface ManualRecord {
 }
 
 const STATUS_STYLES: Record<string, { label: string; color: string }> = {
-  draft: { label: '작성중', color: 'bg-[#d4d4d4]' },
+  draft: { label: '작성중', color: 'border-hover' },
   submitted: { label: '검토대기', color: 'bg-amber-400' },
   published: { label: '승인', color: 'bg-emerald-400' },
-  archived: { label: '보관', color: 'bg-[#e5e5e5]' },
+  archived: { label: '보관', color: 'border-default' },
 };
 
 export default function ReviewListPage() {
@@ -55,7 +55,7 @@ export default function ReviewListPage() {
 
   const statusLabel = (s: string) => STATUS_STYLES[s]?.label || s;
   const statusColor = (s: string) => {
-    const st = STATUS_STYLES[s] || { label: s, color: 'bg-[#e5e5e5]' };
+    const st = STATUS_STYLES[s] || { label: s, color: 'border-default' };
     return st.color;
   };
 
@@ -63,55 +63,55 @@ export default function ReviewListPage() {
     <div className="mx-auto max-w-5xl space-y-6 break-keep">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-[#737373]">
-            <span aria-hidden className="inline-block h-[3px] w-[3px] bg-[#acacac]" />
+          <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-crit">
+            <span aria-hidden className="inline-block h-[3px] w-[3px] text-accent" />
             MANUAL REVIEW
           </p>
-          <h1 className="text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-[#333333]">운영명세서 검토</h1>
-          <p className="mt-1 text-[12px] text-[#7d7d7d]">정보보호책임자 권한으로 제출된 운영명세서를 검토합니다.</p>
+          <h1 className="text-[1.35rem] font-semibold leading-tight tracking-[-0.02em] text-primary">운영명세서 검토</h1>
+          <p className="mt-1 text-[12px] text-safe">정보보호책임자 권한으로 제출된 운영명세서를 검토합니다.</p>
         </div>
       </div>
 
-      <div className="border border-[#e2e8f0] bg-white">
+      <div className="border border-default bg-white">
         {loading ? (
-          <div className="py-8 text-center font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
+          <div className="py-8 text-center font-mono text-[12px] uppercase tracking-[0.14em] text-muted">로딩 중...</div>
         ) : manuals.length === 0 ? (
           <div className="py-12 text-center">
-            <div className="mx-auto mb-4 h-8 w-8 border border-[#d9dde3]" />
-            <h3 className="mb-2 text-[13px] font-medium text-[#4a4a4a]">검토할 운영명세서가 없습니다</h3>
-            <p className="text-[12px] text-[#7d7d7d]">검토 대기 중인 운영명세서가 없습니다.</p>
+            <div className="mx-auto mb-4 h-8 w-8 border border-hover" />
+            <h3 className="mb-2 text-[13px] font-medium text-secondary">검토할 운영명세서가 없습니다</h3>
+            <p className="text-[12px] text-safe">검토 대기 중인 운영명세서가 없습니다.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-[12px]">
               <thead>
-                <tr className="border-b border-[#e2e8f0]">
-                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">작성자</th>
-                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">회사</th>
-                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">제목</th>
-                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">도메인</th>
-                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">상태</th>
-                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">버전</th>
-                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">제출일</th>
-                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-[#7d7d7d]">액션</th>
+                <tr className="border-b border-default">
+                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-safe">작성자</th>
+                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-safe">회사</th>
+                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-safe">제목</th>
+                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-safe">도메인</th>
+                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-safe">상태</th>
+                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-safe">버전</th>
+                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-safe">제출일</th>
+                  <th className="px-3 py-2.5 font-mono text-[12px] font-normal uppercase tracking-[0.1em] text-safe">액션</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#e2e8f0]">
+              <tbody className="divide-y border-default">
                 {manuals.map((m) => (
-                  <tr key={m.id} className="transition-colors hover:bg-[#fafafa]">
+                  <tr key={m.id} className="transition-colors hover:bg-base">
                     <td className="px-3 py-2.5">
-                      <p className="font-medium text-[#333333]">{m.user.name || '-'}</p>
-                      <p className="font-mono text-[12px] text-[#888888]">{m.user.email}</p>
+                      <p className="font-medium text-primary">{m.user.name || '-'}</p>
+                      <p className="font-mono text-[12px] text-muted">{m.user.email}</p>
                     </td>
-                    <td className="px-3 py-2.5 text-[#737373]">{m.user.company || '-'}</td>
-                    <td className="px-3 py-2.5 font-medium text-[#4a4a4a]">{m.title}</td>
-                    <td className="px-3 py-2.5 text-[#737373]">{m.domain || '-'}</td>
+                    <td className="px-3 py-2.5 text-crit">{m.user.company || '-'}</td>
+                    <td className="px-3 py-2.5 font-medium text-secondary">{m.title}</td>
+                    <td className="px-3 py-2.5 text-crit">{m.domain || '-'}</td>
                     <td className="px-3 py-2.5">
                       <span className={`mr-1.5 inline-block h-2 w-2 rounded-full ${statusColor(m.status)}`} />
-                      <span className="text-[#666666]">{statusLabel(m.status)}</span>
+                      <span className="text-crit">{statusLabel(m.status)}</span>
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[#737373]">v{m.version}</td>
-                    <td className="px-3 py-2.5 text-[#737373]">
+                    <td className="px-3 py-2.5 font-mono text-crit">v{m.version}</td>
+                    <td className="px-3 py-2.5 text-crit">
                       {new Date(m.createdAt).toLocaleDateString('ko-KR')}
                     </td>
                     <td className="px-3 py-2.5">

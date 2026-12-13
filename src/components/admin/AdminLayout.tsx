@@ -15,7 +15,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-[#1a1a1a]">
+    <div className="min-h-screen bg-base text-primary">
       {/* Sidebar */}
       <AdminSidebar
         isMobileOpen={isMobileMenuOpen}
@@ -25,10 +25,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* Main Content Area */}
       <div className="lg:pl-[280px]">
         {/* Mobile Header */}
-        <div className="sticky top-0 z-30 flex items-center gap-4 border-b border-[#e2e8f0] bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden">
+        <div className="sticky top-0 z-30 flex items-center gap-4 border-b border-default bg-white/95 px-4 py-3 backdrop-blur-md lg:hidden">
           <button
             onClick={() => setIsMobileMenuOpen(true)}
-            className="p-2 text-[#737373] transition-colors hover:text-[#10b981]"
+            className="p-2 text-crit transition-colors hover:text-accent"
             aria-label="메뉴 열기"
           >
             <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -36,9 +36,9 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             </svg>
           </button>
           <div className="flex items-center gap-2.5">
-            <span className="text-[13px] font-semibold tracking-[-0.04em] text-[#1a1a1a]">CERT</span>
-            <span aria-hidden className="h-3 w-px bg-[#dcdcdc]" />
-            <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">Admin Console</span>
+            <span className="text-[13px] font-semibold tracking-[-0.04em] text-primary">CERT</span>
+            <span aria-hidden className="h-3 w-px border-hover" />
+            <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-safe">Admin Console</span>
           </div>
         </div>
 

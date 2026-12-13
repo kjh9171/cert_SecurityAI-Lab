@@ -16,19 +16,19 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 const TYPE_COLORS: Record<string, string> = {
-  BRUTE_FORCE: 'border-[#dc2626]/40 text-[#dc2626]',
+  BRUTE_FORCE: 'text-crit/40 text-crit',
   ADMIN_OVERACTIVE: 'border-amber-500/40 text-amber-600',
-  BULK_UPLOAD: 'border-[#d1d5db] text-[#555555]',
-  ASSET_DELETION: 'border-[#dc2626]/40 text-[#dc2626]',
-  DORMANT_USER: 'border-[#e2e8f0] text-[#737373]',
-  SUSPICIOUS_LOGIN: 'border-[#dc2626]/40 text-[#dc2626]',
+  BULK_UPLOAD: 'border-hover text-secondary',
+  ASSET_DELETION: 'text-crit/40 text-crit',
+  DORMANT_USER: 'border-default text-crit',
+  SUSPICIOUS_LOGIN: 'text-crit/40 text-crit',
   RAPID_SCAN: 'border-amber-500/40 text-amber-600',
-  UNUSUAL_HOURS: 'border-[#d1d5db] text-[#555555]',
+  UNUSUAL_HOURS: 'border-hover text-secondary',
 };
 
 export function AnomalyTypeBadge({ type }: AnomalyTypeBadgeProps) {
   return (
-    <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${TYPE_COLORS[type] || 'border-[#e2e8f0] text-[#737373]'}`}>
+    <span className={`border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${TYPE_COLORS[type] || 'border-default text-crit'}`}>
       {TYPE_LABELS[type] || type}
     </span>
   );

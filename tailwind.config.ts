@@ -32,6 +32,20 @@ const config: Config = {
         'border-focus': 'rgba(3, 199, 90, 0.55)',
         'border-hover': '#D1D5DB',
 
+        // Simple token keys: classes like text-muted / bg-base / border-default
+        // are generated from these keys (e.g. text-{key}).
+        'primary': '#1A1A1A',
+        'secondary': '#555555',
+        'muted': '#888888',
+        'accent': '#10B981',
+        'crit': '#DC2626',
+        'safe': '#059669',
+        'base': '#F8FAFC',
+        'surface': '#FFFFFF',
+        'elevated': '#F3F4F6',
+        'hover': '#EEF0F2',
+        'default': '#E2E8F0',
+
         // Neutralized scales: the product speaks in one monochrome voice.
         // Semantic hues (emerald, amber, red) are intentionally untouched.
         slate: {

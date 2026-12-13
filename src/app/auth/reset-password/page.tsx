@@ -4,9 +4,9 @@ import { Button } from '@/components/ui/Button';
 import Link from '@/lib/router-link';
 
 const inputClass =
-  'mt-2 w-full border border-[#e2e8f0] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-[#10b981] focus:outline-none';
+  'mt-2 w-full border border-default bg-transparent px-3 py-2.5 text-sm text-primary placeholder:text-accent transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:text-accent focus:outline-none';
 
-const fieldLabelClass = 'text-[12px] font-medium tracking-[0.02em] text-[#555555]';
+const fieldLabelClass = 'text-[12px] font-medium tracking-[0.02em] text-secondary';
 
 export default function ForgotPassword() {
   const [step, setStep] = useState<'form' | 'done'>('form');
@@ -48,12 +48,12 @@ export default function ForgotPassword() {
   // ── 제출 완료 상태 ──
   if (step === 'done') {
     return (
-      <div className="flex min-h-screen flex-col bg-[#f8fafc] text-[#1a1a1a]">
-        <header className="flex items-center justify-between gap-6 border-b border-[#e2e8f0] px-6 py-5 sm:px-10">
-          <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
+      <div className="flex min-h-screen flex-col bg-base text-primary">
+        <header className="flex items-center justify-between gap-6 border-b border-default px-6 py-5 sm:px-10">
+          <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-primary">
             CERT SecurityAI Lab
           </Link>
-          <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">(03) Recover access</span>
+          <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">(03) Recover access</span>
         </header>
 
         <main className="flex flex-1 items-center justify-center px-6 py-16">
@@ -66,11 +66,11 @@ export default function ForgotPassword() {
             </div>
 
             <h2 className="mt-8 text-[1.75rem] font-medium leading-tight tracking-[-0.03em]">문의가 접수되었습니다</h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#555555]">
+            <p className="mt-3 text-sm leading-relaxed text-secondary">
               관리자가 확인 후 등록하신 이메일로 연락드립니다.
             </p>
 
-            <div className="mt-8 border-t border-[#e2e8f0] pt-6">
+            <div className="mt-8 border-t border-default pt-6">
               <Link href="/auth/login">
                 <Button variant="ghost">← 로그인으로 돌아가기</Button>
               </Link>
@@ -83,18 +83,18 @@ export default function ForgotPassword() {
 
   // ── 문의 폼 ──
   return (
-    <div className="flex min-h-screen flex-col bg-[#f8fafc] text-[#1a1a1a]">
-      <header className="flex items-center justify-between gap-6 border-b border-[#e2e8f0] px-6 py-5 sm:px-10">
-        <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
+    <div className="flex min-h-screen flex-col bg-base text-primary">
+      <header className="flex items-center justify-between gap-6 border-b border-default px-6 py-5 sm:px-10">
+        <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-primary">
           CERT SecurityAI Lab
         </Link>
-        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">(03) Recover access</span>
+        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">(03) Recover access</span>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 py-12">
         <div className="w-full max-w-[420px] break-keep">
           {/* Top icon */}
-          <div className="flex h-12 w-12 items-center justify-center border border-[#e2e8f0] text-[#555555]">
+          <div className="flex h-12 w-12 items-center justify-center border border-default text-secondary">
             <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
             </svg>
@@ -103,8 +103,8 @@ export default function ForgotPassword() {
           <h2 className="mt-8 text-[1.75rem] font-medium leading-tight tracking-[-0.03em]">비밀번호 재설정 문의</h2>
 
           {/* Info box */}
-          <div className="mt-5 border-l border-[#d1d5db] pl-4">
-            <p className="text-sm leading-relaxed text-[#555555]">
+          <div className="mt-5 border-l border-hover pl-4">
+            <p className="text-sm leading-relaxed text-secondary">
               보안 정책상 이메일로 재설정 링크를 발송하지 않습니다.
               아래 양식을 작성하시면 관리자가 확인 후 텔레그램으로
               재설정 절차를 안내해드립니다.
@@ -146,7 +146,7 @@ export default function ForgotPassword() {
                 onChange={(e) => setContent(e.target.value)}
                 placeholder="추가 문의사항이 있으시면 입력하세요."
                 rows={3}
-                className="mt-2 w-full resize-none border border-[#e2e8f0] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-[#10b981] focus:outline-none"
+                className="mt-2 w-full resize-none border border-default bg-transparent px-3 py-2.5 text-sm text-primary placeholder:text-accent transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:text-accent focus:outline-none"
               />
             </div>
 
@@ -168,14 +168,14 @@ export default function ForgotPassword() {
           </form>
 
           {/* Bottom info */}
-          <p className="mt-6 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">
+          <p className="mt-6 font-mono text-[12px] uppercase tracking-[0.14em] text-muted">
             평일 09:00–18:00 내 처리 | 영업일 기준 24시간 내 답변
           </p>
 
-          <div className="mt-4 border-t border-[#e2e8f0] pt-4">
+          <div className="mt-4 border-t border-default pt-4">
             <Link
               href="/auth/login"
-              className="text-[13px] text-[#555555] underline underline-offset-4 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-[#10b981]"
+              className="text-[13px] text-secondary underline underline-offset-4 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-accent"
             >
               ← 로그인으로 돌아가기
             </Link>

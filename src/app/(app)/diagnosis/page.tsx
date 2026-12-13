@@ -101,37 +101,37 @@ export default function DiagnosisPage() { // 화면 본체
   const undiagnosed = assets.filter((a) => !a.last).length; // 미진단 수
 
   return ( // 화면 구성
-    <div className="mx-auto max-w-5xl space-y-6 p-4 text-[14px] text-[#0f172a]">{/* 본문 폭 제한 */}
+    <div className="mx-auto max-w-5xl space-y-6 p-4 text-[14px] text-primary">{/* 본문 폭 제한 */}
       <header>{/* 제목 */}
         <h1 className="text-2xl font-semibold">통합 진단</h1>{/* 화면 제목 */}
-        <p className="mt-1 text-[#475569]">전체 {assets.length}개 자산 중 미진단 {undiagnosed}개</p>{/* 남은 일 */}
+        <p className="mt-1 text-secondary">전체 {assets.length}개 자산 중 미진단 {undiagnosed}개</p>{/* 남은 일 */}
       </header>
 
-      <section className="rounded-lg border border-[#e2e8f0] bg-white p-4">{/* 자산목록 일괄 등록 */}
+      <section className="rounded-lg border border-default bg-white p-4">{/* 자산목록 일괄 등록 */}
         <h2 className="text-lg font-semibold">1. 자산목록 등록</h2>{/* 단계 제목 */}
-        <p className="mt-1 text-[12px] text-[#475569]">유형: 서버(unix·windows), 네트워크, DB, 보안시스템, 클라우드, PC, 웹. 분류되지 않으면 기타로 점검합니다.</p>{/* 입력 안내 */}
+        <p className="mt-1 text-[12px] text-secondary">유형: 서버(unix·windows), 네트워크, DB, 보안시스템, 클라우드, PC, 웹. 분류되지 않으면 기타로 점검합니다.</p>{/* 입력 안내 */}
         <div className="mt-3 flex flex-wrap items-center gap-3">{/* 도구 줄 */}
           <a className="underline" href={`data:text/csv;charset=utf-8,${encodeURIComponent(TEMPLATE)}`} download="asset_template.csv">CSV 양식 받기</a>{/* 양식 */}
           <input type="file" accept=".csv,text/csv" aria-label="자산 CSV 파일" onChange={(e) => { chooseCsv(e.target.files?.[0]); e.target.value = ''; }} />{/* 파일 선택 */}
         </div>
         {preview && ( // 확정 전 미리보기
-          <div className="mt-3 rounded-md bg-[#f1f5f9] p-3">{/* 결과 상자 */}
+          <div className="mt-3 rounded-md bg-elevated p-3">{/* 결과 상자 */}
             <p>등록 가능 {preview.accepted.length}건 · 오류 {preview.errors.length}건 · 한도 초과 {preview.overLimit}건</p>{/* 요약 */}
-            <ul className="mt-1 max-h-32 overflow-y-auto text-[12px] text-[#b45309]">{preview.errors.map((err) => <li key={err.line}>{err.line}행: {err.reason}</li>)}</ul>{/* 고칠 위치 */}
+            <ul className="mt-1 max-h-32 overflow-y-auto text-[12px] text-crit">{preview.errors.map((err) => <li key={err.line}>{err.line}행: {err.reason}</li>)}</ul>{/* 고칠 위치 */}
             <div className="mt-2 flex gap-2"><Button size="sm" onClick={confirmImport} disabled={busy || preview.accepted.length === 0}>등록하기</Button><Button size="sm" variant="outline" onClick={() => setPreview(null)}>닫기</Button></div>{/* 확정·취소 */}
           </div>
         )}
       </section>
 
-      <section className="rounded-lg border border-[#e2e8f0] bg-white p-4">{/* 자산 현황 */}
+      <section className="rounded-lg border border-default bg-white p-4">{/* 자산 현황 */}
         <h2 className="text-lg font-semibold">2. 자산별 점검 현황</h2>{/* 단계 제목 */}
-        {loading ? <p className="mt-3">불러오는 중…</p> : assets.length === 0 ? <p className="mt-3 text-[#475569]">등록된 자산이 없습니다. CSV로 먼저 등록하세요.</p> : ( // 로딩·빈 상태
-          <ul className="mt-3 divide-y divide-[#f1f5f9]">{/* 좁은 화면에서도 가로 넘침이 없는 목록 */}
+        {loading ? <p className="mt-3">불러오는 중…</p> : assets.length === 0 ? <p className="mt-3 text-secondary">등록된 자산이 없습니다. CSV로 먼저 등록하세요.</p> : ( // 로딩·빈 상태
+          <ul className="mt-3 divide-y bg-elevated">{/* 좁은 화면에서도 가로 넘침이 없는 목록 */}
             {assets.map((a) => ( // 자산 1건씩
               <li key={a.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">{/* 모바일은 세로, 넓은 화면은 가로 */}
                 <div className="min-w-0 flex-1">{/* 긴 이름이 줄바꿈되도록 최소 폭 해제 */}
-                  <p className="break-all font-medium">{a.name}<span className="ml-2 text-[12px] text-[#64748b]">{a.address}</span></p>{/* 식별 정보 */}
-                  <p className="text-[12px] text-[#475569]">{catalog[a.kind]?.label ?? a.kind} · {a.last ? `${a.last.score}점 · 치명 ${a.last.critical} · 높음 ${a.last.high}` : '미진단'}</p>{/* 미진단은 점수를 만들지 않음 */}
+                  <p className="break-all font-medium">{a.name}<span className="ml-2 text-[12px] text-crit">{a.address}</span></p>{/* 식별 정보 */}
+                  <p className="text-[12px] text-secondary">{catalog[a.kind]?.label ?? a.kind} · {a.last ? `${a.last.score}점 · 치명 ${a.last.critical} · 높음 ${a.last.high}` : '미진단'}</p>{/* 미진단은 점수를 만들지 않음 */}
                 </div>
                 <Button size="sm" variant="outline" onClick={() => open(a)}>점검</Button>{/* 점검 시작 */}
               </li>
@@ -141,9 +141,9 @@ export default function DiagnosisPage() { // 화면 본체
       </section>
 
       {selected && entry && ( // 선택한 자산의 점검 영역
-        <section className="rounded-lg border border-[#047857] bg-white p-4">{/* 강조 테두리 */}
+        <section className="rounded-lg border text-crit bg-white p-4">{/* 강조 테두리 */}
           <h2 className="text-lg font-semibold">3. {selected.name} · {entry.label}</h2>{/* 대상 */}
-          <p className="mt-1 break-all rounded-md bg-[#f1f5f9] p-2 font-mono text-[12px]">{entry.usage}</p>{/* 실행 방법 */}
+          <p className="mt-1 break-all rounded-md bg-elevated p-2 font-mono text-[12px]">{entry.usage}</p>{/* 실행 방법 */}
           <div className="mt-3 flex flex-wrap items-center gap-3">{/* 스크립트 도구 */}
             {entry.script && <a className="underline" href={`/audit/${entry.script}`} download>{entry.script} 받기</a>}{/* 읽기 전용 스크립트 */}
             {entry.script && <input type="file" accept=".json,application/json" aria-label="점검 결과 JSON" onChange={(e) => { loadResult(e.target.files?.[0]); e.target.value = ''; }} />}{/* 결과 업로드 */}
@@ -151,15 +151,15 @@ export default function DiagnosisPage() { // 화면 본체
           <ul className="mt-4 space-y-3">{entry.items.map((it) => { // 체크리스트
             const a = answers[it.code] ?? { status: 'MANUAL' as Status, evidence: '' }; // 현재 입력
             return (
-              <li key={it.code} className="rounded-md border border-[#e2e8f0] p-3">{/* 항목 카드 */}
-                <p className="font-medium">[{it.code}] {it.title} <span className="text-[12px] text-[#475569]">{it.category} · {it.severity} · {it.auto && entry.script ? '자동' : '수동'}</span></p>{/* 항목 정보 */}
-                <p className="mt-1 text-[12px] text-[#475569]">확인: {it.check}</p>{/* 확인 방법 */}
-                {a.status === 'VULNERABLE' && <p className="mt-1 text-[12px] text-[#dc2626]">조치: {it.fix}</p>}{/* 취약할 때 조치 안내 */}
+              <li key={it.code} className="rounded-md border border-default p-3">{/* 항목 카드 */}
+                <p className="font-medium">[{it.code}] {it.title} <span className="text-[12px] text-secondary">{it.category} · {it.severity} · {it.auto && entry.script ? '자동' : '수동'}</span></p>{/* 항목 정보 */}
+                <p className="mt-1 text-[12px] text-secondary">확인: {it.check}</p>{/* 확인 방법 */}
+                {a.status === 'VULNERABLE' && <p className="mt-1 text-[12px] text-crit">조치: {it.fix}</p>}{/* 취약할 때 조치 안내 */}
                 <div className="mt-2 flex flex-col gap-2 sm:flex-row">{/* 입력 줄 */}
-                  <select className="h-11 rounded-md border border-[#cbd5e1] px-2" aria-label={`${it.code} 판정`} value={a.status} onChange={(e) => setAnswers((prev) => ({ ...prev, [it.code]: { ...a, status: e.target.value as Status } }))}>{/* 판정 선택 */}
+                  <select className="h-11 rounded-md border border-hover px-2" aria-label={`${it.code} 판정`} value={a.status} onChange={(e) => setAnswers((prev) => ({ ...prev, [it.code]: { ...a, status: e.target.value as Status } }))}>{/* 판정 선택 */}
                     {(Object.keys(LABEL) as Status[]).map((s) => <option key={s} value={s}>{LABEL[s]}</option>)}{/* 선택지 */}
                   </select>
-                  <input className="h-11 flex-1 rounded-md border border-[#cbd5e1] px-2" aria-label={`${it.code} 근거`} placeholder="근거(비밀번호·키는 입력하지 마세요)" maxLength={4000} value={a.evidence} onChange={(e) => setAnswers((prev) => ({ ...prev, [it.code]: { ...a, evidence: e.target.value } }))} />{/* 근거 */}
+                  <input className="h-11 flex-1 rounded-md border border-hover px-2" aria-label={`${it.code} 근거`} placeholder="근거(비밀번호·키는 입력하지 마세요)" maxLength={4000} value={a.evidence} onChange={(e) => setAnswers((prev) => ({ ...prev, [it.code]: { ...a, evidence: e.target.value } }))} />{/* 근거 */}
                 </div>
               </li>
             ); // 카드 끝

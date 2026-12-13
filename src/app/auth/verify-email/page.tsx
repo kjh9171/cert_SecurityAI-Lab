@@ -33,19 +33,19 @@ function VerifyEmailContent() {
         : '';
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f8fafc] text-[#1a1a1a]">
-      <header className="flex items-center justify-between gap-6 border-b border-[#e2e8f0] px-6 py-5 sm:px-10">
-        <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
+    <div className="flex min-h-screen flex-col bg-base text-primary">
+      <header className="flex items-center justify-between gap-6 border-b border-default px-6 py-5 sm:px-10">
+        <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-primary">
           CERT SecurityAI Lab
         </Link>
-        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">(05) Verify email</span>
+        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">(05) Verify email</span>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 py-16">
         <div className="w-full max-w-[440px] break-keep">
           <div
             className={`flex h-12 w-12 items-center justify-center border ${
-              error ? 'border-red-500/20 bg-red-500/[0.06] text-red-600' : 'border-[#e2e8f0] text-[#1a1a1a]'
+              error ? 'border-red-500/20 bg-red-500/[0.06] text-red-600' : 'border-default text-primary'
             }`}
           >
             {error ? (
@@ -67,11 +67,11 @@ function VerifyEmailContent() {
             <p className="mt-3 text-sm leading-relaxed text-red-600">{errorMessage}</p>
           ) : (
             <>
-              <p className="mt-3 text-sm leading-relaxed text-[#555555]">회원가입이 완료되었습니다.</p>
-              <p className="mt-2 text-sm leading-relaxed text-[#555555]">
+              <p className="mt-3 text-sm leading-relaxed text-secondary">회원가입이 완료되었습니다.</p>
+              <p className="mt-2 text-sm leading-relaxed text-secondary">
                 {email ? (
                   <>
-                    <span className="text-[#1a1a1a] underline underline-offset-4">{email}</span>로 인증 이메일을 발송했습니다.
+                    <span className="text-primary underline underline-offset-4">{email}</span>로 인증 이메일을 발송했습니다.
                     이메일의 인증 링크를 클릭해 주세요.
                   </>
                 ) : (
@@ -89,13 +89,13 @@ function VerifyEmailContent() {
             <button
               onClick={handleResend}
               disabled={loading}
-              className="mt-6 block text-[13px] font-medium text-[#1a1a1a] underline underline-offset-4 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-[#555555] disabled:opacity-50"
+              className="mt-6 block text-[13px] font-medium text-primary underline underline-offset-4 transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:text-secondary disabled:opacity-50"
             >
               {loading ? '발송 중...' : '이메일 다시 보내기'}
             </button>
           ) : null}
 
-          <div className="mt-8 border-t border-[#e2e8f0] pt-6">
+          <div className="mt-8 border-t border-default pt-6">
             <Link href="/auth/login">
               <Button variant="primary" className="w-full">
                 로그인하러 가기
@@ -112,7 +112,7 @@ export default function VerifyEmail() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#f8fafc] text-sm text-[#555555]">
+        <div className="flex min-h-screen items-center justify-center bg-base text-sm text-secondary">
           Loading...
         </div>
       }

@@ -15,9 +15,9 @@ export interface AnomalyCardProps {
 
 const SEVERITY_STYLES: Record<string, { border: string; bg: string; badge: string; label: string }> = {
   critical: {
-    border: 'border-[#dc2626]/35',
-    bg: 'bg-[#dc2626]/[0.05]',
-    badge: 'border-[#dc2626]/40 text-[#dc2626]',
+    border: 'text-crit/35',
+    bg: 'text-crit/[0.05]',
+    badge: 'text-crit/40 text-crit',
     label: '치명',
   },
   high: {
@@ -27,15 +27,15 @@ const SEVERITY_STYLES: Record<string, { border: string; bg: string; badge: strin
     label: '높음',
   },
   medium: {
-    border: 'border-[#d9dde3]',
-    bg: 'bg-[#fafafa]',
-    badge: 'border-[#d1d5db] text-[#555555]',
+    border: 'border-hover',
+    bg: 'bg-base',
+    badge: 'border-hover text-secondary',
     label: '보통',
   },
   low: {
-    border: 'border-[#e2e8f0]',
+    border: 'border-default',
     bg: 'bg-transparent',
-    badge: 'border-[#e2e8f0] text-[#737373]',
+    badge: 'border-default text-crit',
     label: '낮음',
   },
 };
@@ -53,15 +53,15 @@ export function AnomalyCard({ type, title, description, severity, count, samples
             </span>
             <AnomalyTypeBadge type={type} />
             {count && count > 0 && (
-              <span className="font-mono text-[12px] text-[#888888]">{count}회</span>
+              <span className="font-mono text-[12px] text-muted">{count}회</span>
             )}
           </div>
-          <p className="text-sm font-medium text-[#1a1a1a]">{title}</p>
-          <p className="mt-1 text-xs leading-relaxed text-[#666666]">{description}</p>
+          <p className="text-sm font-medium text-primary">{title}</p>
+          <p className="mt-1 text-xs leading-relaxed text-crit">{description}</p>
           {samples && samples.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1">
               {samples.map((sample, si) => (
-                <span key={si} className="border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[12px] text-[#737373]">
+                <span key={si} className="border border-default px-1.5 py-0.5 font-mono text-[12px] text-crit">
                   {sample}
                 </span>
               ))}
@@ -69,7 +69,7 @@ export function AnomalyCard({ type, title, description, severity, count, samples
           )}
         </div>
         {lastAt && (
-          <span className="shrink-0 font-mono text-[12px] text-[#888888]">
+          <span className="shrink-0 font-mono text-[12px] text-muted">
             {new Date(lastAt).toLocaleString('ko-KR')}
           </span>
         )}

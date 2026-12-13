@@ -40,33 +40,33 @@ export default function ContactMinePage() {
       <div className="max-w-3xl space-y-6 break-keep">
         <button
           onClick={() => setSelected(null)}
-          className="inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373] transition-colors hover:text-[#10b981]"
+          className="inline-flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.14em] text-crit transition-colors hover:text-accent"
         >
           ← 목록으로
         </button>
         <Card className="space-y-5">
           <div className="flex items-start justify-between gap-4">
-            <h2 className="text-lg font-semibold tracking-tight text-[#1a1a1a]">{selected.title}</h2>
+            <h2 className="text-lg font-semibold tracking-tight text-primary">{selected.title}</h2>
             <Badge variant={statusInfo.level}>{statusInfo.label}</Badge>
           </div>
-          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
+          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-muted">
             {new Date(selected.createdAt).toLocaleString('ko-KR')}
           </p>
-          <div className="border border-[#e2e8f0] bg-[#fafafa] p-4">
-            <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#555555]">{selected.content}</p>
+          <div className="border border-default bg-base p-4">
+            <p className="whitespace-pre-wrap text-sm leading-relaxed text-secondary">{selected.content}</p>
           </div>
           {selected.answer && (
-            <div className="border-t border-[#e2e8f0] pt-5">
+            <div className="border-t border-default pt-5">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <Badge variant="medium">관리자 답변</Badge>
                 {selected.answeredAt && (
-                  <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
+                  <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-muted">
                     {new Date(selected.answeredAt).toLocaleString('ko-KR')}
                   </span>
                 )}
               </div>
-              <div className="border-l border-[#c0c0c0] bg-[#fafafa] p-4">
-                <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#555555]">{selected.answer}</p>
+              <div className="border-l border-hover bg-base p-4">
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-secondary">{selected.answer}</p>
               </div>
             </div>
           )}
@@ -85,7 +85,7 @@ export default function ContactMinePage() {
         actions={
           <Link
             href="/contact"
-            className="inline-flex items-center gap-1 border border-[#d1d5db] px-4 py-2 text-[13px] text-[#3a3a3a] transition-colors hover:border-[#10b981] hover:text-[#10b981]"
+            className="inline-flex items-center gap-1 border border-hover px-4 py-2 text-[13px] text-primary transition-colors hover:text-accent hover:text-accent"
           >
             새 문의하기 →
           </Link>
@@ -94,40 +94,40 @@ export default function ContactMinePage() {
 
       {loading ? (
         <div className="flex h-32 items-center justify-center">
-          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">로딩 중...</p>
         </div>
       ) : inquiries.length === 0 ? (
         <Card className="py-12 text-center">
-          <p className="mb-1 text-sm font-medium text-[#1a1a1a]">문의 내역이 없습니다</p>
-          <p className="mb-5 text-[13px] text-[#7d7d7d]">문의사항이 있으시면 언제든 남겨주세요.</p>
+          <p className="mb-1 text-sm font-medium text-primary">문의 내역이 없습니다</p>
+          <p className="mb-5 text-[13px] text-safe">문의사항이 있으시면 언제든 남겨주세요.</p>
           <Link
             href="/contact"
-            className="inline-block border border-[#10b981] bg-[#10b981] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-transparent hover:text-[#10b981]"
+            className="inline-block border text-accent text-accent px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-transparent hover:text-accent"
           >
             문의하기
           </Link>
         </Card>
       ) : (
-        <div className="divide-y divide-[#e2e8f0] border border-[#e2e8f0]">
+        <div className="divide-y border-default border border-default">
           {inquiries.map((inquiry) => {
             const statusInfo = STATUS_CONFIG[inquiry.status] || STATUS_CONFIG.PENDING;
             return (
               <div
                 key={inquiry.id}
                 onClick={() => setSelected(inquiry)}
-                className="cursor-pointer p-5 transition-colors hover:bg-[#fafafa]"
+                className="cursor-pointer p-5 transition-colors hover:bg-base"
               >
                 <div className="mb-2 flex items-center justify-between gap-3">
-                  <h3 className="text-sm font-medium text-[#1a1a1a]">{inquiry.title}</h3>
+                  <h3 className="text-sm font-medium text-primary">{inquiry.title}</h3>
                   <Badge variant={statusInfo.level}>{statusInfo.label}</Badge>
                 </div>
-                <p className="mb-2 line-clamp-2 text-[13px] leading-relaxed text-[#6b6b6b]">{inquiry.content}</p>
+                <p className="mb-2 line-clamp-2 text-[13px] leading-relaxed text-crit">{inquiry.content}</p>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">
+                  <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-muted">
                     {new Date(inquiry.createdAt).toLocaleDateString('ko-KR')}
                   </span>
                   {inquiry.answer && (
-                    <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#666666]">답변 완료</span>
+                    <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-crit">답변 완료</span>
                   )}
                 </div>
               </div>

@@ -38,8 +38,8 @@ interface NoticeRecord {
   attachments?: NoticeAttachmentData[];
 }
 
-const FIELD_CLASS = 'w-full border border-[#e2e8f0] bg-transparent px-3 py-2 text-[12px] text-[#1a1a1a] placeholder:text-[#9c9c9c] focus:border-[#10b981] focus:outline-none';
-const LABEL_CLASS = 'mb-1 block font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]';
+const FIELD_CLASS = 'w-full border border-default bg-transparent px-3 py-2 text-[12px] text-primary placeholder:text-accent focus:text-accent focus:outline-none';
+const LABEL_CLASS = 'mb-1 block font-mono text-[12px] uppercase tracking-[0.14em] text-muted';
 
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes}B`;
@@ -65,7 +65,7 @@ function YouTubeEmbed({ url }: { url: string }) {
         frameBorder="0"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen
-        className="border border-[#e2e8f0]"
+        className="border border-default"
       />
     </div>
   );
@@ -123,17 +123,17 @@ function FileUploadArea({
       {files.length > 0 && (
         <div className="space-y-1">
           {files.map((f, i) => (
-            <div key={i} className="flex items-center justify-between border border-[#e2e8f0] bg-[#fafafa] px-3 py-1.5">
+            <div key={i} className="flex items-center justify-between border border-default bg-base px-3 py-1.5">
               <div className="flex min-w-0 items-center gap-2">
-                <svg className="h-4 w-4 shrink-0 text-[#888888]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="h-4 w-4 shrink-0 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                <span className="truncate text-[12px] text-[#555555]">{f.name}</span>
-                <span className="shrink-0 font-mono text-[12px] text-[#9c9c9c]">({formatFileSize(f.size)})</span>
+                <span className="truncate text-[12px] text-secondary">{f.name}</span>
+                <span className="shrink-0 font-mono text-[12px] text-accent">({formatFileSize(f.size)})</span>
               </div>
               <button
                 onClick={() => onRemove(i)}
-                className="ml-2 shrink-0 text-[#9c9c9c] transition-colors hover:text-[#dc2626]"
+                className="ml-2 shrink-0 text-accent transition-colors hover:text-crit"
                 title="삭제"
               >
                 <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -265,14 +265,14 @@ export default function AdminNoticesPage() {
     return true;
   };
 
-  if (loading) return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</p></div>;
+  if (loading) return <div className="flex h-64 items-center justify-center"><p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">로딩 중...</p></div>;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Admin / Notices</p>
-          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a]">공지사항 관리</h1>
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">Admin / Notices</p>
+          <h1 className="mt-2 text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary">공지사항 관리</h1>
         </div>
         {!showNoticeForm && <Button variant="outline" size="sm" onClick={() => setShowNoticeForm(true)}>+ 공지사항 추가</Button>}
       </div>
@@ -280,7 +280,7 @@ export default function AdminNoticesPage() {
       {showNoticeForm && (
         <Card>
           <div className="space-y-3">
-            <h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">새 공지사항 작성</h4>
+            <h4 className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">새 공지사항 작성</h4>
             <input type="text" value={noticeTitle} onChange={(e) => setNoticeTitle(e.target.value)}
               className={FIELD_CLASS} placeholder="제목" />
             <RichTextEditor content={noticeContent} onChange={setNoticeContent} placeholder="내용을 입력하세요..." />
@@ -289,7 +289,7 @@ export default function AdminNoticesPage() {
               <div>
                 <label className={LABEL_CLASS}>유형</label>
                 <select value={noticeType} onChange={(e) => setNoticeType(e.target.value)}
-                  className={`${FIELD_CLASS} [&>option]:bg-white [&>option]:text-[#1a1a1a]`}>
+                  className={`${FIELD_CLASS} [&>option]:bg-white [&>option]:text-primary`}>
                   <option value="GENERAL">일반</option>
                   <option value="UPDATE">업데이트</option>
                   <option value="SECURITY">보안</option>
@@ -315,11 +315,11 @@ export default function AdminNoticesPage() {
             </div>
             {noticeVideoUrl && <YouTubeEmbed url={noticeVideoUrl} />}
             <div className="flex gap-4">
-              <label className="flex items-center gap-2 text-[12px] text-[#737373]">
-                <input type="checkbox" checked={noticePinned} onChange={(e) => setNoticePinned(e.target.checked)} className="h-3.5 w-3.5 accent-[#10b981]" />고정
+              <label className="flex items-center gap-2 text-[12px] text-crit">
+                <input type="checkbox" checked={noticePinned} onChange={(e) => setNoticePinned(e.target.checked)} className="h-3.5 w-3.5 text-accent" />고정
               </label>
-              <label className="flex items-center gap-2 text-[12px] text-[#737373]">
-                <input type="checkbox" checked={noticeIsPublished} onChange={(e) => setNoticeIsPublished(e.target.checked)} className="h-3.5 w-3.5 accent-[#10b981]" />게시
+              <label className="flex items-center gap-2 text-[12px] text-crit">
+                <input type="checkbox" checked={noticeIsPublished} onChange={(e) => setNoticeIsPublished(e.target.checked)} className="h-3.5 w-3.5 text-accent" />게시
               </label>
             </div>
             <div className="flex gap-2">
@@ -331,10 +331,10 @@ export default function AdminNoticesPage() {
       )}
 
       <Card>
-        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">전체 공지사항 ({notices.length}건)</h3>
+        <h3 className="mb-4 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">전체 공지사항 ({notices.length}건)</h3>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-[12px]">
-            <thead className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">
+            <thead className="border-b border-default font-mono text-[12px] uppercase tracking-[0.14em] text-safe">
               <tr>
                 <th className="px-3 py-2.5 font-normal">제목</th><th className="px-3 py-2.5 font-normal">유형</th><th className="px-3 py-2.5 font-normal">고정</th>
                 <th className="px-3 py-2.5 font-normal">상태</th><th className="px-3 py-2.5 font-normal">게시기간</th><th className="px-3 py-2.5 font-normal">생성일</th><th className="px-3 py-2.5 font-normal">관리</th>
@@ -342,8 +342,8 @@ export default function AdminNoticesPage() {
             </thead>
             <tbody>
               {notices.map((notice) => (
-                <tr key={notice.id} className="border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]">
-                  <td className="max-w-[300px] truncate px-3 py-2.5 font-medium text-[#1a1a1a]">{notice.title}</td>
+                <tr key={notice.id} className="border-b border-default transition-colors hover:bg-base">
+                  <td className="max-w-[300px] truncate px-3 py-2.5 font-medium text-primary">{notice.title}</td>
                   <td className="px-3 py-2.5"><Badge variant={notice.type === 'SECURITY' ? 'high' : notice.type === 'UPDATE' ? 'medium' : 'neutral'}>{notice.type}</Badge></td>
                   <td className="px-3 py-2.5">{notice.pinned ? <span className="text-amber-600/70">📌</span> : '-'}</td>
                   <td className="px-3 py-2.5">
@@ -351,10 +351,10 @@ export default function AdminNoticesPage() {
                       {isNoticeActive(notice) ? '게시중' : notice.isPublished ? '기간종료' : '비게시'}
                     </Badge>
                   </td>
-                  <td className="px-3 py-2.5 text-[12px] text-[#888888]">
+                  <td className="px-3 py-2.5 text-[12px] text-muted">
                     {notice.startDate ? new Date(notice.startDate).toLocaleDateString('ko-KR') : '-'} ~ {notice.endDate ? new Date(notice.endDate).toLocaleDateString('ko-KR') : '-'}
                   </td>
-                  <td className="px-3 py-2.5 text-[#737373]">{new Date(notice.createdAt).toLocaleDateString('ko-KR')}</td>
+                  <td className="px-3 py-2.5 text-crit">{new Date(notice.createdAt).toLocaleDateString('ko-KR')}</td>
                   <td className="px-3 py-2.5">
                     <div className="flex gap-1">
                       <Button variant="outline" size="sm" className="h-7 px-2 text-[12px]"
@@ -383,13 +383,13 @@ export default function AdminNoticesPage() {
               ))}
             </tbody>
           </table>
-          {notices.length === 0 && <div className="py-8 text-center text-[12px] text-[#888888]">공지사항이 없습니다.</div>}
+          {notices.length === 0 && <div className="py-8 text-center text-[12px] text-muted">공지사항이 없습니다.</div>}
         </div>
       </Card>
 
       {editingNotice && (
         <Card>
-          <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">공지사항 수정</h3>
+          <h3 className="mb-3 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">공지사항 수정</h3>
           <div className="space-y-3">
             <input type="text" value={editNoticeTitle} onChange={(e) => setEditNoticeTitle(e.target.value)}
               className={FIELD_CLASS} placeholder="제목" />
@@ -399,7 +399,7 @@ export default function AdminNoticesPage() {
               <div>
                 <label className={LABEL_CLASS}>유형</label>
                 <select value={editNoticeType} onChange={(e) => setEditNoticeType(e.target.value)}
-                  className={`${FIELD_CLASS} [&>option]:bg-white [&>option]:text-[#1a1a1a]`}>
+                  className={`${FIELD_CLASS} [&>option]:bg-white [&>option]:text-primary`}>
                   <option value="GENERAL">일반</option>
                   <option value="UPDATE">업데이트</option>
                   <option value="SECURITY">보안</option>
@@ -425,11 +425,11 @@ export default function AdminNoticesPage() {
             </div>
             {editNoticeVideoUrl && <YouTubeEmbed url={editNoticeVideoUrl} />}
             <div className="flex gap-4">
-              <label className="flex items-center gap-2 text-[12px] text-[#737373]">
-                <input type="checkbox" checked={editNoticePinned} onChange={(e) => setEditNoticePinned(e.target.checked)} className="h-3.5 w-3.5 accent-[#10b981]" />고정
+              <label className="flex items-center gap-2 text-[12px] text-crit">
+                <input type="checkbox" checked={editNoticePinned} onChange={(e) => setEditNoticePinned(e.target.checked)} className="h-3.5 w-3.5 text-accent" />고정
               </label>
-              <label className="flex items-center gap-2 text-[12px] text-[#737373]">
-                <input type="checkbox" checked={editNoticeIsPublished} onChange={(e) => setEditNoticeIsPublished(e.target.checked)} className="h-3.5 w-3.5 accent-[#10b981]" />게시
+              <label className="flex items-center gap-2 text-[12px] text-crit">
+                <input type="checkbox" checked={editNoticeIsPublished} onChange={(e) => setEditNoticeIsPublished(e.target.checked)} className="h-3.5 w-3.5 text-accent" />게시
               </label>
             </div>
             <div className="flex gap-2">

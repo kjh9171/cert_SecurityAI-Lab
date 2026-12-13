@@ -101,73 +101,73 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 const TYPE_COLORS: Record<string, { bg: string; text: string; border: string }> = {
-  SERVER: { bg: 'bg-[#f5f5f5]', text: 'text-[#555555]', border: 'border-[#d9dde3]' },
-  NETWORK: { bg: 'bg-[#f5f5f5]', text: 'text-[#555555]', border: 'border-[#d9dde3]' },
-  DATABASE: { bg: 'bg-[#f5f5f5]', text: 'text-[#555555]', border: 'border-[#d9dde3]' },
-  WEB: { bg: 'bg-[#f5f5f5]', text: 'text-[#555555]', border: 'border-[#d9dde3]' },
-  CLOUD: { bg: 'bg-[#f5f5f5]', text: 'text-[#555555]', border: 'border-[#d9dde3]' },
-  ENDPOINT: { bg: 'bg-[#f5f5f5]', text: 'text-[#555555]', border: 'border-[#d9dde3]' },
+  SERVER: { bg: 'bg-elevated', text: 'text-secondary', border: 'border-hover' },
+  NETWORK: { bg: 'bg-elevated', text: 'text-secondary', border: 'border-hover' },
+  DATABASE: { bg: 'bg-elevated', text: 'text-secondary', border: 'border-hover' },
+  WEB: { bg: 'bg-elevated', text: 'text-secondary', border: 'border-hover' },
+  CLOUD: { bg: 'bg-elevated', text: 'text-secondary', border: 'border-hover' },
+  ENDPOINT: { bg: 'bg-elevated', text: 'text-secondary', border: 'border-hover' },
 };
 
 const REPORT_TYPE_CONFIG: Record<string, { label: string; icon: React.ElementType; color: string; bg: string; border: string }> = {
   vulnerability_assessment: {
     label: '서버진단결과보고서',
     icon: BarChart3,
-    color: 'text-[#555555]',
-    bg: 'bg-[#f5f5f5]',
-    border: 'border-[#d9dde3]',
+    color: 'text-secondary',
+    bg: 'bg-elevated',
+    border: 'border-hover',
   },
   unified_assessment: {
     label: '위협분석보고서',
     icon: Shield,
-    color: 'text-[#555555]',
-    bg: 'bg-[#f5f5f5]',
-    border: 'border-[#d9dde3]',
+    color: 'text-secondary',
+    bg: 'bg-elevated',
+    border: 'border-hover',
   },
   threat_analysis: {
     label: '위협분석보고서',
     icon: Shield,
-    color: 'text-[#555555]',
-    bg: 'bg-[#f5f5f5]',
-    border: 'border-[#d9dde3]',
+    color: 'text-secondary',
+    bg: 'bg-elevated',
+    border: 'border-hover',
   },
   gap_analysis: {
     label: '갭분석결과',
     icon: BarChart3,
-    color: 'text-[#555555]',
-    bg: 'bg-[#f5f5f5]',
-    border: 'border-[#d9dde3]',
+    color: 'text-secondary',
+    bg: 'bg-elevated',
+    border: 'border-hover',
   },
   summary: {
     label: '요약보고서',
     icon: FileText,
-    color: 'text-[#555555]',
-    bg: 'bg-[#f5f5f5]',
-    border: 'border-[#d9dde3]',
+    color: 'text-secondary',
+    bg: 'bg-elevated',
+    border: 'border-hover',
   },
 };
 
 const STATUS_ICONS = {
   active: { icon: CheckCircle, color: 'text-emerald-600' },
-  inactive: { icon: Minus, color: 'text-[#6b6b6b]' },
+  inactive: { icon: Minus, color: 'text-crit' },
   completed: { icon: CheckCircle, color: 'text-emerald-600' },
   pending: { icon: Clock, color: 'text-amber-600' },
   failed: { icon: XCircle, color: 'text-red-600' },
-  draft: { icon: FileText, color: 'text-[#6b6b6b]' },
-  published: { icon: CheckCircle, color: 'text-[#555555]' },
+  draft: { icon: FileText, color: 'text-crit' },
+  published: { icon: CheckCircle, color: 'text-secondary' },
 };
 
 function scoreColor(s: number | null | undefined): string {
   if (s == null) return '#9CA3AF';
-  return s < 60 ? '#EF4444' : s < 80 ? '#F59E0B' : '#10B981';
+  return s < 60 ? '#EF4444' : s < 80 ? '#F59E0B' : 'var(--accent-cyan)';
 }
 
 function getTrend(current: number, previous: number): { icon: typeof TrendingUp | typeof TrendingDown | typeof Minus; color: string; label: string } {
-  if (previous === 0) return { icon: Minus, color: 'text-[#6b6b6b]', label: '—' };
+  if (previous === 0) return { icon: Minus, color: 'text-crit', label: '—' };
   const change = ((current - previous) / previous) * 100;
   if (change > 5) return { icon: TrendingUp, color: 'text-emerald-600', label: `+${change.toFixed(1)}%` };
   if (change < -5) return { icon: TrendingDown, color: 'text-red-600', label: `${change.toFixed(1)}%` };
-  return { icon: Minus, color: 'text-[#6b6b6b]', label: '보합' };
+  return { icon: Minus, color: 'text-crit', label: '보합' };
 }
 
 // ── Components ──────────────────────────────────────────────────────────────
@@ -176,11 +176,11 @@ function SkeletonAssetRow() {
     <Card className="p-4">
       <div className="animate-pulse space-y-3">
         <div className="flex items-center gap-4">
-          <div className="h-12 w-12 bg-[#ececec]"></div>
+          <div className="h-12 w-12 bg-hover"></div>
           <div className="flex-1 space-y-2">
-            <div className="h-4 w-1/3 bg-[#ececec]"></div>
-            <div className="h-3 w-2/3 bg-[#ececec]"></div>
-            <div className="h-3 w-1/2 bg-[#ececec]"></div>
+            <div className="h-4 w-1/3 bg-hover"></div>
+            <div className="h-3 w-2/3 bg-hover"></div>
+            <div className="h-3 w-1/2 bg-hover"></div>
           </div>
         </div>
       </div>
@@ -196,7 +196,7 @@ function ErrorState({ message, onRetry }: { message: string; onRetry: () => void
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
       </div>
-      <p className="text-[#555555] mb-3">{message}</p>
+      <p className="text-secondary mb-3">{message}</p>
       <Button variant="outline" onClick={onRetry}>다시 시도</Button>
     </Card>
   );
@@ -270,11 +270,11 @@ function EmptyState({ message, type = 'assets' }: { message: string; type?: 'ass
   return (
     <Card className="break-keep px-8 py-16 text-center">
       <div className="mx-auto max-w-md">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center border border-[#d9dde3] text-[#737373]">
+        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center border border-hover text-crit">
           <Icon className="h-7 w-7" strokeWidth={1.4} />
         </div>
-        <h3 className="mb-3 text-xl font-semibold tracking-tight text-[#1a1a1a]">{config.title}</h3>
-        <p className="mb-8 leading-relaxed text-[#6b6b6b]">{config.description}</p>
+        <h3 className="mb-3 text-xl font-semibold tracking-tight text-primary">{config.title}</h3>
+        <p className="mb-8 leading-relaxed text-crit">{config.description}</p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link href={config.primaryAction.href}>
             <Button className="w-full sm:w-auto">
@@ -302,7 +302,7 @@ function AssetRow({ item: asset }: { item: Asset; index: number }) {
 
   return (
     <Link href={`/assets?id=${asset.id}`} className="block group">
-      <Card className="cursor-pointer transition-colors hover:border-[#10b981]/40 hover:bg-[#f7f7f7]">
+      <Card className="cursor-pointer transition-colors hover:text-accent/40 hover:bg-base">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div className="flex items-center gap-4">
             <div className={`border p-2.5 ${tc.bg} ${tc.text} ${tc.border}`}>
@@ -310,27 +310,27 @@ function AssetRow({ item: asset }: { item: Asset; index: number }) {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-medium text-[#1a1a1a] transition-colors group-hover:text-[#10b981]">{asset.name}</h3>
-                <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Minus ? 'border-[#d9dde3] bg-[#f7f7f7]' : 'border-[#dc2626]/30 bg-[#dc2626]/[0.06]'}`}>
+                <h3 className="font-medium text-primary transition-colors group-hover:text-accent">{asset.name}</h3>
+                <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Minus ? 'border-hover bg-base' : 'text-crit/30 text-crit/[0.06]'}`}>
                   <StatusIcon className="w-3 h-3" />
                   {asset.status === 'active' ? '활성' : asset.status === 'inactive' ? '비활성' : '폐기'}
                 </span>
               </div>
-              <p className="text-xs text-[#6b6b6b] mt-0.5">
+              <p className="text-xs text-crit mt-0.5">
                 {asset.os || 'OS 미등록'} • {asset.address}
                 {asset.location && ` • ${asset.location}`}
               </p>
               {(asset.managerName || asset.responsiblePerson) && (
-                <p className="text-xs text-[#888888] mt-0.5">
-                  {asset.managerName && <span className="inline-flex items-center gap-0.5 text-[#888888]">관리자: {asset.managerName}</span>}
-                  {asset.managerName && asset.responsiblePerson && <span className="mx-1 text-[#9c9c9c]">·</span>}
-                  {asset.responsiblePerson && <span className="inline-flex items-center gap-0.5 text-[#888888]">책임자: {asset.responsiblePerson}</span>}
+                <p className="text-xs text-muted mt-0.5">
+                  {asset.managerName && <span className="inline-flex items-center gap-0.5 text-muted">관리자: {asset.managerName}</span>}
+                  {asset.managerName && asset.responsiblePerson && <span className="mx-1 text-accent">·</span>}
+                  {asset.responsiblePerson && <span className="inline-flex items-center gap-0.5 text-muted">책임자: {asset.responsiblePerson}</span>}
                 </p>
               )}
             </div>
           </div>
-          <div className="flex items-center gap-3 text-xs text-[#888888]">
-            <span className="text-[#6b6b6b]">등록일: {date}</span>
+          <div className="flex items-center gap-3 text-xs text-muted">
+            <span className="text-crit">등록일: {date}</span>
           </div>
         </div>
       </Card>
@@ -347,19 +347,19 @@ function ScanRow({ item: scan }: { item: ScanResult; index: number }) {
 
   return (
     <Link href={`/scan/results?scanId=${scan.id}`} className="block group">
-      <Card className="cursor-pointer transition-colors hover:border-[#10b981]/40 hover:bg-[#f7f7f7]">
+      <Card className="cursor-pointer transition-colors hover:text-accent/40 hover:bg-base">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
             <div className="mb-1 flex items-center gap-2">
-              <h3 className="truncate font-medium text-[#1a1a1a] transition-colors group-hover:text-[#10b981]">
+              <h3 className="truncate font-medium text-primary transition-colors group-hover:text-accent">
                 {scan.originalName || scan.fileName}
               </h3>
-              <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Clock ? 'border-amber-500/30 bg-amber-500/[0.06]' : 'border-[#dc2626]/30 bg-[#dc2626]/[0.06]'}`}>
+              <span className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${statusConfig.color} ${statusConfig.icon === CheckCircle ? 'border-emerald-500/30 bg-emerald-500/[0.06]' : statusConfig.icon === Clock ? 'border-amber-500/30 bg-amber-500/[0.06]' : 'text-crit/30 text-crit/[0.06]'}`}>
                 <StatusIcon className="h-3 w-3" />
                 {scan.status === 'completed' ? '완료' : scan.status === 'pending' ? '대기중' : '실패'}
               </span>
             </div>
-            <p className="text-xs text-[#6b6b6b]">
+            <p className="text-xs text-crit">
               {scan.status === 'completed' && score !== null && (
                 <span>
                   점수: <span style={{ color: scColor }}>{score}</span>점
@@ -370,7 +370,7 @@ function ScanRow({ item: scan }: { item: ScanResult; index: number }) {
               )}
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-3 font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">
+          <div className="flex shrink-0 items-center gap-3 font-mono text-[12px] uppercase tracking-[0.08em] text-muted">
             <span>진단일: {date}</span>
           </div>
         </div>
@@ -407,9 +407,9 @@ function getScoreFromContent(content: string): number | null {
 function UserBadge({ user, label }: { user?: Report['user'] | Report['approvedBy'] | Report['lastModifiedBy'] | null; label: string }) {
   if (!user) return null;
   return (
-    <span className="inline-flex items-center gap-1 text-[12px] text-[#888888]" title={`${label}: ${user.name || user.email || ''}`}>
-      <User className="w-3 h-3 text-[#9c9c9c]" />
-      <span>{label} <span className="text-[#6b6b6b] font-medium">{user.name || user.email?.split('@')[0] || '알 수 없음'}</span></span>
+    <span className="inline-flex items-center gap-1 text-[12px] text-muted" title={`${label}: ${user.name || user.email || ''}`}>
+      <User className="w-3 h-3 text-accent" />
+      <span>{label} <span className="text-crit font-medium">{user.name || user.email?.split('@')[0] || '알 수 없음'}</span></span>
     </span>
   );
 }
@@ -424,7 +424,7 @@ function ReportRow({ item: report }: { item: Report; index: number }) {
 
   return (
     <Link href={`/reports?id=${report.id}`} className="block group">
-      <Card className="cursor-pointer transition-colors hover:border-[#10b981]/40 hover:bg-[#f7f7f7]">
+      <Card className="cursor-pointer transition-colors hover:text-accent/40 hover:bg-base">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0 flex-1 space-y-2">
             {/* Title + Type badge + Status */}
@@ -434,10 +434,10 @@ function ReportRow({ item: report }: { item: Report; index: number }) {
                   {reportTypeConfig.label}
                 </span>
               )}
-              <h3 className="truncate text-sm font-medium text-[#1a1a1a] transition-colors group-hover:text-[#10b981]">
+              <h3 className="truncate text-sm font-medium text-primary transition-colors group-hover:text-accent">
                 {report.title}
               </h3>
-              <span className={`inline-flex items-center gap-1 border border-[#d9dde3] px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${report.status === 'published' ? 'bg-[#f5f5f5] text-[#555555]' : 'bg-[#fafafa] text-[#6b6b6b]'}`}>
+              <span className={`inline-flex items-center gap-1 border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${report.status === 'published' ? 'bg-elevated text-secondary' : 'bg-base text-crit'}`}>
                 <StatusIcon className="h-2.5 w-2.5" />
                 {report.status === 'published' ? '승인됨' : '초안'}
               </span>
@@ -455,13 +455,13 @@ function ReportRow({ item: report }: { item: Report; index: number }) {
             </div>
 
             {report.approvalComment && (
-              <div className="mt-2 text-xs text-[#888888] bg-[#fafafa] rounded-lg p-2 border border-[#e2e8f0]">
-                <span className="text-[#6b6b6b] font-medium">승인 코멘트:</span> {report.approvalComment}
+              <div className="mt-2 text-xs text-muted bg-base rounded-lg p-2 border border-default">
+                <span className="text-crit font-medium">승인 코멘트:</span> {report.approvalComment}
               </div>
             )}
 
             {/* Asset + Type + Date */}
-            <div className="flex items-center gap-3 text-[12px] text-[#9c9c9c]">
+            <div className="flex items-center gap-3 text-[12px] text-accent">
               {report.asset && (
                 <span className="flex items-center gap-1">
                   <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -475,7 +475,7 @@ function ReportRow({ item: report }: { item: Report; index: number }) {
                 {createdAt}
               </span>
               {report.approvedAt && (
-                <span className="flex items-center gap-1 text-[#6b6b6b]">
+                <span className="flex items-center gap-1 text-crit">
                   <CheckCircle className="w-3 h-3" />
                   승인일: {new Date(report.approvedAt).toLocaleDateString('ko-KR')}
                 </span>
@@ -484,7 +484,7 @@ function ReportRow({ item: report }: { item: Report; index: number }) {
 
             {/* Content preview */}
             {preview !== '내용 없음' && (
-              <p className="text-xs text-[#888888] line-clamp-2 leading-relaxed">{preview}</p>
+              <p className="text-xs text-muted line-clamp-2 leading-relaxed">{preview}</p>
             )}
           </div>
 
@@ -494,16 +494,16 @@ function ReportRow({ item: report }: { item: Report; index: number }) {
               <div className={`flex h-12 w-12 items-center justify-center border font-mono text-sm ${
                 score >= 80 ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600' :
                 score >= 60 ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-600' :
-                'border-[#dc2626]/30 bg-[#dc2626]/[0.06] text-[#dc2626]'
+                'text-crit/30 text-crit/[0.06] text-crit'
               }`}>
                 {score}
               </div>
             ) : (
-              <div className="flex h-12 w-12 items-center justify-center border border-[#e2e8f0] bg-[#f7f7f7]">
-                <FileText className="h-5 w-5 text-[#888888]" />
+              <div className="flex h-12 w-12 items-center justify-center border border-default bg-base">
+                <FileText className="h-5 w-5 text-muted" />
               </div>
             )}
-            <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#888888]">점수</span>
+            <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-muted">점수</span>
           </div>
         </div>
       </Card>
@@ -746,7 +746,7 @@ export default function MyPage() {
               </Badge>
             )}
             {session?.user?.role && (
-              <Badge variant="neutral" className="text-xs bg-[#f0f0f0] text-[#555555]">
+              <Badge variant="neutral" className="text-xs bg-hover text-secondary">
                 {getRoleLabel(session.user.role)}
               </Badge>
             )}
@@ -765,9 +765,9 @@ export default function MyPage() {
           title="총 자산"
           value={assets.length}
           subtitle="등록됨"
-          icon={<Shield className="text-xl text-[#555555]" />}
-          bg="bg-[#f7f7f7]"
-          border="border-[#d9dde3]"
+          icon={<Shield className="text-xl text-secondary" />}
+          bg="bg-base"
+          border="border-hover"
           trend={getTrend(assets.length, Math.max(0, assets.length - 1))}
         />
         <KPICard
@@ -775,17 +775,17 @@ export default function MyPage() {
           value={scans.filter(s => s.status === 'completed').length}
           subtitle={scans.length > 0 ? `${scans.filter(s => s.status === 'completed').length}/${scans.length} 완료` : '없음'}
           icon={<Activity className="text-xl text-emerald-600" />}
-          bg="bg-[#f7f7f7]"
-          border="border-[#d9dde3]"
+          bg="bg-base"
+          border="border-hover"
           trend={getTrend(scans.filter(s => s.status === 'completed').length, Math.max(0, scans.filter(s => s.status === 'completed').length - 1))}
         />
         <KPICard
           title="보고서"
           value={reports.length}
           subtitle={`${reports.filter(r => r.status === 'published').length}개 게시됨`}
-          icon={<FileText className="text-xl text-[#555555]" />}
-          bg="bg-[#f7f7f7]"
-          border="border-[#d9dde3]"
+          icon={<FileText className="text-xl text-secondary" />}
+          bg="bg-base"
+          border="border-hover"
           trend={getTrend(reports.length, Math.max(0, reports.length - 1))}
         />
         <KPICard
@@ -793,8 +793,8 @@ export default function MyPage() {
           value={scans.length > 0 ? Math.round(scans.filter(s => s.score).reduce((sum, s) => sum + (s.score || 0), 0) / scans.filter(s => s.score).length) : 0}
           subtitle="평균 점수"
           icon={<BarChart3 className="text-xl text-amber-600" />}
-          bg="bg-[#f7f7f7]"
-          border="border-[#d9dde3]"
+          bg="bg-base"
+          border="border-hover"
           trend={getTrend(
             scans.length > 0 ? Math.round(scans.filter(s => s.score).reduce((sum, s) => sum + (s.score || 0), 0) / scans.filter(s => s.score).length) : 0,
             Math.max(0, scans.length > 0 ? Math.round(scans.filter(s => s.score).reduce((sum, s) => sum + (s.score || 0), 0) / scans.filter(s => s.score).length) : 0 - 5)
@@ -875,7 +875,7 @@ export default function MyPage() {
       />
 
       {/* Tab Navigation */}
-      <div className="flex flex-wrap gap-x-6 gap-y-1 border-b border-[#e2e8f0]">
+      <div className="flex flex-wrap gap-x-6 gap-y-1 border-b border-default">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
@@ -883,11 +883,11 @@ export default function MyPage() {
               key={tab.id}
               onClick={() => setActiveTab(tab.id as 'assets' | 'scans' | 'reports')}
               className={`-mb-px flex items-center gap-2 border-b px-0.5 py-2.5 text-[13px] transition-colors ${isActive
-                  ? 'border-[#10b981] font-medium text-[#0f172a]'
-                  : 'border-transparent text-[#737373] hover:border-[#10b981]/30 hover:text-[#059669]'
+                  ? 'text-accent font-medium text-primary'
+                  : 'border-transparent text-crit hover:text-accent/30 hover:text-safe'
                 }`}
             >
-              <span className={`font-mono text-[12px] uppercase tracking-[0.1em] ${isActive ? 'text-[#555555]' : 'text-[#929292]'}`}>{tab.icon}</span>
+              <span className={`font-mono text-[12px] uppercase tracking-[0.1em] ${isActive ? 'text-secondary' : 'text-muted'}`}>{tab.icon}</span>
               <span>{tab.label}</span>
             </button>
           );
@@ -900,7 +900,7 @@ export default function MyPage() {
         {activeTab === 'assets' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">등록된 자산 ({filteredAssets.length}/{assets.length})</h2>
+              <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">등록된 자산 ({filteredAssets.length}/{assets.length})</h2>
             </div>
             {assetsLoading ? (
               <div className="space-y-3">
@@ -929,7 +929,7 @@ export default function MyPage() {
         {activeTab === 'scans' && (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">진단 이력 ({filteredScans.length}/{scans.length})</h2>
+              <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">진단 이력 ({filteredScans.length}/{scans.length})</h2>
             </div>
             {scansLoading ? (
               <div className="space-y-3">
@@ -958,16 +958,16 @@ export default function MyPage() {
         {activeTab === 'reports' && (
           <>
             {session?.user?.plan === 'FREE' ? (
-              <div className="border border-[#e2e8f0] bg-white py-16 text-center">
-                <Lock className="mx-auto mb-4 h-10 w-10 text-[#9c9c9c]" strokeWidth={1.4} />
-                <h3 className="mb-2 text-xl font-semibold tracking-tight text-[#1a1a1a]">PRO 플랜 필요</h3>
-                <p className="mx-auto mb-6 max-w-md text-sm leading-relaxed text-[#6b6b6b]">
-                  보고서 탭은 <strong className="text-[#1a1a1a]">PRO 플랜</strong> 이상에서 이용 가능합니다.<br />
+              <div className="border border-default bg-white py-16 text-center">
+                <Lock className="mx-auto mb-4 h-10 w-10 text-accent" strokeWidth={1.4} />
+                <h3 className="mb-2 text-xl font-semibold tracking-tight text-primary">PRO 플랜 필요</h3>
+                <p className="mx-auto mb-6 max-w-md text-sm leading-relaxed text-crit">
+                  보고서 탭은 <strong className="text-primary">PRO 플랜</strong> 이상에서 이용 가능합니다.<br />
                   플랜을 업그레이드하고 통합 보고서를 확인하세요.
                 </p>
                 <Link
                   href="/pricing"
-                  className="inline-flex items-center gap-2 border border-[#10b981] bg-[#10b981] px-6 py-3 text-[13px] font-medium text-white transition-colors hover:bg-transparent hover:text-[#10b981]"
+                  className="inline-flex items-center gap-2 border text-accent text-accent px-6 py-3 text-[13px] font-medium text-white transition-colors hover:bg-transparent hover:text-accent"
                 >
                   <Crown className="h-4 w-4" />
                   플랜 업그레이드
@@ -977,16 +977,16 @@ export default function MyPage() {
               <div className="space-y-4">
                 {/* Header + CTA */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">보고서 ({filteredReports.length}/{reports.length})</h2>
+                  <h2 className="font-mono text-[12px] uppercase tracking-[0.14em] text-crit">보고서 ({filteredReports.length}/{reports.length})</h2>
                   <div className="flex flex-wrap items-center gap-3">
                     {/* Group toggle */}
-                    <div className="flex items-center border border-[#e2e8f0]">
+                    <div className="flex items-center border border-default">
                       <button
                         onClick={() => setGroupBy('none')}
                         className={`px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors ${
                           groupBy === 'none'
-                            ? 'bg-[#10b981] text-white'
-                            : 'text-[#6b6b6b] hover:text-[#10b981]'
+                            ? 'text-accent text-white'
+                            : 'text-crit hover:text-accent'
                         }`}
                       >
                         리스트
@@ -995,8 +995,8 @@ export default function MyPage() {
                         onClick={() => setGroupBy('type')}
                         className={`px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors ${
                           groupBy === 'type'
-                            ? 'bg-[#10b981] text-white'
-                            : 'text-[#6b6b6b] hover:text-[#10b981]'
+                            ? 'text-accent text-white'
+                            : 'text-crit hover:text-accent'
                         }`}
                       >
                         유형별
@@ -1005,8 +1005,8 @@ export default function MyPage() {
                         onClick={() => setGroupBy('asset')}
                         className={`px-2.5 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors ${
                           groupBy === 'asset'
-                            ? 'bg-[#10b981] text-white'
-                            : 'text-[#6b6b6b] hover:text-[#10b981]'
+                            ? 'text-accent text-white'
+                            : 'text-crit hover:text-accent'
                         }`}
                       >
                         자산별
@@ -1015,7 +1015,7 @@ export default function MyPage() {
                     {/* Create report button */}
                     <Link
                       href="/reports?new=true"
-                      className="inline-flex items-center gap-1.5 border border-[#d1d5db] px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#3a3a3a] transition-colors hover:border-[#10b981] hover:text-[#10b981]"
+                      className="inline-flex items-center gap-1.5 border border-hover px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-primary transition-colors hover:text-accent hover:text-accent"
                     >
                       <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -1044,9 +1044,9 @@ export default function MyPage() {
                   ) : groupBy === 'type' ? (
                     <ReportsByTypeView reports={filteredReports} />
                   ) : (
-                    <div className="overflow-x-auto border border-[#e2e8f0]">
+                    <div className="overflow-x-auto border border-default">
                       <table className="w-full text-sm">
-                        <thead className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d]">
+                        <thead className="border-b border-default font-mono text-[12px] uppercase tracking-[0.12em] text-safe">
                           <tr>
                             <th className="w-6 px-3 py-2"></th>
                             <th className="px-3 py-2 text-left font-normal">보고서</th>
@@ -1073,18 +1073,18 @@ export default function MyPage() {
 
                             return (
                               <Fragment key={group.title}>
-                                <tr className="cursor-pointer border-b border-[#e2e8f0] transition-colors hover:bg-[#fafafa]"
+                                <tr className="cursor-pointer border-b border-default transition-colors hover:bg-base"
                                   onClick={() => toggleReportGroup(group.title)}>
                                   <td className="px-3 py-3">
-                                    <svg className={`w-3.5 h-3.5 text-[#888888] transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+                                    <svg className={`w-3.5 h-3.5 text-muted transition-transform ${isExpanded ? 'rotate-90' : ''}`}
                                       fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                                     </svg>
                                   </td>
                                   <td className="px-3 py-3">
                                     <div>
-                                      <span className="font-medium text-[#1a1a1a]">{group.title}</span>
-                                      <span className="ml-2 text-[12px] text-[#888888]">({group.items.length}회)</span>
+                                      <span className="font-medium text-primary">{group.title}</span>
+                                      <span className="ml-2 text-[12px] text-muted">({group.items.length}회)</span>
                                     </div>
                                   </td>
                                   <td className="px-3 py-3">
@@ -1092,58 +1092,58 @@ export default function MyPage() {
                                       {types.map(t => <Badge key={t} variant="neutral" className="text-[12px]">{t}</Badge>)}
                                     </div>
                                   </td>
-                                  <td className="px-3 py-3 text-[#6b6b6b] text-[12px]">{users.join(', ') || '-'}</td>
-                                  <td className="px-3 py-3 text-[#6b6b6b] text-[12px]">{assets.join(', ') || '-'}</td>
+                                  <td className="px-3 py-3 text-crit text-[12px]">{users.join(', ') || '-'}</td>
+                                  <td className="px-3 py-3 text-crit text-[12px]">{assets.join(', ') || '-'}</td>
                                   <td className="px-3 py-3">
                                     <Badge variant={allSame ? (statuses[0] === 'published' ? 'low' : 'medium') : 'neutral'} className="text-[12px]">
                                       {allSame ? (statuses[0] === 'published' ? '발행' : statuses[0]) : `${statuses.length}종`}
                                     </Badge>
                                   </td>
-                                  <td className="px-3 py-3 text-[#6b6b6b] text-[12px] whitespace-nowrap">
+                                  <td className="px-3 py-3 text-crit text-[12px] whitespace-nowrap">
                                     {earliestDate.toLocaleDateString('ko-KR')}
                                     {earliestDate.toISOString() !== latestDate.toISOString() && (
-                                      <span className="text-[#9c9c9c]"> ~ {latestDate.toLocaleDateString('ko-KR')}</span>
+                                      <span className="text-accent"> ~ {latestDate.toLocaleDateString('ko-KR')}</span>
                                     )}
                                   </td>
-                                  <td className="px-3 py-3 text-center text-[#6b6b6b] text-[12px]">{group.items.length}</td>
+                                  <td className="px-3 py-3 text-center text-crit text-[12px]">{group.items.length}</td>
                                 </tr>
                                 {isExpanded && group.items
                                   .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime())
                                   .map((report, idx) => (
-                                  <tr key={report.id} className="border-b border-[#e2e8f0] bg-[#fafafa]">
+                                  <tr key={report.id} className="border-b border-default bg-base">
                                     <td className="px-3 py-2"></td>
                                     <td className="px-3 py-2 pl-6" colSpan={7}>
                                       <div className="flex items-center gap-3 py-1">
                                         <div className="flex min-w-0 flex-1 items-center gap-2">
                                           <div className={`flex h-5 w-5 shrink-0 items-center justify-center border font-mono text-[12px] ${
                                             report.status === 'published'
-                                              ? 'border-[#c8c8c8] bg-[#f0f0f0] text-[#4a4a4a]'
-                                              : 'border-[#d9dde3] bg-[#f7f7f7] text-[#737373]'
+                                              ? 'border-hover bg-hover text-secondary'
+                                              : 'border-hover bg-base text-crit'
                                           }`}>
                                             {idx + 1}
                                           </div>
                                           <div className="flex items-center gap-2 flex-wrap min-w-0">
-                                            <span className="text-[12px] text-[#888888] whitespace-nowrap">
+                                            <span className="text-[12px] text-muted whitespace-nowrap">
                                               {new Date(report.createdAt).toLocaleString('ko-KR', {
                                                 year: 'numeric', month: '2-digit', day: '2-digit',
                                                 hour: '2-digit', minute: '2-digit'
                                               })}
                                             </span>
-                                            <span className="text-[#9c9c9c]">·</span>
-                                            <span className="text-[12px] text-[#6b6b6b]">
+                                            <span className="text-accent">·</span>
+                                            <span className="text-[12px] text-crit">
                                               생성: {report.user?.name || report.user?.email?.split('@')[0] || '-'}
                                             </span>
                                             {report.lastModifiedBy && report.lastModifiedBy.id !== report.user?.id && (
                                               <>
-                                                <span className="text-[#9c9c9c]">·</span>
-                                                <span className="text-[12px] text-[#6b6b6b]">
+                                                <span className="text-accent">·</span>
+                                                <span className="text-[12px] text-crit">
                                                   수정: {report.lastModifiedBy.name || report.lastModifiedBy.email?.split('@')[0] || '-'}
                                                 </span>
                                               </>
                                             )}
                                             {report.approvedBy && (
                                               <>
-                                                <span className="text-[#9c9c9c]">·</span>
+                                                <span className="text-accent">·</span>
                                                 <span className="text-[12px] text-green-400/70">
                                                   승인: {report.approvedBy.name || report.approvedBy.email?.split('@')[0] || '-'}
                                                 </span>
@@ -1151,15 +1151,15 @@ export default function MyPage() {
                                             )}
                                             {report.asset?.name && (
                                               <>
-                                                <span className="text-[#9c9c9c]">·</span>
-                                                <span className="text-[12px] text-[#888888]">자산: {report.asset.name}</span>
+                                                <span className="text-accent">·</span>
+                                                <span className="text-[12px] text-muted">자산: {report.asset.name}</span>
                                               </>
                                             )}
-                                            <span className="text-[#9c9c9c]">·</span>
+                                            <span className="text-accent">·</span>
                                             <Badge variant={report.status === 'published' ? 'low' : 'medium'} className="text-[12px]">
                                               {report.status === 'published' ? '발행' : '초안'}
                                             </Badge>
-                                            <span className="text-[12px] font-mono text-[#888888]">v{report.version || '1'}</span>
+                                            <span className="text-[12px] font-mono text-muted">v{report.version || '1'}</span>
                                           </div>
                                         </div>
                                       </div>
@@ -1172,21 +1172,21 @@ export default function MyPage() {
                         </tbody>
                       </table>
                       {filteredReports.length === 0 && (
-                        <div className="text-center py-8 text-[#888888]">일치하는 보고서가 없습니다.</div>
+                        <div className="text-center py-8 text-muted">일치하는 보고서가 없습니다.</div>
                       )}
                     </div>
                   )
                 ) : reports.length > 0 ? (
                   <EmptyState message="검색 조건에 맞는 보고서가 없습니다." type="reports" />
                 ) : (
-                  <div className="border border-[#e2e8f0] bg-white py-12 text-center">
-                    <svg className="mx-auto mb-3 h-12 w-12 text-[#9c9c9c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="border border-default bg-white py-12 text-center">
+                    <svg className="mx-auto mb-3 h-12 w-12 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    <p className="mb-4 text-sm text-[#6b6b6b]">아직 생성된 보고서가 없습니다.<br />진단을 완료하고 첫 보고서를 만들어보세요.</p>
+                    <p className="mb-4 text-sm text-crit">아직 생성된 보고서가 없습니다.<br />진단을 완료하고 첫 보고서를 만들어보세요.</p>
                     <Link
                       href="/reports?new=true"
-                      className="inline-flex items-center gap-1.5 border border-[#10b981] bg-[#10b981] px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-transparent hover:text-[#10b981]"
+                      className="inline-flex items-center gap-1.5 border text-accent text-accent px-4 py-2 text-[13px] font-medium text-white transition-colors hover:bg-transparent hover:text-accent"
                     >
                       <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -1218,7 +1218,7 @@ interface TabContentViewProps<T> {
 function TabContentView<T>({ data, viewMode, renderCard: Card, renderTable: Table }: TabContentViewProps<T>) {
   if (viewMode === 'table' && Table) {
     return (
-      <div className="overflow-x-auto border border-[#e2e8f0]">
+      <div className="overflow-x-auto border border-default">
         <table className="w-full text-sm">
           <tbody>
             {data.map((item, index) => (
@@ -1255,18 +1255,18 @@ function KPICard({ title, value, subtitle, icon, border, trend }: KPICardProps) 
     <Card className={`p-3 sm:p-4 ${border}`}>
       <div className="flex items-center justify-between">
         <div>
-          <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d]">{title}</p>
-          <p className="text-2xl font-semibold tracking-tight text-[#1a1a1a]">{value}</p>
-          <p className="mt-1 text-xs text-[#888888]">{subtitle}</p>
+          <p className="mb-1 font-mono text-[12px] uppercase tracking-[0.12em] text-safe">{title}</p>
+          <p className="text-2xl font-semibold tracking-tight text-primary">{value}</p>
+          <p className="mt-1 text-xs text-muted">{subtitle}</p>
         </div>
         <div className={`flex h-10 w-10 items-center justify-center border ${border}`}>
           {icon}
         </div>
       </div>
-      <div className="mt-3 flex items-center gap-1 border-t border-[#e2e8f0] pt-3">
+      <div className="mt-3 flex items-center gap-1 border-t border-default pt-3">
         <TrendIcon className={`h-4 w-4 ${trend.color}`} />
         <span className={`text-xs font-medium ${trend.color}`}>{trend.label}</span>
-        <span className="text-xs text-[#888888]">전월 대비</span>
+        <span className="text-xs text-muted">전월 대비</span>
       </div>
     </Card>
   );
@@ -1304,17 +1304,17 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
   ];
 
   return (
-    <Card className="p-4 border-[#e2e8f0]">
+    <Card className="p-4 border-default">
       <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         {/* Search */}
         <div className="relative w-full sm:w-64">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#888888]" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="검색..."
-            className="w-full border border-[#e2e8f0] bg-transparent py-2 pl-10 pr-4 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none"
+            className="w-full border border-default bg-transparent py-2 pl-10 pr-4 text-sm text-primary placeholder:text-accent transition-colors focus:text-accent focus:outline-none"
           />
         </div>
 
@@ -1324,7 +1324,7 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
           <select
             value={dateRange}
             onChange={(e) => setDateRange(e.target.value as 'all' | 'today' | 'week' | 'month' | 'quarter' | 'year')}
-            className="border border-[#e2e8f0] bg-transparent px-3 py-2 text-sm text-[#1a1a1a] transition-colors focus:border-[#10b981] focus:outline-none"
+            className="border border-default bg-transparent px-3 py-2 text-sm text-primary transition-colors focus:text-accent focus:outline-none"
           >
             {dateOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -1335,7 +1335,7 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="border border-[#e2e8f0] bg-transparent px-3 py-2 text-sm text-[#1a1a1a] transition-colors focus:border-[#10b981] focus:outline-none"
+            className="border border-default bg-transparent px-3 py-2 text-sm text-primary transition-colors focus:text-accent focus:outline-none"
           >
             {sortOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -1343,10 +1343,10 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
           </select>
 
           {/* View Mode */}
-          <div className="flex items-center border border-[#e2e8f0]">
+          <div className="flex items-center border border-default">
             <button
               onClick={() => setViewMode('card')}
-              className={`px-3 py-1.5 text-sm transition-colors ${viewMode === 'card' ? 'bg-[#10b981] text-white' : 'text-[#6b6b6b] hover:text-[#10b981]'}`}
+              className={`px-3 py-1.5 text-sm transition-colors ${viewMode === 'card' ? 'text-accent text-white' : 'text-crit hover:text-accent'}`}
               aria-label="카드 뷰"
             >
               <div className="grid h-5 w-5 grid-cols-2 gap-1">
@@ -1358,7 +1358,7 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
             </button>
             <button
               onClick={() => setViewMode('table')}
-              className={`px-3 py-1.5 text-sm transition-colors ${viewMode === 'table' ? 'bg-[#10b981] text-white' : 'text-[#6b6b6b] hover:text-[#10b981]'}`}
+              className={`px-3 py-1.5 text-sm transition-colors ${viewMode === 'table' ? 'text-accent text-white' : 'text-crit hover:text-accent'}`}
               aria-label="테이블 뷰"
             >
               <div className="grid h-5 w-5 grid-rows-2 gap-1">
@@ -1386,10 +1386,10 @@ function FilterBar({ activeTab, dateRange, setDateRange, searchQuery, setSearchQ
 
 function AssetTableRow({ item }: { item: Asset; index: number }) {
   return (
-    <tr className="border-b border-[#e2e8f0] transition-colors last:border-0 hover:bg-[#fafafa]">
-      <td className="px-4 py-3 text-sm text-[#1a1a1a]">{item.name}</td>
-      <td className="px-4 py-3 text-sm text-[#6b6b6b]">{item.type}</td>
-      <td className="px-4 py-3 text-sm text-[#6b6b6b]">{item.address}</td>
+    <tr className="border-b border-default transition-colors last:border-0 hover:bg-base">
+      <td className="px-4 py-3 text-sm text-primary">{item.name}</td>
+      <td className="px-4 py-3 text-sm text-crit">{item.type}</td>
+      <td className="px-4 py-3 text-sm text-crit">{item.address}</td>
       <td className="px-4 py-3">
         <Badge variant={item.status === 'active' ? 'low' : item.status === 'maintenance' ? 'medium' : 'high'}>
           {item.status === 'active' ? '활성' : item.status === 'maintenance' ? '점검' : '중단'}
@@ -1402,9 +1402,9 @@ function AssetTableRow({ item }: { item: Asset; index: number }) {
 function ScanTableRow({ item }: { item: ScanResult; index: number }) {
   const score = item.score ?? 0;
   return (
-    <tr className="border-b border-[#e2e8f0] transition-colors last:border-0 hover:bg-[#fafafa]">
-      <td className="px-4 py-3 text-sm text-[#1a1a1a]">{item.originalName || item.fileName}</td>
-      <td className="px-4 py-3 text-sm text-[#6b6b6b]">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
+    <tr className="border-b border-default transition-colors last:border-0 hover:bg-base">
+      <td className="px-4 py-3 text-sm text-primary">{item.originalName || item.fileName}</td>
+      <td className="px-4 py-3 text-sm text-crit">{new Date(item.createdAt).toLocaleDateString('ko-KR')}</td>
       <td className="px-4 py-3 font-mono text-sm">{score}</td>
       <td className="px-4 py-3">
         <Badge variant={item.status === 'completed' ? 'low' : item.status === 'processing' ? 'medium' : 'high'}>
@@ -1441,8 +1441,8 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
   });
 
   const statusConfig = {
-    draft: { icon: FileText, color: 'text-[#6b6b6b]', bg: 'bg-[#f5f5f5]', label: '초안' },
-    published: { icon: CheckCircle, color: 'text-[#555555]', bg: 'bg-[#f5f5f5]', label: '게시됨' },
+    draft: { icon: FileText, color: 'text-crit', bg: 'bg-elevated', label: '초안' },
+    published: { icon: CheckCircle, color: 'text-secondary', bg: 'bg-elevated', label: '게시됨' },
   };
 
   return (
@@ -1461,36 +1461,36 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
         return (
           <Card key={assetId} className="p-5">
             {/* Asset Header */}
-            <div className="flex items-center gap-3 mb-4 pb-4 border-b border-[#e2e8f0]">
+            <div className="flex items-center gap-3 mb-4 pb-4 border-b border-default">
               <div className={`border p-2.5 ${typeColors.bg} ${typeColors.text} ${typeColors.border}`}>
                 <span className="font-mono text-[12px] uppercase tracking-[0.08em]">{typeLabel}</span>
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <h3 className="truncate font-medium text-[#1a1a1a]">{assetName}</h3>
+                  <h3 className="truncate font-medium text-primary">{assetName}</h3>
                   {lastScore != null && (
                     <span className={`border px-1.5 py-0.5 font-mono text-[12px] ${
                       lastScore >= 80 ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600' :
                       lastScore >= 60 ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-600' :
-                      'border-[#dc2626]/30 bg-[#dc2626]/[0.06] text-[#dc2626]'
+                      'text-crit/30 text-crit/[0.06] text-crit'
                     }`}>
                       {lastScore}점
                     </span>
                   )}
                 </div>
                 {asset && asset.address && (
-                  <p className="text-xs text-[#888888] mt-0.5">{asset.address}</p>
+                  <p className="text-xs text-muted mt-0.5">{asset.address}</p>
                 )}
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[#888888]">{groupReports.length}개 보고서</span>
+                <span className="text-xs text-muted">{groupReports.length}개 보고서</span>
                 {scores.length >= 2 && scores[0] != null && lastScore != null && (
                   lastScore > scores[0] ? (
                     <TrendingUp className="w-4 h-4 text-emerald-600" />
                   ) : lastScore < scores[0] ? (
                     <TrendingDown className="w-4 h-4 text-red-600" />
                   ) : (
-                    <Minus className="w-4 h-4 text-[#888888]" />
+                    <Minus className="w-4 h-4 text-muted" />
                   )
                 )}
               </div>
@@ -1521,7 +1521,7 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                     <div className="relative flex flex-col items-center w-8">
                       {/* Connecting line */}
                       {!isLast && (
-                        <div className="absolute bottom-0 left-1/2 top-4 w-px bg-[#ececec]" style={{ transform: 'translateX(-50%)' }} />
+                        <div className="absolute bottom-0 left-1/2 top-4 w-px bg-hover" style={{ transform: 'translateX(-50%)' }} />
                       )}
                       {/* Score dot */}
                       <div className={`relative z-10 flex h-8 w-8 items-center justify-center border font-mono text-[12px] ${
@@ -1530,8 +1530,8 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                             ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600'
                             : score >= 60
                               ? 'border-amber-500/30 bg-amber-500/10 text-amber-600'
-                              : 'border-[#dc2626]/30 bg-[#dc2626]/10 text-[#dc2626]'
-                          : `${status.bg} ${status.color} border-[#d1d5db]`
+                              : 'text-crit/30 text-crit/10 text-crit'
+                          : `${status.bg} ${status.color} border-hover`
                       }`}>
                         {score != null ? score : <StatusIcon className="w-3.5 h-3.5" />}
                       </div>
@@ -1542,7 +1542,7 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                       <Link
                         href={`/reports?id=${report.id}`}
                         onClick={(e) => { e.preventDefault(); onViewReport(report.id); }}
-                        className="group block border border-[#e2e8f0] p-4 transition-colors hover:border-[#10b981]/40 hover:bg-[#fafafa]"
+                        className="group block border border-default p-4 transition-colors hover:text-accent/40 hover:bg-base"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0 flex-1">
@@ -1553,10 +1553,10 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                                   {REPORT_TYPE_CONFIG[report.type].label}
                                 </span>
                               )}
-                              <h4 className="truncate text-sm font-medium text-[#1a1a1a] transition-colors group-hover:text-[#10b981]">
+                              <h4 className="truncate text-sm font-medium text-primary transition-colors group-hover:text-accent">
                                 {report.title}
                               </h4>
-                              <span className={`inline-flex shrink-0 items-center gap-1 border border-[#d9dde3] px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${status.bg} ${status.color}`}>
+                              <span className={`inline-flex shrink-0 items-center gap-1 border border-hover px-1.5 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] ${status.bg} ${status.color}`}>
                                 <StatusIcon className="h-2.5 w-2.5" />
                                 {status.label}
                               </span>
@@ -1564,25 +1564,25 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
 
                             {/* Content preview */}
                             {preview !== '내용 없음' && (
-                              <p className="text-[12px] text-[#888888] mb-2 line-clamp-1">{preview}</p>
+                              <p className="text-[12px] text-muted mb-2 line-clamp-1">{preview}</p>
                             )}
 
                             {/* Lifecycle: Created by → Modified by → Approved by */}
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#9c9c9c] mb-1.5">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-accent mb-1.5">
                               {report.user && (
                                 <span className="flex items-center gap-1" title={`생성: ${report.user.name || report.user.email || ''}`}>
-                                  <User className="w-2.5 h-2.5 text-[#9c9c9c]" />
-                                  생성: <span className="text-[#6b6b6b] font-medium">{report.user.name || report.user.email?.split('@')[0] || '알 수 없음'}</span>
+                                  <User className="w-2.5 h-2.5 text-accent" />
+                                  생성: <span className="text-crit font-medium">{report.user.name || report.user.email?.split('@')[0] || '알 수 없음'}</span>
                                 </span>
                               )}
                               {report.lastModifiedBy && report.lastModifiedBy.id !== report.user?.id && (
                                 <span className="flex items-center gap-1" title={`수정: ${report.lastModifiedBy.name || report.lastModifiedBy.email || ''}`}>
-                                  <User className="w-2.5 h-2.5 text-[#9c9c9c]" />
-                                  수정: <span className="text-[#6b6b6b] font-medium">{report.lastModifiedBy.name || report.lastModifiedBy.email?.split('@')[0] || '알 수 없음'}</span>
+                                  <User className="w-2.5 h-2.5 text-accent" />
+                                  수정: <span className="text-crit font-medium">{report.lastModifiedBy.name || report.lastModifiedBy.email?.split('@')[0] || '알 수 없음'}</span>
                                 </span>
                               )}
                               {report.approvedBy && (
-                                <span className="flex items-center gap-1 text-[#6b6b6b]" title={`승인: ${report.approvedBy.name || report.approvedBy.email || ''}`}>
+                                <span className="flex items-center gap-1 text-crit" title={`승인: ${report.approvedBy.name || report.approvedBy.email || ''}`}>
                                   <CheckCircle className="w-2.5 h-2.5" />
                                   승인: <span className="font-medium">{report.approvedBy.name || report.approvedBy.email?.split('@')[0] || '알 수 없음'}</span>
                                 </span>
@@ -1590,7 +1590,7 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                             </div>
 
                             {/* Meta row */}
-                            <div className="flex items-center gap-3 text-[12px] text-[#9c9c9c]">
+                            <div className="flex items-center gap-3 text-[12px] text-accent">
                               <span className="flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
                                 {date} {time}
@@ -1604,12 +1604,12 @@ function GroupedReportView({ reports, assets, onViewReport }: GroupedReportViewP
                               <div className={`flex h-10 w-10 items-center justify-center border font-mono text-xs ${
                                 score >= 80 ? 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-600' :
                                 score >= 60 ? 'border-amber-500/30 bg-amber-500/[0.06] text-amber-600' :
-                                'border-[#dc2626]/30 bg-[#dc2626]/[0.06] text-[#dc2626]'
+                                'text-crit/30 text-crit/[0.06] text-crit'
                               }`}>
                                 {score}
                               </div>
                             ) : (
-                              <div className={`flex h-10 w-10 items-center justify-center border border-[#e2e8f0] ${status.bg}`}>
+                              <div className={`flex h-10 w-10 items-center justify-center border border-default ${status.bg}`}>
                                 <StatusIcon className={`w-4 h-4 ${status.color}`} />
                               </div>
                             )}
@@ -1660,11 +1660,11 @@ function ReportsByTypeView({ reports }: { reports: Report[] }) {
         return (
           <div key={type}>
             <div className="mb-3 flex items-center gap-3">
-              <div className={`border p-2 ${config?.bg || 'bg-[#f5f5f5]'} ${config?.color || 'text-[#6b6b6b]'} ${config?.border || 'border-[#d9dde3]'}`}>
+              <div className={`border p-2 ${config?.bg || 'bg-elevated'} ${config?.color || 'text-crit'} ${config?.border || 'border-hover'}`}>
                 {config?.icon ? <config.icon className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
               </div>
-              <h3 className="text-sm font-medium text-[#1a1a1a]">{config?.label || type}</h3>
-              <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">{typeReports.length}건</span>
+              <h3 className="text-sm font-medium text-primary">{config?.label || type}</h3>
+              <span className="font-mono text-[12px] uppercase tracking-[0.1em] text-muted">{typeReports.length}건</span>
             </div>
             <div className="space-y-2">
               {typeReports.map((report, index) => (

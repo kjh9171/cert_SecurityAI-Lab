@@ -5,9 +5,9 @@ import { useRouter } from '@/lib/router-navigation';
 import { Button } from '@/app/(app)/ui/Button';
 
 const inputClass =
-  'mt-2 w-full border border-[#e2e8f0] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-[#10b981] focus:outline-none';
+  'mt-2 w-full border border-default bg-transparent px-3 py-2.5 text-sm text-primary placeholder:text-accent transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:text-accent focus:outline-none';
 
-const fieldLabelClass = 'text-[12px] font-medium tracking-[0.02em] text-[#555555]';
+const fieldLabelClass = 'text-[12px] font-medium tracking-[0.02em] text-secondary';
 
 function ChangePasswordForm() {
   const router = useRouter();
@@ -62,10 +62,10 @@ function ChangePasswordForm() {
 
   if (success) {
     return (
-      <div className="flex min-h-screen flex-col bg-[#f8fafc] text-[#1a1a1a]">
-        <header className="flex items-center justify-between gap-6 border-b border-[#e2e8f0] px-6 py-5 sm:px-10">
+      <div className="flex min-h-screen flex-col bg-base text-primary">
+        <header className="flex items-center justify-between gap-6 border-b border-default px-6 py-5 sm:px-10">
           <span className="text-[13px] font-medium tracking-[-0.01em]">CERT SecurityAI Lab</span>
-          <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">(07) Change password</span>
+          <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">(07) Change password</span>
         </header>
 
         <main className="flex flex-1 items-center justify-center px-6 py-16">
@@ -76,7 +76,7 @@ function ChangePasswordForm() {
               </svg>
             </div>
             <h1 className="mt-8 text-[1.75rem] font-medium leading-tight tracking-[-0.03em]">비밀번호 변경 완료</h1>
-            <p className="mt-3 text-sm leading-relaxed text-[#555555]">대시보드로 이동합니다...</p>
+            <p className="mt-3 text-sm leading-relaxed text-secondary">대시보드로 이동합니다...</p>
           </div>
         </main>
       </div>
@@ -84,16 +84,16 @@ function ChangePasswordForm() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f8fafc] text-[#1a1a1a]">
-      <header className="flex items-center justify-between gap-6 border-b border-[#e2e8f0] px-6 py-5 sm:px-10">
+    <div className="flex min-h-screen flex-col bg-base text-primary">
+      <header className="flex items-center justify-between gap-6 border-b border-default px-6 py-5 sm:px-10">
         <span className="text-[13px] font-medium tracking-[-0.01em]">CERT SecurityAI Lab</span>
-        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">(07) Change password</span>
+        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">(07) Change password</span>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 py-12">
         <div className="w-full max-w-[420px] break-keep">
           <h1 className="mt-4 text-[2rem] font-medium leading-none tracking-[-0.03em]">비밀번호 변경</h1>
-          <p className="mt-3 text-sm text-[#555555]">현재 비밀번호와 새 비밀번호를 입력해주세요.</p>
+          <p className="mt-3 text-sm text-secondary">현재 비밀번호와 새 비밀번호를 입력해주세요.</p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <label className="block">

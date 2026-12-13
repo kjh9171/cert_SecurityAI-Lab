@@ -138,7 +138,7 @@ function ProfileModal({
   };
 
   const inputClass =
-    'w-full border border-[#e2e8f0] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors focus:border-[#10b981] focus:outline-none';
+    'w-full border border-default bg-transparent px-3 py-2.5 text-sm text-primary placeholder:text-accent transition-colors focus:text-accent focus:outline-none';
 
   return (
     <div
@@ -147,23 +147,23 @@ function ProfileModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden border border-[#e2e8f0] bg-white animate-scale-in">
+      <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden border border-default bg-white animate-scale-in">
         {/* 헤더 */}
-        <div className="flex items-center justify-between border-b border-[#e2e8f0] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-default px-6 py-4">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center border border-[#d1d5db] text-sm font-medium text-[#3a3a3a]">
+            <span className="flex h-9 w-9 items-center justify-center border border-hover text-sm font-medium text-primary">
               {session?.user?.name?.charAt(0) || 'U'}
             </span>
             <div>
-              <h3 className="text-[13px] font-medium text-[#1a1a1a]">내 프로필</h3>
-              <p className="mt-0.5 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">{session?.user?.email}</p>
+              <h3 className="text-[13px] font-medium text-primary">내 프로필</h3>
+              <p className="mt-0.5 font-mono text-[12px] uppercase tracking-[0.1em] text-muted">{session?.user?.email}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="닫기"
-            className="p-1.5 text-[#737373] transition-colors hover:text-[#10b981]"
+            className="p-1.5 text-crit transition-colors hover:text-accent"
           >
             <X className="h-4 w-4" strokeWidth={1.6} />
           </button>
@@ -172,14 +172,14 @@ function ProfileModal({
         <div className="flex-1 overflow-y-auto p-6">
           {profileLoading ? (
             <div className="flex flex-col items-center justify-center py-12">
-              <div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
-              <p className="mt-3 font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">Loading profile</p>
+              <div className="h-6 w-6 animate-spin rounded-full border border-hover border-t-white" />
+              <p className="mt-3 font-mono text-[12px] uppercase tracking-[0.12em] text-muted">Loading profile</p>
             </div>
           ) : (
             <div className="space-y-7">
               {/* 기본 정보 */}
               <section>
-                <h4 className="mb-3 font-mono text-[12px] uppercase tracking-[0.16em] text-[#888888]">
+                <h4 className="mb-3 font-mono text-[12px] uppercase tracking-[0.16em] text-muted">
                   기본 정보
                 </h4>
                 <div className="space-y-3">
@@ -197,7 +197,7 @@ function ProfileModal({
                       <input className={inputClass} value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
                     </Field>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 border border-[#e2e8f0] p-3">
+                  <div className="grid grid-cols-3 gap-3 border border-default p-3">
                     <InfoCell label="플랜" value={profileData?.plan || '-'} accent />
                     <InfoCell label="권한" value={profileData?.role || '-'} />
                     <InfoCell
@@ -217,8 +217,8 @@ function ProfileModal({
               </section>
 
               {/* 비밀번호 변경 */}
-              <section className="border-t border-[#e2e8f0] pt-6">
-                <h4 className="mb-3 font-mono text-[12px] uppercase tracking-[0.16em] text-[#888888]">
+              <section className="border-t border-default pt-6">
+                <h4 className="mb-3 font-mono text-[12px] uppercase tracking-[0.16em] text-muted">
                   비밀번호 변경
                 </h4>
                 <div className="space-y-3">
@@ -251,7 +251,7 @@ function ProfileModal({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">{label}</span>
+      <span className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-muted">{label}</span>
       {children}
     </label>
   );
@@ -260,8 +260,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function InfoCell({ label, value, accent = false }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="min-w-0">
-      <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#929292]">{label}</p>
-      <p className={`mt-1 truncate text-[12px] ${accent ? 'text-[#1a1a1a]' : 'text-[#555555]'}`}>
+      <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-muted">{label}</p>
+      <p className={`mt-1 truncate text-[12px] ${accent ? 'text-primary' : 'text-secondary'}`}>
         {value}
       </p>
     </div>
@@ -290,7 +290,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (status === 'unauthenticated') {
     return (
-      <div className="min-h-screen bg-[#f8fafc]">
+      <div className="min-h-screen bg-base">
         <main className="mx-auto max-w-4xl px-4 py-10">{children}</main>
       </div>
     );
@@ -298,17 +298,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (status === 'loading') {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#f8fafc]">
+      <div className="flex h-screen items-center justify-center bg-base">
         <div className="flex flex-col items-center gap-4">
-          <div className="h-6 w-6 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
-          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Loading</p>
+          <div className="h-6 w-6 animate-spin rounded-full border border-hover border-t-white" />
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">Loading</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="app-shell flex h-screen overflow-hidden bg-[#f8fafc] text-[#1a1a1a] antialiased print:block print:h-auto print:overflow-visible print:bg-white">
+    <div className="app-shell flex h-screen overflow-hidden bg-base text-primary antialiased print:block print:h-auto print:overflow-visible print:bg-white">
       <AppSidebar
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((v) => !v)}

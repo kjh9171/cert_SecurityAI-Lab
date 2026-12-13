@@ -169,7 +169,7 @@ export function AssetRegistryPanel() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-left text-[12px]">
-              <thead className="bg-[#f8fafc] font-mono text-[12px] uppercase tracking-[0.1em] text-[#64748b]">
+              <thead className="bg-base font-mono text-[12px] uppercase tracking-[0.1em] text-crit">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">호스트명</th>
                   <th className="px-3 py-2.5 font-medium">IP / CIDR</th>
@@ -181,27 +181,27 @@ export function AssetRegistryPanel() {
                   <th className="px-4 py-2.5 text-right font-medium">관리</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f1f5f9]">
+              <tbody className="divide-y bg-elevated">
                 {assets.map((asset) => (
-                  <tr key={asset.id} className="hover:bg-[#f8fafc]">
+                  <tr key={asset.id} className="hover:bg-base">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-[#0f172a]">{asset.hostname}</p>
-                      <p className="font-mono text-[12px] text-[#94a3b8]">{asset.id.slice(0, 22)}</p>
+                      <p className="font-medium text-primary">{asset.hostname}</p>
+                      <p className="font-mono text-[12px] text-accent">{asset.id.slice(0, 22)}</p>
                     </td>
-                    <td className="px-3 py-3 font-mono text-[12px] text-[#475569]">{asset.ip}</td>
+                    <td className="px-3 py-3 font-mono text-[12px] text-secondary">{asset.ip}</td>
                     <td className="px-3 py-3">
-                      <p className="text-[12px] text-[#334155]">{asset.osType}</p>
-                      <p className="text-[12px] text-[#94a3b8]">{asset.osVersion || '-'}</p>
+                      <p className="text-[12px] text-secondary">{asset.osType}</p>
+                      <p className="text-[12px] text-accent">{asset.osVersion || '-'}</p>
                     </td>
                     <td className="px-3 py-3">
-                      <span className="rounded border border-[#e2e8f0] bg-[#f8fafc] px-1.5 py-0.5 font-mono text-[12px] text-[#475569]">
+                      <span className="rounded border border-default bg-base px-1.5 py-0.5 font-mono text-[12px] text-secondary">
                         {asset.environment}
                       </span>
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex max-w-[180px] flex-wrap gap-1">
                         {asset.tags.length === 0 ? (
-                          <span className="text-[12px] text-[#cbd5e1]">-</span>
+                          <span className="text-[12px] border-hover">-</span>
                         ) : (
                           asset.tags.map((tag) => (
                             <span key={tag} className="rounded bg-emerald-50 px-1.5 py-0.5 text-[12px] text-emerald-700">
@@ -218,13 +218,13 @@ export function AssetRegistryPanel() {
                         tone={asset.securityScore < 60 ? 'red' : asset.securityScore < 80 ? 'amber' : 'emerald'}
                       />
                     </td>
-                    <td className="px-3 py-3 text-[12px] text-[#94a3b8]">{formatDateTime(asset.lastScanAt)}</td>
+                    <td className="px-3 py-3 text-[12px] text-accent">{formatDateTime(asset.lastScanAt)}</td>
                     <td className="px-4 py-3 text-right">
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(asset.id)}
                         aria-label={`${asset.hostname} 삭제`}
-                        className="rounded-md p-1.5 text-[#94a3b8] transition-colors hover:bg-red-50 hover:text-red-600"
+                        className="rounded-md p-1.5 text-accent transition-colors hover:bg-red-50 hover:text-red-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -343,7 +343,7 @@ export function AssetRegistryPanel() {
             }}
             rows={8}
             placeholder={'hostname,ip,os,environment,tags\nprod-web-01,10.0.12.45,Linux,PRODUCTION,web;nginx\nprod-db-01,10.0.12.46,Linux,PRODUCTION,db;postgres'}
-            className="w-full rounded-md border border-[#e2e8f0] bg-white p-3 font-mono text-[12px] text-[#0f172a] outline-none focus:border-emerald-500"
+            className="w-full rounded-md border border-default bg-white p-3 font-mono text-[12px] text-primary outline-none focus:border-emerald-500"
           />
           {csvResult && (
             <div className="space-y-2">

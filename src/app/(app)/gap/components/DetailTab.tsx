@@ -42,10 +42,10 @@ const TABS: Array<{ key: ActiveTab; label: string; icon: React.ReactNode }> = [
 ];
 
 const FIELD_CLASS =
-  'w-full border border-[#e2e8f0] bg-transparent p-2.5 text-[12px] text-[#333333] outline-none transition-colors placeholder:text-[#9c9c9c] focus:border-[#10b981]';
+  'w-full border border-default bg-transparent p-2.5 text-[12px] text-primary outline-none transition-colors placeholder:text-accent focus:text-accent';
 
 const SELECT_CLASS =
-  'border border-[#e2e8f0] bg-transparent px-2 py-1.5 text-[12px] text-[#555555] outline-none transition-colors focus:border-[#10b981] [&>option]:bg-white';
+  'border border-default bg-transparent px-2 py-1.5 text-[12px] text-secondary outline-none transition-colors focus:text-accent [&>option]:bg-white';
 
 export function DetailTab({
   items, selectedId, onSelect, onSave, onSaveAll, showToast, year, initialFilter = 'all', isFinalized = false
@@ -300,8 +300,8 @@ export function DetailTab({
       case 'Y': return { color: 'text-emerald-600', bg: 'bg-emerald-500/10', dot: 'bg-emerald-400' };
       case 'P': return { color: 'text-amber-600', bg: 'bg-amber-500/10', dot: 'bg-amber-400' };
       case 'N': return { color: 'text-red-600', bg: 'bg-red-500/10', dot: 'bg-red-400' };
-      case 'NA': return { color: 'text-[#6b6b6b]', bg: 'bg-[#f5f5f5]', dot: 'bg-[#cccccc]' };
-      default: return { color: 'text-[#929292]', bg: 'bg-[#fafafa]', dot: 'bg-[#e5e5e5]' };
+      case 'NA': return { color: 'text-crit', bg: 'bg-elevated', dot: 'border-hover' };
+      default: return { color: 'text-muted', bg: 'bg-base', dot: 'border-default' };
     }
   };
 
@@ -316,10 +316,10 @@ export function DetailTab({
   return (
     <div className="space-y-4 break-keep">
       <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12">
-        <div className="flex max-h-[calc(100vh-340px)] min-h-[400px] flex-col border border-[#e2e8f0] bg-white lg:col-span-5">
-          <div className="space-y-2 border-b border-[#e2e8f0] p-3">
+        <div className="flex max-h-[calc(100vh-340px)] min-h-[400px] flex-col border border-default bg-white lg:col-span-5">
+          <div className="space-y-2 border-b border-default p-3">
             <div className="relative">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#929292]" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted" />
               <input
                 type="text"
                 value={searchQuery}
@@ -354,12 +354,12 @@ export function DetailTab({
             </div>
           </div>
 
-          <div className="flex-grow divide-y divide-[#e2e8f0] overflow-y-auto">
+          <div className="flex-grow divide-y border-default overflow-y-auto">
             {filteredItems.length === 0 ? (
-              <div className="space-y-2 p-8 text-center text-[12px] text-[#888888]">
-                <AlertCircle className="mx-auto h-8 w-8 text-[#a6a6a6]" />
+              <div className="space-y-2 p-8 text-center text-[12px] text-muted">
+                <AlertCircle className="mx-auto h-8 w-8 text-accent" />
                 <p>검색 결과가 없습니다.</p>
-                <p className="text-[12px] text-[#9c9c9c]">필터 조건을 변경해보세요</p>
+                <p className="text-[12px] text-accent">필터 조건을 변경해보세요</p>
               </div>
             ) : (
               filteredItems.map((item, index) => {
@@ -372,18 +372,18 @@ export function DetailTab({
                     className={[
                       'flex cursor-pointer items-center justify-between px-3 py-2.5 text-[12px] transition-colors duration-300',
                       isActive
-                        ? 'border-l-2 border-[#e2e8f0] bg-[#f7f7f7]'
-                        : 'border-l-2 border-transparent hover:bg-[#fafafa]',
+                        ? 'border-l-2 border-default bg-base'
+                        : 'border-l-2 border-transparent hover:bg-base',
                     ].join(' ')}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className={'h-2 w-2 shrink-0 rounded-full ' + st.dot} />
-                        <span className="font-mono font-semibold text-[#333333]">{item.code}</span>
+                        <span className="font-mono font-semibold text-primary">{item.code}</span>
                       </div>
-                      <h4 className="mt-0.5 ml-3.5 truncate font-medium text-[#6b6b6b]">{item.title}</h4>
+                      <h4 className="mt-0.5 ml-3.5 truncate font-medium text-crit">{item.title}</h4>
                     </div>
-                    <span className={['ml-2 shrink-0 border border-[#e2e8f0] px-1.5 py-0.5 font-mono text-[12px] font-semibold', st.bg, st.color].join(' ')}>
+                    <span className={['ml-2 shrink-0 border border-default px-1.5 py-0.5 font-mono text-[12px] font-semibold', st.bg, st.color].join(' ')}>
                       {item.gap?.status || '-'}
                     </span>
                   </div>
@@ -392,12 +392,12 @@ export function DetailTab({
             )}
           </div>
 
-          <div className="flex items-center justify-between border-t border-[#e2e8f0] p-2 font-mono text-[12px] text-[#929292]">
+          <div className="flex items-center justify-between border-t border-default p-2 font-mono text-[12px] text-muted">
             <span>총 {items.length}개 중 {filteredItems.length}개 표시</span>
             <button
               onClick={() => void handleSaveAll()}
               disabled={savingAll || isFinalized}
-              className="flex items-center gap-1 border border-[#e2e8f0] px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981] disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex items-center gap-1 border border-default px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent disabled:cursor-not-allowed disabled:opacity-30"
             >
               <SaveAll className="h-3 w-3" />
               {savingAll ? '저장 중...' : isFinalized ? '최종 승인 완료' : '전체 저장'}
@@ -405,28 +405,28 @@ export function DetailTab({
           </div>
         </div>
 
-        <div className="flex max-h-[calc(100vh-340px)] min-h-[400px] flex-col overflow-hidden border border-[#e2e8f0] bg-white lg:col-span-7">
+        <div className="flex max-h-[calc(100vh-340px)] min-h-[400px] flex-col overflow-hidden border border-default bg-white lg:col-span-7">
           {selectedItem ? (
             <>
               <div className="flex min-h-0 flex-1 flex-col">
-                <div className="space-y-2 border-b border-[#e2e8f0] p-4">
+                <div className="space-y-2 border-b border-default p-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="border border-[#d9dde3] px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-[#555555]">{selectedItem.code}</span>
-                    <span className="font-mono text-[12px] text-[#929292]">{selectedItem.domain} → {selectedItem.area}</span>
+                    <span className="border border-hover px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary">{selectedItem.code}</span>
+                    <span className="font-mono text-[12px] text-muted">{selectedItem.domain} → {selectedItem.area}</span>
                     {hasChanges && (
                       <span className="border border-amber-500/30 px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.08em] text-amber-600">
                         변경됨
                       </span>
                     )}
                   </div>
-                  <h3 className="text-[13px] font-semibold text-[#333333]">{selectedItem.title}</h3>
-                  <div className="border border-[#e2e8f0] bg-[#fafafa] p-2.5 text-[12px] leading-relaxed text-[#6b6b6b]">
-                    <p className="mb-0.5 font-semibold text-[#4a4a4a]">인증기준 통제 상세요구사항:</p>
+                  <h3 className="text-[13px] font-semibold text-primary">{selectedItem.title}</h3>
+                  <div className="border border-default bg-base p-2.5 text-[12px] leading-relaxed text-crit">
+                    <p className="mb-0.5 font-semibold text-secondary">인증기준 통제 상세요구사항:</p>
                     <p className="whitespace-pre-wrap text-[12px]">{selectedItem.description || selectedItem.requirement || '상세 설명 없음'}</p>
                   </div>
                 </div>
 
-                <div className="flex gap-1 border-b border-[#e2e8f0] px-4 pt-2">
+                <div className="flex gap-1 border-b border-default px-4 pt-2">
                   {TABS.map(({ key, label, icon }) => (
                     <button
                       key={key}
@@ -434,8 +434,8 @@ export function DetailTab({
                       className={[
                         'flex items-center gap-1.5 border-b-2 px-3 pb-2 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors duration-300',
                         activeTab === key
-                          ? 'border-[#10b981] text-[#0f172a]'
-                          : 'border-transparent text-[#888888] hover:text-[#10b981]/60',
+                          ? 'text-accent text-primary'
+                          : 'border-transparent text-muted hover:text-accent/60',
                       ].join(' ')}
                     >
                       {icon}
@@ -454,7 +454,7 @@ export function DetailTab({
                   {activeTab === 'edit' && (
                     <div className="space-y-4 p-4">
                       <div>
-                        <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d]">운영여부</label>
+                        <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.1em] text-safe">운영여부</label>
                         <div className="flex gap-1.5">
                           {['Y', 'P', 'N', 'NA'].map(s => (
                             <button
@@ -465,8 +465,8 @@ export function DetailTab({
                                   ? s === 'Y' ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-600'
                                     : s === 'P' ? 'border-amber-500/50 bg-amber-500/10 text-amber-600'
                                     : s === 'N' ? 'border-red-500/50 bg-red-500/10 text-red-600'
-                                    : 'border-[#d1d5db] bg-[#f0f0f0] text-[#555555]'
-                                  : 'border-[#e2e8f0] text-[#888888] hover:border-[#10b981]/40 hover:text-[#10b981]/60'
+                                    : 'border-hover bg-hover text-secondary'
+                                  : 'border-default text-muted hover:text-accent/40 hover:text-accent/60'
                               ) + (isFinalized ? ' cursor-not-allowed opacity-60' : '')}
                               disabled={isFinalized}
                             >
@@ -478,12 +478,12 @@ export function DetailTab({
 
                       <div>
                         <div className="mb-1 flex items-center justify-between">
-                          <label className="font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d]">실제 운영현황 (5W1H)</label>
+                          <label className="font-mono text-[12px] uppercase tracking-[0.1em] text-safe">실제 운영현황 (5W1H)</label>
                           <div className="flex gap-2">
                             <button
                               onClick={() => handleFormChange('operationDetail', TEMPLATE_5W1H)}
                               disabled={isFinalized}
-                              className="flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.06em] text-[#6b6b6b] transition-colors hover:text-[#10b981] disabled:cursor-not-allowed disabled:opacity-40"
+                              className="flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.06em] text-crit transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               <FileText className="h-3 w-3" />
                               템플릿 삽입
@@ -491,7 +491,7 @@ export function DetailTab({
                             <button
                               onClick={() => setActiveTab('guide')}
                               disabled={isFinalized}
-                              className="flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.06em] text-[#6b6b6b] transition-colors hover:text-[#10b981] disabled:cursor-not-allowed disabled:opacity-40"
+                              className="flex items-center gap-1 font-mono text-[12px] uppercase tracking-[0.06em] text-crit transition-colors hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               <Sparkles className="h-3 w-3" />
                               AI 5W1H 생성
@@ -506,11 +506,11 @@ export function DetailTab({
                           placeholder={isFinalized ? '최종 승인된 상태에서는 수정할 수 없습니다.' : '누가, 언제, 어디서, 무엇을, 왜, 어떻게 작업했는지 구체적으로 기재하세요.'}
                           className={FIELD_CLASS + ' leading-relaxed ' + (isFinalized ? 'cursor-not-allowed opacity-60' : '')}
                         />
-                        <p className="mt-0.5 text-right font-mono text-[12px] text-[#9c9c9c]">{(editForm.operationDetail || '').length}자</p>
+                        <p className="mt-0.5 text-right font-mono text-[12px] text-accent">{(editForm.operationDetail || '').length}자</p>
                       </div>
 
                       <div>
-                        <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d]">관련문서</label>
+                        <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.1em] text-safe">관련문서</label>
                         <textarea
                           value={editForm.relatedDocs}
                           onChange={(e) => handleFormChange('relatedDocs', e.target.value)}
@@ -522,7 +522,7 @@ export function DetailTab({
                       </div>
 
                       <div>
-                        <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d]">기록 (증적자료)</label>
+                        <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.1em] text-safe">기록 (증적자료)</label>
                         <textarea
                           value={editForm.evidenceRecords}
                           onChange={(e) => handleFormChange('evidenceRecords', e.target.value)}
@@ -546,17 +546,17 @@ export function DetailTab({
                   {activeTab === 'evidence' && (
                     <div className="space-y-4 p-4">
                       <div className="flex items-center gap-2">
-                        <Paperclip className="h-4 w-4 text-[#737373]" />
-                        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#7d7d7d]">증적 파일 업로드 및 매핑</span>
+                        <Paperclip className="h-4 w-4 text-crit" />
+                        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-safe">증적 파일 업로드 및 매핑</span>
                       </div>
-                      <p className="text-[12px] text-[#7d7d7d]">증적 파일을 업로드하거나 파일명을 직접 입력하세요. 업로드된 파일은 서버에 저장되고 파일명이 자동으로 매핑됩니다.</p>
+                      <p className="text-[12px] text-safe">증적 파일을 업로드하거나 파일명을 직접 입력하세요. 업로드된 파일은 서버에 저장되고 파일명이 자동으로 매핑됩니다.</p>
 
                       {/* File Upload Zone */}
                       <div
                         className={`border border-dashed p-6 text-center transition-colors duration-300 ${
                           isFinalized 
-                            ? 'cursor-not-allowed border-[#e2e8f0] bg-[#fafafa]'
-                            : 'cursor-pointer border-[#d1d5db] hover:border-[#10b981] hover:bg-[#fafafa]'
+                            ? 'cursor-not-allowed border-default bg-base'
+                            : 'cursor-pointer border-hover hover:text-accent hover:bg-base'
                         }`}
                         onDragOver={handleDragOver}
                         onDrop={handleDrop}
@@ -571,13 +571,13 @@ export function DetailTab({
                           className="hidden"
                           disabled={isFinalized}
                         />
-                        <Paperclip className={`mx-auto mb-3 h-8 w-8 ${isFinalized ? 'text-[#a6a6a6]' : 'text-[#7d7d7d]'}`} />
-                        <p className="mb-1 text-[12px] text-[#6b6b6b]">
+                        <Paperclip className={`mx-auto mb-3 h-8 w-8 ${isFinalized ? 'text-accent' : 'text-safe'}`} />
+                        <p className="mb-1 text-[12px] text-crit">
                           {isFinalized 
                             ? '최종 승인된 상태에서는 업로드할 수 없습니다.' 
                             : '클릭하거나 파일을 끌어다 놓아 업로드'}
                         </p>
-                        <p className="font-mono text-[12px] text-[#9c9c9c]">PDF, DOCX, XLSX, PNG, JPG, TXT 지원 (최대 50MB/파일)</p>
+                        <p className="font-mono text-[12px] text-accent">PDF, DOCX, XLSX, PNG, JPG, TXT 지원 (최대 50MB/파일)</p>
                       </div>
 
                       {/* Selected Files List */}
@@ -586,11 +586,11 @@ export function DetailTab({
                           {evidenceFiles.length > 0 && (
                             <div className="space-y-2">
                               <div className="flex items-center justify-between">
-                                <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#7d7d7d]">업로드 대기 중 ({evidenceFiles.length}개):</span>
+                                <span className="font-mono text-[12px] uppercase tracking-[0.08em] text-safe">업로드 대기 중 ({evidenceFiles.length}개):</span>
                                 {!isFinalized && !uploadingFiles && (
                                   <button
                                     onClick={uploadEvidenceFiles}
-                                    className="flex items-center gap-1 border border-[#b0b0b0] px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-white transition-colors duration-300 hover:bg-[#10b981] hover:text-[#10b981]"
+                                    className="flex items-center gap-1 border text-accent px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] text-white transition-colors duration-300 hover:text-accent hover:text-accent"
                                   >
                                     <Upload className="h-3 w-3" />
                                     모두 업로드
@@ -598,17 +598,17 @@ export function DetailTab({
                                 )}
                               </div>
                               {evidenceFiles.map((file, index) => (
-                                <div key={index} className="flex items-center justify-between border border-[#e2e8f0] p-2">
+                                <div key={index} className="flex items-center justify-between border border-default p-2">
                                   <div className="flex min-w-0 flex-1 items-center gap-2">
-                                    <FileText className="h-4 w-4 shrink-0 text-[#7d7d7d]" />
+                                    <FileText className="h-4 w-4 shrink-0 text-safe" />
                                     <div className="min-w-0">
-                                      <p className="truncate text-[12px] font-medium text-[#4a4a4a]">{file.name}</p>
-                                      <p className="font-mono text-[12px] text-[#929292]">{(file.size / 1024).toFixed(1)} KB</p>
+                                      <p className="truncate text-[12px] font-medium text-secondary">{file.name}</p>
+                                      <p className="font-mono text-[12px] text-muted">{(file.size / 1024).toFixed(1)} KB</p>
                                     </div>
                                   </div>
                                   <div className="flex items-center gap-2">
                                     {uploadingFiles && (
-                                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#c0c0c0] border-t-white" />
+                                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-hover border-t-white" />
                                     )}
                                     {!isFinalized && (
                                       <button
@@ -626,10 +626,10 @@ export function DetailTab({
 
                           {editForm.evidence && (
                             <div className="space-y-2">
-                              <div className="font-mono text-[12px] uppercase tracking-[0.08em] text-[#7d7d7d]">기존 매핑된 파일명:</div>
+                              <div className="font-mono text-[12px] uppercase tracking-[0.08em] text-safe">기존 매핑된 파일명:</div>
                               <div className="flex flex-wrap gap-2">
                                 {editForm.evidence.split(';').filter(Boolean).map((file, i) => (
-                                  <div key={i} className="flex items-center gap-1.5 border border-[#e2e8f0] px-2.5 py-1 text-[12px] text-[#6b6b6b]">
+                                  <div key={i} className="flex items-center gap-1.5 border border-default px-2.5 py-1 text-[12px] text-crit">
                                     <FileCheck className="h-3.5 w-3.5 text-emerald-600" />
                                     <span>{file.trim()}</span>
                                   </div>
@@ -641,8 +641,8 @@ export function DetailTab({
                       )}
 
                       {/* Manual evidence field (for file names only) */}
-                      <div className="border-t border-[#e2e8f0] pt-4">
-                        <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.1em] text-[#7d7d7d]">파일명 직접 입력 (세미콜론으로 구분)</label>
+                      <div className="border-t border-default pt-4">
+                        <label className="mb-1 block font-mono text-[12px] uppercase tracking-[0.1em] text-safe">파일명 직접 입력 (세미콜론으로 구분)</label>
                         <textarea
                           value={editForm.evidence}
                           onChange={(e) => handleFormChange('evidence', e.target.value)}
@@ -669,11 +669,11 @@ export function DetailTab({
               </div>
             </>
           ) : (
-            <div className="flex flex-1 items-center justify-center text-[13px] text-[#888888]">
+            <div className="flex flex-1 items-center justify-center text-[13px] text-muted">
               <div className="text-center">
-                <FileText className="mx-auto mb-2 h-10 w-10 text-[#a6a6a6]" />
+                <FileText className="mx-auto mb-2 h-10 w-10 text-accent" />
                 <p className="font-medium">좌측 목록에서 통제항목을 선택하세요</p>
-                <p className="mt-1 font-mono text-[12px] text-[#9c9c9c]">ISMS-P 84개 주요확인사항 상세현황을 편집할 수 있습니다</p>
+                <p className="mt-1 font-mono text-[12px] text-accent">ISMS-P 84개 주요확인사항 상세현황을 편집할 수 있습니다</p>
               </div>
             </div>
           )}

@@ -90,7 +90,7 @@ function GapAnalysis() {
         if (item.gap?.status === 'Y') domain.completed++;
       });
 
-      const CHART_COLORS = ['#06B6D4', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#3B82F6'];
+      const CHART_COLORS = ['#06B6D4', 'var(--accent-cyan)', '#F59E0B', '#8B5CF6', '#EC4899', '#3B82F6'];
 
       const domainData = Array.from(domainMap.entries()).map(([domain, stats], idx) => ({
         name: domain,
@@ -104,7 +104,7 @@ function GapAnalysis() {
       const currentYear = new Date().getFullYear();
       const yearComparison = [
         { name: `${currentYear - 2}년`, domain: '전체', value: availableYears.includes(currentYear - 2) ? complianceRate : 0, color: '#F59E0B' },
-        { name: `${currentYear - 1}년`, domain: '전체', value: availableYears.includes(currentYear - 1) ? complianceRate : 0, color: '#10B981' },
+        { name: `${currentYear - 1}년`, domain: '전체', value: availableYears.includes(currentYear - 1) ? complianceRate : 0, color: 'var(--accent-cyan)' },
         { name: `${currentYear}년`, domain: '전체', value: complianceRate, color: '#06B6D4' },
       ];
 
@@ -427,8 +427,8 @@ function GapAnalysis() {
     return (
       <div className="flex h-64 items-center justify-center">
         <div className="space-y-3 text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border border-[#d1d5db] border-t-white" />
-          <p className="text-[13px] font-medium text-[#737373]">로딩 중...</p>
+          <div className="mx-auto h-10 w-10 animate-spin rounded-full border border-hover border-t-white" />
+          <p className="text-[13px] font-medium text-crit">로딩 중...</p>
         </div>
       </div>
     );
@@ -442,11 +442,11 @@ function GapAnalysis() {
       <div className="mx-auto max-w-2xl space-y-4">
         <div className="border border-red-500/30 bg-red-500/[0.06] p-4 text-center">
           <p className="mb-1 text-[13px] font-semibold text-red-600">에러 발생</p>
-          <p className="text-[12px] text-[#6b6b6b]">{error}</p>
+          <p className="text-[12px] text-crit">{error}</p>
         </div>
         <button
           onClick={() => loadData()}
-          className="w-full border border-[#b0b0b0] px-4 py-2 text-[13px] font-medium text-white transition-colors duration-300 hover:bg-[#10b981] hover:text-[#10b981]"
+          className="w-full border text-accent px-4 py-2 text-[13px] font-medium text-white transition-colors duration-300 hover:text-accent hover:text-accent"
         >
           다시 시도
         </button>
@@ -470,12 +470,12 @@ function GapAnalysis() {
           actions={
             <div className="flex flex-wrap items-center gap-2">
               {/* 연도 선택 */}
-              <div className="flex items-center gap-2 border border-[#e2e8f0] bg-white px-2.5 py-1.5">
-                <label className="whitespace-nowrap font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">연도</label>
+              <div className="flex items-center gap-2 border border-default bg-white px-2.5 py-1.5">
+                <label className="whitespace-nowrap font-mono text-[12px] uppercase tracking-[0.1em] text-muted">연도</label>
                 <select
                   value={year}
                   onChange={(e) => { setYear(parseInt(e.target.value)); }}
-                  className="bg-transparent text-[12px] font-medium text-[#4a4a4a] outline-none [&>option]:bg-white"
+                  className="bg-transparent text-[12px] font-medium text-secondary outline-none [&>option]:bg-white"
                 >
                   {availableYears.length === 0 && <option value={year}>{year}년 (초기)</option>}
                   {availableYears.map((y) => (
@@ -487,13 +487,13 @@ function GapAnalysis() {
               <button
                 onClick={handleCreateYear}
                 disabled={creatingYear}
-                className="whitespace-nowrap border border-[#e2e8f0] px-3 py-2 font-mono text-[12px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981] disabled:cursor-not-allowed disabled:opacity-40"
+                className="whitespace-nowrap border border-default px-3 py-2 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {creatingYear ? '생성 중...' : '+ 연도 추가'}
               </button>
               <button
                 onClick={() => setShowControlModal(true)}
-                className="flex items-center gap-1.5 border border-[#e2e8f0] px-3 py-2 font-mono text-[12px] uppercase tracking-[0.08em] text-[#555555] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981] sm:whitespace-nowrap"
+                className="flex items-center gap-1.5 border border-default px-3 py-2 font-mono text-[12px] uppercase tracking-[0.08em] text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent sm:whitespace-nowrap"
               >
                 <svg className="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
@@ -504,7 +504,7 @@ function GapAnalysis() {
           }
         >
           {/* 탭 전환 */}
-          <div className="flex flex-col gap-1 border border-[#e2e8f0] bg-white p-1 sm:w-auto sm:flex-row">
+          <div className="flex flex-col gap-1 border border-default bg-white p-1 sm:w-auto sm:flex-row">
             {[
               { key: 'summary', label: 'Gap 분석 요약' },
               { key: 'detail', label: 'Gap 운영현황 작성' },
@@ -515,8 +515,8 @@ function GapAnalysis() {
                 onClick={() => setActiveTab(t.key as 'summary' | 'detail' | 'manual')}
                 className={`flex-1 px-4 py-2 text-[12px] font-medium transition-colors duration-300 ${
                   activeTab === t.key
-                    ? 'bg-[#ececec] text-[#1a1a1a]'
-                    : 'text-[#7d7d7d] hover:text-[#10b981]/70'
+                    ? 'bg-hover text-primary'
+                    : 'text-safe hover:text-accent/70'
                 }`}
               >
                 {t.label}
@@ -532,7 +532,7 @@ function GapAnalysis() {
 
         {/* 데이터가 없을 때 Empty State */}
         {items.length === 0 && !loading && !error && (
-          <div className="border border-[#e2e8f0] bg-white break-keep">
+          <div className="border border-default bg-white break-keep">
             <EmptyState
               icon={
                 <svg className="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -544,7 +544,7 @@ function GapAnalysis() {
               action={
                 <Link
                   href="/scan"
-                  className="inline-flex items-center gap-1.5 border border-[#10b981] bg-[#10b981] px-4 py-2 text-[13px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-[#10b981]"
+                  className="inline-flex items-center gap-1.5 border text-accent text-accent px-4 py-2 text-[13px] font-medium text-white transition-colors duration-300 hover:bg-transparent hover:text-accent"
                 >
                   진단 실행하기
                 </Link>
@@ -553,7 +553,7 @@ function GapAnalysis() {
                 <button
                   onClick={handleCreateYear}
                   disabled={creatingYear}
-                  className="inline-flex items-center gap-1.5 border border-[#e2e8f0] bg-transparent px-4 py-2 text-[13px] font-medium text-[#4a4a4a] transition-colors duration-300 hover:border-[#10b981]/60 hover:text-[#10b981] disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 border border-default bg-transparent px-4 py-2 text-[13px] font-medium text-secondary transition-colors duration-300 hover:text-accent/60 hover:text-accent disabled:opacity-40"
                 >
                   {creatingYear ? '생성 중...' : `${year}년도 생성`}
                 </button>

@@ -157,33 +157,33 @@ export default function ISMSSpecTree() {
   return (
     <div>
       {/* Header */}
-      <div className="border-b border-[#e2e8f0] pb-5">
-        <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-[#737373]">
-          <span aria-hidden className="inline-block h-[3px] w-[3px] bg-[#acacac]" />
+      <div className="border-b border-default pb-5">
+        <p className="mb-2 flex items-center gap-2 font-mono text-[12px] uppercase tracking-[0.16em] text-crit">
+          <span aria-hidden className="inline-block h-[3px] w-[3px] text-accent" />
           ISMS-P
         </p>
-        <h1 className="break-keep text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-[#1a1a1a] lg:text-[1.85rem]">ISMS-P 인증기준 관리</h1>
-        <p className="mt-2 break-keep text-[13px] leading-relaxed text-[#6b6b6b]">ISMS-P 80개 인증기준 항목에 대한 운영명세서 및 갭분석 현황</p>
+        <h1 className="break-keep text-[1.6rem] font-semibold leading-tight tracking-[-0.03em] text-primary lg:text-[1.85rem]">ISMS-P 인증기준 관리</h1>
+        <p className="mt-2 break-keep text-[13px] leading-relaxed text-crit">ISMS-P 80개 인증기준 항목에 대한 운영명세서 및 갭분석 현황</p>
       </div>
 
       {/* Stats */}
       <div className="py-5">
         <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Card size="sm">
-            <div className="text-[1.5rem] font-medium leading-none tracking-[-0.03em] text-[#1a1a1a]">{totalControls}</div>
-            <div className="mt-2 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">전체 항목</div>
+            <div className="text-[1.5rem] font-medium leading-none tracking-[-0.03em] text-primary">{totalControls}</div>
+            <div className="mt-2 font-mono text-[12px] uppercase tracking-[0.1em] text-muted">전체 항목</div>
           </Card>
           <Card size="sm">
-            <div className="text-[1.5rem] font-medium leading-none tracking-[-0.03em] text-[#4a4a4a]">{writtenCount}</div>
-            <div className="mt-2 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">작성 완료</div>
+            <div className="text-[1.5rem] font-medium leading-none tracking-[-0.03em] text-secondary">{writtenCount}</div>
+            <div className="mt-2 font-mono text-[12px] uppercase tracking-[0.1em] text-muted">작성 완료</div>
           </Card>
           <Card size="sm">
             <div className="text-[1.5rem] font-medium leading-none tracking-[-0.03em] text-emerald-600/90">{gapAnalyzed}</div>
-            <div className="mt-2 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">갭분석 완료</div>
+            <div className="mt-2 font-mono text-[12px] uppercase tracking-[0.1em] text-muted">갭분석 완료</div>
           </Card>
           <Card size="sm">
-            <div className="text-[1.5rem] font-medium leading-none tracking-[-0.03em] text-[#1a1a1a]">{totalControls - writtenCount}</div>
-            <div className="mt-2 font-mono text-[12px] uppercase tracking-[0.1em] text-[#888888]">미작성</div>
+            <div className="text-[1.5rem] font-medium leading-none tracking-[-0.03em] text-primary">{totalControls - writtenCount}</div>
+            <div className="mt-2 font-mono text-[12px] uppercase tracking-[0.1em] text-muted">미작성</div>
           </Card>
         </div>
 
@@ -194,12 +194,12 @@ export default function ISMSSpecTree() {
             placeholder="항목 코드 또는 제목 검색..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="flex-1 border border-[#e2e8f0] bg-transparent px-4 py-2 text-[12px] text-[#3a3a3a] placeholder:text-[#929292] focus:border-[#10b981] focus:outline-none"
+            className="flex-1 border border-default bg-transparent px-4 py-2 text-[12px] text-primary placeholder:text-muted focus:text-accent focus:outline-none"
           />
           <select
             value={filterStatus}
             onChange={e => setFilterStatus(e.target.value)}
-            className="border border-[#e2e8f0] bg-white px-3 py-2 text-[12px] text-[#555555] focus:border-[#10b981] focus:outline-none"
+            className="border border-default bg-white px-3 py-2 text-[12px] text-secondary focus:text-accent focus:outline-none"
           >
             <option value="all">전체 상태</option>
             <option value="draft">임시저장</option>
@@ -215,7 +215,7 @@ export default function ISMSSpecTree() {
 
         {/* Loading */}
         {loading && (
-          <div className="py-12 text-center font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">로딩 중...</div>
+          <div className="py-12 text-center font-mono text-[12px] uppercase tracking-[0.14em] text-muted">로딩 중...</div>
         )}
 
         {/* Tree View */}
@@ -224,29 +224,29 @@ export default function ISMSSpecTree() {
             {/* Domain header */}
             <button
               onClick={() => toggleDomain(domain.domain)}
-              className="flex w-full items-center justify-between border-b border-[#e2e8f0] px-5 py-4 text-left transition-colors duration-300 hover:bg-[#fafafa]"
+              className="flex w-full items-center justify-between border-b border-default px-5 py-4 text-left transition-colors duration-300 hover:bg-base"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <span className={`shrink-0 text-[#888888] transition-transform duration-300 ${expandedDomains.has(domain.domain) ? 'rotate-90' : ''}`}>
+                <span className={`shrink-0 text-muted transition-transform duration-300 ${expandedDomains.has(domain.domain) ? 'rotate-90' : ''}`}>
                   <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                   </svg>
                 </span>
-                <h2 className="break-keep text-[14px] font-medium text-[#404040]">
+                <h2 className="break-keep text-[14px] font-medium text-secondary">
                   {DOMAIN_LABELS[domain.domain] || domain.domain}
                 </h2>
               </div>
-              <div className="flex shrink-0 gap-2 font-mono text-[12px] uppercase tracking-[0.08em] text-[#929292]">
+              <div className="flex shrink-0 gap-2 font-mono text-[12px] uppercase tracking-[0.08em] text-muted">
                 <span>{domain.areas.reduce((s, a) => s + a.items.length, 0)}개 항목</span>
               </div>
             </button>
 
             {/* Areas */}
             {expandedDomains.has(domain.domain) && (
-              <div className="divide-y divide-[#f0f0f0]">
+              <div className="divide-y bg-hover">
                 {domain.areas.map(area => (
                   <div key={area.area} className="px-5 py-3">
-                    <h3 className="mb-2 break-keep font-mono text-[12px] uppercase tracking-[0.12em] text-[#888888]">{area.area}</h3>
+                    <h3 className="mb-2 break-keep font-mono text-[12px] uppercase tracking-[0.12em] text-muted">{area.area}</h3>
                     <div className="space-y-1">
                       {area.items.map(item => {
                         const spec = specStatuses[item.code];
@@ -256,11 +256,11 @@ export default function ISMSSpecTree() {
                           <button
                             key={item.code}
                             onClick={() => router.push(`/dashboard/ismsspec/${item.code}`)}
-                            className="group flex w-full flex-col items-start justify-between gap-2 px-3 py-2 text-left transition-colors duration-300 hover:bg-[#fafafa] sm:flex-row sm:items-center"
+                            className="group flex w-full flex-col items-start justify-between gap-2 px-3 py-2 text-left transition-colors duration-300 hover:bg-base sm:flex-row sm:items-center"
                           >
                             <div className="flex min-w-0 items-center gap-3">
-                              <span className="w-16 shrink-0 font-mono text-[12px] text-[#929292]">{item.code}</span>
-                              <span className="break-keep text-[12px] text-[#555555] transition-colors duration-300 group-hover:text-[#10b981]/80">{item.title}</span>
+                              <span className="w-16 shrink-0 font-mono text-[12px] text-muted">{item.code}</span>
+                              <span className="break-keep text-[12px] text-secondary transition-colors duration-300 group-hover:text-accent/80">{item.title}</span>
                             </div>
                             <div className="flex shrink-0 flex-wrap items-center gap-2">
                               <Badge variant={statusInfo.color as 'low' | 'medium' | 'critical' | 'neutral'}>
@@ -273,7 +273,7 @@ export default function ISMSSpecTree() {
                                 <span className={`w-8 text-right font-mono text-[12px] ${
                                   spec.gapScore >= 80 ? 'text-emerald-600/90' :
                                   spec.gapScore >= 40 ? 'text-amber-600/90' :
-                                  'text-[#dc2626]'
+                                  'text-crit'
                                 }`}>
                                   {spec.gapScore}
                                 </span>
@@ -291,7 +291,7 @@ export default function ISMSSpecTree() {
         ))}
 
         {!loading && filteredTree.length === 0 && (
-          <div className="py-12 text-center font-mono text-[12px] uppercase tracking-[0.12em] text-[#929292]">
+          <div className="py-12 text-center font-mono text-[12px] uppercase tracking-[0.12em] text-muted">
             {search ? '검색 결과가 없습니다.' : 'ISMS-P 인증기준 데이터가 없습니다. 시드를 먼저 실행해주세요.'}
           </div>
         )}

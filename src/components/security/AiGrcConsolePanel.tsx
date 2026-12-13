@@ -189,15 +189,15 @@ export function AiGrcConsolePanel() {
       />
 
       <div className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-[1fr_260px]">
-        <div className="flex min-h-[420px] flex-col rounded-lg border border-[#e2e8f0]">
+        <div className="flex min-h-[420px] flex-col rounded-lg border border-default">
           <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-3" aria-live="polite">
             {messages.length === 0 && (
               <div className="flex h-full flex-col items-center justify-center px-4 py-10 text-center">
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
                   <Bot className="h-5 w-5" />
                 </span>
-                <p className="mt-3 text-[13px] font-semibold text-[#0f172a]">보안 코파일럿에게 질문하세요</p>
-                <p className="mt-1 max-w-sm break-keep text-[12px] leading-5 text-[#64748b]">
+                <p className="mt-3 text-[13px] font-semibold text-primary">보안 코파일럿에게 질문하세요</p>
+                <p className="mt-1 max-w-sm break-keep text-[12px] leading-5 text-crit">
                   등록된 자산·취약점·체크리스트 상태를 근거로 우선순위와 보완 대책을 제안합니다.
                 </p>
               </div>
@@ -209,7 +209,7 @@ export function AiGrcConsolePanel() {
                   <div className="max-w-[85%] rounded-lg rounded-tr-sm bg-emerald-600 px-3 py-2 text-[12px] leading-5 text-white">
                     {message.text}
                   </div>
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#f1f5f9] text-[#64748b]">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-elevated text-crit">
                     <UserRound className="h-3.5 w-3.5" />
                   </span>
                 </div>
@@ -218,32 +218,32 @@ export function AiGrcConsolePanel() {
                   <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
                     <Bot className="h-3.5 w-3.5" />
                   </span>
-                  <div className="min-w-0 max-w-[92%] flex-1 rounded-lg rounded-tl-sm border border-[#e2e8f0] bg-[#f8fafc] p-3">
+                  <div className="min-w-0 max-w-[92%] flex-1 rounded-lg rounded-tl-sm border border-default bg-base p-3">
                     {message.error && <Alert tone="warning">{message.error}</Alert>}
                     {message.answer && (
                       <div className="mt-1 space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="break-keep whitespace-pre-line text-[12px] font-medium leading-5 text-[#0f172a]">
+                          <p className="break-keep whitespace-pre-line text-[12px] font-medium leading-5 text-primary">
                             {message.answer.summary}
                           </p>
-                          <span className="shrink-0 rounded border border-[#e2e8f0] bg-white px-1.5 py-0.5 font-mono text-[12px] uppercase text-[#64748b]">
+                          <span className="shrink-0 rounded border border-default bg-white px-1.5 py-0.5 font-mono text-[12px] uppercase text-crit">
                             {message.answer.source}
                           </span>
                         </div>
                         {message.answer.priorities.length > 0 && (
                           <div>
-                            <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#64748b]">조치 우선순위</p>
+                            <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-crit">조치 우선순위</p>
                             <ol className="space-y-1.5">
                               {message.answer.priorities.map((item) => (
-                                <li key={`${item.rank}-${item.code}`} className="flex items-start gap-2 rounded border border-[#e2e8f0] bg-white px-2.5 py-2">
+                                <li key={`${item.rank}-${item.code}`} className="flex items-start gap-2 rounded border border-default bg-white px-2.5 py-2">
                                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-mono text-[12px] font-bold text-white">
                                     {item.rank}
                                   </span>
                                   <span className="min-w-0 flex-1">
-                                    <span className="block text-[12px] font-medium text-[#0f172a]">
+                                    <span className="block text-[12px] font-medium text-primary">
                                       [{item.code}] {item.title}
                                     </span>
-                                    <span className="block text-[12px] text-[#64748b]">
+                                    <span className="block text-[12px] text-crit">
                                       {item.assetHostname} · {item.severity} · {item.reason}
                                     </span>
                                   </span>
@@ -254,18 +254,18 @@ export function AiGrcConsolePanel() {
                         )}
                         {message.answer.recommendations.length > 0 && (
                           <div>
-                            <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-[#64748b]">ISMS-P 보완 권고</p>
+                            <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-crit">ISMS-P 보완 권고</p>
                             <ul className="space-y-1">
                               {message.answer.recommendations.map((rec) => (
-                                <li key={rec.controlNo} className="rounded border border-[#e2e8f0] bg-white px-2.5 py-1.5 text-[12px] text-[#475569]">
-                                  <span className="font-mono font-semibold text-[#0f172a]">{rec.controlNo}</span> {rec.title} · {rec.action}
+                                <li key={rec.controlNo} className="rounded border border-default bg-white px-2.5 py-1.5 text-[12px] text-secondary">
+                                  <span className="font-mono font-semibold text-primary">{rec.controlNo}</span> {rec.title} · {rec.action}
                                 </li>
                               ))}
                             </ul>
                           </div>
                         )}
                         {message.answer.narrative && (
-                          <p className="break-keep whitespace-pre-line text-[12px] leading-5 text-[#475569]">{message.answer.narrative}</p>
+                          <p className="break-keep whitespace-pre-line text-[12px] leading-5 text-secondary">{message.answer.narrative}</p>
                         )}
                       </div>
                     )}
@@ -275,14 +275,14 @@ export function AiGrcConsolePanel() {
             )}
 
             {loading && (
-              <div className="flex items-center gap-2 rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2 text-[12px] text-[#64748b]">
+              <div className="flex items-center gap-2 rounded-lg border border-default bg-base px-3 py-2 text-[12px] text-crit">
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-600" />
                 컨텍스트 분석 중...
               </div>
             )}
           </div>
 
-          <div className="border-t border-[#eef2f6] p-2.5">
+          <div className="border-t bg-hover p-2.5">
             <textarea
               value={query}
               maxLength={MAX_QUERY}
@@ -295,10 +295,10 @@ export function AiGrcConsolePanel() {
               }}
               rows={2}
               placeholder="예: 현재 가장 시급한 취약점 우선순위를 알려줘"
-              className="w-full resize-none rounded-md border border-[#e2e8f0] bg-white px-3 py-2 text-[12px] text-[#0f172a] outline-none placeholder:text-[#b6c2d2] focus:border-emerald-500"
+              className="w-full resize-none rounded-md border border-default bg-white px-3 py-2 text-[12px] text-primary outline-none placeholder:border-hover focus:border-emerald-500"
             />
             <div className="mt-1.5 flex items-center justify-between gap-2">
-              <span className="font-mono text-[12px] text-[#94a3b8]">
+              <span className="font-mono text-[12px] text-accent">
                 {query.length}/{MAX_QUERY}자 · 입력은 데이터로만 취급됩니다
               </span>
               <PrimaryButton onClick={() => void submit()} disabled={loading || !query.trim()}>
@@ -310,8 +310,8 @@ export function AiGrcConsolePanel() {
         </div>
 
         <div className="space-y-3">
-          <div className="rounded-lg border border-[#e2e8f0] p-3">
-            <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#0f172a]">
+          <div className="rounded-lg border border-default p-3">
+            <p className="flex items-center gap-1.5 text-[12px] font-semibold text-primary">
               <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
               프리셋 질의
             </p>
@@ -322,15 +322,15 @@ export function AiGrcConsolePanel() {
                   type="button"
                   onClick={() => void submit(preset)}
                   disabled={loading}
-                  className="w-full rounded-md border border-[#e2e8f0] bg-white px-2.5 py-2 text-left text-[12px] leading-4 text-[#475569] transition-colors hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-50"
+                  className="w-full rounded-md border border-default bg-white px-2.5 py-2 text-left text-[12px] leading-4 text-secondary transition-colors hover:border-emerald-300 hover:text-emerald-700 disabled:opacity-50"
                 >
                   {preset}
                 </button>
               ))}
             </div>
           </div>
-          <div className="rounded-lg border border-[#e2e8f0] bg-[#f8fafc] p-3 text-[12px] leading-4 text-[#64748b]">
-            <p className="font-semibold text-[#0f172a]">현재 컨텍스트</p>
+          <div className="rounded-lg border border-default bg-base p-3 text-[12px] leading-4 text-crit">
+            <p className="font-semibold text-primary">현재 컨텍스트</p>
             <p className="mt-1">자산 {context.assets.length}대 · 취약점 {context.vulnerabilities.length}건</p>
             <p>ISMS-P 미이행·부분이행 {context.checklistGaps.length}건</p>
             <p>ISMS-P 이행률 {context.readiness}%</p>

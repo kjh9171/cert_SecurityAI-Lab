@@ -56,7 +56,7 @@ export function SecurityAdvisoriesPanel() {
             href="https://nvd.nist.gov/"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-md border border-[#e2e8f0] px-2.5 py-1.5 text-[12px] font-medium text-[#475569] hover:border-emerald-300 hover:text-emerald-700"
+            className="inline-flex items-center gap-1 rounded-md border border-default px-2.5 py-1.5 text-[12px] font-medium text-secondary hover:border-emerald-300 hover:text-emerald-700"
           >
             NVD 열기 <ExternalLink className="h-3 w-3" />
           </a>
@@ -64,21 +64,21 @@ export function SecurityAdvisoriesPanel() {
       />
       <div className="grid grid-cols-1 gap-2 p-4 md:grid-cols-2">
         {ADVISORIES.map((advisory) => (
-          <article key={advisory.cve} className="rounded-lg border border-[#e2e8f0] p-3">
+          <article key={advisory.cve} className="rounded-lg border border-default p-3">
             <div className="flex flex-wrap items-center gap-2">
               <span className="flex h-6 w-6 items-center justify-center rounded bg-red-50 text-red-600">
                 <ShieldAlert className="h-3.5 w-3.5" />
               </span>
-              <span className="font-mono text-[12px] font-semibold text-[#0f172a]">{advisory.cve}</span>
+              <span className="font-mono text-[12px] font-semibold text-primary">{advisory.cve}</span>
               <SeverityPill severity={advisory.severity} />
             </div>
-            <h3 className="mt-2 text-[12px] font-semibold text-[#0f172a]">{advisory.title}</h3>
-            <p className="mt-1 text-[12px] leading-4 text-[#64748b]">영향: {advisory.affected}</p>
-            <p className="mt-1 break-keep text-[12px] leading-4 text-[#475569]">조치: {advisory.action}</p>
+            <h3 className="mt-2 text-[12px] font-semibold text-primary">{advisory.title}</h3>
+            <p className="mt-1 text-[12px] leading-4 text-crit">영향: {advisory.affected}</p>
+            <p className="mt-1 break-keep text-[12px] leading-4 text-secondary">조치: {advisory.action}</p>
           </article>
         ))}
       </div>
-      <div className="border-t border-[#eef2f6] px-4 py-3">
+      <div className="border-t bg-hover px-4 py-3">
         <Link href="/scan" className="inline-flex items-center gap-1 text-[12px] font-medium text-emerald-700 hover:underline">
           우리 자산 취약점 점검하기 <ArrowRight className="h-3 w-3" />
         </Link>

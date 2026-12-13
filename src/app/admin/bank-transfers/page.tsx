@@ -26,14 +26,14 @@ export default function AdminBankTransfersPage() { // 화면 본체
   }; // 처리 끝
 
   return ( // 화면 구성
-    <div className="mx-auto max-w-3xl space-y-3 p-4 text-[14px] text-[#0f172a]">{/* 본문 */}
+    <div className="mx-auto max-w-3xl space-y-3 p-4 text-[14px] text-primary">{/* 본문 */}
       <h1 className="text-2xl font-semibold">계좌이체 입금 확인</h1>{/* 제목 */}
-      {rows === null ? <p>불러오는 중…</p> : rows.length === 0 ? <p className="text-[#475569]">대기 중인 신청이 없습니다.</p> : rows.map((r) => ( // 상태별 표시
-        <div key={r.id} className="rounded-lg border border-[#e2e8f0] bg-white p-3">{/* 1건 */}
+      {rows === null ? <p>불러오는 중…</p> : rows.length === 0 ? <p className="text-secondary">대기 중인 신청이 없습니다.</p> : rows.map((r) => ( // 상태별 표시
+        <div key={r.id} className="rounded-lg border border-default bg-white p-3">{/* 1건 */}
           <p className="font-medium">{r.paymentId?.split(':')[2]} (신청번호 {r.paymentId?.split(':')[1]}) · ₩{(r.amount ?? 0).toLocaleString('ko-KR')}</p>{/* 통장 대조 정보 */}
-          <p className="text-[12px] text-[#475569]">{r.user.company ?? '-'} · {r.user.name ?? '-'} · {r.user.email} · {new Date(r.createdAt).toLocaleString('ko-KR')}</p>{/* 신청자 */}
+          <p className="text-[12px] text-secondary">{r.user.company ?? '-'} · {r.user.name ?? '-'} · {r.user.email} · {new Date(r.createdAt).toLocaleString('ko-KR')}</p>{/* 신청자 */}
           <div className="mt-2 flex flex-wrap gap-2">{/* 처리 줄 */}
-            <input className="h-10 w-40 rounded-md border border-[#cbd5e1] px-2" type="number" min={1} aria-label="확인한 입금액" placeholder="확인한 입금액" value={received[r.id] ?? ''} onChange={(e) => setReceived((p) => ({ ...p, [r.id]: e.target.value }))} />{/* 실제 입금액 */}
+            <input className="h-10 w-40 rounded-md border border-hover px-2" type="number" min={1} aria-label="확인한 입금액" placeholder="확인한 입금액" value={received[r.id] ?? ''} onChange={(e) => setReceived((p) => ({ ...p, [r.id]: e.target.value }))} />{/* 실제 입금액 */}
             <Button size="sm" disabled={!received[r.id]} onClick={() => act(r.id, 'approve')}>승인하기</Button>{/* 금액 입력 후 활성 */}
             <Button size="sm" variant="outline" onClick={() => act(r.id, 'reject')}>반려</Button>{/* 미입금 */}
           </div>

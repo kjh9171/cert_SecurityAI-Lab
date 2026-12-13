@@ -70,10 +70,10 @@ const AdminUsersPage = lazy(() => import('@/app/admin/users/page'));
 
 function LoadingScreen() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-[#09090B] px-8">
-      <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#7B7B7D]">CERT SecurityAI Lab</p>
+    <div className="flex min-h-screen flex-col items-center justify-center gap-6 text-primary px-8">
+      <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-safe">CERT SecurityAI Lab</p>
       <div className="h-6 w-6 animate-spin rounded-full border border-white/20 border-t-white" />
-      <p className="text-sm text-[#A1A1AA]">로딩 중...</p>
+      <p className="text-sm text-accent">로딩 중...</p>
     </div>
   );
 }
@@ -105,10 +105,10 @@ function AdminLayoutRoute() {
 
 function NotFoundPage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#09090B] px-8 text-center">
-      <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#7B7B7D]">404</p>
-      <h1 className="text-2xl font-medium text-[#EDEDEF]">페이지를 찾을 수 없습니다.</h1>
-      <a href={import.meta.env.BASE_URL} className="text-sm text-[#A1A1AA] underline underline-offset-4 hover:text-[#EDEDEF]">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 text-primary px-8 text-center">
+      <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-safe">404</p>
+      <h1 className="text-2xl font-medium bg-hover">페이지를 찾을 수 없습니다.</h1>
+      <a href={import.meta.env.BASE_URL} className="text-sm text-accent underline underline-offset-4 hover:bg-hover">
         홈으로 돌아가기
       </a>
     </div>

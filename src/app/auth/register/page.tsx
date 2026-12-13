@@ -5,16 +5,16 @@ import { Button } from '@/components/ui/Button';
 import Link from '@/lib/router-link';
 
 const inputClass =
-  'mt-2 w-full border border-[#e2e8f0] bg-transparent px-3 py-2.5 text-sm text-[#1a1a1a] placeholder:text-[#9c9c9c] transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:border-[#10b981] focus:outline-none';
+  'mt-2 w-full border border-default bg-transparent px-3 py-2.5 text-sm text-primary placeholder:text-accent transition-colors duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:text-accent focus:outline-none';
 
-const fieldLabelClass = 'text-[12px] font-medium tracking-[0.02em] text-[#555555]';
+const fieldLabelClass = 'text-[12px] font-medium tracking-[0.02em] text-secondary';
 
 function FormSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <p className="shrink-0 font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">{title}</p>
-        <span aria-hidden className="h-px flex-1 bg-[#ececec]" />
+        <p className="shrink-0 font-mono text-[12px] uppercase tracking-[0.14em] text-muted">{title}</p>
+        <span aria-hidden className="h-px flex-1 bg-hover" />
       </div>
       {children}
     </div>
@@ -26,7 +26,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
     <label className="block">
       <span className={fieldLabelClass}>{label}</span>
       {children}
-      {hint ? <span className="mt-1.5 block text-[12px] text-[#888888]">{hint}</span> : null}
+      {hint ? <span className="mt-1.5 block text-[12px] text-muted">{hint}</span> : null}
     </label>
   );
 }
@@ -48,11 +48,11 @@ function PasswordStrengthBar({ password }: { password: string }) {
   const width = `${(strength / 5) * 100}%`;
   const color =
     strength <= 2 ? 'bg-red-400' :
-    strength <= 3 ? 'bg-[#888888]' :
+    strength <= 3 ? 'text-muted' :
     'bg-emerald-400';
   const labelColor =
     strength <= 2 ? 'text-red-600' :
-    strength <= 3 ? 'text-[#555555]' :
+    strength <= 3 ? 'text-secondary' :
     'text-emerald-600';
   const label =
     strength <= 2 ? '약함' :
@@ -61,7 +61,7 @@ function PasswordStrengthBar({ password }: { password: string }) {
 
   return (
     <div className="mt-2">
-      <div className="h-1 w-full overflow-hidden bg-[#ececec]">
+      <div className="h-1 w-full overflow-hidden bg-hover">
         <div className={`h-full transition-all duration-300 ${color}`} style={{ width }} />
       </div>
       <p className={`mt-1.5 font-mono text-[12px] uppercase tracking-[0.14em] ${labelColor}`}>{label}</p>
@@ -138,14 +138,14 @@ export default function Register() {
 
   const renderForm = (passwordAutoComplete: boolean) => (
     <>
-      <Link href="/" className="mb-8 inline-flex items-center gap-2 text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
+      <Link href="/" className="mb-8 inline-flex items-center gap-2 text-[13px] font-medium tracking-[-0.01em] text-primary">
         CERT SecurityAI Lab
-        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">2.0</span>
+        <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">2.0</span>
       </Link>
 
-      <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">(02) Create account</p>
+      <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">(02) Create account</p>
       <h2 className="mt-4 text-[2rem] font-medium leading-none tracking-[-0.03em]">무료 회원가입</h2>
-      <p className="mt-3 text-sm text-[#555555] break-keep">지금 가입하고 보안을 무료로 점검하세요.</p>
+      <p className="mt-3 text-sm text-secondary break-keep">지금 가입하고 보안을 무료로 점검하세요.</p>
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-6">
         <FormSection title="기본 정보">
@@ -208,16 +208,16 @@ export default function Register() {
             />
           </Field>
 
-          <div className="border border-[#e2e8f0] px-3 py-2.5">
-            <p className="text-[12px] leading-relaxed text-[#888888] break-keep">
+          <div className="border border-default px-3 py-2.5">
+            <p className="text-[12px] leading-relaxed text-muted break-keep">
               가입 후 이메일 인증이 필요한 경우, 인증 메일의 링크를 클릭해 계정을 활성화하세요.
             </p>
           </div>
         </FormSection>
 
         {/* Free benefits box */}
-        <div className="border border-[#e2e8f0] p-4">
-          <p className="space-y-1.5 text-xs text-[#555555]">
+        <div className="border border-default p-4">
+          <p className="space-y-1.5 text-xs text-secondary">
             <span className="flex items-center gap-1.5">✓ 자산 무제한 등록</span>
             <span className="flex items-center gap-1.5">✓ AI 보안 진단 무제한</span>
             <span className="flex items-center gap-1.5">✓ 신용카드 불필요</span>
@@ -242,15 +242,15 @@ export default function Register() {
             type="checkbox"
             checked={agreeTerms}
             onChange={(e) => setAgreeTerms(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-[#10b981]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-accent"
           />
-          <span className="text-xs leading-relaxed text-[#555555] break-keep">
+          <span className="text-xs leading-relaxed text-secondary break-keep">
             이용약관 및 개인정보처리방침에 동의합니다.{' '}
-            <Link href="/terms" className="text-[#1a1a1a] underline underline-offset-4 transition-colors duration-300 hover:text-[#555555]">
+            <Link href="/terms" className="text-primary underline underline-offset-4 transition-colors duration-300 hover:text-secondary">
               이용약관
             </Link>
             {' '}및{' '}
-            <Link href="/privacy" className="text-[#1a1a1a] underline underline-offset-4 transition-colors duration-300 hover:text-[#555555]">
+            <Link href="/privacy" className="text-primary underline underline-offset-4 transition-colors duration-300 hover:text-secondary">
               개인정보처리방침
             </Link>
           </span>
@@ -261,11 +261,11 @@ export default function Register() {
         </Button>
       </form>
 
-      <p className="mt-8 text-sm text-[#555555]">
+      <p className="mt-8 text-sm text-secondary">
         이미 계정이 있으신가요?{' '}
         <Link
           href="/auth/login"
-          className="font-medium text-[#1a1a1a] underline underline-offset-4 transition-colors duration-300 hover:text-[#555555]"
+          className="font-medium text-primary underline underline-offset-4 transition-colors duration-300 hover:text-secondary"
         >
           로그인
         </Link>
@@ -274,26 +274,26 @@ export default function Register() {
   );
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-[#1a1a1a] lg:grid lg:grid-cols-12">
+    <div className="min-h-screen bg-base text-primary lg:grid lg:grid-cols-12">
       {/* Left: Editorial Panel */}
-      <aside className="relative hidden border-r border-[#e2e8f0] lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12 xl:px-16">
+      <aside className="relative hidden border-r border-default lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12 xl:px-16">
         <div className="flex items-center justify-between gap-6">
-          <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-[#1a1a1a]">
+          <Link href="/" className="text-[13px] font-medium tracking-[-0.01em] text-primary">
             CERT SecurityAI Lab
           </Link>
-          <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">v2.0</span>
+          <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">v2.0</span>
         </div>
 
         <div className="break-keep py-16">
-          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">Security operations</p>
-          <h1 className="mt-6 max-w-[16ch] text-[3.25rem] font-medium leading-[0.95] tracking-[-0.03em] text-[#1a1a1a] xl:text-[4rem]">
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">Security operations</p>
+          <h1 className="mt-6 max-w-[16ch] text-[3.25rem] font-medium leading-[0.95] tracking-[-0.03em] text-primary xl:text-[4rem]">
             보안의 기준을 세우는 첫 단계.
           </h1>
-          <p className="mt-6 max-w-[34ch] text-sm leading-relaxed text-[#555555]">
+          <p className="mt-6 max-w-[34ch] text-sm leading-relaxed text-secondary">
             자산을 등록하고 KISA 기반 진단과 ISMS-P 매핑을 한 곳에서 시작하세요.
           </p>
 
-          <ul className="mt-12 border-t border-[#e2e8f0]">
+          <ul className="mt-12 border-t border-default">
             {[
               'KISA 기반 취약점 분석',
               'ISMS-P 80개 항목 자동 매핑',
@@ -301,10 +301,10 @@ export default function Register() {
             ].map((feature, index) => (
               <li
                 key={feature}
-                className="flex items-baseline justify-between gap-6 border-b border-[#e2e8f0] py-4 text-sm text-[#555555]"
+                className="flex items-baseline justify-between gap-6 border-b border-default py-4 text-sm text-secondary"
               >
                 <span>{feature}</span>
-                <span className="font-mono text-[12px] tracking-[0.14em] text-[#888888]">
+                <span className="font-mono text-[12px] tracking-[0.14em] text-muted">
                   {String(index + 1).padStart(2, '0')}
                 </span>
               </li>
@@ -312,7 +312,7 @@ export default function Register() {
           </ul>
         </div>
 
-        <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#888888]">
+        <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-muted">
           © 2026 CERT SecurityAI Lab
         </p>
       </aside>
@@ -323,7 +323,7 @@ export default function Register() {
       </main>
 
       {/* Mobile: full screen form */}
-      <div className="fixed inset-0 overflow-y-auto bg-[#f8fafc] lg:hidden">
+      <div className="fixed inset-0 overflow-y-auto bg-base lg:hidden">
         <div className="flex min-h-screen items-center justify-center px-6 py-10">
           <div className="w-full max-w-[440px]">{renderForm(false)}</div>
         </div>

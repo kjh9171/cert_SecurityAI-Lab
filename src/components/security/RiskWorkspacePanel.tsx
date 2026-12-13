@@ -102,21 +102,21 @@ export function RiskWorkspacePanel() {
         />
 
         <div className="grid grid-cols-1 gap-4 p-4 xl:grid-cols-[380px_1fr]">
-          <div className="rounded-lg border border-[#e2e8f0] p-3">
+          <div className="rounded-lg border border-default p-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[12px] font-semibold text-[#0f172a]">5×5 위험평가 매트릭스</h3>
-              <span className="text-[12px] text-[#94a3b8]">가능성 × 자산가치</span>
+              <h3 className="text-[12px] font-semibold text-primary">5×5 위험평가 매트릭스</h3>
+              <span className="text-[12px] text-accent">가능성 × 자산가치</span>
             </div>
             <div className="mt-3 grid grid-cols-[28px_repeat(5,1fr)] gap-1">
               <div />
               {[1, 2, 3, 4, 5].map((value) => (
-                <div key={value} className="text-center font-mono text-[12px] text-[#94a3b8]">
+                <div key={value} className="text-center font-mono text-[12px] text-accent">
                   V{value}
                 </div>
               ))}
               {[5, 4, 3, 2, 1].map((likelihood) => (
                 <div key={likelihood} className="contents">
-                  <div className="flex items-center justify-center font-mono text-[12px] text-[#94a3b8]">
+                  <div className="flex items-center justify-center font-mono text-[12px] text-accent">
                     L{likelihood}
                   </div>
                   {[1, 2, 3, 4, 5].map((value) => {
@@ -146,8 +146,8 @@ export function RiskWorkspacePanel() {
                 </div>
               ))}
             </div>
-            <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-2.5 py-2">
-              <label className="flex items-center gap-1.5 text-[12px] text-[#64748b]">
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-default bg-base px-2.5 py-2">
+              <label className="flex items-center gap-1.5 text-[12px] text-crit">
                 수용기준
                 <input
                   type="number"
@@ -155,7 +155,7 @@ export function RiskWorkspacePanel() {
                   max={125}
                   value={state.settings.doaThreshold}
                   onChange={(event) => actions.setDoaThreshold(Number(event.target.value) || 0)}
-                  className="h-7 w-16 rounded border border-[#e2e8f0] bg-white px-1.5 font-mono text-[12px] text-[#0f172a] outline-none focus:border-emerald-500"
+                  className="h-7 w-16 rounded border border-default bg-white px-1.5 font-mono text-[12px] text-primary outline-none focus:border-emerald-500"
                 />
                 점
               </label>
@@ -164,11 +164,11 @@ export function RiskWorkspacePanel() {
               </span>
             </div>
             <label className="mt-2 block">
-              <span className="mb-0.5 block text-[12px] uppercase tracking-[0.08em] text-[#94a3b8]">위험 수용 기준</span>
+              <span className="mb-0.5 block text-[12px] uppercase tracking-[0.08em] text-accent">위험 수용 기준</span>
               <input
                 value={state.settings.riskAppetite}
                 onChange={(event) => actions.setRiskAppetite(event.target.value)}
-                className="h-8 w-full rounded-md border border-[#e2e8f0] bg-white px-2 text-[12px] text-[#0f172a] outline-none focus:border-emerald-500"
+                className="h-8 w-full rounded-md border border-default bg-white px-2 text-[12px] text-primary outline-none focus:border-emerald-500"
               />
             </label>
           </div>
@@ -190,9 +190,9 @@ export function RiskWorkspacePanel() {
                 action={<PrimaryButton onClick={openAdd} disabled={assets.length === 0}>첫 위험 등록</PrimaryButton>}
               />
             ) : (
-              <div className="overflow-x-auto rounded-lg border border-[#e2e8f0]">
+              <div className="overflow-x-auto rounded-lg border border-default">
                 <table className="w-full min-w-[900px] text-left text-[12px]">
-                  <thead className="bg-[#f8fafc] font-mono text-[12px] uppercase tracking-[0.08em] text-[#64748b]">
+                  <thead className="bg-base font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
                     <tr>
                       <th className="px-3 py-2 font-medium">위험 시나리오</th>
                       <th className="px-3 py-2 font-medium">자산</th>
@@ -206,21 +206,21 @@ export function RiskWorkspacePanel() {
                       <th className="px-2 py-2 font-medium" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#f1f5f9]">
+                  <tbody className="divide-y bg-elevated">
                     {state.risks.map((risk) => {
                       const level = riskLevel(risk.dor);
                       const exceeded = risk.dor > state.settings.doaThreshold;
                       return (
                         <tr key={risk.id} className={exceeded ? 'bg-red-50/40' : ''}>
                           <td className="max-w-[200px] px-3 py-2.5">
-                            <p className="truncate font-medium text-[#0f172a]">{risk.title}</p>
-                            <p className="text-[12px] text-[#94a3b8]">{risk.owner || '담당자 미지정'}</p>
+                            <p className="truncate font-medium text-primary">{risk.title}</p>
+                            <p className="text-[12px] text-accent">{risk.owner || '담당자 미지정'}</p>
                           </td>
-                          <td className="px-3 py-2.5 text-[12px] text-[#475569]">{assetMap.get(risk.assetId)?.hostname ?? '-'}</td>
+                          <td className="px-3 py-2.5 text-[12px] text-secondary">{assetMap.get(risk.assetId)?.hostname ?? '-'}</td>
                           <td className="px-2 py-2.5 font-mono text-[12px]">{risk.assetValue}</td>
                           <td className="px-2 py-2.5 font-mono text-[12px]">{risk.threatLikelihood}</td>
                           <td className="px-2 py-2.5 font-mono text-[12px]">{risk.vulnerabilityLevel}</td>
-                          <td className={`px-2 py-2.5 font-mono text-[12px] font-bold ${exceeded ? 'text-red-700' : 'text-[#334155]'}`}>{risk.dor}</td>
+                          <td className={`px-2 py-2.5 font-mono text-[12px] font-bold ${exceeded ? 'text-red-700' : 'text-secondary'}`}>{risk.dor}</td>
                           <td className="px-2 py-2.5">
                             <span className={`rounded border px-1.5 py-0.5 font-mono text-[12px] ${RISK_TONE[level]}`}>
                               {riskLevelLabel(level)}
@@ -231,14 +231,14 @@ export function RiskWorkspacePanel() {
                               value={risk.treatmentPlan}
                               onChange={(event) => actions.updateRisk(risk.id, { treatmentPlan: event.target.value })}
                               placeholder="처리 계획"
-                              className="h-7 w-full min-w-[180px] rounded border border-[#e2e8f0] bg-white px-1.5 text-[12px] text-[#0f172a] outline-none placeholder:text-[#b6c2d2] focus:border-emerald-500"
+                              className="h-7 w-full min-w-[180px] rounded border border-default bg-white px-1.5 text-[12px] text-primary outline-none placeholder:border-hover focus:border-emerald-500"
                             />
                           </td>
                           <td className="px-2 py-2.5">
                             <select
                               value={risk.status}
                               onChange={(event) => actions.updateRisk(risk.id, { status: event.target.value as RiskTreatmentStatus })}
-                              className="h-7 rounded border border-[#e2e8f0] bg-white px-1 text-[12px] text-[#334155] outline-none focus:border-emerald-500"
+                              className="h-7 rounded border border-default bg-white px-1 text-[12px] text-secondary outline-none focus:border-emerald-500"
                             >
                               {TREATMENT_OPTIONS.map((option) => (
                                 <option key={option.value} value={option.value}>
@@ -252,7 +252,7 @@ export function RiskWorkspacePanel() {
                               type="button"
                               onClick={() => setDeleteTarget(risk.id)}
                               aria-label="위험 삭제"
-                              className="rounded p-1 text-[#94a3b8] hover:bg-red-50 hover:text-red-600"
+                              className="rounded p-1 text-accent hover:bg-red-50 hover:text-red-600"
                             >
                               <Trash2 className="h-3 w-3" />
                             </button>
@@ -313,9 +313,9 @@ export function RiskWorkspacePanel() {
               options={[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: String(n) }))}
             />
           </div>
-          <div className="flex items-center justify-between rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2 text-[12px]">
-            <span className="text-[#64748b]">예상 위험도(DoR)</span>
-            <span className="font-mono font-bold text-[#0f172a]">{dorPreview}</span>
+          <div className="flex items-center justify-between rounded-md border border-default bg-base px-3 py-2 text-[12px]">
+            <span className="text-crit">예상 위험도(DoR)</span>
+            <span className="font-mono font-bold text-primary">{dorPreview}</span>
             <span className={`rounded border px-1.5 py-0.5 font-mono text-[12px] ${RISK_TONE[previewLevel]}`}>
               {riskLevelLabel(previewLevel)}
             </span>

@@ -5,7 +5,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import Link from '@/lib/router-link';
 
 const fieldClass =
-  'w-full border border-[#e2e8f0] bg-transparent text-sm text-[#1a1a1a] placeholder:text-[#929292] transition-colors duration-300 focus:border-[#10b981] focus:outline-none';
+  'w-full border border-default bg-transparent text-sm text-primary placeholder:text-muted transition-colors duration-300 focus:text-accent focus:outline-none';
 
 export default function ContactPage() {
   useEffect(() => {
@@ -50,36 +50,36 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-[#1a1a1a]">
+    <div className="min-h-screen bg-base text-primary">
       <Navbar />
       <main className="mx-auto w-full max-w-xl px-4 py-16 sm:px-6 break-keep">
-        <div className="mb-8 border-b border-[#e2e8f0] pb-8">
-          <svg className="mb-4 h-6 w-6 text-[#888888]" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+        <div className="mb-8 border-b border-default pb-8">
+          <svg className="mb-4 h-6 w-6 text-muted" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 9.75a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
           </svg>
           <h1 className="text-2xl font-medium tracking-[-0.03em]">문의하기</h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#6b6b6b]">
+          <p className="mt-2 text-sm leading-relaxed text-crit">
             궁금한 점이나 문의사항이 있으시면 편하게 남겨주세요.
           </p>
         </div>
 
         {/* Contact Info Strip */}
-        <div className="mb-6 border border-[#e2e8f0] bg-white p-5">
-          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.12em] text-[#737373]">📧 대표 이메일</p>
-          <a href="mailto:gimjonghwan319@gmail.com" className="text-sm font-medium text-[#1a1a1a] underline underline-offset-4 transition-colors duration-300 hover:text-[#10b981]">
+        <div className="mb-6 border border-default bg-white p-5">
+          <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.12em] text-crit">📧 대표 이메일</p>
+          <a href="mailto:gimjonghwan319@gmail.com" className="text-sm font-medium text-primary underline underline-offset-4 transition-colors duration-300 hover:text-accent">
             gimjonghwan319@gmail.com
           </a>
-          <p className="mt-2 text-xs text-[#7d7d7d]">🕐 평일 09:00–18:00 (KST)</p>
-          <p className="mt-2 text-xs text-[#7d7d7d]">📬 예상 응답 시간: 영업일 기준 24시간 이내</p>
+          <p className="mt-2 text-xs text-safe">🕐 평일 09:00–18:00 (KST)</p>
+          <p className="mt-2 text-xs text-safe">📬 예상 응답 시간: 영업일 기준 24시간 이내</p>
         </div>
 
         {successMessage ? (
-          <div className="border border-[#e2e8f0] bg-white p-8 text-center">
-            <svg className="mx-auto mb-4 h-6 w-6 text-[#737373]" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+          <div className="border border-default bg-white p-8 text-center">
+            <svg className="mx-auto mb-4 h-6 w-6 text-crit" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
             </svg>
-            <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-[#737373]">접수 완료</p>
-            <p className="text-sm leading-relaxed text-[#6b6b6b]">{successMessage.replace('✅ ', '')}</p>
+            <p className="mb-2 font-mono text-[12px] uppercase tracking-[0.14em] text-crit">접수 완료</p>
+            <p className="text-sm leading-relaxed text-crit">{successMessage.replace('✅ ', '')}</p>
             <Button variant="outline" className="mt-6" onClick={() => setSuccessMessage('')}>
               새로운 문의하기
             </Button>
@@ -92,10 +92,10 @@ export default function ContactPage() {
 
         {showForm && (
           <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-4">
-            <div className="my-8 w-full max-w-[420px] border border-[#d1d5db] bg-white p-6">
-              <div className="mb-5 flex items-center justify-between border-b border-[#e2e8f0] pb-4">
+            <div className="my-8 w-full max-w-[420px] border border-hover bg-white p-6">
+              <div className="mb-5 flex items-center justify-between border-b border-default pb-4">
                 <h3 className="text-base font-medium tracking-[-0.02em]">문의 작성</h3>
-                <button onClick={() => setShowForm(false)} className="flex h-7 w-7 items-center justify-center border border-transparent text-[#888888] transition-colors duration-300 hover:border-[#10b981]/40 hover:text-[#10b981]">
+                <button onClick={() => setShowForm(false)} className="flex h-7 w-7 items-center justify-center border border-transparent text-muted transition-colors duration-300 hover:text-accent/40 hover:text-accent">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
@@ -103,7 +103,7 @@ export default function ContactPage() {
               </div>
               <div className="space-y-3.5">
                 <div>
-                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-[#737373]">이름</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-crit">이름</label>
                   <input
                     type="text"
                     value={name}
@@ -114,7 +114,7 @@ export default function ContactPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-[#737373]">이메일</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-crit">이메일</label>
                   <input
                     type="email"
                     value={email}
@@ -125,21 +125,21 @@ export default function ContactPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-[#737373]">문의 유형</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-crit">문의 유형</label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
                     className={`h-12 appearance-none px-4 ${fieldClass}`}
                     required
                   >
-                    <option value="" disabled className="text-[#929292]">문의 유형을 선택해주세요</option>
-                    <option value="요금 문의" className="text-[#1a1a1a]">요금 문의</option>
-                    <option value="기술 지원" className="text-[#1a1a1a]">기술 지원</option>
-                    <option value="기타 문의" className="text-[#1a1a1a]">기타 문의</option>
+                    <option value="" disabled className="text-muted">문의 유형을 선택해주세요</option>
+                    <option value="요금 문의" className="text-primary">요금 문의</option>
+                    <option value="기술 지원" className="text-primary">기술 지원</option>
+                    <option value="기타 문의" className="text-primary">기타 문의</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-[#737373]">기업 규모</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-crit">기업 규모</label>
                   <select
                     value={companySize}
                     onChange={(e) => setCompanySize(e.target.value)}
@@ -153,7 +153,7 @@ export default function ContactPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-[#737373]">관심 플랜</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-crit">관심 플랜</label>
                   <select
                     value={interestedPlan}
                     onChange={(e) => setInterestedPlan(e.target.value)}
@@ -164,7 +164,7 @@ export default function ContactPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-[#737373]">제목</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-crit">제목</label>
                   <input
                     type="text"
                     value={title}
@@ -175,7 +175,7 @@ export default function ContactPage() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-[#737373]">내용</label>
+                  <label className="mb-1.5 block font-mono text-[12px] uppercase tracking-[0.12em] text-crit">내용</label>
                   <textarea
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
@@ -194,9 +194,9 @@ export default function ContactPage() {
           </div>
         )}
 
-        <div className="mt-12 border-t border-[#e2e8f0] pt-8 text-center">
-          <p className="mb-2 text-sm text-[#7d7d7d]">이미 계정이 있으신가요?</p>
-          <Link href="/auth/login" className="text-sm font-medium text-[#1a1a1a] underline underline-offset-4 transition-colors duration-300 hover:text-[#10b981]">
+        <div className="mt-12 border-t border-default pt-8 text-center">
+          <p className="mb-2 text-sm text-safe">이미 계정이 있으신가요?</p>
+          <Link href="/auth/login" className="text-sm font-medium text-primary underline underline-offset-4 transition-colors duration-300 hover:text-accent">
             로그인하여 문의 내역 확인하기 →
           </Link>
         </div>

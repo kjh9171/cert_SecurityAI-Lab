@@ -13,7 +13,7 @@ export async function exportElementToPdf(
   const scale = options?.scale ?? 2;
   const canvas = await html2canvas(element, {
     scale,
-    backgroundColor: options?.backgroundColor ?? '#ffffff',
+    backgroundColor: options?.backgroundColor ?? 'var(--bg-surface)',
     useCORS: true,
     logging: false,
     windowWidth: element.scrollWidth,
@@ -35,7 +35,7 @@ export async function exportElementToPdf(
     pageCanvas.height = sliceHeightPx;
     const ctx = pageCanvas.getContext('2d');
     if (!ctx) throw new Error('PDF 생성 중 캔버스 컨텍스트를 얻지 못했습니다.');
-    ctx.fillStyle = options?.backgroundColor ?? '#ffffff';
+    ctx.fillStyle = options?.backgroundColor ?? 'var(--bg-surface)';
     ctx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
     ctx.drawImage(
       canvas,

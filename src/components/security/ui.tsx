@@ -16,7 +16,7 @@ export function Panel({
   id?: string;
 }) {
   return (
-    <section id={id} className={`rounded-lg border border-[#e2e8f0] bg-white ${className}`}>
+    <section id={id} className={`rounded-lg border border-default bg-white ${className}`}>
       {children}
     </section>
   );
@@ -34,16 +34,16 @@ export function SectionHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 border-b border-[#eef2f6] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 border-b bg-hover px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         {eyebrow && (
-          <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-[#059669]">{eyebrow}</p>
+          <p className="font-mono text-[12px] uppercase tracking-[0.16em] text-safe">{eyebrow}</p>
         )}
-        <h2 className="mt-0.5 break-keep text-[15px] font-semibold tracking-[-0.02em] text-[#0f172a]">
+        <h2 className="mt-0.5 break-keep text-[15px] font-semibold tracking-[-0.02em] text-primary">
           {title}
         </h2>
         {description && (
-          <p className="mt-1 break-keep text-[12px] leading-5 text-[#64748b]">{description}</p>
+          <p className="mt-1 break-keep text-[12px] leading-5 text-crit">{description}</p>
         )}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -73,17 +73,17 @@ export function KpiCard({
   accent?: keyof typeof KPI_ACCENTS;
 }) {
   return (
-    <div className="rounded-lg border border-[#e2e8f0] bg-white p-4">
+    <div className="rounded-lg border border-default bg-white p-4">
       <div className="flex items-start justify-between gap-3">
-        <p className="break-keep font-mono text-[12px] uppercase tracking-[0.1em] text-[#64748b]">{label}</p>
+        <p className="break-keep font-mono text-[12px] uppercase tracking-[0.1em] text-crit">{label}</p>
         {icon && (
           <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border ${KPI_ACCENTS[accent]}`}>
             {icon}
           </span>
         )}
       </div>
-      <p className="mt-3 text-[26px] font-semibold leading-none tracking-[-0.04em] text-[#0f172a]">{value}</p>
-      {hint && <p className="mt-2 break-keep text-[12px] leading-4 text-[#94a3b8]">{hint}</p>}
+      <p className="mt-3 text-[26px] font-semibold leading-none tracking-[-0.04em] text-primary">{value}</p>
+      {hint && <p className="mt-2 break-keep text-[12px] leading-4 text-accent">{hint}</p>}
     </div>
   );
 }
@@ -145,10 +145,10 @@ export function ScoreBar({
   return (
     <div>
       <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="text-[12px] text-[#64748b]">{label ?? '보안 점수'}</span>
-        <span className="font-mono text-[12px] font-semibold text-[#0f172a]">{score}%</span>
+        <span className="text-[12px] text-crit">{label ?? '보안 점수'}</span>
+        <span className="font-mono text-[12px] font-semibold text-primary">{score}%</span>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#eef2f6]">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-hover">
         <div className={`h-full rounded-full transition-[width] duration-500 ${color}`} style={{ width: `${Math.max(0, Math.min(100, score))}%` }} />
       </div>
     </div>
@@ -174,7 +174,7 @@ export function CopyButton({
         setCopied(true);
         window.setTimeout(() => setCopied(false), 1500);
       }}
-      className={`inline-flex items-center gap-1 rounded-md border border-[#e2e8f0] bg-white px-2 py-1 text-[12px] font-medium text-[#475569] transition-colors hover:border-emerald-300 hover:text-emerald-700 ${className}`}
+      className={`inline-flex items-center gap-1 rounded-md border border-default bg-white px-2 py-1 text-[12px] font-medium text-secondary transition-colors hover:border-emerald-300 hover:text-emerald-700 ${className}`}
     >
       {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
       {copied ? '복사됨' : label}
@@ -210,18 +210,18 @@ export function Modal({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className={`w-full ${width} rounded-lg border border-[#e2e8f0] bg-white shadow-xl`}>
-        <div className="flex items-start justify-between gap-4 border-b border-[#eef2f6] px-5 py-4">
+      <div className={`w-full ${width} rounded-lg border border-default bg-white shadow-xl`}>
+        <div className="flex items-start justify-between gap-4 border-b bg-hover px-5 py-4">
           <div>
-            <h3 className="text-[15px] font-semibold text-[#0f172a]">{title}</h3>
-            {description && <p className="mt-1 break-keep text-[12px] leading-5 text-[#64748b]">{description}</p>}
+            <h3 className="text-[15px] font-semibold text-primary">{title}</h3>
+            {description && <p className="mt-1 break-keep text-[12px] leading-5 text-crit">{description}</p>}
           </div>
-          <button type="button" onClick={onClose} aria-label="닫기" className="rounded-md p-1 text-[#94a3b8] hover:bg-[#f1f5f9] hover:text-[#334155]">
+          <button type="button" onClick={onClose} aria-label="닫기" className="rounded-md p-1 text-accent hover:bg-elevated hover:text-secondary">
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="px-5 py-4">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-[#eef2f6] px-5 py-3">{footer}</div>}
+        {footer && <div className="flex justify-end gap-2 border-t bg-hover px-5 py-3">{footer}</div>}
       </div>
     </div>
   );
@@ -256,18 +256,18 @@ export function Drawer({
   return (
     <div className="fixed inset-0 z-[130] flex justify-end bg-black/40" role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" aria-label="닫기" className="absolute inset-0 cursor-default" onClick={onClose} />
-      <div ref={panelRef} className="relative flex h-full w-full max-w-[520px] flex-col border-l border-[#e2e8f0] bg-white shadow-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-[#eef2f6] px-5 py-4">
+      <div ref={panelRef} className="relative flex h-full w-full max-w-[520px] flex-col border-l border-default bg-white shadow-2xl">
+        <div className="flex items-start justify-between gap-4 border-b bg-hover px-5 py-4">
           <div className="min-w-0">
-            <h3 className="break-keep text-[15px] font-semibold text-[#0f172a]">{title}</h3>
-            {subtitle && <p className="mt-1 break-keep text-[12px] text-[#64748b]">{subtitle}</p>}
+            <h3 className="break-keep text-[15px] font-semibold text-primary">{title}</h3>
+            {subtitle && <p className="mt-1 break-keep text-[12px] text-crit">{subtitle}</p>}
           </div>
-          <button type="button" onClick={onClose} aria-label="닫기" className="rounded-md p-1 text-[#94a3b8] hover:bg-[#f1f5f9] hover:text-[#334155]">
+          <button type="button" onClick={onClose} aria-label="닫기" className="rounded-md p-1 text-accent hover:bg-elevated hover:text-secondary">
             <X className="h-4 w-4" />
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="border-t border-[#eef2f6] px-5 py-3">{footer}</div>}
+        {footer && <div className="border-t bg-hover px-5 py-3">{footer}</div>}
       </div>
     </div>
   );
@@ -287,8 +287,8 @@ export function EmptyWorkspace({
   return (
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
       <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">{icon}</div>
-      <p className="break-keep text-[14px] font-semibold text-[#0f172a]">{title}</p>
-      <p className="mt-1.5 max-w-md break-keep text-[12px] leading-5 text-[#64748b]">{description}</p>
+      <p className="break-keep text-[14px] font-semibold text-primary">{title}</p>
+      <p className="mt-1.5 max-w-md break-keep text-[12px] leading-5 text-crit">{description}</p>
       {action && <div className="mt-5 flex flex-wrap items-center justify-center gap-2">{action}</div>}
     </div>
   );
@@ -297,7 +297,7 @@ export function EmptyWorkspace({
 const PRIMARY_BUTTON_CLASS =
   'inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-emerald-600 px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50';
 const SECONDARY_BUTTON_CLASS =
-  'inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-[#e2e8f0] bg-white px-3.5 text-[12px] font-medium text-[#475569] transition-colors hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-default bg-white px-3.5 text-[12px] font-medium text-secondary transition-colors hover:border-emerald-300 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-50';
 
 export function PrimaryButton({
   children,
@@ -390,15 +390,15 @@ export function TextField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[12px] font-medium text-[#475569]">{label}</span>
+      <span className="mb-1 block text-[12px] font-medium text-secondary">{label}</span>
       <input
         type={type}
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className={`h-9 w-full rounded-md border bg-white px-3 text-[12px] text-[#0f172a] outline-none transition-colors placeholder:text-[#b6c2d2] focus:border-emerald-500 disabled:bg-[#f8fafc] disabled:text-[#94a3b8] ${
-          error ? 'border-red-300' : 'border-[#e2e8f0]'
+        className={`h-9 w-full rounded-md border bg-white px-3 text-[12px] text-primary outline-none transition-colors placeholder:border-hover focus:border-emerald-500 disabled:bg-base disabled:text-accent ${
+          error ? 'border-red-300' : 'border-default'
         }`}
       />
       {error && <span className="mt-1 block text-[12px] text-red-600">{error}</span>}
@@ -419,11 +419,11 @@ export function SelectField({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[12px] font-medium text-[#475569]">{label}</span>
+      <span className="mb-1 block text-[12px] font-medium text-secondary">{label}</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-9 w-full rounded-md border border-[#e2e8f0] bg-white px-2 text-[12px] text-[#0f172a] outline-none focus:border-emerald-500"
+        className="h-9 w-full rounded-md border border-default bg-white px-2 text-[12px] text-primary outline-none focus:border-emerald-500"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -476,7 +476,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <p className="break-keep text-[12px] leading-5 text-[#475569]">{description}</p>
+      <p className="break-keep text-[12px] leading-5 text-secondary">{description}</p>
     </Modal>
   );
 }

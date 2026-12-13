@@ -35,39 +35,39 @@ const LOG_TYPE_LABELS: Record<string, string> = {
 };
 
 const LOG_TYPE_BADGE: Record<string, string> = {
-  LOGIN: 'border-[#d9dde3] text-[#666666]',
-  LOGOUT: 'border-[#d9dde3] text-[#666666]',
+  LOGIN: 'border-hover text-crit',
+  LOGOUT: 'border-hover text-crit',
   ASSET_CREATE: 'border-emerald-500/30 text-emerald-600',
   ASSET_UPDATE: 'border-amber-500/30 text-amber-600',
-  ASSET_DELETE: 'border-[#dc2626]/40 text-[#dc2626]',
-  SCAN_UPLOAD: 'border-[#d1d5db] text-[#555555]',
-  SCAN_ANALYZE: 'border-[#d1d5db] text-[#555555]',
-  REPORT_VIEW: 'border-[#d9dde3] text-[#666666]',
-  GAP_UPDATE: 'border-[#d9dde3] text-[#666666]',
-  MANUAL_UPDATE: 'border-[#d9dde3] text-[#666666]',
+  ASSET_DELETE: 'text-crit/40 text-crit',
+  SCAN_UPLOAD: 'border-hover text-secondary',
+  SCAN_ANALYZE: 'border-hover text-secondary',
+  REPORT_VIEW: 'border-hover text-crit',
+  GAP_UPDATE: 'border-hover text-crit',
+  MANUAL_UPDATE: 'border-hover text-crit',
   INQUIRY_CREATE: 'border-amber-500/30 text-amber-600',
-  ADMIN_ACTION: 'border-[#dc2626]/40 text-[#dc2626]',
+  ADMIN_ACTION: 'text-crit/40 text-crit',
 };
 
 export function LogTable({ logs, isLoading }: LogTableProps) {
   if (isLoading) {
     return (
       <div className="flex h-32 items-center justify-center">
-        <div className="h-6 w-6 animate-spin rounded-full border border-[#c0c0c0] border-t-transparent" />
+        <div className="h-6 w-6 animate-spin rounded-full border border-hover border-t-transparent" />
       </div>
     );
   }
 
   if (!logs || logs.length === 0) {
     return (
-      <div className="py-8 text-center text-[12px] text-[#888888]">로그가 없습니다.</div>
+      <div className="py-8 text-center text-[12px] text-muted">로그가 없습니다.</div>
     );
   }
 
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full text-left text-xs">
-        <thead className="border-b border-[#e2e8f0] font-mono text-[12px] uppercase tracking-[0.12em] text-[#7d7d7d]">
+        <thead className="border-b border-default font-mono text-[12px] uppercase tracking-[0.12em] text-safe">
           <tr>
             <th className="px-3 py-2 font-normal">일시</th>
             <th className="px-3 py-2 font-normal">사용자</th>
@@ -79,28 +79,28 @@ export function LogTable({ logs, isLoading }: LogTableProps) {
         </thead>
         <tbody>
           {logs.map((log) => (
-            <tr key={log.id} className="border-b border-[#f0f0f0] text-[#4a4a4a] transition-colors duration-300 hover:bg-[#fafafa]">
-              <td className="whitespace-nowrap px-3 py-2 font-mono text-[12px] text-[#888888]">
+            <tr key={log.id} className="border-b bg-hover text-secondary transition-colors duration-300 hover:bg-base">
+              <td className="whitespace-nowrap px-3 py-2 font-mono text-[12px] text-muted">
                 {new Date(log.createdAt).toLocaleString('ko-KR')}
               </td>
               <td className="px-3 py-2">
                 <div className="flex items-center gap-2">
-                  <span className={`h-1.5 w-1.5 rounded-full ${log.user?.role === 'ADMIN' ? 'bg-[#dc2626]' : 'bg-[#cccccc]'}`} />
-                  <span className="text-[#555555]">{log.user?.name || log.user?.email || '-'}</span>
+                  <span className={`h-1.5 w-1.5 rounded-full ${log.user?.role === 'ADMIN' ? 'text-crit' : 'border-hover'}`} />
+                  <span className="text-secondary">{log.user?.name || log.user?.email || '-'}</span>
                 </div>
               </td>
               <td className="px-3 py-2">
-                <span className={`inline-block whitespace-nowrap border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] ${LOG_TYPE_BADGE[log.type] || 'border-[#d9dde3] text-[#666666]'}`}>
+                <span className={`inline-block whitespace-nowrap border px-2 py-0.5 font-mono text-[12px] uppercase tracking-[0.06em] ${LOG_TYPE_BADGE[log.type] || 'border-hover text-crit'}`}>
                   {LOG_TYPE_LABELS[log.type] || log.type}
                 </span>
               </td>
-              <td className="max-w-[200px] truncate px-3 py-2 text-[#666666]" title={log.action || ''}>
+              <td className="max-w-[200px] truncate px-3 py-2 text-crit" title={log.action || ''}>
                 {log.action || '-'}
               </td>
-              <td className="max-w-[120px] truncate px-3 py-2 text-[#7d7d7d]">
+              <td className="max-w-[120px] truncate px-3 py-2 text-safe">
                 {log.target || '-'}
               </td>
-              <td className="px-3 py-2 font-mono text-[12px] text-[#888888]">
+              <td className="px-3 py-2 font-mono text-[12px] text-muted">
                 {log.ip || '-'}
               </td>
             </tr>

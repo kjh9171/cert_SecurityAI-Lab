@@ -254,8 +254,8 @@ export function ScanWorkspacePanel() {
 
         <div className="grid grid-cols-1 gap-4 p-4 xl:grid-cols-2">
           {/* Script distribution */}
-          <div className="rounded-lg border border-[#e2e8f0]">
-            <div className="flex flex-wrap items-center gap-1 border-b border-[#eef2f6] p-2">
+          <div className="rounded-lg border border-default">
+            <div className="flex flex-wrap items-center gap-1 border-b bg-hover p-2">
               {SCRIPTS.map((item) => (
                 <button
                   key={item.key}
@@ -264,7 +264,7 @@ export function ScanWorkspacePanel() {
                   className={`rounded-md px-2.5 py-1.5 text-[12px] font-medium transition-colors ${
                     activeScript === item.key
                       ? 'bg-emerald-600 text-white'
-                      : 'text-[#475569] hover:bg-[#f1f5f9]'
+                      : 'text-secondary hover:bg-elevated'
                   }`}
                 >
                   {item.label}
@@ -272,7 +272,7 @@ export function ScanWorkspacePanel() {
               ))}
             </div>
             <div className="space-y-3 p-3">
-              <p className="break-keep text-[12px] text-[#64748b]">{script.description}</p>
+              <p className="break-keep text-[12px] text-crit">{script.description}</p>
               <div className="flex flex-wrap items-center gap-2">
                 <PrimaryButton onClick={() => void copyScript()} disabled={!scriptContent}>
                   <ClipboardCopy className="h-3.5 w-3.5" />
@@ -285,13 +285,13 @@ export function ScanWorkspacePanel() {
                   </SecondaryButton>
                 </a>
               </div>
-              <div className="rounded-md border border-[#e2e8f0] bg-[#f8fafc] p-2.5">
-                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-[#64748b]">SHA-256</p>
-                <p className="mt-1 break-all font-mono text-[12px] leading-4 text-[#334155]">
+              <div className="rounded-md border border-default bg-base p-2.5">
+                <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-crit">SHA-256</p>
+                <p className="mt-1 break-all font-mono text-[12px] leading-4 text-secondary">
                   {scriptLoading ? '계산 중...' : scriptHash || '스크립트를 불러오지 못했습니다.'}
                 </p>
               </div>
-              <div className="max-h-[260px] overflow-auto rounded-md border border-[#e2e8f0] bg-[#0f172a] p-3">
+              <div className="max-h-[260px] overflow-auto rounded-md border border-default text-primary p-3">
                 {scriptLoading ? (
                   <p className="flex items-center gap-2 text-[12px] text-slate-300">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" /> 스크립트 로딩 중...
@@ -306,9 +306,9 @@ export function ScanWorkspacePanel() {
           </div>
 
           {/* Result upload */}
-          <div className="rounded-lg border border-[#e2e8f0]">
-            <div className="border-b border-[#eef2f6] px-3 py-2.5">
-              <h3 className="text-[12px] font-semibold text-[#0f172a]">진단 결과 업로드</h3>
+          <div className="rounded-lg border border-default">
+            <div className="border-b bg-hover px-3 py-2.5">
+              <h3 className="text-[12px] font-semibold text-primary">진단 결과 업로드</h3>
             </div>
             <div className="space-y-3 p-3">
               <SelectField
@@ -346,14 +346,14 @@ export function ScanWorkspacePanel() {
                   void handleFile(event.dataTransfer.files?.[0]);
                 }}
                 className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-7 text-center transition-colors ${
-                  dragActive ? 'border-emerald-400 bg-emerald-50' : 'border-[#e2e8f0] bg-[#f8fafc]'
+                  dragActive ? 'border-emerald-400 bg-emerald-50' : 'border-default bg-base'
                 }`}
               >
                 <UploadCloud className="h-7 w-7 text-emerald-500" />
-                <p className="mt-2 break-keep text-[12px] font-medium text-[#0f172a]">
+                <p className="mt-2 break-keep text-[12px] font-medium text-primary">
                   JSON 결과 파일을 드래그하거나 선택하세요
                 </p>
-                <p className="mt-1 text-[12px] text-[#94a3b8]">.json · 최대 5MB · 서버 스키마 검증</p>
+                <p className="mt-1 text-[12px] text-accent">.json · 최대 5MB · 서버 스키마 검증</p>
                 <input
                   ref={fileRef}
                   type="file"
@@ -373,7 +373,7 @@ export function ScanWorkspacePanel() {
                   <PlayCircle className="h-3.5 w-3.5" />
                   샘플 진단결과 즉시 파싱 시뮬레이션
                 </SecondaryButton>
-                <span className="text-[12px] text-[#94a3b8]">
+                <span className="text-[12px] text-accent">
                   등록 자산의 최근 결과 {assetVulnerabilities.length}건
                 </span>
               </div>
@@ -394,14 +394,14 @@ export function ScanWorkspacePanel() {
         </div>
 
         {lastResult && (
-          <div className="border-t border-[#eef2f6] p-4">
+          <div className="border-t bg-hover p-4">
             <div className="mb-2 flex items-center gap-2">
-              <Terminal className="h-3.5 w-3.5 text-[#64748b]" />
-              <h3 className="text-[12px] font-semibold text-[#0f172a]">최근 파싱 결과 미리보기</h3>
+              <Terminal className="h-3.5 w-3.5 text-crit" />
+              <h3 className="text-[12px] font-semibold text-primary">최근 파싱 결과 미리보기</h3>
             </div>
-            <div className="overflow-x-auto rounded-md border border-[#e2e8f0]">
+            <div className="overflow-x-auto rounded-md border border-default">
               <table className="w-full min-w-[720px] text-left text-[12px]">
-                <thead className="bg-[#f8fafc] font-mono text-[12px] uppercase tracking-[0.08em] text-[#64748b]">
+                <thead className="bg-base font-mono text-[12px] uppercase tracking-[0.08em] text-crit">
                   <tr>
                     <th className="px-3 py-2 font-medium">코드</th>
                     <th className="px-3 py-2 font-medium">항목</th>
@@ -410,14 +410,14 @@ export function ScanWorkspacePanel() {
                     <th className="px-3 py-2 font-medium">증적</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f1f5f9]">
+                <tbody className="divide-y bg-elevated">
                   {lastResult.results.map((item) => (
                     <tr key={item.code}>
-                      <td className="px-3 py-2 font-mono text-[12px] text-[#334155]">{item.code}</td>
-                      <td className="px-3 py-2 text-[#0f172a]">{item.title}</td>
+                      <td className="px-3 py-2 font-mono text-[12px] text-secondary">{item.code}</td>
+                      <td className="px-3 py-2 text-primary">{item.title}</td>
                       <td className="px-3 py-2"><SeverityPill severity={item.severity} /></td>
                       <td className="px-3 py-2"><VulnerabilityPill status={item.status} /></td>
-                      <td className="max-w-[320px] truncate px-3 py-2 font-mono text-[12px] text-[#64748b]">{item.evidence}</td>
+                      <td className="max-w-[320px] truncate px-3 py-2 font-mono text-[12px] text-crit">{item.evidence}</td>
                     </tr>
                   ))}
                 </tbody>

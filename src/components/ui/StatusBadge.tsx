@@ -57,15 +57,15 @@ export function StatusDot({ status, size = 'sm', className = '' }: StatusDotProp
   const colorClasses: Record<StatusType, string> = {
     Y: 'bg-emerald-400',
     P: 'bg-amber-400',
-    N: 'bg-[#dc2626]',
-    NA: 'bg-[#cccccc]',
-    '-': 'bg-[#dcdcdc]',
+    N: 'text-crit',
+    NA: 'border-hover',
+    '-': 'border-hover',
     completed: 'bg-emerald-400',
     in_progress: 'bg-amber-400',
     approved: 'bg-emerald-400',
-    rejected: 'bg-[#dc2626]',
-    submitted: 'bg-[#acacac]',
-    draft: 'bg-[#dcdcdc]',
+    rejected: 'text-crit',
+    submitted: 'text-accent',
+    draft: 'border-hover',
   };
 
   return (
@@ -90,8 +90,8 @@ export function StatusChip({ status, count, className = '', onClick }: StatusChi
   const variantBorder: Record<string, string> = {
     low: 'border-emerald-500/30 text-emerald-600',
     medium: 'border-amber-500/30 text-amber-600',
-    critical: 'border-[#dc2626]/40 text-[#dc2626]',
-    neutral: 'border-[#d9dde3] text-[#666666]',
+    critical: 'text-crit/40 text-crit',
+    neutral: 'border-hover text-crit',
     high: 'border-amber-500/40 text-amber-600',
   };
 
@@ -105,14 +105,14 @@ export function StatusChip({ status, count, className = '', onClick }: StatusChi
       className={`
         inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.08em] transition-colors duration-300
         ${variantBorder[variant]}
-        ${isInteractive ? 'cursor-pointer hover:border-[#10b981]/70 hover:text-[#10b981]' : 'cursor-default'}
+        ${isInteractive ? 'cursor-pointer hover:text-accent/70 hover:text-accent' : 'cursor-default'}
         ${className}
       `}
       aria-pressed={isInteractive ? undefined : false}
     >
       <span className="font-medium">{config.label}</span>
       {count !== undefined && (
-        <span className="border border-[#d9dde3] px-1.5 py-0.5 text-[12px] font-medium text-[#555555]">
+        <span className="border border-hover px-1.5 py-0.5 text-[12px] font-medium text-secondary">
           {count}
         </span>
       )}

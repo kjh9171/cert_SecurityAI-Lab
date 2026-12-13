@@ -73,14 +73,14 @@ export function IsmsChecklistPanel() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-3 border-b border-[#eef2f6] px-4 py-3 sm:grid-cols-[220px_1fr]">
-        <div className="rounded-md border border-[#e2e8f0] bg-[#f8fafc] p-2.5">
+      <div className="grid grid-cols-1 gap-3 border-b bg-hover px-4 py-3 sm:grid-cols-[220px_1fr]">
+        <div className="rounded-md border border-default bg-base p-2.5">
           <ScoreBar
             score={selectedAssetReadiness?.readiness ?? metrics.ismsReadiness}
             label={selectedAssetReadiness ? `${selectedAssetReadiness.asset.hostname} 이행률` : 'ISMS-P 이행률'}
           />
-          <p className="mt-2 text-[12px] leading-4 text-[#64748b]">
-            미이행·부분이행 <span className="font-semibold text-[#0f172a]">{scopedGaps.length}건</span>
+          <p className="mt-2 text-[12px] leading-4 text-crit">
+            미이행·부분이행 <span className="font-semibold text-primary">{scopedGaps.length}건</span>
             {selectedAssetReadiness ? ` · 연결 통제 ${selectedAssetReadiness.linkedControls}건` : ''}
           </p>
         </div>
@@ -88,7 +88,7 @@ export function IsmsChecklistPanel() {
           <select
             value={assetFilter}
             onChange={(event) => setAssetFilter(event.target.value)}
-            className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2 text-[12px] text-[#334155] outline-none focus:border-emerald-500"
+            className="h-8 rounded-md border border-default bg-white px-2 text-[12px] text-secondary outline-none focus:border-emerald-500"
           >
             <option value="ALL">전체 자산</option>
             {state.assets.map((asset) => (
@@ -100,7 +100,7 @@ export function IsmsChecklistPanel() {
           <select
             value={domainFilter}
             onChange={(event) => setDomainFilter(event.target.value as 'ALL' | IsmsDomain)}
-            className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2 text-[12px] text-[#334155] outline-none focus:border-emerald-500"
+            className="h-8 rounded-md border border-default bg-white px-2 text-[12px] text-secondary outline-none focus:border-emerald-500"
           >
             <option value="ALL">전체 영역</option>
             {ISMS_DOMAINS.map((domain) => (
@@ -112,7 +112,7 @@ export function IsmsChecklistPanel() {
           <select
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value as 'ALL' | IsmsStatus)}
-            className="h-8 rounded-md border border-[#e2e8f0] bg-white px-2 text-[12px] text-[#334155] outline-none focus:border-emerald-500"
+            className="h-8 rounded-md border border-default bg-white px-2 text-[12px] text-secondary outline-none focus:border-emerald-500"
           >
             <option value="ALL">전체 상태</option>
             {STATUS_BUTTONS.map((status) => (
@@ -122,31 +122,31 @@ export function IsmsChecklistPanel() {
             ))}
           </select>
           <div className="relative ml-auto w-full sm:w-60">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#94a3b8]" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-accent" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="통제번호·항목 검색"
-              className="h-8 w-full rounded-md border border-[#e2e8f0] bg-white pl-8 pr-2 text-[12px] text-[#0f172a] outline-none placeholder:text-[#b6c2d2] focus:border-emerald-500"
+              className="h-8 w-full rounded-md border border-default bg-white pl-8 pr-2 text-[12px] text-primary outline-none placeholder:border-hover focus:border-emerald-500"
             />
           </div>
         </div>
       </div>
 
-      <div className="divide-y divide-[#f1f5f9]">
+      <div className="divide-y bg-elevated">
         {filtered.map((item) => (
-          <div key={item.id} className="px-4 py-3 hover:bg-[#f8fafc]">
+          <div key={item.id} className="px-4 py-3 hover:bg-base">
             <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded border border-[#e2e8f0] bg-white px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[#334155]">
+                  <span className="rounded border border-default bg-white px-1.5 py-0.5 font-mono text-[12px] font-semibold text-secondary">
                     {item.controlNo}
                   </span>
-                  <span className="text-[12px] font-semibold text-[#0f172a]">{item.title}</span>
-                  <span className="rounded bg-[#f1f5f9] px-1.5 py-0.5 text-[12px] text-[#64748b]">{item.domain}</span>
+                  <span className="text-[12px] font-semibold text-primary">{item.title}</span>
+                  <span className="rounded bg-elevated px-1.5 py-0.5 text-[12px] text-crit">{item.domain}</span>
                   <IsmsPill status={item.status} />
                 </div>
-                <p className="mt-1 break-keep text-[12px] leading-5 text-[#64748b]">{item.question}</p>
+                <p className="mt-1 break-keep text-[12px] leading-5 text-crit">{item.question}</p>
 
                 <div className="mt-1.5 flex flex-wrap items-center gap-1">
                   {item.assetIds.map((assetId) => (
@@ -172,41 +172,41 @@ export function IsmsChecklistPanel() {
                       className={`rounded border px-1.5 py-0.5 text-[12px] font-medium ${
                         item.assetIds.includes(assetFilter)
                           ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
-                          : 'border-[#e2e8f0] text-[#64748b] hover:border-emerald-300 hover:text-emerald-700'
+                          : 'border-default text-crit hover:border-emerald-300 hover:text-emerald-700'
                       }`}
                     >
                       {item.assetIds.includes(assetFilter) ? '이 자산 연결됨' : '이 자산에 연결'}
                     </button>
                   ) : (
-                    <span className="text-[12px] text-[#94a3b8]">자산을 선택하면 통제항목을 연결할 수 있습니다.</span>
+                    <span className="text-[12px] text-accent">자산을 선택하면 통제항목을 연결할 수 있습니다.</span>
                   )}
                 </div>
 
                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
                   <label className="block">
-                    <span className="mb-0.5 block text-[12px] uppercase tracking-[0.08em] text-[#94a3b8]">증적 메모 / URL</span>
+                    <span className="mb-0.5 block text-[12px] uppercase tracking-[0.08em] text-accent">증적 메모 / URL</span>
                     <input
                       value={item.evidenceMemo}
                       onChange={(event) => actions.updateChecklist(item.id, { evidenceMemo: event.target.value })}
                       placeholder="정책서 URL, 파일명, 확인일"
-                      className="h-8 w-full rounded-md border border-[#e2e8f0] bg-white px-2 text-[12px] text-[#0f172a] outline-none placeholder:text-[#b6c2d2] focus:border-emerald-500"
+                      className="h-8 w-full rounded-md border border-default bg-white px-2 text-[12px] text-primary outline-none placeholder:border-hover focus:border-emerald-500"
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-0.5 block text-[12px] uppercase tracking-[0.08em] text-[#94a3b8]">담당자</span>
+                    <span className="mb-0.5 block text-[12px] uppercase tracking-[0.08em] text-accent">담당자</span>
                     <input
                       value={item.owner}
                       onChange={(event) => actions.updateChecklist(item.id, { owner: event.target.value })}
                       placeholder="CISO, 인프라팀..."
-                      className="h-8 w-full rounded-md border border-[#e2e8f0] bg-white px-2 text-[12px] text-[#0f172a] outline-none placeholder:text-[#b6c2d2] focus:border-emerald-500"
+                      className="h-8 w-full rounded-md border border-default bg-white px-2 text-[12px] text-primary outline-none placeholder:border-hover focus:border-emerald-500"
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-0.5 block text-[12px] uppercase tracking-[0.08em] text-[#94a3b8]">위험 점수 (1~5)</span>
+                    <span className="mb-0.5 block text-[12px] uppercase tracking-[0.08em] text-accent">위험 점수 (1~5)</span>
                     <select
                       value={item.riskScore}
                       onChange={(event) => actions.updateChecklist(item.id, { riskScore: Number(event.target.value) })}
-                      className="h-8 w-full rounded-md border border-[#e2e8f0] bg-white px-1.5 text-[12px] text-[#0f172a] outline-none focus:border-emerald-500"
+                      className="h-8 w-full rounded-md border border-default bg-white px-1.5 text-[12px] text-primary outline-none focus:border-emerald-500"
                     >
                       {[1, 2, 3, 4, 5].map((score) => (
                         <option key={score} value={score}>
@@ -216,7 +216,7 @@ export function IsmsChecklistPanel() {
                     </select>
                   </label>
                   <div>
-                    <span className="mb-0.5 block text-[12px] uppercase tracking-[0.08em] text-[#94a3b8]">이행 상태</span>
+                    <span className="mb-0.5 block text-[12px] uppercase tracking-[0.08em] text-accent">이행 상태</span>
                     <div className="flex gap-1">
                       {STATUS_BUTTONS.map((status) => (
                         <button
@@ -229,7 +229,7 @@ export function IsmsChecklistPanel() {
                           className={`h-8 min-w-[38px] rounded-md border px-1.5 font-mono text-[12px] font-medium transition-colors ${
                             item.status === status
                               ? STATUS_ACTIVE[status]
-                              : 'border-[#e2e8f0] bg-white text-[#94a3b8] hover:border-[#cbd5e1] hover:text-[#475569]'
+                              : 'border-default bg-white text-accent hover:border-hover hover:text-secondary'
                           }`}
                         >
                           {status === 'NA' ? 'N/A' : status}
@@ -244,8 +244,8 @@ export function IsmsChecklistPanel() {
         ))}
         {filtered.length === 0 && (
           <div className="flex flex-col items-center py-12 text-center">
-            <ClipboardCheck className="h-8 w-8 text-[#cbd5e1]" />
-            <p className="mt-2 text-[12px] text-[#94a3b8]">조건에 맞는 통제항목이 없습니다.</p>
+            <ClipboardCheck className="h-8 w-8 border-hover" />
+            <p className="mt-2 text-[12px] text-accent">조건에 맞는 통제항목이 없습니다.</p>
           </div>
         )}
       </div>
